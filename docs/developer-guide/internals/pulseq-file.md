@@ -115,6 +115,20 @@ Each block's `EXT` id refers to a linked list of typed rows.
   {meth}`~pypulseqpp.Sequence.evaluate_labels` evaluates the block table in
   order and returns the running values.
 
+  `PACK_START` and `PACK_END` are markers rather than state. Set to 1 on a
+  block, each marks a boundary at that block's start: `PACK_START` opens a
+  packed section, a run of consecutive blocks that an interpreter grouping
+  blocks into stored segments keeps in one segment, and `PACK_END` closes the
+  open section, so the block before it is the section's last. A block setting
+  both closes one section and opens the next; setting either to 0 marks
+  nothing. {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and
+  last block of each section and refuses a start while a section is open, an
+  end while none is, a section left open after the last block, any other
+  value and an increment. A label-only block after the last block closes a
+  section that runs to the end. Whether a boundary falls where an
+  interpreter can cut the sequence, such as where every gradient is at rest,
+  is the interpreter's condition and is not checked here.
+
 `ROTATIONS`
 : A quaternion that rotates the block's gradients from its channel axes onto
   its logical axes. A prescription rotation is composed after it, and
@@ -132,7 +146,9 @@ Each block's `EXT` id refers to a linked list of typed rows.
 
 Builtin label ids follow the reference order. Names beyond that table are
 stored in the `CustomLabels` definition in assignment order; no custom section
-is added.
+is added. `PACK_START` and `PACK_END` are such names. PyPulseq and the
+reference toolbox resolve a name against the builtin table alone, so they
+refuse a file holding any custom label.
 
 ## Definitions and instances
 

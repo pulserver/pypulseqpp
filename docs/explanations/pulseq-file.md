@@ -68,6 +68,13 @@ the scanner can address, which the timing check verifies.
   Code: {func}`~pypulseqpp.make_label`, {meth}`~pypulseqpp.Sequence.evaluate_labels`. Tests: *a label is recorded where it is asked for*; *a custom label comes back by its name* (`test_evaluate_labels.py`, `test_labels.py`).
 
   </details>
+- **Reads packed sections, runs of blocks to keep together, from one-shot `PACK_START` and `PACK_END` markers.**
+
+  <details><summary>Show code and tests</summary>
+
+  Code: {meth}`~pypulseqpp.Sequence.pack_sections`. Tests: *a section runs from its start to the block before its end*; *one block setting both joins two sections end to end*; *markers that do not alternate are refused*; *the sections survive a file* (`test_pack_sections.py`).
+
+  </details>
 - **Carries triggers, RF shims and soft delays as extensions.**
 
   <details><summary>Show code and tests</summary>

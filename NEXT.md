@@ -29,7 +29,12 @@ separate contracts.
 - Binary shapes use float32; other numeric fields preserve their specified
   binary representation. Both text and binary support optional MD5 signatures.
 - Custom labels need no registration by users. Binary IDs beyond the builtin
-  table resolve through the ordered `CustomLabels` definition.
+  table resolve through the ordered `CustomLabels` definition. PyPulseq and
+  the reference toolbox resolve label names against the builtin table alone
+  and refuse a file holding a custom label.
+- `PACK_START` and `PACK_END` are custom labels read as one-shot markers of
+  packed sections; `Sequence.pack_sections` pairs them and refuses markers
+  that do not alternate.
 - A block carries at most one rotation and one RF shim, as in the reference
   toolbox, and `add_block` refuses a second. A file whose chain holds two,
   which the reference refuses to decode, is read with the first of each: the

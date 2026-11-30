@@ -13,6 +13,8 @@
 #include <cmath>
 #include <complex>
 #include <cstdint>
+#include <stdexcept>
+#include <string>
 #include <unordered_map>
 
 namespace pulseq
@@ -404,6 +406,86 @@ namespace pulseq
                 }
             }
         }
+        return out;
+    }
+
+    std::vector<std::array<int32_t, 2>> pack_sections(const Sequence& seq)
+    {
+        std::vector<std::array<int32_t, 2>> out;
+        const int start_id = seq.find_label_id("PACK_START");
+        const int end_id = seq.find_label_id("PACK_END");
+        if (start_id == 0 && end_id == 0)
+            return out;
+
+        const IntTable& links = seq.extensions_library();
+        const IntTable& sets = seq.label_set_library();
+        const IntTable& increments = seq.label_inc_library();
+        const int set_type = seq.find_extension_type_id("LABELSET");
+        const int inc_type = seq.find_extension_type_id("LABELINC");
+        const int32_t* events = seq.block_events();
+        const int blocks = seq.num_blocks();
+
+        int32_t open = 0;
+        for (int index = 1; index <= blocks; ++index)
+        {
+            const int32_t* row = events + static_cast<size_t>(index - 1) * BLOCK_WIDTH;
+            bool starts = false;
+            bool ends = false;
+            for (int32_t node = row[5]; node > 0 && node <= links.size();)
+            {
+                const int32_t* link = links.row(node);
+                node = link[2];
+                const bool setting = set_type != 0 && link[0] == set_type;
+                const bool adding = inc_type != 0 && link[0] == inc_type;
+                if (!setting && !adding)
+                    continue;
+                const IntTable& carrying = setting ? sets : increments;
+                if (link[1] < 1 || link[1] > carrying.size())
+                    continue;
+                const int32_t* what = carrying.row(link[1]);
+                if (what[1] != start_id && what[1] != end_id)
+                    continue;
+                const std::string& name = seq.label_name(what[1]);
+                if (adding)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) + " increments " + name +
+                        "; a boundary is marked by setting it to 1");
+                // 0 marks nothing: it is the value expand_repeats sets every
+                // label back to at the head of each repetition.
+                if (what[0] == 0)
+                    continue;
+                if (what[0] != 1)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) + " sets " + name + " to " +
+                        std::to_string(what[0]) + "; a boundary is marked by setting it to 1");
+                (what[1] == start_id ? starts : ends) = true;
+            }
+
+            // The boundary at a block's start closes before it opens, so one
+            // block carrying both joins two sections end to end.
+            if (ends)
+            {
+                if (open == 0)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) +
+                        " sets PACK_END while no packed section is open");
+                out.push_back({open, index - 1});
+                open = 0;
+            }
+            if (starts)
+            {
+                if (open != 0)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) +
+                        " sets PACK_START while the packed section opened at block " +
+                        std::to_string(open) + " is open");
+                open = index;
+            }
+        }
+        if (open != 0)
+            throw std::invalid_argument(
+                "the packed section opened at block " + std::to_string(open) +
+                " has no PACK_END; a label-only block after the last one closes it");
         return out;
     }
 

@@ -902,6 +902,62 @@ class Sequence:
             _cxx.label_blocks(self._native, label=str(label), setting=kind == "SET")
         )
 
+    def pack_sections(self) -> np.ndarray:
+        """Return the packed sections the ``PACK_START`` and ``PACK_END`` labels mark.
+
+        A packed section is a run of consecutive blocks an interpreter is to
+        keep together: one that groups blocks into stored segments plays the
+        section from one segment. The two labels are
+        one-shot markers of a boundary at the start of the block that sets
+        them to 1. ``PACK_START`` opens a section there; ``PACK_END`` closes
+        the open section there, so the block before it is the section's
+        last. A block setting both closes one section and opens the next.
+        Setting either to 0 marks nothing, so the value
+        :meth:`expand_repeats` sets every label back to at the head of a
+        repetition leaves the sections as they were. The value a marker keeps
+        in :meth:`evaluate_labels` afterwards carries no meaning, and
+        :meth:`label_blocks` lists a block setting 0 as well: a marker is set
+        on its block alone, not cleared, and not written through
+        :class:`~pypulseqpp.sequences.Labels`, which omits an unchanged
+        value. Both are custom labels, carried by name in text and binary
+        files.
+
+        Returns
+        -------
+        NDArray[np.int32]
+            ``(n, 2)``: the first and last 1-based block of each section, in
+            block order; empty when no block sets either label to 1.
+
+        Raises
+        ------
+        ValueError
+            If a block sets ``PACK_START`` while a section is open, sets
+            ``PACK_END`` while none is, sets either to a value other than 0 or
+            1 or increments either, or if a section is open after the last
+            block. A label-only block appended after the last block closes a
+            section that runs to the end.
+
+        Notes
+        -----
+        Whether a boundary falls where an interpreter can cut the sequence,
+        such as where every gradient is at rest, is the interpreter's
+        condition and is not checked here.
+
+        Examples
+        --------
+        >>> import pypulseqpp as pp
+        >>> seq = pp.Sequence(pp.Opts())
+        >>> start = pp.make_label("PACK_START", "SET", 1)
+        >>> end = pp.make_label("PACK_END", "SET", 1)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), start)
+        >>> _ = seq.add_block(pp.make_delay(1e-3))
+        >>> _ = seq.add_block(pp.make_delay(1e-3), end, start)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), end)
+        >>> seq.pack_sections().tolist()
+        [[1, 2], [3, 3]]
+        """
+        return np.asarray(_cxx.pack_sections(self._native))
+
     def _range_for(self, time_range, block_range) -> tuple[int, int]:
         """Return the blocks a time range or a block range names, 1-based."""
         if block_range is not None and time_range is not None:
