@@ -449,14 +449,14 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ZteReadout"</span><span class="p">]</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">pairwise</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..._angles</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_projection_shell</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..._angles</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_projection_shell</span><span class="p">,</span> <span class="n">calc_raga_size</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._module</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequenceModule</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AXES</span><span class="p">,</span> <span class="n">solve_delay</span>
 
@@ -470,9 +470,10 @@
 <span class="w">    </span><span class="sd">"""Continuous-gradient ZTE shell, including its initial and final ramps.</span>
 
 <span class="sd">    Each view excites on a held gradient, then acquires while the gradient</span>
-<span class="sd">    slews toward the next direction. The final view ramps to zero. A generated</span>
-<span class="sd">    shell is replayed under ``shot_rotations``; the views are not to be</span>
-<span class="sd">    rotated individually as well.</span>
+<span class="sd">    slews toward the next direction. The final view ramps to zero. Each shot</span>
+<span class="sd">    plays ``shell(rotation)`` for one of ``shot_rotations``: the gradients of</span>
+<span class="sd">    the turned shell, with no rotation event, built from a few turn shapes</span>
+<span class="sd">    per axis scaled by their amplitudes.</span>
 
 <span class="sd">    Transmit ringdown and receiver dead time leave ``n_missing`` central</span>
 <span class="sd">    samples unacquired; the module reports them and does not fill them. A</span>
@@ -500,9 +501,18 @@
 <span class="sd">    n_shots : int, default=None</span>
 <span class="sd">        Shells the sphere is split into, each the shell turned about z by</span>
 <span class="sd">        ``2 * pi / n_shots`` relative to the previous one. Playing only some of</span>
-<span class="sd">        the shots undersamples in angle. ``None`` is ``ceil(pi * (matrix - 1))``.</span>
+<span class="sd">        the shots undersamples in angle. ``None`` is ``ceil(pi * (matrix - 1))``,</span>
+<span class="sd">        or under ``'raga'`` the support size nearest it</span>
+<span class="sd">        (:func:`pypulseqpp.calc_raga_size`).</span>
 <span class="sd">    scheme : {'spiral', 'quiet', 'meridian'}, default='spiral'</span>
 <span class="sd">        Shape of the shell, as in :func:`pypulseqpp.calc_projection_shell`.</span>
+<span class="sd">    ordering : {'sequential', 'golden', 'raga'}, default='sequential'</span>
+<span class="sd">        Order of ``shot_rotations``, as in</span>
+<span class="sd">        :func:`pypulseqpp.calc_projection_shell`. Under ``'golden'`` the first</span>
+<span class="sd">        shots, or any run of consecutive ones, spread evenly in azimuth.</span>
+<span class="sd">    tiny_index : int, default=1</span>
+<span class="sd">        Tiny-golden index of the golden step, as in</span>
+<span class="sd">        :func:`pypulseqpp.calc_projection_shell`.</span>
 <span class="sd">    oversampling : float, default=2.0</span>
 <span class="sd">        Radial oversampling: the k-space sample spacing along the spoke is</span>
 <span class="sd">        ``1 / (oversampling * fov)``.</span>
@@ -519,6 +529,12 @@
 <span class="sd">    labels : sequence of str, default=None</span>
 <span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
 <span class="sd">        caller.</span>
+<span class="sd">    turn_step : float, default=0.0078125</span>
+<span class="sd">        Relative step of the geometric grid a view's gradient lies on, on each</span>
+<span class="sd">        axis: ``+-(1 + turn_step) ** k`` times the spoke amplitude, or zero</span>
+<span class="sd">        below ``turn_step`` of it. A turn between two grid values is one shape</span>
+<span class="sd">        per pair of signs and difference of powers, scaled by its larger end,</span>
+<span class="sd">        so the turns on an axis share a few shapes and meet without a step.</span>
 
 
 <span class="sd">    Attributes</span>
@@ -620,11 +636,14 @@
         <span class="n">n_views</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">n_shots</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spiral"</span><span class="p">,</span>
+        <span class="n">ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sequential"</span><span class="p">,</span>
+        <span class="n">tiny_index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">oversampling</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
         <span class="n">readout_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">62.5e3</span><span class="p">,</span>
         <span class="n">tr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dead_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">labels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">turn_step</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0078125</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">fov</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"fov must be positive and matrix must be &gt;= 2"</span><span class="p">)</span>
@@ -632,6 +651,8 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oversampling must be &gt;= 1"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">readout_bandwidth_hz</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"readout_bandwidth_hz must be positive"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">turn_step</span> <span class="o">&lt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"turn_step must be in (0, 0.5]"</span><span class="p">)</span>
 
         <span class="n">shot_rotations</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">directions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -642,12 +663,18 @@
             <span class="c1"># the whole set puts n_views at the matrix size.</span>
             <span class="k">if</span> <span class="n">n_shots</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">n_shots</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+                <span class="k">if</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"raga"</span><span class="p">:</span>
+                    <span class="n">n_shots</span> <span class="o">=</span> <span class="n">calc_raga_size</span><span class="p">(</span><span class="n">n_shots</span><span class="p">,</span> <span class="n">tiny_index</span><span class="o">=</span><span class="n">tiny_index</span><span class="p">)</span>
             <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
             <span class="n">n_views</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="nb">max</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="o">-</span><span class="n">total</span> <span class="o">//</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_shots</span><span class="p">)))</span> <span class="k">if</span> <span class="n">n_views</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_views</span><span class="p">)</span>
             <span class="p">)</span>
             <span class="n">directions</span><span class="p">,</span> <span class="n">shot_rotations</span> <span class="o">=</span> <span class="n">calc_projection_shell</span><span class="p">(</span>
-                <span class="n">n_views</span><span class="p">,</span> <span class="n">n_shots</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span>
+                <span class="n">n_views</span><span class="p">,</span>
+                <span class="n">n_shots</span><span class="p">,</span>
+                <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">,</span>
+                <span class="n">ordering</span><span class="o">=</span><span class="n">ordering</span><span class="p">,</span>
+                <span class="n">tiny_index</span><span class="o">=</span><span class="n">tiny_index</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">directions</span> <span class="o">=</span> <span class="n">_unit</span><span class="p">(</span><span class="n">directions</span><span class="p">)</span>
         <span class="n">dead_time_s</span> <span class="o">=</span> <span class="p">(</span>
@@ -724,13 +751,16 @@
         <span class="c1"># Where the gradient sits under each view, and the chord it crosses to</span>
         <span class="c1"># reach the next one. Every turn gets the same slot -- the repetition</span>
         <span class="c1"># is what the magnetisation sees, so it has to be one number -- and the</span>
-        <span class="c1"># slot is the widest chord's. Closing the shell is the long one: from</span>
-        <span class="c1"># full amplitude down to zero.</span>
+        <span class="c1"># slot is the widest chord's, with room for the turn's end to land on</span>
+        <span class="c1"># the shape grid. Closing the shell is the long one: from full</span>
+        <span class="c1"># amplitude down to zero.</span>
         <span class="n">vertices</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">directions</span>
         <span class="n">chords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">vertices</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">chords</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"consecutive views must not coincide"</span><span class="p">)</span>
-        <span class="n">widest_turn</span> <span class="o">=</span> <span class="n">_slew_span</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">chords</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
+        <span class="n">widest_turn</span> <span class="o">=</span> <span class="n">_slew_span</span><span class="p">(</span>
+            <span class="n">system</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">chords</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">turn_step</span> <span class="o">*</span> <span class="n">amplitude</span>
+        <span class="p">)</span>
         <span class="n">ramp_span</span> <span class="o">=</span> <span class="n">_slew_span</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">amplitude</span><span class="p">)</span>
 
         <span class="n">tr_min</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
@@ -743,37 +773,34 @@
         <span class="n">turn_span</span> <span class="o">=</span> <span class="n">view_span</span> <span class="o">-</span> <span class="n">hold_span</span> <span class="o">-</span> <span class="n">read_span</span>
         <span class="n">close_span</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ramp_span</span><span class="p">,</span> <span class="n">turn_span</span><span class="p">)</span>
 
-        <span class="n">g_ramp</span> <span class="o">=</span> <span class="n">_gradients</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">ramp_span</span><span class="p">],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">vertices</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-        <span class="n">g_hold</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">_gradients</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">hold_span</span><span class="p">],</span> <span class="p">[</span><span class="n">vertex</span><span class="p">,</span> <span class="n">vertex</span><span class="p">])</span>
-            <span class="k">for</span> <span class="n">vertex</span> <span class="ow">in</span> <span class="n">vertices</span>
-        <span class="p">]</span>
-        <span class="n">g_read</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">_gradients</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span>
-                <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">read_span</span><span class="p">,</span> <span class="n">read_span</span> <span class="o">+</span> <span class="n">turn_span</span><span class="p">],</span>
-                <span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">],</span>
-            <span class="p">)</span>
-            <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">pairwise</span><span class="p">(</span><span class="n">vertices</span><span class="p">)</span>
-        <span class="p">]</span>
-        <span class="n">g_read</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">_gradients</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span>
-                <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">read_span</span><span class="p">,</span> <span class="n">read_span</span> <span class="o">+</span> <span class="n">close_span</span><span class="p">],</span>
-                <span class="p">[</span><span class="n">vertices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">vertices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)],</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
         <span class="n">adc_labels</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">pp</span><span class="o">.</span><span class="n">make_label</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"SET"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">labels</span> <span class="ow">or</span> <span class="p">()</span>
         <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_system</span> <span class="o">=</span> <span class="n">system</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_turn_step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">turn_step</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_units</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_times</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"ramp"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">ramp_span</span><span class="p">],</span>
+            <span class="s2">"hold"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">hold_span</span><span class="p">],</span>
+            <span class="s2">"turn"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">read_span</span><span class="p">,</span> <span class="n">read_span</span> <span class="o">+</span> <span class="n">turn_span</span><span class="p">],</span>
+            <span class="s2">"close"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">read_span</span><span class="p">,</span> <span class="n">read_span</span> <span class="o">+</span> <span class="n">close_span</span><span class="p">],</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_directions</span> <span class="o">=</span> <span class="n">directions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span> <span class="o">=</span> <span class="n">amplitude</span>
+        <span class="n">played</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shell</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><span class="n">g_ramp</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><span class="n">played</span><span class="o">.</span><span class="n">ramp</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">directions</span><span class="p">)):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">,</span> <span class="o">*</span><span class="n">g_hold</span><span class="p">[</span><span class="n">view</span><span class="p">])</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <span class="o">*</span><span class="n">g_read</span><span class="p">[</span><span class="n">view</span><span class="p">],</span> <span class="o">*</span><span class="n">adc_labels</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">,</span> <span class="o">*</span><span class="n">played</span><span class="o">.</span><span class="n">hold</span><span class="p">[</span><span class="n">view</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <span class="o">*</span><span class="n">played</span><span class="o">.</span><span class="n">read</span><span class="p">[</span><span class="n">view</span><span class="p">],</span> <span class="o">*</span><span class="n">adc_labels</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">g_hold</span><span class="o">=</span><span class="n">g_hold</span><span class="p">,</span> <span class="n">g_read</span><span class="o">=</span><span class="n">g_read</span><span class="p">,</span> <span class="n">directions</span><span class="o">=</span><span class="n">directions</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+            <span class="n">g_ramp</span><span class="o">=</span><span class="n">played</span><span class="o">.</span><span class="n">ramp</span><span class="p">,</span>
+            <span class="n">g_hold</span><span class="o">=</span><span class="n">played</span><span class="o">.</span><span class="n">hold</span><span class="p">,</span>
+            <span class="n">g_read</span><span class="o">=</span><span class="n">played</span><span class="o">.</span><span class="n">read</span><span class="p">,</span>
+            <span class="n">directions</span><span class="o">=</span><span class="n">directions</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">shot_rotations</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">shot_rotations</span><span class="o">=</span><span class="n">shot_rotations</span><span class="p">,</span> <span class="n">reversal</span><span class="o">=</span><span class="n">_reversal</span><span class="p">(</span><span class="n">directions</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="n">ramp_span</span> <span class="o">+</span> <span class="n">rf_center</span>
@@ -790,10 +817,126 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">gap</span> <span class="o">=</span> <span class="n">gap</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">bandwidth_hz</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">dwell</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">delta_k</span> <span class="o">=</span> <span class="n">delta_k</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">kmax</span> <span class="o">=</span> <span class="n">kmax</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span> <span class="o">=</span> <span class="n">amplitude</span></div>
-</div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kmax</span> <span class="o">=</span> <span class="n">kmax</span></div>
 
+
+<div class="viewcode-block" id="ZteReadout.shell">
+<a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.ZteReadout.shell.html#pypulseqpp.sequences.ZteReadout.shell">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shell</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rotation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the gradients of the shell turned by ``rotation``, in the logical frame.</span>
+
+<span class="sd">        Each view holds its gradient under the pulse and the acquisition, then</span>
+<span class="sd">        turns onto the next view. On every axis the held gradient is rounded to</span>
+<span class="sd">        the geometric grid of ``turn_step``, so the direction a view plays is</span>
+<span class="sd">        within about ``turn_step`` of its own, and each turn is one of a few</span>
+<span class="sd">        shapes scaled by its larger end.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        rotation : array_like, default=None</span>
+<span class="sd">            3x3 rotation applied to :attr:`directions`; ``None`` is the</span>
+<span class="sd">            identity.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        types.SimpleNamespace</span>
+<span class="sd">            ``ramp``, the three ramps from zero; ``hold`` and ``read``, per</span>
+<span class="sd">            view, the three plateaus under the pulse and the three readout</span>
+<span class="sd">            gradients with their turn, the last ramping to zero; and</span>
+<span class="sd">            ``directions``, the unit directions the views play, ``(n_views,</span>
+<span class="sd">            3)``.</span>
+<span class="sd">        """</span>
+        <span class="n">targets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span> <span class="o">*</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_directions</span>
+            <span class="k">if</span> <span class="n">rotation</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_directions</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rotation</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+        <span class="p">)</span>
+        <span class="n">signs</span><span class="p">,</span> <span class="n">powers</span> <span class="o">=</span> <span class="n">_on_grid</span><span class="p">(</span><span class="n">targets</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_turn_step</span><span class="p">)</span>
+        <span class="n">levels</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_turn_step</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">held</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">signs</span><span class="p">[</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">]</span>
+                <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span>
+                <span class="o">*</span> <span class="n">levels</span> <span class="o">**</span> <span class="nb">float</span><span class="p">(</span><span class="n">powers</span><span class="p">[</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">])</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">level</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">signs</span><span class="p">[</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">powers</span><span class="p">[</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">])</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">view</span><span class="p">,</span> <span class="n">kind</span><span class="p">):</span>
+            <span class="n">here</span> <span class="o">=</span> <span class="n">level</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"ramp"</span><span class="p">:</span>
+                <span class="n">ends</span> <span class="o">=</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">here</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"hold"</span><span class="p">:</span>
+                <span class="n">ends</span> <span class="o">=</span> <span class="p">(</span><span class="n">here</span><span class="p">,</span> <span class="n">here</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"close"</span><span class="p">:</span>
+                <span class="n">ends</span> <span class="o">=</span> <span class="p">(</span><span class="n">here</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">ends</span> <span class="o">=</span> <span class="p">(</span><span class="n">here</span><span class="p">,</span> <span class="n">level</span><span class="p">(</span><span class="n">view</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="p">))</span>
+            <span class="n">peak</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">power</span> <span class="k">for</span> <span class="n">sign</span><span class="p">,</span> <span class="n">power</span> <span class="ow">in</span> <span class="n">ends</span> <span class="k">if</span> <span class="n">sign</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">unit</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">sign</span><span class="p">)</span> <span class="o">*</span> <span class="n">levels</span> <span class="o">**</span> <span class="nb">float</span><span class="p">(</span><span class="n">power</span> <span class="o">-</span> <span class="n">peak</span><span class="p">)</span> <span class="k">if</span> <span class="n">sign</span> <span class="k">else</span> <span class="mf">0.0</span>
+                <span class="k">for</span> <span class="n">sign</span><span class="p">,</span> <span class="n">power</span> <span class="ow">in</span> <span class="n">ends</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scaled</span><span class="p">(</span>
+                <span class="n">axis</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">unit</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient_amplitude</span> <span class="o">*</span> <span class="n">levels</span> <span class="o">**</span> <span class="nb">float</span><span class="p">(</span><span class="n">peak</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="n">n_views</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[[</span><span class="n">held</span><span class="p">(</span><span class="n">view</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span> <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_views</span><span class="p">)]</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">SimpleNamespace</span><span class="p">(</span>
+            <span class="n">ramp</span><span class="o">=</span><span class="p">[</span><span class="n">turn</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"ramp"</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)],</span>
+            <span class="n">hold</span><span class="o">=</span><span class="p">[</span>
+                <span class="p">[</span><span class="n">turn</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">view</span><span class="p">,</span> <span class="s2">"hold"</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+                <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_views</span><span class="p">)</span>
+            <span class="p">],</span>
+            <span class="n">read</span><span class="o">=</span><span class="p">[</span>
+                <span class="p">[</span>
+                    <span class="n">turn</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">view</span><span class="p">,</span> <span class="s2">"close"</span> <span class="k">if</span> <span class="n">view</span> <span class="o">==</span> <span class="n">n_views</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"turn"</span><span class="p">)</span>
+                    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+                <span class="p">]</span>
+                <span class="k">for</span> <span class="n">view</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_views</span><span class="p">)</span>
+            <span class="p">],</span>
+            <span class="n">directions</span><span class="o">=</span><span class="n">values</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_scaled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ends</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the unit-peak shape ``kind`` with ``ends`` on ``axis``, scaled to ``scale``."""</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">ends</span><span class="p">)</span>
+        <span class="n">unit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_units</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">unit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">times</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_times</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+            <span class="n">amplitudes</span> <span class="o">=</span> <span class="p">(</span><span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">],)</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">],)</span>
+            <span class="n">unit</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid</span><span class="p">(</span>
+                <span class="n">channel</span><span class="o">=</span><span class="n">AXES</span><span class="p">[</span><span class="n">axis</span><span class="p">],</span>
+                <span class="n">times</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+                <span class="n">amplitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+                <span class="n">system</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_system</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_units</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">unit</span>
+        <span class="k">return</span> <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">scale</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_on_grid</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the signs and integer powers of ``1 + step`` nearest ``values``.</span>
+
+<span class="sd">    A value is ``sign * (1 + step) ** power``, or zero where its magnitude is</span>
+<span class="sd">    below ``step``. Any two values on the grid are then in a ratio that is</span>
+<span class="sd">    itself a power of ``1 + step``, so a turn between them is one shape per</span>
+<span class="sd">    pair of signs and difference of powers, scaled by its larger end, and</span>
+<span class="sd">    consecutive turns meet exactly.</span>
+<span class="sd">    """</span>
+    <span class="n">magnitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">on</span> <span class="o">=</span> <span class="n">magnitude</span> <span class="o">&gt;=</span> <span class="n">step</span>
+    <span class="n">powers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">powers</span><span class="p">[</span><span class="n">on</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">magnitude</span><span class="p">[</span><span class="n">on</span><span class="p">])</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">step</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">on</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">signs</span><span class="p">,</span> <span class="n">powers</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_unit</span><span class="p">(</span><span class="n">directions</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -832,20 +975,6 @@
         <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
         <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span><span class="n">delta</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">),</span>
     <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_gradients</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One extended trapezoid per axis, every axis present so a rotation can turn it."""</span>
-    <span class="n">amplitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span>
-        <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid</span><span class="p">(</span>
-            <span class="n">channel</span><span class="o">=</span><span class="n">axis</span><span class="p">,</span>
-            <span class="n">times</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
-            <span class="n">amplitudes</span><span class="o">=</span><span class="n">amplitudes</span><span class="p">[:,</span> <span class="n">index</span><span class="p">],</span>
-            <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">AXES</span><span class="p">)</span>
-    <span class="p">]</span>
 </pre></div>
 
                 </article>

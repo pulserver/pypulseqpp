@@ -536,20 +536,36 @@ a near-meridian whose steps are about one ring gap, instead of a
 stride across many rings’ worth of azimuth. <code class="docutils literal notranslate"><span class="pre">'meridian'</span></code> is a half
 great circle in the x-z plane at equal polar steps, which is simpler
 and oversamples the poles.</p></li>
+<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'raga'}</em><em>, </em><em>default='sequential'</em>) – Order of the shots. <code class="docutils literal notranslate"><span class="pre">'sequential'</span></code> turns each shot <code class="docutils literal notranslate"><span class="pre">2*pi/n_shots</span></code>
+past the one before. <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> plays the same set of turns with
+shot <code class="docutils literal notranslate"><span class="pre">j</span></code> on the grid turn ranked as <code class="docutils literal notranslate"><span class="pre">frac(j</span> <span class="pre">/</span> <span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">tiny_index</span> <span class="pre">-</span>
+<span class="pre">1))</span></code>, so the first shots, or any run of consecutive ones, spread
+near-uniformly in azimuth. <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> is the rational approximation
+of the same golden step, as in <a class="reference internal" href="pypulseqpp.calc_raga_angles.html#pypulseqpp.calc_raga_angles" title="pypulseqpp.calc_raga_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_angles()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">n_shots</span></code>
+must be a generalized Fibonacci number of <code class="docutils literal notranslate"><span class="pre">tiny_index</span></code> (see
+<a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_size()</span></code></a>), the grid is visited in steps of the preceding
+Fibonacci number, and the order is cyclic, so a run of consecutive
+shots that wraps past the last one into a repetition of the set is as
+uniform as any other. On such an <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> the first pass is the
+<code class="docutils literal notranslate"><span class="pre">'golden'</span></code> order.</p></li>
+<li><p><strong>tiny_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Tiny-golden index <code class="docutils literal notranslate"><span class="pre">N</span></code> of the golden step: 1 is the golden ratio,
+larger indices turn consecutive shots by less.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>directions</strong> (<em>numpy.ndarray</em>) – Unit spoke directions of the base shell, shape <code class="docutils literal notranslate"><span class="pre">(n_views,</span> <span class="pre">3)</span></code>.</p></li>
-<li><p><strong>rotations</strong> (<em>numpy.ndarray</em>) – Rotation matrices, shape <code class="docutils literal notranslate"><span class="pre">(n_shots,</span> <span class="pre">3,</span> <span class="pre">3)</span></code>: rotations about the z
-axis by <code class="docutils literal notranslate"><span class="pre">2*pi*k/n_shots</span></code>, <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">0..n_shots-1</span></code>. Each maps the whole
-base shell to the directions that shot samples.</p></li>
+<li><p><strong>rotations</strong> (<em>numpy.ndarray</em>) – Rotation matrices, shape <code class="docutils literal notranslate"><span class="pre">(n_shots,</span> <span class="pre">3,</span> <span class="pre">3)</span></code>, in play order:
+rotations about the z axis by <code class="docutils literal notranslate"><span class="pre">2*pi*k/n_shots</span></code>, each <code class="docutils literal notranslate"><span class="pre">k</span></code> in
+<code class="docutils literal notranslate"><span class="pre">0..n_shots-1</span></code> once. Each maps the whole base shell to the
+directions that shot samples.</p></li>
 </ul>
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_views</span></code> is below 3, <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> is below 1 or <code class="docutils literal notranslate"><span class="pre">scheme</span></code> is
-    unknown.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_views</span></code> is below 3, <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> is below 1, <code class="docutils literal notranslate"><span class="pre">scheme</span></code> or
+    <code class="docutils literal notranslate"><span class="pre">ordering</span></code> is unknown, or <code class="docutils literal notranslate"><span class="pre">ordering</span></code> is <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> and <code class="docutils literal notranslate"><span class="pre">n_shots</span></code>
+    is not a generalized Fibonacci number of <code class="docutils literal notranslate"><span class="pre">tiny_index</span></code>.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -576,6 +592,15 @@ between them is the same slew:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">quiet</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_projection_shell</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="n">n_shots</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="s2">"quiet"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">quiet_steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">quiet</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">quiet</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">quiet_steps</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>Under <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> the first quarter of the shots leaves no azimuth gap
+wider than twice their mean spacing:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_</span><span class="p">,</span> <span class="n">golden</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_projection_shell</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="n">n_shots</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">ordering</span><span class="o">=</span><span class="s2">"golden"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">azimuth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">golden</span><span class="p">[:</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">golden</span><span class="p">[:</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">azimuth</span><span class="p">,</span> <span class="n">azimuth</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">gaps</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>

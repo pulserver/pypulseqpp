@@ -594,6 +594,63 @@
 
 
 
+<div class="viewcode-block" id="calc_raga_size">
+<a class="viewcode-back" href="../../generated/pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calc_raga_size</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the RAGA support size nearest ``n``.</span>
+
+<span class="sd">    The support sizes are the generalized Fibonacci numbers of ``tiny_index``,</span>
+<span class="sd">    ``1, N, N + 1, 2N + 1, ...``; on one of them the RAGA order visits every</span>
+<span class="sd">    angle once and its first pass is the (tiny) golden-angle order.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    n : int</span>
+<span class="sd">        Wanted number of angles, at least 1.</span>
+<span class="sd">    tiny_index : int, default=1</span>
+<span class="sd">        Tiny-golden index ``N``, at least 1.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        The support size closest to ``n`` in ratio.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``n`` or ``tiny_index`` is below 1.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; pp.calc_raga_size(198), pp.calc_raga_size(198, tiny_index=5)</span>
+<span class="sd">    (233, 191)</span>
+<span class="sd">    """</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">tiny_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">tiny_index</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">tiny_index</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n and tiny_index must be &gt;= 1"</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">_generalized_fibonacci</span><span class="p">(</span><span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+        <span class="n">order</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">below</span> <span class="o">=</span> <span class="n">_generalized_fibonacci</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">)</span>
+    <span class="n">above</span> <span class="o">=</span> <span class="n">_generalized_fibonacci</span><span class="p">(</span><span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">below</span> <span class="k">if</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="n">below</span> <span class="o">*</span> <span class="n">above</span> <span class="k">else</span> <span class="n">above</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_raga_order</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">_generalized_fibonacci</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+        <span class="n">order</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">order</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">_generalized_fibonacci</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">tiny_index</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"a RAGA order needs n_shots to be a generalized Fibonacci number "</span>
+            <span class="sa">f</span><span class="s2">"of tiny_index=</span><span class="si">{</span><span class="n">tiny_index</span><span class="si">}</span><span class="s2">; the nearest to </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> is "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">calc_raga_size</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">tiny_index</span><span class="o">=</span><span class="n">tiny_index</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">order</span>
+
+
 <div class="viewcode-block" id="calc_tiny_golden_angles">
 <a class="viewcode-back" href="../../generated/pypulseqpp.calc_tiny_golden_angles.html#pypulseqpp.calc_tiny_golden_angles">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">calc_tiny_golden_angles</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -690,7 +747,14 @@
 
 <div class="viewcode-block" id="calc_projection_shell">
 <a class="viewcode-back" href="../../generated/pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">calc_projection_shell</span><span class="p">(</span><span class="n">n_views</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n_shots</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spiral"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calc_projection_shell</span><span class="p">(</span>
+    <span class="n">n_views</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">n_shots</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"spiral"</span><span class="p">,</span>
+    <span class="n">ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sequential"</span><span class="p">,</span>
+    <span class="n">tiny_index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Return a pole-to-pole base shell and z-axis rotations for each shot.</span>
 
 <span class="sd">    Rotated shells share both poles; each nonpolar ring has one spoke per</span>
@@ -711,21 +775,39 @@
 <span class="sd">        stride across many rings' worth of azimuth. ``'meridian'`` is a half</span>
 <span class="sd">        great circle in the x-z plane at equal polar steps, which is simpler</span>
 <span class="sd">        and oversamples the poles.</span>
+<span class="sd">    ordering : {'sequential', 'golden', 'raga'}, default='sequential'</span>
+<span class="sd">        Order of the shots. ``'sequential'`` turns each shot ``2*pi/n_shots``</span>
+<span class="sd">        past the one before. ``'golden'`` plays the same set of turns with</span>
+<span class="sd">        shot ``j`` on the grid turn ranked as ``frac(j / (phi + tiny_index -</span>
+<span class="sd">        1))``, so the first shots, or any run of consecutive ones, spread</span>
+<span class="sd">        near-uniformly in azimuth. ``'raga'`` is the rational approximation</span>
+<span class="sd">        of the same golden step, as in :func:`calc_raga_angles`: ``n_shots``</span>
+<span class="sd">        must be a generalized Fibonacci number of ``tiny_index`` (see</span>
+<span class="sd">        :func:`calc_raga_size`), the grid is visited in steps of the preceding</span>
+<span class="sd">        Fibonacci number, and the order is cyclic, so a run of consecutive</span>
+<span class="sd">        shots that wraps past the last one into a repetition of the set is as</span>
+<span class="sd">        uniform as any other. On such an ``n_shots`` the first pass is the</span>
+<span class="sd">        ``'golden'`` order.</span>
+<span class="sd">    tiny_index : int, default=1</span>
+<span class="sd">        Tiny-golden index ``N`` of the golden step: 1 is the golden ratio,</span>
+<span class="sd">        larger indices turn consecutive shots by less.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    directions : numpy.ndarray</span>
 <span class="sd">        Unit spoke directions of the base shell, shape ``(n_views, 3)``.</span>
 <span class="sd">    rotations : numpy.ndarray</span>
-<span class="sd">        Rotation matrices, shape ``(n_shots, 3, 3)``: rotations about the z</span>
-<span class="sd">        axis by ``2*pi*k/n_shots``, ``k = 0..n_shots-1``. Each maps the whole</span>
-<span class="sd">        base shell to the directions that shot samples.</span>
+<span class="sd">        Rotation matrices, shape ``(n_shots, 3, 3)``, in play order:</span>
+<span class="sd">        rotations about the z axis by ``2*pi*k/n_shots``, each ``k`` in</span>
+<span class="sd">        ``0..n_shots-1`` once. Each maps the whole base shell to the</span>
+<span class="sd">        directions that shot samples.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``n_views`` is below 3, ``n_shots`` is below 1 or ``scheme`` is</span>
-<span class="sd">        unknown.</span>
+<span class="sd">        If ``n_views`` is below 3, ``n_shots`` is below 1, ``scheme`` or</span>
+<span class="sd">        ``ordering`` is unknown, or ``ordering`` is ``'raga'`` and ``n_shots``</span>
+<span class="sd">        is not a generalized Fibonacci number of ``tiny_index``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -754,11 +836,26 @@
 <span class="sd">    &gt;&gt;&gt; bool(np.median(quiet_steps) &lt; np.median(steps) / 2)</span>
 <span class="sd">    True</span>
 
+<span class="sd">    Under ``'golden'`` the first quarter of the shots leaves no azimuth gap</span>
+<span class="sd">    wider than twice their mean spacing:</span>
+
+<span class="sd">    &gt;&gt;&gt; _, golden = pp.calc_projection_shell(32, n_shots=40, ordering="golden")</span>
+<span class="sd">    &gt;&gt;&gt; azimuth = np.sort(np.arctan2(golden[:10, 1, 0], golden[:10, 0, 0]))</span>
+<span class="sd">    &gt;&gt;&gt; gaps = np.diff(np.append(azimuth, azimuth[0] + 2 * np.pi))</span>
+<span class="sd">    &gt;&gt;&gt; bool(gaps.max() &lt; 2 * 2 * np.pi / 10)</span>
+<span class="sd">    True</span>
+
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    calc_golden_angles : in-plane spoke angles, one per shot, for 2D radial.</span>
 <span class="sd">    """</span>
     <span class="n">n_views</span><span class="p">,</span> <span class="n">n_shots</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_views</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_shots</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ordering</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sequential"</span><span class="p">,</span> <span class="s2">"golden"</span><span class="p">,</span> <span class="s2">"raga"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"ordering must be 'sequential', 'golden' or 'raga', got </span><span class="si">{</span><span class="n">ordering</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">tiny_index</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"tiny_index must be &gt;= 1"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">n_views</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a pole-to-pole shell needs at least three views"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">n_shots</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
@@ -775,9 +872,16 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"scheme must be 'spiral', 'quiet' or 'meridian', got </span><span class="si">{</span><span class="n">scheme</span><span class="si">!r}</span><span class="s2">"</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">directions</span><span class="p">,</span> <span class="n">_turns_about_z</span><span class="p">(</span>
-        <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_shots</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_shots</span>
-    <span class="p">)</span></div>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">_PHI</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">tiny_index</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">slots</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_shots</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"golden"</span><span class="p">:</span>
+        <span class="n">slots</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mod</span><span class="p">(</span><span class="n">slots</span> <span class="o">/</span> <span class="n">ratio</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"raga"</span><span class="p">:</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">_raga_order</span><span class="p">(</span><span class="n">n_shots</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">tiny_index</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">directions</span><span class="p">,</span> <span class="n">_turns_about_z</span><span class="p">(</span>
+            <span class="n">calc_raga_angles</span><span class="p">(</span><span class="n">n_shots</span><span class="p">,</span> <span class="n">tiny_index</span><span class="o">=</span><span class="n">tiny_index</span><span class="p">,</span> <span class="n">approximation_order</span><span class="o">=</span><span class="n">order</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">directions</span><span class="p">,</span> <span class="n">_turns_about_z</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">slots</span> <span class="o">/</span> <span class="n">n_shots</span><span class="p">)</span></div>
 
 
 

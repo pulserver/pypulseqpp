@@ -523,9 +523,10 @@
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>Continuous-gradient ZTE shell, including its initial and final ramps.</p>
 <p>Each view excites on a held gradient, then acquires while the gradient
-slews toward the next direction. The final view ramps to zero. A generated
-shell is replayed under <code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>; the views are not to be
-rotated individually as well.</p>
+slews toward the next direction. The final view ramps to zero. Each shot
+plays <code class="docutils literal notranslate"><span class="pre">shell(rotation)</span></code> for one of <code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>: the gradients of
+the turned shell, with no rotation event, built from a few turn shapes
+per axis scaled by their amplitudes.</p>
 <p>Transmit ringdown and receiver dead time leave <code class="docutils literal notranslate"><span class="pre">n_missing</span></code> central
 samples unacquired; the module reports them and does not fill them. A
 longer TR lengthens the slew between views instead of adding a delay.</p>
@@ -545,8 +546,15 @@ the widest step, so the TR is set by the largest step.</p></li>
 larger <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> shortens the shell.</p></li>
 <li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Shells the sphere is split into, each the shell turned about z by
 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">/</span> <span class="pre">n_shots</span></code> relative to the previous one. Playing only some of
-the shots undersamples in angle. <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">(matrix</span> <span class="pre">-</span> <span class="pre">1))</span></code>.</p></li>
+the shots undersamples in angle. <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">(matrix</span> <span class="pre">-</span> <span class="pre">1))</span></code>,
+or under <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> the support size nearest it
+(<a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_raga_size()</span></code></a>).</p></li>
 <li><p><strong>scheme</strong> (<em>{'spiral'</em><em>, </em><em>'quiet'</em><em>, </em><em>'meridian'}</em><em>, </em><em>default='spiral'</em>) – Shape of the shell, as in <a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>.</p></li>
+<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'raga'}</em><em>, </em><em>default='sequential'</em>) – Order of <code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>, as in
+<a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>. Under <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> the first
+shots, or any run of consecutive ones, spread evenly in azimuth.</p></li>
+<li><p><strong>tiny_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Tiny-golden index of the golden step, as in
+<a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>.</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Radial oversampling: the k-space sample spacing along the spoke is
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>.</p></li>
 <li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=62500.0</em>) – Requested ADC sampling rate (Hz); <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is the rate achieved
@@ -558,6 +566,11 @@ turn allows; a longer TR slows the turns.</p></li>
 (the default); the transmit ringdown is added to it.</p></li>
 <li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
 caller.</p></li>
+<li><p><strong>turn_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0078125</em>) – Relative step of the geometric grid a view’s gradient lies on, on each
+axis: <code class="docutils literal notranslate"><span class="pre">+-(1</span> <span class="pre">+</span> <span class="pre">turn_step)</span> <span class="pre">**</span> <span class="pre">k</span></code> times the spoke amplitude, or zero
+below <code class="docutils literal notranslate"><span class="pre">turn_step</span></code> of it. A turn between two grid values is one shape
+per pair of signs and difference of powers, scaled by its larger end,
+so the turns on an axis share a few shapes and meet without a step.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -638,6 +651,9 @@ half-spoke.</p></li>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.ZteReadout.register.html#pypulseqpp.sequences.ZteReadout.register" title="pypulseqpp.sequences.ZteReadout.register"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register</span></code></a></p></td>
 <td><p>Publish named events, whether or not they were added to a block.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.ZteReadout.shell.html#pypulseqpp.sequences.ZteReadout.shell" title="pypulseqpp.sequences.ZteReadout.shell"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shell</span></code></a></p></td>
+<td><p>Return the gradients of the shell turned by <code class="docutils literal notranslate"><span class="pre">rotation</span></code>, in the logical frame.</p></td>
 </tr>
 </tbody>
 </table>

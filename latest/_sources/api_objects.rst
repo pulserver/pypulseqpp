@@ -237,6 +237,7 @@ from.
    calc_golden_angles
    calc_tiny_golden_angles
    calc_raga_angles
+   calc_raga_size
    calc_projection_shell
    make_rf_spoiling_schedule
    make_phase_cycling_schedule
