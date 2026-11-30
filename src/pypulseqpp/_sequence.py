@@ -907,11 +907,14 @@ class Sequence:
 
         A packed section is a run of consecutive blocks an interpreter is to
         keep together: one that groups blocks into stored segments plays the
-        section from one segment. The two labels are
-        one-shot markers of a boundary at the start of the block that sets
-        them to 1. ``PACK_START`` opens a section there; ``PACK_END`` closes
-        the open section there, so the block before it is the section's
-        last. A block setting both closes one section and opens the next.
+        section from one segment. The two labels are one-shot markers set to
+        1 on a block. ``PACK_START`` opens a section at the start of its
+        block and ``PACK_END`` closes the open section at the end of its
+        block, so a section runs from the block setting one to the block
+        setting the other, both included. A block setting both is a section
+        of its own; ``PACK_END`` on one block and ``PACK_START`` on the next
+        make two contiguous sections.
+
         Setting either to 0 marks nothing, so the value
         :meth:`expand_repeats` sets every label back to at the head of a
         repetition leaves the sections as they were. The value a marker keeps
@@ -925,17 +928,17 @@ class Sequence:
         Returns
         -------
         NDArray[np.int32]
-            ``(n, 2)``: the first and last 1-based block of each section, in
-            block order; empty when no block sets either label to 1.
+            ``(n, 2)``: the first and last 1-based block of each section,
+            both included, in block order; empty when no block sets either
+            label to 1.
 
         Raises
         ------
         ValueError
             If a block sets ``PACK_START`` while a section is open, sets
             ``PACK_END`` while none is, sets either to a value other than 0 or
-            1 or increments either, or if a section is open after the last
-            block. A label-only block appended after the last block closes a
-            section that runs to the end.
+            1 or increments either, or if a section is still open after the
+            last block.
 
         Notes
         -----
@@ -950,9 +953,9 @@ class Sequence:
         >>> start = pp.make_label("PACK_START", "SET", 1)
         >>> end = pp.make_label("PACK_END", "SET", 1)
         >>> _ = seq.add_block(pp.make_delay(1e-3), start)
-        >>> _ = seq.add_block(pp.make_delay(1e-3))
-        >>> _ = seq.add_block(pp.make_delay(1e-3), end, start)
         >>> _ = seq.add_block(pp.make_delay(1e-3), end)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), start, end)
+        >>> _ = seq.add_block(pp.make_delay(1e-3))
         >>> seq.pack_sections().tolist()
         [[1, 2], [3, 3]]
         """

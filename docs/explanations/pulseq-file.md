@@ -72,7 +72,7 @@ the scanner can address, which the timing check verifies.
 
   <details><summary>Show code and tests</summary>
 
-  Code: {meth}`~pypulseqpp.Sequence.pack_sections`. Tests: *a section runs from its start to the block before its end*; *one block setting both joins two sections end to end*; *markers that do not alternate are refused*; *the sections survive a file* (`test_pack_sections.py`).
+  Code: {meth}`~pypulseqpp.Sequence.pack_sections`. Tests: *a section runs from the block opening it to the block closing it*; *a block setting both is a section of its own*; *markers that do not alternate are refused*; *the sections survive a file* (`test_pack_sections.py`).
 
   </details>
 - **Carries triggers, RF shims and soft delays as extensions.**

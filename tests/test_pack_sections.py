@@ -17,17 +17,29 @@ def sequence(*markers):
     return seq
 
 
-def test_a_section_runs_from_its_start_to_the_block_before_its_end():
-    seq = sequence((), (START,), (), (), (END,), ())
+def test_a_section_runs_from_the_block_opening_it_to_the_block_closing_it():
+    seq = sequence((), (START,), (), (END,), ())
 
     assert seq.pack_sections().tolist() == [[2, 4]]
 
 
-def test_one_block_setting_both_joins_two_sections_end_to_end():
-    """The boundary closes before it opens, whatever order the chain holds."""
-    seq = sequence((START,), (), (START, END), (), (END, START), (END,))
+def test_an_end_and_a_start_on_consecutive_blocks_make_contiguous_sections():
+    seq = sequence((START,), (END,), (START,), (), (END,))
 
-    assert seq.pack_sections().tolist() == [[1, 2], [3, 4], [5, 5]]
+    assert seq.pack_sections().tolist() == [[1, 2], [3, 5]]
+
+
+def test_a_block_setting_both_is_a_section_of_its_own():
+    """The block opens at its start and closes at its end, in either chain order."""
+    seq = sequence((START, END), (END, START), (), (START,), (END,))
+
+    assert seq.pack_sections().tolist() == [[1, 1], [2, 2], [4, 5]]
+
+
+def test_a_section_closed_on_the_last_block_ends_the_sequence():
+    seq = sequence((), (START,), (), (END,))
+
+    assert seq.pack_sections().tolist() == [[2, 4]]
 
 
 def test_a_sequence_without_markers_has_no_section():
@@ -37,18 +49,11 @@ def test_a_sequence_without_markers_has_no_section():
     assert sections.dtype == np.int32
 
 
-def test_a_label_only_block_closes_a_section_running_to_the_end():
-    seq = sequence((START,), ())
-    seq.add_block(END)
-
-    assert seq.pack_sections().tolist() == [[1, 2]]
-
-
 def test_a_marker_set_again_on_the_next_section_is_found_again():
     """The running value stays 1; the statement on the block is the marker."""
     seq = sequence(*[(START,), (), (END,)] * 3)
 
-    assert seq.pack_sections().tolist() == [[1, 2], [4, 5], [7, 8]]
+    assert seq.pack_sections().tolist() == [[1, 3], [4, 6], [7, 9]]
     assert set(seq.evaluate_labels(evolution="blocks")["PACK_START"].tolist()) == {1}
 
 
@@ -57,18 +62,29 @@ def test_a_marker_set_to_zero_marks_nothing():
         pp.make_label("PACK_START", "SET", 0),
         pp.make_label("PACK_END", "SET", 0),
     )
-    seq = sequence(clear, (START,), clear, (END,))
+    seq = sequence(clear, (START,), clear, (END,), clear)
 
-    assert seq.pack_sections().tolist() == [[2, 3]]
+    assert seq.pack_sections().tolist() == [[2, 4]]
 
 
-def test_each_repetition_expand_repeats_writes_keeps_its_sections():
-    """The head of a repetition sets both labels back to 0, which marks nothing."""
-    seq = sequence((pp.make_label("LIN", "SET", 3),), (START,), (), (END,))
+@pytest.mark.parametrize(
+    ("body", "sections"),
+    [
+        (
+            ((pp.make_label("LIN", "SET", 3),), (START,), (), (END,)),
+            [[2, 4], [6, 8], [10, 12]],
+        ),
+        (((START,), (), (END,)), [[1, 3], [4, 6], [7, 9]]),
+    ],
+    ids=["closed-inside-the-copy", "opened-on-the-first-block"],
+)
+def test_each_copy_expand_repeats_writes_keeps_its_own_sections(body, sections):
+    """A copy's head sets both labels back to 0, which marks nothing."""
+    seq = sequence(*body)
 
     seq.expand_repeats(3)
 
-    assert seq.pack_sections().tolist() == [[2, 3], [6, 7], [10, 11]]
+    assert seq.pack_sections().tolist() == sections
 
 
 @pytest.mark.parametrize(
@@ -76,8 +92,8 @@ def test_each_repetition_expand_repeats_writes_keeps_its_sections():
     [
         (((START,), (START,), (END,)), "block 2 sets PACK_START while"),
         (((), (END,)), "block 2 sets PACK_END while no packed section is open"),
-        (((START, END), (END,)), "block 1 sets PACK_END while no"),
-        (((START,), (), (END,), (START,)), "opened at block 4 has no PACK_END"),
+        (((START,), (END,), (END,)), "block 3 sets PACK_END while no"),
+        (((START, END), (START,)), "opened at block 2 is open after the last block"),
         (
             ((pp.make_label("PACK_START", "SET", 2),), (END,)),
             "block 1 sets PACK_START to 2",
@@ -90,8 +106,8 @@ def test_each_repetition_expand_repeats_writes_keeps_its_sections():
     ids=[
         "start-while-open",
         "end-while-closed",
-        "end-first-on-a-joining-block",
-        "open-at-the-end",
+        "end-twice",
+        "open-after-the-last-block",
         "value-other-than-0-or-1",
         "increment",
     ],
@@ -104,9 +120,7 @@ def test_markers_that_do_not_alternate_are_refused(markers, message):
 @pytest.mark.parametrize("form", ["text", "binary"])
 def test_the_sections_survive_a_file(form, tmp_path):
     """Both are custom labels: the binary form names them in CustomLabels."""
-    seq = sequence(
-        (pp.make_label("LIN", "SET", 0), START), (), (END, START), (), (END,)
-    )
+    seq = sequence((pp.make_label("LIN", "SET", 0), START), (END,), (START,), (END,))
     path = tmp_path / "packed.seq"
     if form == "text":
         seq.write(path)
@@ -118,5 +132,5 @@ def test_the_sections_survive_a_file(form, tmp_path):
 
     assert read.pack_sections().tolist() == [[1, 2], [3, 4]]
     assert read.label_blocks("PACK_START").tolist() == [1, 3]
-    assert read.label_blocks("PACK_END").tolist() == [3, 5]
+    assert read.label_blocks("PACK_END").tolist() == [2, 4]
     assert read.definitions["CustomLabels"] == "PACK_START PACK_END"

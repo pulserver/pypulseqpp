@@ -116,18 +116,19 @@ Each block's `EXT` id refers to a linked list of typed rows.
   order and returns the running values.
 
   `PACK_START` and `PACK_END` are markers rather than state. Set to 1 on a
-  block, each marks a boundary at that block's start: `PACK_START` opens a
-  packed section, a run of consecutive blocks that an interpreter grouping
-  blocks into stored segments keeps in one segment, and `PACK_END` closes the
-  open section, so the block before it is the section's last. A block setting
-  both closes one section and opens the next; setting either to 0 marks
-  nothing. {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and
-  last block of each section and refuses a start while a section is open, an
-  end while none is, a section left open after the last block, any other
-  value and an increment. A label-only block after the last block closes a
-  section that runs to the end. Whether a boundary falls where an
-  interpreter can cut the sequence, such as where every gradient is at rest,
-  is the interpreter's condition and is not checked here.
+  block, `PACK_START` opens a packed section at the block's start and
+  `PACK_END` closes the open section at its block's end. A packed section is
+  a run of consecutive blocks that an interpreter grouping blocks into stored
+  segments keeps in one segment, from the block setting `PACK_START` to the
+  block setting `PACK_END`, both included. A block setting both is a section
+  of its own; `PACK_END` on one block and `PACK_START` on the next make two
+  contiguous sections; setting either to 0 marks nothing.
+  {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and last block
+  of each section and refuses a start while a section is open, an end while
+  none is, a section still open after the last block, any other value and an
+  increment. Whether a boundary falls where an interpreter can cut the
+  sequence, such as where every gradient is at rest, is the interpreter's
+  condition and is not checked here.
 
 `ROTATIONS`
 : A quaternion that rotates the block's gradients from its channel axes onto

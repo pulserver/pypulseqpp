@@ -484,20 +484,12 @@ namespace pulseq
             return out;
 
         int32_t open = 0;
-        for (int index = 1; index <= seq.num_blocks(); ++index)
+        const int blocks = seq.num_blocks();
+        for (int index = 1; index <= blocks; ++index)
         {
             const auto [starts, ends] = pack_markers(seq, ids, index);
-            // The boundary at a block's start closes before it opens, so one
-            // block carrying both joins two sections end to end.
-            if (ends)
-            {
-                if (open == 0)
-                    throw std::invalid_argument(
-                        "block " + std::to_string(index) +
-                        " sets PACK_END while no packed section is open");
-                out.push_back({open, index - 1});
-                open = 0;
-            }
+            // A block opens at its start and closes at its end, so one
+            // carrying both is a section of its own.
             if (starts)
             {
                 if (open != 0)
@@ -507,11 +499,20 @@ namespace pulseq
                         std::to_string(open) + " is open");
                 open = index;
             }
+            if (ends)
+            {
+                if (open == 0)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) +
+                        " sets PACK_END while no packed section is open");
+                out.push_back({open, index});
+                open = 0;
+            }
         }
         if (open != 0)
             throw std::invalid_argument(
                 "the packed section opened at block " + std::to_string(open) +
-                " has no PACK_END; a label-only block after the last one closes it");
+                " is open after the last block; PACK_END on its last block closes it");
         return out;
     }
 
