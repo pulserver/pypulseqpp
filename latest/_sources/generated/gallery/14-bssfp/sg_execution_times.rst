@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:13.807** total execution time for 2 files **from generated/gallery/14-bssfp**:
+**00:19.174** total execution time for 2 files **from generated/gallery/14-bssfp**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_14-bssfp_bssfp3D_sequence.py` (``bssfp3D_sequence.py``)
-     - 00:13.021
+     - 00:18.101
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_14-bssfp_bssfp2D_sequence.py` (``bssfp2D_sequence.py``)
-     - 00:00.786
+     - 00:01.073
      - 0.0
