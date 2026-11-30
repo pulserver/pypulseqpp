@@ -429,6 +429,31 @@ namespace pulseq
                 "; a boundary is marked by setting it to 1");
         }
 
+        /**
+         * 1 for a chain link setting PACK_START to 1, 2 for one setting
+         * PACK_END to 1, and 0 for any other link; refuses any other
+         * statement of either.
+         */
+        int pack_marker(const Sequence& seq, const PackIds& ids, const int32_t* link, int index)
+        {
+            const bool setting = link[0] == ids.set_type;
+            const IntTable* carrying = setting ? &seq.label_set_library()
+                : link[0] == ids.inc_type  ? &seq.label_inc_library()
+                                           : nullptr;
+            if (carrying == nullptr || link[1] < 1 || link[1] > carrying->size())
+                return 0;
+            const int32_t* what = carrying->row(link[1]);
+            if (what[1] != ids.start && what[1] != ids.end)
+                return 0;
+            // 0 marks nothing: it is the value expand_repeats sets every
+            // label back to at the head of each repetition.
+            if (setting && what[0] == 0)
+                return 0;
+            if (!setting || what[0] != 1)
+                refuse_marker(seq, index, what[1], !setting, what[0]);
+            return what[1] == ids.start ? 1 : 2;
+        }
+
         /** Whether block @p index sets PACK_START, and PACK_END, to 1. */
         std::array<bool, 2> pack_markers(const Sequence& seq, const PackIds& ids, int index)
         {
@@ -439,23 +464,9 @@ namespace pulseq
             {
                 const int32_t* link = links.row(node);
                 node = link[2];
-                const bool setting = ids.set_type != 0 && link[0] == ids.set_type;
-                if (!setting && (ids.inc_type == 0 || link[0] != ids.inc_type))
-                    continue;
-                const IntTable& carrying =
-                    setting ? seq.label_set_library() : seq.label_inc_library();
-                if (link[1] < 1 || link[1] > carrying.size())
-                    continue;
-                const int32_t* what = carrying.row(link[1]);
-                if (what[1] != ids.start && what[1] != ids.end)
-                    continue;
-                // 0 marks nothing: it is the value expand_repeats sets every
-                // label back to at the head of each repetition.
-                if (setting && what[0] == 0)
-                    continue;
-                if (!setting || what[0] != 1)
-                    refuse_marker(seq, index, what[1], !setting, what[0]);
-                found[what[1] == ids.start ? 0 : 1] = true;
+                const int marker = pack_marker(seq, ids, link, index);
+                if (marker != 0)
+                    found[static_cast<size_t>(marker - 1)] = true;
             }
             return found;
         }
@@ -467,7 +478,9 @@ namespace pulseq
         const PackIds ids{
             seq.find_label_id("PACK_START"), seq.find_label_id("PACK_END"),
             seq.find_extension_type_id("LABELSET"), seq.find_extension_type_id("LABELINC")};
-        if (ids.start == 0 && ids.end == 0)
+        // A type the sequence never registered matches no link, and id 0
+        // is no type.
+        if ((ids.start == 0 && ids.end == 0) || (ids.set_type == 0 && ids.inc_type == 0))
             return out;
 
         int32_t open = 0;
