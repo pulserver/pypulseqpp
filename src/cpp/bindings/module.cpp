@@ -1655,6 +1655,24 @@ PYBIND11_MODULE(_ext, module)
         "increments, a label.");
 
     module.def(
+        "pack_sections",
+        [](const Sequence& sequence) {
+            std::vector<std::array<int32_t, 2>> found;
+            {
+                py::gil_scoped_release unlocked;
+                found = pulseq::pack_sections(sequence);
+            }
+            py::array_t<int32_t> out(
+                {static_cast<py::ssize_t>(found.size()), static_cast<py::ssize_t>(2)});
+            if (!found.empty())
+                std::memcpy(out.mutable_data(), found.data(), found.size() * sizeof(found[0]));
+            return out;
+        },
+        py::arg("sequence"),
+        "The first and last 1-based block of each section PACK_START and "
+        "PACK_END mark, as an (n, 2) array.");
+
+    module.def(
         "block_k_origins",
         [](const Sequence& sequence, int first, int last,
            std::array<double, 3> carry) {

@@ -18,6 +18,9 @@ def make_label(label: str, type: str, value):  # noqa: A002
     label : str
         Label name. Pulseq's builtin names keep their reference numbering;
         any other name is registered as a custom label on first use.
+        ``PACK_START`` and ``PACK_END`` set to 1 are one-shot markers of a
+        packed section's boundaries; see
+        :meth:`~pypulseqpp.Sequence.pack_sections`.
     type : {'SET', 'INC'}
         ``'SET'`` assigns ``value`` to the label, ``'INC'`` adds it to the
         label's running value.

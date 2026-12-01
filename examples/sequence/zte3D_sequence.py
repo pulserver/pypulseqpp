@@ -188,6 +188,9 @@ def zte3d(
                 seq.add_block(ro.adc, *shell.read[view], *label_events)
             else:
                 seq.add_block(*shell.read[view])
+        wait_close = getattr(ro, "wait_close", None)
+        if wait_close is not None:
+            seq.add_block(wait_close)
 
     # The dummy shells play first, then every shot the undersampling keeps.
     for (shot, acquire), turn in zip(plays, turns, strict=True):

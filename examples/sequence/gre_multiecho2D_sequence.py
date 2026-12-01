@@ -185,6 +185,10 @@ def gre_multiecho2d(
     # Slices one TR cannot hold are dealt round-robin into packets, so the
     # slices of a packet sit a packet count apart and neighbours are never
     # excited back to back.
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     raster = system.block_duration_raster
     shot = ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
@@ -264,7 +268,7 @@ def gre_multiecho2d(
             else:
                 seq.add_block(lobe, ro.adc, *labels(ECO=echo, NOPRESCAN=int(echo > 0)))
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky))
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(pp.make_delay(quiet + pad))
 
     # Every slice sees the same line order, so the RF spoiling phase of a
     # slice's ``k``-th excitation is the schedule's ``k``-th entry.

@@ -407,4 +407,113 @@ namespace pulseq
         return out;
     }
 
+    namespace
+    {
+        /** The label ids and extension types pack_sections looks for. */
+        struct PackIds
+        {
+            int start;
+            int end;
+            int set_type;
+            int inc_type;
+        };
+
+        [[noreturn]] void refuse_marker(
+            const Sequence& seq, int index, int32_t label, bool adding, int32_t value)
+        {
+            const std::string what = adding
+                ? "increments " + seq.label_name(label)
+                : "sets " + seq.label_name(label) + " to " + std::to_string(value);
+            throw std::invalid_argument(
+                "block " + std::to_string(index) + " " + what +
+                "; a boundary is marked by setting it to 1");
+        }
+
+        /**
+         * 1 for a chain link setting PACK_START to 1, 2 for one setting
+         * PACK_END to 1, and 0 for any other link; refuses any other
+         * statement of either.
+         */
+        int pack_marker(const Sequence& seq, const PackIds& ids, const int32_t* link, int index)
+        {
+            const bool setting = link[0] == ids.set_type;
+            const IntTable* carrying = setting ? &seq.label_set_library()
+                : link[0] == ids.inc_type  ? &seq.label_inc_library()
+                                           : nullptr;
+            if (carrying == nullptr || link[1] < 1 || link[1] > carrying->size())
+                return 0;
+            const int32_t* what = carrying->row(link[1]);
+            if (what[1] != ids.start && what[1] != ids.end)
+                return 0;
+            // 0 marks nothing: it is the value expand_repeats sets every
+            // label back to at the head of each repetition.
+            if (setting && what[0] == 0)
+                return 0;
+            if (!setting || what[0] != 1)
+                refuse_marker(seq, index, what[1], !setting, what[0]);
+            return what[1] == ids.start ? 1 : 2;
+        }
+
+        /** Whether block @p index sets PACK_START, and PACK_END, to 1. */
+        std::array<bool, 2> pack_markers(const Sequence& seq, const PackIds& ids, int index)
+        {
+            std::array<bool, 2> found{false, false};
+            const IntTable& links = seq.extensions_library();
+            const int32_t* row = seq.block_events() + static_cast<size_t>(index - 1) * BLOCK_WIDTH;
+            for (int32_t node = row[5]; node > 0 && node <= links.size();)
+            {
+                const int32_t* link = links.row(node);
+                node = link[2];
+                const int marker = pack_marker(seq, ids, link, index);
+                if (marker != 0)
+                    found[static_cast<size_t>(marker - 1)] = true;
+            }
+            return found;
+        }
+    } // namespace
+
+    std::vector<std::array<int32_t, 2>> pack_sections(const Sequence& seq)
+    {
+        std::vector<std::array<int32_t, 2>> out;
+        const PackIds ids{
+            seq.find_label_id("PACK_START"), seq.find_label_id("PACK_END"),
+            seq.find_extension_type_id("LABELSET"), seq.find_extension_type_id("LABELINC")};
+        // A type the sequence never registered matches no link, and id 0
+        // is no type.
+        if ((ids.start == 0 && ids.end == 0) || (ids.set_type == 0 && ids.inc_type == 0))
+            return out;
+
+        int32_t open = 0;
+        const int blocks = seq.num_blocks();
+        for (int index = 1; index <= blocks; ++index)
+        {
+            const auto [starts, ends] = pack_markers(seq, ids, index);
+            // A block opens at its start and closes at its end, so one
+            // carrying both is a section of its own.
+            if (starts)
+            {
+                if (open != 0)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) +
+                        " sets PACK_START while the packed section opened at block " +
+                        std::to_string(open) + " is open");
+                open = index;
+            }
+            if (ends)
+            {
+                if (open == 0)
+                    throw std::invalid_argument(
+                        "block " + std::to_string(index) +
+                        " sets PACK_END while no packed section is open");
+                out.push_back({open, index});
+                open = 0;
+            }
+        }
+        if (open != 0)
+            throw std::invalid_argument(
+                "the packed section opened at block " + std::to_string(open) +
+                " is open after the last block; PACK_END on its last block closes it");
+        return out;
+    }
+
 } // namespace pulseq

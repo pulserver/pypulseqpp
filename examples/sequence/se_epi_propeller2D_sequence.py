@@ -205,13 +205,16 @@ def se_epi_propeller2d(
         [group[i] for i in pp.make_traversal_order(len(group), slice_order)]
         for group in groups
     ]
-    # Each slice of a pass closes with the wait that makes its shot tr / size.
+    # Each slice of a pass closes with the wait that makes its shot tr / size,
+    # holding the silence the blade ends a repetition on (``Opts.quiet_time``),
+    # which its duration counts.
+    quiet = pp.calc_duration(blade.wait_tr) if hasattr(blade, "wait_tr") else 0.0
     waits = {}
     for size in {len(group) for group in passes}:
         pad = 0.0 if tr is None else pp.round_to_raster(tr / size - shot, raster)
-        waits[size] = pp.make_delay(pad) if pad > 0 else None
+        waits[size] = pp.make_delay(quiet + pad) if quiet + pad > 0 else None
     pass_time = {
-        size: size * (shot + (w.delay if w is not None else 0.0))
+        size: size * (shot - quiet + (w.delay if w is not None else 0.0))
         for size, w in waits.items()
     }
     repetition_time = max(pass_time.values())
