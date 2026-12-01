@@ -157,3 +157,28 @@ def test_a_multislice_shot_plays_the_quiet_time_its_duration_counts(tr):
         float(plain.definitions["TR"][0]) + longer
     )
     assert quiet.duration()[0] == pytest.approx(plain.duration()[0] + lines * longer)
+
+
+def test_an_epi3d_gradient_echo_calibration_ends_each_view_on_the_quiet_time():
+    """Each view of the 3D EPI gradient-echo calibration plays its readout's quiet time."""
+    from pypulseqpp.sequences.sequence.epi3D_sequence import epi3d
+
+    common = {
+        "n_x": 32,
+        "n_y": 32,
+        "n_z": 8,
+        "n_acs_y": 4,
+        "n_acs_z": 2,
+        "calibration": "gre",
+        "field_pair": False,
+        "full_k_reference": False,
+    }
+    plain = epi3d(_system(), **common)[0]
+    quiet = epi3d(_system(QUIET), **common)[0]
+    views = 4 * 2
+
+    assert quiet.definitions["Name"].endswith("_calibration")
+    gradient, sample = _silence(quiet)
+    assert gradient >= QUIET - 1e-9
+    assert sample >= QUIET + ADC_BUSY - 1e-9
+    assert quiet.duration()[0] > plain.duration()[0] + views * (QUIET - 1e-9)
