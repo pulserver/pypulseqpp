@@ -6,14 +6,18 @@ __all__ = [
     "AXES",
     "WAVE_MODES",
     "as_tuple",
+    "gradient_end",
     "left_align_rephaser",
     "present",
+    "quiet_delay",
     "solve_delay",
     "solve_rephasing",
     "wave_channels",
 ]
 
 from typing import Any
+
+import numpy as np
 
 import pypulseqpp as pp
 
@@ -106,6 +110,87 @@ def solve_delay(
             f"{minimum * 1e3:.3f} ms this readout can achieve"
         )
     return pp.round_to_raster(max(delay, 0.0), system.block_duration_raster)
+
+
+def gradient_end(grad: Any) -> float:
+    """Return the time (s) from its block's start at which a gradient event returns to zero for the last time.
+
+    A trapezoid ends with its fall. A shaped gradient ends at the corner or
+    sample after the last one that is not zero, or at its end where it ends
+    away from zero. A gradient that is zero throughout ends at 0.
+
+    Parameters
+    ----------
+    grad : GradEvent
+        A trapezoid, extended trapezoid or arbitrary gradient.
+
+    Returns
+    -------
+    float
+        The time, delay included (s).
+    """
+    if grad.type == "trap":
+        return pp.calc_duration(grad) if float(grad.amplitude) != 0.0 else 0.0
+    waveform = np.asarray(grad.waveform, dtype=float)
+    active = np.flatnonzero(waveform != 0.0)
+    if active.size == 0:
+        return 0.0
+    last = int(active[-1])
+    if last + 1 < waveform.size:
+        return float(grad.delay) + float(np.asarray(grad.tt)[last + 1])
+    return pp.calc_duration(grad)
+
+
+def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
+    """Return the delay (s) after the blocks of ``seq`` that ends them on ``system.quiet_time`` of silence.
+
+    The silence counts from where the last gradient returns to zero for the
+    last time (:func:`gradient_end`), the last RF pulse ends plus
+    ``system.rf_busy_time``, and the last readout's last sample ends plus
+    ``system.adc_busy_time``.
+
+    Parameters
+    ----------
+    seq : pypulseqpp.Sequence
+        The blocks the delay follows.
+    system : pypulseqpp.Opts
+        System limits, read for the quiet and busy times and the block
+        duration raster; a system without a quiet time asks for none.
+
+    Returns
+    -------
+    float
+        Delay on the block duration raster (s); zero when the blocks already
+        end on the silence.
+    """
+    quiet = float(getattr(system, "quiet_time", 0.0))
+    if quiet <= 0.0:
+        return 0.0
+    rf_busy = float(getattr(system, "rf_busy_time", 0.0))
+    adc_busy = float(getattr(system, "adc_busy_time", 0.0))
+    durations = seq.block_durations
+    end = start = float(seq.duration()[0])
+    last = 0.0
+    for index in range(len(durations), 0, -1):
+        start -= durations[index]
+        if start + durations[index] <= last:
+            break
+        block = seq.get_block(index)
+        ends = [
+            gradient_end(g) for g in (block.gx, block.gy, block.gz) if g is not None
+        ]
+        if block.rf is not None:
+            ends.append(float(block.rf.delay) + float(block.rf.shape_dur) + rf_busy)
+        if block.adc is not None:
+            adc = block.adc
+            ends.append(
+                float(adc.delay) + int(adc.num_samples) * float(adc.dwell) + adc_busy
+            )
+        last = max([last, *(start + e for e in ends)])
+    missing = quiet - (end - last)
+    if missing <= 1e-12:
+        return 0.0
+    return pp.ceil_to_raster(missing, system.block_duration_raster)
 
 
 def left_align_rephaser(gz_reph: Any, occupied: tuple[str, ...], owner: str):

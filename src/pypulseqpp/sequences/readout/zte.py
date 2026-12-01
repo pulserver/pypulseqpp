@@ -14,7 +14,7 @@ import pypulseqpp as pp
 
 from ..._angles import calc_projection_shell, calc_raga_size
 from .._module import SequenceModule
-from ._common import AXES, solve_delay
+from ._common import AXES, quiet_delay, solve_delay
 
 #: Fraction of ``max_grad`` a spoke may reach.
 _READOUT_GRAD_MARGIN = 0.95
@@ -106,6 +106,10 @@ class ZteReadout(SequenceModule):
     g_read : list of list of GradEvent
         Per view, the plateau under the acquisition followed by the turn onto
         the next view; the last entry slews to zero instead.
+    wait_close : DelayEvent
+        Delay after the last view that ends the shell on the system's quiet
+        time (:class:`~pypulseqpp.Opts`), counted from the last sample and the
+        ramp to zero. Absent where the shell already ends on it.
     adc : AdcEvent
         The acquisition, delayed past the gap.
     adc_labels : LabelSetEvent or list of LabelSetEvent
@@ -346,6 +350,11 @@ class ZteReadout(SequenceModule):
         for view in range(len(directions)):
             self.seq.add_block(rf, *played.hold[view])
             self.seq.add_block(adc, *played.read[view], *adc_labels)
+        close = quiet_delay(self.seq, system)
+        if close:
+            wait_close = pp.make_delay(close)
+            self.seq.add_block(wait_close)
+            self.register(wait_close=wait_close)
 
         self.register(
             g_ramp=played.ramp,

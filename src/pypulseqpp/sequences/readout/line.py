@@ -16,6 +16,7 @@ from ._common import (
     as_tuple,
     left_align_rephaser,
     present,
+    quiet_delay,
     solve_delay,
     solve_rephasing,
     wave_channels,
@@ -155,7 +156,9 @@ class _LineReadout(SequenceModule):
         every echo but the last (after the readout lobe of a bipolar train,
         after the rewinder of a monopolar one).
     wait_tr : DelayEvent
-        Present only when ``tr`` exceeds the minimum.
+        Present when ``tr`` exceeds the duration of the blocks: above the
+        minimum, or at it where the system's quiet time
+        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
     echo_time : float
         Time from the RF centre to the first echo (s), on the block raster.
     echo_spacing : float
@@ -488,8 +491,9 @@ class _LineReadout(SequenceModule):
 
         self.seq.add_block(*_rewinder)
 
-        tr_min = self.seq.duration()[0]
-        tr_delay = solve_delay(tr, tr_min, "TR", system)
+        quiet = quiet_delay(self.seq, system)
+        tr_min = self.seq.duration()[0] + quiet
+        tr_delay = quiet + solve_delay(tr, tr_min, "TR", system)
         if tr_delay:
             wait_tr = pp.make_delay(tr_delay)
             self.seq.add_block(wait_tr)

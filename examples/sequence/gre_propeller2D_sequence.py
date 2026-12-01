@@ -148,6 +148,10 @@ def gre_propeller2d(
     # raster, and on the last slice of a packet whatever is left of the TR.
     raster = system.block_duration_raster
     spoil = pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = ro.duration + spoil + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     n_packets = -(-n_slices // per_packet)
@@ -210,7 +214,7 @@ def gre_propeller2d(
         seq.add_block(ro.gx, *([] if view is None else [ro.adc]), rotation)
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), rotation)
         seq.add_block(gz_spoil)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(pp.make_delay(quiet + pad))
 
     played = [None] * n_dummy + views
     phases = pp.make_rf_spoiling_schedule(

@@ -118,6 +118,18 @@ carry the lengthened pulse, and a sequence solves its TE and TR from them.
 Spectral, two-dimensional and multiband pulses are designed as given, since
 their duration sets what they select.
 
+A system's `quiet_time` is the silence a readout module ends each repetition
+on: no gradient for that long before its end, no RF pulse within
+`rf_busy_time` more and no sample within `adc_busy_time` more. A scanner that
+pauses between the stored segments it plays back to back needs it at their
+joins. The line, EPI, non-Cartesian and FSE readouts add what their blocks
+leave short of it to `wait_tr`, so their shortest TR and their `duration`
+include it; a sequence function that closes a shot with a delay of its own
+plays it in that delay. A balanced SSFP readout ends its rewinders that long
+before the next excitation and lengthens the encode window by as much, so
+that TE stays TR/2 and its shortest TR grows by twice the quiet time where
+the rewinders set it. A ZTE readout ends each shell on it with `wait_close`.
+
 An adiabatic pulse's duration sets its sweep rate instead. At a fixed swept
 bandwidth the peak that meets its adiabaticity at the sweep's centre falls as
 $\sqrt{\mathtt{adiabaticity}/\mathtt{duration}}$, so

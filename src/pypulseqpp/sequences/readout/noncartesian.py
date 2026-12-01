@@ -22,7 +22,7 @@ import numpy as np
 import pypulseqpp as pp
 
 from .._module import SequenceModule
-from ._common import AXES, left_align_rephaser, present, solve_delay
+from ._common import AXES, left_align_rephaser, present, quiet_delay, solve_delay
 from ._trajectories import NonCartesianGradient, Rosette, Spiral
 
 _READOUT_GRAD_MARGIN = 0.8
@@ -157,7 +157,10 @@ class _RadialReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        Present only when ``te`` or ``tr`` exceeds the minimum.
+        ``wait_te`` is present only when ``te`` exceeds the minimum;
+        ``wait_tr`` when ``tr`` exceeds the duration of an arm's blocks: above
+        the minimum, or at it where the system's quiet time
+        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
     echo_time : float
         Echo time from the RF centre to the centre crossing (s).
     echo_spacing : float
@@ -339,8 +342,9 @@ class _RadialReadout(_ArmedReadout):
             if gz_spoil is not None:
                 self.seq.add_block(gz_spoil)
 
-        tr_min = self.seq.duration()[0] / n_arms
-        tr_delay = solve_delay(tr, tr_min, "TR", system)
+        quiet = quiet_delay(self.seq, system)
+        arm_span = self.seq.duration()[0] / n_arms
+        tr_delay = quiet + solve_delay(tr, arm_span + quiet, "TR", system)
         wait_tr = None
         if tr_delay:
             wait_tr = pp.make_delay(tr_delay)
@@ -351,7 +355,7 @@ class _RadialReadout(_ArmedReadout):
         self.echo_time = te_base + wait_span + reph_block + lead
         self.echo_spacing = block_span if n_echoes > 1 else 0.0
         self.center = self.echo_time + rf_center
-        self.duration = tr_min + tr_delay
+        self.duration = arm_span + tr_delay
         self.bandwidth_hz = 1.0 / dwell
         self.n_samples = n_samples
         self.readout_duration = readout_duration
@@ -561,7 +565,10 @@ class NonCartesianReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        Present only when ``te`` or ``tr`` exceeds the minimum.
+        ``wait_te`` is present only when ``te`` exceeds the minimum;
+        ``wait_tr`` when ``tr`` exceeds the duration of an arm's blocks: above
+        the minimum, or at it where the system's quiet time
+        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
     trajectory : NonCartesianGradient
         The interleaf, for its k-space path and timings.
     echo_time : float
@@ -759,8 +766,9 @@ class NonCartesianReadout(_ArmedReadout):
             if gz_spoil is not None:
                 self.seq.add_block(gz_spoil)
 
-        tr_min = self.seq.duration()[0] / len(arms)
-        tr_delay = solve_delay(tr, tr_min, "TR", system)
+        quiet = quiet_delay(self.seq, system)
+        arm_span = self.seq.duration()[0] / len(arms)
+        tr_delay = quiet + solve_delay(tr, arm_span + quiet, "TR", system)
         wait_tr = None
         if tr_delay:
             wait_tr = pp.make_delay(tr_delay)
@@ -772,7 +780,7 @@ class NonCartesianReadout(_ArmedReadout):
         self.echo_time = te_base + wait_span + reph_block + lead
         self.echo_spacing = block_span if n_echoes > 1 else 0.0
         self.center = self.echo_time + rf_center
-        self.duration = tr_min + tr_delay
+        self.duration = arm_span + tr_delay
         self.bandwidth_hz = 1.0 / float(adc.dwell)
         self.n_samples = int(adc.num_samples)
         # Where in the window k passes through zero: the first sample of a
