@@ -647,8 +647,10 @@ one; empty for the first line, which <code class="docutils literal notranslate">
 present only with <code class="docutils literal notranslate"><span class="pre">echo_shifts</span></code> above 1. The caller lengthens it by
 <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">*</span> <span class="pre">echo_shift_step</span></code> on shot <code class="docutils literal notranslate"><span class="pre">s</span></code> and shortens <code class="docutils literal notranslate"><span class="pre">wait_tr</span></code> by the
 same amount.</p></li>
-<li><p><strong>wait_tr</strong> (<em>DelayEvent</em>) – Present when <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceeds the minimum, or when <code class="docutils literal notranslate"><span class="pre">echo_shifts</span></code> is
-above 1, in which case it holds the longest shift.</p></li>
+<li><p><strong>wait_tr</strong> (<em>DelayEvent</em>) – Present when <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceeds the minimum, when <code class="docutils literal notranslate"><span class="pre">echo_shifts</span></code> is above
+1, in which case it holds the longest shift, or where the system’s
+quiet time (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>) asks for silence the blocks do
+not end on, which it then holds as well.</p></li>
 <li><p><strong>etl</strong> (<em>int</em>) – Lines per repetition.</p></li>
 <li><p><strong>esp</strong> (<em>float</em>) – Echo spacing (s).</p></li>
 <li><p><strong>echo_times</strong> (<em>numpy.ndarray</em>) – Echo time of each line (s) from the RF centre, without echo shift.</p></li>

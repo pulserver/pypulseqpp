@@ -546,7 +546,10 @@ block; <code class="docutils literal notranslate"><span class="pre">None</span><
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Field of view per encoded axis, readout first (m).</p></li>
 <li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size per encoded axis, readout first.</p></li>
 <li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Repetition time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as possible; a longer TR is
-added evenly either side of the echo, so TE stays at TR/2.</p></li>
+added evenly either side of the echo, so TE stays at TR/2. Unbridged,
+the rewinders end the system’s quiet time (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>)
+before the next excitation, and the shortest TR holds it on both
+sides of the echo.</p></li>
 <li><p><strong>half_flip_prep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Build <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code> for the half-flip preparation. Requires the
 acquisition block after the echo to be at least as long as the
 excitation block after the pulse centre. False when the caller ramps

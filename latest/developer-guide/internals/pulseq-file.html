@@ -668,6 +668,20 @@ remains in force until it is set or incremented again, so the file contains
 one row where a counter changes rather than one row per block.
 <a class="reference internal" href="../../generated/pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a> evaluates the block table in
 order and returns the running values.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> and <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> are markers rather than state. Set to 1 on a
+block, <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> opens a packed section at the block’s start and
+<code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> closes the open section at its block’s end. A packed section is
+a run of consecutive blocks that an interpreter grouping blocks into stored
+segments keeps in one segment, from the block setting <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> to the
+block setting <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code>, both included. A block setting both is a section
+of its own; <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> on one block and <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> on the next make two
+contiguous sections; setting either to 0 marks nothing.
+<a class="reference internal" href="../../generated/pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pack_sections()</span></code></a> returns the first and last block
+of each section and refuses a start while a section is open, an end while
+none is, a section still open after the last block, any other value and an
+increment. Whether a boundary falls where an interpreter can cut the
+sequence, such as where every gradient is at rest, is the interpreter’s
+condition and is not checked here.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ROTATIONS</span></code></dt><dd><p>A quaternion that rotates the block’s gradients from its channel axes onto
 its logical axes. A prescription rotation is composed after it, and
@@ -683,7 +697,9 @@ extension.</p>
 </dl>
 <p>Builtin label ids follow the reference order. Names beyond that table are
 stored in the <code class="docutils literal notranslate"><span class="pre">CustomLabels</span></code> definition in assignment order; no custom section
-is added.</p>
+is added. <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> and <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> are such names. PyPulseq and the
+reference toolbox resolve a name against the builtin table alone, so they
+refuse a file holding any custom label.</p>
 </section>
 <section id="definitions-and-instances">
 <h2>Definitions and instances<a class="headerlink" href="#definitions-and-instances" title="Link to this heading">#</a></h2>

@@ -495,7 +495,10 @@
 <span class="sd">        Matrix size per encoded axis, readout first.</span>
 <span class="sd">    tr : float, default=None</span>
 <span class="sd">        Repetition time (s). ``None`` is as short as possible; a longer TR is</span>
-<span class="sd">        added evenly either side of the echo, so TE stays at TR/2.</span>
+<span class="sd">        added evenly either side of the echo, so TE stays at TR/2. Unbridged,</span>
+<span class="sd">        the rewinders end the system's quiet time (:class:`~pypulseqpp.Opts`)</span>
+<span class="sd">        before the next excitation, and the shortest TR holds it on both</span>
+<span class="sd">        sides of the echo.</span>
 <span class="sd">    half_flip_prep : bool, default=True</span>
 <span class="sd">        Build ``wait_prep`` for the half-flip preparation. Requires the</span>
 <span class="sd">        acquisition block after the echo to be at least as long as the</span>
@@ -660,13 +663,13 @@
         <span class="c1"># What the read axis does outside the acquisition: down off the</span>
         <span class="c1"># plateau and back onto it, carrying the echo to k = 0 on the way.</span>
         <span class="n">entry_area</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">readout_duration</span>
-        <span class="n">gx_rew</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid_area</span><span class="p">(</span>
+        <span class="n">gx_rew</span><span class="p">,</span> <span class="n">rew_times</span><span class="p">,</span> <span class="n">rew_amplitudes</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid_area</span><span class="p">(</span>
             <span class="n">area</span><span class="o">=-</span><span class="n">amplitude</span> <span class="o">*</span> <span class="p">(</span><span class="n">flat_span</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">readout_duration</span><span class="p">),</span>
             <span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
             <span class="n">grad_start</span><span class="o">=</span><span class="n">amplitude</span><span class="p">,</span>
             <span class="n">grad_end</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
             <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
-        <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="p">)</span>
         <span class="n">entry_times</span><span class="p">,</span> <span class="n">entry_amplitudes</span> <span class="o">=</span> <span class="n">_vertices</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">entry_area</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">amplitude</span><span class="p">)</span>
 
         <span class="n">rf_center</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rf</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">rf</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
@@ -786,23 +789,49 @@
 
         <span class="c1"># TE = TR/2 puts the echo as far after the pulse centre as the next</span>
         <span class="c1"># pulse centre is after the echo, which is one equation between the two</span>
-        <span class="c1"># windows either side of the excitation block.</span>
+        <span class="c1"># windows either side of the excitation block. The rewinders end the</span>
+        <span class="c1"># system's quiet time before the next excitation, and the last sample</span>
+        <span class="c1"># that and its busy time before it, so the encode window grows by as</span>
+        <span class="c1"># much as the rewind window does.</span>
         <span class="n">offset</span> <span class="o">=</span> <span class="p">(</span><span class="n">flat_span</span> <span class="o">-</span> <span class="n">readout_duration</span><span class="p">)</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rf_center</span> <span class="o">-</span> <span class="n">excite_span</span>
+        <span class="n">quiet</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="mf">0.0</span>
+            <span class="k">if</span> <span class="n">bridge</span>
+            <span class="k">else</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"quiet_time"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">raster</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">after_adc</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">quiet</span>
+            <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"adc_busy_time"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+            <span class="o">-</span> <span class="p">(</span><span class="n">flat_span</span> <span class="o">-</span> <span class="n">n_samples</span> <span class="o">*</span> <span class="n">dwell</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">rewind_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
-            <span class="nb">max</span><span class="p">(</span><span class="n">rewind_floor</span><span class="p">,</span> <span class="n">encode_floor</span> <span class="o">-</span> <span class="n">offset</span><span class="p">),</span> <span class="n">raster</span>
+            <span class="nb">max</span><span class="p">(</span>
+                <span class="n">rewind_floor</span> <span class="o">+</span> <span class="n">quiet</span><span class="p">,</span>
+                <span class="n">encode_floor</span> <span class="o">-</span> <span class="n">offset</span><span class="p">,</span>
+                <span class="n">after_adc</span> <span class="k">if</span> <span class="n">quiet</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">raster</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">tr_min</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rewind_span</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">flat_span</span> <span class="o">+</span> <span class="n">excite_span</span>
         <span class="n">rewind_span</span> <span class="o">+=</span> <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span>
             <span class="mf">0.5</span> <span class="o">*</span> <span class="n">solve_delay</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="n">tr_min</span><span class="p">,</span> <span class="s2">"TR"</span><span class="p">,</span> <span class="n">system</span><span class="p">),</span> <span class="n">raster</span>
         <span class="p">)</span>
         <span class="n">encode_span</span> <span class="o">=</span> <span class="n">rewind_span</span> <span class="o">+</span> <span class="n">offset</span>
+        <span class="n">lobe_span</span> <span class="o">=</span> <span class="n">rewind_span</span> <span class="o">-</span> <span class="n">quiet</span>
+        <span class="k">if</span> <span class="n">quiet</span><span class="p">:</span>
+            <span class="n">gx_rew</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid</span><span class="p">(</span>
+                <span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
+                <span class="n">times</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rew_times</span><span class="p">,</span> <span class="n">rewind_span</span><span class="p">),</span>
+                <span class="n">amplitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rew_amplitudes</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+                <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="n">gy_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_phase_encoding</span><span class="p">(</span>
             <span class="s2">"y"</span><span class="p">,</span> <span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">encode_span</span>
         <span class="p">)</span>
         <span class="n">gy_rew</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span>
             <span class="n">pp</span><span class="o">.</span><span class="n">make_phase_encoding</span><span class="p">(</span>
-                <span class="s2">"y"</span><span class="p">,</span> <span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">rewind_span</span>
+                <span class="s2">"y"</span><span class="p">,</span> <span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">lobe_span</span>
             <span class="p">),</span>
             <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span>
         <span class="p">)</span>
@@ -820,10 +849,10 @@
             <span class="n">gz_close</span><span class="o">.</span><span class="n">delay</span> <span class="o">=</span> <span class="n">rewind_span</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">close_times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">gz_pre</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">post_area</span><span class="p">,</span> <span class="n">encode_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
-            <span class="n">gz_rew</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">pre_area</span><span class="p">,</span> <span class="n">rewind_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
+            <span class="n">gz_rew</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">pre_area</span><span class="p">,</span> <span class="n">lobe_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
             <span class="n">gz_partition</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">step_z</span><span class="p">,</span> <span class="n">encode_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
-            <span class="n">gz_partition_rew</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">-</span><span class="n">step_z</span><span class="p">,</span> <span class="n">rewind_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
+            <span class="n">gz_partition_rew</span> <span class="o">=</span> <span class="n">_lobe</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">-</span><span class="n">step_z</span><span class="p">,</span> <span class="n">lobe_span</span><span class="p">,</span> <span class="n">ramp</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">gz_partition</span><span class="o">=</span><span class="n">gz_partition</span><span class="p">,</span> <span class="n">gz_partition_rew</span><span class="o">=</span><span class="n">gz_partition_rew</span><span class="p">)</span>
 
         <span class="n">gx</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid</span><span class="p">(</span>

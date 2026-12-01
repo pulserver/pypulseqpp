@@ -584,6 +584,9 @@ of a shell; one event per axis.</p></li>
 dead-time gap.</p></li>
 <li><p><strong>g_read</strong> (<em>list of list of GradEvent</em>) – Per view, the plateau under the acquisition followed by the turn onto
 the next view; the last entry slews to zero instead.</p></li>
+<li><p><strong>wait_close</strong> (<em>DelayEvent</em>) – Delay after the last view that ends the shell on the system’s quiet
+time (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>), counted from the last sample and the
+ramp to zero. Absent where the shell already ends on it.</p></li>
 <li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition, delayed past the gap.</p></li>
 <li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
 <li><p><strong>shot_rotations</strong> (<em>numpy.ndarray</em>) – Rotations about z <code class="docutils literal notranslate"><span class="pre">(n_shots,</span> <span class="pre">3,</span> <span class="pre">3)</span></code> that map the shell onto the spoke

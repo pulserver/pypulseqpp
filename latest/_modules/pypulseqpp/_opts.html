@@ -495,9 +495,22 @@
 <span class="sd">    excitation and refocusing modules lengthen a pulse that would exceed</span>
 <span class="sd">    :data:`MAX_B1_DERATE` of it.</span>
 
+<span class="sd">    ``quiet_time`` is the silence, in s, a readout module ends each repetition</span>
+<span class="sd">    on, and each shell of a ZTE readout: no gradient in the last</span>
+<span class="sd">    ``quiet_time``, no RF pulse within ``rf_busy_time`` more and no readout</span>
+<span class="sd">    sample within ``adc_busy_time`` more. A scanner that pauses between the</span>
+<span class="sd">    stored segments it plays back to back needs it at their joins, and the</span>
+<span class="sd">    modules' shortest TR includes it. Zero, the default, asks for none.</span>
+
 <span class="sd">    Importing pypulseqpp installs these defaults for PyPulseq factories.</span>
 <span class="sd">    Constructing Opts alone does not change the shared default; use</span>
 <span class="sd">    set_as_default or reset_default.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``max_b1`` is not positive or ``b1_unit`` is not one listed, or a</span>
+<span class="sd">        quiet or busy time is negative.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -531,6 +544,9 @@
         <span class="n">B0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_b1</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">b1_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"uT"</span><span class="p">,</span>
+        <span class="n">quiet_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">rf_busy_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">adc_busy_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Every raster is passed on explicitly rather than left None, which</span>
         <span class="c1"># upstream would fill from the shared default -- and the shared</span>
@@ -554,6 +570,11 @@
             <span class="n">B0</span><span class="o">=</span><span class="n">B0</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">max_b1</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">max_b1</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_b1_to_hz</span><span class="p">(</span><span class="n">max_b1</span><span class="p">,</span> <span class="n">b1_unit</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">quiet_time</span><span class="p">,</span> <span class="n">rf_busy_time</span><span class="p">,</span> <span class="n">adc_busy_time</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"quiet_time and the busy times must not be negative"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">quiet_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">quiet_time</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rf_busy_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rf_busy_time</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">adc_busy_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">adc_busy_time</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Opts.reset_default">
 <a class="viewcode-back" href="../../generated/pypulseqpp.Opts.reset_default.html#pypulseqpp.Opts.reset_default">[docs]</a>

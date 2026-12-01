@@ -461,6 +461,7 @@
     <span class="n">as_tuple</span><span class="p">,</span>
     <span class="n">left_align_rephaser</span><span class="p">,</span>
     <span class="n">present</span><span class="p">,</span>
+    <span class="n">quiet_delay</span><span class="p">,</span>
     <span class="n">solve_delay</span><span class="p">,</span>
     <span class="n">wave_channels</span><span class="p">,</span>
 <span class="p">)</span>
@@ -594,7 +595,9 @@
 <span class="sd">    adc_labels : LabelSetEvent or list of LabelSetEvent</span>
 <span class="sd">        One per name in ``labels``.</span>
 <span class="sd">    wait_tr : DelayEvent</span>
-<span class="sd">        Present only when ``tr`` exceeds the minimum.</span>
+<span class="sd">        Present when ``tr`` exceeds the duration of the blocks: above the</span>
+<span class="sd">        minimum, or at it where the system's quiet time</span>
+<span class="sd">        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.</span>
 <span class="sd">    esp : float</span>
 <span class="sd">        Echo spacing (s).</span>
 <span class="sd">    esp_first : float</span>
@@ -937,8 +940,9 @@
                 <span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx_bridge_post</span><span class="p">,</span> <span class="n">gy_rew</span><span class="p">,</span> <span class="o">*</span><span class="n">present</span><span class="p">(</span><span class="n">gz_rew</span><span class="p">))</span>
 
-        <span class="n">tr_min</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">duration</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">tr_delay</span> <span class="o">=</span> <span class="n">solve_delay</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="n">tr_min</span><span class="p">,</span> <span class="s2">"TR"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+        <span class="n">quiet</span> <span class="o">=</span> <span class="n">quiet_delay</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+        <span class="n">tr_min</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">duration</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">quiet</span>
+        <span class="n">tr_delay</span> <span class="o">=</span> <span class="n">quiet</span> <span class="o">+</span> <span class="n">solve_delay</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="n">tr_min</span><span class="p">,</span> <span class="s2">"TR"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">tr_delay</span><span class="p">:</span>
             <span class="n">wait_tr</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">tr_delay</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">wait_tr</span><span class="p">)</span>

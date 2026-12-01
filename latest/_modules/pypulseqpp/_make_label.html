@@ -464,6 +464,9 @@
 <span class="sd">    label : str</span>
 <span class="sd">        Label name. Pulseq's builtin names keep their reference numbering;</span>
 <span class="sd">        any other name is registered as a custom label on first use.</span>
+<span class="sd">        ``PACK_START`` and ``PACK_END`` set to 1 are one-shot markers of a</span>
+<span class="sd">        packed section's boundaries; see</span>
+<span class="sd">        :meth:`~pypulseqpp.Sequence.pack_sections`.</span>
 <span class="sd">    type : {'SET', 'INC'}</span>
 <span class="sd">        ``'SET'`` assigns ``value`` to the label, ``'INC'`` adds it to the</span>
 <span class="sd">        label's running value.</span>

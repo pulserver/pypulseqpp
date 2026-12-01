@@ -1393,6 +1393,68 @@
         <span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="Sequence.pack_sections">
+<a class="viewcode-back" href="../../generated/pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pack_sections</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the packed sections the ``PACK_START`` and ``PACK_END`` labels mark.</span>
+
+<span class="sd">        A packed section is a run of consecutive blocks an interpreter is to</span>
+<span class="sd">        keep together: one that groups blocks into stored segments plays the</span>
+<span class="sd">        section from one segment. The two labels are one-shot markers set to</span>
+<span class="sd">        1 on a block. ``PACK_START`` opens a section at the start of its</span>
+<span class="sd">        block and ``PACK_END`` closes the open section at the end of its</span>
+<span class="sd">        block, so a section runs from the block setting one to the block</span>
+<span class="sd">        setting the other, both included. A block setting both is a section</span>
+<span class="sd">        of its own; ``PACK_END`` on one block and ``PACK_START`` on the next</span>
+<span class="sd">        make two contiguous sections.</span>
+
+<span class="sd">        Setting either to 0 marks nothing, so the value</span>
+<span class="sd">        :meth:`expand_repeats` sets every label back to at the head of a</span>
+<span class="sd">        repetition leaves the sections as they were. The value a marker keeps</span>
+<span class="sd">        in :meth:`evaluate_labels` afterwards carries no meaning, and</span>
+<span class="sd">        :meth:`label_blocks` lists a block setting 0 as well: a marker is set</span>
+<span class="sd">        on its block alone, not cleared, and not written through</span>
+<span class="sd">        :class:`~pypulseqpp.sequences.Labels`, which omits an unchanged</span>
+<span class="sd">        value. Both are custom labels, carried by name in text and binary</span>
+<span class="sd">        files.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        NDArray[np.int32]</span>
+<span class="sd">            ``(n, 2)``: the first and last 1-based block of each section,</span>
+<span class="sd">            both included, in block order; empty when no block sets either</span>
+<span class="sd">            label to 1.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If a block sets ``PACK_START`` while a section is open, sets</span>
+<span class="sd">            ``PACK_END`` while none is, sets either to a value other than 0 or</span>
+<span class="sd">            1 or increments either, or if a section is still open after the</span>
+<span class="sd">            last block.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Whether a boundary falls where an interpreter can cut the sequence,</span>
+<span class="sd">        such as where every gradient is at rest, is the interpreter's</span>
+<span class="sd">        condition and is not checked here.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">        &gt;&gt;&gt; seq = pp.Sequence(pp.Opts())</span>
+<span class="sd">        &gt;&gt;&gt; start = pp.make_label("PACK_START", "SET", 1)</span>
+<span class="sd">        &gt;&gt;&gt; end = pp.make_label("PACK_END", "SET", 1)</span>
+<span class="sd">        &gt;&gt;&gt; _ = seq.add_block(pp.make_delay(1e-3), start)</span>
+<span class="sd">        &gt;&gt;&gt; _ = seq.add_block(pp.make_delay(1e-3), end)</span>
+<span class="sd">        &gt;&gt;&gt; _ = seq.add_block(pp.make_delay(1e-3), start, end)</span>
+<span class="sd">        &gt;&gt;&gt; _ = seq.add_block(pp.make_delay(1e-3))</span>
+<span class="sd">        &gt;&gt;&gt; seq.pack_sections().tolist()</span>
+<span class="sd">        [[1, 2], [3, 3]]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_cxx</span><span class="o">.</span><span class="n">pack_sections</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="p">))</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_range_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">block_range</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the blocks a time range or a block range names, 1-based."""</span>
         <span class="k">if</span> <span class="n">block_range</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">time_range</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
