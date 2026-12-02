@@ -39,6 +39,7 @@ from ._opts import (
     MAX_GRAD_DERATE,
     MAX_SLEW_DERATE,
     apply_system_derates,
+    calc_rf_dead_time,
     cap_system,
     default_system,
 )

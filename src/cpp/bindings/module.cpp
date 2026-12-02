@@ -1141,13 +1141,15 @@ PYBIND11_MODULE(_ext, module)
            double adc_dead_time,
            double adc_samples_divisor,
            double max_freq_offset,
-           double larmor) {
+           double larmor,
+           double rf_min_unblank_time) {
             pulseq::TimingLimits limits;
             limits.rf_raster_time = rf_raster_time;
             limits.grad_raster_time = grad_raster_time;
             limits.adc_raster_time = adc_raster_time;
             limits.block_duration_raster = block_duration_raster;
             limits.rf_dead_time = rf_dead_time;
+            limits.rf_min_unblank_time = rf_min_unblank_time;
             limits.rf_ringdown_time = rf_ringdown_time;
             limits.adc_dead_time = adc_dead_time;
             limits.adc_samples_divisor = adc_samples_divisor;
@@ -1166,6 +1168,7 @@ PYBIND11_MODULE(_ext, module)
         py::arg("rf_dead_time") = 0.0, py::arg("rf_ringdown_time") = 0.0,
         py::arg("adc_dead_time") = 0.0, py::arg("adc_samples_divisor") = 1.0,
         py::arg("max_freq_offset") = 0.0, py::arg("larmor") = 42576000.0 * 1.5,
+        py::arg("rf_min_unblank_time") = 0.0,
         "Every timing problem in the sequence, one dict per finding.");
 
     module.def(

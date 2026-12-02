@@ -16,7 +16,7 @@ import math
 import numpy as np
 
 from . import _events
-from ._opts import default_system
+from ._opts import calc_rf_dead_time, default_system
 
 ADIABATIC_PULSE_TYPES = ("hypsec", "wurst", "bir4", "goia_wurst")
 
@@ -248,7 +248,7 @@ def make_adiabatic_pulse(
     peak = bandwidth / slice_thickness
     n_ramp = max(1, math.ceil(peak / slew / raster - 1e-9))
     ramp_time = n_ramp * raster
-    rf_delay = max(delay, system.rf_dead_time)
+    rf_delay = max(delay, calc_rf_dead_time(system, n_raw * dwell))
     gz_delay = 0.0
     if rf_delay > ramp_time:
         gz_delay = math.ceil((rf_delay - ramp_time) / raster - 1e-9) * raster

@@ -8,7 +8,9 @@ Event setters do not revalidate hardware limits.
 
 from __future__ import annotations
 
+import copy as _copy
 import functools
+import inspect as _inspect
 import re
 from collections.abc import Callable
 from contextlib import suppress as _suppress
@@ -21,6 +23,7 @@ from pypulseq.utils.tracing import trace as _pp_trace
 from pypulseq.utils.tracing import trace_enabled as _pp_trace_enabled
 
 from . import _ext as _cxx
+from ._opts import calc_rf_dead_time as _calc_rf_dead_time
 
 # Only the factories are listed, because ``pypulseqpp.SLOTTED`` is built from
 # this list. ``convert``, ``as_namespace`` and ``interoperating`` are imported
@@ -364,8 +367,44 @@ def _make_arbitrary_grad(
     return grad
 
 
+def _unblanked(factory: Callable[..., Any]) -> Callable[..., Any]:
+    """Lay a pulse out with its own dead time, :func:`pypulseqpp.calc_rf_dead_time`.
+
+    Upstream's factory delays a pulse by ``system.rf_dead_time``. A pulse
+    shorter than ``system.rf_min_unblank_time`` is made again under a copy of
+    the system whose dead time is the pulse's own, so that a slice-selection
+    gradient the factory returns is delayed with it. The delay asked for is
+    raised to that dead time beforehand: upstream warns only where it is under
+    ``rf_dead_time``, as without the unblanking.
+    """
+    signature = _inspect.signature(factory)
+
+    @functools.wraps(factory)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        made = factory(*args, **kwargs)
+        rf = made[0] if isinstance(made, tuple) else made
+        system = kwargs.get("system")
+        bound = None
+        if system is None and args:
+            bound = signature.bind(*args, **kwargs)
+            system = bound.arguments.get("system")
+        system = system or _pp.Opts.default
+        if not getattr(system, "rf_min_unblank_time", 0.0) > float(rf.shape_dur):
+            return made
+        dead = _calc_rf_dead_time(system, float(rf.shape_dur))
+        if bound is None:
+            bound = signature.bind(*args, **kwargs)
+        unblanked = _copy.copy(system)
+        unblanked.rf_dead_time = dead
+        bound.arguments["system"] = unblanked
+        bound.arguments["delay"] = max(float(bound.arguments.get("delay", 0.0)), dead)
+        return factory(*bound.args, **bound.kwargs)
+
+    return wrapper
+
+
 make_adc = _converting(_pp.make_adc)
-make_adiabatic_pulse = _converting(_pp.make_adiabatic_pulse)
+make_adiabatic_pulse = _converting(_unblanked(_pp.make_adiabatic_pulse))
 
 
 def make_arbitrary_grad(
@@ -455,13 +494,13 @@ def make_arbitrary_grad(
     )
 
 
-make_arbitrary_rf = _converting(_pp.make_arbitrary_rf)
-make_block_pulse = _converting(_pp.make_block_pulse)
+make_arbitrary_rf = _converting(_unblanked(_pp.make_arbitrary_rf))
+make_block_pulse = _converting(_unblanked(_pp.make_block_pulse))
 make_delay = _converting(_pp.make_delay)
 make_digital_output_pulse = _converting(_pp.make_digital_output_pulse)
 make_extended_trapezoid = _converting(_pp.make_extended_trapezoid)
-make_gauss_pulse = _converting(_pp.make_gauss_pulse)
-make_sinc_pulse = _converting(_pp.make_sinc_pulse)
+make_gauss_pulse = _converting(_unblanked(_pp.make_gauss_pulse))
+make_sinc_pulse = _converting(_unblanked(_pp.make_sinc_pulse))
 make_soft_delay = _converting(_pp.make_soft_delay)
 make_trapezoid = _converting(_pp.make_trapezoid)
 make_trigger = _converting(_pp.make_trigger)

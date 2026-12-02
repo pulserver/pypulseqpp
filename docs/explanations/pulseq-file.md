@@ -114,7 +114,7 @@ the scanner can address, which the timing check verifies.
 
   <details><summary>Show code and tests</summary>
 
-  Code: {meth}`~pypulseqpp.Sequence.check_timing`. Tests: *a ramp between two gradient ticks is reported*; *a dwell between two ADC ticks is reported*; *a pulse starting inside the RF dead time is reported*; *a gradient left on before the block ends is reported* (`test_check_timing.py`).
+  Code: {meth}`~pypulseqpp.Sequence.check_timing`. Tests: *a ramp between two gradient ticks is reported*; *a dwell between two ADC ticks is reported*; *a pulse starting inside the RF dead time is reported*; *a gradient left on before the block ends is reported* (`test_check_timing.py`); *the timing check holds a short pulse to its own dead time* (`test_rf_unblank.py`).
 
   </details>
 - **Finds the shortest dwell on both the ADC and gradient rasters, and reports the bandwidth achieved.**

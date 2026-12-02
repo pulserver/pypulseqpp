@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from . import _events
-from ._opts import default_system
+from ._opts import calc_rf_dead_time, default_system
 from ._rf_pulses import DEFAULT_DURATION, _play_slr, _slr_sample_count
 from ._slr import design_gslider, design_hadamard, design_slr
 
@@ -347,7 +347,9 @@ def make_pins_pulse(
         centre = total / 2
     else:
         centre = int(np.argmax(np.abs(rotations))) * period + hard / 2
-    start = raster * math.ceil(max(delay, system.rf_dead_time) / raster - 1e-9)
+    start = raster * math.ceil(
+        max(delay, calc_rf_dead_time(system, total)) / raster - 1e-9
+    )
     rf = _events.make_arbitrary_rf(
         signal=signal,
         flip_angle=flip_angle,

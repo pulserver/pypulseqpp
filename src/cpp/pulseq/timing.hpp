@@ -30,6 +30,11 @@ namespace pulseq
         double block_duration_raster = 10e-6;
 
         double rf_dead_time = 0.0;
+        /**
+         * The shortest pulse whose dead time is `rf_dead_time` alone: a
+         * pulse of duration d is held to rf_dead_time + max(0, this - d).
+         */
+        double rf_min_unblank_time = 0.0;
         double rf_ringdown_time = 0.0;
         double adc_dead_time = 0.0;
 

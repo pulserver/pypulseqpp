@@ -94,9 +94,10 @@ class ZteReadout(SequenceModule):
     Attributes
     ----------
     rf : RfEvent
-        The pulse, delayed by the transmit dead time. It is non-selective and
-        short, because it plays on a gradient and its bandwidth has to cover
-        the spoke.
+        The pulse, delayed by its dead time with the receiver set up before
+        it (:func:`pypulseqpp.calc_rf_dead_time`, the readout following it
+        closely). It is non-selective and short, because it plays on a
+        gradient and its bandwidth has to cover the spoke.
     g_ramp : list of GradEvent
         Ramp from zero to the first view's gradient, played once at the head
         of a shell; one event per axis.
@@ -267,8 +268,17 @@ class ZteReadout(SequenceModule):
         # until the transmit has rung down and the receiver has woken. The
         # block boundary goes at the end of the ringdown and the receiver's own
         # dead time is the ADC's delay, so neither pays for the other; anything
-        # further the caller asked for is held before the boundary.
-        rf.delay = max(float(rf.delay), system.rf_dead_time)
+        # further the caller asked for is held before the boundary. A readout
+        # this close has its receiver set up before the pulse, which the
+        # pulse's dead time leaves room for.
+        rf.delay = max(
+            float(rf.delay),
+            pp.calc_rf_dead_time(
+                system,
+                float(rf.shape_dur),
+                adc_gap=float(rf.ringdown_time) + dead_time_s,
+            ),
+        )
         rf_center = float(rf.delay) + float(rf.center)
         adc_delay = system.adc_dead_time
         hold_span = pp.ceil_to_raster(

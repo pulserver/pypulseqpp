@@ -372,11 +372,25 @@ after it, and `adc_dead_time` before and after an acquisition window. None of th
 a quantization constraint, so a sequence can satisfy every raster and still
 violate them.
 
+A pulse's own dead time also depends on the pulse. A transmitter that stays
+unblanked a least time around each pulse unblanks a short one earlier, so a
+pulse of duration $d$ needs
+$\mathtt{rf\_dead\_time} + \max(0, \mathtt{rf\_min\_unblank\_time} - d)$
+before it in its block. A receiver whose readout starts less than
+`adc_setup_window` after a pulse's end may be set up before the pulse, which
+needs `adc_setup_time` more. {func}`~pypulseqpp.calc_rf_dead_time` returns the
+sum. The RF factories lay a pulse out with the first two terms, delaying a
+slice-selection gradient with it, and the ZTE readout adds the third for its
+pulse. `rf_min_unblank_time`, `adc_setup_time` and `adc_setup_window` are zero
+by default.
+
 `check_timing` reports both classes. Raster violations appear as `RASTER`;
 chain violations appear as `RF_DEAD_TIME`, `RF_RINGDOWN_TIME`, `ADC_DEAD_TIME`
-and `POST_ADC_DEAD_TIME`. The same pass also reports `BLOCK_DURATION_MISMATCH`,
-`NEGATIVE_DELAY`, `GRADIENT_START_DELAY`, `GRADIENT_END_NONZERO`, the
-soft-delay consistency conditions, and `ADC_SAMPLES_DIVISOR` where a vendor
+and `POST_ADC_DEAD_TIME`. `RF_DEAD_TIME` holds a pulse to its own dead time
+without the receiver's set-up, which depends on the block after the pulse.
+The same pass also reports `BLOCK_DURATION_MISMATCH`, `NEGATIVE_DELAY`,
+`GRADIENT_START_DELAY`, `GRADIENT_END_NONZERO`, the soft-delay consistency
+conditions, and `ADC_SAMPLES_DIVISOR` where a vendor
 requires the sample count to be divisible by a fixed factor.
 
 It also applies three conditions that are not timing in the raster sense. It

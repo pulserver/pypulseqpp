@@ -11,7 +11,7 @@ import numpy as np
 import pypulseq as _pp
 
 from . import _events
-from ._opts import default_system
+from ._opts import calc_rf_dead_time, default_system
 from ._slr import design_slr
 
 
@@ -44,6 +44,9 @@ def make_ptx_pulse(
         Complex waveforms, ``(num_channels, num_samples)``, in Hz. Played as
         given: nothing is scaled to a flip angle, since with several channels
         the flip depends on each channel's B1 map.
+    delay : float, default=0.0
+        Delay of the pulse in its block, in s; raised to its dead time,
+        :func:`calc_rf_dead_time` of one channel's duration.
     dwell : float, default=0.0
         Sample spacing, in s; ``system.rf_raster_time`` when zero.
     center : float, default=None
@@ -86,7 +89,7 @@ def make_ptx_pulse(
         signal=waveforms.reshape(-1),
         flip_angle=0.0,
         no_signal_scaling=True,
-        delay=delay,
+        delay=max(float(delay), calc_rf_dead_time(system, samples * dwell)),
         dwell=dwell,
         freq_offset=freq_offset,
         phase_offset=phase_offset,
@@ -307,8 +310,9 @@ def make_spokes_pulse(
     axes : (str, str, str), default=('x', 'y', 'z')
         Gradient channels of the two in-plane axes, then of slice selection.
     delay : float, default=0.0
-        Delay before the pulse and its gradients, in s; raised to
-        ``system.rf_dead_time`` and rounded up to the gradient raster.
+        Delay before the pulse and its gradients, in s; raised to the
+        pulse's dead time (:func:`calc_rf_dead_time`) and rounded up to the
+        gradient raster.
 
     Returns
     -------
@@ -443,7 +447,9 @@ def make_spokes_pulse(
         sign = -sign
     total = start_of_lobe
 
-    begin = raster * math.ceil(max(delay, system.rf_dead_time) / raster - 1e-9)
+    begin = raster * math.ceil(
+        max(delay, calc_rf_dead_time(system, total)) / raster - 1e-9
+    )
     waveforms = np.zeros((maps.shape[0], round(total / dwell)), dtype=np.complex128)
     for j, plateau in enumerate(plateaus):
         first = round(plateau / dwell)
