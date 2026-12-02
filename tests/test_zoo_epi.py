@@ -1301,6 +1301,59 @@ def test_a_3d_field_pair_at_a_given_tr_repeats_at_that_tr():
         assert scan.prescan(half).definitions["TR"][0] == pytest.approx(3.0)
 
 
+def repetition_durations(seq):
+    """The duration of each repetition of ``seq`` (s), in play order."""
+    size, _ = seq.repetition()
+    durations = seq.libraries().block_durations
+    return [
+        float(durations[at : at + size].sum()) for at in range(0, len(durations), size)
+    ]
+
+
+CALIBRATED = {
+    "2D fleet": lambda **kw: scan2d(n_slices=2, **kw),
+    "2D fleet, fat saturation": lambda **kw: scan2d(fat_saturation=True, **kw),
+    "2D gre": lambda **kw: scan2d(calibration="gre", **kw),
+    "2D gre, fat saturation": lambda **kw: scan2d(
+        calibration="gre", fat_saturation=True, **kw
+    ),
+    "3D fleet": lambda **kw: scan3d(**kw),
+    "3D gre": lambda **kw: scan3d(calibration="gre", **kw),
+}
+
+
+@pytest.mark.parametrize("case", CALIBRATED)
+def test_a_calibration_period_no_longer_than_a_repetition_writes_the_same_files(
+    case, tmp_path
+):
+    shortest = CALIBRATED[case]()
+    repetition = min(repetition_durations(shortest.prescan("calibration")))
+    held = CALIBRATED[case](calibration_period=repetition)
+    for name, scan in (("default", shortest), ("held", held)):
+        for index, seq in enumerate(scan.chain):
+            seq.write(str(tmp_path / f"{name}{index}.seq"))
+
+    for index in range(len(shortest.chain)):
+        default = (tmp_path / f"default{index}.seq").read_bytes()
+        assert (tmp_path / f"held{index}.seq").read_bytes() == default
+
+
+@pytest.mark.parametrize("case", CALIBRATED)
+def test_a_longer_calibration_period_lengthens_each_calibration_repetition_to_it(case):
+    shortest = CALIBRATED[case]()
+    period = 3 * min(repetition_durations(shortest.prescan("calibration"))) + 7e-6
+    held = CALIBRATED[case](calibration_period=period)
+    raster = held.system.block_duration_raster
+
+    played = repetition_durations(held.prescan("calibration"))
+    assert played == pytest.approx([pp.ceil_to_raster(period, raster)] * len(played))
+    for before, after in zip(shortest.chain, held.chain, strict=True):
+        if before.definitions["Name"].endswith("_calibration"):
+            assert after.num_blocks >= before.num_blocks
+            continue
+        assert after.duration()[0] == before.duration()[0]
+
+
 @pytest.mark.parametrize("calibration", ["fleet", "gre"])
 def test_every_3d_excitation_is_rf_spoiled_and_read_at_its_own_phase(calibration):
     """Consecutive excitations of each 3D file step their phase by a growing 117 degrees, and each readout follows its excitation."""

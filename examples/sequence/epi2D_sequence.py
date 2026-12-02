@@ -432,6 +432,7 @@ def epi2d(
     readout_oversampling: float = 1.0,
     n_acs_y: int = 24,
     calibration: str = "fleet",
+    calibration_period: float | None = None,
     volume_output: bool = False,
     phase_reference: bool = False,
     navigator_lines: int | None = None,
@@ -561,6 +562,12 @@ def epi2d(
         The calibration: FLEET,
         segmented EPI at the imaging train's echo spacing, or a gradient echo
         per line.
+    calibration_period : float or None, default=None
+        Least period (s) of a calibration repetition: a FLEET shot, or a
+        gradient-echo line, each with its fat preparation. A shorter one is
+        closed by a longer wait, so its gradients heat the coil less.
+        ``None``, and a period no longer than the repetition, play it at its
+        shortest.
     volume_output : bool, default=False
         Play a digital output on ``OUTPUT_CHANNEL`` at the first
         excitation of every volume, dummy volumes included.
@@ -661,6 +668,7 @@ def epi2d(
         "readout_oversampling": readout_oversampling,
         "n_acs_y": n_acs_y,
         "calibration": calibration,
+        "calibration_period": calibration_period,
         "volume_output": volume_output,
         "phase_reference": phase_reference,
         "navigator_lines": navigator_lines,
@@ -726,6 +734,7 @@ def _designed(
     readout_oversampling: float = 1.0,
     n_acs_y: int = 24,
     calibration: str = "fleet",
+    calibration_period: float | None = None,
     volume_output: bool = False,
     phase_reference: bool = False,
     navigator_lines: int | None = None,
@@ -1176,6 +1185,22 @@ def _designed(
         ]
         return prep, wait
 
+    def held(probe, prep: list = ()) -> float:
+        """Return the wait (s) that lengthens a calibration repetition to ``calibration_period``.
+
+        ``probe(seq)`` adds one repetition at its shortest to ``seq``, without
+        the blocks of ``prep``, which play before it.
+        """
+        if calibration_period is None:
+            return 0.0
+        repetition = pp.Sequence(system)
+        for module in prep:
+            for block in module.blocks:
+                repetition.add_block(*block)
+        probe(repetition)
+        played = float(repetition.duration()[0])
+        return max(pp.ceil_to_raster(calibration_period - played, raster), 0.0)
+
     def define(seq: pp.Sequence, **definitions) -> None:
         # Every file of the chain places its slices, so a reconstruction reads
         # a prescan's geometry from the prescan, and each acquiring file states
@@ -1233,6 +1258,12 @@ def _designed(
         prep, wait = calibration_prep(
             lambda probe: calibration_kernel(probe, sequences.Labels(), 0, acs_lines[0])
         )
+        wait += held(
+            lambda probe: calibration_kernel(
+                probe, sequences.Labels(), 0, acs_lines[0], wait=wait
+            ),
+            prep,
+        )
         for s in order:
             for count, line in enumerate(acs_lines):
                 calibration_kernel(
@@ -1255,6 +1286,13 @@ def _designed(
                 probe, sequences.Labels(), acs, starts[0], 0, 0.0, [], raster
             )
         )
+        pad = raster + wait
+        pad += held(
+            lambda probe: shot_blocks(
+                probe, sequences.Labels(), acs, starts[0], 0, 0.0, [], pad
+            ),
+            prep,
+        )
         for s in order:
             offset = single.selection_amplitude * positions[s]
             phases = map(_spoiling_phase, itertools.count())
@@ -1268,7 +1306,7 @@ def _designed(
                     0,
                     offset,
                     labels(SLC=s, SEG=0, SET=0, PHASECORR=1) if reference else [],
-                    raster + wait,
+                    pad,
                     reference=reference,
                     prep=prep,
                     phase=next(phases),
@@ -1290,7 +1328,7 @@ def _designed(
                         shot,
                         offset,
                         flags,
-                        raster + wait,
+                        pad,
                         acquire=True,
                         reversed_encode=bool(polarity),
                         prep=prep,

@@ -280,6 +280,7 @@ def epi3d(
     n_acs_y: int = 32,
     n_acs_z: int = 32,
     calibration: str = "fleet",
+    calibration_period: float | None = None,
     volume_output: bool = False,
     phase_reference: bool = False,
     navigator_lines: int | None = None,
@@ -386,6 +387,11 @@ def epi3d(
     calibration : {'fleet', 'gre'}, default='fleet'
         The calibration: FLEET, segmented EPI at
         the imaging train's echo spacing, or a gradient echo per view.
+    calibration_period : float or None, default=None
+        Least period (s) of a calibration repetition: a FLEET shot, or a
+        gradient-echo view. A shorter one is closed by a longer wait, so its
+        gradients heat the coil less. ``None``, and a period no longer than
+        the repetition, play it at its shortest.
     volume_output : bool, default=False
         Play a digital output on ``OUTPUT_CHANNEL`` at the first
         excitation of every volume, dummy volumes included.
@@ -467,6 +473,7 @@ def epi3d(
         "n_acs_y": n_acs_y,
         "n_acs_z": n_acs_z,
         "calibration": calibration,
+        "calibration_period": calibration_period,
         "volume_output": volume_output,
         "phase_reference": phase_reference,
         "navigator_lines": navigator_lines,
@@ -571,6 +578,7 @@ def _designed(
     n_acs_y,
     n_acs_z,
     calibration,
+    calibration_period,
     volume_output,
     phase_reference,
     navigator_lines,
@@ -775,8 +783,9 @@ def _designed(
         labels: sequences.Labels,
         view: tuple[int, int],
         phase: float,
+        extra: float = 0.0,
     ) -> None:
-        """Add one gradient echo at ``(line, partition)``, excited and read at RF phase ``phase``."""
+        """Add one gradient echo at ``(line, partition)``, excited and read at RF phase ``phase``, closed ``extra`` (s) later than at its shortest."""
         line, partition = view
         gre.rf.phase_offset = gre.adc.phase_offset = phase
         gre.adc_labels[0].value, gre.adc_labels[1].value = line, partition
@@ -794,14 +803,32 @@ def _designed(
             gre.gx_spoil, pp.scale_grad(gre.gy_rew, ky), pp.scale_grad(gre.gz_rew, kz)
         )
         wait_tr = getattr(gre, "wait_tr", None)
-        if wait_tr is not None:
-            seq.add_block(wait_tr)
+        closing = (0.0 if wait_tr is None else wait_tr.delay) + extra
+        if closing > 0:
+            seq.add_block(
+                wait_tr if wait_tr is not None and not extra else pp.make_delay(closing)
+            )
+
+    def held(probe) -> float:
+        """Return the wait (s) that lengthens a calibration repetition to ``calibration_period``.
+
+        ``probe(seq)`` adds one repetition at its shortest to ``seq``.
+        """
+        if calibration_period is None:
+            return 0.0
+        repetition = pp.Sequence(system)
+        probe(repetition)
+        played = float(repetition.duration()[0])
+        return max(pp.ceil_to_raster(calibration_period - played, raster), 0.0)
 
     def calibrate() -> pp.Sequence:
         """Design the gradient-echo calibration over the central rectangle."""
         seq, labels = pp.Sequence(system), sequences.Labels()
+        extra = held(
+            lambda probe: calibration_kernel(probe, sequences.Labels(), views[0], 0.0)
+        )
         for view, phase in zip(views, spoiling(len(views)), strict=True):
-            calibration_kernel(seq, labels, view, phase)
+            calibration_kernel(seq, labels, view, phase, extra)
         define(
             seq,
             Name=f"{NAME}_calibration",
@@ -815,6 +842,11 @@ def _designed(
         seq, labels = pp.Sequence(system), sequences.Labels()
         starts = list(lines_y[:acs_shots])
         phases = iter(spoiling(FLEET_DUMMY_SHOTS + 2 * len(partitions) * len(starts)))
+        pad = raster + held(
+            lambda probe: shot_blocks(
+                probe, sequences.Labels(), acs, starts[0], n_z // 2, 0, [], raster
+            )
+        )
         for dummy in range(FLEET_DUMMY_SHOTS):
             reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
             shot_blocks(
@@ -825,7 +857,7 @@ def _designed(
                 n_z // 2,
                 0,
                 labels(SEG=0, SET=0, PHASECORR=1) if reference else [],
-                raster,
+                pad,
                 reference=reference,
                 phase=next(phases),
             )
@@ -845,7 +877,7 @@ def _designed(
                             SET=polarity,
                             **({"PHASECORR": 0} if phase_reference else {}),
                         ),
-                        raster,
+                        pad,
                         acquire=True,
                         reversed_encode=bool(polarity),
                         phase=next(phases),
