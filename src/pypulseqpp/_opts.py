@@ -8,6 +8,7 @@ __all__ = [
     "MAX_SLEW_DERATE",
     "Opts",
     "apply_system_derates",
+    "calc_rf_dead_time",
     "cap_system",
     "default_system",
 ]
@@ -56,6 +57,19 @@ class Opts(_pp.Opts):
     stored segments it plays back to back needs it at their joins, and the
     modules' shortest TR includes it. Zero, the default, asks for none.
 
+    ``rf_dead_time`` is the least delay of an RF pulse in its block, and
+    ``rf_min_unblank_time`` the shortest pulse that needs no more: a
+    transmitter that stays unblanked a least time around each pulse unblanks
+    a shorter one earlier, so a pulse of duration ``d`` starts at least
+    ``rf_dead_time + max(0, rf_min_unblank_time - d)`` into its block. A
+    readout that starts less than ``adc_setup_window`` after the end of a
+    pulse has its receiver set up before that pulse, which delays the pulse
+    by ``adc_setup_time`` more. :func:`calc_rf_dead_time` returns the sum;
+    the RF factories and the sequence modules lay pulses out with it, and
+    :func:`check_timing` holds a pulse to all but the receiver's part, which
+    depends on the block after it. Zero, the default for all three, adds
+    nothing to ``rf_dead_time``.
+
     Importing pypulseqpp installs these defaults for PyPulseq factories.
     Constructing Opts alone does not change the shared default; use
     set_as_default or reset_default.
@@ -64,7 +78,7 @@ class Opts(_pp.Opts):
     ------
     ValueError
         If ``max_b1`` is not positive or ``b1_unit`` is not one listed, or a
-        quiet or busy time is negative.
+        quiet, busy, unblank or receiver set-up time is negative.
 
     Examples
     --------
@@ -101,6 +115,9 @@ class Opts(_pp.Opts):
         quiet_time: float = 0.0,
         rf_busy_time: float = 0.0,
         adc_busy_time: float = 0.0,
+        rf_min_unblank_time: float = 0.0,
+        adc_setup_time: float = 0.0,
+        adc_setup_window: float = 0.0,
     ) -> None:
         # Every raster is passed on explicitly rather than left None, which
         # upstream would fill from the shared default -- and the shared
@@ -129,6 +146,13 @@ class Opts(_pp.Opts):
         self.quiet_time = float(quiet_time)
         self.rf_busy_time = float(rf_busy_time)
         self.adc_busy_time = float(adc_busy_time)
+        if min(rf_min_unblank_time, adc_setup_time, adc_setup_window) < 0.0:
+            raise ValueError(
+                "rf_min_unblank_time, adc_setup_time and adc_setup_window must not be negative"
+            )
+        self.rf_min_unblank_time = float(rf_min_unblank_time)
+        self.adc_setup_time = float(adc_setup_time)
+        self.adc_setup_window = float(adc_setup_window)
 
     @classmethod
     def reset_default(cls) -> None:
@@ -162,6 +186,55 @@ def default_system(system: _pp.Opts | None) -> _pp.Opts:
     True
     """
     return _pp.Opts.default if system is None else system
+
+
+def calc_rf_dead_time(
+    system: _pp.Opts | None, duration: float, *, adc_gap: float | None = None
+) -> float:
+    """Return the least delay, in s, of an RF pulse of ``duration`` in its block.
+
+    ``system.rf_dead_time``, plus what the pulse is shorter than
+    ``system.rf_min_unblank_time``, plus ``system.adc_setup_time`` where a
+    readout starts less than ``system.adc_setup_window`` after the pulse's
+    end. A system without these attributes, a plain ``pypulseq.Opts`` among
+    them, adds nothing to its ``rf_dead_time``.
+
+    Parameters
+    ----------
+    system : Opts or None
+        System limits; the shared default when ``None``.
+    duration : float
+        Duration of the pulse, in s.
+    adc_gap : float, default=None
+        Time from the end of the pulse to the start of the readout after it,
+        in s; ``None`` when no readout follows it closely.
+
+    Returns
+    -------
+    float
+        The least delay of the pulse in its block, in s.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(rf_dead_time=120e-6, rf_min_unblank_time=100e-6,
+    ...                  adc_setup_time=24e-6, adc_setup_window=84e-6)
+    >>> round(pp.calc_rf_dead_time(system, 1e-3) * 1e6, 3)
+    120.0
+    >>> round(pp.calc_rf_dead_time(system, 10e-6) * 1e6, 3)
+    210.0
+    >>> round(pp.calc_rf_dead_time(system, 10e-6, adc_gap=20e-6) * 1e6, 3)
+    234.0
+    """
+    system = default_system(system)
+    dead = float(system.rf_dead_time) + max(
+        0.0, float(getattr(system, "rf_min_unblank_time", 0.0)) - float(duration)
+    )
+    if adc_gap is not None and float(adc_gap) < float(
+        getattr(system, "adc_setup_window", 0.0)
+    ):
+        dead += float(getattr(system, "adc_setup_time", 0.0))
+    return dead
 
 
 #: Fraction of the gradient amplitude limit a designed waveform may reach.

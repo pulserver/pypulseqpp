@@ -42,7 +42,8 @@ modify their argument.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.Opts` | Gradient and slew limits with units, peak B1 `max_b1` with its unit, rasters, dead times, `gamma`, `B0`, and the `quiet_time` a repetition ends on with the `rf_busy_time` and `adc_busy_time` it counts from | `Opts` holding limits in Hz/m, Hz/m/s, `max_b1` in Hz and rasters and times in s | System limits and rasters. |
+| {obj}`~pypulseqpp.Opts` | Gradient and slew limits with units, peak B1 `max_b1` with its unit, rasters, dead times with the `rf_min_unblank_time` a short pulse pays and the `adc_setup_time` and `adc_setup_window` of a readout close after a pulse, `gamma`, `B0`, and the `quiet_time` a repetition ends on with the `rf_busy_time` and `adc_busy_time` it counts from | `Opts` holding limits in Hz/m, Hz/m/s, `max_b1` in Hz and rasters and times in s | System limits and rasters. |
+| {obj}`~pypulseqpp.calc_rf_dead_time` | `Opts`, pulse duration (s), gap to a readout after it (s) | Least delay of the pulse in its block (s) | A pulse's own dead time. |
 | {obj}`~pypulseqpp.default_system` | `Opts` or `None` | The argument, or the shared default `Opts` | Default-system resolution. |
 | {obj}`~pypulseqpp.apply_system_derates` | `Opts`, gradient, slew and peak-B1 fractions | `Opts` copy, limits scaled from base values | Derated design limits. |
 | {obj}`~pypulseqpp.cap_system` | `Opts`, gradient, slew and peak-B1 ceilings with their units | `Opts` copy, limits lowered to the ceilings | Capped design limits. |

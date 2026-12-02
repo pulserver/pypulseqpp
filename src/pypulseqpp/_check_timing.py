@@ -66,6 +66,12 @@ def check_timing(seq) -> tuple[bool, list[SimpleNamespace]]:
 
     Notes
     -----
+    An RF pulse's delay is held to its own dead time,
+    ``rf_dead_time + max(0, rf_min_unblank_time - duration)``, which an
+    ``RF_DEAD_TIME`` finding reports as ``dead_time``. The receiver set-up of
+    :func:`calc_rf_dead_time` is not held: it depends on the block after the
+    pulse.
+
     Records TotalDuration when absent or invalidated by a sequence edit.
     An existing duration loaded from a file is checked, not overwritten.
 
@@ -93,6 +99,7 @@ def check_timing(seq) -> tuple[bool, list[SimpleNamespace]]:
         adc_raster_time=_limit(system, "adc_raster_time", 100e-9),
         block_duration_raster=_limit(system, "block_duration_raster", 10e-6),
         rf_dead_time=_limit(system, "rf_dead_time", 0.0),
+        rf_min_unblank_time=_limit(system, "rf_min_unblank_time", 0.0),
         rf_ringdown_time=_limit(system, "rf_ringdown_time", 0.0),
         adc_dead_time=_limit(system, "adc_dead_time", 0.0),
         adc_samples_divisor=_limit(system, "adc_samples_divisor", 1.0),

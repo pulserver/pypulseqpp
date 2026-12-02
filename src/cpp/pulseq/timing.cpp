@@ -100,6 +100,8 @@ namespace pulseq
             double extent = 0.0;
             /** What a gradient is left at when it stops; zero for anything else. */
             double last = 0.0;
+            /** An RF pulse's duration, its shape's; zero for anything else. */
+            double duration = 0.0;
         };
 
         std::vector<double> decompressed(const ShapeLibrary& shapes, int id)
@@ -199,6 +201,7 @@ namespace pulseq
                 }
 
                 v.extent = delay + shape_dur + limits.rf_ringdown_time;
+                v.duration = shape_dur;
             }
             return out;
         }
@@ -549,14 +552,19 @@ namespace pulseq
             {
                 const double* rrow = seq.rf_library().row(rf_id);
                 const double delay = rrow[5];
-                if (delay - limits.rf_dead_time < -kEps)
+                /* A pulse shorter than the least unblanked time is unblanked
+                 * the difference earlier. */
+                const double dead =
+                    limits.rf_dead_time +
+                    std::max(0.0, limits.rf_min_unblank_time - rf[rf_id].duration);
+                if (delay - dead < -kEps)
                 {
                     TimingFinding f;
                     f.event = "rf";
                     f.field = "delay";
                     f.error_type = "RF_DEAD_TIME";
                     f.value = delay;
-                    f.dead_time = limits.rf_dead_time;
+                    f.dead_time = dead;
                     report.push_back(f);
                 }
                 /* The pulse ends at its last sample, which is half a raster

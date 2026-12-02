@@ -142,7 +142,8 @@ class SpatialSaturation(RfModule):
         # thicknesses, which makes bands of different thickness different
         # pulses (one pulse is what a scanner's RF listing holds for them).
         lead = pp.ceil_to_raster(
-            max(system.rf_dead_time, gz.rise_time), system.grad_raster_time
+            max(pp.calc_rf_dead_time(system, float(rf_prep.shape_dur)), gz.rise_time),
+            system.grad_raster_time,
         )
         rf_prep.delay = lead
         gz.delay = pp.round_to_raster(lead - gz.rise_time, system.grad_raster_time)
