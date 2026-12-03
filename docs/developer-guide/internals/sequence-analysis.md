@@ -100,11 +100,16 @@ power (Hz²) and RMS amplitude (Hz), as MATLAB Pulseq's `calcRfPower`, resampled
 at `dt`; the energy does not depend on `dt`.
 {meth}`~pypulseqpp.Sequence.calc_rf_power` returns mean power, peak power, RMS
 and energy over all blocks or a 1-based inclusive `block_range`; with
-`window_duration` the energy, mean power and RMS are the largest over runs of
-whole blocks no longer than the window, each divided by it. A dynamic pTx
-pulse is read as the root-sum-square of its channels, so channel powers add and
-never cancel. The values are relative: divide the RMS by gamma for tesla and
-the powers by gamma squared. SAR is {func}`~pypulseqpp.safety.check_sar`.
+`window_duration` the energy, mean power and RMS are the largest over windows
+that long, each starting at a block and rounded up to the whole blocks it
+overlaps, and are divided by the window. A block that begins where a window
+ends is outside it, so a window of `k` repetitions holds `k` repetitions'
+pulses; block durations are summed in whole picoseconds for that comparison.
+MATLAB counts that block too whenever its floating-point sum of the durations
+does not exceed the window. A dynamic pTx pulse is read as the root-sum-square
+of its channels, so channel powers add and never cancel. The values are
+relative: divide the RMS by gamma for tesla and the powers by gamma squared.
+SAR is {func}`~pypulseqpp.safety.check_sar`.
 
 ## Field-of-view transform
 

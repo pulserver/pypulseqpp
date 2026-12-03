@@ -1444,8 +1444,9 @@ class Sequence:
         block_range : Sequence[int], default=None
             First and last block, 1-based and inclusive; all by default.
         window_duration : float, default=None
-            Seconds. Energy, mean power and rms are then the largest over runs
-            of whole blocks no longer than this, each divided by it.
+            Seconds. Energy, mean power and rms are then the largest over
+            windows this long, each starting at a block and rounded up to the
+            whole blocks it overlaps, and are divided by it.
 
         Returns
         -------
@@ -1464,6 +1465,12 @@ class Sequence:
         dynamic pTx pulse as the root-sum-square of its channels. The values
         are relative: divide ``rf_rms`` by gamma for tesla and the powers by
         gamma squared. :func:`pypulseqpp.safety.check_sar` gives SAR.
+
+        A block that begins where a window ends is outside it, so a window of
+        ``k`` repetitions holds ``k`` repetitions' pulses; block durations are
+        summed in whole picoseconds for that comparison. MATLAB Pulseq counts
+        that block too whenever its floating-point sum of the durations does
+        not exceed the window.
 
         Examples
         --------

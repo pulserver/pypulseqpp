@@ -78,7 +78,7 @@ the rotations and the prescription the sequence holds.
 
   <details><summary>Show code and tests</summary>
 
-  Code: {meth}`~pypulseqpp.Sequence.calc_rf_power`, {func}`~pypulseqpp.calc_rf_power`. Tests: *ptx channels add their powers and never cancel*; *the sequence power sums its pulses*; *a window keeps its loudest stretch* (`test_rf_power.py`).
+  Code: {meth}`~pypulseqpp.Sequence.calc_rf_power`, {func}`~pypulseqpp.calc_rf_power`. Tests: *ptx channels add their powers and never cancel*; *the sequence power sums its pulses*; *a window keeps its loudest stretch*; *a window holds the pulses of the blocks it overlaps* (`test_rf_power.py`).
 
   </details>
 - **Scales, translates and rotates the field of view of a finished sequence.**
