@@ -56,11 +56,20 @@ class RfOverlapLayout:
     previous echo's rewinders end in; zero plays them whole before it. A
     selective pulse (``fse.gz_ref``) holds the partition axis through its
     block, so the partition rewinder ends before it.
+
+    Under a system with a quiet time (:class:`~pypulseqpp.Opts`), the train is
+    one packed section (:meth:`~pypulseqpp.Sequence.pack_sections`), from the
+    excitation block (``PACK_START``) to the last rewinding block
+    (``PACK_END``): an echo with zero encodes and a read lobe shorter than its
+    window joins the next refocusing block with every gradient at rest.
     """
 
     def __init__(self, fse, overlap, system):
         self.fse = fse
         self.overlap = overlap
+        packs = getattr(system, "quiet_time", 0.0) > 0.0
+        self.pack_start = pp.make_label("PACK_START", "SET", 1) if packs else None
+        self.pack_end = pp.make_label("PACK_END", "SET", 1) if packs else None
         raster = system.block_duration_raster
         selective = fse.gz_ref is not None
         exspan = pp.calc_duration(fse.rf, *_present(fse.gz))
@@ -185,6 +194,7 @@ class RfOverlapLayout:
             *_present(self.excitation_x),
             *_present(self.fse.gz),
             *labels,
+            *_present(self.pack_start),
         )
 
     def refocusing(self, sequence, first, previous_ky, previous_kz):
@@ -205,7 +215,9 @@ class RfOverlapLayout:
     def rewinding(self, sequence, ky, kz, last):
         if last:
             sequence.add_block(
-                self.fse.gx_bridge_post, *self.encoded(self.final, ky, kz)
+                self.fse.gx_bridge_post,
+                *self.encoded(self.final, ky, kz),
+                *_present(self.pack_end),
             )
         else:
             sequence.add_block(self.head_x, *self.encoded(self.head, ky, kz))

@@ -37,11 +37,12 @@ class _FseReadout(SequenceModule):
     A 2D train spaces its echoes uniformly from the excitation onward. A 3D
     train is packed: the read prephaser shares the excitation block, and the
     tail of the prephaser and of each echo's rewinders plays in the next
-    refocusing pulse's dead time, beyond its ringdown, so every refocusing
-    block opens on the gradient of the block before it and the echo spacing
-    is shorter by twice that overlap. Its first interval may be longer than
-    the others (``esp_first``); a caller designing the refocusing angles
-    models it.
+    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is
+    shorter by twice that overlap. Under a system with a quiet time, from its
+    excitation block to its last rewinding block it is one packed section
+    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).
+    Its first interval may be longer than the others (``esp_first``); a
+    caller designing the refocusing angles models it.
 
     Parameters
     ----------
