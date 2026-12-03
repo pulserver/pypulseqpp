@@ -44,6 +44,29 @@ def test_a_crusher_can_ride_a_gradient_that_is_already_running(system, grad_star
     assert float(np.trapezoid(amplitudes, times)) == pytest.approx(4.0 / 5e-3, rel=1e-6)
 
 
+@pytest.mark.parametrize("grad_start", [0.0, 3e5])
+def test_a_crusher_on_every_channel_has_the_corners_upstream_solves_for(
+    system, grad_start
+):
+    from pypulseq.make_extended_trapezoid_area import make_extended_trapezoid_area
+
+    _, times, amplitudes = make_extended_trapezoid_area(
+        area=4.0 / 5e-3,
+        channel="x",
+        grad_start=grad_start,
+        grad_end=0.0,
+        system=system,
+    )
+
+    for channel in "xyzx":
+        crusher, at, played = pp.make_crusher(
+            4.0, 5e-3, channel, grad_start=grad_start, system=system
+        )
+        assert crusher.channel == channel
+        np.testing.assert_array_equal(at, times)
+        np.testing.assert_array_equal(played, amplitudes)
+
+
 def test_a_crusher_refuses_a_meaningless_voxel(system):
     for cycles, voxel in ((4.0, 0.0), (4.0, -1e-3), (0.0, 5e-3)):
         with pytest.raises(ValueError):
