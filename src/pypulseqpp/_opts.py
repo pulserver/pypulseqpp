@@ -54,7 +54,9 @@ class Opts(_pp.Opts):
     ``quiet_time``, no RF pulse within ``rf_busy_time`` more and no readout
     sample within ``adc_busy_time`` more. A scanner that pauses between the
     stored segments it plays back to back needs it at their joins, and the
-    modules' shortest TR includes it. Zero, the default, asks for none.
+    modules' shortest TR includes it; under it, a 3D fast-spin-echo train is
+    also marked as one packed section (:meth:`Sequence.pack_sections`). Zero,
+    the default, asks for none.
 
     Importing pypulseqpp installs these defaults for PyPulseq factories.
     Constructing Opts alone does not change the shared default; use
