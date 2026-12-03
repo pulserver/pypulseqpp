@@ -30,9 +30,12 @@ namespace pulseq
      * duration and zero outside its samples, as mr.calcRfPower does; a
      * dynamic pTx pulse sums |b_c|^2 over its channels at each time. Mean
      * power and rms divide by the blocks' total duration. With @p window > 0,
-     * energy and rms are the largest over runs of whole blocks, a run being
-     * shortened from its front until it is no longer than @p window, and both
-     * are divided by @p window, as MATLAB does.
+     * energy and rms are the largest over runs of whole blocks, each the
+     * blocks that a window of @p window starting at the run's first block
+     * overlaps, and both are divided by @p window, as MATLAB does. The window
+     * rounds up to whole blocks; a block that begins where it ends is outside
+     * it (MATLAB counts that block too), with block durations summed in whole
+     * picoseconds.
      */
     RfPower rf_power(const Sequence& seq, int first, int last, double window, double dt);
 
