@@ -283,6 +283,13 @@ def mprage_stack_of_stars3d(
         navigating = n_navigators * spiral_navigator.duration
     wait_recovery = pp.make_delay(pp.round_to_raster(recovery - navigating, raster))
     repetition_time = body + navigating + wait_recovery.delay
+    # After the navigators, the recovery lengthens the delay that ends them,
+    # so a shot ends on one pure delay.
+    ending = (
+        spiral_navigator.train(n_navigators, wait_recovery.delay)
+        if n_navigators
+        else [(wait_recovery,)]
+    )
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
@@ -335,10 +342,8 @@ def mprage_stack_of_stars3d(
                 if any(getattr(e, "channel", None) in ("x", "y") for e in events):
                     events.append(turn)
                 seq.add_block(*events)
-        for _ in range(n_navigators):
-            for block in spiral_navigator.blocks:
-                seq.add_block(*block)
-        seq.add_block(wait_recovery)
+        for block in ending:
+            seq.add_block(*block)
 
     # The dummy shots, then every acquired partition in order.
     played = [None] * n_dummy + partitions

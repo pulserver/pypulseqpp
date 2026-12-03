@@ -31,9 +31,11 @@ class SpiralNavigator(SequenceModule):
     """Three orthogonal thick-slab spiral navigators.
 
     One excitation and readout are played under axial, sagittal and coronal
-    rotations. The blocks that acquire set the ``NAV`` label to 1, and a final
-    block sets it to 0. The navigator excitations perturb the longitudinal
-    magnetisation of the host sequence.
+    rotations. The first block sets the ``NAV`` label to 1, so every block of
+    the navigator, its first excitation included, is played under it, and the
+    delay that paces the last plane, or a final block where ``navigator_tr``
+    is None, sets it to 0. The navigator excitations perturb the
+    longitudinal magnetisation of the host sequence.
 
     Parameters
     ----------
@@ -150,6 +152,10 @@ class SpiralNavigator(SequenceModule):
         # A label is sequence state, not a property of the block that sets it,
         # so the flag has to be turned off again: an imaging readout that
         # followed a navigator would otherwise be delivered as navigator data.
+        # A playout may cut its segments where the flag changes, so it is set
+        # on the first block, keeping the first excitation with the readouts
+        # after it, and cleared on the delay that paces the last plane rather
+        # than on a pure delay of its own, too short to be waited on.
         nav_on = pp.make_label(type="SET", label="NAV", value=1)
         nav_off = pp.make_label(type="SET", label="NAV", value=0)
 
@@ -158,11 +164,13 @@ class SpiralNavigator(SequenceModule):
             rotation = rotations[plane]
             turn = () if rotation is None else (rotation,)
             for block in readout.blocks:
-                flag = (nav_on,) if _acquires(block) else ()
+                flag = () if len(self.seq.block_events) else (nav_on,)
                 self.seq.add_block(*block, *turn, *flag)
             if pad is not None:
-                self.seq.add_block(pad)
-        self.seq.add_block(pp.make_delay(system.block_duration_raster), nav_off)
+                last = plane == PLANES[-1]
+                self.seq.add_block(pad, *((nav_off,) if last else ()))
+        if pad is None:
+            self.seq.add_block(pp.make_delay(system.block_duration_raster), nav_off)
 
         self.register(
             excitation=excitation,
@@ -172,6 +180,36 @@ class SpiralNavigator(SequenceModule):
             nav_on=nav_on,
             nav_off=nav_off,
         )
+
+    def train(self, count: int, rest: float = 0.0) -> list[tuple]:
+        """Return the blocks of ``count`` navigators played back to back, then ``rest`` s of silence.
+
+        The silence lengthens the delay that clears ``NAV`` after the last
+        navigator, so the navigators end on one pure delay rather than on two
+        in a row, which a playout that cuts its segments where ``NAV`` changes
+        waits through as one.
+
+        Parameters
+        ----------
+        count : int
+            Navigators, at least one.
+        rest : float, default=0.0
+            Silence after the last navigator (s), on the block raster.
+
+        Returns
+        -------
+        list of tuple
+            Block tuples in play order, lasting ``count * duration + rest``.
+        """
+        if count < 1:
+            raise ValueError("a navigator train holds at least one navigator")
+        blocks = self.blocks
+        *last, cleared = blocks
+        (delay,) = (e for e in cleared if getattr(e, "type", "") == "delay")
+        closing = tuple(e for e in cleared if e is not delay)
+        if rest > 0.0:
+            cleared = (pp.make_delay(delay.delay + rest), *closing)
+        return blocks * (count - 1) + [*last, cleared]
 
     def fit(
         self, window: float, requested: int | str = "auto", *, limit: int | None = None
@@ -213,10 +251,6 @@ class SpiralNavigator(SequenceModule):
                 f"at most {int(window // self.duration)} fit"
             )
         return count
-
-
-def _acquires(block: tuple) -> bool:
-    return any(getattr(event, "type", "") == "adc" for event in block)
 
 
 def _turn_of(turn: tuple[str, float]) -> Any:

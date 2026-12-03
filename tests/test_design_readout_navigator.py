@@ -59,6 +59,45 @@ def test_the_navigator_flag_is_cleared_before_the_scan_resumes(navigator, system
     assert list(flags) == [1] * len(PLANES) + [0]
 
 
+@pytest.mark.parametrize("navigator_tr", [None, 100e-3], ids=["packed", "paced"])
+def test_every_block_of_a_navigator_but_the_last_plays_under_its_flag(
+    system, navigator_tr
+):
+    """A playout that cuts its segments where ``NAV`` changes keeps the whole
+    navigator in one, its first excitation included."""
+    navigator = design.SpiralNavigator(system, navigator_tr=navigator_tr)
+    seq = pp.Sequence(system)
+    for block in navigator.blocks:
+        seq.add_block(*block)
+
+    flags = seq.evaluate_labels(evolution="blocks")["NAV"]
+    assert list(flags) == [1] * (len(navigator.blocks) - 1) + [0]
+
+
+@pytest.mark.parametrize("navigator_tr", [None, 100e-3], ids=["packed", "paced"])
+def test_a_navigator_train_ends_on_one_delay_that_holds_the_rest(system, navigator_tr):
+    """Two pure delays in a row would be two waits, the shorter of which a
+    playout may not be able to wait on."""
+    navigator = design.SpiralNavigator(system, navigator_tr=navigator_tr)
+    blocks = navigator.train(3, 12e-3)
+    seq = pp.Sequence(system)
+    for block in blocks:
+        seq.add_block(*block)
+
+    assert seq.duration()[0] == pytest.approx(3 * navigator.duration + 12e-3)
+    last, before = seq.get_block(len(blocks)), seq.get_block(len(blocks) - 1)
+    assert all(getattr(last, e) is None for e in ("rf", "gx", "gy", "gz", "adc"))
+    assert before.gz is not None
+    flags = seq.evaluate_labels(evolution="blocks")["NAV"]
+    each = len(navigator.blocks)
+    assert list(flags) == ([1] * (each - 1) + [0]) * 3
+
+
+def test_a_navigator_train_holds_at_least_one_navigator(navigator):
+    with pytest.raises(ValueError, match="at least one"):
+        navigator.train(0, 1e-3)
+
+
 def test_every_plane_acquires_exactly_once(navigator):
     acquiring = [
         block

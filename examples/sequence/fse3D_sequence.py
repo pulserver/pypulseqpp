@@ -900,7 +900,10 @@ def fse3d(
     navigator : bool, default=False
         Play three-plane spiral navigators after each train, as many as
         the shortest TR holds up to ``NAVIGATOR_COUNT`` and at least one,
-        which the shortest TR holds.
+        which the shortest TR holds. Under a system with a quiet time the
+        train ends on it before the navigators, and the closing delay
+        lengthens the one that ends them
+        (:meth:`~pypulseqpp.sequences.SpiralNavigator.train`).
 
     Returns
     -------
@@ -1252,10 +1255,17 @@ def fse3d(
         if navigator
         else None
     )
+    # The train holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; the closing delay plays it.
+    # A playout cuts its segments where the train's packed section ends and
+    # where ``NAV`` changes, so the train ends on that silence before the
+    # navigators as well.
+    quiet = pp.calc_duration(fse.wait_tr) if hasattr(fse, "wait_tr") else 0.0
+    settle = quiet if navigator else 0.0
     # The shortest TR holds the train and, where asked, one navigator.
     minimum_tr = (
         fse.duration
-        + (spiral_navigator.duration if navigator else 0.0)
+        + (settle + spiral_navigator.duration if navigator else 0.0)
         + system.block_duration_raster
     )
     tr = minimum_tr if tr is None else tr
@@ -1421,6 +1431,11 @@ def fse3d(
                 pd_endpoint_controls[1] - pd_endpoint_controls[0]
             )
             shot_flips = np.rad2deg(pd_target_design(lengths, controls))
+            # Every train holds the longest one's pulses, past a shot's own
+            # length at zero, and the shots dealt may all be shorter.
+            shot_flips = np.pad(
+                shot_flips, ((0, 0), (0, etl_max + startup - shot_flips.shape[1]))
+            )
         else:
             shot_flips = np.tile(np.rad2deg(pd_angles), (len(trains), 1))
         trains = [[None] * startup + train for train in trains]
@@ -1488,7 +1503,10 @@ def fse3d(
                 decay=busse_initial_decay,
                 seed=seed,
             )
-            shot_flips = np.rad2deg(profiles)
+            shot_flips = np.pad(
+                np.rad2deg(profiles),
+                ((0, 0), (0, etl_max + startup - profiles.shape[1])),
+            )
         else:
             pd_endpoint_controls[1] = pd_endpoint_controls[0]
             shot_flips = np.tile(np.rad2deg(pd_angles), (len(trains), 1))
@@ -1544,22 +1562,30 @@ def fse3d(
     n_navigators, navigating = 0, 0.0
     if navigator:
         n_navigators = spiral_navigator.fit(
-            shortest - fse.duration - raster + 1e-9, "auto", limit=NAVIGATOR_COUNT
+            shortest - fse.duration - settle - raster + 1e-9,
+            "auto",
+            limit=NAVIGATOR_COUNT,
         )
         if n_navigators == 0:
             raise ValueError(
                 f"the TR of {shortest * 1e3:.1f} ms leaves no room after the "
-                f"{fse.duration * 1e3:.1f} ms train for the "
+                f"{(fse.duration + settle) * 1e3:.1f} ms train for the "
                 f"{spiral_navigator.duration * 1e3:.1f} ms navigator"
             )
         navigating = n_navigators * spiral_navigator.duration
-    # The train holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; the closing delay plays it.
-    quiet = pp.calc_duration(fse.wait_tr) if hasattr(fse, "wait_tr") else 0.0
     closings = [
-        pp.round_to_raster(time - fse.duration - navigating, raster) + quiet
+        pp.round_to_raster(time - fse.duration - settle - navigating, raster) + quiet
         for time in times
     ]
+    # After the navigators, the closing delay lengthens the one that ends
+    # them, so a repetition ends on one pure delay.
+    settling = pp.make_delay(settle) if n_navigators and settle else None
+    endings = {
+        closing: spiral_navigator.train(n_navigators, closing)
+        if n_navigators
+        else [(pp.make_delay(closing),)]
+        for closing in set(closings)
+    }
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
@@ -1601,10 +1627,10 @@ def fse3d(
             fse.layout.rewinding(seq, ky, kz, echo == fse.etl - 1)
             previous_ky, previous_kz = ky, kz
         fse.rf_ref.amplitude = nominal
-        for _ in range(n_navigators):
-            for block in spiral_navigator.blocks:
-                seq.add_block(*block)
-        seq.add_block(pp.make_delay(closing))
+        if settling is not None:
+            seq.add_block(settling)
+        for block in endings[closing]:
+            seq.add_block(*block)
 
     # The dummy trains, the wave-free reference trains, then every shot.
     blank = [None] * fse.etl
