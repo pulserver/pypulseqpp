@@ -467,9 +467,12 @@
 <span class="c1">#: more, fat midway or nearer water than the alias. A spectral time-bandwidth</span>
 <span class="c1">#: product of 4 narrows the transition band on the fat side, which keeps the</span>
 <span class="c1">#: methylene peaks in the stopband for water up to about 300 Hz above</span>
-<span class="c1">#: resonance; fewer subpulses, then a longer spectral envelope, give each</span>
-<span class="c1">#: subpulse longer to select a thin slab.</span>
-<span class="n">SPSP_DESIGNS</span> <span class="o">=</span> <span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">))</span>
+<span class="c1">#: resonance. The alternating gradient adds a ghost passband at half the</span>
+<span class="c1">#: subpulse rate whose amplitude grows with distance from the slab centre;</span>
+<span class="c1">#: twenty subpulses place it at five fat offsets, which keeps fat in the</span>
+<span class="c1">#: stopband across and beyond the slab. Fewer subpulses, then a longer</span>
+<span class="c1">#: spectral envelope, give each subpulse longer to select a thin slab.</span>
+<span class="n">SPSP_DESIGNS</span> <span class="o">=</span> <span class="p">((</span><span class="mi">20</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">))</span>
 
 <span class="c1">#: Longest spectral envelope (s) a design is preferred with: at the fat offset</span>
 <span class="c1">#: of 7 T, the sharpest design fits it; at lower fields, where none does, the</span>
