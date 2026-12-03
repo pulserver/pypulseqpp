@@ -264,17 +264,52 @@ def make_crusher(
     if not dephasing_cycles > 0.0:
         raise ValueError(f"dephasing_cycles must be > 0, got {dephasing_cycles}")
 
+    from pypulseq.make_extended_trapezoid import make_extended_trapezoid
     from pypulseq.make_extended_trapezoid_area import make_extended_trapezoid_area
 
-    grad, times, amplitudes = make_extended_trapezoid_area(
-        area=dephasing_cycles / voxel_size,
-        channel=channel,
-        grad_start=grad_start,
-        grad_end=grad_end,
-        convert_to_arbitrary=convert_to_arbitrary,
-        system=default_system(system),
+    system = default_system(system)
+    area = dephasing_cycles / voxel_size
+    key = (
+        area,
+        float(grad_start),
+        float(grad_end),
+        float(system.max_grad),
+        float(system.max_slew),
+        float(system.grad_raster_time),
     )
+    solved = _CRUSHERS.get(key)
+    if solved is None:
+        grad, times, amplitudes = make_extended_trapezoid_area(
+            area=area,
+            channel=channel,
+            grad_start=grad_start,
+            grad_end=grad_end,
+            convert_to_arbitrary=convert_to_arbitrary,
+            system=system,
+        )
+        _CRUSHERS[key] = (np.copy(times), np.copy(amplitudes))
+        if len(_CRUSHERS) > _CRUSHERS_KEPT:
+            _CRUSHERS.pop(next(iter(_CRUSHERS)))
+    else:
+        # The corners solved for the area, on any channel: the gradient
+        # make_extended_trapezoid_area builds from them.
+        times, amplitudes = (np.copy(array) for array in solved)
+        grad = make_extended_trapezoid(
+            channel=channel,
+            amplitudes=amplitudes,
+            convert_to_arbitrary=convert_to_arbitrary,
+            system=system,
+            times=times,
+        )
+        times, amplitudes = grad.tt, grad.waveform
     return _events.convert(grad), times, amplitudes
+
+
+#: The corner times and amplitudes of the crushers last solved for, by area,
+#: end amplitudes and gradient limits: every channel of a spoiler, and every
+#: module built under the same limits, asks for the same search.
+_CRUSHERS: dict = {}
+_CRUSHERS_KEPT = 256
 
 
 def make_wave_gradients(

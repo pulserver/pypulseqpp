@@ -1,6 +1,7 @@
 """RF bandwidth, interpolation and frequency-offset invariance."""
 
 import math
+import sys
 
 import numpy as np
 import pypulseq as upstream
@@ -204,3 +205,38 @@ def test_the_named_axis_puts_an_on_resonance_pulse_at_zero():
     assert np.sum(upstream_axis * height) / np.sum(height) == pytest.approx(
         -10.0, abs=1.0
     )
+
+
+def test_a_pulse_measured_again_has_the_width_of_its_first_measurement():
+    sinc = pp.make_sinc_pulse(flip_angle=math.pi / 2, duration=2e-3, time_bw_product=4)
+    upstream_width = pp.calc_rf_bandwidth(sinc, return_axis=True)[0]
+
+    first, again = pp.calc_rf_bandwidth(sinc), pp.calc_rf_bandwidth(sinc)
+
+    assert first == again == upstream_width
+
+
+def test_a_pulse_changed_in_place_is_measured_anew():
+    sinc = pp.make_sinc_pulse(flip_angle=math.pi / 2, duration=2e-3, time_bw_product=4)
+    wide = pp.calc_rf_bandwidth(sinc)
+    narrower = pp.make_sinc_pulse(
+        flip_angle=math.pi / 2, duration=2e-3, time_bw_product=2
+    )
+
+    sinc.signal = narrower.signal
+
+    assert pp.calc_rf_bandwidth(sinc) == pp.calc_rf_bandwidth(narrower) < wide
+
+
+def test_the_widths_kept_are_bounded_and_the_oldest_is_measured_again():
+    module = sys.modules["pypulseqpp._calc_rf_bandwidth"]
+
+    module._WIDTHS.clear()
+    pulses = [
+        pp.make_sinc_pulse(flip_angle=math.pi / 2, duration=1e-3 + k * 1e-5)
+        for k in range(module._WIDTHS_KEPT + 1)
+    ]
+    widths = [pp.calc_rf_bandwidth(pulse) for pulse in pulses]
+
+    assert len(module._WIDTHS) == module._WIDTHS_KEPT
+    assert pp.calc_rf_bandwidth(pulses[0]) == widths[0]
