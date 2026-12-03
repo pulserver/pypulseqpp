@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:01.981** total execution time for 2 files **from generated/gallery/15-epi**:
+**00:02.011** total execution time for 2 files **from generated/gallery/15-epi**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_15-epi_epi2D_sequence.py` (``epi2D_sequence.py``)
-     - 00:01.346
+     - 00:01.399
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_15-epi_epi3D_sequence.py` (``epi3D_sequence.py``)
-     - 00:00.635
+     - 00:00.613
      - 0.0

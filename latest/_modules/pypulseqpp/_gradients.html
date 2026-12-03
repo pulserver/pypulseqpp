@@ -719,18 +719,53 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">dephasing_cycles</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dephasing_cycles must be &gt; 0, got </span><span class="si">{</span><span class="n">dephasing_cycles</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq.make_extended_trapezoid</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_extended_trapezoid</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq.make_extended_trapezoid_area</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_extended_trapezoid_area</span>
 
-    <span class="n">grad</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span> <span class="o">=</span> <span class="n">make_extended_trapezoid_area</span><span class="p">(</span>
-        <span class="n">area</span><span class="o">=</span><span class="n">dephasing_cycles</span> <span class="o">/</span> <span class="n">voxel_size</span><span class="p">,</span>
-        <span class="n">channel</span><span class="o">=</span><span class="n">channel</span><span class="p">,</span>
-        <span class="n">grad_start</span><span class="o">=</span><span class="n">grad_start</span><span class="p">,</span>
-        <span class="n">grad_end</span><span class="o">=</span><span class="n">grad_end</span><span class="p">,</span>
-        <span class="n">convert_to_arbitrary</span><span class="o">=</span><span class="n">convert_to_arbitrary</span><span class="p">,</span>
-        <span class="n">system</span><span class="o">=</span><span class="n">default_system</span><span class="p">(</span><span class="n">system</span><span class="p">),</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="n">default_system</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">area</span> <span class="o">=</span> <span class="n">dephasing_cycles</span> <span class="o">/</span> <span class="n">voxel_size</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">area</span><span class="p">,</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grad_start</span><span class="p">),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">grad_end</span><span class="p">),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">max_grad</span><span class="p">),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">),</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="n">solved</span> <span class="o">=</span> <span class="n">_CRUSHERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solved</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">grad</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span> <span class="o">=</span> <span class="n">make_extended_trapezoid_area</span><span class="p">(</span>
+            <span class="n">area</span><span class="o">=</span><span class="n">area</span><span class="p">,</span>
+            <span class="n">channel</span><span class="o">=</span><span class="n">channel</span><span class="p">,</span>
+            <span class="n">grad_start</span><span class="o">=</span><span class="n">grad_start</span><span class="p">,</span>
+            <span class="n">grad_end</span><span class="o">=</span><span class="n">grad_end</span><span class="p">,</span>
+            <span class="n">convert_to_arbitrary</span><span class="o">=</span><span class="n">convert_to_arbitrary</span><span class="p">,</span>
+            <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">_CRUSHERS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">times</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">_CRUSHERS</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_CRUSHERS_KEPT</span><span class="p">:</span>
+            <span class="n">_CRUSHERS</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">_CRUSHERS</span><span class="p">)))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># The corners solved for the area, on any channel: the gradient</span>
+        <span class="c1"># make_extended_trapezoid_area builds from them.</span>
+        <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">array</span><span class="p">)</span> <span class="k">for</span> <span class="n">array</span> <span class="ow">in</span> <span class="n">solved</span><span class="p">)</span>
+        <span class="n">grad</span> <span class="o">=</span> <span class="n">make_extended_trapezoid</span><span class="p">(</span>
+            <span class="n">channel</span><span class="o">=</span><span class="n">channel</span><span class="p">,</span>
+            <span class="n">amplitudes</span><span class="o">=</span><span class="n">amplitudes</span><span class="p">,</span>
+            <span class="n">convert_to_arbitrary</span><span class="o">=</span><span class="n">convert_to_arbitrary</span><span class="p">,</span>
+            <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+            <span class="n">times</span><span class="o">=</span><span class="n">times</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span> <span class="o">=</span> <span class="n">grad</span><span class="o">.</span><span class="n">tt</span><span class="p">,</span> <span class="n">grad</span><span class="o">.</span><span class="n">waveform</span>
     <span class="k">return</span> <span class="n">_events</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">grad</span><span class="p">),</span> <span class="n">times</span><span class="p">,</span> <span class="n">amplitudes</span></div>
 
+
+
+<span class="c1">#: The corner times and amplitudes of the crushers last solved for, by area,</span>
+<span class="c1">#: end amplitudes and gradient limits: every channel of a spoiler, and every</span>
+<span class="c1">#: module built under the same limits, asks for the same search.</span>
+<span class="n">_CRUSHERS</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">_CRUSHERS_KEPT</span> <span class="o">=</span> <span class="mi">256</span>
 
 
 <div class="viewcode-block" id="make_wave_gradients">
