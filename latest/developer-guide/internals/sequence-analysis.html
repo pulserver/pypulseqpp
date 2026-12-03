@@ -622,11 +622,16 @@ power (Hz²) and RMS amplitude (Hz), as MATLAB Pulseq’s <code class="docutils 
 at <code class="docutils literal notranslate"><span class="pre">dt</span></code>; the energy does not depend on <code class="docutils literal notranslate"><span class="pre">dt</span></code>.
 <a class="reference internal" href="../../generated/pypulseqpp.Sequence.calc_rf_power.html#pypulseqpp.Sequence.calc_rf_power" title="pypulseqpp.Sequence.calc_rf_power"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calc_rf_power()</span></code></a> returns mean power, peak power, RMS
 and energy over all blocks or a 1-based inclusive <code class="docutils literal notranslate"><span class="pre">block_range</span></code>; with
-<code class="docutils literal notranslate"><span class="pre">window_duration</span></code> the energy, mean power and RMS are the largest over runs of
-whole blocks no longer than the window, each divided by it. A dynamic pTx
-pulse is read as the root-sum-square of its channels, so channel powers add and
-never cancel. The values are relative: divide the RMS by gamma for tesla and
-the powers by gamma squared. SAR is <a class="reference internal" href="../../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">window_duration</span></code> the energy, mean power and RMS are the largest over windows
+that long, each starting at a block and rounded up to the whole blocks it
+overlaps, and are divided by the window. A block that begins where a window
+ends is outside it, so a window of <code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions holds <code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions’
+pulses; block durations are summed in whole picoseconds for that comparison.
+MATLAB counts that block too whenever its floating-point sum of the durations
+does not exceed the window. A dynamic pTx pulse is read as the root-sum-square
+of its channels, so channel powers add and never cancel. The values are
+relative: divide the RMS by gamma for tesla and the powers by gamma squared.
+SAR is <a class="reference internal" href="../../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a>.</p>
 </section>
 <section id="field-of-view-transform">
 <h2>Field-of-view transform<a class="headerlink" href="#field-of-view-transform" title="Link to this heading">#</a></h2>

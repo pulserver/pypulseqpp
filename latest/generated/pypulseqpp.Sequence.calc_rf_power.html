@@ -526,8 +526,9 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>block_range</strong> (<a class="reference internal" href="pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><em>Sequence</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><em>default=None</em>) – First and last block, 1-based and inclusive; all by default.</p></li>
-<li><p><strong>window_duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Seconds. Energy, mean power and rms are then the largest over runs
-of whole blocks no longer than this, each divided by it.</p></li>
+<li><p><strong>window_duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Seconds. Energy, mean power and rms are then the largest over
+windows this long, each starting at a block and rounded up to the
+whole blocks it overlaps, and are divided by it.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -545,6 +546,11 @@ of whole blocks no longer than this, each divided by it.</p></li>
 dynamic pTx pulse as the root-sum-square of its channels. The values
 are relative: divide <code class="docutils literal notranslate"><span class="pre">rf_rms</span></code> by gamma for tesla and the powers by
 gamma squared. <a class="reference internal" href="pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.safety.check_sar()</span></code></a> gives SAR.</p>
+<p>A block that begins where a window ends is outside it, so a window of
+<code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions holds <code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions’ pulses; block durations are
+summed in whole picoseconds for that comparison. MATLAB Pulseq counts
+that block too whenever its floating-point sum of the durations does
+not exceed the window.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
