@@ -245,3 +245,29 @@ def test_pd_fraction_slope_is_the_derivative_of_the_solved_train(fraction):
         for sign in (1, -1)
     ]
     np.testing.assert_allclose(slope, (moved[0] - moved[1]) / (2 * step), atol=1e-5)
+
+
+@pytest.mark.parametrize("modulation", ["pd", "pd_target"])
+def test_a_single_shot_variable_pd_train_pads_to_the_common_timing_layout(modulation):
+    """Every train holds the longest one's pulses, though the one shot dealt is shorter."""
+    seq = sequences.fse3D_sequence(
+        system=pp.Opts(rf_dead_time=100e-6, rf_ringdown_time=20e-6),
+        n_x=32,
+        n_y=16,
+        n_z=8,
+        ry=16,
+        rz=8,
+        n_acs_y=0,
+        n_acs_z=0,
+        etl=20,
+        etl_periphery=28,
+        tr=0.8,
+        tr_periphery=0.4,
+        te=None,
+        n_dummy=0,
+        flip_modulation=modulation,
+    )
+
+    assert seq.check_timing()[0]
+    assert int(seq.definitions["NumShots"][0]) == 1
+    assert len(seq.definitions["RefocusingFlipAngles"]) == 20 + 6

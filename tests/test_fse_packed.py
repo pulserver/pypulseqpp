@@ -181,6 +181,66 @@ def test_a_train_whose_centre_echoes_join_at_rest_is_one_packed_section_under_a_
     assert seq.pack_sections().tolist() == expected
 
 
+@pytest.mark.parametrize("tr", [None, 1.0], ids=["shortest", "longer"])
+def test_a_navigated_train_ends_on_its_quiet_time_and_each_repetition_on_one_delay(tr):
+    """A scanner pausing between segments cuts after the packed train and
+    where ``NAV`` changes: the train ends on its quiet time before the
+    navigators, and the navigators and the closing delay on one pure delay."""
+    system = pp.Opts(
+        max_grad=45,
+        grad_unit="mT/m",
+        max_slew=200,
+        slew_unit="T/m/s",
+        B0=3.0,
+        rf_dead_time=328e-6,
+        rf_ringdown_time=4e-6,
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        quiet_time=108e-6,
+    )
+    seq = sequences.fse3D_sequence(
+        system=system,
+        n_x=32,
+        n_y=32,
+        n_z=8,
+        etl=16,
+        ry=2,
+        n_dummy=0,
+        tr=tr,
+        navigator=True,
+    )
+    count = len(seq.block_events)
+    blocks = [seq.get_block(i) for i in range(1, count + 1)]
+    pure = [
+        all(getattr(b, e) is None for e in ("rf", "gx", "gy", "gz", "adc"))
+        for b in blocks
+    ]
+    flags = seq.evaluate_labels(evolution="blocks")["NAV"]
+    sections = seq.pack_sections().tolist()
+
+    def closing(last):
+        """The pure delays after the navigator that end at block index ``last``."""
+        first = last
+        while pure[first - 1] and flags[first - 1] == 0:
+            first -= 1
+        return last + 1 - first
+
+    assert sections
+    for start, end in sections:
+        # One-based and inclusive: the block after the train waits its quiet
+        # time, and the navigator starts after it.
+        assert pure[end] and blocks[end].block_duration >= 108e-6 - 1e-12
+        assert flags[end] == 0 and flags[end + 1] == 1
+        # The repetition before this one ends on one pure delay.
+        if start > 1:
+            assert pure[start - 2] and closing(start - 2) == 1
+    assert pure[-1] and closing(len(blocks) - 1) == 1
+    trains = len(sections)
+    assert seq.duration()[0] == pytest.approx(trains * seq.definitions["TR"][0])
+
+
 def test_a_selective_refocusing_pulse_packs_on_the_other_axes(system):
     selective = sequences.SpatialSelectiveRefocusing(system, 0.112)
     excitation = sequences.SpatialSelectiveExcitation(
