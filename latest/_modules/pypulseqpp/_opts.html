@@ -500,7 +500,9 @@
 <span class="sd">    ``quiet_time``, no RF pulse within ``rf_busy_time`` more and no readout</span>
 <span class="sd">    sample within ``adc_busy_time`` more. A scanner that pauses between the</span>
 <span class="sd">    stored segments it plays back to back needs it at their joins, and the</span>
-<span class="sd">    modules' shortest TR includes it. Zero, the default, asks for none.</span>
+<span class="sd">    modules' shortest TR includes it; under it, a 3D fast-spin-echo train is</span>
+<span class="sd">    also marked as one packed section (:meth:`Sequence.pack_sections`). Zero,</span>
+<span class="sd">    the default, asks for none.</span>
 
 <span class="sd">    Importing pypulseqpp installs these defaults for PyPulseq factories.</span>
 <span class="sd">    Constructing Opts alone does not change the shared default; use</span>

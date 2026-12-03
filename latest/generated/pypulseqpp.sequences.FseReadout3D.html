@@ -532,11 +532,12 @@ order sets the effective TE.</p>
 <p>A 2D train spaces its echoes uniformly from the excitation onward. A 3D
 train is packed: the read prephaser shares the excitation block, and the
 tail of the prephaser and of each echo’s rewinders plays in the next
-refocusing pulse’s dead time, beyond its ringdown, so every refocusing
-block opens on the gradient of the block before it and the echo spacing
-is shorter by twice that overlap. Its first interval may be longer than
-the others (<code class="docutils literal notranslate"><span class="pre">esp_first</span></code>); a caller designing the refocusing angles
-models it.</p>
+refocusing pulse’s dead time, beyond its ringdown, so the echo spacing is
+shorter by twice that overlap. Under a system with a quiet time, from its
+excitation block to its last rewinding block it is one packed section
+(<code class="docutils literal notranslate"><span class="pre">PACK_START</span></code>, <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code>; <a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pack_sections()</span></code></a>).
+Its first interval may be longer than the others (<code class="docutils literal notranslate"><span class="pre">esp_first</span></code>); a
+caller designing the refocusing angles models it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

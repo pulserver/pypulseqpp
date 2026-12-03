@@ -481,11 +481,12 @@
 <span class="sd">    A 2D train spaces its echoes uniformly from the excitation onward. A 3D</span>
 <span class="sd">    train is packed: the read prephaser shares the excitation block, and the</span>
 <span class="sd">    tail of the prephaser and of each echo's rewinders plays in the next</span>
-<span class="sd">    refocusing pulse's dead time, beyond its ringdown, so every refocusing</span>
-<span class="sd">    block opens on the gradient of the block before it and the echo spacing</span>
-<span class="sd">    is shorter by twice that overlap. Its first interval may be longer than</span>
-<span class="sd">    the others (``esp_first``); a caller designing the refocusing angles</span>
-<span class="sd">    models it.</span>
+<span class="sd">    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is</span>
+<span class="sd">    shorter by twice that overlap. Under a system with a quiet time, from its</span>
+<span class="sd">    excitation block to its last rewinding block it is one packed section</span>
+<span class="sd">    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).</span>
+<span class="sd">    Its first interval may be longer than the others (``esp_first``); a</span>
+<span class="sd">    caller designing the refocusing angles models it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

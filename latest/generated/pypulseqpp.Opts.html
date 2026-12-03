@@ -538,7 +538,9 @@ on, and each shell of a ZTE readout: no gradient in the last
 <code class="docutils literal notranslate"><span class="pre">quiet_time</span></code>, no RF pulse within <code class="docutils literal notranslate"><span class="pre">rf_busy_time</span></code> more and no readout
 sample within <code class="docutils literal notranslate"><span class="pre">adc_busy_time</span></code> more. A scanner that pauses between the
 stored segments it plays back to back needs it at their joins, and the
-modules’ shortest TR includes it. Zero, the default, asks for none.</p>
+modules’ shortest TR includes it; under it, a 3D fast-spin-echo train is
+also marked as one packed section (<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). Zero,
+the default, asks for none.</p>
 <p>Importing pypulseqpp installs these defaults for PyPulseq factories.
 Constructing Opts alone does not change the shared default; use
 set_as_default or reset_default.</p>
