@@ -902,6 +902,65 @@ class Sequence:
             _cxx.label_blocks(self._native, label=str(label), setting=kind == "SET")
         )
 
+    def pack_sections(self) -> np.ndarray:
+        """Return the packed sections the ``PACK_START`` and ``PACK_END`` labels mark.
+
+        A packed section is a run of consecutive blocks an interpreter is to
+        keep together: one that groups blocks into stored segments plays the
+        section from one segment. The two labels are one-shot markers set to
+        1 on a block. ``PACK_START`` opens a section at the start of its
+        block and ``PACK_END`` closes the open section at the end of its
+        block, so a section runs from the block setting one to the block
+        setting the other, both included. A block setting both is a section
+        of its own; ``PACK_END`` on one block and ``PACK_START`` on the next
+        make two contiguous sections.
+
+        Setting either to 0 marks nothing, so the value
+        :meth:`expand_repeats` sets every label back to at the head of a
+        repetition leaves the sections as they were. The value a marker keeps
+        in :meth:`evaluate_labels` afterwards carries no meaning, and
+        :meth:`label_blocks` lists a block setting 0 as well: a marker is set
+        on its block alone, not cleared, and not written through
+        :class:`~pypulseqpp.sequences.Labels`, which omits an unchanged
+        value. Both are custom labels, carried by name in text and binary
+        files.
+
+        Returns
+        -------
+        NDArray[np.int32]
+            ``(n, 2)``: the first and last 1-based block of each section,
+            both included, in block order; empty when no block sets either
+            label to 1.
+
+        Raises
+        ------
+        ValueError
+            If a block sets ``PACK_START`` while a section is open, sets
+            ``PACK_END`` while none is, sets either to a value other than 0 or
+            1 or increments either, or if a section is still open after the
+            last block.
+
+        Notes
+        -----
+        Whether a boundary falls where an interpreter can cut the sequence,
+        such as where every gradient is at rest, is the interpreter's
+        condition and is not checked here.
+
+        Examples
+        --------
+        >>> import pypulseqpp as pp
+        >>> seq = pp.Sequence(pp.Opts())
+        >>> start = pp.make_label("PACK_START", "SET", 1)
+        >>> end = pp.make_label("PACK_END", "SET", 1)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), start)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), end)
+        >>> _ = seq.add_block(pp.make_delay(1e-3), start, end)
+        >>> _ = seq.add_block(pp.make_delay(1e-3))
+        >>> seq.pack_sections().tolist()
+        [[1, 2], [3, 3]]
+        """
+        return np.asarray(_cxx.pack_sections(self._native))
+
     def _range_for(self, time_range, block_range) -> tuple[int, int]:
         """Return the blocks a time range or a block range names, 1-based."""
         if block_range is not None and time_range is not None:
@@ -1385,8 +1444,9 @@ class Sequence:
         block_range : Sequence[int], default=None
             First and last block, 1-based and inclusive; all by default.
         window_duration : float, default=None
-            Seconds. Energy, mean power and rms are then the largest over runs
-            of whole blocks no longer than this, each divided by it.
+            Seconds. Energy, mean power and rms are then the largest over
+            windows this long, each starting at a block and rounded up to the
+            whole blocks it overlaps, and are divided by it.
 
         Returns
         -------
@@ -1405,6 +1465,12 @@ class Sequence:
         dynamic pTx pulse as the root-sum-square of its channels. The values
         are relative: divide ``rf_rms`` by gamma for tesla and the powers by
         gamma squared. :func:`pypulseqpp.safety.check_sar` gives SAR.
+
+        A block that begins where a window ends is outside it, so a window of
+        ``k`` repetitions holds ``k`` repetitions' pulses; block durations are
+        summed in whole picoseconds for that comparison. MATLAB Pulseq counts
+        that block too whenever its floating-point sum of the durations does
+        not exceed the window.
 
         Examples
         --------
@@ -1810,17 +1876,19 @@ class Sequence:
         from the first block that every later block repeats, the last copy
         possibly cut short; failing that, the shortest period dividing the
         table over which blocks match in duration and in the channels they
-        play, and, for a multichannel (dynamic pTx) or shimmed pulse, in its
+        play, any pure delay matching any other, and, for a multichannel (dynamic pTx) or shimmed pulse, in its
         RF definition and shim; failing both, the whole sequence. A pulse per
         shot is therefore one repetition per shot when it is single-channel
         and unshimmed, while shots that play different pTx pulses join into
         one repetition holding each of them, since the pulse decides which
         transmit channels are driven. A slice acquired with its own
         preparation and dummy shots is therefore one repetition, and a block
-        played once makes the whole sequence one. A ``TRSize`` definition
-        shorter than the sequence, dividing it and repeated by the blocks, is
-        taken instead, so a longer hyper-TR can be declared. Nothing is
-        written into the sequence.
+        played once makes the whole sequence one unless its duration and
+        channels match a block that repeats. A ``TRSize`` definition shorter
+        than the sequence, dividing it and over which the block definitions
+        repeat, is taken instead, so a longer hyper-TR can be declared; any
+        other value is ignored without warning. Nothing is written into the
+        sequence.
 
         Examples
         --------

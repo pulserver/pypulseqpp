@@ -813,6 +813,9 @@ def _designed(
         seq.add_block(
             gre.gx_spoil, pp.scale_grad(gre.gy_rew, ky), pp.scale_grad(gre.gz_rew, kz)
         )
+        wait_tr = getattr(gre, "wait_tr", None)
+        if wait_tr is not None:
+            seq.add_block(wait_tr)
 
     def calibrate() -> pp.Sequence:
         """Design the gradient-echo calibration over the central rectangle."""

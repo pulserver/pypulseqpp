@@ -1553,8 +1553,12 @@ def fse3d(
                 f"{spiral_navigator.duration * 1e3:.1f} ms navigator"
             )
         navigating = n_navigators * spiral_navigator.duration
+    # The train holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; the closing delay plays it.
+    quiet = pp.calc_duration(fse.wait_tr) if hasattr(fse, "wait_tr") else 0.0
     closings = [
-        pp.round_to_raster(time - fse.duration - navigating, raster) for time in times
+        pp.round_to_raster(time - fse.duration - navigating, raster) + quiet
+        for time in times
     ]
 
     seq, labels = pp.Sequence(system), sequences.Labels()

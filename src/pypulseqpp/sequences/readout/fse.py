@@ -17,6 +17,7 @@ from ._common import (
     as_tuple,
     left_align_rephaser,
     present,
+    quiet_delay,
     solve_delay,
     wave_channels,
 )
@@ -36,11 +37,12 @@ class _FseReadout(SequenceModule):
     A 2D train spaces its echoes uniformly from the excitation onward. A 3D
     train is packed: the read prephaser shares the excitation block, and the
     tail of the prephaser and of each echo's rewinders plays in the next
-    refocusing pulse's dead time, beyond its ringdown, so every refocusing
-    block opens on the gradient of the block before it and the echo spacing
-    is shorter by twice that overlap. Its first interval may be longer than
-    the others (``esp_first``); a caller designing the refocusing angles
-    models it.
+    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is
+    shorter by twice that overlap. Under a system with a quiet time, from its
+    excitation block to its last rewinding block it is one packed section
+    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).
+    Its first interval may be longer than the others (``esp_first``); a
+    caller designing the refocusing angles models it.
 
     Parameters
     ----------
@@ -150,7 +152,9 @@ class _FseReadout(SequenceModule):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_tr : DelayEvent
-        Present only when ``tr`` exceeds the minimum.
+        Present when ``tr`` exceeds the duration of the blocks: above the
+        minimum, or at it where the system's quiet time
+        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
     esp : float
         Echo spacing (s).
     esp_first : float
@@ -493,8 +497,9 @@ class _FseReadout(SequenceModule):
                 )
                 self.seq.add_block(gx_bridge_post, gy_rew, *present(gz_rew))
 
-        tr_min = self.seq.duration()[0]
-        tr_delay = solve_delay(tr, tr_min, "TR", system)
+        quiet = quiet_delay(self.seq, system)
+        tr_min = self.seq.duration()[0] + quiet
+        tr_delay = quiet + solve_delay(tr, tr_min, "TR", system)
         if tr_delay:
             wait_tr = pp.make_delay(tr_delay)
             self.seq.add_block(wait_tr)

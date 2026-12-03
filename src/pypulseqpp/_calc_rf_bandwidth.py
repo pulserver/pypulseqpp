@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = ["calc_rf_bandwidth"]
 
 import warnings as _warnings
+from collections import OrderedDict as _OrderedDict
 from itertools import pairwise as _pairwise
 from types import SimpleNamespace as _SimpleNamespace
 
@@ -122,6 +123,42 @@ def _bands(frequency, spectrum, cutoff: float, band_cutoff: float):
     return centres, widths
 
 
+#: The widths of the envelopes last measured, by everything the measurement
+#: reads: a design measures the same pulse again for every module and
+#: sequence built from it, and each measurement transforms ``1 / (dw dt)``
+#: samples.
+_WIDTHS: _OrderedDict = _OrderedDict()
+_WIDTHS_KEPT = 64
+
+
+def _measured_width(measured, cutoff: float, dw: float, dt: float | None) -> float:
+    """Return the width :func:`calc_rf_bandwidth` measures of ``measured``, from the last measurements where it is one of them."""
+    signal = _np.asarray(measured.signal)
+    t = _np.asarray(measured.t, dtype=float)
+    key = (
+        signal.dtype.str,
+        signal.tobytes(),
+        t.tobytes(),
+        float(getattr(measured, "phase_offset", 0.0) or 0.0),
+        float(getattr(measured, "freq_offset", 0.0) or 0.0),
+        float(getattr(measured, "freq_ppm", 0.0) or 0.0),
+        getattr(measured, "center", None),
+        float(cutoff),
+        float(dw),
+        dt,
+    )
+    width = _WIDTHS.get(key)
+    if width is None:
+        _, spectrum, frequency = _upstream(measured, cutoff, True, True, dw, dt)
+        width = _width(frequency, spectrum, cutoff)
+        _WIDTHS[key] = width
+        if len(_WIDTHS) > _WIDTHS_KEPT:
+            _WIDTHS.popitem(last=False)
+    else:
+        _WIDTHS.move_to_end(key)
+    return width
+
+
 def calc_rf_bandwidth(
     rf,
     cutoff: float = 0.5,
@@ -225,6 +262,8 @@ def calc_rf_bandwidth(
         _channels_summed(_at_baseband(rf) if offset else rf), step
     )
 
+    if compat and not (return_axis or return_spectrum):
+        return _measured_width(measured, cutoff, dw, dt)
     # The spectrum is asked for whatever the caller wants, because the flanks
     # are read off it here rather than taken from upstream's bin walk.
     _, spectrum, frequency = _upstream(measured, cutoff, True, True, dw, dt)

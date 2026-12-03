@@ -115,6 +115,21 @@ Each block's `EXT` id refers to a linked list of typed rows.
   {meth}`~pypulseqpp.Sequence.evaluate_labels` evaluates the block table in
   order and returns the running values.
 
+  `PACK_START` and `PACK_END` are markers rather than state. Set to 1 on a
+  block, `PACK_START` opens a packed section at the block's start and
+  `PACK_END` closes the open section at its block's end. A packed section is
+  a run of consecutive blocks that an interpreter grouping blocks into stored
+  segments keeps in one segment, from the block setting `PACK_START` to the
+  block setting `PACK_END`, both included. A block setting both is a section
+  of its own; `PACK_END` on one block and `PACK_START` on the next make two
+  contiguous sections; setting either to 0 marks nothing.
+  {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and last block
+  of each section and refuses a start while a section is open, an end while
+  none is, a section still open after the last block, any other value and an
+  increment. Whether a boundary falls where an interpreter can cut the
+  sequence, such as where every gradient is at rest, is the interpreter's
+  condition and is not checked here.
+
 `ROTATIONS`
 : A quaternion that rotates the block's gradients from its channel axes onto
   its logical axes. A prescription rotation is composed after it, and
@@ -132,7 +147,9 @@ Each block's `EXT` id refers to a linked list of typed rows.
 
 Builtin label ids follow the reference order. Names beyond that table are
 stored in the `CustomLabels` definition in assignment order; no custom section
-is added.
+is added. `PACK_START` and `PACK_END` are such names. PyPulseq and the
+reference toolbox resolve a name against the builtin table alone, so they
+refuse a file holding any custom label.
 
 ## Definitions and instances
 
@@ -167,15 +184,17 @@ period is found in three steps:
 1. the shortest period of the block-definition stream from the first block that
    every later block repeats, the last copy possibly cut short;
 2. failing that, the shortest period dividing the block table over which blocks
-   match in duration and in the channels they play;
+   match in duration and in the channels they play, any pure delay matching any
+   other;
 3. failing both, the whole sequence, which is then one repetition.
 
 A phase encode changes an instance and not its definition, so the lines of a
 Cartesian acquisition are repetitions of one period. A slice acquired with its
 own preparation and dummy shots is one repetition, and a block played once
-makes the whole sequence one. A `TRSize` definition shorter than the sequence,
-over which the blocks repeat, takes precedence, so a longer period can be
-declared. The method writes nothing into the sequence. The SAR check averages
+makes the whole sequence one unless its duration and channels match a block
+that repeats. A `TRSize` definition shorter than the sequence, dividing it and
+over which the block definitions repeat, takes precedence, so a longer period
+can be declared; any other value is ignored without warning. The method writes nothing into the sequence. The SAR check averages
 over the repetitions it reports. What a repetition means for scanner execution
 is described in pulserver's [scanner
 representation](https://pulserver.github.io/pulserver/latest/explanations/scanner-representation.html).
@@ -349,7 +368,7 @@ what they achieved as `bandwidth_hz` rather than echoing the request.
 
 Three intervals in {class}`~pypulseqpp.Opts` state the settling times of the
 transmit and receive chains: `rf_dead_time` before a pulse, `rf_ringdown_time`
-after it, and `adc_dead_time` after an acquisition window. None of the three is
+after it, and `adc_dead_time` before and after an acquisition window. None of the three is
 a quantization constraint, so a sequence can satisfy every raster and still
 violate them.
 

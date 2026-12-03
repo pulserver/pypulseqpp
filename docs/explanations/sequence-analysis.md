@@ -78,7 +78,7 @@ the rotations and the prescription the sequence holds.
 
   <details><summary>Show code and tests</summary>
 
-  Code: {meth}`~pypulseqpp.Sequence.calc_rf_power`, {func}`~pypulseqpp.calc_rf_power`. Tests: *ptx channels add their powers and never cancel*; *the sequence power sums its pulses*; *a window keeps its loudest stretch* (`test_rf_power.py`).
+  Code: {meth}`~pypulseqpp.Sequence.calc_rf_power`, {func}`~pypulseqpp.calc_rf_power`. Tests: *ptx channels add their powers and never cancel*; *the sequence power sums its pulses*; *a window keeps its loudest stretch*; *a window holds the pulses of the blocks it overlaps* (`test_rf_power.py`).
 
   </details>
 - **Scales, translates and rotates the field of view of a finished sequence.**
@@ -152,7 +152,8 @@ cycles, ADC modulation and phase offsets in radians.
 A repetition is the shortest period of the block definitions from block 1
 that every later block repeats, so a phase-encode step or a spoke angle does
 not break it. A slice with its own preparation and dummy shots is one
-repetition, and a block played once makes the whole sequence one.
+repetition, and a block played once makes the whole sequence one unless its
+duration and channels match a block that repeats.
 
 The units, the search and the translation algorithm are in
 {doc}`../developer-guide/internals/sequence-analysis`.

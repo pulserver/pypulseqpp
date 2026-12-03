@@ -170,6 +170,10 @@ def se_propeller2d(
     # Slices one TR cannot hold are dealt round-robin into packets, even
     # slices of a packet first. Every shot closes with a pure delay: one
     # raster, and on the last slice of a packet whatever is left of the TR.
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = exc.duration + wait + ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     n_packets = -(-n_slices // per_packet)
@@ -237,7 +241,7 @@ def se_propeller2d(
         seq.add_block(ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), rotation)
         seq.add_block(ro.gx, *([] if view is None else [ro.adc]), rotation)
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), rotation)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(pp.make_delay(quiet + pad))
 
     played = [None] * n_dummy + views
     for packet in packets:

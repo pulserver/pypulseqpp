@@ -276,6 +276,13 @@ Settings a user does not prescribe are module constants; `MAX_GRAD` and
 Module-level helpers may stay in the script, but nothing may be imported from
 `examples/`.
 
+Pulserver evaluates a shipped sequence on every console edit from a design
+of one repetition (one slice group, one frame, no dummies) and counts the
+scan from it, without designing the scan. Keep every shot of a prescan alike
+across slices and frames and its timing a function of that one-repetition
+design; a change that breaks this needs the pulserver plugin's `evaluate()`
+changed with it, never a full design in the evaluation.
+
 Editable package mappings can expose repository files that are not shipped.
 Before importing modules discovered by walking a package path, check their
 source location; importing a reachable `setup.py` can execute the build.

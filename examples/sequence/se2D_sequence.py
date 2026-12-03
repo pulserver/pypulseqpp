@@ -280,6 +280,10 @@ def se2d(
     # Slices one TR cannot hold are dealt round-robin into packets, even
     # slices of a packet first; every shot closes with a pure delay, as
     # gre2D_sequence closes them.
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = band_duration + exc.duration + wait + ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     n_packets = -(-n_slices // per_packet)
@@ -352,7 +356,7 @@ def se2d(
         seq.add_block(ro.gx_pre, pp.scale_grad(ro.gy_pre, ky))
         seq.add_block(ro.gx, *([] if line is None else [ro.adc]))
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky))
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(pp.make_delay(quiet + pad))
 
     played = [None] * n_dummy + lines
     for packet in packets:

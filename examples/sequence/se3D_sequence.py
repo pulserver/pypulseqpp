@@ -233,7 +233,11 @@ def se3d(
         + ro.duration
         - pp.ceil_to_raster(pp.calc_duration(rf), raster)
     )
-    wait_tr = None
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
+    wait_tr = pp.make_delay(quiet) if quiet else None
     if tr is not None:
         if tr < length - 1e-9:
             raise ValueError(
@@ -242,7 +246,7 @@ def se3d(
             )
         pad = pp.round_to_raster(tr - length, raster)
         if pad > 0:
-            wait_tr = pp.make_delay(pad)
+            wait_tr = pp.make_delay(quiet + pad)
             length += pad
     repetition_time = length
     if n_dummy is None:

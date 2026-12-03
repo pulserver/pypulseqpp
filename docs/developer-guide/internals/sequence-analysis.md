@@ -76,14 +76,15 @@ preference:
 1. the shortest period of the block-definition stream from the first block
    that every later block repeats, the last copy possibly cut short;
 2. the shortest period dividing the table over which blocks match in duration
-   and in the channels they play;
+   and in the channels they play, any pure delay matching any other;
 3. the whole sequence.
 
 A slice acquired with its own preparation and dummy shots is one repetition,
-and a block played once makes the whole sequence one. A sequence with no
-blocks has size zero. A `TRSize` definition shorter than the sequence, dividing
-it and repeated by the blocks is taken instead, so a longer hyper-TR can be
-declared; one the blocks contradict is ignored. Nothing is written into the
+and a block played once makes the whole sequence one unless its duration and
+channels match a block that repeats. A sequence with no blocks has size zero. A
+`TRSize` definition shorter than the sequence, dividing it and over which the
+block definitions repeat, is taken instead, so a longer hyper-TR can be
+declared; any other value is ignored without warning. Nothing is written into the
 sequence, and the answer is recomputed after a native mutation (a block added,
 a block retimed, duplicates collapsed).
 
@@ -99,11 +100,16 @@ power (Hz²) and RMS amplitude (Hz), as MATLAB Pulseq's `calcRfPower`, resampled
 at `dt`; the energy does not depend on `dt`.
 {meth}`~pypulseqpp.Sequence.calc_rf_power` returns mean power, peak power, RMS
 and energy over all blocks or a 1-based inclusive `block_range`; with
-`window_duration` the energy, mean power and RMS are the largest over runs of
-whole blocks no longer than the window, each divided by it. A dynamic pTx
-pulse is read as the root-sum-square of its channels, so channel powers add and
-never cancel. The values are relative: divide the RMS by gamma for tesla and
-the powers by gamma squared. SAR is {func}`~pypulseqpp.safety.check_sar`.
+`window_duration` the energy, mean power and RMS are the largest over windows
+that long, each starting at a block and rounded up to the whole blocks it
+overlaps, and are divided by the window. A block that begins where a window
+ends is outside it, so a window of `k` repetitions holds `k` repetitions'
+pulses; block durations are summed in whole picoseconds for that comparison.
+MATLAB counts that block too whenever its floating-point sum of the durations
+does not exceed the window. A dynamic pTx pulse is read as the root-sum-square
+of its channels, so channel powers add and never cancel. The values are
+relative: divide the RMS by gamma for tesla and the powers by gamma squared.
+SAR is {func}`~pypulseqpp.safety.check_sar`.
 
 ## Field-of-view transform
 

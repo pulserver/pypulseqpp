@@ -115,6 +115,96 @@ def test_a_window_keeps_its_loudest_stretch(system):
     assert rf_rms == pytest.approx(math.sqrt(total_energy / 20e-3), rel=1e-9)
 
 
+# Block pulses of 1 ms, one per 10 ms repetition, mixed so that the densest
+# window of each length is unambiguous. Their energy is (flip / (2 pi d))^2 d.
+TR = 10e-3
+FLIPS = (10, 30, 90, 60, 20, 10)
+
+
+def block_pulses(system):
+    seq = pp.Sequence(system)
+    for flip in FLIPS:
+        rf = pp.make_block_pulse(
+            math.radians(flip), duration=1e-3, delay=system.rf_dead_time, system=system
+        )
+        seq.add_block(rf)
+        seq.add_block(pp.make_delay(TR - pp.calc_duration(rf)))
+    return seq
+
+
+def flip_energy(*flips):
+    return sum((math.radians(f) / (2 * math.pi * 1e-3)) ** 2 * 1e-3 for f in flips)
+
+
+# Without dead times the two blocks of a repetition sum to just over 10 ms in
+# floating point; with them, to exactly 10 ms. The answer is the same.
+BOTH_SUMS = [
+    pytest.param(pp.Opts(), id="durations-sum-above"),
+    pytest.param(
+        pp.Opts(rf_ringdown_time=20e-6, rf_dead_time=100e-6), id="durations-sum-exact"
+    ),
+]
+
+
+@pytest.mark.parametrize("system", BOTH_SUMS)
+@pytest.mark.parametrize(
+    ("window", "flips"),
+    [
+        pytest.param(TR, (90,), id="one-repetition"),
+        pytest.param(2 * TR, (90, 60), id="two-repetitions"),
+        pytest.param(3 * TR, (30, 90, 60), id="three-repetitions"),
+        pytest.param(TR / 2, (90,), id="half-a-repetition"),
+        pytest.param(0.5e-3, (90,), id="shorter-than-the-pulse"),
+        pytest.param(1.5 * TR, (90, 60), id="rounded-up-to-the-next-pulse"),
+    ],
+)
+def test_a_window_holds_the_pulses_of_the_blocks_it_overlaps(system, window, flips):
+    seq = block_pulses(system)
+
+    mean_pwr, _, rf_rms, total_energy = seq.calc_rf_power(window_duration=window)
+
+    assert total_energy == pytest.approx(flip_energy(*flips), rel=1e-9)
+    assert mean_pwr == pytest.approx(total_energy / window, rel=1e-9)
+    assert rf_rms == pytest.approx(math.sqrt(total_energy / window), rel=1e-9)
+
+
+def test_a_window_reads_the_same_from_text_and_binary(tmp_path):
+    seq = block_pulses(pp.Opts(rf_ringdown_time=20e-6, rf_dead_time=100e-6))
+    seq.write(tmp_path / "pulses.seq")
+    seq.write_binary(tmp_path / "pulses.bseq")
+    # The text file writes amplitudes to about six digits.
+    text, binary = pp.Sequence(), pp.Sequence()
+    text.read(tmp_path / "pulses.seq")
+    binary.read(tmp_path / "pulses.bseq")
+
+    for window in (TR, 2 * TR, 1.5 * TR):
+        found = seq.calc_rf_power(window_duration=window)
+        assert text.calc_rf_power(window_duration=window) == pytest.approx(
+            found, rel=1e-5
+        )
+        assert binary.calc_rf_power(window_duration=window) == pytest.approx(
+            found, rel=1e-5
+        )
+
+
+def test_a_block_beginning_where_the_window_ends_is_outside_it_unlike_the_reference(
+    tmp_path,
+):
+    reference = pytest.importorskip("pypulseq_matlab_like")
+    path = tmp_path / "pulses.seq"
+    block_pulses(pp.Opts(rf_ringdown_time=20e-6, rf_dead_time=100e-6)).write(path)
+    ours = pp.Sequence()
+    ours.read(path)
+    mirror = reference.Sequence()
+    mirror.read(str(path))
+
+    found = ours.calc_rf_power(window_duration=TR)[3]
+    expected = mirror.calc_rf_power(windowDuration=TR)[3]
+
+    assert found == pytest.approx(flip_energy(90), rel=1e-5)
+    assert expected == pytest.approx(flip_energy(90, 60), rel=1e-5)
+
+
 def test_a_block_range_counts_only_its_blocks(system):
     seq = excited(system)
 
@@ -125,7 +215,7 @@ def test_a_block_range_counts_only_its_blocks(system):
     )
 
 
-@pytest.mark.parametrize("window", [None, 25e-3])
+@pytest.mark.parametrize("window", [None, 25e-3, 5e-3, 1e-3])
 def test_the_sequence_power_matches_the_reference_toolbox(system, tmp_path, window):
     reference = pytest.importorskip("pypulseq_matlab_like")
     path = tmp_path / "excited.seq"

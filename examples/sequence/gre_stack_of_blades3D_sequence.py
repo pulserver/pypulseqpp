@@ -209,8 +209,12 @@ def gre_stack_of_blades3d(
     rotations: dict[float, object] = {}
 
     raster = system.block_duration_raster
+    # The readout holds the silence it ends a repetition on
+    # (``Opts.quiet_time``) in its duration; each repetition plays it, after
+    # the spoiler, in the delay that closes it.
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = ro.duration + pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
-    wait_tr = None
+    wait_tr = pp.make_delay(quiet) if quiet else None
     repetition_time = shot
     if tr is not None:
         if tr < shot - 1e-9:
@@ -220,7 +224,7 @@ def gre_stack_of_blades3d(
             )
         pad = pp.round_to_raster(tr - shot, raster)
         if pad > 0:
-            wait_tr = pp.make_delay(pad)
+            wait_tr = pp.make_delay(quiet + pad)
             repetition_time += pad
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)

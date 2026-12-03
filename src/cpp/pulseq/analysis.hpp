@@ -6,6 +6,8 @@
 #ifndef PULSEQ_ANALYSIS_HPP
 #define PULSEQ_ANALYSIS_HPP
 
+#include <array>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -86,6 +88,24 @@ namespace pulseq
      * A label the sequence has no id for is stated nowhere.
      */
     std::vector<int32_t> label_blocks(const Sequence& seq, const std::string& label, bool setting);
+
+    /**
+     * The packed sections the `PACK_START` and `PACK_END` labels mark.
+     *
+     * Both are one-shot markers set to 1 on a block, and the value a label
+     * keeps afterwards means nothing; setting either to 0 marks nothing.
+     * `PACK_START` opens a section at the start of its block, `PACK_END`
+     * closes the open one at the end of its block, and a block setting both
+     * is a section of its own.
+     *
+     * @return One `{first, last}` pair of 1-based blocks per section, both
+     *         inclusive, in block order.
+     * @throws std::invalid_argument for a `PACK_START` while a section is
+     *         open, a `PACK_END` while none is, a section still open after
+     *         the last block, a value other than 0 or 1, or an increment of
+     *         either.
+     */
+    std::vector<std::array<int32_t, 2>> pack_sections(const Sequence& seq);
 
     /** k-space extent of the sampled trajectory and how often positions repeat. */
     struct KspaceCoverage

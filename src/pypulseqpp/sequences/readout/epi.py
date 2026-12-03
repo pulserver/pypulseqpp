@@ -19,6 +19,7 @@ from ._common import (
     as_tuple,
     left_align_rephaser,
     present,
+    quiet_delay,
     solve_delay,
     solve_rephasing,
 )
@@ -193,8 +194,10 @@ class _EpiReadout(SequenceModule):
         ``s * echo_shift_step`` on shot ``s`` and shortens ``wait_tr`` by the
         same amount.
     wait_tr : DelayEvent
-        Present when ``tr`` exceeds the minimum, or when ``echo_shifts`` is
-        above 1, in which case it holds the longest shift.
+        Present when ``tr`` exceeds the minimum, when ``echo_shifts`` is above
+        1, in which case it holds the longest shift, or where the system's
+        quiet time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do
+        not end on, which it then holds as well.
     etl : int
         Lines per repetition.
     esp : float
@@ -561,8 +564,9 @@ class _EpiReadout(SequenceModule):
         # The longest shift is held at the end of the repetition, so every shot
         # lasts the same once the loop moves its own shift forward.
         longest_shift = (echo_shifts - 1) * echo_shift_step
-        tr_min = self.seq.duration()[0] + longest_shift
-        tr_delay = solve_delay(tr, tr_min, "TR", system) + longest_shift
+        quiet = quiet_delay(self.seq, system)
+        tr_min = self.seq.duration()[0] + longest_shift + quiet
+        tr_delay = solve_delay(tr, tr_min, "TR", system) + longest_shift + quiet
         if tr_delay:
             wait_tr = pp.make_delay(tr_delay)
             self.seq.add_block(wait_tr)

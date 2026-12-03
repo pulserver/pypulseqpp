@@ -51,7 +51,10 @@ class _BssfpReadout(SequenceModule):
         Matrix size per encoded axis, readout first.
     tr : float, default=None
         Repetition time (s). ``None`` is as short as possible; a longer TR is
-        added evenly either side of the echo, so TE stays at TR/2.
+        added evenly either side of the echo, so TE stays at TR/2. Unbridged,
+        the rewinders end the system's quiet time (:class:`~pypulseqpp.Opts`)
+        before the next excitation, and the shortest TR holds it on both
+        sides of the echo.
     half_flip_prep : bool, default=True
         Build ``wait_prep`` for the half-flip preparation. Requires the
         acquisition block after the echo to be at least as long as the
@@ -216,13 +219,13 @@ class _BssfpReadout(SequenceModule):
         # What the read axis does outside the acquisition: down off the
         # plateau and back onto it, carrying the echo to k = 0 on the way.
         entry_area = -0.5 * amplitude * readout_duration
-        gx_rew = pp.make_extended_trapezoid_area(
+        gx_rew, rew_times, rew_amplitudes = pp.make_extended_trapezoid_area(
             area=-amplitude * (flat_span - 0.5 * readout_duration),
             channel="x",
             grad_start=amplitude,
             grad_end=0.0,
             system=system,
-        )[0]
+        )
         entry_times, entry_amplitudes = _vertices(system, entry_area, 0.0, amplitude)
 
         rf_center = float(rf.delay) + float(rf.center)
@@ -342,23 +345,49 @@ class _BssfpReadout(SequenceModule):
 
         # TE = TR/2 puts the echo as far after the pulse centre as the next
         # pulse centre is after the echo, which is one equation between the two
-        # windows either side of the excitation block.
+        # windows either side of the excitation block. The rewinders end the
+        # system's quiet time before the next excitation, and the last sample
+        # that and its busy time before it, so the encode window grows by as
+        # much as the rewind window does.
         offset = (flat_span - readout_duration) + 2.0 * rf_center - excite_span
+        quiet = (
+            0.0
+            if bridge
+            else pp.ceil_to_raster(getattr(system, "quiet_time", 0.0), raster)
+        )
+        after_adc = (
+            quiet
+            + getattr(system, "adc_busy_time", 0.0)
+            - (flat_span - n_samples * dwell)
+        )
         rewind_span = pp.ceil_to_raster(
-            max(rewind_floor, encode_floor - offset), raster
+            max(
+                rewind_floor + quiet,
+                encode_floor - offset,
+                after_adc if quiet else 0.0,
+            ),
+            raster,
         )
         tr_min = 2.0 * rewind_span + offset + flat_span + excite_span
         rewind_span += pp.round_to_raster(
             0.5 * solve_delay(tr, tr_min, "TR", system), raster
         )
         encode_span = rewind_span + offset
+        lobe_span = rewind_span - quiet
+        if quiet:
+            gx_rew = pp.make_extended_trapezoid(
+                channel="x",
+                times=np.append(rew_times, rewind_span),
+                amplitudes=np.append(rew_amplitudes, 0.0),
+                system=system,
+            )
 
         gy_pre = pp.make_phase_encoding(
             "y", fov[1] / n[1], system=system, duration=encode_span
         )
         gy_rew = pp.scale_grad(
             pp.make_phase_encoding(
-                "y", fov[1] / n[1], system=system, duration=rewind_span
+                "y", fov[1] / n[1], system=system, duration=lobe_span
             ),
             -1.0,
         )
@@ -376,10 +405,10 @@ class _BssfpReadout(SequenceModule):
             gz_close.delay = rewind_span - float(close_times[-1])
         else:
             gz_pre = _lobe(system, post_area, encode_span, ramp)
-            gz_rew = _lobe(system, pre_area, rewind_span, ramp)
+            gz_rew = _lobe(system, pre_area, lobe_span, ramp)
         if ndim == 3:
             gz_partition = _lobe(system, step_z, encode_span, ramp)
-            gz_partition_rew = _lobe(system, -step_z, rewind_span, ramp)
+            gz_partition_rew = _lobe(system, -step_z, lobe_span, ramp)
             self.register(gz_partition=gz_partition, gz_partition_rew=gz_partition_rew)
 
         gx = pp.make_extended_trapezoid(

@@ -114,13 +114,71 @@ def test_a_partial_echo_packs_with_the_echo_where_the_line_crosses_zero(system):
 
 
 def test_each_refocusing_block_opens_on_the_previous_rewinder(system):
-    """A join into a refocusing pulse carries gradient, so the train is one segment."""
+    """At this matrix every join into a refocusing pulse carries the read gradient."""
     fse = readout(system)
     blocks = [fse.seq.get_block(i) for i in range(1, len(fse.seq.block_events) + 1)]
     refocusing = [b for b in blocks if b.rf is not None and b.rf.use == "refocusing"]
     assert len(refocusing) == 3
     # The first opens on the read prephaser, the others on the rewinders.
     assert all(abs(block.gx.first) > 0.0 for block in refocusing)
+
+
+@pytest.mark.parametrize(
+    "quiet_time, sections",
+    [(108e-6, "one"), (0.0, "none")],
+    ids=["a scanner pausing between segments", "no quiet time"],
+)
+def test_a_train_whose_centre_echoes_join_at_rest_is_one_packed_section_under_a_quiet_time(
+    quiet_time, sections
+):
+    """A coarse readout under fine partitions: the read lobe ends early in the encode window."""
+    system = pp.Opts(
+        max_grad=45,
+        grad_unit="mT/m",
+        max_slew=200,
+        slew_unit="T/m/s",
+        B0=3.0,
+        rf_dead_time=328e-6,
+        rf_ringdown_time=4e-6,
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        quiet_time=quiet_time,
+    )
+    excitation = sequences.SpatialSelectiveExcitation(
+        system, 90.0, 0.16, duration_s=0.001, time_bw_product=4.0, is_slab=True
+    )
+    fse = sequences.FseReadout3D(
+        system,
+        excitation.rf,
+        excitation.gz,
+        rf_ref=sequences.NonSelectiveRefocusing(system, duration_s=528e-6).rf_ref,
+        fov=(0.16, 0.16, 0.16),
+        matrix=(32, 32, 240),
+        etl=3,
+    )
+    seq = pp.Sequence(system)
+    fse.layout.excitation(seq, [])
+    for echo in range(3):
+        fse.layout.refocusing(seq, echo == 0, 0.0, 0.0)
+        if echo == 0 and fse.esp_first > fse.esp:
+            seq.add_block(pp.make_delay((fse.esp_first - fse.esp) / 2))
+        fse.layout.encoding(seq, 0.0, 0.0)
+        seq.add_block(fse.gx, fse.adc)
+        fse.layout.rewinding(seq, 0.0, 0.0, echo == 2)
+    seq.add_block(pp.make_delay(0.001))
+    count = len(seq.block_events)
+    blocks = [seq.get_block(i) for i in range(1, count + 1)]
+    refocusing = [b for b in blocks if b.rf is not None and b.rf.use == "refocusing"]
+
+    assert all(
+        getattr(block, axis) is None or getattr(block, axis).first == 0.0
+        for block in refocusing[1:]
+        for axis in ("gx", "gy", "gz")
+    )
+    expected = {"one": [[1, count - 1]], "none": []}[sections]
+    assert seq.pack_sections().tolist() == expected
 
 
 def test_a_selective_refocusing_pulse_packs_on_the_other_axes(system):

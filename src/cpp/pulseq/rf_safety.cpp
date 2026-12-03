@@ -6,6 +6,7 @@
 #include "pulseq/rf_safety.hpp"
 
 #include "pulseq/channels.hpp"
+#include "pulseq/raster.hpp"
 
 #include <algorithm>
 #include <array>
@@ -151,13 +152,32 @@ namespace pulseq
         double energy_max = 0.0;
         double mean_square_max = 0.0;
         std::vector<double> kept(windowed ? static_cast<size_t>(last - first + 1) : 0, 0.0);
-        double window_duration = 0.0;
+        // The run is the blocks a window starting at its first block overlaps:
+        // those that begin before the window ends.  Its duration before the
+        // current block is summed in whole picoseconds, so that a window of
+        // whole blocks ends exactly where the next block begins.
+        const int64_t window_ps = windowed ? to_picoseconds(window) : 0;
+        std::vector<int64_t> kept_ps(kept.size(), 0);
+        int64_t window_duration = 0;
         int window_start = first;
 
         for (int block = first; block <= last; ++block)
         {
             const int32_t* row = events + static_cast<size_t>(block - 1) * BLOCK_WIDTH;
             duration += durations[block - 1];
+            if (windowed)
+            {
+                // Drop the front blocks whose window ends at or before this block begins.
+                while (window_start < block && window_duration >= window_ps)
+                {
+                    energy -= kept[static_cast<size_t>(window_start - first)];
+                    mean_square -= kept[static_cast<size_t>(window_start - first)];
+                    window_duration -= kept_ps[static_cast<size_t>(window_start - first)];
+                    ++window_start;
+                }
+                kept_ps[static_cast<size_t>(block - first)] = to_picoseconds(durations[block - 1]);
+                window_duration += kept_ps[static_cast<size_t>(block - first)];
+            }
             if (row[0] > 0)
             {
                 const double* rf = seq.rf_library().row(row[0]);
@@ -177,17 +197,6 @@ namespace pulseq
                     kept[static_cast<size_t>(block - first)] = e;
                     energy_max = std::max(energy_max, energy);
                     mean_square_max = std::max(mean_square_max, mean_square);
-                }
-            }
-            if (windowed)
-            {
-                window_duration += durations[block - 1];
-                while (window_duration > window)
-                {
-                    energy -= kept[static_cast<size_t>(window_start - first)];
-                    mean_square -= kept[static_cast<size_t>(window_start - first)];
-                    window_duration -= durations[window_start - 1];
-                    ++window_start;
                 }
             }
         }
