@@ -477,9 +477,11 @@
 <span class="w">    </span><span class="sd">"""Three orthogonal thick-slab spiral navigators.</span>
 
 <span class="sd">    One excitation and readout are played under axial, sagittal and coronal</span>
-<span class="sd">    rotations. The blocks that acquire set the ``NAV`` label to 1, and a final</span>
-<span class="sd">    block sets it to 0. The navigator excitations perturb the longitudinal</span>
-<span class="sd">    magnetisation of the host sequence.</span>
+<span class="sd">    rotations. The first block sets the ``NAV`` label to 1, so every block of</span>
+<span class="sd">    the navigator, its first excitation included, is played under it, and the</span>
+<span class="sd">    delay that paces the last plane, or a final block where ``navigator_tr``</span>
+<span class="sd">    is None, sets it to 0. The navigator excitations perturb the</span>
+<span class="sd">    longitudinal magnetisation of the host sequence.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -598,6 +600,10 @@
         <span class="c1"># A label is sequence state, not a property of the block that sets it,</span>
         <span class="c1"># so the flag has to be turned off again: an imaging readout that</span>
         <span class="c1"># followed a navigator would otherwise be delivered as navigator data.</span>
+        <span class="c1"># A playout may cut its segments where the flag changes, so it is set</span>
+        <span class="c1"># on the first block, keeping the first excitation with the readouts</span>
+        <span class="c1"># after it, and cleared on the delay that paces the last plane rather</span>
+        <span class="c1"># than on a pure delay of its own, too short to be waited on.</span>
         <span class="n">nav_on</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_label</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"SET"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"NAV"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">nav_off</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_label</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"SET"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"NAV"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
@@ -606,11 +612,13 @@
             <span class="n">rotation</span> <span class="o">=</span> <span class="n">rotations</span><span class="p">[</span><span class="n">plane</span><span class="p">]</span>
             <span class="n">turn</span> <span class="o">=</span> <span class="p">()</span> <span class="k">if</span> <span class="n">rotation</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="n">rotation</span><span class="p">,)</span>
             <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">readout</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
-                <span class="n">flag</span> <span class="o">=</span> <span class="p">(</span><span class="n">nav_on</span><span class="p">,)</span> <span class="k">if</span> <span class="n">_acquires</span><span class="p">(</span><span class="n">block</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
+                <span class="n">flag</span> <span class="o">=</span> <span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">block_events</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="n">nav_on</span><span class="p">,)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><span class="n">block</span><span class="p">,</span> <span class="o">*</span><span class="n">turn</span><span class="p">,</span> <span class="o">*</span><span class="n">flag</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">pad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pad</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">block_duration_raster</span><span class="p">),</span> <span class="n">nav_off</span><span class="p">)</span>
+                <span class="n">last</span> <span class="o">=</span> <span class="n">plane</span> <span class="o">==</span> <span class="n">PLANES</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pad</span><span class="p">,</span> <span class="o">*</span><span class="p">((</span><span class="n">nav_off</span><span class="p">,)</span> <span class="k">if</span> <span class="n">last</span> <span class="k">else</span> <span class="p">()))</span>
+        <span class="k">if</span> <span class="n">pad</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">block_duration_raster</span><span class="p">),</span> <span class="n">nav_off</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
             <span class="n">excitation</span><span class="o">=</span><span class="n">excitation</span><span class="p">,</span>
@@ -620,6 +628,39 @@
             <span class="n">nav_on</span><span class="o">=</span><span class="n">nav_on</span><span class="p">,</span>
             <span class="n">nav_off</span><span class="o">=</span><span class="n">nav_off</span><span class="p">,</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SpiralNavigator.train">
+<a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.SpiralNavigator.train.html#pypulseqpp.sequences.SpiralNavigator.train">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rest</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the blocks of ``count`` navigators played back to back, then ``rest`` s of silence.</span>
+
+<span class="sd">        The silence lengthens the delay that clears ``NAV`` after the last</span>
+<span class="sd">        navigator, so the navigators end on one pure delay rather than on two</span>
+<span class="sd">        in a row, which a playout that cuts its segments where ``NAV`` changes</span>
+<span class="sd">        waits through as one.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        count : int</span>
+<span class="sd">            Navigators, at least one.</span>
+<span class="sd">        rest : float, default=0.0</span>
+<span class="sd">            Silence after the last navigator (s), on the block raster.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list of tuple</span>
+<span class="sd">            Block tuples in play order, lasting ``count * duration + rest``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a navigator train holds at least one navigator"</span><span class="p">)</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span>
+        <span class="o">*</span><span class="n">last</span><span class="p">,</span> <span class="n">cleared</span> <span class="o">=</span> <span class="n">blocks</span>
+        <span class="p">(</span><span class="n">delay</span><span class="p">,)</span> <span class="o">=</span> <span class="p">(</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">cleared</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"delay"</span><span class="p">)</span>
+        <span class="n">closing</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">cleared</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">delay</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rest</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">cleared</span> <span class="o">=</span> <span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">delay</span><span class="o">.</span><span class="n">delay</span> <span class="o">+</span> <span class="n">rest</span><span class="p">),</span> <span class="o">*</span><span class="n">closing</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">blocks</span> <span class="o">*</span> <span class="p">(</span><span class="n">count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="o">*</span><span class="n">last</span><span class="p">,</span> <span class="n">cleared</span><span class="p">]</span></div>
 
 
 <div class="viewcode-block" id="SpiralNavigator.fit">
@@ -666,10 +707,6 @@
         <span class="k">return</span> <span class="n">count</span></div>
 </div>
 
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_acquires</span><span class="p">(</span><span class="n">block</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"adc"</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">block</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_turn_of</span><span class="p">(</span><span class="n">turn</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>

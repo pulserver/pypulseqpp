@@ -18,6 +18,7 @@
    ~SpiralNavigator.init_module
    ~SpiralNavigator.publish
    ~SpiralNavigator.register
+   ~SpiralNavigator.train
 
 
 

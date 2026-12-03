@@ -523,9 +523,11 @@
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>Three orthogonal thick-slab spiral navigators.</p>
 <p>One excitation and readout are played under axial, sagittal and coronal
-rotations. The blocks that acquire set the <code class="docutils literal notranslate"><span class="pre">NAV</span></code> label to 1, and a final
-block sets it to 0. The navigator excitations perturb the longitudinal
-magnetisation of the host sequence.</p>
+rotations. The first block sets the <code class="docutils literal notranslate"><span class="pre">NAV</span></code> label to 1, so every block of
+the navigator, its first excitation included, is played under it, and the
+delay that paces the last plane, or a final block where <code class="docutils literal notranslate"><span class="pre">navigator_tr</span></code>
+is None, sets it to 0. The navigator excitations perturb the
+longitudinal magnetisation of the host sequence.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -595,6 +597,9 @@ stores one waveform regardless of the number of planes played:</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.SpiralNavigator.register.html#pypulseqpp.sequences.SpiralNavigator.register" title="pypulseqpp.sequences.SpiralNavigator.register"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register</span></code></a></p></td>
 <td><p>Publish named events, whether or not they were added to a block.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.SpiralNavigator.train.html#pypulseqpp.sequences.SpiralNavigator.train" title="pypulseqpp.sequences.SpiralNavigator.train"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code></a></p></td>
+<td><p>Return the blocks of <code class="docutils literal notranslate"><span class="pre">count</span></code> navigators played back to back, then <code class="docutils literal notranslate"><span class="pre">rest</span></code> s of silence.</p></td>
 </tr>
 </tbody>
 </table>
