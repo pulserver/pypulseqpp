@@ -23,7 +23,10 @@ A pull request runs the Tests workflow (Python 3.14 on Linux, macOS and
 Windows, Python 3.10 on Linux, the plotting tests and a sanitizer build) and
 the Style workflow. The documentation is built on a pull request only when a
 maintainer comments `/build-docs`; `main` builds and publishes it after the
-merge.
+merge. A release tag runs the Release workflow; when one of its builds is
+cancelled because no hosted runner acquired it, the Rerun release workflow
+reruns the failed and cancelled jobs, at most twice, unless a job failed on
+its own.
 
 ## Code of conduct
 
