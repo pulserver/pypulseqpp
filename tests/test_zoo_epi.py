@@ -1322,6 +1322,84 @@ def test_a_3d_field_pair_at_a_given_tr_repeats_at_that_tr():
         assert scan.prescan(half).definitions["TR"][0] == pytest.approx(3.0)
 
 
+#: A field pair decoupled from a CAIPI scan: half its matrix, unaccelerated, 2 shots.
+OWN_PAIR = {
+    "field_pair_n_x": 16,
+    "field_pair_n_y": 8,
+    "field_pair_n_z": 4,
+    "field_pair_ry": 1,
+    "field_pair_rz": 1,
+    "field_pair_shots": 2,
+}
+
+
+def test_a_decoupled_3d_field_pair_reads_every_view_of_its_own_matrix():
+    scan = scan3d(ry=2, rz=2, **OWN_PAIR)
+
+    for half in ("field_forward", "field_reversed"):
+        seq = scan.prescan(half)
+        lin, par, nav = labels(seq, "LIN", "PAR", "NAV")
+        (sets,) = labels(seq, "SET")
+        # Line 0 (or its mirror, n_y) has no partner in the other volume, as
+        # for the scan's own pair.
+        read = (nav == 0) & (sets > 0) & (lin % 8 != 0)
+        views = sorted(zip(lin[read], par[read], strict=True))
+        assert [int(n) for n in seq.definitions["Matrix"]] == [16, 8, 4]
+        assert excitations(seq) == 2 * 4  # two shots per partition
+        assert len(views) == len(set(views)) == 7 * 4
+
+
+def test_a_decoupled_field_pair_leaves_the_scan_unchanged():
+    coupled, decoupled = scan3d(ry=2, rz=2), scan3d(ry=2, rz=2, **OWN_PAIR)
+
+    assert decoupled.main.definitions == coupled.main.definitions
+    assert np.array_equal(
+        np.concatenate(labels(decoupled.main, "LIN", "PAR")),
+        np.concatenate(labels(coupled.main, "LIN", "PAR")),
+    )
+
+
+def test_a_decoupled_field_pair_plays_at_its_shortest_echo_time_or_the_one_given():
+    scan = scan3d(ry=2, rz=2, te=30e-3, **OWN_PAIR)
+    given = scan3d(ry=2, rz=2, te=30e-3, field_pair_te=20e-3, **OWN_PAIR)
+
+    assert written(scan.prescan("field_forward"), "TE") < 20e-3
+    for half in ("field_forward", "field_reversed"):
+        assert written(given.prescan(half), "TE") == pytest.approx(20e-3)
+
+
+@pytest.mark.parametrize("own", [{}, OWN_PAIR], ids=["scan's own", "decoupled"])
+def test_every_field_pair_volume_states_its_geometry_to_the_reconstruction(own):
+    scan = scan3d(ry=2, rz=2, n_shots=2, **own)
+    step = 1 * 2 if own else 2 * 2
+
+    for half in ("field_forward", "field_reversed"):
+        seq = scan.prescan(half)
+        stated = seq.definitions
+        assert stated["FieldPairMatrix"] == stated["Matrix"]
+        assert stated["FieldPairFOV"] == stated["FOV"]
+        assert written(seq, "FieldPairEchoTime") == written(seq, "TE")
+        assert written(seq, "FieldPairEchoSpacing") == written(seq, "EchoSpacing")
+        assert written(seq, "FieldPairLineStep") == step
+        assert {
+            "FieldPairMatrix",
+            "FieldPairFOV",
+            "FieldPairEchoTime",
+            "FieldPairEchoSpacing",
+            "FieldPairLineStep",
+        } <= set(str(stated["ReconParameters"]).split())
+
+
+def test_a_3d_field_pair_plays_the_dummies_given():
+    plain = scan3d(rz=2, n_dummy=0, field_pair_dummies=0)
+    settled = scan3d(rz=2, n_dummy=0, field_pair_dummies=3)
+
+    for half in ("field_forward", "field_reversed"):
+        assert excitations(settled.prescan(half)) == 3 + excitations(
+            plain.prescan(half)
+        )
+
+
 @pytest.mark.parametrize("calibration", ["fleet", "gre"])
 def test_every_3d_excitation_is_rf_spoiled_and_read_at_its_own_phase(calibration):
     """Consecutive excitations of each 3D file step their phase by a growing 117 degrees, and each readout follows its excitation."""
