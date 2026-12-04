@@ -1453,18 +1453,21 @@ def pulse_centres(seq, use):
     return found
 
 
-def refusal(ti):
+def refusal(ti, n_shots=1):
     """The message refusing ``ti`` for :data:`INVERTED`; ``None`` where it is played."""
     try:
-        epi2d(**INVERTED, ti=ti)
+        epi2d(**INVERTED, ti=ti, n_shots=n_shots, full_k_reference=False)
     except ValueError as error:
         return str(error)
     return None
 
 
-def test_every_acquired_slice_is_inverted_the_written_inversion_time_before_its_excitation():
-    ti = next(t for t in np.arange(0.2, 0.5, 0.01) if refusal(t) is None)
-    *_, seq = epi2d(**INVERTED, ti=ti)
+@pytest.mark.parametrize("n_shots", [1, 2])
+def test_every_acquired_slice_is_inverted_the_written_inversion_time_before_its_excitation(
+    n_shots,
+):
+    ti = next(t for t in np.arange(0.2, 0.5, 0.01) if refusal(t, n_shots) is None)
+    *_, seq = epi2d(**INVERTED, ti=ti, n_shots=n_shots, full_k_reference=False)
     inversions = pulse_centres(seq, "inversion")
     excitations = pulse_centres(seq, "excitation")
     # Offsets rank the slices alike on both pulses, whose selection
@@ -1475,7 +1478,7 @@ def test_every_acquired_slice_is_inverted_the_written_inversion_time_before_its_
     }
     written = float(np.atleast_1d(seq.definitions["TI"])[0])
     assert written == pytest.approx(ti, abs=1e-5)
-    for time, offset in excitations[-INVERTED["n_slices"] :]:
+    for time, offset in excitations[-INVERTED["n_slices"] * n_shots :]:
         rank = rank_of["excitation"][offset]
         inverted = max(
             t for t, f in inversions if t < time and rank_of["inversion"][f] == rank
@@ -1501,7 +1504,7 @@ def test_an_inversion_time_that_overlaps_a_shot_is_refused_naming_ones_that_fit(
 @pytest.mark.parametrize(
     "prescription",
     [
-        {"ti": 0.3, "n_shots": 2, "n_y": 32},
+        {"ti": 0.3, "fat_inversion": True},
         {"ti": 0.3, "n_slices": 4, "multiband": 2},
         {"ti": 0.3, "inversion_slab": 0.0},
     ],

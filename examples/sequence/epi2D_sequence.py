@@ -645,7 +645,7 @@ def epi2d(
         share the lines, the TE is shorter than the train admits, or the TR
         cannot hold one slice, or every slice when ``n_frames`` is above
         one, or the TE is shorter than the ``full_k_reference`` admits; or if
-        ``ti`` is given with ``multiband`` or ``n_shots`` above one or with
+        ``ti`` is given with ``multiband`` above one or with
         ``fat_inversion``, ``inversion_slab`` is not positive, or an inversion
         ``ti`` before an excitation would overlap a shot at the TR.
 
@@ -804,10 +804,9 @@ def _designed(
         raise ValueError("diffusion weighting needs spin_echo")
     if spin_echo and multiband > 1:
         raise ValueError("a spin echo is designed single-band; set multiband to 1")
-    if ti is not None and (multiband > 1 or n_shots > 1):
+    if ti is not None and multiband > 1:
         raise ValueError(
-            "an inversion is designed for single-band single-shot EPI; set "
-            "multiband and n_shots to 1"
+            "an inversion is designed for single-band EPI; set multiband to 1"
         )
     if ti is not None and fat_inversion:
         raise ValueError(
