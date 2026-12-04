@@ -463,11 +463,13 @@ def epi3d(
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
         reversed volume of the ``field_pair``, the ``full_k_reference``, then
-        the scan, which is the main sequence. Each volume of the pair states
-        its geometry to the reconstruction (``FieldPairMatrix``,
+        the scan, which is the main sequence. ``sequences.write`` writes them
+        as files linked through ``NextSequence``. Each volume of the pair
+        states its geometry to the reconstruction (``FieldPairMatrix``,
         ``FieldPairFOV``, ``FieldPairEchoTime``, ``FieldPairEchoSpacing`` and
-        ``FieldPairLineStep``, the lines between successive echoes). ``sequences.write`` writes them
-        as files linked through ``NextSequence``.
+        ``FieldPairLineStep``, the lines between successive echoes), and the
+        scan states its own (``TrainEchoSpacing`` and ``TrainLineStep``), to
+        which the reconstruction rescales the pair's displacement field.
 
     Raises
     ------
@@ -557,9 +559,21 @@ def epi3d(
             system, decoupled, field_pair_te, field_pair_tr, field_pair_dummies
         )
 
+    def _with_train(seq: pp.Sequence) -> pp.Sequence:
+        """Return the scan, stating to the reconstruction the echo spacing and line step its pair's field is rescaled to."""
+        if field_pair:
+            _state_for_recon(
+                seq,
+                TrainEchoSpacing=float(
+                    np.atleast_1d(seq.definitions["EchoSpacing"])[0]
+                ),
+                TrainLineStep=ry * n_shots,
+            )
+        return seq
+
     if not (full_k_reference and min(partial_fourier_y, partial_fourier_z) < 1.0):
         *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
-        return [*prescans, *pair(protocol, protocol["te"]), seq]
+        return [*prescans, *pair(protocol, protocol["te"]), _with_train(seq)]
     full_k_volume = {
         **protocol,
         "partial_fourier_y": 1.0,
@@ -597,7 +611,7 @@ def epi3d(
             ReferenceEchoTime=reference_te,
         )
     full_k = {**protocol, "partial_fourier_y": 1.0, "partial_fourier_z": 1.0}
-    return [*prescans, *pair(full_k, reference_te), reference, seq]
+    return [*prescans, *pair(full_k, reference_te), reference, _with_train(seq)]
 
 
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:

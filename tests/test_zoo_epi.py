@@ -1369,7 +1369,7 @@ def test_a_decoupled_field_pair_plays_at_its_shortest_echo_time_or_the_one_given
 
 
 @pytest.mark.parametrize("own", [{}, OWN_PAIR], ids=["scan's own", "decoupled"])
-def test_every_field_pair_volume_states_its_geometry_to_the_reconstruction(own):
+def test_a_field_pair_and_its_scan_state_their_geometry_to_the_reconstruction(own):
     scan = scan3d(ry=2, rz=2, n_shots=2, **own)
     step = 1 * 2 if own else 2 * 2
 
@@ -1388,6 +1388,11 @@ def test_every_field_pair_volume_states_its_geometry_to_the_reconstruction(own):
             "FieldPairEchoSpacing",
             "FieldPairLineStep",
         } <= set(str(stated["ReconParameters"]).split())
+    assert written(scan.main, "TrainEchoSpacing") == written(scan.main, "EchoSpacing")
+    assert written(scan.main, "TrainLineStep") == 2 * 2
+    assert {"TrainEchoSpacing", "TrainLineStep"} <= set(
+        str(scan.main.definitions["ReconParameters"]).split()
+    )
 
 
 def test_a_3d_field_pair_plays_the_dummies_given():
