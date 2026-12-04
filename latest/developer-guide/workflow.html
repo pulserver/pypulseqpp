@@ -546,7 +546,10 @@ test where practical.</p>
 Windows, Python 3.10 on Linux, the plotting tests and a sanitizer build) and
 the Style workflow. The documentation is built on a pull request only when a
 maintainer comments <code class="docutils literal notranslate"><span class="pre">/build-docs</span></code>; <code class="docutils literal notranslate"><span class="pre">main</span></code> builds and publishes it after the
-merge.</p>
+merge. A release tag runs the Release workflow; when one of its builds is
+cancelled because no hosted runner acquired it, the Rerun release workflow
+reruns the failed and cancelled jobs, at most twice, unless a job failed on
+its own.</p>
 </section>
 <section id="code-of-conduct">
 <h2>Code of conduct<a class="headerlink" href="#code-of-conduct" title="Link to this heading">#</a></h2>
