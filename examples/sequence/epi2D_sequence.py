@@ -707,6 +707,9 @@ def epi2d(
                 "partial_fourier_y": 1.0,
                 "ry": 1,
                 "n_shots": n_shots * ry,
+                # An inversion-recovery reference repeats each slice at the
+                # scan's cycle, so its inversions keep the scan's slots.
+                "tr": tr if ti is None or tr is None else tr * ry,
                 "n_frames": 1,
                 "volume_output": False,
                 "field_pair": False,

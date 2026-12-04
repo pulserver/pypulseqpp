@@ -1528,3 +1528,12 @@ def test_a_fleet_calibration_without_its_reversed_polarity_reads_each_line_once_
         (s, line) for s in (0, 2, 1) for g in (0, 1) for line in (6 + g, 8 + g)
     ]
     assert forward.duration()[0] < 0.7 * both.duration()[0]
+
+
+def test_an_inversion_recovery_full_k_reference_keeps_the_inversion_time_of_its_scan():
+    *_, reference, seq = epi2d(
+        **{**INVERTED, "n_y": 48}, ti=0.3, ry=3, partial_fourier_y=0.75, n_acs_y=12
+    )
+
+    assert reference.definitions["TI"] == seq.definitions["TI"]
+    assert reference.definitions["TR"][0] == pytest.approx(3 * seq.definitions["TR"][0])
