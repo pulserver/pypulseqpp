@@ -425,7 +425,11 @@ def epi3d(
         Play one fully sampled volume at the echo time of a partial-Fourier
         scan, labelled ``SET = 4``, from whose phase the reconstruction
         completes the unsampled side of k-space. Without a prescribed
-        ``te``, the scan takes the shortest echo time this volume admits.
+        ``te``, the scan takes the shortest echo time this volume admits; a
+        prescribed ``te`` shorter than that plays the reference, and the
+        field pair, at their shortest echo time, stated to the
+        reconstruction as ``ReferenceEchoTime`` beside the scan's
+        ``TrainEchoTime``.
 
     Returns
     -------
@@ -443,8 +447,7 @@ def epi3d(
         fraction is outside
         ``[0.5, 1]``, a count is below one, the shots cannot share the lines
         or the partitions hold no shell, the TE or TR is shorter than
-        the shots take, or the TE is shorter than the ``full_k_reference``
-        admits.
+        the shots take.
 
     Examples
     --------
@@ -496,33 +499,50 @@ def epi3d(
             else []
         )
         return [*prescans, *pair, seq]
+    full_k_volume = {
+        **protocol,
+        "partial_fourier_y": 1.0,
+        "partial_fourier_z": 1.0,
+        "n_frames": 1,
+        "volume_output": False,
+    }
     try:
         *_, reference = _designed(
-            system,
-            **{
-                **protocol,
-                "partial_fourier_y": 1.0,
-                "partial_fourier_z": 1.0,
-                "n_frames": 1,
-                "volume_output": False,
-            },
-            encode_sets=FULL_K_REFERENCE_SETS,
+            system, **full_k_volume, encode_sets=FULL_K_REFERENCE_SETS
         )
     except ValueError as error:
-        raise ValueError(
-            f"the full-k phase reference cannot be designed: {error}"
-        ) from error
+        if te is None:
+            raise ValueError(
+                f"the full-k phase reference cannot be designed: {error}"
+            ) from error
+        *_, reference = _designed(
+            system,
+            **{**full_k_volume, "te": None},
+            encode_sets=FULL_K_REFERENCE_SETS,
+        )
     reference.set_definition(key="Name", value=f"{NAME}_full_k_reference")
+    reference_te = reference.definitions["TE"][0]
     *prescans, seq = _designed(
         system,
-        **{**protocol, "te": reference.definitions["TE"][0]},
+        **{**protocol, "te": reference_te if te is None else te},
         encode_sets=(0, 1),
     )
+    if te is not None and reference_te > te + 1e-9:
+        # The reconstruction scales the reference's phase by TrainEchoTime /
+        # ReferenceEchoTime, the phase a field offset gains by the echo time.
+        names = seq.definitions.get("ReconParameters", [])
+        names = names.split() if isinstance(names, str) else [str(n) for n in names]
+        seq.set_definition(key="ReferenceEchoTime", value=reference_te)
+        seq.set_definition(key="TrainEchoTime", value=seq.definitions["TE"][0])
+        seq.set_definition(
+            key="ReconParameters",
+            value=" ".join(
+                dict.fromkeys([*names, "TrainEchoTime", "ReferenceEchoTime"])
+            ),
+        )
     full_k = {**protocol, "partial_fourier_y": 1.0, "partial_fourier_z": 1.0}
     pair = (
-        _field_pair(system, full_k, reference.definitions["TE"][0], field_pair_tr)
-        if field_pair
-        else []
+        _field_pair(system, full_k, reference_te, field_pair_tr) if field_pair else []
     )
     return [*prescans, *pair, reference, seq]
 

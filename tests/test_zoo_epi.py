@@ -1132,6 +1132,27 @@ def test_a_prescribed_echo_time_below_that_of_the_full_k_reference_is_refused():
         epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=8e-3)
 
 
+def test_a_3d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
+    shortest = scan3d(n_y=32, ry=2, partial_fourier_y=0.625)
+    te = 0.5 * (
+        written(shortest.main, "TE")
+        + written(
+            scan3d(n_y=32, ry=2, partial_fourier_y=0.625, full_k_reference=False).main,
+            "TE",
+        )
+    )
+    scan = scan3d(n_y=32, ry=2, partial_fourier_y=0.625, te=te)
+    reference = scan.prescan("full_k_reference")
+
+    assert written(scan.main, "TE") == pytest.approx(te)
+    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
+        written(reference, "TE")
+    )
+    assert written(reference, "TE") == pytest.approx(written(shortest.main, "TE"))
+    assert written(scan.main, "TrainEchoTime") == pytest.approx(te)
+    assert "ReferenceEchoTime" in str(scan.main.definitions["ReconParameters"])
+
+
 @pytest.mark.parametrize(
     "prescription",
     [{"partial_fourier_y": 1.0}, {"partial_fourier_y": 0.75, "spin_echo": True}],
