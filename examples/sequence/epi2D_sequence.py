@@ -390,6 +390,8 @@ CALIBRATION_FAT_NULL_FLIP_DEG = 120.0
 #: Passes of the search for the wait after a fat inversion, whose null time
 #: depends on the shot duration the wait lengthens.
 INVERSION_WAIT_ITERATIONS = 20
+#: Duration of the adiabatic slab inversion pulse (s) while it fits the peak B1.
+INVERSION_DURATION = 10e-3
 
 
 class _Wait:
@@ -442,6 +444,9 @@ def epi2d(
     field_pair: bool = True,
     field_pair_tr: float | None = None,
     full_k_reference: bool = True,
+    ti: float | None = None,
+    inversion_slab: float = 2.0,
+    fleet_reversed: bool = True,
 ) -> list[pp.Sequence]:
     """Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.
 
@@ -606,6 +611,21 @@ def epi2d(
         sensitivities of the imaging signal at its echo time. Without a
         prescribed ``te``, the scan takes the shortest echo time this volume
         admits. A spin-echo scan, whose phase is smooth, plays none.
+    ti : float or None, default=None
+        Inversion time (s), from the centre of a slice's inversion to the
+        centre of its excitation. Each shot is followed by the adiabatic slab
+        inversion of the slice excited the inversion time later, so the
+        inversions of later slices sit between the shots of earlier ones, as
+        inversion-recovery EPI plays them, and enough dummy cycles open the
+        scan for every acquired slice to have been inverted. ``None`` plays
+        no inversion.
+    inversion_slab : float, default=2.0
+        Thickness of the inverted slab, in slice thicknesses.
+    fleet_reversed : bool, default=True
+        Read the FLEET calibration with the phase encode reversed as well
+        (``SET = 1``), so each phase-encode polarity has its own. ``False``
+        reads the forward polarity alone, in about half the time, for a scan
+        whose distortion field comes from elsewhere.
 
     Returns
     -------
@@ -624,7 +644,10 @@ def epi2d(
         ``n_slices``, the shots cannot
         share the lines, the TE is shorter than the train admits, or the TR
         cannot hold one slice, or every slice when ``n_frames`` is above
-        one, or the TE is shorter than the ``full_k_reference`` admits.
+        one, or the TE is shorter than the ``full_k_reference`` admits; or if
+        ``ti`` is given with ``multiband`` or ``n_shots`` above one or with
+        ``fat_inversion``, ``inversion_slab`` is not positive, or an inversion
+        ``ti`` before an excitation would overlap a shot at the TR.
 
     Examples
     --------
@@ -670,6 +693,9 @@ def epi2d(
         "diffusion_b0": diffusion_b0,
         "field_pair": field_pair,
         "field_pair_tr": field_pair_tr,
+        "ti": ti,
+        "inversion_slab": inversion_slab,
+        "fleet_reversed": fleet_reversed,
     }
     if not (full_k_reference and partial_fourier_y < 1.0 and not spin_echo):
         return _designed(system, **protocol, encode_sets=(0, 1))
@@ -735,6 +761,9 @@ def _designed(
     diffusion_b0: int = 1,
     field_pair: bool = False,
     field_pair_tr: float | None = None,
+    ti: float | None = None,
+    inversion_slab: float = 2.0,
+    fleet_reversed: bool = True,
     encode_sets: tuple[int, int],
 ) -> list[pp.Sequence]:
     """Design :func:`epi2d`, its forward phase encodes labelled ``SET = encode_sets[0]`` and its reversed ones ``SET = encode_sets[1]``."""
@@ -775,6 +804,17 @@ def _designed(
         raise ValueError("diffusion weighting needs spin_echo")
     if spin_echo and multiband > 1:
         raise ValueError("a spin echo is designed single-band; set multiband to 1")
+    if ti is not None and (multiband > 1 or n_shots > 1):
+        raise ValueError(
+            "an inversion is designed for single-band single-shot EPI; set "
+            "multiband and n_shots to 1"
+        )
+    if ti is not None and fat_inversion:
+        raise ValueError(
+            "a slab inversion takes fat_saturation for fat; set fat_inversion to False"
+        )
+    if inversion_slab <= 0:
+        raise ValueError("inversion_slab must be positive")
     b_table = g_table = None
     if diffusion_directions:
         g_table = np.concatenate(
@@ -947,13 +987,30 @@ def _designed(
         else None
     )
     share = fat_inversion_shots if spair is not None else 1
+    inversion = (
+        None
+        if ti is None
+        else sequences.InversionPreparation(
+            system,
+            INVERSION_DURATION,
+            thickness_m=inversion_slab * slice_thickness,
+            voxel_size_m=slice_thickness,
+        )
+    )
 
     # A shot is the train and a closing delay of at least one raster, the
     # first of every ``share`` shots of a packet preceded by the fat
     # preparation; the last shot of a packet waits out the cycle. A cycle is
     # one shot of every slice of a packet, and a volume is n_shots cycles.
     prep = [fatsat] if fatsat is not None else [spair] if spair is not None else []
-    body = echo_extra + epi.duration + raster
+    # With an inversion, each shot is followed by the inversion of a later
+    # slice.
+    body = (
+        echo_extra
+        + epi.duration
+        + raster
+        + (0.0 if inversion is None else inversion.duration)
+    )
     cycle = None if tr is None else tr / n_shots
 
     def span(n: int, prepared: float) -> float:
@@ -1039,6 +1096,7 @@ def _designed(
         )
     packet_time = {n: span(n, prep_duration) - raster + pad for n, pad in pads.items()}
     repetition_time = n_shots * max(packet_time.values())
+    slots = {}
     pair_dummies = n_dummy
     if n_dummy is None:
         # A slice is excited once a cycle; a volume holds n_shots cycles.
@@ -1273,7 +1331,7 @@ def _designed(
                     prep=prep,
                     phase=next(phases),
                 )
-            for polarity in (0, 1):
+            for polarity in (0, 1) if fleet_reversed else (0,):
                 for shot, origin in enumerate(starts):
                     flags = labels(
                         REF=1,
@@ -1527,6 +1585,59 @@ def _designed(
                 seq.add_block(*lobe)
         seq.add_block(pp.make_delay(closing))
 
+    def excitation_offset() -> tuple[float, float]:
+        """Return the time from the start of a shot to the centre of its excitation, and its length without its closing delay."""
+        probe = pp.Sequence(system)
+        kernel(probe, sequences.Labels(), 0, 0, 0, raster)
+        t, centre = 0.0, None
+        for i in range(1, probe.num_blocks + 1):
+            block = probe.get_block(i)
+            rf = getattr(block, "rf", None)
+            if centre is None and rf is not None and rf.use == "excitation":
+                centre = t + float(rf.delay) + float(rf.center)
+            t += float(block.block_duration)
+        return centre, t - raster
+
+    def invert(seq: pp.Sequence, g: int, tail: float) -> None:
+        """Add the slab inversion of slice ``g``, then ``tail`` of delay."""
+        rf = inversion.rf_prep
+        rf.freq_offset = float(inversion.g_select.amplitude) * positions[g]
+        rf.phase_offset = -2 * np.pi * rf.freq_offset * rf.center
+        for block in inversion.blocks:
+            seq.add_block(*block)
+        if tail > 0:
+            seq.add_block(pp.make_delay(tail))
+
+    if inversion is not None:
+        centre, shot_length = excitation_offset()
+        for size in packet_time:
+            slot = math.floor(packet_time[size] / size / raster + 1e-9) * raster
+            slots[size] = sequences.inversion_slots(
+                ti, slot, shot_length, centre, inversion, raster
+            )
+        packet_time = {size: size * plan.slot for size, plan in slots.items()}
+        repetition_time = n_shots * max(packet_time.values())
+        if fatsat is not None:
+            # Fat in a slice sees the saturation of every slot and its own
+            # inversion, which the flip of a saturation alone does not hold.
+            size = max(slots)
+            plan = slots[size]
+            fatsat = sequences.FatSaturation(
+                pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
+                flip_angle_deg=sequences.fat_null_flip_deg_cycle(
+                    size * plan.slot,
+                    [to_excitation + k * plan.slot for k in range(size)],
+                    inversions_s=[plan.ti % (size * plan.slot)],
+                    excitation_deg=90.0 if spin_echo else flip_angle_deg,
+                ),
+                voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+            )
+            prep = [fatsat]
+        # Every acquired slice is inverted in the cycle before it, or earlier.
+        dummy_cycles = max(
+            dummy_cycles, *(-(-plan.lag // size) for size, plan in slots.items())
+        )
+
     def play(frames, reversed_encode: bool = False):
         """Design the dummies and then ``frames``, packet by packet.
 
@@ -1548,13 +1659,14 @@ def _designed(
                     before = seq.num_blocks
                     phase = _spoiling_phase(excitations[g])
                     excitations[g] += 1
+                    plan = slots.get(len(packet))
                     kernel(
                         seq,
                         labels,
                         g,
                         shot,
                         frame,
-                        pad if last else raster,
+                        plan.closing if plan else pad if last else raster,
                         output=volume_output
                         and not reversed_encode
                         and i == 0
@@ -1564,6 +1676,8 @@ def _designed(
                         phase=phase,
                         prepared=i % share == 0,
                     )
+                    if plan:
+                        invert(seq, packet[(i + plan.lag) % len(packet)], plan.tail)
                     if frame is not None and first_image_shot is None:
                         first_image_shot = (before + 1, seq.num_blocks - before)
         return seq, first_image_shot
@@ -1612,10 +1726,16 @@ def _designed(
         # Excitation time of each slice from the start of its volume.
         (packet,) = packets
         when = {
-            g: (i // share + 1) * prep_duration + i * body - prep_duration
+            g: (
+                i * slots[len(packet)].slot
+                if slots
+                else (i // share + 1) * prep_duration + i * body - prep_duration
+            )
             for i, g in enumerate(packet)
         }
         definitions["SliceTiming"] = [when[s % n_groups] for s in range(n_slices)]
+    if slots:
+        definitions["TI"] = slots[len(packets[0])].ti
     for key, value in definitions.items():
         seq.set_definition(key=key, value=value)
     if b_table is not None:

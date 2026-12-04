@@ -450,6 +450,8 @@ def test_a_slab_inversion_inverts_inside_its_slab_and_leaves_the_rest(system):
 def test_a_negative_slab_thickness_is_refused(system):
     with pytest.raises(ValueError, match="thickness_m"):
         design.InversionPreparation(system, thickness_m=-0.1)
+
+
 @pytest.fixture(scope="module")
 def slab_inversion():
     return design.InversionPreparation(pp.Opts(), thickness_m=8e-3)

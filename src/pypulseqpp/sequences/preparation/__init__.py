@@ -10,6 +10,7 @@ from .fatsat import (
     FatInversion,
     FatSaturation,
     fat_null_flip_deg,
+    fat_null_flip_deg_cycle,
     fat_null_inversion_time,
 )
 from .inversion import (
@@ -45,6 +46,7 @@ __all__ = [
     "T2Preparation",
     "diffusion_pair_b_value",
     "fat_null_flip_deg",
+    "fat_null_flip_deg_cycle",
     "fat_null_inversion_time",
     "inversion_slots",
     "shortest_inversion_slot",
