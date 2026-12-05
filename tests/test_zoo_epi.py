@@ -1127,9 +1127,21 @@ def test_the_2d_full_k_reference_reads_every_line_of_a_slice_stepping_through_th
     assert referenced == pytest.approx(imaging, rel=0.02)
 
 
-def test_a_prescribed_echo_time_below_that_of_the_full_k_reference_is_refused():
-    with pytest.raises(ValueError, match="full-k phase reference"):
-        epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=8e-3)
+def test_a_2d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
+    prescription = {**SMALL_2D, "n_y": 64, "partial_fourier_y": 0.6}
+    shortest = epi2d(**prescription)
+    unreferenced = epi2d(**prescription, full_k_reference=False)
+    te = 0.5 * (written(shortest[-1], "TE") + written(unreferenced[-1], "TE"))
+    *prescans, scan = epi2d(**prescription, te=te)
+    (reference,) = [
+        p for p in prescans if p.definitions["Name"].endswith("full_k_reference")
+    ]
+
+    assert written(scan, "TE") == pytest.approx(te)
+    assert written(scan, "ReferenceEchoTime") == pytest.approx(written(reference, "TE"))
+    assert written(reference, "TE") == pytest.approx(written(shortest[-1], "TE"))
+    assert written(scan, "TrainEchoTime") == pytest.approx(te)
+    assert "ReferenceEchoTime" in str(scan.definitions["ReconParameters"])
 
 
 def test_a_3d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
