@@ -622,8 +622,8 @@ def epi2d(
     inversion_slab : float, default=2.0
         Thickness of the inverted slab, in slice thicknesses.
     fleet_reversed : bool, default=True
-        Read the FLEET calibration with the phase encode reversed as well
-        (``SET = 1``), so each phase-encode polarity has its own. ``False``
+        Read the FLEET calibration with the phase encode reversed as well,
+        labelled ``SET = 1``, so each phase-encode polarity has its own. ``False``
         reads the forward polarity alone, in about half the time, for a scan
         whose distortion field comes from elsewhere.
 
