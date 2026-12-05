@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     "FAT_INVERSION_BANDWIDTH_PPM",
     "FAT_SAT_BANDWIDTH_PPM",
+    "FAT_SAT_TIME_BW_PRODUCT",
     "FAT_T1_S",
     "FatInversion",
     "FatSaturation",
@@ -26,10 +27,15 @@ from ._common import spoiler_gradients
 #: more slowly than water.
 FAT_SHIFT_PPM = -3.45
 
-#: Spectral passband of the saturation (ppm of the field): wide enough to hold
-#: fat that the head's own field moves by a few hundred hertz at 7 T, and
-#: still clear of water.
-FAT_SAT_BANDWIDTH_PPM = 2.0
+#: Spectral passband of the saturation (ppm of the field). With
+#: ``FAT_SAT_TIME_BW_PRODUCT`` it saturates fat that the head's own field
+#: moves 1 ppm either way, and leaves water 1.2 ppm below its peak untouched.
+FAT_SAT_BANDWIDTH_PPM = 3.0
+
+#: Time-bandwidth product of the saturation pulse: the passband is flat over
+#: about two thirds of its width, where a product of 2 saturates fully only
+#: near the band's centre.
+FAT_SAT_TIME_BW_PRODUCT = 3.0
 
 #: Inverted band of the fat inversion (ppm of the field): the methylene peaks
 #: from -3.8 to -2.6 ppm with the head's field spread on either side.
@@ -142,7 +148,7 @@ class FatSaturation(RfModule):
         Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0``
         when not given. The pulse lasts ``time_bw_product / bandwidth_hz``,
         rounded up to an even number of RF raster samples.
-    time_bw_product : float, default=2.0
+    time_bw_product : float, default=FAT_SAT_TIME_BW_PRODUCT
         Time-bandwidth product.
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
@@ -203,7 +209,7 @@ class FatSaturation(RfModule):
         freq_offset_ppm: float = FAT_SHIFT_PPM,
         flip_angle_deg: float = 110.0,
         bandwidth_hz: float | None = None,
-        time_bw_product: float = 2.0,
+        time_bw_product: float = FAT_SAT_TIME_BW_PRODUCT,
         spoiling_cycles: float = 4.0,
         voxel_size_m: float = 1e-3,
     ) -> None:

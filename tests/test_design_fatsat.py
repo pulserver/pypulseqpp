@@ -32,6 +32,12 @@ def response(module, **kwargs):
 FAT_SHIFT_PPM = -3.45
 
 
+def band_centre(answer):
+    """Hz at the middle of the band the pulse saturates past half way."""
+    saturated = answer.frequency[np.asarray(answer.mz_z) < 0.5]
+    return 0.5 * float(saturated.min() + saturated.max())
+
+
 @pytest.fixture
 def system():
     return pp.Opts(
@@ -89,7 +95,8 @@ def test_it_leaves_water_alone(system):
     """The stopband has to reach the water peak, 3.45 ppm away."""
     fatsat = design.FatSaturation(system)
     answer = response(fatsat)
-    water = float(np.interp(0.0, answer.frequency, answer.mz_z))
+    peak = band_centre(answer) - fatsat.freq_offset_hz
+    water = float(np.interp(peak, answer.frequency, answer.mz_z))
     assert water > 0.95
 
 
@@ -109,7 +116,7 @@ def test_the_default_passband_is_a_fixed_span_of_ppm_so_it_widens_with_the_field
     fatsat = design.FatSaturation(system)
     passband = 1e-6 * system.gamma * field_t * design.FAT_SAT_BANDWIDTH_PPM
     assert pp.calc_duration(fatsat.rf_prep) == pytest.approx(
-        2.0 / passband, abs=2 * system.rf_raster_time
+        design.FAT_SAT_TIME_BW_PRODUCT / passband, abs=2 * system.rf_raster_time
     )
 
 
@@ -120,6 +127,20 @@ def test_any_passband_gives_a_pulse_of_an_even_number_of_raster_samples(
     fatsat = design.FatSaturation(system, bandwidth_hz=bandwidth_hz)
     samples = round(pp.calc_duration(fatsat.rf_prep) / system.rf_raster_time)
     assert samples % 2 == 0
+
+
+@pytest.mark.parametrize("field_t", [1.5, 3.0, 7.0])
+def test_fat_moved_1_ppm_either_way_is_saturated_and_water_1_2_ppm_below_its_peak_is_left_alone(
+    field_t,
+):
+    system = pp.Opts(B0=field_t)
+    ppm = 1e-6 * system.gamma * field_t
+    answer = response(design.FatSaturation(system, flip_angle_deg=95.0))
+    centre = band_centre(answer)
+    for moved in (centre - ppm, centre + ppm):
+        assert abs(float(np.interp(moved, answer.frequency, answer.mz_z))) < 0.2
+    water = centre - ppm * FAT_SHIFT_PPM
+    assert float(np.interp(water - 1.2 * ppm, answer.frequency, answer.mz_z)) > 0.95
 
 
 def test_at_7t_fat_moved_100_hz_by_the_head_is_saturated_and_water_is_left_alone():
