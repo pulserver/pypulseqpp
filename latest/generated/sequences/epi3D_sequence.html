@@ -645,6 +645,31 @@ the reconstruction estimates the displacement field of the scan from
 the intensity the scan has.</p></li>
 <li><p><strong>field_pair_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Volume repetition time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays it at
 the scan’s <code class="docutils literal notranslate"><span class="pre">tr</span></code>.</p></li>
+<li><p><strong>field_pair_n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of a field pair designed on its own over the scan’s field of
+view, fully sampled along both phase encodes; <code class="docutils literal notranslate"><span class="pre">None</span></code> takes the
+scan’s. Giving any of these, <code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> or
+<code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> decouples the pair from the scan: it is no
+longer the scan’s own volume, and plays at <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code>.</p></li>
+<li><p><strong>field_pair_n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of a field pair designed on its own over the scan’s field of
+view, fully sampled along both phase encodes; <code class="docutils literal notranslate"><span class="pre">None</span></code> takes the
+scan’s. Giving any of these, <code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> or
+<code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> decouples the pair from the scan: it is no
+longer the scan’s own volume, and plays at <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code>.</p></li>
+<li><p><strong>field_pair_n_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of a field pair designed on its own over the scan’s field of
+view, fully sampled along both phase encodes; <code class="docutils literal notranslate"><span class="pre">None</span></code> takes the
+scan’s. Giving any of these, <code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> or
+<code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> decouples the pair from the scan: it is no
+longer the scan’s own volume, and plays at <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code>.</p></li>
+<li><p><strong>field_pair_ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Acceleration of a decoupled field pair along each phase encode;
+<code class="docutils literal notranslate"><span class="pre">None</span></code> takes the scan’s.</p></li>
+<li><p><strong>field_pair_rz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Acceleration of a decoupled field pair along each phase encode;
+<code class="docutils literal notranslate"><span class="pre">None</span></code> takes the scan’s.</p></li>
+<li><p><strong>field_pair_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Shots of a decoupled field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> takes the scan’s.</p></li>
+<li><p><strong>field_pair_te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Echo time (s) of the field pair. <code class="docutils literal notranslate"><span class="pre">None</span></code> plays the scan’s own pair at
+the scan’s echo time (the reference’s below it) and a decoupled pair
+at its own shortest.</p></li>
+<li><p><strong>field_pair_dummies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Dummy shots of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> counts them as the scan’s
+<code class="docutils literal notranslate"><span class="pre">n_dummy</span></code> does.</p></li>
 <li><p><strong>full_k_reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play one fully sampled volume at the echo time of a partial-Fourier
 scan, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">4</span></code>, from whose phase the reconstruction
 completes the unsampled side of k-space. Without a prescribed
@@ -660,7 +685,12 @@ reconstruction as <code class="docutils literal notranslate"><span class="pre">R
 <code class="docutils literal notranslate"><span class="pre">reference</span></code> after a gradient-echo calibration, the forward and the
 reversed volume of the <code class="docutils literal notranslate"><span class="pre">field_pair</span></code>, the <code class="docutils literal notranslate"><span class="pre">full_k_reference</span></code>, then
 the scan, which is the main sequence. <code class="docutils literal notranslate"><span class="pre">sequences.write</span></code> writes them
-as files linked through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>.</p>
+as files linked through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>. Each volume of the pair
+states its geometry to the reconstruction (<code class="docutils literal notranslate"><span class="pre">FieldPairMatrix</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FieldPairFOV</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoTime</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoSpacing</span></code> and
+<code class="docutils literal notranslate"><span class="pre">FieldPairLineStep</span></code>, the lines between successive echoes), and the
+scan states its own (<code class="docutils literal notranslate"><span class="pre">TrainEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">TrainLineStep</span></code>), to
+which the reconstruction rescales the pair’s displacement field.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence">pypulseqpp.Sequence</a></p>
