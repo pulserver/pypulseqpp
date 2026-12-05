@@ -308,14 +308,17 @@ def mprage3d(
     shots = trains(views, n_readouts, n_y, n_z, ordering)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free, in shots of its own,
-    # the last filled with the views nearest the centre.
+    # the last filled with the views nearest the centre. They are ordered as
+    # the imaging shots: shuffled, the centre is read across the whole
+    # train, also after the tissues' inversion nulls, where the coil maps
+    # are fitted.
     reference = []
     if waves:
         nearest = sorted(views, key=lambda v: (radius(v, n_y, n_z), v))
         region = [v for v in nearest if v in calibration]
         extra = [v for v in nearest if v not in calibration]
         region += extra[: -len(region) % n_readouts]
-        reference = trains(region, n_readouts, n_y, n_z, "radial")
+        reference = trains(region, n_readouts, n_y, n_z, ordering)
 
     # From the inversion centre to the first excitation centre: the rest
     # of the inversion module, the TI wait and the pulse's place in its
