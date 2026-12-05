@@ -38,9 +38,10 @@ namespace pulseq
         /* Fraction of a bin a band edge may miss a bin by. */
         constexpr double kBinEps = 1e-9;
 
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 11 && defined(__x86_64__) && \
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 12 && defined(__x86_64__) && \
     defined(__linux__)
-/* Resolved once per process to the widest vector unit the processor has. */
+/* Resolved once per process to the widest vector unit the processor has (GCC 12 on: GCC 11
+   has no dispatcher for arch=x86-64-v4 and fails to build the clones). */
 #define PULSEQ_RESONANCE_CLONES \
     __attribute__((target_clones("arch=x86-64-v4", "arch=x86-64-v3", "default")))
 #else
