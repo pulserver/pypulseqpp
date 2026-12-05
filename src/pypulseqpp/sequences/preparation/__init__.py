@@ -6,7 +6,6 @@ from .diffusion import DiffusionPreparation, diffusion_pair_b_value
 from .fatsat import (
     FAT_INVERSION_BANDWIDTH_PPM,
     FAT_SAT_BANDWIDTH_PPM,
-    FAT_SAT_TIME_BW_PRODUCT,
     FAT_T1_S,
     FatInversion,
     FatSaturation,
@@ -26,7 +25,6 @@ from .t2prep import T1T2Preparation, T2Preparation
 __all__ = [
     "FAT_INVERSION_BANDWIDTH_PPM",
     "FAT_SAT_BANDWIDTH_PPM",
-    "FAT_SAT_TIME_BW_PRODUCT",
     "FAT_T1_S",
     "BlochSiegertPreparation",
     "DiffusionPreparation",

@@ -116,7 +116,7 @@ def test_the_default_passband_is_a_fixed_span_of_ppm_so_it_widens_with_the_field
     fatsat = design.FatSaturation(system)
     passband = 1e-6 * system.gamma * field_t * design.FAT_SAT_BANDWIDTH_PPM
     assert pp.calc_duration(fatsat.rf_prep) == pytest.approx(
-        design.FAT_SAT_TIME_BW_PRODUCT / passband, abs=2 * system.rf_raster_time
+        2.0 / passband, abs=2 * system.rf_raster_time
     )
 
 
@@ -130,12 +130,16 @@ def test_any_passband_gives_a_pulse_of_an_even_number_of_raster_samples(
 
 
 @pytest.mark.parametrize("field_t", [1.5, 3.0, 7.0])
-def test_fat_moved_1_ppm_either_way_is_saturated_and_water_1_2_ppm_below_its_peak_is_left_alone(
+def test_a_3_ppm_band_at_product_3_saturates_fat_moved_1_ppm_and_leaves_water_1_2_ppm_below_its_peak(
     field_t,
 ):
     system = pp.Opts(B0=field_t)
     ppm = 1e-6 * system.gamma * field_t
-    answer = response(design.FatSaturation(system, flip_angle_deg=95.0))
+    answer = response(
+        design.FatSaturation(
+            system, flip_angle_deg=95.0, bandwidth_hz=3.0 * ppm, time_bw_product=3.0
+        )
+    )
     centre = band_centre(answer)
     for moved in (centre - ppm, centre + ppm):
         assert abs(float(np.interp(moved, answer.frequency, answer.mz_z))) < 0.2
@@ -289,6 +293,37 @@ def test_the_2d_epi_saturates_fat_at_the_flip_that_nulls_it_at_its_excitation(
     expected = design.FatSaturation(seq.system, flip_angle_deg=flip).rf_prep
     np.testing.assert_allclose(
         np.abs(saturation.signal), np.abs(expected.signal), rtol=1e-6
+    )
+
+
+def _epi_saturation(**protocol):
+    *_, seq = design.epi2D_sequence(
+        n_x=32, n_y=16, n_dummy=0, fat_saturation=True, field_pair=False, **protocol
+    )
+    rf = next(
+        rf
+        for i in seq.block_events
+        if (rf := seq.get_block(i).rf) is not None and rf.use == "saturation"
+    )
+    return seq, rf
+
+
+def test_a_wider_2d_epi_fat_saturation_band_keeps_the_pulse_and_the_scan_timing():
+    narrow, narrow_rf = _epi_saturation()
+    wide, wide_rf = _epi_saturation(fat_saturation_bandwidth_ppm=3.0)
+    assert pp.calc_duration(wide_rf) == pytest.approx(pp.calc_duration(narrow_rf))
+    assert wide.duration()[0] == pytest.approx(narrow.duration()[0])
+    ppm = 1e-6 * wide.system.gamma * wide.system.B0
+    expected = design.FatSaturation(
+        wide.system,
+        flip_angle_deg=90.0,
+        bandwidth_hz=3.0 * ppm,
+        time_bw_product=3.0,
+    ).rf_prep
+    played = np.abs(np.asarray(wide_rf.signal))
+    designed = np.abs(np.asarray(expected.signal))
+    np.testing.assert_allclose(
+        played / played.max(), designed / designed.max(), atol=1e-6
     )
 
 
