@@ -290,6 +290,14 @@ def epi3d(
     navigator_lines: int | None = None,
     field_pair: bool = True,
     field_pair_tr: float | None = None,
+    field_pair_n_x: int | None = None,
+    field_pair_n_y: int | None = None,
+    field_pair_n_z: int | None = None,
+    field_pair_ry: int | None = None,
+    field_pair_rz: int | None = None,
+    field_pair_shots: int | None = None,
+    field_pair_te: float | None = None,
+    field_pair_dummies: int | None = None,
     full_k_reference: bool = True,
 ) -> list[pp.Sequence]:
     """3D gradient-echo EPI: one train per ``(shot, shell)``, skipped-CAIPI sampled.
@@ -421,6 +429,24 @@ def epi3d(
     field_pair_tr : float or None, default=None
         Volume repetition time (s) of the field pair; ``None`` plays it at
         the scan's ``tr``.
+    field_pair_n_x, field_pair_n_y, field_pair_n_z : int or None, default=None
+        Matrix of a field pair designed on its own over the scan's field of
+        view, fully sampled along both phase encodes; ``None`` takes the
+        scan's. Giving any of these, ``field_pair_ry``, ``field_pair_rz`` or
+        ``field_pair_shots`` decouples the pair from the scan: it is no
+        longer the scan's own volume, and plays at ``field_pair_te``.
+    field_pair_ry, field_pair_rz : int or None, default=None
+        Acceleration of a decoupled field pair along each phase encode;
+        ``None`` takes the scan's.
+    field_pair_shots : int or None, default=None
+        Shots of a decoupled field pair; ``None`` takes the scan's.
+    field_pair_te : float or None, default=None
+        Echo time (s) of the field pair. ``None`` plays the scan's own pair at
+        the scan's echo time (the reference's below it) and a decoupled pair
+        at its own shortest.
+    field_pair_dummies : int or None, default=None
+        Dummy shots of the field pair; ``None`` counts them as the scan's
+        ``n_dummy`` does.
     full_k_reference : bool, default=True
         Play one fully sampled volume at the echo time of a partial-Fourier
         scan, labelled ``SET = 4``, from whose phase the reconstruction
@@ -438,7 +464,12 @@ def epi3d(
         ``reference`` after a gradient-echo calibration, the forward and the
         reversed volume of the ``field_pair``, the ``full_k_reference``, then
         the scan, which is the main sequence. ``sequences.write`` writes them
-        as files linked through ``NextSequence``.
+        as files linked through ``NextSequence``. Each volume of the pair
+        states its geometry to the reconstruction (``FieldPairMatrix``,
+        ``FieldPairFOV``, ``FieldPairEchoTime``, ``FieldPairEchoSpacing`` and
+        ``FieldPairLineStep``, the lines between successive echoes), and the
+        scan states its own (``TrainEchoSpacing`` and ``TrainLineStep``), to
+        which the reconstruction rescales the pair's displacement field.
 
     Raises
     ------
@@ -491,14 +522,58 @@ def epi3d(
         "phase_reference": phase_reference,
         "navigator_lines": navigator_lines,
     }
+    own = {
+        key: value
+        for key, value in (
+            ("n_x", field_pair_n_x),
+            ("n_y", field_pair_n_y),
+            ("n_z", field_pair_n_z),
+            ("ry", field_pair_ry),
+            ("rz", field_pair_rz),
+            ("n_shots", field_pair_shots),
+        )
+        if value is not None
+    }
+
+    def pair(full_k: dict, te: float | None) -> list[pp.Sequence]:
+        """Design the field pair: the scan's own volume at ``te``, or one of its own matrix, sampling and shots."""
+        if not field_pair:
+            return []
+        if not own:
+            echo = te if field_pair_te is None else field_pair_te
+            return _field_pair(system, full_k, echo, field_pair_tr, field_pair_dummies)
+        planes = own.get("n_z", n_z)
+        edge = math.ceil(planes * z_oversampling / 2)
+        decoupled = {
+            **full_k,
+            **own,
+            "n_z": planes + 2 * edge,
+            "fov_z": fov_z * (planes + 2 * edge) / planes,
+            "prescribed_z": (planes, fov_z),
+            "partial_fourier_y": 1.0,
+            "partial_fourier_z": 1.0,
+        }
+        decoupled["n_acs_y"] = min(n_acs_y, decoupled["n_y"])
+        decoupled["n_acs_z"] = min(n_acs_z, decoupled["n_z"])
+        return _field_pair(
+            system, decoupled, field_pair_te, field_pair_tr, field_pair_dummies
+        )
+
+    def _with_train(seq: pp.Sequence) -> pp.Sequence:
+        """Return the scan, stating to the reconstruction the echo spacing and line step its pair's field is rescaled to."""
+        if field_pair:
+            _state_for_recon(
+                seq,
+                TrainEchoSpacing=float(
+                    np.atleast_1d(seq.definitions["EchoSpacing"])[0]
+                ),
+                TrainLineStep=ry * n_shots,
+            )
+        return seq
+
     if not (full_k_reference and min(partial_fourier_y, partial_fourier_z) < 1.0):
         *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
-        pair = (
-            _field_pair(system, protocol, protocol["te"], field_pair_tr)
-            if field_pair
-            else []
-        )
-        return [*prescans, *pair, seq]
+        return [*prescans, *pair(protocol, protocol["te"]), _with_train(seq)]
     full_k_volume = {
         **protocol,
         "partial_fourier_y": 1.0,
@@ -530,21 +605,24 @@ def epi3d(
     if te is not None and reference_te > te + 1e-9:
         # The reconstruction scales the reference's phase by TrainEchoTime /
         # ReferenceEchoTime, the phase a field offset gains by the echo time.
-        names = seq.definitions.get("ReconParameters", [])
-        names = names.split() if isinstance(names, str) else [str(n) for n in names]
-        seq.set_definition(key="ReferenceEchoTime", value=reference_te)
-        seq.set_definition(key="TrainEchoTime", value=seq.definitions["TE"][0])
-        seq.set_definition(
-            key="ReconParameters",
-            value=" ".join(
-                dict.fromkeys([*names, "TrainEchoTime", "ReferenceEchoTime"])
-            ),
+        _state_for_recon(
+            seq,
+            TrainEchoTime=seq.definitions["TE"][0],
+            ReferenceEchoTime=reference_te,
         )
     full_k = {**protocol, "partial_fourier_y": 1.0, "partial_fourier_z": 1.0}
-    pair = (
-        _field_pair(system, full_k, reference_te, field_pair_tr) if field_pair else []
+    return [*prescans, *pair(full_k, reference_te), reference, _with_train(seq)]
+
+
+def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
+    """Set ``definitions`` on ``seq`` and list them in its ``ReconParameters``, which the reconstruction reads."""
+    names = seq.definitions.get("ReconParameters", [])
+    names = names.split() if isinstance(names, str) else [str(n) for n in names]
+    for key, value in definitions.items():
+        seq.set_definition(key=key, value=value)
+    seq.set_definition(
+        key="ReconParameters", value=" ".join(dict.fromkeys([*names, *definitions]))
     )
-    return [*prescans, *pair, reference, seq]
 
 
 def _add_phased(seq, events, phase):
@@ -563,9 +641,13 @@ def _add_phased(seq, events, phase):
 
 
 def _field_pair(
-    system: pp.Opts | None, protocol: dict, te: float | None, tr: float | None
+    system: pp.Opts | None,
+    protocol: dict,
+    te: float | None,
+    tr: float | None,
+    dummies: int | None = None,
 ) -> list[pp.Sequence]:
-    """Design the field pair of :func:`epi3d`: one volume of the scan at echo time ``te``, forward then reversed, at ``tr``."""
+    """Design the field pair of :func:`epi3d`: one volume of ``protocol`` at echo time ``te``, forward then reversed, at ``tr``, each stating its geometry to the reconstruction."""
     *_, reversed_volume, forward_volume = _designed(
         system,
         **{
@@ -573,6 +655,7 @@ def _field_pair(
             "te": te,
             "tr": protocol["tr"] if tr is None else tr,
             "n_frames": 1,
+            "n_dummy": protocol["n_dummy"] if dummies is None else dummies,
             "calibration": "gre",
             "volume_output": False,
         },
@@ -580,6 +663,16 @@ def _field_pair(
     )
     forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
     reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
+    for volume in (forward_volume, reversed_volume):
+        definitions = volume.definitions
+        _state_for_recon(
+            volume,
+            FieldPairMatrix=list(definitions["Matrix"]),
+            FieldPairFOV=list(definitions["FOV"]),
+            FieldPairEchoTime=float(np.atleast_1d(definitions["TE"])[0]),
+            FieldPairEchoSpacing=float(np.atleast_1d(definitions["EchoSpacing"])[0]),
+            FieldPairLineStep=protocol["ry"] * protocol["n_shots"],
+        )
     return [forward_volume, reversed_volume]
 
 
