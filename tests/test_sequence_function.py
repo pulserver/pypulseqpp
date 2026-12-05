@@ -322,6 +322,7 @@ def test_the_units_the_shipped_sequences_state_are_the_package_units():
         "m",
         "s",
         "Hz",
+        "ppm",
         "degrees",
         "T/m",
         "s/m^2",
