@@ -338,6 +338,32 @@ def test_the_wave_free_reference_shots_lead_and_are_marked_ref():
     assert all(block.gy.amplitude != 0 for block in reads[n_reference:])
 
 
+def test_shuffled_wave_free_reference_shots_read_the_calibration_centre_late_in_the_train_too():
+    def late_centre(ordering):
+        seq = built(
+            CARTESIAN,
+            wave_amplitude=8e-3,
+            wave_cycles=2,
+            ry=2,
+            n_acs_y=8,
+            n_acs_z=6,
+            ordering=ordering,
+        )
+        ref, lin, par = labels(seq, "REF", "LIN", "PAR")
+        length, n_y, n_z = (
+            shots_of(seq),
+            SMALL[CARTESIAN]["n_y"],
+            SMALL[CARTESIAN]["n_z"],
+        )
+        radius = np.hypot(lin - n_y // 2, par - n_z // 2)[ref == 1]
+        position = np.arange(radius.size) % length
+        centre = radius <= np.quantile(radius, 0.25)
+        return bool((position[centre] >= length // 2).any())
+
+    assert late_centre("shuffling")
+    assert not late_centre("radial")
+
+
 # -- stacks ---------------------------------------------------------------------
 
 
