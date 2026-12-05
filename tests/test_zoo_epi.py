@@ -1620,3 +1620,27 @@ def test_an_inversion_recovery_full_k_reference_keeps_the_inversion_time_of_its_
 
     assert reference.definitions["TI"] == seq.definitions["TI"]
     assert reference.definitions["TR"][0] == pytest.approx(3 * seq.definitions["TR"][0])
+
+
+def test_an_inverted_epi_plays_the_fat_saturation_band_it_asks_for():
+    ti = next(t for t in np.arange(0.2, 0.5, 0.01) if refusal(t) is None)
+    *_, seq = epi2d(
+        **INVERTED,
+        ti=ti,
+        full_k_reference=False,
+        fat_saturation=True,
+        fat_saturation_bandwidth_ppm=3.0,
+    )
+    played = next(
+        rf
+        for i in seq.block_events
+        if (rf := seq.get_block(i).rf) is not None and rf.use == "saturation"
+    )
+    ppm = 1e-6 * seq.system.gamma * seq.system.B0
+    designed = sequences.FatSaturation(
+        seq.system, flip_angle_deg=90.0, bandwidth_hz=3.0 * ppm, time_bw_product=3.0
+    ).rf_prep
+    played, designed = (np.abs(np.asarray(rf.signal)) for rf in (played, designed))
+    np.testing.assert_allclose(
+        played / played.max(), designed / designed.max(), atol=1e-6
+    )

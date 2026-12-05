@@ -1658,6 +1658,7 @@ def _designed(
                     excitation_deg=90.0 if spin_echo else flip_angle_deg,
                 ),
                 voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+                **fat_band,
             )
             prep = [fatsat]
         # Every acquired slice is inverted in the cycle before it, or earlier.
