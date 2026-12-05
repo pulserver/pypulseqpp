@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
@@ -448,3 +450,41 @@ def test_a_slab_inversion_inverts_inside_its_slab_and_leaves_the_rest(system):
 def test_a_negative_slab_thickness_is_refused(system):
     with pytest.raises(ValueError, match="thickness_m"):
         design.InversionPreparation(system, thickness_m=-0.1)
+
+
+@pytest.fixture(scope="module")
+def slab_inversion():
+    return design.InversionPreparation(pp.Opts(), thickness_m=8e-3)
+
+
+@pytest.mark.parametrize("ti", [0.3, 0.52, 0.8, 1.6])
+def test_interleaved_inversion_sits_between_shots_and_holds_the_inversion_time(
+    slab_inversion, ti
+):
+    raster, shot, excitation = 1e-5, 0.05, 0.01
+    slot = design.shortest_inversion_slot(
+        ti, 0.07, shot, excitation, slab_inversion, raster
+    )
+    plan = design.inversion_slots(ti, slot, shot, excitation, slab_inversion, raster)
+    assert slot >= 0.07
+    assert plan.closing >= raster - 1e-12 and plan.tail >= 0
+    total = shot + plan.closing + slab_inversion.duration + plan.tail
+    assert total == pytest.approx(slot, abs=1e-9)
+    assert plan.ti == pytest.approx(ti, abs=raster)
+
+
+def test_the_inversion_times_an_overlap_names_are_ones_that_fit(slab_inversion):
+    raster, slot, shot, excitation = 1e-5, 0.1, 0.05, 0.01
+    with pytest.raises(ValueError, match="nearest inversion times") as refused:
+        design.inversion_slots(0.58, slot, shot, excitation, slab_inversion, raster)
+    named = [float(t) / 1e3 for t in re.findall(r"([\d.]+) ms", str(refused.value))[2:]]
+    assert named
+    for ti in named:
+        design.inversion_slots(ti, slot, shot, excitation, slab_inversion, raster)
+
+
+def test_an_inversion_time_shorter_than_the_inversion_and_shot_start_is_refused(
+    slab_inversion,
+):
+    with pytest.raises(ValueError, match="shorter than"):
+        design.shortest_inversion_slot(1e-3, 0.07, 0.05, 0.01, slab_inversion, 1e-5)

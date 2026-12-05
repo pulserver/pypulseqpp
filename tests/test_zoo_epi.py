@@ -1,5 +1,6 @@
 """The 2D and 3D EPI example sequences: linked prescans, sampling, timing and labels."""
 
+import re
 from itertools import groupby
 from pathlib import Path
 
@@ -1515,3 +1516,131 @@ def test_a_3d_scan_encodes_its_slab_margin_and_states_its_prescription(n_z, enco
     assert written(scan.main, "kSpaceCenterPartition") == encoded // 2
     assert scan.matrix[2] == n_z
     assert scan.fov[2] == pytest.approx(scan.prescription.get("fov_z", 0.096))
+
+
+# -- inversion recovery ------------------------------------------------------
+
+#: An interleaved inversion-recovery prescription: five slices in one TR.
+INVERTED = {"n_x": 32, "n_y": 32, "n_slices": 5, "tr": 0.6, "n_dummy": 0}
+
+
+def pulse_centres(seq, use):
+    """The centre time and frequency offset of every pulse of ``use`` in ``seq``."""
+    t, found = 0.0, []
+    for i in range(1, len(seq.block_events) + 1):
+        block = seq.get_block(i)
+        rf = block.rf
+        if rf is not None and rf.use == use:
+            found.append((t + rf.delay + rf.center, rf.freq_offset))
+        t += block.block_duration
+    return found
+
+
+def refusal(ti, n_shots=1):
+    """The message refusing ``ti`` for :data:`INVERTED`; ``None`` where it is played."""
+    try:
+        epi2d(**INVERTED, ti=ti, n_shots=n_shots, full_k_reference=False)
+    except ValueError as error:
+        return str(error)
+    return None
+
+
+@pytest.mark.parametrize("n_shots", [1, 2])
+def test_every_acquired_slice_is_inverted_the_written_inversion_time_before_its_excitation(
+    n_shots,
+):
+    ti = next(t for t in np.arange(0.2, 0.5, 0.01) if refusal(t, n_shots) is None)
+    *_, seq = epi2d(**INVERTED, ti=ti, n_shots=n_shots, full_k_reference=False)
+    inversions = pulse_centres(seq, "inversion")
+    excitations = pulse_centres(seq, "excitation")
+    # Offsets rank the slices alike on both pulses, whose selection
+    # gradients differ.
+    rank_of = {
+        use: {f: r for r, f in enumerate(sorted({f for _, f in found}))}
+        for use, found in (("inversion", inversions), ("excitation", excitations))
+    }
+    written = float(np.atleast_1d(seq.definitions["TI"])[0])
+    assert written == pytest.approx(ti, abs=1e-5)
+    for time, offset in excitations[-INVERTED["n_slices"] * n_shots :]:
+        rank = rank_of["excitation"][offset]
+        inverted = max(
+            t for t, f in inversions if t < time and rank_of["inversion"][f] == rank
+        )
+        assert time - inverted == pytest.approx(written, abs=1e-6)
+
+
+def test_an_inversion_time_that_overlaps_a_shot_is_refused_naming_ones_that_fit():
+    refused = next(
+        (t, message)
+        for t in np.arange(0.2, 0.5, 0.01)
+        if (message := refusal(t)) is not None
+    )
+    ti, message = refused
+    suggested = [
+        float(v) * 1e-3 for v in re.findall(r"(\d+\.\d) ms", message.split("fit")[1])
+    ]
+    assert suggested
+    for t in suggested:
+        assert refusal(t) is None, (ti, t)
+
+
+@pytest.mark.parametrize(
+    "prescription",
+    [
+        {"ti": 0.3, "fat_inversion": True},
+        {"ti": 0.3, "n_slices": 4, "multiband": 2},
+        {"ti": 0.3, "inversion_slab": 0.0},
+    ],
+    ids=str,
+)
+def test_an_inversion_is_refused_where_it_is_not_designed(prescription):
+    with pytest.raises(ValueError):
+        scan2d(**prescription)
+
+
+def test_a_fleet_calibration_without_its_reversed_polarity_reads_each_line_once_forward():
+    both = scan2d(n_slices=3, ry=2, n_acs_y=4).prescan("calibration")
+    forward = scan2d(n_slices=3, ry=2, n_acs_y=4, fleet_reversed=False).prescan(
+        "calibration"
+    )
+    lin, slc, polarity, nav = labels(forward, "LIN", "SLC", "SET", "NAV")
+    read = nav == 0
+
+    assert set(polarity[read]) == {0}
+    assert [(s, line) for s, line in zip(slc[read], lin[read], strict=True)] == [
+        (s, line) for s in (0, 2, 1) for g in (0, 1) for line in (6 + g, 8 + g)
+    ]
+    assert forward.duration()[0] < 0.7 * both.duration()[0]
+
+
+def test_an_inversion_recovery_full_k_reference_keeps_the_inversion_time_of_its_scan():
+    *_, reference, seq = epi2d(
+        **{**INVERTED, "n_y": 48}, ti=0.3, ry=3, partial_fourier_y=0.75, n_acs_y=12
+    )
+
+    assert reference.definitions["TI"] == seq.definitions["TI"]
+    assert reference.definitions["TR"][0] == pytest.approx(3 * seq.definitions["TR"][0])
+
+
+def test_an_inverted_epi_plays_the_fat_saturation_band_it_asks_for():
+    ti = next(t for t in np.arange(0.2, 0.5, 0.01) if refusal(t) is None)
+    *_, seq = epi2d(
+        **INVERTED,
+        ti=ti,
+        full_k_reference=False,
+        fat_saturation=True,
+        fat_saturation_bandwidth_ppm=3.0,
+    )
+    played = next(
+        rf
+        for i in seq.block_events
+        if (rf := seq.get_block(i).rf) is not None and rf.use == "saturation"
+    )
+    ppm = 1e-6 * seq.system.gamma * seq.system.B0
+    designed = sequences.FatSaturation(
+        seq.system, flip_angle_deg=90.0, bandwidth_hz=3.0 * ppm, time_bw_product=3.0
+    ).rf_prep
+    played, designed = (np.abs(np.asarray(rf.signal)) for rf in (played, designed))
+    np.testing.assert_allclose(
+        played / played.max(), designed / designed.max(), atol=1e-6
+    )

@@ -9,10 +9,12 @@ __all__ = [
     "FatInversion",
     "FatSaturation",
     "fat_null_flip_deg",
+    "fat_null_flip_deg_cycle",
     "fat_null_inversion_time",
 ]
 
 import math
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -121,6 +123,92 @@ def fat_null_inversion_time(period_s: float, *, t1_s: float = FAT_T1_S) -> float
     if min(period_s, t1_s) <= 0:
         raise ValueError("times must be positive")
     return t1_s * math.log(2.0 / (1.0 + math.exp(-period_s / t1_s)))
+
+
+def fat_null_flip_deg_cycle(
+    period_s: float,
+    saturations_s: Sequence[float],
+    *,
+    inversions_s: Sequence[float] = (),
+    excitation_deg: float = 90.0,
+    t1_s: float = FAT_T1_S,
+) -> float:
+    """Return the saturation flip angle (degrees) that nulls fat at an excitation repeated every ``period_s``, given every pulse fat sees between.
+
+    Fat in the excited slice recovers with ``t1_s``; each saturation tips it
+    by the flip sought and its transverse part is spoiled, each inversion
+    negates it, and the excitation tips it by ``excitation_deg``. In the
+    steady state the flip is the one, from 90 to 180 degrees and nearest 90,
+    that leaves it at zero when the excitation comes; where none does, the
+    one that leaves it smallest.
+
+    Parameters
+    ----------
+    period_s : float
+        Time between two excitations of the slice (s).
+    saturations_s : sequence of float
+        Time from the centre of each saturation to the centre of the next
+        excitation (s), each in ``(0, period_s)``.
+    inversions_s : sequence of float, default=()
+        The same for each inversion.
+    excitation_deg : float, default=90.0
+        Flip angle of the excitation (degrees).
+    t1_s : float, default=FAT_T1_S
+        T1 of fat (s).
+
+    Raises
+    ------
+    ValueError
+        If no saturation is given, or a time is outside ``(0, period_s)``.
+
+    Examples
+    --------
+    >>> from pypulseqpp.sequences import fat_null_flip_deg, fat_null_flip_deg_cycle
+    >>> round(fat_null_flip_deg_cycle(50e-3, [5e-3]), 1) == round(fat_null_flip_deg(5e-3, 50e-3), 1)
+    True
+    """
+    if not saturations_s:
+        raise ValueError("fat needs at least one saturation in the period")
+    for time in (*saturations_s, *inversions_s):
+        if not 0 < time < period_s:
+            raise ValueError(
+                f"a pulse {time * 1e3:.3f} ms before the excitation is outside the "
+                f"{period_s * 1e3:.3f} ms period"
+            )
+    events = sorted(
+        [(period_s - t, "saturation") for t in saturations_s]
+        + [(period_s - t, "inversion") for t in inversions_s]
+    )
+    excitation = math.cos(math.radians(excitation_deg))
+
+    def before_excitation(flip_deg: float) -> float:
+        saturation = math.cos(math.radians(flip_deg))
+
+        def period(mz: float) -> float:
+            mz, now = mz * excitation, 0.0
+            for time, kind in events:
+                mz = 1.0 - (1.0 - mz) * math.exp(-(time - now) / t1_s)
+                mz = mz * (saturation if kind == "saturation" else -1.0)
+                now = time
+            return 1.0 - (1.0 - mz) * math.exp(-(period_s - now) / t1_s)
+
+        offset = period(0.0)
+        slope = period(1.0) - offset
+        return offset / (1.0 - slope)
+
+    flips = np.linspace(90.0, 180.0, 1801)
+    values = np.array([before_excitation(flip) for flip in flips])
+    crossing = np.flatnonzero(np.sign(values[:-1]) != np.sign(values[1:]))
+    if crossing.size == 0:
+        return float(flips[np.argmin(np.abs(values))])
+    low, high = flips[crossing[0]], flips[crossing[0] + 1]
+    for _ in range(40):
+        middle = 0.5 * (low + high)
+        if np.sign(before_excitation(middle)) == np.sign(before_excitation(low)):
+            low = middle
+        else:
+            high = middle
+    return float(0.5 * (low + high))
 
 
 class FatSaturation(RfModule):

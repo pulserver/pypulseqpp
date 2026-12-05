@@ -10,9 +10,15 @@ from .fatsat import (
     FatInversion,
     FatSaturation,
     fat_null_flip_deg,
+    fat_null_flip_deg_cycle,
     fat_null_inversion_time,
 )
-from .inversion import InversionPreparation
+from .inversion import (
+    InversionPreparation,
+    InversionSlots,
+    inversion_slots,
+    shortest_inversion_slot,
+)
 from .saturation import (
     BlochSiegertPreparation,
     IhMtPreparation,
@@ -32,6 +38,7 @@ __all__ = [
     "FatSaturation",
     "IhMtPreparation",
     "InversionPreparation",
+    "InversionSlots",
     "MtPreparation",
     "OffResonanceSaturation",
     "SpatialSaturation",
@@ -39,6 +46,9 @@ __all__ = [
     "T2Preparation",
     "diffusion_pair_b_value",
     "fat_null_flip_deg",
+    "fat_null_flip_deg_cycle",
     "fat_null_inversion_time",
+    "inversion_slots",
+    "shortest_inversion_slot",
     "spatial_saturations",
 ]
