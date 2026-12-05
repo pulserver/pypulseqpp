@@ -33,6 +33,12 @@ def response(module, **kwargs):
 FAT_SHIFT_PPM = -3.45
 
 
+def band_centre(answer):
+    """Hz at the middle of the band the pulse saturates past half way."""
+    saturated = answer.frequency[np.asarray(answer.mz_z) < 0.5]
+    return 0.5 * float(saturated.min() + saturated.max())
+
+
 @pytest.fixture
 def system():
     return pp.Opts(
@@ -90,7 +96,8 @@ def test_it_leaves_water_alone(system):
     """The stopband has to reach the water peak, 3.45 ppm away."""
     fatsat = design.FatSaturation(system)
     answer = response(fatsat)
-    water = float(np.interp(0.0, answer.frequency, answer.mz_z))
+    peak = band_centre(answer) - fatsat.freq_offset_hz
+    water = float(np.interp(peak, answer.frequency, answer.mz_z))
     assert water > 0.95
 
 
@@ -121,6 +128,24 @@ def test_any_passband_gives_a_pulse_of_an_even_number_of_raster_samples(
     fatsat = design.FatSaturation(system, bandwidth_hz=bandwidth_hz)
     samples = round(pp.calc_duration(fatsat.rf_prep) / system.rf_raster_time)
     assert samples % 2 == 0
+
+
+@pytest.mark.parametrize("field_t", [1.5, 3.0, 7.0])
+def test_a_3_ppm_band_at_product_3_saturates_fat_moved_1_ppm_and_leaves_water_1_2_ppm_below_its_peak(
+    field_t,
+):
+    system = pp.Opts(B0=field_t)
+    ppm = 1e-6 * system.gamma * field_t
+    answer = response(
+        design.FatSaturation(
+            system, flip_angle_deg=95.0, bandwidth_hz=3.0 * ppm, time_bw_product=3.0
+        )
+    )
+    centre = band_centre(answer)
+    for moved in (centre - ppm, centre + ppm):
+        assert abs(float(np.interp(moved, answer.frequency, answer.mz_z))) < 0.2
+    water = centre - ppm * FAT_SHIFT_PPM
+    assert float(np.interp(water - 1.2 * ppm, answer.frequency, answer.mz_z)) > 0.95
 
 
 def test_at_7t_fat_moved_100_hz_by_the_head_is_saturated_and_water_is_left_alone():
@@ -269,6 +294,37 @@ def test_the_2d_epi_saturates_fat_at_the_flip_that_nulls_it_at_its_excitation(
     expected = design.FatSaturation(seq.system, flip_angle_deg=flip).rf_prep
     np.testing.assert_allclose(
         np.abs(saturation.signal), np.abs(expected.signal), rtol=1e-6
+    )
+
+
+def _epi_saturation(**protocol):
+    *_, seq = design.epi2D_sequence(
+        n_x=32, n_y=16, n_dummy=0, fat_saturation=True, field_pair=False, **protocol
+    )
+    rf = next(
+        rf
+        for i in seq.block_events
+        if (rf := seq.get_block(i).rf) is not None and rf.use == "saturation"
+    )
+    return seq, rf
+
+
+def test_a_wider_2d_epi_fat_saturation_band_keeps_the_pulse_and_the_scan_timing():
+    narrow, narrow_rf = _epi_saturation()
+    wide, wide_rf = _epi_saturation(fat_saturation_bandwidth_ppm=3.0)
+    assert pp.calc_duration(wide_rf) == pytest.approx(pp.calc_duration(narrow_rf))
+    assert wide.duration()[0] == pytest.approx(narrow.duration()[0])
+    ppm = 1e-6 * wide.system.gamma * wide.system.B0
+    expected = design.FatSaturation(
+        wide.system,
+        flip_angle_deg=90.0,
+        bandwidth_hz=3.0 * ppm,
+        time_bw_product=3.0,
+    ).rf_prep
+    played = np.abs(np.asarray(wide_rf.signal))
+    designed = np.abs(np.asarray(expected.signal))
+    np.testing.assert_allclose(
+        played / played.max(), designed / designed.max(), atol=1e-6
     )
 
 
