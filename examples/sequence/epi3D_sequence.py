@@ -298,6 +298,7 @@ def epi3d(
     field_pair_shots: int | None = None,
     field_pair_te: float | None = None,
     field_pair_dummies: int | None = None,
+    field_pair_spin_echo: bool = True,
 ) -> list[pp.Sequence]:
     """3D gradient-echo EPI: one train per ``(shot, shell)``, skipped-CAIPI sampled.
 
@@ -441,6 +442,15 @@ def epi3d(
     field_pair_dummies : int or None, default=None
         Dummy shots of the field pair; ``None`` counts them as the scan's
         ``n_dummy`` does.
+    field_pair_spin_echo : bool, default=True
+        Play the field pair as multi-slice 2D spin-echo EPI over the slab,
+        contiguous slices of ``fov_z / field_pair_n_z``, which carry no
+        intravoxel dephasing at their echo (Glasser et al., NeuroImage 2013,
+        doi:10.1016/j.neuroimage.2013.04.127). The pair is then designed by
+        ``epi2D_sequence``'s spin-echo field pair, its shots
+        ``field_pair_shots`` and its echo time its shortest:
+        ``field_pair_ry``, ``field_pair_rz`` and ``field_pair_te`` apply to
+        the gradient-echo pair only.
 
     Returns
     -------
@@ -513,6 +523,21 @@ def epi3d(
         if not field_pair:
             return []
         planes = _pair_matrix(n_z, fov_z, field_pair_n_z)
+        if field_pair_spin_echo:
+            return _spin_echo_pair(
+                system,
+                fov_x=fov_x,
+                fov_y=fov_y,
+                fov_z=fov_z,
+                n_x=_pair_matrix(n_x, fov_x, field_pair_n_x),
+                n_y=_pair_matrix(n_y, fov_y, field_pair_n_y),
+                n_slices=planes,
+                n_shots=ry * n_shots if field_pair_shots is None else field_pair_shots,
+                readout_bandwidth_hz=readout_bandwidth_hz,
+                readout_oversampling=readout_oversampling,
+                tr=field_pair_tr,
+                n_dummy=n_dummy if field_pair_dummies is None else field_pair_dummies,
+            )
         edge = math.ceil(planes * z_oversampling / 2)
         own = {
             **protocol,
@@ -608,8 +633,34 @@ def _field_pair(
             FieldPairEchoTime=float(np.atleast_1d(definitions["TE"])[0]),
             FieldPairEchoSpacing=float(np.atleast_1d(definitions["EchoSpacing"])[0]),
             FieldPairLineStep=protocol["ry"] * protocol["n_shots"],
+            FieldPairSpinEcho=0,
         )
     return [forward_volume, reversed_volume]
+
+
+def _spin_echo_pair(
+    system: pp.Opts | None, *, fov_z, n_slices, tr, **protocol
+) -> list[pp.Sequence]:
+    """Design the field pair of :func:`epi3d` as ``epi2D_sequence``'s spin-echo field pair: contiguous slices over the slab, forward then reversed."""
+    chain = sequences.epi2D_sequence(
+        system,
+        **protocol,
+        n_slices=n_slices,
+        slice_thickness=fov_z / n_slices,
+        field_pair_n_x=protocol["n_x"],
+        field_pair_n_y=protocol["n_y"],
+        field_pair_tr=tr,
+        field_pair_spin_echo=True,
+        calibration="gre",
+        sbref=False,
+    )
+    volumes = {
+        str(seq.definitions.get("Name", "")).rsplit("_", 1)[-1]: seq for seq in chain
+    }
+    pair = [volumes["forward"], volumes["reversed"]]
+    for volume, direction in zip(pair, ("forward", "reversed"), strict=True):
+        volume.set_definition(key="Name", value=f"{NAME}_field_{direction}")
+    return pair
 
 
 def _designed(
