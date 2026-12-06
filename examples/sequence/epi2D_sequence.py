@@ -615,7 +615,10 @@ def epi2d(
         ``n_shots * ry`` interleaved, echo-time-shifted shots read every
         line with the echo train of an imaging shot, so the volume is
         distorted as the imaging is and holds, pixel by pixel, the coil
-        sensitivities of the imaging signal at its echo time. Without a
+        sensitivities of the imaging signal at its echo time. It is played
+        single-band, slice by slice, also under ``multiband`` (a single-band
+        reference, SBRef), so each band's sensitivities and phase are read
+        apart from the others. Without a
         prescribed ``te``, the scan takes the shortest echo time this volume
         admits. A spin-echo scan, whose phase is smooth, plays none.
 
@@ -697,6 +700,7 @@ def epi2d(
                 "n_frames": 1,
                 "volume_output": False,
                 "field_pair": False,
+                "multiband": 1,
             },
             encode_sets=FULL_K_REFERENCE_SETS,
         )
