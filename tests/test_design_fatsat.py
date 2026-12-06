@@ -355,7 +355,6 @@ def test_every_epi_calibration_excitation_follows_a_fat_saturation_when_the_imag
         n_dummy=0,
         fat_saturation=True,
         field_pair=False,
-        full_k_reference=False,
         calibration=calibration,
     )
     uses = [

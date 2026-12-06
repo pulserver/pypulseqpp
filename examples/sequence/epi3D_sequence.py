@@ -181,11 +181,11 @@ CALIBRATIONS = ("fleet", "gre")
 #: acquiring shot does not read relaxed magnetization.
 FLEET_DUMMY_SHOTS = 1
 
-#: ``SET`` labels of the full-k phase reference volume: forward, reversed.
-FULL_K_REFERENCE_SETS = (4, 5)
-
 #: ``SET`` labels of the field pair: forward, reversed.
 FIELD_PAIR_SETS = (2, 3)
+#: Voxel size (m) of the field pair, which is fully sampled at its shortest
+#: echo time whatever the scan's resolution.
+FIELD_PAIR_VOXEL = 2.0e-3
 
 
 def fleet_lines(n: int, extent: int, shots: int) -> range:
@@ -298,7 +298,6 @@ def epi3d(
     field_pair_shots: int | None = None,
     field_pair_te: float | None = None,
     field_pair_dummies: int | None = None,
-    full_k_reference: bool = True,
 ) -> list[pp.Sequence]:
     """3D gradient-echo EPI: one train per ``(shot, shell)``, skipped-CAIPI sampled.
 
@@ -334,10 +333,9 @@ def epi3d(
     reads the lines of each partition in ``n_shots * ry`` interleaved EPI
     shots, which step as far per echo spacing as an imaging shot, with its
     read lobe, navigator and blip, so the calibration is distorted as the
-    imaging is, at the shortest echo time they admit. A partition's shots follow one another, forward
-    (``SET = 0``) and then reversed (``SET = 1``), after
-    ``FLEET_DUMMY_SHOTS`` unsampled ones that open the calibration, and the
-    two polarities give the field that corrects the distortion. The
+    imaging is, at the shortest echo time they admit. A partition's shots
+    follow one another, phase encode forward (``SET = 0``), after
+    ``FLEET_DUMMY_SHOTS`` unsampled ones that open the calibration. The
     gradient-echo calibration reads one view per excitation, undistorted;
     after it, a ``reference`` volume with the phase encode reversed
     (``SET = 1``) is linked for distortion correction.
@@ -418,52 +416,39 @@ def epi3d(
         odd/even phase correction. ``None`` is ``NAVIGATOR_LINES`` without
         ``phase_reference`` and none with it.
     field_pair : bool, default=True
-        Play two volumes of the scan before it, at its echo time, flip angle
-        and echo spacing, every line of a partial-Fourier scan read: one with
-        the phase encode forward, labelled ``SET = 2``, and one reversed,
-        labelled ``SET = 3``. The two are
+        Play a pair of volumes before the scan, fully sampled at
+        ``FIELD_PAIR_VOXEL`` over the scan's field of view and at their
+        shortest echo time: one with the phase encode forward, labelled
+        ``SET = 2``, and one reversed, labelled ``SET = 3``. The two are
         displaced in opposite directions by the susceptibility field along
-        the phase encode, and lose and pile up signal where the scan does, so
-        the reconstruction estimates the displacement field of the scan from
-        the intensity the scan has.
+        the phase encode, and the reconstruction estimates the displacement
+        field of the scan from them. Their ``ry * n_shots`` interleaved shots
+        step as many lines per echo as an imaging shot.
     field_pair_tr : float or None, default=None
         Volume repetition time (s) of the field pair; ``None`` plays it at
-        the scan's ``tr``.
+        its shortest.
     field_pair_n_x, field_pair_n_y, field_pair_n_z : int or None, default=None
-        Matrix of a field pair designed on its own over the scan's field of
-        view, fully sampled along both phase encodes; ``None`` takes the
-        scan's. Giving any of these, ``field_pair_ry``, ``field_pair_rz`` or
-        ``field_pair_shots`` decouples the pair from the scan: it is no
-        longer the scan's own volume, and plays at ``field_pair_te``.
+        Matrix of the field pair over the scan's field of view; ``None`` is
+        the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
+        scan's.
     field_pair_ry, field_pair_rz : int or None, default=None
-        Acceleration of a decoupled field pair along each phase encode;
-        ``None`` takes the scan's.
+        Acceleration of the field pair along each phase encode; ``None`` is
+        one.
     field_pair_shots : int or None, default=None
-        Shots of a decoupled field pair; ``None`` takes the scan's.
+        Shots of the field pair; ``None`` is ``ry * n_shots``.
     field_pair_te : float or None, default=None
-        Echo time (s) of the field pair. ``None`` plays the scan's own pair at
-        the scan's echo time (the reference's below it) and a decoupled pair
-        at its own shortest.
+        Echo time (s) of the field pair; ``None`` is its shortest.
     field_pair_dummies : int or None, default=None
         Dummy shots of the field pair; ``None`` counts them as the scan's
         ``n_dummy`` does.
-    full_k_reference : bool, default=True
-        Play one fully sampled volume at the echo time of a partial-Fourier
-        scan, labelled ``SET = 4``, from whose phase the reconstruction
-        completes the unsampled side of k-space. Without a prescribed
-        ``te``, the scan takes the shortest echo time this volume admits; a
-        prescribed ``te`` shorter than that plays the reference, and the
-        field pair, at their shortest echo time, stated to the
-        reconstruction as ``ReferenceEchoTime`` beside the scan's
-        ``TrainEchoTime``.
 
     Returns
     -------
     list of pypulseqpp.Sequence
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
-        reversed volume of the ``field_pair``, the ``full_k_reference``, then
-        the scan, which is the main sequence. ``sequences.write`` writes them
+        reversed volume of the ``field_pair``, then the scan, which is the
+        main sequence. ``sequences.write`` writes them
         as files linked through ``NextSequence``. Each volume of the pair
         states its geometry to the reconstruction (``FieldPairMatrix``,
         ``FieldPairFOV``, ``FieldPairEchoTime``, ``FieldPairEchoSpacing`` and
@@ -522,96 +507,47 @@ def epi3d(
         "phase_reference": phase_reference,
         "navigator_lines": navigator_lines,
     }
-    own = {
-        key: value
-        for key, value in (
-            ("n_x", field_pair_n_x),
-            ("n_y", field_pair_n_y),
-            ("n_z", field_pair_n_z),
-            ("ry", field_pair_ry),
-            ("rz", field_pair_rz),
-            ("n_shots", field_pair_shots),
-        )
-        if value is not None
-    }
 
-    def pair(full_k: dict, te: float | None) -> list[pp.Sequence]:
-        """Design the field pair: the scan's own volume at ``te``, or one of its own matrix, sampling and shots."""
+    def pair() -> list[pp.Sequence]:
+        """Design the field pair, fully sampled at its own matrix and shots."""
         if not field_pair:
             return []
-        if not own:
-            echo = te if field_pair_te is None else field_pair_te
-            return _field_pair(system, full_k, echo, field_pair_tr, field_pair_dummies)
-        planes = own.get("n_z", n_z)
+        planes = _pair_matrix(n_z, fov_z, field_pair_n_z)
         edge = math.ceil(planes * z_oversampling / 2)
-        decoupled = {
-            **full_k,
-            **own,
+        own = {
+            **protocol,
+            "n_x": _pair_matrix(n_x, fov_x, field_pair_n_x),
+            "n_y": _pair_matrix(n_y, fov_y, field_pair_n_y),
             "n_z": planes + 2 * edge,
             "fov_z": fov_z * (planes + 2 * edge) / planes,
             "prescribed_z": (planes, fov_z),
+            "ry": 1 if field_pair_ry is None else field_pair_ry,
+            "rz": 1 if field_pair_rz is None else field_pair_rz,
+            "n_shots": ry * n_shots if field_pair_shots is None else field_pair_shots,
             "partial_fourier_y": 1.0,
             "partial_fourier_z": 1.0,
         }
-        decoupled["n_acs_y"] = min(n_acs_y, decoupled["n_y"])
-        decoupled["n_acs_z"] = min(n_acs_z, decoupled["n_z"])
+        own["n_acs_y"] = min(n_acs_y, own["n_y"])
+        own["n_acs_z"] = min(n_acs_z, own["n_z"])
         return _field_pair(
-            system, decoupled, field_pair_te, field_pair_tr, field_pair_dummies
+            system, own, field_pair_te, field_pair_tr, field_pair_dummies
         )
 
-    def _with_train(seq: pp.Sequence) -> pp.Sequence:
-        """Return the scan, stating to the reconstruction the echo spacing and line step its pair's field is rescaled to."""
-        if field_pair:
-            _state_for_recon(
-                seq,
-                TrainEchoSpacing=float(
-                    np.atleast_1d(seq.definitions["EchoSpacing"])[0]
-                ),
-                TrainLineStep=ry * n_shots,
-            )
-        return seq
-
-    if not (full_k_reference and min(partial_fourier_y, partial_fourier_z) < 1.0):
-        *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
-        return [*prescans, *pair(protocol, protocol["te"]), _with_train(seq)]
-    full_k_volume = {
-        **protocol,
-        "partial_fourier_y": 1.0,
-        "partial_fourier_z": 1.0,
-        "n_frames": 1,
-        "volume_output": False,
-    }
-    try:
-        *_, reference = _designed(
-            system, **full_k_volume, encode_sets=FULL_K_REFERENCE_SETS
-        )
-    except ValueError as error:
-        if te is None:
-            raise ValueError(
-                f"the full-k phase reference cannot be designed: {error}"
-            ) from error
-        *_, reference = _designed(
-            system,
-            **{**full_k_volume, "te": None},
-            encode_sets=FULL_K_REFERENCE_SETS,
-        )
-    reference.set_definition(key="Name", value=f"{NAME}_full_k_reference")
-    reference_te = reference.definitions["TE"][0]
-    *prescans, seq = _designed(
-        system,
-        **{**protocol, "te": reference_te if te is None else te},
-        encode_sets=(0, 1),
-    )
-    if te is not None and reference_te > te + 1e-9:
-        # The reconstruction scales the reference's phase by TrainEchoTime /
-        # ReferenceEchoTime, the phase a field offset gains by the echo time.
+    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
+    if field_pair:
         _state_for_recon(
             seq,
-            TrainEchoTime=seq.definitions["TE"][0],
-            ReferenceEchoTime=reference_te,
+            TrainEchoSpacing=float(np.atleast_1d(seq.definitions["EchoSpacing"])[0]),
+            TrainLineStep=ry * n_shots,
         )
-    full_k = {**protocol, "partial_fourier_y": 1.0, "partial_fourier_z": 1.0}
-    return [*prescans, *pair(full_k, reference_te), reference, _with_train(seq)]
+    return [*prescans, *pair(), seq]
+
+
+def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
+    """Return the field pair's matrix size along one axis: ``prescribed``, or the even size nearest ``FIELD_PAIR_VOXEL`` over ``fov``, at most the scan's ``n``."""
+    if prescribed is not None:
+        return int(prescribed)
+    return min(n, max(2 * round(fov / FIELD_PAIR_VOXEL / 2), 2))
 
 
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
@@ -653,7 +589,7 @@ def _field_pair(
         **{
             **protocol,
             "te": te,
-            "tr": protocol["tr"] if tr is None else tr,
+            "tr": tr,
             "n_frames": 1,
             "n_dummy": protocol["n_dummy"] if dummies is None else dummies,
             "calibration": "gre",
@@ -947,7 +883,7 @@ def _designed(
         """Design the FLEET calibration: every shot of a partition, then the next."""
         seq, labels = pp.Sequence(system), sequences.Labels()
         starts = list(lines_y[:acs_shots])
-        phases = iter(spoiling(FLEET_DUMMY_SHOTS + 2 * len(partitions) * len(starts)))
+        phases = iter(spoiling(FLEET_DUMMY_SHOTS + len(partitions) * len(starts)))
         for dummy in range(FLEET_DUMMY_SHOTS):
             reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
             shot_blocks(
@@ -963,26 +899,24 @@ def _designed(
                 phase=next(phases),
             )
         for partition in partitions:
-            for polarity in (0, 1):
-                for shot, line in enumerate(starts):
-                    shot_blocks(
-                        seq,
-                        labels,
-                        acs,
-                        line,
-                        partition,
-                        shot,
-                        labels(
-                            REF=1,
-                            SEG=shot,
-                            SET=polarity,
-                            **({"PHASECORR": 0} if phase_reference else {}),
-                        ),
-                        raster,
-                        acquire=True,
-                        reversed_encode=bool(polarity),
-                        phase=next(phases),
-                    )
+            for shot, line in enumerate(starts):
+                shot_blocks(
+                    seq,
+                    labels,
+                    acs,
+                    line,
+                    partition,
+                    shot,
+                    labels(
+                        REF=1,
+                        SEG=shot,
+                        SET=0,
+                        **({"PHASECORR": 0} if phase_reference else {}),
+                    ),
+                    raster,
+                    acquire=True,
+                    phase=next(phases),
+                )
         define(
             seq,
             Name=f"{NAME}_calibration",

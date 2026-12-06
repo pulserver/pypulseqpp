@@ -171,7 +171,6 @@ def test_an_epi3d_gradient_echo_calibration_ends_each_view_on_the_quiet_time():
         "n_acs_z": 2,
         "calibration": "gre",
         "field_pair": False,
-        "full_k_reference": False,
     }
     plain = epi3d(_system(), **common)[0]
     quiet = epi3d(_system(QUIET), **common)[0]
