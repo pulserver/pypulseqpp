@@ -620,7 +620,10 @@ def epi2d(
         reference, SBRef), so each band's sensitivities and phase are read
         apart from the others. Without a
         prescribed ``te``, the scan takes the shortest echo time this volume
-        admits. A spin-echo scan, whose phase is smooth, plays none.
+        admits. A prescribed ``te`` below it plays the volume at its own
+        shortest and states that echo time to the reconstruction as
+        ``ReferenceEchoTime`` beside the scan's ``TrainEchoTime``. A
+        spin-echo scan, whose phase is smooth, plays none.
 
     Returns
     -------
@@ -639,7 +642,7 @@ def epi2d(
         ``n_slices``, the shots cannot
         share the lines, the TE is shorter than the train admits, or the TR
         cannot hold one slice, or every slice when ``n_frames`` is above
-        one, or the TE is shorter than the ``full_k_reference`` admits.
+        one.
 
     Examples
     --------
@@ -689,32 +692,57 @@ def epi2d(
     }
     if not (full_k_reference and partial_fourier_y < 1.0 and not spin_echo):
         return _designed(system, **protocol, encode_sets=(0, 1))
+    full_k_volume = {
+        **protocol,
+        "partial_fourier_y": 1.0,
+        "ry": 1,
+        "n_shots": n_shots * ry,
+        "n_frames": 1,
+        "volume_output": False,
+        "field_pair": False,
+        "multiband": 1,
+    }
     try:
         *_, reference = _designed(
-            system,
-            **{
-                **protocol,
-                "partial_fourier_y": 1.0,
-                "ry": 1,
-                "n_shots": n_shots * ry,
-                "n_frames": 1,
-                "volume_output": False,
-                "field_pair": False,
-                "multiband": 1,
-            },
-            encode_sets=FULL_K_REFERENCE_SETS,
+            system, **full_k_volume, encode_sets=FULL_K_REFERENCE_SETS
         )
     except ValueError as error:
-        raise ValueError(
-            f"the full-k phase reference cannot be designed: {error}"
-        ) from error
+        if te is None:
+            raise ValueError(
+                f"the full-k phase reference cannot be designed: {error}"
+            ) from error
+        *_, reference = _designed(
+            system,
+            **{**full_k_volume, "te": None},
+            encode_sets=FULL_K_REFERENCE_SETS,
+        )
     reference.set_definition(key="Name", value=f"{NAME}_full_k_reference")
+    reference_te = reference.definitions["TE"][0]
     *prescans, seq = _designed(
         system,
-        **{**protocol, "te": reference.definitions["TE"][0]},
+        **{**protocol, "te": reference_te if te is None else te},
         encode_sets=(0, 1),
     )
+    if te is not None and reference_te > te + 1e-9:
+        # The reconstruction scales the reference's phase by TrainEchoTime /
+        # ReferenceEchoTime, the phase a field offset gains by the echo time.
+        _state_for_recon(
+            seq,
+            TrainEchoTime=seq.definitions["TE"][0],
+            ReferenceEchoTime=reference_te,
+        )
     return [*prescans, reference, seq]
+
+
+def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
+    """Set ``definitions`` on ``seq`` and list them in its ``ReconParameters``, which the reconstruction reads."""
+    names = seq.definitions.get("ReconParameters", [])
+    names = names.split() if isinstance(names, str) else [str(n) for n in names]
+    for key, value in definitions.items():
+        seq.set_definition(key=key, value=value)
+    seq.set_definition(
+        key="ReconParameters", value=" ".join(dict.fromkeys([*names, *definitions]))
+    )
 
 
 def _designed(
