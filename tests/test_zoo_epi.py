@@ -1108,7 +1108,9 @@ def test_a_partial_fourier_gradient_echo_scan_plays_a_full_k_reference_at_its_ec
         "epi_2d_full_k_reference",
         "epi_2d",
     ]
-    assert reference.definitions["TE"] == scan.main.definitions["TE"]
+    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
+        written(reference, "TE")
+    )
     (sets,) = labels(reference, "SET")
     assert set(sets) == {4}
     lin, nav = labels(reference, "LIN", "NAV")
@@ -1136,12 +1138,41 @@ def test_the_2d_full_k_reference_of_a_multiband_scan_excites_every_slice_single_
     assert sorted(set(slc)) == [0, 1, 2, 3]
     assert sorted(set(scan_slc)) == [0, 1]
     assert set(par) == {0}
-    assert written(reference, "TE") == pytest.approx(written(scan.main, "TE"))
 
 
-def test_a_prescribed_echo_time_below_that_of_the_full_k_reference_is_refused():
-    with pytest.raises(ValueError, match="full-k phase reference"):
-        epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=8e-3)
+def test_a_2d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
+    prescription = {"n_y": 64, "ry": 2, "partial_fourier_y": 0.75}
+    shortest = scan2d(**{**prescription, "partial_fourier_y": 1.0})
+    alone = scan2d(**prescription, full_k_reference=False)
+    te = round(0.5 * (written(shortest.main, "TE") + written(alone.main, "TE")), 4)
+    scan = scan2d(**prescription, te=te)
+    reference = scan.prescan("full_k_reference")
+
+    assert written(scan.main, "TE") == pytest.approx(te)
+    assert written(reference, "TE") > te
+    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
+        written(reference, "TE")
+    )
+    assert written(scan.main, "TrainEchoTime") == pytest.approx(te)
+    assert "ReferenceEchoTime" in str(scan.main.definitions["ReconParameters"])
+
+
+def test_a_2d_scan_without_a_prescribed_echo_time_keeps_its_own_shortest_below_the_full_k_references():
+    prescription = {"n_y": 64, "ry": 2, "partial_fourier_y": 0.75}
+    alone = scan2d(**prescription, full_k_reference=False)
+    scan = scan2d(**prescription)
+    reference = scan.prescan("full_k_reference")
+
+    assert written(scan.main, "TE") == pytest.approx(written(alone.main, "TE"))
+    assert written(reference, "TE") > written(scan.main, "TE")
+    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
+        written(reference, "TE")
+    )
+
+
+def test_a_2d_echo_time_below_the_scans_own_train_is_refused():
+    with pytest.raises(ValueError):
+        epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=1e-3)
 
 
 def test_a_3d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
