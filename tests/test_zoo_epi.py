@@ -1061,20 +1061,39 @@ def test_a_field_pair_is_a_forward_and_a_reversed_volume_labelled_two_and_three(
     )
 
 
-def test_a_gradient_echo_scan_plays_a_gradient_echo_field_pair_at_its_shortest_echo_time():
+def test_a_gradient_echo_scan_plays_a_spin_echo_field_pair_at_its_shortest_echo_time():
     scan = scan2d(n_slices=2, te=30e-3, flip_angle_deg=40.0, field_pair=True)
     shortest = scan2d(n_slices=2, flip_angle_deg=40.0, field_pair=True)
 
     for half in ("field_forward", "field_reversed"):
         seq = scan.prescan(half)
         _, _, t_excitation, t_refocusing, _ = seq.calculate_kspace()
+        assert len(np.asarray(t_refocusing)) == len(np.asarray(t_excitation)) > 0
+        assert seq.definitions["TE"] == shortest.prescan(half).definitions["TE"]
+        assert written(seq, "FieldPairSpinEcho") == 1
+
+
+def test_a_gradient_echo_field_pair_is_played_when_asked_at_its_shortest_echo_time():
+    scan = scan2d(
+        n_slices=2,
+        te=30e-3,
+        flip_angle_deg=40.0,
+        field_pair=True,
+        field_pair_spin_echo=False,
+    )
+
+    for half in ("field_forward", "field_reversed"):
+        seq = scan.prescan(half)
+        _, _, t_excitation, t_refocusing, _ = seq.calculate_kspace()
         assert len(np.asarray(t_refocusing)) == 0 < len(np.asarray(t_excitation))
         assert seq.definitions["TE"][0] < scan.main.definitions["TE"][0]
-        assert seq.definitions["TE"] == shortest.prescan(half).definitions["TE"]
+        assert written(seq, "FieldPairSpinEcho") == 0
 
 
 def test_a_spin_echo_scan_plays_a_spin_echo_field_pair():
-    scan = scan2d(n_slices=2, spin_echo=True, field_pair=True)
+    scan = scan2d(
+        n_slices=2, spin_echo=True, field_pair=True, field_pair_spin_echo=False
+    )
 
     for half in ("field_forward", "field_reversed"):
         _, _, t_excitation, t_refocusing, _ = scan.prescan(half).calculate_kspace()
@@ -1212,12 +1231,13 @@ def test_a_2d_echo_time_below_the_scans_own_train_is_refused():
 def test_a_field_pair_is_fully_sampled_at_its_own_voxel_whatever_the_scans_sampling(
     make, monkeypatch
 ):
-    """The pair reads every line of a matrix of ``FIELD_PAIR_VOXEL`` voxels, in ``ry * n_shots`` shots, gradient echo and unaccelerated."""
+    """The pair reads every line of a matrix of ``FIELD_PAIR_VOXEL`` voxels, in ``ry * n_shots`` shots, unaccelerated."""
     design = epi2d if make is scan2d else epi3d
     monkeypatch.setattr(
         sys.modules[design.main.__module__], "FIELD_PAIR_VOXEL", 0.22 / 8
     )
-    scan = make(n_y=32, ry=2, n_shots=2, partial_fourier_y=0.75)
+    gradient_echo = {"field_pair_spin_echo": False} if make is scan2d else {}
+    scan = make(n_y=32, ry=2, n_shots=2, partial_fourier_y=0.75, **gradient_echo)
 
     for half, polarity in (("field_forward", 2), ("field_reversed", 3)):
         seq = scan.prescan(half)
@@ -1329,8 +1349,14 @@ def test_a_2d_field_pair_at_a_given_tr_repeats_at_that_tr():
         assert scan.prescan(half).definitions["TR"][0] == pytest.approx(2.0)
 
 
-def test_a_2d_field_pair_counts_its_dummies_at_its_own_repetition_time():
-    scan = scan2d(n_dummy=None, tr=2.0, field_pair=True, flip_angle_deg=70.0)
+def test_a_2d_gradient_echo_field_pair_counts_its_dummies_at_its_own_repetition_time():
+    scan = scan2d(
+        n_dummy=None,
+        tr=2.0,
+        field_pair=True,
+        field_pair_spin_echo=False,
+        flip_angle_deg=70.0,
+    )
     forward = scan.prescan("field_forward")
     shortest = written(forward, "TR")
     settling = sequences.steady_state_dummies(shortest, 70.0)
