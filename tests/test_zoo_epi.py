@@ -1127,6 +1127,18 @@ def test_the_2d_full_k_reference_reads_every_line_of_a_slice_stepping_through_th
     assert referenced == pytest.approx(imaging, rel=0.02)
 
 
+def test_the_2d_full_k_reference_of_a_multiband_scan_excites_every_slice_single_band():
+    scan = scan2d(n_y=32, ry=2, partial_fourier_y=0.75, n_slices=4, multiband=2)
+    reference = scan.prescan("full_k_reference")
+    slc, par = labels(reference, "SLC", "PAR")
+    (scan_slc,) = labels(scan.main, "SLC")
+
+    assert sorted(set(slc)) == [0, 1, 2, 3]
+    assert sorted(set(scan_slc)) == [0, 1]
+    assert set(par) == {0}
+    assert written(reference, "TE") == pytest.approx(written(scan.main, "TE"))
+
+
 def test_a_prescribed_echo_time_below_that_of_the_full_k_reference_is_refused():
     with pytest.raises(ValueError, match="full-k phase reference"):
         epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=8e-3)
