@@ -674,9 +674,12 @@ distorted as the imaging is and holds, pixel by pixel, the coil
 sensitivities of the imaging signal at its echo time. It is played
 single-band, slice by slice, also under <code class="docutils literal notranslate"><span class="pre">multiband</span></code> (a single-band
 reference, SBRef), so each band’s sensitivities and phase are read
-apart from the others. Without a
-prescribed <code class="docutils literal notranslate"><span class="pre">te</span></code>, the scan takes the shortest echo time this volume
-admits. A spin-echo scan, whose phase is smooth, plays none.</p></li>
+apart from the others. The volume plays at the scan’s echo time, or
+at its own shortest where that is later; it then states that echo
+time to the reconstruction as <code class="docutils literal notranslate"><span class="pre">ReferenceEchoTime</span></code> beside the
+scan’s <code class="docutils literal notranslate"><span class="pre">TrainEchoTime</span></code>, and the scan keeps its own. Without a
+prescribed <code class="docutils literal notranslate"><span class="pre">te</span></code> the scan takes its own shortest. A
+spin-echo scan, whose phase is smooth, plays none.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -695,7 +698,7 @@ through <code class="docutils literal notranslate"><span class="pre">NextSequenc
     <code class="docutils literal notranslate"><span class="pre">n_slices</span></code>, the shots cannot
     share the lines, the TE is shorter than the train admits, or the TR
     cannot hold one slice, or every slice when <code class="docutils literal notranslate"><span class="pre">n_frames</span></code> is above
-    one, or the TE is shorter than the <code class="docutils literal notranslate"><span class="pre">full_k_reference</span></code> admits.</p>
+    one.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
