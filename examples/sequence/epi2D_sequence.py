@@ -618,11 +618,11 @@ def epi2d(
         sensitivities of the imaging signal at its echo time. It is played
         single-band, slice by slice, also under ``multiband`` (a single-band
         reference, SBRef), so each band's sensitivities and phase are read
-        apart from the others. Without a
-        prescribed ``te``, the scan takes the shortest echo time this volume
-        admits. A prescribed ``te`` below it plays the volume at its own
-        shortest and states that echo time to the reconstruction as
-        ``ReferenceEchoTime`` beside the scan's ``TrainEchoTime``. A
+        apart from the others. The volume plays at the scan's echo time, or
+        at its own shortest where that is later; it then states that echo
+        time to the reconstruction as ``ReferenceEchoTime`` beside the
+        scan's ``TrainEchoTime``, and the scan keeps its own. Without a
+        prescribed ``te`` the scan takes its own shortest. A
         spin-echo scan, whose phase is smooth, plays none.
 
     Returns
@@ -692,6 +692,16 @@ def epi2d(
     }
     if not (full_k_reference and partial_fourier_y < 1.0 and not spin_echo):
         return _designed(system, **protocol, encode_sets=(0, 1))
+    if te is None:
+        # The scan's own shortest echo time, from one frame; the slice count
+        # stays, since it sets the band spacing and so the multiband pulse.
+        *_, alone = _designed(
+            system,
+            **{**protocol, "n_frames": 1, "n_dummy": 0, "field_pair": False},
+            encode_sets=(0, 1),
+        )
+        te = alone.definitions["TE"][0]
+        protocol["te"] = te
     full_k_volume = {
         **protocol,
         "partial_fourier_y": 1.0,
@@ -706,11 +716,7 @@ def epi2d(
         *_, reference = _designed(
             system, **full_k_volume, encode_sets=FULL_K_REFERENCE_SETS
         )
-    except ValueError as error:
-        if te is None:
-            raise ValueError(
-                f"the full-k phase reference cannot be designed: {error}"
-            ) from error
+    except ValueError:
         *_, reference = _designed(
             system,
             **{**full_k_volume, "te": None},
@@ -718,12 +724,8 @@ def epi2d(
         )
     reference.set_definition(key="Name", value=f"{NAME}_full_k_reference")
     reference_te = reference.definitions["TE"][0]
-    *prescans, seq = _designed(
-        system,
-        **{**protocol, "te": reference_te if te is None else te},
-        encode_sets=(0, 1),
-    )
-    if te is not None and reference_te > te + 1e-9:
+    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
+    if reference_te > te + 1e-9:
         # The reconstruction scales the reference's phase by TrainEchoTime /
         # ReferenceEchoTime, the phase a field offset gains by the echo time.
         _state_for_recon(
