@@ -445,8 +445,8 @@ def epi3d(
     field_pair_spin_echo : bool, default=True
         Play the field pair as multi-slice 2D spin-echo EPI over the slab,
         contiguous slices of ``fov_z / field_pair_n_z``, which carry no
-        intravoxel dephasing at their echo (Glasser et al., NeuroImage 2013,
-        doi:10.1016/j.neuroimage.2013.04.127). The pair is then designed by
+        intravoxel dephasing at their echo, as the HCP pair of Glasser et al.,
+        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is then designed by
         ``epi2D_sequence``'s spin-echo field pair, its shots
         ``field_pair_shots`` and its echo time its shortest:
         ``field_pair_ry``, ``field_pair_rz`` and ``field_pair_te`` apply to

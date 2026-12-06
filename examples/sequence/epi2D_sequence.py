@@ -623,8 +623,8 @@ def epi2d(
         scan's.
     field_pair_spin_echo : bool, default=True
         Refocus the field pair's echo with a slice-selective 180 degree
-        pulse, as the HCP reversed-phase-encode pair (Glasser et al.,
-        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127): its signal is
+        pulse, as the HCP reversed-phase-encode pair of Glasser et al.,
+        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is
         not lost to intravoxel dephasing near air cavities, where a gradient
         echo's is, so the displacement field is fitted there too. The pair
         states it (``FieldPairSpinEcho``). A spin-echo scan plays a
