@@ -580,9 +580,8 @@ doi:10.1002/mrm.25628) reads those lines in <code class="docutils literal notran
 EPI shots, which step as far per echo spacing as an imaging shot, with
 its read lobe, navigator and blip, so the calibration is distorted as the
 imaging is, at the shortest echo time they admit. The shots of a slice follow one another
-after <code class="docutils literal notranslate"><span class="pre">FLEET_DUMMY_SHOTS</span></code> unsampled ones, forward (<code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">0</span></code>) and then
-reversed (<code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">1</span></code>), so each phase-encode polarity has its own, and
-the two polarities give the field that corrects the distortion. The
+after <code class="docutils literal notranslate"><span class="pre">FLEET_DUMMY_SHOTS</span></code> unsampled ones, phase encode forward
+(<code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">0</span></code>). The
 gradient-echo calibration reads one line per excitation, undistorted;
 after it, a <code class="docutils literal notranslate"><span class="pre">reference</span></code> volume with the phase encode reversed
 (<code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">1</span></code>) is linked for distortion correction.</p>
@@ -652,42 +651,41 @@ excitation is then 90 degrees, whatever <code class="docutils literal notranslat
 weighting. It needs <code class="docutils literal notranslate"><span class="pre">spin_echo</span></code>.</p></li>
 <li><p><strong>b_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1000000000.0</em>) – b-value (s/m^2) of each diffusion-encoding direction.</p></li>
 <li><p><strong>diffusion_b0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Count of b = 0 volumes played before the directions.</p></li>
-<li><p><strong>field_pair</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play a pair of volumes before the scan, at the imaging train: one with
-the phase encode forward, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">2</span></code>, and one reversed,
-labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">3</span></code>. The two are displaced in opposite directions by
-the susceptibility field, and the reconstruction estimates the
-displacement field of the scan from them. The pair is an echo of the
-scan’s kind. A gradient-echo scan plays a gradient-echo pair at its
-echo time and flip angle, so the pair loses signal and piles it up
-where the scan does and the field is fitted to the intensity the scan
-has; a spin-echo scan plays a spin-echo pair at the shortest spin
-echo. The pair is played single-band.</p></li>
+<li><p><strong>field_pair</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play a pair of single-band volumes before the scan, fully sampled at
+<code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> in plane and at their shortest echo time: one
+with the phase encode forward, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">2</span></code>, and one
+reversed, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">3</span></code>. The two are displaced in opposite
+directions by the susceptibility field, and the reconstruction
+estimates the displacement field of the scan from them. Their
+<code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">*</span> <span class="pre">n_shots</span></code> interleaved shots step as many lines per echo as an
+imaging shot. Each volume states its geometry to the reconstruction
+(<code class="docutils literal notranslate"><span class="pre">FieldPairMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairFOV</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoTime</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FieldPairEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">FieldPairLineStep</span></code>, the lines between
+successive echoes), and the scan states its own
+(<code class="docutils literal notranslate"><span class="pre">TrainEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">TrainLineStep</span></code>), to which the
+reconstruction rescales the pair’s displacement field. A spin-echo
+scan plays a spin-echo pair.</p></li>
 <li><p><strong>field_pair_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Repetition time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays it at its
 shortest. A TR longer than the scan’s lets its refocusing pulses fit
 a SAR limit the scan meets.</p></li>
-<li><p><strong>full_k_reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play one fully sampled volume at the echo time of a partial-Fourier
-gradient-echo scan, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">4</span></code>, from whose phase the
-reconstruction completes the unsampled side of k-space. Its
-<code class="docutils literal notranslate"><span class="pre">n_shots</span> <span class="pre">*</span> <span class="pre">ry</span></code> interleaved, echo-time-shifted shots read every
-line with the echo train of an imaging shot, so the volume is
-distorted as the imaging is and holds, pixel by pixel, the coil
-sensitivities of the imaging signal at its echo time. It is played
-single-band, slice by slice, also under <code class="docutils literal notranslate"><span class="pre">multiband</span></code> (a single-band
-reference, SBRef), so each band’s sensitivities and phase are read
-apart from the others. The volume plays at the scan’s echo time, or
-at its own shortest where that is later; it then states that echo
-time to the reconstruction as <code class="docutils literal notranslate"><span class="pre">ReferenceEchoTime</span></code> beside the
-scan’s <code class="docutils literal notranslate"><span class="pre">TrainEchoTime</span></code>, and the scan keeps its own. Without a
-prescribed <code class="docutils literal notranslate"><span class="pre">te</span></code> the scan takes its own shortest. A
-spin-echo scan, whose phase is smooth, plays none.</p></li>
+<li><p><strong>field_pair_n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
+the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
+scan’s.</p></li>
+<li><p><strong>field_pair_n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
+the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
+scan’s.</p></li>
+<li><p><strong>sbref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Under <code class="docutils literal notranslate"><span class="pre">multiband</span></code>, play a single-band reference, SBRef: one
+single-band volume of every slice with the scan’s train, read lobe,
+sampling and echo time, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">4</span></code>, from which the
+reconstruction draws each band’s coil sensitivities.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The designed sequences in play order: the <code class="docutils literal notranslate"><span class="pre">calibration</span></code>, the
 <code class="docutils literal notranslate"><span class="pre">reference</span></code> after a gradient-echo calibration, the forward and the
-reversed volume of the <code class="docutils literal notranslate"><span class="pre">field_pair</span></code>, the <code class="docutils literal notranslate"><span class="pre">full_k_reference</span></code>, then
-the scan, which is the main sequence. <code class="docutils literal notranslate"><span class="pre">sequences.write</span></code> writes them as files linked
-through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>.</p>
+reversed volume of the <code class="docutils literal notranslate"><span class="pre">field_pair</span></code>, the <code class="docutils literal notranslate"><span class="pre">sbref</span></code>, then the scan,
+which is the main sequence. <code class="docutils literal notranslate"><span class="pre">sequences.write</span></code> writes them as files
+linked through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence">pypulseqpp.Sequence</a></p>

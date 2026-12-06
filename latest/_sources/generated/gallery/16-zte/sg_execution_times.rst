@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:25.161** total execution time for 1 file **from generated/gallery/16-zte**:
+**00:27.523** total execution time for 1 file **from generated/gallery/16-zte**:
 
 .. container::
 
@@ -33,5 +33,5 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_16-zte_zte3D_sequence.py` (``zte3D_sequence.py``)
-     - 00:25.161
+     - 00:27.523
      - 0.0
