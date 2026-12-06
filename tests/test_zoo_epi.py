@@ -1,5 +1,6 @@
 """The 2D and 3D EPI example sequences: linked prescans, sampling, timing and labels."""
 
+import sys
 from itertools import groupby
 from pathlib import Path
 
@@ -195,6 +196,7 @@ def excitations(seq):
                 ("scan.seq", "epi_2d_calibration"),
                 ("scan_epi_2d_field_forward.seq", "epi_2d_field_forward"),
                 ("scan_epi_2d_field_reversed.seq", "epi_2d_field_reversed"),
+                ("scan_epi_2d_sbref.seq", "epi_2d_sbref"),
                 ("scan_epi_2d.seq", "epi_2d"),
             ],
         ),
@@ -707,7 +709,6 @@ def test_partial_fourier_drops_the_leading_lines_and_shells():
         rz=2,
         partial_fourier_y=0.75,
         partial_fourier_z=0.5,
-        full_k_reference=False,
     )
     par, nav = labels(partial.main, "PAR", "NAV")
     shells = [int(shot.min()) for shot in par[nav == 0].reshape(-1, partial.etl)]
@@ -745,36 +746,34 @@ def test_the_fleet_calibration_steps_through_its_lines_as_the_imaging_does_at_a_
 ):
     scan = make()
     calibration = scan.prescan("calibration")
-    forward, reversed_ = _echo_slope(calibration, (0, 1))
+    (forward,) = _echo_slope(calibration, (0,))
     (imaging,) = _echo_slope(scan.main, (0,))
 
     assert written(calibration, "EchoSpacing") == pytest.approx(scan.esp)
     assert written(calibration, "TE") < scan.echo_time
     assert forward == pytest.approx(imaging, rel=0.02)
-    assert reversed_ == pytest.approx(-imaging, rel=0.02)
 
 
-def test_an_undersampled_2d_scan_calibrates_each_slice_with_fleet_shots_in_both_polarities():
+@pytest.mark.parametrize("make", [scan2d, scan3d], ids=["2D", "3D"])
+def test_the_fleet_calibration_reads_its_lines_with_the_phase_encode_forward_only(
+    make,
+):
+    (polarity,) = labels(make(ry=2, n_acs_y=4).prescan("calibration"), "SET")
+
+    assert set(polarity) == {0}
+
+
+def test_an_undersampled_2d_scan_calibrates_each_slice_with_fleet_shots():
     scan = scan2d(n_slices=3, ry=2, n_acs_y=4)
-    lin, slc, ref, seg, polarity, nav = labels(
-        scan.prescan("calibration"), "LIN", "SLC", "REF", "SEG", "SET", "NAV"
+    lin, slc, ref, seg, nav = labels(
+        scan.prescan("calibration"), "LIN", "SLC", "REF", "SEG", "NAV"
     )
     read = nav == 0
 
-    # Two shots of two lines a slice, forward then reversed, each line of the
-    # reversed shots at its mirror n_y - L.
+    # Two shots of two lines a slice.
     assert [
-        (s, p, g, line)
-        for s, p, g, line in zip(
-            slc[read], polarity[read], seg[read], lin[read], strict=True
-        )
-    ] == [
-        (s, p, g, 16 - line if p else line)
-        for s in (0, 2, 1)
-        for p in (0, 1)
-        for g in (0, 1)
-        for line in (6 + g, 8 + g)
-    ]
+        (s, g, line) for s, g, line in zip(slc[read], seg[read], lin[read], strict=True)
+    ] == [(s, g, line) for s in (0, 2, 1) for g in (0, 1) for line in (6 + g, 8 + g)]
     assert set(ref) == {1}
 
 
@@ -1062,15 +1061,16 @@ def test_a_field_pair_is_a_forward_and_a_reversed_volume_labelled_two_and_three(
     )
 
 
-def test_a_gradient_echo_scan_plays_a_gradient_echo_field_pair_at_its_echo_time():
+def test_a_gradient_echo_scan_plays_a_gradient_echo_field_pair_at_its_shortest_echo_time():
     scan = scan2d(n_slices=2, te=30e-3, flip_angle_deg=40.0, field_pair=True)
+    shortest = scan2d(n_slices=2, flip_angle_deg=40.0, field_pair=True)
 
     for half in ("field_forward", "field_reversed"):
         seq = scan.prescan(half)
         _, _, t_excitation, t_refocusing, _ = seq.calculate_kspace()
         assert len(np.asarray(t_refocusing)) == 0 < len(np.asarray(t_excitation))
-        assert seq.definitions["TE"][0] == pytest.approx(scan.main.definitions["TE"][0])
-        assert seq.definitions["EchoSpacing"] == scan.main.definitions["EchoSpacing"]
+        assert seq.definitions["TE"][0] < scan.main.definitions["TE"][0]
+        assert seq.definitions["TE"] == shortest.prescan(half).definitions["TE"]
 
 
 def test_a_spin_echo_scan_plays_a_spin_echo_field_pair():
@@ -1100,74 +1100,107 @@ def test_a_field_pair_leaves_the_scan_unchanged(tmp_path):
     assert (tmp_path / "paired.seq").read_text() == (tmp_path / "plain.seq").read_text()
 
 
-def test_a_partial_fourier_gradient_echo_scan_plays_a_full_k_reference_at_its_echo_time():
-    scan = scan2d(n_y=32, ry=2, partial_fourier_y=0.75)
-    reference = scan.prescan("full_k_reference")
+def read_lobes(seq):
+    """The distinct ``(samples, delay, dwell)`` of the readouts of ``seq``."""
+    blocks = (seq.get_block(i) for i in range(1, len(seq.block_events) + 1))
+    return {
+        (int(b.adc.num_samples), round(b.adc.delay, 9), round(b.adc.dwell, 12))
+        for b in blocks
+        if b.adc is not None
+    }
 
-    assert [seq.definitions["Name"] for seq in scan.chain][-2:] == [
-        "epi_2d_full_k_reference",
-        "epi_2d",
-    ]
-    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
-        written(reference, "TE")
-    )
-    (sets,) = labels(reference, "SET")
-    assert set(sets) == {4}
-    lin, nav = labels(reference, "LIN", "NAV")
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        lambda: scan2d(n_y=32, ry=2, partial_fourier_y=0.75, n_slices=4, multiband=2),
+        lambda: scan2d(n_y=32, ry=2, n_shots=2, partial_fourier_y=0.75),
+        lambda: scan3d(ry=2, rz=2, n_shots=2, partial_fourier_y=0.75),
+    ],
+    ids=["2D multiband", "2D segmented", "3D skipped-CAIPI"],
+)
+def test_every_file_read_with_the_scans_encoding_plays_its_read_lobe(case):
+    """The calibration, the SBRef and the scan sample one read lobe, so one read-gradient delay and one odd/even phase hold for all of them."""
+    scan = case()
+    pair = {
+        f"{scan.main.definitions['Name']}_field_{p}" for p in ("forward", "reversed")
+    }
+
+    for seq in scan.chain:
+        if seq.definitions["Name"] not in pair:
+            assert read_lobes(seq) == read_lobes(scan.main), seq.definitions["Name"]
+            assert written(seq, "EchoSpacing") == pytest.approx(scan.esp)
+
+
+def test_a_multiband_scan_plays_an_sbref_of_every_slice_with_its_train_at_its_echo_time():
+    scan = scan2d(n_y=32, ry=2, partial_fourier_y=0.75, n_slices=4, multiband=2)
+    sbref = scan.prescan("sbref")
+    slc, par, sets, lin, nav = labels(sbref, "SLC", "PAR", "SET", "LIN", "NAV")
     lin_scan, nav_scan = labels(scan.main, "LIN", "NAV")
-    assert min(lin[nav == 0]) == 0 < min(lin_scan[nav_scan == 0])
-
-
-def test_the_2d_full_k_reference_reads_every_line_of_a_slice_stepping_through_them_as_the_imaging_does():
-    scan = scan2d(n_y=32, ry=2, partial_fourier_y=0.75)
-    reference = scan.prescan("full_k_reference")
-    lin, nav = labels(reference, "LIN", "NAV")
-    (referenced,) = _echo_slope(reference, (4,))
+    (slope,) = _echo_slope(sbref, (4,))
     (imaging,) = _echo_slope(scan.main, (0,))
 
-    assert sorted(lin[nav == 0]) == list(range(32))
-    assert referenced == pytest.approx(imaging, rel=0.02)
-
-
-def test_the_2d_full_k_reference_of_a_multiband_scan_excites_every_slice_single_band():
-    scan = scan2d(n_y=32, ry=2, partial_fourier_y=0.75, n_slices=4, multiband=2)
-    reference = scan.prescan("full_k_reference")
-    slc, par = labels(reference, "SLC", "PAR")
-    (scan_slc,) = labels(scan.main, "SLC")
-
+    assert [seq.definitions["Name"] for seq in scan.chain][-2:] == [
+        "epi_2d_sbref",
+        "epi_2d",
+    ]
+    assert written(sbref, "TE") == pytest.approx(scan.echo_time)
+    assert "MultibandFactor" not in sbref.definitions
     assert sorted(set(slc)) == [0, 1, 2, 3]
-    assert sorted(set(scan_slc)) == [0, 1]
     assert set(par) == {0}
+    assert set(sets) == {4}
+    assert set(lin[nav == 0]) == set(lin_scan[nav_scan == 0])
+    assert slope == pytest.approx(imaging, rel=0.02)
 
 
-def test_a_2d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
-    prescription = {"n_y": 64, "ry": 2, "partial_fourier_y": 0.75}
-    shortest = scan2d(**{**prescription, "partial_fourier_y": 1.0})
-    alone = scan2d(**prescription, full_k_reference=False)
-    te = round(0.5 * (written(shortest.main, "TE") + written(alone.main, "TE")), 4)
-    scan = scan2d(**prescription, te=te)
-    reference = scan.prescan("full_k_reference")
+@pytest.mark.parametrize(
+    "prescription",
+    [{"n_slices": 4}, {"n_slices": 4, "multiband": 2, "sbref": False}],
+    ids=["single band", "sbref off"],
+)
+def test_a_single_band_or_unreferenced_scan_plays_no_sbref(prescription):
+    names = [seq.definitions["Name"] for seq in scan2d(**prescription).chain]
 
-    assert written(scan.main, "TE") == pytest.approx(te)
-    assert written(reference, "TE") > te
-    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
-        written(reference, "TE")
-    )
-    assert written(scan.main, "TrainEchoTime") == pytest.approx(te)
-    assert "ReferenceEchoTime" in str(scan.main.definitions["ReconParameters"])
+    assert "epi_2d_sbref" not in names
 
 
-def test_a_2d_scan_without_a_prescribed_echo_time_keeps_its_own_shortest_below_the_full_k_references():
-    prescription = {"n_y": 64, "ry": 2, "partial_fourier_y": 0.75}
-    alone = scan2d(**prescription, full_k_reference=False)
-    scan = scan2d(**prescription)
-    reference = scan.prescan("full_k_reference")
+@pytest.mark.parametrize(
+    "case",
+    [
+        lambda: scan2d(n_y=32, ry=2, partial_fourier_y=0.75),
+        lambda: scan2d(n_y=32, ry=2, partial_fourier_y=0.75, n_slices=4, multiband=2),
+        lambda: scan3d(ry=2, rz=2, partial_fourier_y=0.75, partial_fourier_z=0.75),
+    ],
+    ids=["2D", "2D multiband", "3D"],
+)
+def test_a_partial_fourier_chain_reads_no_volume_beyond_the_scans_k_space_but_the_field_pair(
+    case,
+):
+    """Every file but the field pair reads the scan's lines or a calibration inside them, and the scan states no reference echo time."""
+    scan = case()
+    (lin_scan,) = labels(scan.main, "LIN")
+    pair = {
+        f"{scan.main.definitions['Name']}_field_{p}" for p in ("forward", "reversed")
+    }
 
-    assert written(scan.main, "TE") == pytest.approx(written(alone.main, "TE"))
-    assert written(reference, "TE") > written(scan.main, "TE")
-    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
-        written(reference, "TE")
-    )
+    for seq in scan.chain[:-1]:
+        if seq.definitions["Name"] in pair:
+            continue
+        (lin,) = labels(seq, "LIN")
+        assert min(lin) >= min(lin_scan), seq.definitions["Name"]
+    assert "ReferenceEchoTime" not in scan.main.definitions
+
+
+@pytest.mark.parametrize("make", [scan2d, scan3d], ids=["2D", "3D"])
+def test_a_partial_fourier_scan_without_a_prescribed_echo_time_takes_its_own_shortest(
+    make,
+):
+    partial = make(n_y=32, ry=2, partial_fourier_y=0.75)
+    full = make(n_y=32, ry=2)
+
+    assert partial.echo_time < full.echo_time
+    with pytest.raises(ValueError):
+        make(n_y=32, ry=2, partial_fourier_y=0.75, te=partial.echo_time - 1e-4)
 
 
 def test_a_2d_echo_time_below_the_scans_own_train_is_refused():
@@ -1175,63 +1208,28 @@ def test_a_2d_echo_time_below_the_scans_own_train_is_refused():
         epi2d(**{**SMALL_2D, "n_y": 64}, partial_fourier_y=0.6, te=1e-3)
 
 
-def test_a_3d_echo_time_below_the_full_k_references_plays_the_reference_at_its_own_and_states_both():
-    shortest = scan3d(n_y=32, ry=2, partial_fourier_y=0.625)
-    te = 0.5 * (
-        written(shortest.main, "TE")
-        + written(
-            scan3d(n_y=32, ry=2, partial_fourier_y=0.625, full_k_reference=False).main,
-            "TE",
-        )
+@pytest.mark.parametrize("make", [scan2d, scan3d], ids=["2D", "3D"])
+def test_a_field_pair_is_fully_sampled_at_its_own_voxel_whatever_the_scans_sampling(
+    make, monkeypatch
+):
+    """The pair reads every line of a matrix of ``FIELD_PAIR_VOXEL`` voxels, in ``ry * n_shots`` shots, gradient echo and unaccelerated."""
+    design = epi2d if make is scan2d else epi3d
+    monkeypatch.setattr(
+        sys.modules[design.main.__module__], "FIELD_PAIR_VOXEL", 0.22 / 8
     )
-    scan = scan3d(n_y=32, ry=2, partial_fourier_y=0.625, te=te)
-    reference = scan.prescan("full_k_reference")
-
-    assert written(scan.main, "TE") == pytest.approx(te)
-    assert written(scan.main, "ReferenceEchoTime") == pytest.approx(
-        written(reference, "TE")
-    )
-    assert written(reference, "TE") == pytest.approx(written(shortest.main, "TE"))
-    assert written(scan.main, "TrainEchoTime") == pytest.approx(te)
-    assert "ReferenceEchoTime" in str(scan.main.definitions["ReconParameters"])
-
-
-@pytest.mark.parametrize(
-    "prescription",
-    [{"partial_fourier_y": 1.0}, {"partial_fourier_y": 0.75, "spin_echo": True}],
-    ids=["fully sampled", "spin echo"],
-)
-def test_a_fully_sampled_or_spin_echo_scan_plays_no_full_k_reference(prescription):
-    names = [seq.definitions["Name"] for seq in scan2d(**prescription).chain]
-
-    assert "epi_2d_full_k_reference" not in names
-
-
-def test_a_3d_field_pair_is_the_scans_own_volume_forward_then_reversed_at_its_echo_time():
-    scan = scan3d(ry=2, rz=2)
-    n_y = scan.matrix[1]
-    lin_scan, par_scan, nav_scan = labels(scan.main, "LIN", "PAR", "NAV")
-    read = (nav_scan == 0) & (lin_scan != 0)
-    # The reversed volume reads the mirror of each line; that of line 0, n_y,
-    # lies outside the matrix.
-    mirrored = {
-        "field_forward": lambda lin: lin,
-        "field_reversed": lambda lin: n_y - lin,
-    }
+    scan = make(n_y=32, ry=2, n_shots=2, partial_fourier_y=0.75)
 
     for half, polarity in (("field_forward", 2), ("field_reversed", 3)):
         seq = scan.prescan(half)
-        (sets,) = labels(seq, "SET")
+        lin, nav, sets = labels(seq, "LIN", "NAV", "SET")
         _, _, t_excitation, t_refocusing, _ = seq.calculate_kspace()
-        lin, par, nav = labels(seq, "LIN", "PAR", "NAV")
         assert set(sets) == {polarity}
         assert len(np.asarray(t_refocusing)) == 0 < len(np.asarray(t_excitation))
-        for key in ("TE", "EchoSpacing", "Matrix", "FOV"):
-            assert seq.definitions[key] == scan.main.definitions[key]
-        own = (nav == 0) & (mirrored[half](lin) != 0)
-        assert sorted(zip(mirrored[half](lin[own]), par[own], strict=True)) == sorted(
-            zip(lin_scan[read], par_scan[read], strict=True)
-        )
+        assert [int(n) for n in seq.definitions["Matrix"][:2]] == [8, 8]
+        assert seq.definitions["FOV"][:2] == scan.main.definitions["FOV"][:2]
+        mirrored = lin if polarity == 2 else 8 - lin
+        assert set(mirrored[nav == 0]) >= set(range(1, 8))
+        assert written(seq, "FieldPairLineStep") == 2 * 2
 
 
 def test_the_reversed_3d_field_volume_steps_the_phase_encode_the_other_way():
@@ -1243,25 +1241,8 @@ def test_the_reversed_3d_field_volume_steps_the_phase_encode_the_other_way():
     assert reversed_slope == pytest.approx(-forward_slope, rel=0.02)
 
 
-def test_a_partial_fourier_3d_scan_plays_a_full_k_reference_at_its_echo_time():
-    scan = scan3d(ry=2, rz=2, partial_fourier_y=0.75, partial_fourier_z=0.75)
-    reference = scan.prescan("full_k_reference")
-
-    assert [seq.definitions["Name"] for seq in scan.chain][-2:] == [
-        "epi_3d_full_k_reference",
-        "epi_3d",
-    ]
-    assert reference.definitions["TE"] == scan.main.definitions["TE"]
-    (sets,) = labels(reference, "SET")
-    assert set(sets) == {4}
-    lin, par, nav = labels(reference, "LIN", "PAR", "NAV")
-    lin_scan, par_scan, nav_scan = labels(scan.main, "LIN", "PAR", "NAV")
-    assert min(lin[nav == 0]) < min(lin_scan[nav_scan == 0])
-    assert min(par[nav == 0]) < min(par_scan[nav_scan == 0])
-
-
 def test_a_multiband_scan_plays_its_field_pair_single_band_over_the_same_slices():
-    *_, forward, reversed_volume, scan = epi2d(
+    *_, forward, reversed_volume, _, scan = epi2d(
         **SMALL_2D, n_slices=4, multiband=2, field_pair=True
     )
 
@@ -1411,9 +1392,17 @@ def test_a_decoupled_field_pair_plays_at_its_shortest_echo_time_or_the_one_given
         assert written(given.prescan(half), "TE") == pytest.approx(20e-3)
 
 
-@pytest.mark.parametrize("own", [{}, OWN_PAIR], ids=["scan's own", "decoupled"])
-def test_a_field_pair_and_its_scan_state_their_geometry_to_the_reconstruction(own):
-    scan = scan3d(ry=2, rz=2, n_shots=2, **own)
+@pytest.mark.parametrize(
+    ("make", "own"),
+    [(scan3d, {}), (scan3d, OWN_PAIR), (scan2d, {})],
+    ids=["3D", "3D prescribed", "2D"],
+)
+def test_a_field_pair_and_its_scan_state_their_geometry_to_the_reconstruction(
+    make, own
+):
+    scan = (
+        make(ry=2, rz=2, n_shots=2, **own) if make is scan3d else make(ry=2, n_shots=2)
+    )
     step = 1 * 2 if own else 2 * 2
 
     for half in ("field_forward", "field_reversed"):
@@ -1469,20 +1458,6 @@ def test_every_3d_excitation_is_rf_spoiled_and_read_at_its_own_phase(calibration
         assert len(phases) > 2, seq.definitions["Name"]
         assert wrapped == pytest.approx(0.0, abs=1e-9), seq.definitions["Name"]
         assert mismatched == 0, seq.definitions["Name"]
-
-
-def test_the_3d_field_pair_of_a_partial_fourier_scan_reads_every_line_of_its_full_k_reference():
-    """A partial-Fourier scan's field pair is read over the phase-encode lines of its full-k reference, so neither volume is left to complete from a phase."""
-    chain = scan3d(ry=2, rz=2, partial_fourier_y=0.75).chain
-    named = {seq.definitions["Name"]: seq for seq in chain}
-    name = epi3d.NAME
-
-    (reference,) = labels(named[f"{name}_full_k_reference"], "LIN")
-    (scan,) = labels(chain[-1], "LIN")
-    for part in ("forward", "reversed"):
-        (pair,) = labels(named[f"{name}_field_{part}"], "LIN")
-        assert set(pair) == set(reference), part
-    assert set(scan) < set(reference)
 
 
 def test_the_3d_navigator_echo_time_stated_for_the_recon_is_when_its_forward_lines_are_read():

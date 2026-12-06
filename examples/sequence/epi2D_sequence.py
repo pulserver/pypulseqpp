@@ -408,7 +408,11 @@ class _Wait:
 #: ``SET`` of the forward and of the reversed volume of the field pair, apart
 #: from those of the scan and its reversed reference.
 FIELD_PAIR_SETS = (2, 3)
-FULL_K_REFERENCE_SETS = (4, 5)
+#: ``SET`` of the single-band reference of a multiband scan.
+SBREF_SETS = (4, 5)
+#: In-plane voxel size (m) of the field pair, which is fully sampled at its
+#: shortest echo time whatever the scan's resolution.
+FIELD_PAIR_VOXEL = 2.0e-3
 
 
 def epi2d(
@@ -447,7 +451,9 @@ def epi2d(
     diffusion_b0: int = 1,
     field_pair: bool = True,
     field_pair_tr: float | None = None,
-    full_k_reference: bool = True,
+    field_pair_n_x: int | None = None,
+    field_pair_n_y: int | None = None,
+    sbref: bool = True,
 ) -> list[pp.Sequence]:
     """Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.
 
@@ -491,9 +497,8 @@ def epi2d(
     EPI shots, which step as far per echo spacing as an imaging shot, with
     its read lobe, navigator and blip, so the calibration is distorted as the
     imaging is, at the shortest echo time they admit. The shots of a slice follow one another
-    after ``FLEET_DUMMY_SHOTS`` unsampled ones, forward (``SET = 0``) and then
-    reversed (``SET = 1``), so each phase-encode polarity has its own, and
-    the two polarities give the field that corrects the distortion. The
+    after ``FLEET_DUMMY_SHOTS`` unsampled ones, phase encode forward
+    (``SET = 0``). The
     gradient-echo calibration reads one line per excitation, undistorted;
     after it, a ``reference`` volume with the phase encode reversed
     (``SET = 1``) is linked for distortion correction.
@@ -594,45 +599,42 @@ def epi2d(
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
     field_pair : bool, default=True
-        Play a pair of volumes before the scan, at the imaging train: one with
-        the phase encode forward, labelled ``SET = 2``, and one reversed,
-        labelled ``SET = 3``. The two are displaced in opposite directions by
-        the susceptibility field, and the reconstruction estimates the
-        displacement field of the scan from them. The pair is an echo of the
-        scan's kind. A gradient-echo scan plays a gradient-echo pair at its
-        echo time and flip angle, so the pair loses signal and piles it up
-        where the scan does and the field is fitted to the intensity the scan
-        has; a spin-echo scan plays a spin-echo pair at the shortest spin
-        echo. The pair is played single-band.
+        Play a pair of single-band volumes before the scan, fully sampled at
+        ``FIELD_PAIR_VOXEL`` in plane and at their shortest echo time: one
+        with the phase encode forward, labelled ``SET = 2``, and one
+        reversed, labelled ``SET = 3``. The two are displaced in opposite
+        directions by the susceptibility field, and the reconstruction
+        estimates the displacement field of the scan from them. Their
+        ``ry * n_shots`` interleaved shots step as many lines per echo as an
+        imaging shot. Each volume states its geometry to the reconstruction
+        (``FieldPairMatrix``, ``FieldPairFOV``, ``FieldPairEchoTime``,
+        ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between
+        successive echoes), and the scan states its own
+        (``TrainEchoSpacing`` and ``TrainLineStep``), to which the
+        reconstruction rescales the pair's displacement field. A spin-echo
+        scan plays a spin-echo pair.
     field_pair_tr : float or None, default=None
         Repetition time (s) of the field pair; ``None`` plays it at its
         shortest. A TR longer than the scan's lets its refocusing pulses fit
         a SAR limit the scan meets.
-    full_k_reference : bool, default=True
-        Play one fully sampled volume at the echo time of a partial-Fourier
-        gradient-echo scan, labelled ``SET = 4``, from whose phase the
-        reconstruction completes the unsampled side of k-space. Its
-        ``n_shots * ry`` interleaved, echo-time-shifted shots read every
-        line with the echo train of an imaging shot, so the volume is
-        distorted as the imaging is and holds, pixel by pixel, the coil
-        sensitivities of the imaging signal at its echo time. It is played
-        single-band, slice by slice, also under ``multiband`` (a single-band
-        reference, SBRef), so each band's sensitivities and phase are read
-        apart from the others. The volume plays at the scan's echo time, or
-        at its own shortest where that is later; it then states that echo
-        time to the reconstruction as ``ReferenceEchoTime`` beside the
-        scan's ``TrainEchoTime``, and the scan keeps its own. Without a
-        prescribed ``te`` the scan takes its own shortest. A
-        spin-echo scan, whose phase is smooth, plays none.
+    field_pair_n_x, field_pair_n_y : int or None, default=None
+        Matrix of the field pair over the scan's field of view; ``None`` is
+        the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
+        scan's.
+    sbref : bool, default=True
+        Under ``multiband``, play a single-band reference, SBRef: one
+        single-band volume of every slice with the scan's train, read lobe,
+        sampling and echo time, labelled ``SET = 4``, from which the
+        reconstruction draws each band's coil sensitivities.
 
     Returns
     -------
     list of pypulseqpp.Sequence
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
-        reversed volume of the ``field_pair``, the ``full_k_reference``, then
-        the scan, which is the main sequence. ``sequences.write`` writes them as files linked
-        through ``NextSequence``.
+        reversed volume of the ``field_pair``, the ``sbref``, then the scan,
+        which is the main sequence. ``sequences.write`` writes them as files
+        linked through ``NextSequence``.
 
     Raises
     ------
@@ -687,53 +689,81 @@ def epi2d(
         "diffusion_directions": diffusion_directions,
         "b_value": b_value,
         "diffusion_b0": diffusion_b0,
-        "field_pair": field_pair,
-        "field_pair_tr": field_pair_tr,
     }
-    if not (full_k_reference and partial_fourier_y < 1.0 and not spin_echo):
-        return _designed(system, **protocol, encode_sets=(0, 1))
-    if te is None:
-        # The scan's own shortest echo time, from one frame; the slice count
-        # stays, since it sets the band spacing and so the multiband pulse.
-        *_, alone = _designed(
+    scan_train: dict = {}
+    *prescans, seq = _designed(
+        system, **protocol, encode_sets=(0, 1), scan_train=scan_train
+    )
+    epi_te = float(np.atleast_1d(seq.definitions["TE"])[0])
+    chain = list(prescans)
+    if field_pair:
+        pair_n_x = _pair_matrix(n_x, fov_x, field_pair_n_x)
+        pair_n_y = _pair_matrix(n_y, fov_y, field_pair_n_y)
+        pair_shots = ry * n_shots
+        *_, reversed_volume, forward_volume = _designed(
             system,
-            **{**protocol, "n_frames": 1, "n_dummy": 0, "field_pair": False},
-            encode_sets=(0, 1),
+            **{
+                **protocol,
+                "n_x": pair_n_x,
+                "n_y": pair_n_y,
+                "ry": 1,
+                "partial_fourier_y": 1.0,
+                "n_shots": pair_shots,
+                "multiband": 1,
+                "n_acs_y": min(n_acs_y, pair_n_y),
+                "calibration": "gre",
+                "te": None,
+                "tr": field_pair_tr,
+                "n_frames": 1,
+                "diffusion_directions": 0,
+                "volume_output": False,
+            },
+            encode_sets=FIELD_PAIR_SETS,
         )
-        te = alone.definitions["TE"][0]
-        protocol["te"] = te
-    full_k_volume = {
-        **protocol,
-        "partial_fourier_y": 1.0,
-        "ry": 1,
-        "n_shots": n_shots * ry,
-        "n_frames": 1,
-        "volume_output": False,
-        "field_pair": False,
-        "multiband": 1,
-    }
-    try:
-        *_, reference = _designed(
-            system, **full_k_volume, encode_sets=FULL_K_REFERENCE_SETS
-        )
-    except ValueError:
-        *_, reference = _designed(
-            system,
-            **{**full_k_volume, "te": None},
-            encode_sets=FULL_K_REFERENCE_SETS,
-        )
-    reference.set_definition(key="Name", value=f"{NAME}_full_k_reference")
-    reference_te = reference.definitions["TE"][0]
-    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
-    if reference_te > te + 1e-9:
-        # The reconstruction scales the reference's phase by TrainEchoTime /
-        # ReferenceEchoTime, the phase a field offset gains by the echo time.
+        forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
+        reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
+        for volume in (forward_volume, reversed_volume):
+            definitions = volume.definitions
+            _state_for_recon(
+                volume,
+                FieldPairMatrix=list(definitions["Matrix"]),
+                FieldPairFOV=list(definitions["FOV"]),
+                FieldPairEchoTime=float(np.atleast_1d(definitions["TE"])[0]),
+                FieldPairEchoSpacing=float(
+                    np.atleast_1d(definitions["EchoSpacing"])[0]
+                ),
+                FieldPairLineStep=pair_shots,
+            )
+        chain += [forward_volume, reversed_volume]
         _state_for_recon(
             seq,
-            TrainEchoTime=seq.definitions["TE"][0],
-            ReferenceEchoTime=reference_te,
+            TrainEchoSpacing=float(np.atleast_1d(seq.definitions["EchoSpacing"])[0]),
+            TrainLineStep=ry * n_shots,
         )
-    return [*prescans, reference, seq]
+    if sbref and multiband > 1:
+        *_, reference = _designed(
+            system,
+            **{
+                **protocol,
+                "te": epi_te,
+                "multiband": 1,
+                "n_frames": 1,
+                "diffusion_directions": 0,
+                "volume_output": False,
+            },
+            encode_sets=SBREF_SETS,
+            blip_span=scan_train["blip_span"],
+        )
+        reference.set_definition(key="Name", value=f"{NAME}_sbref")
+        chain.append(reference)
+    return [*chain, seq]
+
+
+def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
+    """Return the field pair's matrix size along one axis: ``prescribed``, or the even size nearest ``FIELD_PAIR_VOXEL`` over ``fov``, at most the scan's ``n``."""
+    if prescribed is not None:
+        return int(prescribed)
+    return min(n, max(2 * round(fov / FIELD_PAIR_VOXEL / 2), 2))
 
 
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
@@ -781,11 +811,16 @@ def _designed(
     diffusion_directions: int = 0,
     b_value: float = 1.0e9,
     diffusion_b0: int = 1,
-    field_pair: bool = False,
-    field_pair_tr: float | None = None,
     encode_sets: tuple[int, int],
+    blip_span: float | None = None,
+    scan_train: dict | None = None,
 ) -> list[pp.Sequence]:
-    """Design :func:`epi2d`, its forward phase encodes labelled ``SET = encode_sets[0]`` and its reversed ones ``SET = encode_sets[1]``."""
+    """Design :func:`epi2d` without its field pair and SBRef, its forward phase encodes labelled ``SET = encode_sets[0]`` and its reversed ones ``SET = encode_sets[1]``.
+
+    ``blip_span`` (s) sets the trains' blip window, and so their read lobe, to
+    another train's. ``scan_train``, when given, receives the imaging train's
+    ``blip_span``.
+    """
     system = pp.cap_system(
         pp.Opts() if system is None else system,
         max_grad=MAX_GRAD,
@@ -864,6 +899,8 @@ def _designed(
         "readout_bandwidth_hz": readout_bandwidth_hz,
         "spoiling_cycles": SPOILING_CYCLES,
     }
+    if blip_span is not None:
+        train_arguments["blip_span"] = blip_span
     steps = np.arange(etl) * n_shots * ry
     n_groups = n_slices // multiband
     if multiband > 1:
@@ -1097,7 +1134,6 @@ def _designed(
         )
     packet_time = {n: span(n, prep_duration) - raster + pad for n, pad in pads.items()}
     repetition_time = n_shots * max(packet_time.values())
-    pair_dummies = n_dummy
     if n_dummy is None:
         # A slice is excited once a cycle; a volume holds n_shots cycles.
         excitations = sequences.steady_state_dummies(
@@ -1332,29 +1368,27 @@ def _designed(
                     prep=prep,
                     phase=next(phases),
                 )
-            for polarity in (0, 1):
-                for shot, origin in enumerate(starts):
-                    flags = labels(
-                        REF=1,
-                        SLC=s,
-                        SEG=shot,
-                        SET=polarity,
-                        **({"PHASECORR": 0} if phase_reference else {}),
-                    )
-                    shot_blocks(
-                        seq,
-                        labels,
-                        acs,
-                        origin,
-                        shot,
-                        offset,
-                        flags,
-                        raster + wait,
-                        acquire=True,
-                        reversed_encode=bool(polarity),
-                        prep=prep,
-                        phase=next(phases),
-                    )
+            for shot, origin in enumerate(starts):
+                flags = labels(
+                    REF=1,
+                    SLC=s,
+                    SEG=shot,
+                    SET=0,
+                    **({"PHASECORR": 0} if phase_reference else {}),
+                )
+                shot_blocks(
+                    seq,
+                    labels,
+                    acs,
+                    origin,
+                    shot,
+                    offset,
+                    flags,
+                    raster + wait,
+                    acquire=True,
+                    prep=prep,
+                    phase=next(phases),
+                )
         define(
             seq,
             Name=f"{NAME}_calibration",
@@ -1683,46 +1717,8 @@ def _designed(
         key="NumGainCalibrationReadouts",
         value=sequences.gain_calibration_readouts(seq),
     )
-    if field_pair:
-        *_, reversed_volume, forward_volume = _designed(
-            system,
-            fov_x=fov_x,
-            fov_y=fov_y,
-            n_x=n_x,
-            n_y=n_y,
-            n_slices=n_slices,
-            slice_thickness=slice_thickness,
-            slice_spacing=slice_spacing,
-            flip_angle_deg=flip_angle_deg,
-            readout_bandwidth_hz=readout_bandwidth_hz,
-            ry=ry,
-            partial_fourier_y=partial_fourier_y,
-            n_shots=n_shots,
-            multiband=1,
-            fat_saturation=fat_saturation,
-            fat_saturation_bandwidth_ppm=fat_saturation_bandwidth_ppm,
-            fat_inversion=fat_inversion,
-            fat_inversion_shots=fat_inversion_shots,
-            n_dummy=pair_dummies,
-            readout_oversampling=readout_oversampling,
-            n_acs_y=n_acs_y,
-            phase_reference=phase_reference,
-            navigator_lines=navigator_lines,
-            b_value=b_value,
-            diffusion_b0=diffusion_b0,
-            spin_echo=spin_echo,
-            calibration="gre",
-            te=None if spin_echo else echo_time,
-            tr=field_pair_tr,
-            n_frames=1,
-            diffusion_directions=0,
-            volume_output=False,
-            field_pair=False,
-            encode_sets=FIELD_PAIR_SETS,
-        )
-        forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
-        reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
-        prescans += [forward_volume, reversed_volume]
+    if scan_train is not None:
+        scan_train["blip_span"] = epi.blip_span
     return [*prescans, seq]
 
 
