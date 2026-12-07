@@ -453,6 +453,7 @@ def epi2d(
     field_pair_tr: float | None = None,
     field_pair_n_x: int | None = None,
     field_pair_n_y: int | None = None,
+    field_pair_spin_echo: bool = True,
     sbref: bool = True,
 ) -> list[pp.Sequence]:
     """Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.
@@ -611,8 +612,7 @@ def epi2d(
         ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between
         successive echoes), and the scan states its own
         (``TrainEchoSpacing`` and ``TrainLineStep``), to which the
-        reconstruction rescales the pair's displacement field. A spin-echo
-        scan plays a spin-echo pair.
+        reconstruction rescales the pair's displacement field.
     field_pair_tr : float or None, default=None
         Repetition time (s) of the field pair; ``None`` plays it at its
         shortest. A TR longer than the scan's lets its refocusing pulses fit
@@ -621,6 +621,14 @@ def epi2d(
         Matrix of the field pair over the scan's field of view; ``None`` is
         the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
         scan's.
+    field_pair_spin_echo : bool, default=True
+        Refocus the field pair's echo with a slice-selective 180 degree
+        pulse, as the HCP reversed-phase-encode pair of Glasser et al.,
+        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is
+        not lost to intravoxel dephasing near air cavities, where a gradient
+        echo's is, so the displacement field is fitted there too. The pair
+        states it (``FieldPairSpinEcho``). A spin-echo scan plays a
+        spin-echo pair whatever this says.
     sbref : bool, default=True
         Under ``multiband``, play a single-band reference, SBRef: one
         single-band volume of every slice with the scan's train, read lobe,
@@ -714,6 +722,7 @@ def epi2d(
                 "calibration": "gre",
                 "te": None,
                 "tr": field_pair_tr,
+                "spin_echo": spin_echo or field_pair_spin_echo,
                 "n_frames": 1,
                 "diffusion_directions": 0,
                 "volume_output": False,
@@ -733,6 +742,7 @@ def epi2d(
                     np.atleast_1d(definitions["EchoSpacing"])[0]
                 ),
                 FieldPairLineStep=pair_shots,
+                FieldPairSpinEcho=int(spin_echo or field_pair_spin_echo),
             )
         chain += [forward_volume, reversed_volume]
         _state_for_recon(
