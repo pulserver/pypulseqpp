@@ -663,8 +663,7 @@ imaging shot. Each volume states its geometry to the reconstruction
 <code class="docutils literal notranslate"><span class="pre">FieldPairEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">FieldPairLineStep</span></code>, the lines between
 successive echoes), and the scan states its own
 (<code class="docutils literal notranslate"><span class="pre">TrainEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">TrainLineStep</span></code>), to which the
-reconstruction rescales the pair’s displacement field. A spin-echo
-scan plays a spin-echo pair.</p></li>
+reconstruction rescales the pair’s displacement field.</p></li>
 <li><p><strong>field_pair_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Repetition time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays it at its
 shortest. A TR longer than the scan’s lets its refocusing pulses fit
 a SAR limit the scan meets.</p></li>
@@ -674,6 +673,13 @@ scan’s.</p></li>
 <li><p><strong>field_pair_n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
 the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
 scan’s.</p></li>
+<li><p><strong>field_pair_spin_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Refocus the field pair’s echo with a slice-selective 180 degree
+pulse, as the HCP reversed-phase-encode pair of Glasser et al.,
+NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is
+not lost to intravoxel dephasing near air cavities, where a gradient
+echo’s is, so the displacement field is fitted there too. The pair
+states it (<code class="docutils literal notranslate"><span class="pre">FieldPairSpinEcho</span></code>). A spin-echo scan plays a
+spin-echo pair whatever this says.</p></li>
 <li><p><strong>sbref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Under <code class="docutils literal notranslate"><span class="pre">multiband</span></code>, play a single-band reference, SBRef: one
 single-band volume of every slice with the scan’s train, read lobe,
 sampling and echo time, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">4</span></code>, from which the

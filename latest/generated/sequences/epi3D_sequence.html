@@ -661,6 +661,14 @@ one.</p></li>
 <li><p><strong>field_pair_te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Echo time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> is its shortest.</p></li>
 <li><p><strong>field_pair_dummies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Dummy shots of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> counts them as the scan’s
 <code class="docutils literal notranslate"><span class="pre">n_dummy</span></code> does.</p></li>
+<li><p><strong>field_pair_spin_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play the field pair as multi-slice 2D spin-echo EPI over the slab,
+contiguous slices of <code class="docutils literal notranslate"><span class="pre">fov_z</span> <span class="pre">/</span> <span class="pre">field_pair_n_z</span></code>, which carry no
+intravoxel dephasing at their echo, as the HCP pair of Glasser et al.,
+NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is then designed by
+<code class="docutils literal notranslate"><span class="pre">epi2D_sequence</span></code>’s spin-echo field pair, its shots
+<code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> and its echo time its shortest:
+<code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> and <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code> apply to
+the gradient-echo pair only.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
