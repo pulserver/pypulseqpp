@@ -149,7 +149,7 @@ TIME_BW_PRODUCT = 12.0
 #: thin for the slew to select that sharply takes 4.
 SPSP_SPATIAL_TIME_BW_PRODUCT = (8.0, 4.0)
 #: Thickness of the excited slab, as a fraction of ``fov_z``.
-SLAB_COVERAGE = 0.9
+SLAB_COVERAGE = 0.8
 #: Duration of the nonselective hard pulse (s).
 HARD_PULSE_DURATION = 0.5e-3
 #: Fat methylene shift from water (ppm), converted against ``system.B0``
