@@ -142,6 +142,12 @@ MAX_SLEW = 200.0
 #: encodes.
 PULSE_DURATION = 4e-3
 TIME_BW_PRODUCT = 12.0
+#: Time-bandwidth products of the spectral-spatial pulse's subpulses, tried in
+#: order. At 8 the slab profile falls to a few percent at the edge of a 12.5 %
+#: z oversampling, so tissue beyond the encoded partitions is barely excited
+#: and does not fold into the slab under partition acceleration; a slab too
+#: thin for the slew to select that sharply takes 4.
+SPSP_SPATIAL_TIME_BW_PRODUCT = (8.0, 4.0)
 #: Thickness of the excited slab, as a fraction of ``fov_z``.
 SLAB_COVERAGE = 0.9
 #: Duration of the nonselective hard pulse (s).
@@ -737,6 +743,7 @@ def _designed(
         SLAB_COVERAGE * prescribed_z[1],
         duration_s=PULSE_DURATION,
         time_bw_product=TIME_BW_PRODUCT,
+        spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
         hard_duration_s=HARD_PULSE_DURATION,
         fat_shift_ppm=FAT_SHIFT_PPM,
     )
@@ -837,6 +844,7 @@ def _designed(
             SLAB_COVERAGE * prescribed_z[1],
             duration_s=held or PULSE_DURATION,
             time_bw_product=TIME_BW_PRODUCT,
+            spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
             hard_duration_s=held or HARD_PULSE_DURATION,
             fat_shift_ppm=FAT_SHIFT_PPM,
         )

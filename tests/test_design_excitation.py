@@ -414,3 +414,32 @@ def test_water_selective_slab_at_7t_keeps_fat_below_a_twentieth_of_water_across_
     water = transverse(0.0).max()
     for offset in (-100.0, 0.0, 100.0, 300.0):
         assert transverse(fat_hz + offset).max() < water / 20
+
+
+def _seven_tesla():
+    return pp.Opts(
+        max_grad=80, grad_unit="mT/m", max_slew=200, slew_unit="T/m/s", B0=7.0
+    )
+
+
+def test_a_sharper_spsp_subpulse_narrows_the_slab_by_a_stronger_selection():
+    system = _seven_tesla()
+    soft = design.make_excitation(system, "spsp", 15.0, 0.023)
+    sharp = design.make_excitation(
+        system, "spsp", 15.0, 0.023, spatial_time_bw_product=8.0
+    )
+
+    assert np.abs(sharp.rf.signal).max() > 1.5 * np.abs(soft.rf.signal).max()
+
+
+def test_spsp_subpulse_time_bandwidth_products_fall_back_in_order_when_the_slew_refuses():
+    system = _seven_tesla()
+    with pytest.raises(ValueError, match="max_slew"):
+        design.make_excitation(system, "spsp", 15.0, 0.008, spatial_time_bw_product=8.0)
+    soft = design.make_excitation(system, "spsp", 15.0, 0.008)
+
+    fallen = design.make_excitation(
+        system, "spsp", 15.0, 0.008, spatial_time_bw_product=(8.0, 4.0)
+    )
+
+    np.testing.assert_allclose(fallen.rf.signal, soft.rf.signal)
