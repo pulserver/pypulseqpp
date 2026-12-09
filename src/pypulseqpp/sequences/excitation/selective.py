@@ -7,6 +7,7 @@ __all__ = ["SpatialSelectiveExcitation", "SpatialSelectiveRefocusing"]
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp._slr import stopband_edge
 
 from ._base import RfModule, b1_fitted, rf_reference, selective_slr
 
@@ -65,6 +66,10 @@ class SpatialSelectiveExcitation(RfModule):
     pulse_duration : float
         Duration the pulse is designed at (s): ``duration_s``, or longer where
         ``system.max_b1`` requires.
+    stopband_edge : float
+        Where the profile reaches its stopband, as a multiple of the selected
+        half-width: tissue beyond ``stopband_edge * slice_thickness`` is not
+        excited.
 
     Raises
     ------
@@ -145,6 +150,9 @@ class SpatialSelectiveExcitation(RfModule):
         # Taken before a slab's rephaser is concatenated onto the lobe.
         self.slice_thickness = float(pp.calc_rf_bandwidth(rf) / abs(gz.amplitude))
         self.selection_amplitude = float(gz.amplitude)
+        self.stopband_edge = stopband_edge(
+            time_bw_product, pulse_type, passband_ripple, stopband_ripple
+        )
 
         self.seq = pp.Sequence(system)
 

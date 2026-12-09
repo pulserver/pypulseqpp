@@ -7,6 +7,7 @@ __all__ = ["FrequencySelectiveExcitation", "SpspExcitation"]
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp._slr import stopband_edge
 
 from ._base import RfModule, rf_reference
 
@@ -176,6 +177,11 @@ class SpspExcitation(RfModule):
     gz_reph : TrapEvent
         The rephaser; present only when the design requires one,
         ``rephase`` is true and ``is_slab`` is false.
+    spatial_time_bw_product : float
+        Time-bandwidth product of the spatial subpulse.
+    stopband_edge : float
+        Where the spatial profile reaches its stopband, as a multiple of the
+        selected half-width.
 
     Raises
     ------
@@ -294,6 +300,8 @@ class SpspExcitation(RfModule):
         self.center = rf_reference(rf)
         self.spectral_bandwidth_hz = spectral_bandwidth_hz
         self.n_subpulses = n_subpulses
+        self.spatial_time_bw_product = spatial_time_bw_product
+        self.stopband_edge = stopband_edge(spatial_time_bw_product)
 
     def shift(self, position: float, phase: float = 0.0):
         """Move the selected slice to ``position`` (m) and return the pulse.

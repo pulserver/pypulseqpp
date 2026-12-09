@@ -137,19 +137,14 @@ def shell_bases(n: int, rz: int, partial_fourier: float) -> list[int]:
 NAME = "epi_3d"
 MAX_GRAD = 80.0
 MAX_SLEW = 200.0
-#: SLR design of the slab-selective pulse. A time-bandwidth product of 12
-#: keeps the slab profile's transition within the margin ``z_oversampling``
-#: encodes.
+#: SLR design of the slab-selective pulse.
 PULSE_DURATION = 4e-3
 TIME_BW_PRODUCT = 12.0
 #: Time-bandwidth products of the spectral-spatial pulse's subpulses, tried in
-#: order. At 8 the slab profile falls to a few percent at the edge of a 12.5 %
-#: z oversampling, so tissue beyond the encoded partitions is barely excited
-#: and does not fold into the slab under partition acceleration; a slab too
-#: thin for the slew to select that sharply takes 4.
+#: order. The sharper profile at 8 needs fewer encoded partitions beyond the
+#: slab to hold its transition; a slab too thin for the slew to select that
+#: sharply takes 4.
 SPSP_SPATIAL_TIME_BW_PRODUCT = (8.0, 4.0)
-#: Thickness of the excited slab, as a fraction of ``fov_z``.
-SLAB_COVERAGE = 0.8
 #: Duration of the nonselective hard pulse (s).
 HARD_PULSE_DURATION = 0.5e-3
 #: Fat methylene shift from water (ppm), converted against ``system.B0``
@@ -287,7 +282,7 @@ def epi3d(
     n_dummy: int | None = None,
     excitation: str = "slab",
     readout_oversampling: float = 1.0,
-    z_oversampling: float = 0.125,
+    slab_oversampling: float | None = None,
     n_acs_y: int = 32,
     n_acs_z: int = 32,
     calibration: str = "fleet",
@@ -357,10 +352,9 @@ def epi3d(
     fov_y : float, default=0.22
         Field of view along the phase encode (m).
     fov_z : float, default=0.096
-        Field of view along the partition encode (m). The slab excited is
-        ``SLAB_COVERAGE`` times ``fov_z`` thick, and ``z_oversampling``
-        encodes partitions beyond ``fov_z``; ``Matrix`` and ``FOV`` state the
-        prescription without them.
+        Field of view along the partition encode (m), and the thickness of
+        the excited slab. ``slab_oversampling`` encodes partitions beyond it;
+        ``Matrix`` and ``FOV`` state the prescription without them.
     n_x : int, default=128
         Matrix size along the readout.
     n_y : int, default=128
@@ -395,12 +389,14 @@ def epi3d(
     excitation : {'slab', 'nonselective', 'spsp'}, default='slab'
         A slab-selective SLR pulse, a hard pulse, or a slab- and
         water-selective spectral-spatial pulse.
-    z_oversampling : float, default=0.125
-        Partitions encoded beyond ``n_z``, as a fraction of it, half on each
-        side and rounded up to whole partitions. The slab profile's edges, and
-        tissue past them, are encoded in this margin instead of wrapping onto
-        the opposite edge, whose aliases under ``rz`` fall on the centre
-        partitions; the reconstruction crops it.
+    slab_oversampling : float | None, default=None
+        Encoded partition extent over ``fov_z``, at least one: the partitions
+        beyond ``n_z``, half on each side and rounded up to whole partitions,
+        which the reconstruction crops. Tissue the slab profile excites past
+        the encoded extent wraps onto the opposite edge, and under ``rz`` its
+        aliases fall on the centre partitions. ``None`` encodes up to the
+        profile's stopband (:func:`minimum_slab_oversampling`); 1.0 encodes
+        the slab alone.
     readout_oversampling : float, default=1.0
         Minimum EPI readout oversampling factor, at least one. Additional
         samples preserve the requested dwell under the gradient limits.
@@ -492,9 +488,15 @@ def epi3d(
     >>> seq.definitions["Matrix"], seq.definitions["Name"]
     ([32.0, 16.0, 4.0], 'epi_3d')
     """
-    if z_oversampling < 0:
-        raise ValueError(f"z_oversampling must be at least 0, got {z_oversampling}")
-    margin = math.ceil(n_z * z_oversampling / 2)
+    if slab_oversampling is None:
+        slab_oversampling = minimum_slab_oversampling(
+            system, excitation, fov_z, flip_angle_deg
+        )
+    if slab_oversampling < 1:
+        raise ValueError(
+            f"slab_oversampling must be at least 1, got {slab_oversampling}"
+        )
+    margin = slab_margin(n_z, slab_oversampling)
     protocol = {
         "fov_x": fov_x,
         "fov_y": fov_y,
@@ -544,7 +546,7 @@ def epi3d(
                 tr=field_pair_tr,
                 n_dummy=n_dummy if field_pair_dummies is None else field_pair_dummies,
             )
-        edge = math.ceil(planes * z_oversampling / 2)
+        edge = slab_margin(planes, slab_oversampling)
         own = {
             **protocol,
             "n_x": _pair_matrix(n_x, fov_x, field_pair_n_x),
@@ -572,6 +574,41 @@ def epi3d(
             TrainLineStep=ry * n_shots,
         )
     return [*prescans, *pair(), seq]
+
+
+def minimum_slab_oversampling(
+    system: pp.Opts | None,
+    excitation: str,
+    fov_z: float,
+    flip_angle_deg: float = 20.0,
+) -> float:
+    """Return the encoded-to-prescribed slab ratio that reaches the excitation's stopband.
+
+    The excitation is designed as :func:`epi3d` designs it, ``fov_z`` thick;
+    a hard pulse has no profile to hold and returns 1.0.
+    """
+    system = pp.cap_system(
+        pp.Opts() if system is None else system,
+        max_grad=MAX_GRAD,
+        max_slew=MAX_SLEW,
+    )
+    exc = sequences.make_excitation(
+        system,
+        excitation,
+        flip_angle_deg,
+        fov_z,
+        duration_s=PULSE_DURATION,
+        time_bw_product=TIME_BW_PRODUCT,
+        spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
+        hard_duration_s=HARD_PULSE_DURATION,
+        fat_shift_ppm=FAT_SHIFT_PPM,
+    )
+    return float(getattr(exc, "stopband_edge", 1.0))
+
+
+def slab_margin(n_z: int, slab_oversampling: float) -> int:
+    """Return the partitions encoded on each side of ``n_z`` for ``slab_oversampling``."""
+    return math.ceil(round(n_z * (slab_oversampling - 1) / 2, 9))
 
 
 def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
@@ -751,7 +788,7 @@ def _designed(
         system,
         excitation,
         flip_angle_deg,
-        SLAB_COVERAGE * prescribed_z[1],
+        prescribed_z[1],
         duration_s=PULSE_DURATION,
         time_bw_product=TIME_BW_PRODUCT,
         spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
@@ -852,7 +889,7 @@ def _designed(
             system,
             excitation,
             CALIBRATION_FLIP_DEG,
-            SLAB_COVERAGE * prescribed_z[1],
+            prescribed_z[1],
             duration_s=held or PULSE_DURATION,
             time_bw_product=TIME_BW_PRODUCT,
             spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,

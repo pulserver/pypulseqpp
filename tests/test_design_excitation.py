@@ -443,3 +443,12 @@ def test_spsp_subpulse_time_bandwidth_products_fall_back_in_order_when_the_slew_
     )
 
     np.testing.assert_allclose(fallen.rf.signal, soft.rf.signal)
+
+
+def test_a_sharper_slr_profile_reaches_its_stopband_closer_to_the_slab_edge():
+    soft = design.SpatialSelectiveExcitation(pp.Opts(), 15.0, 5e-3, time_bw_product=4.0)
+    sharp = design.SpatialSelectiveExcitation(
+        pp.Opts(), 15.0, 5e-3, time_bw_product=12.0
+    )
+
+    assert 1.0 < sharp.stopband_edge < soft.stopband_edge
