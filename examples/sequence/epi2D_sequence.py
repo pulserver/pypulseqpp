@@ -731,6 +731,7 @@ def epi2d(
         )
         forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
         reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
+        navigator = _pair_navigator(forward_volume.definitions)
         for volume in (forward_volume, reversed_volume):
             definitions = volume.definitions
             _state_for_recon(
@@ -743,6 +744,7 @@ def epi2d(
                 ),
                 FieldPairLineStep=pair_shots,
                 FieldPairSpinEcho=int(spin_echo or field_pair_spin_echo),
+                **navigator,
             )
         chain += [forward_volume, reversed_volume]
         _state_for_recon(
@@ -774,6 +776,14 @@ def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
     if prescribed is not None:
         return int(prescribed)
     return min(n, max(2 * round(fov / FIELD_PAIR_VOXEL / 2), 2))
+
+
+def _pair_navigator(definitions: dict) -> dict:
+    """Return ``FieldPairNavigatorEchoTime`` from the forward field-pair volume's ``NavigatorEchoTime``, which both polarities share; empty without a navigator."""
+    if "NavigatorEchoTime" not in definitions:
+        return {}
+    navigator = float(np.atleast_1d(definitions["NavigatorEchoTime"])[0])
+    return {"FieldPairNavigatorEchoTime": navigator}
 
 
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
@@ -1711,6 +1721,9 @@ def _designed(
     }
     if multiband > 1:
         definitions["MultibandFactor"] = multiband
+    if len(epi.navigator_times):
+        # The forward navigator lines are the even ones.
+        definitions["NavigatorEchoTime"] = float(np.mean(epi.navigator_times[::2]))
     if len(packets) == 1:
         # Excitation time of each slice from the start of its volume.
         (packet,) = packets
