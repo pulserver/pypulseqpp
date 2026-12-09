@@ -624,6 +624,16 @@ def _field_pair(
     )
     forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
     reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
+    forward = forward_volume.definitions
+    navigator = (
+        {
+            "FieldPairNavigatorEchoTime": float(
+                np.atleast_1d(forward["NavigatorEchoTime"])[0]
+            )
+        }
+        if "NavigatorEchoTime" in forward
+        else {}
+    )
     for volume in (forward_volume, reversed_volume):
         definitions = volume.definitions
         _state_for_recon(
@@ -634,6 +644,7 @@ def _field_pair(
             FieldPairEchoSpacing=float(np.atleast_1d(definitions["EchoSpacing"])[0]),
             FieldPairLineStep=protocol["ry"] * protocol["n_shots"],
             FieldPairSpinEcho=0,
+            **navigator,
         )
     return [forward_volume, reversed_volume]
 

@@ -1598,3 +1598,26 @@ def test_a_3d_scan_encodes_its_slab_margin_and_states_its_prescription(n_z, enco
     assert written(scan.main, "kSpaceCenterPartition") == encoded // 2
     assert scan.matrix[2] == n_z
     assert scan.fov[2] == pytest.approx(scan.prescription.get("fov_z", 0.096))
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: scan2d(n_slices=2, field_pair=True, field_pair_spin_echo=False),
+        lambda: scan3d(rz=2, field_pair_spin_echo=False),
+    ],
+    ids=["2D", "3D"],
+)
+def test_a_gradient_echo_field_pair_states_its_navigator_echo_time_before_its_echo(
+    make,
+):
+    scan = make()
+
+    for half in ("field_forward", "field_reversed"):
+        seq = scan.prescan(half)
+        navigator = written(seq, "FieldPairNavigatorEchoTime")
+        assert 0 < navigator < written(seq, "FieldPairEchoTime")
+        assert (
+            "FieldPairNavigatorEchoTime"
+            in str(seq.definitions["ReconParameters"]).split()
+        )
