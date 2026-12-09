@@ -7,6 +7,7 @@ __all__ = ["FrequencySelectiveExcitation", "SpspExcitation"]
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp._slr import stopband_edge
 
 from ._base import RfModule, rf_reference
 
@@ -161,6 +162,10 @@ class SpspExcitation(RfModule):
         Time-bandwidth product of the spectral envelope.
     n_subpulses : int, default=10
         Subpulses in the train.
+    timing_thickness_m : float | None, default=None
+        Thickness (m) the subpulse timing is designed for: at ``thickness_m``
+        at or above it the RF waveform is the same, only the gradient scaling.
+        ``None`` designs for ``thickness_m``.
     axis : {'z', 'x', 'y'}, default='z'
         Selection axis.
     use : str, default='excitation'
@@ -176,6 +181,11 @@ class SpspExcitation(RfModule):
     gz_reph : TrapEvent
         The rephaser; present only when the design requires one,
         ``rephase`` is true and ``is_slab`` is false.
+    spatial_time_bw_product : float
+        Time-bandwidth product of the spatial subpulse.
+    stopband_edge : float
+        Where the spatial profile reaches its stopband, as a multiple of the
+        selected half-width.
 
     Raises
     ------
@@ -235,6 +245,7 @@ class SpspExcitation(RfModule):
         spatial_time_bw_product: float = 4.0,
         spectral_time_bw_product: float = 3.0,
         n_subpulses: int = 10,
+        timing_thickness_m: float | None = None,
         axis: str = "z",
         use: str = "excitation",
     ) -> None:
@@ -253,6 +264,7 @@ class SpspExcitation(RfModule):
             spatial_time_bandwidth_product=spatial_time_bw_product,
             spectral_time_bandwidth_product=spectral_time_bw_product,
             n_subpulses=n_subpulses,
+            timing_thickness=timing_thickness_m,
             system=system,
             use=use,
         )
@@ -294,6 +306,8 @@ class SpspExcitation(RfModule):
         self.center = rf_reference(rf)
         self.spectral_bandwidth_hz = spectral_bandwidth_hz
         self.n_subpulses = n_subpulses
+        self.spatial_time_bw_product = spatial_time_bw_product
+        self.stopband_edge = stopband_edge(spatial_time_bw_product)
 
     def shift(self, position: float, phase: float = 0.0):
         """Move the selected slice to ``position`` (m) and return the pulse.

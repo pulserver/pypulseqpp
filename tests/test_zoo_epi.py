@@ -15,7 +15,7 @@ epi2d = sequences.epi2D_sequence
 epi3d = sequences.epi3D_sequence
 
 SMALL_2D = {"n_x": 32, "n_y": 16, "n_dummy": 0}
-SMALL_3D = {"n_x": 32, "n_y": 16, "n_z": 8, "n_dummy": 0, "z_oversampling": 0.0}
+SMALL_3D = {"n_x": 32, "n_y": 16, "n_z": 8, "n_dummy": 0, "slab_oversampling": 1.0}
 
 
 def written(seq, key):
@@ -1591,13 +1591,38 @@ def test_every_2d_gradient_echo_slice_is_rf_spoiled_by_its_own_excitation_count(
 
 @pytest.mark.parametrize(("n_z", "encoded"), [(4, 6), (8, 10), (64, 72)])
 def test_a_3d_scan_encodes_its_slab_margin_and_states_its_prescription(n_z, encoded):
-    scan = scan3d(ry=2, rz=2, n_z=n_z, z_oversampling=0.125)
+    scan = scan3d(ry=2, rz=2, n_z=n_z, slab_oversampling=1.125)
     (par,) = labels(scan.main, "PAR")
 
     assert par.min() >= 0 and par.max() + 1 == encoded
     assert written(scan.main, "kSpaceCenterPartition") == encoded // 2
     assert scan.matrix[2] == n_z
     assert scan.fov[2] == pytest.approx(scan.prescription.get("fov_z", 0.096))
+
+
+@pytest.mark.parametrize("excitation", ["slab", "spsp"])
+def test_a_3d_scan_encodes_up_to_its_slab_profile_stopband_by_default(excitation):
+    from pypulseqpp.sequences import epi3D_sequence as epi3d
+
+    edge = epi3d.minimum_slab_oversampling(None, excitation, 0.096)
+    scan = scan3d(rz=2, n_z=32, excitation=excitation, slab_oversampling=None)
+    (par,) = labels(scan.main, "PAR")
+
+    assert edge > 1.0
+    assert par.max() + 1 == 32 + 2 * epi3d.slab_margin(32, edge)
+    assert (par.max() + 1) / 32 >= edge
+
+
+def test_a_3d_scan_lowered_to_no_slab_oversampling_encodes_the_slab_alone():
+    scan = scan3d(rz=2, n_z=8, slab_oversampling=1.0)
+    (par,) = labels(scan.main, "PAR")
+
+    assert par.max() + 1 == 8
+
+
+def test_a_3d_scan_refuses_a_slab_oversampling_below_one():
+    with pytest.raises(ValueError, match="slab_oversampling"):
+        scan3d(n_z=8, slab_oversampling=0.9)
 
 
 @pytest.mark.parametrize(

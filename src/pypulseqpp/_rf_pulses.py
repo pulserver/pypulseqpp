@@ -362,6 +362,7 @@ def make_spsp_pulse(
     spatial_time_bandwidth_product: float = 4.0,
     spectral_time_bandwidth_product: float = 3.0,
     n_subpulses: int = 10,
+    timing_thickness: float | None = None,
     system=None,
     use: str = "excitation",
 ):
@@ -388,6 +389,11 @@ def make_spsp_pulse(
         duration as ``spectral_time_bandwidth_product / spectral_bandwidth``.
     n_subpulses : int, default=10
         Number of subpulses (>= 4, rounded up to even).
+    timing_thickness : float, default=None
+        Slice thickness (m) the lobe ramps are designed for. The waveform is
+        the same for every ``slice_thickness`` at or above it, only the
+        gradient amplitude scaling; a thinner slice takes the ramps it needs
+        itself. ``None`` designs for ``slice_thickness``.
     system : pypulseqpp.Opts, default=None
         System limits.
     use : str, default='excitation'
@@ -449,7 +455,12 @@ def make_spsp_pulse(
     # slew needs: the amplitude tbw / ((lobe - r) th) is reached at the slew
     # limit S when r (lobe - r) is tbw / (th S), and the shorter root keeps the
     # flat top longest.
-    selectivity = spatial_time_bandwidth_product / (slice_thickness * system.max_slew)
+    designed = (
+        slice_thickness
+        if timing_thickness is None
+        else min(timing_thickness, slice_thickness)
+    )
+    selectivity = spatial_time_bandwidth_product / (designed * system.max_slew)
     discriminant = lobe_duration**2 - 4.0 * selectivity
     if discriminant < 0.0:
         raise ValueError(
