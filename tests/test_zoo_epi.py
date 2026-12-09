@@ -1646,3 +1646,18 @@ def test_a_gradient_echo_field_pair_states_its_navigator_echo_time_before_its_ec
             "FieldPairNavigatorEchoTime"
             in str(seq.definitions["ReconParameters"]).split()
         )
+
+
+def test_a_3d_spin_echo_field_pair_saturates_fat_before_every_excitation():
+    scan = scan3d(field_pair=True, field_pair_spin_echo=True)
+
+    for direction in ("field_forward", "field_reversed"):
+        pair = scan.prescan(direction)
+        uses = [
+            pair.get_block(index).rf.use
+            for index in range(1, len(pair.block_events) + 1)
+            if pair.get_block(index).rf is not None
+        ]
+        excitations = uses.count("excitation")
+        assert excitations > 0
+        assert uses.count("saturation") == excitations

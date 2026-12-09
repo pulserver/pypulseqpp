@@ -149,6 +149,10 @@ SPSP_SPATIAL_TIME_BW_PRODUCT = (8.0, 4.0)
 #: every slab at least this thick plays one RF waveform, only its gradient
 #: scaling with the thickness.
 SPSP_TIMING_THICKNESS = 20e-3
+#: Saturate fat before every shot of the spin-echo field pair. The pair's
+#: slice-selective excitation excites fat, which the reversed phase encodes
+#: shift apart and the field fit reads as off-resonance.
+FIELD_PAIR_FAT_SATURATION = True
 #: Duration of the nonselective hard pulse (s).
 HARD_PULSE_DURATION = 0.5e-3
 #: Fat methylene shift from water (ppm), converted against ``system.B0``
@@ -710,6 +714,7 @@ def _spin_echo_pair(
         field_pair_n_y=protocol["n_y"],
         field_pair_tr=tr,
         field_pair_spin_echo=True,
+        fat_saturation=FIELD_PAIR_FAT_SATURATION,
         calibration="gre",
         sbref=False,
     )
