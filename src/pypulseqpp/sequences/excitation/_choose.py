@@ -44,6 +44,7 @@ def make_excitation(
     *,
     duration_s: float = 3e-3,
     time_bw_product: float = 4.0,
+    spatial_time_bw_product: float | tuple[float, ...] = 4.0,
     hard_duration_s: float = 0.5e-3,
     fat_shift_ppm: float = -3.4,
 ) -> Any:
@@ -68,6 +69,11 @@ def make_excitation(
         Duration of the ``'slab'`` pulse (s).
     time_bw_product : float, default=4.0
         Time-bandwidth product of the ``'slab'`` SLR pulse.
+    spatial_time_bw_product : float or tuple of float, default=4.0
+        Time-bandwidth product of the ``'spsp'`` pulse's subpulses, which sets
+        the width of the slab profile's transition. Several values are tried
+        in the order given, each over every design of ``SPSP_DESIGNS``, and
+        the first that the slew allows is built.
     hard_duration_s : float, default=0.0005
         Duration of the hard pulse (s), rounded up to an even number of block
         rasters so that its centre lands on the raster, which a spin echo
@@ -118,7 +124,15 @@ def make_excitation(
             is_slab=True,
         )
     fat_offset_hz = fat_shift_ppm * 1e-6 * system.gamma * system.B0
-    for n_subpulses, spectral_time_bw_product in spsp_designs(abs(fat_offset_hz)):
+    spatial = (
+        (float(spatial_time_bw_product),)
+        if isinstance(spatial_time_bw_product, (int, float))
+        else tuple(spatial_time_bw_product)
+    )
+    designs = spsp_designs(abs(fat_offset_hz))
+    for spatial_time_bw, (n_subpulses, spectral_time_bw_product) in (
+        (t, d) for t in spatial for d in designs
+    ):
         try:
             return SpspExcitation(
                 system,
@@ -127,6 +141,7 @@ def make_excitation(
                 spectral_bandwidth_hz=abs(fat_offset_hz),
                 n_subpulses=n_subpulses,
                 spectral_time_bw_product=spectral_time_bw_product,
+                spatial_time_bw_product=spatial_time_bw,
                 is_slab=True,
             )
         except ValueError as error:
