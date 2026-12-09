@@ -145,6 +145,10 @@ TIME_BW_PRODUCT = 12.0
 #: slab to hold its transition; a slab too thin for the slew to select that
 #: sharply takes 4.
 SPSP_SPATIAL_TIME_BW_PRODUCT = (8.0, 4.0)
+#: Slab thickness (m) the spectral-spatial subpulse timing is designed for:
+#: every slab at least this thick plays one RF waveform, only its gradient
+#: scaling with the thickness.
+SPSP_TIMING_THICKNESS = 20e-3
 #: Duration of the nonselective hard pulse (s).
 HARD_PULSE_DURATION = 0.5e-3
 #: Fat methylene shift from water (ppm), converted against ``system.B0``
@@ -600,6 +604,7 @@ def minimum_slab_oversampling(
         duration_s=PULSE_DURATION,
         time_bw_product=TIME_BW_PRODUCT,
         spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
+        spsp_timing_thickness_m=SPSP_TIMING_THICKNESS,
         hard_duration_s=HARD_PULSE_DURATION,
         fat_shift_ppm=FAT_SHIFT_PPM,
     )
@@ -792,6 +797,7 @@ def _designed(
         duration_s=PULSE_DURATION,
         time_bw_product=TIME_BW_PRODUCT,
         spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
+        spsp_timing_thickness_m=SPSP_TIMING_THICKNESS,
         hard_duration_s=HARD_PULSE_DURATION,
         fat_shift_ppm=FAT_SHIFT_PPM,
     )
@@ -893,6 +899,7 @@ def _designed(
             duration_s=held or PULSE_DURATION,
             time_bw_product=TIME_BW_PRODUCT,
             spatial_time_bw_product=SPSP_SPATIAL_TIME_BW_PRODUCT,
+            spsp_timing_thickness_m=SPSP_TIMING_THICKNESS,
             hard_duration_s=held or HARD_PULSE_DURATION,
             fat_shift_ppm=FAT_SHIFT_PPM,
         )

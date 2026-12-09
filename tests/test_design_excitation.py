@@ -452,3 +452,42 @@ def test_a_sharper_slr_profile_reaches_its_stopband_closer_to_the_slab_edge():
     )
 
     assert 1.0 < sharp.stopband_edge < soft.stopband_edge
+
+
+@pytest.mark.parametrize("thickness", [0.02, 0.025, 0.05, 0.128])
+def test_spsp_slabs_at_least_the_timing_thickness_play_one_rf_waveform(thickness):
+    system = _seven_tesla()
+    designed = design.make_excitation(
+        system,
+        "spsp",
+        15.0,
+        0.02,
+        spatial_time_bw_product=(8.0, 4.0),
+        spsp_timing_thickness_m=0.02,
+    )
+
+    thicker = design.make_excitation(
+        system,
+        "spsp",
+        15.0,
+        thickness,
+        spatial_time_bw_product=(8.0, 4.0),
+        spsp_timing_thickness_m=0.02,
+    )
+
+    np.testing.assert_allclose(thicker.rf.signal, designed.rf.signal)
+    assert thicker.gz.amplitude * thickness == pytest.approx(
+        designed.gz.amplitude * 0.02
+    )
+
+
+def test_an_spsp_slab_without_a_timing_thickness_changes_its_waveform_once_the_slew_binds():
+    system = _seven_tesla()
+    thick = design.make_excitation(
+        system, "spsp", 15.0, 0.128, spatial_time_bw_product=8.0
+    )
+    thin = design.make_excitation(
+        system, "spsp", 15.0, 0.02, spatial_time_bw_product=8.0
+    )
+
+    assert not np.allclose(thick.rf.signal, thin.rf.signal)

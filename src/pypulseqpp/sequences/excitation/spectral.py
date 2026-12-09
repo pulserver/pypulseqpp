@@ -162,6 +162,10 @@ class SpspExcitation(RfModule):
         Time-bandwidth product of the spectral envelope.
     n_subpulses : int, default=10
         Subpulses in the train.
+    timing_thickness_m : float | None, default=None
+        Thickness (m) the subpulse timing is designed for: at ``thickness_m``
+        at or above it the RF waveform is the same, only the gradient scaling.
+        ``None`` designs for ``thickness_m``.
     axis : {'z', 'x', 'y'}, default='z'
         Selection axis.
     use : str, default='excitation'
@@ -241,6 +245,7 @@ class SpspExcitation(RfModule):
         spatial_time_bw_product: float = 4.0,
         spectral_time_bw_product: float = 3.0,
         n_subpulses: int = 10,
+        timing_thickness_m: float | None = None,
         axis: str = "z",
         use: str = "excitation",
     ) -> None:
@@ -259,6 +264,7 @@ class SpspExcitation(RfModule):
             spatial_time_bandwidth_product=spatial_time_bw_product,
             spectral_time_bandwidth_product=spectral_time_bw_product,
             n_subpulses=n_subpulses,
+            timing_thickness=timing_thickness_m,
             system=system,
             use=use,
         )
