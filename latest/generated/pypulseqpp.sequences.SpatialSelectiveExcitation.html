@@ -557,6 +557,9 @@ is converted against: <code class="docutils literal notranslate"><span class="pr
 <code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code>: <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code> to rounding.</p></li>
 <li><p><strong>pulse_duration</strong> (<em>float</em>) – Duration the pulse is designed at (s): <code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, or longer where
 <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code> requires.</p></li>
+<li><p><strong>stopband_edge</strong> (<em>float</em>) – Where the profile reaches its stopband, as a multiple of the selected
+half-width: tissue beyond <code class="docutils literal notranslate"><span class="pre">stopband_edge</span> <span class="pre">*</span> <span class="pre">slice_thickness</span></code> is not
+excited.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>

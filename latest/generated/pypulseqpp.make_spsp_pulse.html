@@ -535,6 +535,10 @@ whole trapezoid lobe, ramps included. The pulse is scaled to
 <li><p><strong>spectral_time_bandwidth_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=3.0</em>) – Time-bandwidth product of the spectral envelope; sets the total
 duration as <code class="docutils literal notranslate"><span class="pre">spectral_time_bandwidth_product</span> <span class="pre">/</span> <span class="pre">spectral_bandwidth</span></code>.</p></li>
 <li><p><strong>n_subpulses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=10</em>) – Number of subpulses (&gt;= 4, rounded up to even).</p></li>
+<li><p><strong>timing_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Slice thickness (m) the lobe ramps are designed for. The waveform is
+the same for every <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code> at or above it, only the
+gradient amplitude scaling; a thinner slice takes the ramps it needs
+itself. <code class="docutils literal notranslate"><span class="pre">None</span></code> designs for <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits.</p></li>
 <li><p><strong>use</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='excitation'</em>) – Pulseq <code class="docutils literal notranslate"><span class="pre">use</span></code> tag.</p></li>
 </ul>

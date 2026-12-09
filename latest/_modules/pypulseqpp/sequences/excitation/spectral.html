@@ -451,6 +451,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp._slr</span><span class="w"> </span><span class="kn">import</span> <span class="n">stopband_edge</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfModule</span><span class="p">,</span> <span class="n">rf_reference</span>
 
@@ -613,6 +614,10 @@
 <span class="sd">        Time-bandwidth product of the spectral envelope.</span>
 <span class="sd">    n_subpulses : int, default=10</span>
 <span class="sd">        Subpulses in the train.</span>
+<span class="sd">    timing_thickness_m : float | None, default=None</span>
+<span class="sd">        Thickness (m) the subpulse timing is designed for: at ``thickness_m``</span>
+<span class="sd">        at or above it the RF waveform is the same, only the gradient scaling.</span>
+<span class="sd">        ``None`` designs for ``thickness_m``.</span>
 <span class="sd">    axis : {'z', 'x', 'y'}, default='z'</span>
 <span class="sd">        Selection axis.</span>
 <span class="sd">    use : str, default='excitation'</span>
@@ -628,6 +633,11 @@
 <span class="sd">    gz_reph : TrapEvent</span>
 <span class="sd">        The rephaser; present only when the design requires one,</span>
 <span class="sd">        ``rephase`` is true and ``is_slab`` is false.</span>
+<span class="sd">    spatial_time_bw_product : float</span>
+<span class="sd">        Time-bandwidth product of the spatial subpulse.</span>
+<span class="sd">    stopband_edge : float</span>
+<span class="sd">        Where the spatial profile reaches its stopband, as a multiple of the</span>
+<span class="sd">        selected half-width.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -689,6 +699,7 @@
         <span class="n">spatial_time_bw_product</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">4.0</span><span class="p">,</span>
         <span class="n">spectral_time_bw_product</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
         <span class="n">n_subpulses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+        <span class="n">timing_thickness_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"z"</span><span class="p">,</span>
         <span class="n">use</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"excitation"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -707,6 +718,7 @@
             <span class="n">spatial_time_bandwidth_product</span><span class="o">=</span><span class="n">spatial_time_bw_product</span><span class="p">,</span>
             <span class="n">spectral_time_bandwidth_product</span><span class="o">=</span><span class="n">spectral_time_bw_product</span><span class="p">,</span>
             <span class="n">n_subpulses</span><span class="o">=</span><span class="n">n_subpulses</span><span class="p">,</span>
+            <span class="n">timing_thickness</span><span class="o">=</span><span class="n">timing_thickness_m</span><span class="p">,</span>
             <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
             <span class="n">use</span><span class="o">=</span><span class="n">use</span><span class="p">,</span>
         <span class="p">)</span>
@@ -747,7 +759,9 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="n">rf_reference</span><span class="p">(</span><span class="n">rf</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spectral_bandwidth_hz</span> <span class="o">=</span> <span class="n">spectral_bandwidth_hz</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">n_subpulses</span> <span class="o">=</span> <span class="n">n_subpulses</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_subpulses</span> <span class="o">=</span> <span class="n">n_subpulses</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spatial_time_bw_product</span> <span class="o">=</span> <span class="n">spatial_time_bw_product</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stopband_edge</span> <span class="o">=</span> <span class="n">stopband_edge</span><span class="p">(</span><span class="n">spatial_time_bw_product</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SpspExcitation.shift">

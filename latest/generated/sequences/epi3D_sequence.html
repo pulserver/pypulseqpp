@@ -586,10 +586,9 @@ after it, a <code class="docutils literal notranslate"><span class="pre">referen
 <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout (m).</p></li>
 <li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the phase encode (m).</p></li>
-<li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.096</em>) – Field of view along the partition encode (m). The slab excited is
-<code class="docutils literal notranslate"><span class="pre">SLAB_COVERAGE</span></code> times <code class="docutils literal notranslate"><span class="pre">fov_z</span></code> thick, and <code class="docutils literal notranslate"><span class="pre">z_oversampling</span></code>
-encodes partitions beyond <code class="docutils literal notranslate"><span class="pre">fov_z</span></code>; <code class="docutils literal notranslate"><span class="pre">Matrix</span></code> and <code class="docutils literal notranslate"><span class="pre">FOV</span></code> state the
-prescription without them.</p></li>
+<li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.096</em>) – Field of view along the partition encode (m), and the thickness of
+the excited slab. <code class="docutils literal notranslate"><span class="pre">slab_oversampling</span></code> encodes partitions beyond it;
+<code class="docutils literal notranslate"><span class="pre">Matrix</span></code> and <code class="docutils literal notranslate"><span class="pre">FOV</span></code> state the prescription without them.</p></li>
 <li><p><strong>n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Matrix size along the readout.</p></li>
 <li><p><strong>n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Matrix size along the phase encode.</p></li>
 <li><p><strong>n_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=32</em>) – Matrix size along the partition encode.</p></li>
@@ -615,11 +614,13 @@ non-acquiring shots.
 <code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many as bring the steady state within 1 % (<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p></li>
 <li><p><strong>excitation</strong> (<em>{'slab'</em><em>, </em><em>'nonselective'</em><em>, </em><em>'spsp'}</em><em>, </em><em>default='slab'</em>) – A slab-selective SLR pulse, a hard pulse, or a slab- and
 water-selective spectral-spatial pulse.</p></li>
-<li><p><strong>z_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.125</em>) – Partitions encoded beyond <code class="docutils literal notranslate"><span class="pre">n_z</span></code>, as a fraction of it, half on each
-side and rounded up to whole partitions. The slab profile’s edges, and
-tissue past them, are encoded in this margin instead of wrapping onto
-the opposite edge, whose aliases under <code class="docutils literal notranslate"><span class="pre">rz</span></code> fall on the centre
-partitions; the reconstruction crops it.</p></li>
+<li><p><strong>slab_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Encoded partition extent over <code class="docutils literal notranslate"><span class="pre">fov_z</span></code>, at least one: the partitions
+beyond <code class="docutils literal notranslate"><span class="pre">n_z</span></code>, half on each side and rounded up to whole partitions,
+which the reconstruction crops. Tissue the slab profile excites past
+the encoded extent wraps onto the opposite edge, and under <code class="docutils literal notranslate"><span class="pre">rz</span></code> its
+aliases fall on the centre partitions. <code class="docutils literal notranslate"><span class="pre">None</span></code> encodes up to the
+profile’s stopband (<code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_slab_oversampling()</span></code>); 1.0 encodes
+the slab alone.</p></li>
 <li><p><strong>readout_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Minimum EPI readout oversampling factor, at least one. Additional
 samples preserve the requested dwell under the gradient limits.</p></li>
 <li><p><strong>n_acs_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=32</em>) – Extent of the calibration rectangle along the phase encode; FLEET

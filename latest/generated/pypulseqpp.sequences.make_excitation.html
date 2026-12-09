@@ -538,6 +538,10 @@ them.</p></li>
 the width of the slab profile’s transition. Several values are tried
 in the order given, each over every design of <code class="docutils literal notranslate"><span class="pre">SPSP_DESIGNS</span></code>, and
 the first that the slew allows is built.</p></li>
+<li><p><strong>spsp_timing_thickness_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Slab thickness (m) the <code class="docutils literal notranslate"><span class="pre">'spsp'</span></code> subpulse timing, and the design and
+time-bandwidth product chosen, are fixed for: every slab at least this
+thick plays the same RF waveform, so a console that lists the pulse
+once scales it for any of them. <code class="docutils literal notranslate"><span class="pre">None</span></code> designs for <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code>.</p></li>
 <li><p><strong>hard_duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0005</em>) – Duration of the hard pulse (s), rounded up to an even number of block
 rasters so that its centre lands on the raster, which a spin echo
 needs in order to place its refocusing pulse midway.</p></li>

@@ -82,8 +82,8 @@ each design below is the last element of the returned list.
 
  .. code-block:: none
 
-    240 blocks, 0.15 s
-    CAIPI shift 2, TE 6.95 ms, TR 149.3 ms
+    300 blocks, 0.19 s
+    CAIPI shift 2, TE 6.91 ms, TR 186.0 ms
 
 
 
@@ -186,8 +186,8 @@ so its blips are larger than those of the single-shot train.
  .. code-block:: none
 
                echoes  trains  per train   TE (ms)
-    3 shots       120      12       10.0      6.95
-    1 shot        128       4       32.0     11.92
+    3 shots       150      15       10.0      6.91
+    1 shot        160       5       32.0     11.88
 
 
 
@@ -235,7 +235,7 @@ aliases [BRE06]_.
 
  .. code-block:: none
 
-    ry=3, rz=2: CAIPI shift 1, 459 blocks, 0.30 s
+    ry=3, rz=2: CAIPI shift 1, 510 blocks, 0.33 s
 
 
 
@@ -258,7 +258,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.587 seconds)
+   **Total running time of the script:** (0 minutes 0.844 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_15-epi_epi3D_sequence.py:

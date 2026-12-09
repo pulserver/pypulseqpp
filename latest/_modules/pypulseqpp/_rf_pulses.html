@@ -814,6 +814,7 @@
     <span class="n">spatial_time_bandwidth_product</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">4.0</span><span class="p">,</span>
     <span class="n">spectral_time_bandwidth_product</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
     <span class="n">n_subpulses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="n">timing_thickness</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">use</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"excitation"</span><span class="p">,</span>
 <span class="p">):</span>
@@ -840,6 +841,11 @@
 <span class="sd">        duration as ``spectral_time_bandwidth_product / spectral_bandwidth``.</span>
 <span class="sd">    n_subpulses : int, default=10</span>
 <span class="sd">        Number of subpulses (&gt;= 4, rounded up to even).</span>
+<span class="sd">    timing_thickness : float, default=None</span>
+<span class="sd">        Slice thickness (m) the lobe ramps are designed for. The waveform is</span>
+<span class="sd">        the same for every ``slice_thickness`` at or above it, only the</span>
+<span class="sd">        gradient amplitude scaling; a thinner slice takes the ramps it needs</span>
+<span class="sd">        itself. ``None`` designs for ``slice_thickness``.</span>
 <span class="sd">    system : pypulseqpp.Opts, default=None</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    use : str, default='excitation'</span>
@@ -901,7 +907,12 @@
     <span class="c1"># slew needs: the amplitude tbw / ((lobe - r) th) is reached at the slew</span>
     <span class="c1"># limit S when r (lobe - r) is tbw / (th S), and the shorter root keeps the</span>
     <span class="c1"># flat top longest.</span>
-    <span class="n">selectivity</span> <span class="o">=</span> <span class="n">spatial_time_bandwidth_product</span> <span class="o">/</span> <span class="p">(</span><span class="n">slice_thickness</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">)</span>
+    <span class="n">designed</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">slice_thickness</span>
+        <span class="k">if</span> <span class="n">timing_thickness</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">timing_thickness</span><span class="p">,</span> <span class="n">slice_thickness</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">selectivity</span> <span class="o">=</span> <span class="n">spatial_time_bandwidth_product</span> <span class="o">/</span> <span class="p">(</span><span class="n">designed</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">)</span>
     <span class="n">discriminant</span> <span class="o">=</span> <span class="n">lobe_duration</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">selectivity</span>
     <span class="k">if</span> <span class="n">discriminant</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>

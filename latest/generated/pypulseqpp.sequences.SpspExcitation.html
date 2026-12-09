@@ -542,6 +542,9 @@ a second block.</p></li>
 <li><p><strong>spatial_time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Time-bandwidth product of each spatial subpulse.</p></li>
 <li><p><strong>spectral_time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=3.0</em>) – Time-bandwidth product of the spectral envelope.</p></li>
 <li><p><strong>n_subpulses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=10</em>) – Subpulses in the train.</p></li>
+<li><p><strong>timing_thickness_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Thickness (m) the subpulse timing is designed for: at <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code>
+at or above it the RF waveform is the same, only the gradient scaling.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> designs for <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code>.</p></li>
 <li><p><strong>axis</strong> (<em>{'z'</em><em>, </em><em>'x'</em><em>, </em><em>'y'}</em><em>, </em><em>default='z'</em>) – Selection axis.</p></li>
 <li><p><strong>use</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='excitation'</em>) – Pulseq RF use tag.</p></li>
 </ul>
@@ -552,6 +555,9 @@ a second block.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em>) – The alternating selection gradient.</p></li>
 <li><p><strong>gz_reph</strong> (<em>TrapEvent</em>) – The rephaser; present only when the design requires one,
 <code class="docutils literal notranslate"><span class="pre">rephase</span></code> is true and <code class="docutils literal notranslate"><span class="pre">is_slab</span></code> is false.</p></li>
+<li><p><strong>spatial_time_bw_product</strong> (<em>float</em>) – Time-bandwidth product of the spatial subpulse.</p></li>
+<li><p><strong>stopband_edge</strong> (<em>float</em>) – Where the spatial profile reaches its stopband, as a multiple of the
+selected half-width.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
