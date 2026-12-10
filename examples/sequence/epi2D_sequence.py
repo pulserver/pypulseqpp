@@ -1188,6 +1188,12 @@ def _designed(
     )
     if spair is not None and inversion_wait > 0:
         prep = [spair, _Wait(inversion_wait)]
+    # What prepared_packets needs to lay out a volume of any slice count.
+    inversion_definition = (
+        {}
+        if spair is None
+        else {"FatInversion": [spair.duration, inversion_to_excitation, share, body]}
+    )
     shot_duration = prep_duration + body
     if volumes > 1 and len(packets) > 1:
         raise ValueError(
@@ -1763,6 +1769,7 @@ def _designed(
             EchoSpacing=epi.esp,
             kSpaceCenterLine=n_y // 2,
             **({"MultibandFactor": multiband} if multiband > 1 else {}),
+            **inversion_definition,
         )
         return seq
 
@@ -1792,14 +1799,7 @@ def _designed(
     }
     if multiband > 1:
         definitions["MultibandFactor"] = multiband
-    if spair is not None:
-        # What prepared_packets needs to lay out a volume of any slice count.
-        definitions["FatInversion"] = [
-            spair.duration,
-            inversion_to_excitation,
-            share,
-            body,
-        ]
+    definitions.update(inversion_definition)
     if len(epi.navigator_times):
         # The forward navigator lines are the even ones.
         definitions["NavigatorEchoTime"] = float(np.mean(epi.navigator_times[::2]))
