@@ -154,6 +154,102 @@ def packets_of(n: int, per_packet: int) -> list[list[int]]:
     return [[*packet[::2], *packet[1::2]] for packet in packets]
 
 
+def packet_span(n: int, preparation: float, body: float, share: int = 1) -> float:
+    """Return the time (s) ``n`` consecutive shots of a packet take.
+
+    Each shot is ``body`` (s), and the first of every ``share`` shots is
+    preceded by a fat preparation of ``preparation`` (s).
+    """
+    return -(-n // share) * preparation + n * body
+
+
+def prepared_packets(
+    n_groups: int,
+    cycle: float | None,
+    body: float,
+    preparation: float,
+    raster: float,
+    *,
+    share: int = 1,
+    inversion_to_excitation: float | None = None,
+) -> tuple[float, float, list[list[int]]]:
+    """Return the wait after a fat inversion, the fat preparation's duration with it, and the packets of a volume.
+
+    A packet holds the band groups one ``cycle`` (s) holds, at least one,
+    dealt round-robin (:func:`packet_span`, :func:`packets_of`); without a
+    cycle one packet holds every group. With ``inversion_to_excitation`` (s,
+    from the inversion's centre to the excitation centre of the shot that
+    follows it) the preparation is a fat inversion followed by a wait, on the
+    block ``raster``, that centres the excitations sharing it on the time fat
+    crosses zero, in the steady state of one inversion every ``share`` shots
+    of the fullest packet spread over the cycle.
+
+    Parameters
+    ----------
+    n_groups : int
+        Band groups of a volume.
+    cycle : float or None
+        Time (s) one shot of every group of a packet may take.
+    body : float
+        Duration (s) of a shot without its preparation.
+    preparation : float
+        Duration (s) of the fat preparation pulse.
+    raster : float
+        Block duration raster (s).
+    share : int, default=1
+        Consecutive shots of a packet that share one preparation.
+    inversion_to_excitation : float or None, default=None
+        Present when the preparation is a fat inversion.
+
+    Returns
+    -------
+    wait : float
+        Wait (s) after the inversion; zero without one.
+    prepared : float
+        Duration (s) of the preparation with its wait.
+    packets : list of list of int
+        The groups of each packet, in excitation order.
+    """
+
+    def layout(wait: float) -> tuple[float, list[list[int]]]:
+        prepared = preparation + wait
+        per_packet = n_groups
+        if cycle is not None:
+            per_packet = 1
+            while (
+                per_packet < n_groups
+                and packet_span(per_packet + 1, prepared, body, share) <= cycle + 1e-9
+            ):
+                per_packet += 1
+        return prepared, packets_of(n_groups, per_packet)
+
+    wait = 0.0
+    prepared, packets = layout(wait)
+    if inversion_to_excitation is None:
+        return wait, prepared, packets
+    for _ in range(INVERSION_WAIT_ITERATIONS):
+        largest = max(map(len, packets))
+        sharing = min(share, largest)
+        period = max(
+            prepared + sharing * body,
+            (cycle or 0.0) / -(-largest // share),
+        )
+        settled = pp.round_to_raster(
+            max(
+                sequences.fat_null_inversion_time(period)
+                - inversion_to_excitation
+                - (sharing - 1) / 2 * body,
+                0.0,
+            ),
+            raster,
+        )
+        if settled == wait:
+            break
+        wait = settled
+        prepared, packets = layout(wait)
+    return wait, prepared, packets
+
+
 def fleet_lines(n: int, extent: int, shots: int) -> range:
     """Return the lines of a FLEET calibration: ``extent`` about the centre, rounded up to whole shots.
 
@@ -1071,52 +1167,33 @@ def _designed(
     cycle = None if tr is None else tr / n_shots
 
     def span(n: int, prepared: float) -> float:
-        """Return the time (s) ``n`` shots of a packet take, each preparation ``prepared`` (s) long."""
-        return -(-n // share) * prepared + n * body
+        return packet_span(n, prepared, body, share)
 
-    def layout(wait: float) -> tuple[float, list[list[int]]]:
-        """Return the preparation's duration and the packets when fat waits ``wait`` (s) after it."""
-        prepared = sum(module.duration for module in prep) + wait
-        per_packet = n_groups
-        if cycle is not None:
-            per_packet = 1
-            while (
-                per_packet < n_groups and span(per_packet + 1, prepared) <= cycle + 1e-9
-            ):
-                per_packet += 1
-        return prepared, packets_of(n_groups, per_packet)
-
-    inversion_wait = 0.0
-    prep_duration, packets = layout(inversion_wait)
-    if spair is not None:
-        to_excitation = (
-            spair.duration - spair.center + float(excited.delay) + float(excited.center)
-        )
-        for _ in range(INVERSION_WAIT_ITERATIONS):
-            # The excitations sharing an inversion are centred on the time fat
-            # crosses zero, in the steady state of one inversion every
-            # ``share`` shots of the fullest packet, spread over the cycle.
-            largest = max(map(len, packets))
-            sharing = min(share, largest)
-            period = max(
-                prep_duration + sharing * body,
-                (cycle or 0.0) / -(-largest // share),
-            )
-            wait = pp.round_to_raster(
-                max(
-                    sequences.fat_null_inversion_time(period)
-                    - to_excitation
-                    - (sharing - 1) / 2 * body,
-                    0.0,
-                ),
-                raster,
-            )
-            if wait == inversion_wait:
-                break
-            inversion_wait = wait
-            prep_duration, packets = layout(inversion_wait)
+    inversion_to_excitation = (
+        None
+        if spair is None
+        else spair.duration
+        - spair.center
+        + float(excited.delay)
+        + float(excited.center)
+    )
+    inversion_wait, prep_duration, packets = prepared_packets(
+        n_groups,
+        cycle,
+        body,
+        sum(module.duration for module in prep),
+        raster,
+        share=share,
+        inversion_to_excitation=inversion_to_excitation,
+    )
     if spair is not None and inversion_wait > 0:
         prep = [spair, _Wait(inversion_wait)]
+    # What prepared_packets needs to lay out a volume of any slice count.
+    inversion_definition = (
+        {}
+        if spair is None
+        else {"FatInversion": [spair.duration, inversion_to_excitation, share, body]}
+    )
     shot_duration = prep_duration + body
     if volumes > 1 and len(packets) > 1:
         raise ValueError(
@@ -1692,6 +1769,7 @@ def _designed(
             EchoSpacing=epi.esp,
             kSpaceCenterLine=n_y // 2,
             **({"MultibandFactor": multiband} if multiband > 1 else {}),
+            **inversion_definition,
         )
         return seq
 
@@ -1721,6 +1799,7 @@ def _designed(
     }
     if multiband > 1:
         definitions["MultibandFactor"] = multiband
+    definitions.update(inversion_definition)
     if len(epi.navigator_times):
         # The forward navigator lines are the even ones.
         definitions["NavigatorEchoTime"] = float(np.mean(epi.navigator_times[::2]))

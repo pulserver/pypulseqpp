@@ -226,3 +226,38 @@ def test_shots_sharing_a_fat_inversion_take_less_time_than_one_inversion_a_shot(
         return seq.definitions["TR"][0]
 
     assert tr(2) < tr(1)
+
+
+@pytest.mark.parametrize("n_shots", [1, 2])
+def test_one_slices_fat_inversion_definition_lays_out_the_volume_of_any_slice_count(
+    n_shots,
+):
+    from pypulseqpp.sequences.sequence.epi2D_sequence import (
+        packet_span,
+        prepared_packets,
+    )
+
+    def volume(n_slices):
+        *_, seq = design.epi2D_sequence(
+            n_x=32,
+            n_y=32,
+            n_slices=n_slices,
+            n_shots=n_shots,
+            n_dummy=0,
+            fat_inversion=True,
+            field_pair=False,
+        )
+        return seq
+
+    duration, to_excitation, share, body = volume(1).definitions["FatInversion"]
+    _, prepared, packets = prepared_packets(
+        5,
+        None,
+        body,
+        duration,
+        pp.Opts().block_duration_raster,
+        share=int(share),
+        inversion_to_excitation=to_excitation,
+    )
+    span = packet_span(max(map(len, packets)), prepared, body, int(share))
+    assert volume(5).definitions["TR"][0] == pytest.approx(n_shots * span, abs=1e-9)
