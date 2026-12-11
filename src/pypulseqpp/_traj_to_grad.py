@@ -46,13 +46,13 @@ def traj_to_grad(
         ``raster_time`` is omitted, the raster. Not limiting when
         ``time_optimal`` is false. With a ``pns_model``, the slew rate is
         lowered locally, over the three chronaxies before any sample whose
-        nerve response passes ``MAX_PNS_DERATE * pns_limit``; with
-        ``forbidden_bands``, the amplitude is capped where the gradient
-        vector's rotation frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in a
-        band and the amplitude exceeds the band's tolerance, so a spiral or
-        cone passes below the band. Both hold under any rotation of the
-        waveform. A path whose spectral lines are set by a repeating period
-        (a rosette) clears a band by its period, not here.
+        nerve response passes ``MAX_PNS_DERATE * pns_limit``, which holds
+        under any rotation of the waveform. With ``forbidden_bands``, the
+        waveform's spectrum is read over 20 ms windows on every axis; a band
+        it fails then caps the amplitude where the gradient vector's rotation
+        frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in the band, and the
+        band is widened on both sides until the spectrum passes. A band the
+        waveform already passes leaves it unchanged.
     oversampling : int, default=8
         Path-resampling factor the solver works at; read only when
         ``time_optimal``.
@@ -103,34 +103,18 @@ def traj_to_grad(
     if not time_optimal:
         return _differentiate(k, raster_time)
 
-    from . import _arbgrad
-
     flat = k[None, :] if k.ndim == 1 else k
     # The solver wants a plane at minimum; a single axis rides in one of a pair.
     solved = flat if flat.shape[0] >= 2 else np.vstack([flat, np.zeros_like(flat)])
-    shaping = _shaping(system)
-    if shaping:
-        gradient = _cxx.shaped_trajectory_gradient(
-            np.ascontiguousarray(solved.T),
-            system.max_slew * (1 - _SOLVER_SLEW_MARGIN),
-            system.max_grad,
-            raster_time,
-            oversampling,
-            start_at_zero,
-            end_at_zero,
-            gamma=system.gamma,
-            **shaping,
-        )
-    else:
-        gradient = _arbgrad.traj2grad(
-            solved.T,
-            max_slew=system.max_slew * (1 - _SOLVER_SLEW_MARGIN),
-            max_grad=system.max_grad,
-            dt=raster_time,
-            oversampling=oversampling,
-            start_at_zero=start_at_zero,
-            end_at_zero=end_at_zero,
-        )
+    limits = {
+        "max_slew": system.max_slew * (1 - _SOLVER_SLEW_MARGIN),
+        "max_grad": system.max_grad,
+        "dt": raster_time,
+        "oversampling": oversampling,
+        "start_at_zero": start_at_zero,
+        "end_at_zero": end_at_zero,
+    }
+    gradient = _solve(np.ascontiguousarray(solved.T), system, limits, _shaping(system))
     # The solver always works in three dimensions; give back the ones asked for.
     g = gradient.T[: flat.shape[0]]
     slew = np.diff(g, axis=-1, prepend=g[..., :1]) / raster_time
@@ -138,34 +122,56 @@ def traj_to_grad(
 
 
 def _shaping(system) -> dict:
-    """Arguments holding the solve to ``system``'s nerve model and forbidden bands; empty without either."""
+    """Arguments holding the solve to ``system``'s nerve model; empty without one."""
     model = getattr(system, "pns_model", None)
-    bands = tuple(getattr(system, "forbidden_bands", ()))
-    if model is None and not bands:
+    if model is None:
         return {}
-    shaping = {}
-    if model is not None:
-        from .safety._pns import _coefficients
+    from .safety._pns import _coefficients
 
-        kind, safe, chronaxie = _coefficients(model)
-        shaping.update(
-            pns_kind=kind,
-            safe=safe,
-            chronaxie=chronaxie,
-            pns_target=MAX_PNS_DERATE * system.pns_limit,
-        )
-    if bands:
-        from .safety import BAND_MARGIN_HZ
+    kind, safe, chronaxie = _coefficients(model)
+    return {
+        "pns_kind": kind,
+        "safe": safe,
+        "chronaxie": chronaxie,
+        "pns_target": MAX_PNS_DERATE * system.pns_limit,
+    }
 
-        to_hz_per_m = 1e-3 * system.gamma
-        shaping.update(
-            bands=[
-                (float(b.f_min), float(b.f_max), float(b.tolerance) * to_hz_per_m)
-                for b in bands
-            ],
-            margin=BAND_MARGIN_HZ,
-        )
-    return shaping
+
+#: Window (s), floor and line amplitude (mT/m) the waveform's spectrum is read
+#: with: a scanner's own reading over 20 ms windows, whose wider main lobe is
+#: the stricter one, its threshold for a band that states no amplitude, and
+#: the line a band with a tolerance must hold before the tolerance applies.
+_SPECTRUM_WINDOW = 20e-3
+_SPECTRUM_FLOOR = 8.0
+_SPECTRUM_LINE = 6.0
+
+
+def _solve(path: np.ndarray, system, limits: dict, shaping: dict) -> np.ndarray:
+    """Gradient ``(samples, 3)`` along ``path`` under the limits, the nerve model and the forbidden bands."""
+    from . import _arbgrad
+
+    bands = tuple(getattr(system, "forbidden_bands", ()))
+    if not shaping and not bands:
+        return _arbgrad.traj2grad(path, **limits)
+    to_hz_per_m = 1e-3 * system.gamma
+    return _cxx.shaped_trajectory_gradient(
+        path,
+        limits["max_slew"],
+        limits["max_grad"],
+        limits["dt"],
+        limits["oversampling"],
+        limits["start_at_zero"],
+        limits["end_at_zero"],
+        gamma=system.gamma,
+        bands=[
+            (float(b.f_min), float(b.f_max), float(b.tolerance) * to_hz_per_m)
+            for b in bands
+        ],
+        spectrum_window=_SPECTRUM_WINDOW,
+        spectrum_floor=_SPECTRUM_FLOOR * to_hz_per_m,
+        spectrum_line=_SPECTRUM_LINE * to_hz_per_m,
+        **shaping,
+    )
 
 
 def _differentiate(k: np.ndarray, raster_time: float) -> tuple[np.ndarray, np.ndarray]:

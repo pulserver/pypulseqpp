@@ -619,8 +619,8 @@ def _first_line(module):
 )
 def test_a_lower_bandwidth_really_lowers_the_bandwidth(system, excitation, cls, kwargs):
     """A spiral cannot sample a time-optimal arm more slowly -- adjacent
-    samples would land further than 1 / fov apart -- so the arm is stretched
-    until the requested dwell is legal."""
+    samples would land further than 1 / fov apart -- so the arm is slowed
+    where it would outrun the requested dwell."""
     fast = _readout(cls, system, excitation, readout_bandwidth_hz=250e3, **kwargs)
     slow = _readout(cls, system, excitation, readout_bandwidth_hz=62.5e3, **kwargs)
 
@@ -714,3 +714,29 @@ def test_the_generic_readout_plays_any_public_planar_interleave(system, family):
     )
     assert readout.trajectory is trajectory
     assert readout.adc.num_samples == trajectory.n_samples
+
+
+def test_a_bandwidth_limited_spiral_slows_only_the_stretch_that_would_outrun_its_dwell():
+    from pypulseqpp.sequences.readout._trajectories import Spiral
+
+    system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    fov, bandwidth = 0.22, 125e3
+    fast = Spiral(system, fov, 220, 16, bandwidth_hz_px=2e6)
+    slow = Spiral(system, fov, 220, 16, bandwidth_hz_px=bandwidth)
+    cap = bandwidth / fov
+    speed = np.linalg.norm(np.stack([g.waveform for g in fast.gradients]), axis=0)
+    played = np.linalg.norm(np.stack([g.waveform for g in slow.gradients]), axis=0)
+
+    assert played.max() <= cap * (1 + 1e-3)
+    # Stretching the whole arm to its fastest point would take speed.max() / cap
+    # times as long; only the stretch faster than the cap is slowed.
+    assert slow.read_duration < 0.9 * fast.read_duration * speed.max() / cap
+    assert slow.adc_dwell_s == pytest.approx(1 / bandwidth)
+
+
+def test_a_bandwidth_limited_rosette_keeps_the_requested_dwell():
+    import pypulseqpp.sequences as design
+
+    system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    rosette = design.Rosette(system, fov=0.22, matrix=128, bandwidth_hz_px=100e3)
+    assert rosette.adc.dwell == pytest.approx(10e-6, rel=1e-6)

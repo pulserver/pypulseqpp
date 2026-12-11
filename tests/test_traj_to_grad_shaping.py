@@ -77,9 +77,26 @@ def test_a_spiral_under_a_nerve_model_stays_within_its_target_and_beats_a_global
     assert shaped.shape[1] < 0.95 * globally.shape[1]
 
 
-def test_a_spiral_drops_below_a_forbidden_band_its_rotation_frequency_would_sweep(
-    system,
-):
+def _band_violations(g, band, system):
+    seq = pp.Sequence(system)
+    seq.add_block(
+        *[
+            pp.make_arbitrary_grad(axis, g[i], system=system, first=0.0, last=0.0)
+            for i, axis in enumerate("xy")
+        ]
+    )
+    _, found = safety.check_mech_resonance(
+        seq,
+        [band],
+        window_width=20e-3,
+        min_threshold=8.0,
+        tolerance_limits="gradient",
+        system=system,
+    )
+    return found.bands[0].violations
+
+
+def test_a_spiral_whose_spectrum_fails_a_band_is_reshaped_until_it_passes(system):
     band = safety.ForbiddenBand(None, 900.0, 1100.0, 0.0)
     plain, _ = pp.traj_to_grad(_spiral(), system=system)
     shaped, _ = pp.traj_to_grad(
@@ -87,15 +104,22 @@ def test_a_spiral_drops_below_a_forbidden_band_its_rotation_frequency_would_swee
     )
     dt = system.grad_raster_time
 
-    def in_band(g):
-        f = _rotation_frequency(g, dt)
-        return int(np.count_nonzero((f > band.f_min) & (f < band.f_max)))
-
-    assert in_band(plain) > 50
-    assert in_band(shaped) <= 5
+    assert _band_violations(plain, band, system) > 0
+    assert _band_violations(shaped, band, system) == 0
+    assert shaped.shape[1] < 1.2 * plain.shape[1]
     k_plain = np.cumsum(plain, axis=1)[:, -1] * dt
     k_shaped = np.cumsum(shaped, axis=1)[:, -1] * dt
     np.testing.assert_allclose(k_shaped, k_plain, atol=2.0)
+
+
+def test_a_band_the_spectrum_already_passes_leaves_the_path_alone(system):
+    band = safety.ForbiddenBand(None, 2000.0, 2200.0, 0.0)
+    plain, _ = pp.traj_to_grad(_spiral(), system=system)
+    shaped, _ = pp.traj_to_grad(
+        _spiral(), system=_with(system, forbidden_bands=(band,))
+    )
+    assert shaped.shape == plain.shape
+    np.testing.assert_allclose(shaped, plain, atol=1e-3 * np.abs(plain).max())
 
 
 def test_a_band_below_its_tolerance_leaves_the_path_alone(system):
@@ -106,6 +130,17 @@ def test_a_band_below_its_tolerance_leaves_the_path_alone(system):
     )
     assert shaped.shape == plain.shape
     np.testing.assert_allclose(shaped, plain, atol=1e-3 * np.abs(plain).max())
+
+
+def test_a_spiral_under_a_nerve_model_rises_without_steps(system):
+    shaped, _ = pp.traj_to_grad(
+        _spiral(), system=_with(system, pns_model=MODEL, pns_limit=1.0)
+    )
+    envelope = np.linalg.norm(shaped, axis=0)
+    # Away from the end ramp, the envelope of an outward spiral never falls by
+    # more than a rounding step from one sample to the next.
+    body = envelope[: -int(1e-3 / system.grad_raster_time)]
+    assert np.diff(body).min() > -1e-3 * body.max()
 
 
 def test_a_spiral_readout_and_its_rewinder_stay_under_the_nerve_target(system):
