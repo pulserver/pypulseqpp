@@ -232,7 +232,7 @@ def se_stack_of_blades3d(
     # The readout's first block, the 180 alone, is not played.
     length = exc.duration + wait + ref.duration + ro.duration - rf_span
     # The readout holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     wait_tr = pp.make_delay(quiet) if quiet else None

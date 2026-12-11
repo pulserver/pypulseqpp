@@ -12,7 +12,7 @@ import numpy as np
 import pypulseqpp as pp
 
 from .._module import SequenceModule
-from ._common import as_tuple, present, solve_delay
+from ._common import as_tuple, present, segment_silence, solve_delay
 
 #: Fraction of ``max_grad`` the readout plateau may reach.
 _READOUT_GRAD_MARGIN = 0.8
@@ -350,11 +350,7 @@ class _BssfpReadout(SequenceModule):
         # that and its busy time before it, so the encode window grows by as
         # much as the rewind window does.
         offset = (flat_span - readout_duration) + 2.0 * rf_center - excite_span
-        quiet = (
-            0.0
-            if bridge
-            else pp.ceil_to_raster(getattr(system, "quiet_time", 0.0), raster)
-        )
+        quiet = 0.0 if bridge else pp.ceil_to_raster(segment_silence(system), raster)
         after_adc = (
             quiet
             + getattr(system, "adc_busy_time", 0.0)

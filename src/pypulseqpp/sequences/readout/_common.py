@@ -11,6 +11,7 @@ __all__ = [
     "make_wave",
     "present",
     "quiet_delay",
+    "segment_silence",
     "solve_delay",
     "solve_rephasing",
     "wave_channels",
@@ -143,8 +144,15 @@ def gradient_end(grad: Any) -> float:
     return pp.calc_duration(grad)
 
 
+def segment_silence(system) -> float:
+    """Silence (s) a repetition ends on: ``segment_dead_time`` plus ``segment_ringdown_time``, zero where unset."""
+    return float(getattr(system, "segment_dead_time", 0.0)) + float(
+        getattr(system, "segment_ringdown_time", 0.0)
+    )
+
+
 def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
-    """Return the delay (s) after the blocks of ``seq`` that ends them on ``system.quiet_time`` of silence.
+    """Return the delay (s) after the blocks of ``seq`` that ends them on :func:`segment_silence` of silence.
 
     The silence counts from where the last gradient returns to zero for the
     last time (:func:`gradient_end`), the last RF pulse ends plus
@@ -156,8 +164,8 @@ def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
     seq : pypulseqpp.Sequence
         The blocks the delay follows.
     system : pypulseqpp.Opts
-        System limits, read for the quiet and busy times and the block
-        duration raster; a system without a quiet time asks for none.
+        System limits, read for the segment and busy times and the block
+        duration raster; a system without them asks for none.
 
     Returns
     -------
@@ -165,7 +173,7 @@ def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
         Delay on the block duration raster (s); zero when the blocks already
         end on the silence.
     """
-    quiet = float(getattr(system, "quiet_time", 0.0))
+    quiet = segment_silence(system)
     if quiet <= 0.0:
         return 0.0
     rf_busy = float(getattr(system, "rf_busy_time", 0.0))

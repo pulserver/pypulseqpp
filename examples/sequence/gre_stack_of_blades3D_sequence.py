@@ -210,7 +210,7 @@ def gre_stack_of_blades3d(
 
     raster = system.block_duration_raster
     # The readout holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; each repetition plays it, after
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each repetition plays it, after
     # the spoiler, in the delay that closes it.
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = ro.duration + pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)

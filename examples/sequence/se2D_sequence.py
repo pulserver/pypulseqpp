@@ -281,7 +281,7 @@ def se2d(
     # slices of a packet first; every shot closes with a pure delay, as
     # gre2D_sequence closes them.
     # The readout holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = band_duration + exc.duration + wait + ro.duration + raster

@@ -1,4 +1,4 @@
-"""The silence a readout module ends each repetition on, ``Opts.quiet_time``."""
+"""The silence a readout module ends each repetition on, ``Opts.segment_dead_time`` plus ``segment_ringdown_time``."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def _system(quiet: float = 0.0) -> pp.Opts:
         rf_dead_time=100e-6,
         rf_ringdown_time=20e-6,
         adc_dead_time=10e-6,
-        quiet_time=quiet,
+        segment_ringdown_time=quiet,
         rf_busy_time=RF_BUSY,
         adc_busy_time=ADC_BUSY,
     )
@@ -66,7 +66,7 @@ def _line(system: pp.Opts, **kwargs) -> design.LineReadout3D:
 
 def test_a_negative_quiet_or_busy_time_is_refused():
     with pytest.raises(ValueError, match="must not be negative"):
-        pp.Opts(quiet_time=-1e-6)
+        pp.Opts(segment_ringdown_time=-1e-6)
     with pytest.raises(ValueError, match="must not be negative"):
         pp.Opts(adc_busy_time=-1e-6)
 

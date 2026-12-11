@@ -206,7 +206,7 @@ def se_epi_propeller2d(
         for group in groups
     ]
     # Each slice of a pass closes with the wait that makes its shot tr / size,
-    # holding the silence the blade ends a repetition on (``Opts.quiet_time``),
+    # holding the silence the blade ends a repetition on (``Opts.segment_dead_time`` plus ``segment_ringdown_time``),
     # which its duration counts.
     quiet = pp.calc_duration(blade.wait_tr) if hasattr(blade, "wait_tr") else 0.0
     waits = {}

@@ -186,7 +186,7 @@ def gre_multiecho2d(
     # slices of a packet sit a packet count apart and neighbours are never
     # excited back to back.
     # The readout holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     raster = system.block_duration_raster

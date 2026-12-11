@@ -1256,7 +1256,7 @@ def fse3d(
         else None
     )
     # The train holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; the closing delay plays it.
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; the closing delay plays it.
     # A playout cuts its segments where the train's packed section ends and
     # where ``NAV`` changes, so the train ends on that silence before the
     # navigators as well.

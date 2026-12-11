@@ -10,6 +10,8 @@ import numpy as np
 
 import pypulseqpp as pp
 
+from ._common import segment_silence
+
 
 def _poly(gradient, span):
     if gradient.type == "trap":
@@ -57,7 +59,7 @@ class RfOverlapLayout:
     selective pulse (``fse.gz_ref``) holds the partition axis through its
     block, so the partition rewinder ends before it.
 
-    Under a system with a quiet time (:class:`~pypulseqpp.Opts`), the train is
+    Under a system with segment dead or ringdown time (:class:`~pypulseqpp.Opts`), the train is
     one packed section (:meth:`~pypulseqpp.Sequence.pack_sections`), from the
     excitation block (``PACK_START``) to the last rewinding block
     (``PACK_END``): an echo with zero encodes and a read lobe shorter than its
@@ -67,7 +69,7 @@ class RfOverlapLayout:
     def __init__(self, fse, overlap, system):
         self.fse = fse
         self.overlap = overlap
-        packs = getattr(system, "quiet_time", 0.0) > 0.0
+        packs = segment_silence(system) > 0.0
         self.pack_start = pp.make_label("PACK_START", "SET", 1) if packs else None
         self.pack_end = pp.make_label("PACK_END", "SET", 1) if packs else None
         raster = system.block_duration_raster

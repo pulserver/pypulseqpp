@@ -144,7 +144,7 @@ def test_a_train_whose_centre_echoes_join_at_rest_is_one_packed_section_under_a_
         grad_raster_time=4e-6,
         adc_raster_time=2e-6,
         block_duration_raster=4e-6,
-        quiet_time=quiet_time,
+        segment_ringdown_time=quiet_time,
     )
     excitation = sequences.SpatialSelectiveExcitation(
         system, 90.0, 0.16, duration_s=0.001, time_bw_product=4.0, is_slab=True
@@ -198,7 +198,8 @@ def test_a_navigated_train_ends_on_its_quiet_time_and_each_repetition_on_one_del
         grad_raster_time=4e-6,
         adc_raster_time=2e-6,
         block_duration_raster=4e-6,
-        quiet_time=108e-6,
+        segment_dead_time=12e-6,
+        segment_ringdown_time=96e-6,
     )
     seq = sequences.fse3D_sequence(
         system=system,
