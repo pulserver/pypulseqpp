@@ -159,6 +159,16 @@ def test_a_pulse_that_cannot_fit_is_refused():
         b1_fitted(system, 1e-3, lambda _: fixed)
 
 
+def test_a_pulse_lengthened_past_its_longest_duration_is_kept_there_above_the_limit():
+    system = pp.Opts(max_b1=5.0)
+    duration, rf = b1_fitted(system, 1e-3, _block(system), longest=2.0e-3)
+    assert duration == pytest.approx(2.0e-3)
+    assert _peak(rf) > _design_limit(system)
+    assert b1_fitted(system, 1e-3, _block(system), longest=5e-3)[0] == pytest.approx(
+        2.62e-3
+    )
+
+
 # --- Modules --------------------------------------------------------------------
 
 
@@ -434,4 +444,40 @@ def test_an_mprage_designs_under_the_7t_limit(name):
     assert max(_rf_peaks(held)) <= _design_limit(system)
     assert held.get_definition("TI")[0] == pytest.approx(
         free.get_definition("TI")[0], abs=20e-6
+    )
+
+
+def _fat_saturation(**limits):
+    return design.FatSaturation(_limits(B0=7.0, **limits)).rf_prep
+
+
+def test_a_fat_saturation_within_the_limit_keeps_its_passband():
+    reference = _fat_saturation()
+    rf = _fat_saturation(max_b1=25.0)
+    assert rf.shape_dur == reference.shape_dur
+
+
+def test_a_fat_saturation_above_the_limit_is_lengthened_down_to_its_narrowest_passband():
+    reference = _fat_saturation()
+    limit = 0.9 * _peak(reference) / GAMMA * 1e6
+    held = _fat_saturation(max_b1=limit)
+    assert reference.shape_dur < held.shape_dur
+    assert _peak(held) <= pp.MAX_B1_DERATE * limit * GAMMA / 1e6 * (1 + 1e-6)
+    narrowest = _fat_saturation(max_b1=0.1)
+    passband = 1e-6 * GAMMA * 7.0 * design.FAT_SAT_MIN_BANDWIDTH_PPM
+    assert narrowest.shape_dur == pytest.approx(2.0 / passband, abs=4e-6)
+    assert len(narrowest.signal) % 2 == 0
+
+
+def test_a_saturation_band_above_the_limit_is_lengthened_at_its_time_bandwidth_product():
+    def band(**limits):
+        return design.SpatialSaturation(_limits(**limits), (0, 1, 0), 0.05, 0.02)
+
+    free, held = band(), band(max_b1=2.0)
+    assert held.rf_prep.shape_dur > free.rf_prep.shape_dur
+    assert _peak(held.rf_prep) <= pp.MAX_B1_DERATE * 2.0 * GAMMA / 1e6 * (1 + 1e-6)
+    # Same slab: the selection amplitude falls as the pulse lengthens.
+    ratio = free.rf_prep.shape_dur / held.rf_prep.shape_dur
+    assert held.gy_sel.amplitude == pytest.approx(
+        free.gy_sel.amplitude * ratio, rel=1e-6
     )

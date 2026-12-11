@@ -94,4 +94,5 @@ on the signal the scan acquires.
 | {obj}`~pypulseqpp.sequences.fat_null_inversion_time` | Period (s), fat T1 (s) | Inversion time (s) | The time after a fat inversion at which fat crosses zero, in the steady state. |
 | {obj}`~pypulseqpp.sequences.FAT_T1_S` | — | 0.37 s | T1 of fat at 3 T. |
 | {obj}`~pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM` | — | 2 ppm | Default passband of the fat saturation, as a span of the field. |
+| {obj}`~pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM` | — | 1.5 ppm | Narrowest passband a peak-B1 limit lengthens the fat saturation to, as a span of the field. |
 | {obj}`~pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM` | — | 2.2 ppm | Default inverted band of the fat inversion, as a span of the field. |

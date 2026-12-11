@@ -25,7 +25,12 @@ from .._module import SequenceModule
 
 
 def b1_fitted(
-    system: Any, duration_s: float, make: Any, *, raster: float | None = None
+    system: Any,
+    duration_s: float,
+    make: Any,
+    *,
+    raster: float | None = None,
+    longest: float | None = None,
 ) -> tuple[float, Any]:
     """Return a duration from ``duration_s`` up at which a pulse fits the derated ``system.max_b1``, and the pulse.
 
@@ -52,6 +57,10 @@ def b1_fitted(
     raster : float, default=None
         Raster a lengthened duration is rounded up to (s);
         ``system.grad_raster_time`` when ``None``.
+    longest : float, default=None
+        Longest duration the pulse may be lengthened to (s), rounded down to
+        ``raster``; the pulse designed there is returned even if it still
+        exceeds the limit. ``None`` for no bound.
 
     Returns
     -------
@@ -62,7 +71,8 @@ def b1_fitted(
     Raises
     ------
     ValueError
-        If the pulse still exceeds the limit after four redesigns.
+        If the pulse still exceeds the limit after four redesigns and no
+        ``longest`` bounds it.
 
     Examples
     --------
@@ -86,15 +96,22 @@ def b1_fitted(
     if limit is None:
         return duration_s, events
     step = float(system.grad_raster_time if raster is None else raster)
+    bound = (
+        None
+        if longest is None
+        else max(float(np.floor(longest / step + 1e-9) * step), duration_s)
+    )
     duration = duration_s
     for attempt in range(5):
         rf = events[0] if isinstance(events, tuple) else events
         peak = float(np.abs(np.asarray(rf.signal)).max())
-        if peak <= limit * (1.0 + 1e-6):
+        if peak <= limit * (1.0 + 1e-6) or duration == bound:
             return duration, events
         if attempt == 4:
             break
         duration = float(np.ceil(duration * peak / limit / step - 1e-9) * step)
+        if bound is not None:
+            duration = min(duration, bound)
         events = make(duration)
     raise ValueError(
         f"the pulse peaks at {peak:.0f} Hz at {duration * 1e3:.2f} ms, above the "
@@ -180,6 +197,10 @@ def adiabatic_fitted(
     raster : float, default=None
         Raster a lengthened duration is rounded up to (s);
         ``system.grad_raster_time`` when ``None``.
+    longest : float, default=None
+        Longest duration the pulse may be lengthened to (s), rounded down to
+        ``raster``; the pulse designed there is returned even if it still
+        exceeds the limit. ``None`` for no bound.
 
     Returns
     -------

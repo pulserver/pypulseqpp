@@ -44,6 +44,7 @@ from .excitation import (
 from .preparation import (
     FAT_INVERSION_BANDWIDTH_PPM,
     FAT_SAT_BANDWIDTH_PPM,
+    FAT_SAT_MIN_BANDWIDTH_PPM,
     FAT_T1_S,
     BlochSiegertPreparation,
     DiffusionPreparation,
@@ -110,6 +111,7 @@ PREPARATION = (
     "DiffusionPreparation",
     "FAT_INVERSION_BANDWIDTH_PPM",
     "FAT_SAT_BANDWIDTH_PPM",
+    "FAT_SAT_MIN_BANDWIDTH_PPM",
     "FAT_T1_S",
     "FatInversion",
     "FatSaturation",

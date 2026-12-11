@@ -11,7 +11,7 @@ import numpy as np
 
 import pypulseqpp as pp
 
-from ..excitation._base import RfModule, rf_reference
+from ..excitation._base import RfModule, b1_fitted, rf_reference
 from ._common import AXES, spoiler_gradients
 
 #: The transform exemptions the pulse block carries: the band is placed in the
@@ -52,10 +52,12 @@ class SpatialSaturation(RfModule):
     flip_angle_deg : float, default=90.0
         Flip angle (degrees).
     duration_s : float, default=0.003
-        Pulse duration (s).
+        Pulse duration (s), lengthened at the flip angle and time-bandwidth
+        product while the pulse peaks above the derated ``system.max_b1``
+        (:func:`~pypulseqpp.sequences.excitation._base.b1_fitted`).
     time_bw_product : float, default=4.0
         Time-bandwidth product; with the duration and thickness it sets the
-        selection amplitude ``time_bw_product / (duration_s * thickness)``
+        selection amplitude ``time_bw_product / (duration * thickness)``
         (Hz/m).
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
@@ -127,15 +129,21 @@ class SpatialSaturation(RfModule):
             )
         normal = normal / np.linalg.norm(normal)
 
-        rf_prep, gz = pp.make_sinc_pulse(
-            np.deg2rad(flip_angle_deg),
-            duration=duration_s,
-            slice_thickness=thickness,
-            time_bw_product=time_bw_product,
-            return_gz=True,
-            use="saturation",
-            system=system,
-        )[:2]
+        _, (rf_prep, gz) = b1_fitted(
+            system,
+            duration_s,
+            lambda duration: tuple(
+                pp.make_sinc_pulse(
+                    np.deg2rad(flip_angle_deg),
+                    duration=duration,
+                    slice_thickness=thickness,
+                    time_bw_product=time_bw_product,
+                    return_gz=True,
+                    use="saturation",
+                    system=system,
+                )[:2]
+            ),
+        )
         # The pulse starts at the dead time, or once the selection gradient is
         # up, whatever the thickness: pypulseq ceils the gradient's delay in
         # floating point and can push the pulse a raster later for some
