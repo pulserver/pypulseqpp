@@ -230,6 +230,78 @@ namespace shaped
                 v = std::min(v, value);
             }
         }
+
+        // Arcs of the samples either side of sample j, the stretch of path it plays.
+        double arc_before(const std::vector<double>& arc, size_t j)
+        {
+            return arc[j ? j - 1 : 0];
+        }
+
+        double arc_after(const std::vector<double>& arc, size_t j)
+        {
+            return arc[std::min(j + 1, arc.size() - 1)];
+        }
+
+        // Lowers the slew limit over the window before every sample whose nerve
+        // response passes the target, by the ratio it passes it by; true when any is.
+        bool lower_slew_for_nerve(const vv3& g, const std::vector<double>& arc,
+                                  const std::vector<double>& grid, const Shaping& shaping,
+                                  long window, double floor, std::vector<double>* slew)
+        {
+            const size_t n = g.size();
+            const std::vector<double> r = nerve_response(g, shaping);
+            std::vector<double> factor(n, 1.0);
+            for (size_t i = 0; i < n; ++i)
+                if (r[i] > kPnsSlack * shaping.pns_target)
+                {
+                    const size_t from = i > static_cast<size_t>(window) ? i - window : 0;
+                    for (size_t j = from; j <= i; ++j)
+                        factor[j] = std::min(factor[j], shaping.pns_target / r[i]);
+                }
+            const PathLimit was{grid, *slew};
+            bool lowered = false;
+            for (size_t j = 0; j < n; ++j)
+            {
+                if (factor[j] >= 1.0)
+                    continue;
+                const double played = v3::norm(g[j] - (j ? g[j - 1] : v3())) / shaping.dt;
+                const double held = std::min(was(arc[j]), std::max(played, floor));
+                lower(grid, slew, arc_before(arc, j), arc_after(arc, j),
+                      std::max(floor, held * factor[j]));
+                lowered = true;
+            }
+            return lowered;
+        }
+
+        // Caps the amplitude limit where a gradient above a band's tolerance
+        // rotates at a frequency in the band, to the amplitude that rotates just
+        // below it; returns the samples found in a band.
+        size_t cap_for_bands(const vv3& g, const std::vector<double>& arc,
+                             const std::vector<double>& grid, const Shaping& shaping,
+                             std::vector<double>* grad)
+        {
+            if (shaping.bands.empty())
+                return 0;
+            const std::vector<double> f = rotation_frequency(g, shaping.dt);
+            size_t hits = 0;
+            for (const Band& band : shaping.bands)
+            {
+                const double below = band.f_min - shaping.margin;
+                if (below <= 0.0)
+                    continue;
+                for (size_t j = 0; j < g.size(); ++j)
+                {
+                    const double amplitude = v3::norm(g[j]);
+                    if (f[j] <= below || f[j] >= band.f_max + shaping.margin ||
+                        amplitude <= band.tolerance)
+                        continue;
+                    ++hits;
+                    lower(grid, grad, arc_before(arc, j), arc_after(arc, j),
+                          0.98 * amplitude * below / f[j]);
+                }
+            }
+            return hits;
+        }
     } // namespace
 
     bool shape(const vv3& samples, const Shaping& shaping, vv3* gradient, int* rounds)
@@ -286,52 +358,9 @@ namespace shaped
             if (round >= shaping.rounds)
                 return true;
 
-            const size_t n = g.size();
-            const auto before = [&](size_t j) { return arc[j ? j - 1 : 0]; };
-            const auto after = [&](size_t j) { return arc[std::min(j + 1, n - 1)]; };
-            bool lowered = false;
-            if (shaping.model != nullptr)
-            {
-                const std::vector<double> r = nerve_response(g, shaping);
-                std::vector<double> factor(n, 1.0);
-                const PathLimit was{grid, slew};
-                for (size_t i = 0; i < n; ++i)
-                    if (r[i] > kPnsSlack * shaping.pns_target)
-                    {
-                        const size_t from = i > static_cast<size_t>(window) ? i - window : 0;
-                        for (size_t j = from; j <= i; ++j)
-                            factor[j] = std::min(factor[j], shaping.pns_target / r[i]);
-                    }
-                for (size_t j = 0; j < n; ++j)
-                {
-                    if (factor[j] >= 1.0)
-                        continue;
-                    const double played = v3::norm(g[j] - (j ? g[j - 1] : v3())) / shaping.dt;
-                    const double here = was(arc[j]);
-                    lower(grid, &slew, before(j), after(j),
-                          std::max(floor, std::min(here, std::max(played, floor)) * factor[j]));
-                    lowered = true;
-                }
-            }
-            size_t hits = 0;
-            if (!shaping.bands.empty())
-            {
-                const std::vector<double> f = rotation_frequency(g, shaping.dt);
-                for (const Band& band : shaping.bands)
-                {
-                    const double below = band.f_min - shaping.margin;
-                    for (size_t j = 0; j < n; ++j)
-                    {
-                        const double amplitude = v3::norm(g[j]);
-                        if (f[j] <= below || f[j] >= band.f_max + shaping.margin ||
-                            amplitude <= band.tolerance || below <= 0.0)
-                            continue;
-                        ++hits;
-                        lower(grid, &grad, before(j), after(j),
-                              0.98 * amplitude * below / f[j]);
-                    }
-                }
-            }
+            const bool lowered = shaping.model != nullptr &&
+                lower_slew_for_nerve(g, arc, grid, shaping, window, floor, &slew);
+            const size_t hits = cap_for_bands(g, arc, grid, shaping, &grad);
             const bool bands_settled = hits == 0 || hits >= last_hits;
             last_hits = hits;
             if (!lowered && bands_settled)
