@@ -455,9 +455,12 @@
     <span class="s2">"apply_system_derates"</span><span class="p">,</span>
     <span class="s2">"cap_system"</span><span class="p">,</span>
     <span class="s2">"default_system"</span><span class="p">,</span>
+    <span class="s2">"module_system"</span><span class="p">,</span>
+    <span class="s2">"with_module_caps"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_copy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span> <span class="k">as</span> <span class="n">_Mapping</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseq</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_pp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq.convert</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span> <span class="k">as</span> <span class="n">_convert</span>
@@ -867,6 +870,95 @@
             <span class="n">kept</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">capped</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"_ceiling_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ceiling</span><span class="p">)</span>
             <span class="nb">setattr</span><span class="p">(</span><span class="n">capped</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"_ceiling_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">ceiling</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">capped</span></div>
+
+
+
+<span class="c1">#: Keywords of :func:`cap_system` a module ceiling may hold.</span>
+<span class="n">_MODULE_CAP_KEYS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">(</span><span class="s2">"max_grad"</span><span class="p">,</span> <span class="s2">"max_slew"</span><span class="p">,</span> <span class="s2">"grad_unit"</span><span class="p">,</span> <span class="s2">"slew_unit"</span><span class="p">,</span> <span class="s2">"max_b1"</span><span class="p">,</span> <span class="s2">"b1_unit"</span><span class="p">)</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="with_module_caps">
+<a class="viewcode-back" href="../../generated/pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">with_module_caps</span><span class="p">(</span>
+    <span class="n">opts</span><span class="p">:</span> <span class="n">_pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">caps</span><span class="p">:</span> <span class="n">_Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span><span class="p">]]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a copy holding ceilings for the sequence modules of the named roles.</span>
+
+<span class="sd">    A module's role is its class name, or the ``role`` it was constructed</span>
+<span class="sd">    with (:class:`~pypulseqpp.sequences.SequenceModule`). A module built on the</span>
+<span class="sd">    copy is designed under :func:`module_system` of its role: the copy's limits</span>
+<span class="sd">    lowered to that role's ceilings. Modules of other roles are designed under</span>
+<span class="sd">    the copy's own limits.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    opts : Opts</span>
+<span class="sd">        System limits. Not modified.</span>
+<span class="sd">    caps : mapping of str to mapping</span>
+<span class="sd">        Per role, keyword arguments of :func:`cap_system`: ``max_grad``,</span>
+<span class="sd">        ``max_slew``, ``max_b1`` and their units. A role ``opts`` already</span>
+<span class="sd">        holds ceilings for has them replaced; the others are kept.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Opts</span>
+<span class="sd">        The copy.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a ceiling names a keyword :func:`cap_system` does not take.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts(max_grad=80, grad_unit="mT/m")</span>
+<span class="sd">    &gt;&gt;&gt; capped = pp.with_module_caps(system, {"LineReadout2D": {"max_grad": 40}})</span>
+<span class="sd">    &gt;&gt;&gt; pp.module_system(capped, "LineReadout2D").max_grad &lt; capped.max_grad</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; pp.module_system(capped, "SpatialSelectiveExcitation") is capped</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">held</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="s2">"module_caps"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
+    <span class="k">for</span> <span class="n">role</span><span class="p">,</span> <span class="n">ceiling</span> <span class="ow">in</span> <span class="n">caps</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">ceiling</span><span class="p">)</span> <span class="o">-</span> <span class="n">_MODULE_CAP_KEYS</span>
+        <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the ceilings of role </span><span class="si">{</span><span class="n">role</span><span class="si">!r}</span><span class="s2"> name </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"which cap_system does not take"</span>
+            <span class="p">)</span>
+        <span class="n">held</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">role</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ceiling</span><span class="p">)</span>
+    <span class="n">capped</span> <span class="o">=</span> <span class="n">_copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span>
+    <span class="n">capped</span><span class="o">.</span><span class="n">module_caps</span> <span class="o">=</span> <span class="n">held</span>
+    <span class="k">return</span> <span class="n">capped</span></div>
+
+
+
+<div class="viewcode-block" id="module_system">
+<a class="viewcode-back" href="../../generated/pypulseqpp.module_system.html#pypulseqpp.module_system">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">module_system</span><span class="p">(</span><span class="n">opts</span><span class="p">:</span> <span class="n">_pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">role</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the limits the sequence modules of ``role`` are designed under.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    opts : Opts</span>
+<span class="sd">        System limits, with the ceilings :func:`with_module_caps` put on them,</span>
+<span class="sd">        if any.</span>
+<span class="sd">    role : str</span>
+<span class="sd">        The module's role: its class name, or the ``role`` it was constructed</span>
+<span class="sd">        with.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Opts</span>
+<span class="sd">        ``opts`` itself where it holds no ceilings for ``role``; otherwise a</span>
+<span class="sd">        copy capped by them (:func:`cap_system`), which keeps the ceilings of</span>
+<span class="sd">        every role.</span>
+<span class="sd">    """</span>
+    <span class="n">ceiling</span> <span class="o">=</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="s2">"module_caps"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">role</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">opts</span> <span class="k">if</span> <span class="n">ceiling</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cap_system</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="o">**</span><span class="n">ceiling</span><span class="p">)</span></div>
 
 </pre></div>
 

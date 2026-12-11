@@ -37,8 +37,8 @@ degrees.
 
 ## System limits
 
-{func}`apply_system_derates` and {func}`cap_system` return copies and do not
-modify their argument.
+{func}`apply_system_derates`, {func}`cap_system` and {func}`with_module_caps`
+return copies and do not modify their argument.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
@@ -46,6 +46,8 @@ modify their argument.
 | {obj}`~pypulseqpp.default_system` | `Opts` or `None` | The argument, or the shared default `Opts` | Default-system resolution. |
 | {obj}`~pypulseqpp.apply_system_derates` | `Opts`, gradient, slew and peak-B1 fractions | `Opts` copy, limits scaled from base values | Derated design limits. |
 | {obj}`~pypulseqpp.cap_system` | `Opts`, gradient, slew and peak-B1 ceilings with their units | `Opts` copy, limits lowered to the ceilings | Capped design limits. |
+| {obj}`~pypulseqpp.with_module_caps` | `Opts`, per module role the gradient, slew and peak-B1 ceilings of `cap_system` | `Opts` copy holding the ceilings by role | Design limits of individual sequence modules. |
+| {obj}`~pypulseqpp.module_system` | `Opts`, module role (class name, or the module's `role`) | The argument, or a copy capped by that role's ceilings | Limits a sequence module is designed under; every module's constructor applies it to its system argument. |
 | {obj}`~pypulseqpp.MAX_GRAD_DERATE` | — | `float` | Default `grad_derate` of `apply_system_derates`. |
 | {obj}`~pypulseqpp.MAX_SLEW_DERATE` | — | `float` | Default `slew_derate` of `apply_system_derates`. |
 | {obj}`~pypulseqpp.MAX_PNS_DERATE` | — | `float` | Fraction of the PNS limit a module's own periodic train is designed to. |

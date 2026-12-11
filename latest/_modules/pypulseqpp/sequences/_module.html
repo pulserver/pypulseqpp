@@ -476,6 +476,19 @@
     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">seen</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_for_role</span><span class="p">(</span><span class="n">role</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Swap the system argument for the limits of ``role`` (:func:`pypulseqpp.module_system`)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Opts</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.._opts</span><span class="w"> </span><span class="kn">import</span> <span class="n">module_system</span>
+
+    <span class="k">if</span> <span class="s2">"system"</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"system"</span><span class="p">],</span> <span class="n">Opts</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">args</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="s2">"system"</span><span class="p">:</span> <span class="n">module_system</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"system"</span><span class="p">],</span> <span class="n">role</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">args</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Opts</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">module_system</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">role</span><span class="p">),</span> <span class="o">*</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span> <span class="n">kwargs</span>
+    <span class="k">return</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span>
+
+
 <span class="c1">#: Docstring sections a module inherits from the modules it is built on. With</span>
 <span class="c1">#: the signature they are the constructor's contract, which a family states</span>
 <span class="c1">#: once and its variants narrow; the description and every other section stay</span>
@@ -649,7 +662,13 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    *args, **kwargs</span>
-<span class="sd">        Forwarded to :meth:`init_module`.</span>
+<span class="sd">        Forwarded to :meth:`init_module`. The system limits, the first</span>
+<span class="sd">        argument or ``system``, are first replaced by</span>
+<span class="sd">        :func:`pypulseqpp.module_system` of the module's role.</span>
+<span class="sd">    role : str, default=None</span>
+<span class="sd">        Keyword only. The name the module's ceilings are looked up by</span>
+<span class="sd">        (:func:`pypulseqpp.with_module_caps`); its class name when None. Two</span>
+<span class="sd">        modules of one class share their ceilings unless one is given a role.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -659,6 +678,8 @@
 <span class="sd">    center : float</span>
 <span class="sd">        Timing reference (s) from the module start, set by the subclass:</span>
 <span class="sd">        typically an RF centre or an echo.</span>
+<span class="sd">    role : str</span>
+<span class="sd">        The name the module's ceilings are looked up by.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -696,7 +717,9 @@
         <span class="bp">cls</span><span class="o">.</span><span class="n">_written_doc</span> <span class="o">=</span> <span class="nb">vars</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__doc__"</span><span class="p">)</span>
         <span class="bp">cls</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">_constructor_doc</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">role</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">role</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">if</span> <span class="n">role</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">role</span><span class="p">)</span>
+        <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_for_role</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_seq</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_played</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>

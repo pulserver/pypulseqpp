@@ -295,6 +295,8 @@ from.
    default_system
    apply_system_derates
    cap_system
+   with_module_caps
+   module_system
    MAX_GRAD_DERATE
    MAX_SLEW_DERATE
    MAX_PNS_DERATE
