@@ -153,7 +153,11 @@ A short ramp needs a larger slew rate to stimulate, $S(\tau) =
 S_{\mathrm{rh}}(1 + c/\tau)$, and the response depends on the slew history, so
 the whole sequence is evaluated from rest. A readout train alternating at echo
 spacing $\Delta t$ concentrates its gradient spectrum at $1/(2\,\Delta t)$: for
-EPI, the echo spacing is what a forbidden band constrains.
+EPI, the echo spacing is what a forbidden band constrains. A spiral or cone
+sweeps its rotation frequency instead, so {func}`~pypulseqpp.traj_to_grad`
+reads the interleaf's own spectrum and, for a band it fails, lowers the
+amplitude where the rotation frequency lies in the band, bending the envelope
+below it; an interleaf whose spectrum passes is left as the limits shape it.
 
 ### Reference-pulse SAR ratios
 

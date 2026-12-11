@@ -150,7 +150,9 @@ namespace
         const std::array<double, 7>& chronaxie,
         double pns_target,
         const std::vector<std::array<double, 3>>& bands,
-        double margin,
+        double spectrum_window,
+        double spectrum_floor,
+        double spectrum_line,
         double gamma,
         int rounds)
     {
@@ -177,7 +179,9 @@ namespace
         shaping.gamma = gamma;
         for (const std::array<double, 3>& band : bands)
             shaping.bands.push_back({band[0], band[1], band[2]});
-        shaping.margin = margin;
+        shaping.spectrum_window = spectrum_window;
+        shaping.spectrum_floor = spectrum_floor;
+        shaping.spectrum_line = spectrum_line;
         shaping.rounds = rounds;
         vv3 gradient;
         int used = 0;
@@ -303,11 +307,14 @@ void pypulseqpp_bind_arbgrad(py::module_& m)
         py::arg("chronaxie") = std::array<double, 7>{},
         py::arg("pns_target") = 1.0,
         py::arg("bands") = std::vector<std::array<double, 3>>{},
-        py::arg("margin") = 50.0,
+        py::arg("spectrum_window") = 20e-3,
+        py::arg("spectrum_floor") = 0.0,
+        py::arg("spectrum_line") = 0.0,
         py::arg("gamma") = 42.576e6,
         py::arg("rounds") = 8,
         "Gradient waveform along sampled k-space coordinates whose slew is lowered "
-        "where a nerve model's response passes pns_target and whose amplitude is "
-        "capped where its rotation frequency falls in a band (f_min, f_max in Hz, "
-        "tolerance in Hz/m).");
+        "where a nerve model's response passes pns_target and which is held out of "
+        "every band (f_min, f_max in Hz, tolerance in Hz/m) its spectrum, read over "
+        "spectrum_window (s), fails: a line above spectrum_floor (Hz/m) in a band "
+        "with no tolerance, or above spectrum_line where the gradient exceeds it.");
 }

@@ -24,8 +24,19 @@ from ._common import AXES as _AXES
 _SPIRAL_DIRECTIONS = ("outward", "inward", "in_out")
 
 
+#: A k-space step this fraction past ``1 / (oversamp * fov)`` is the solver's
+#: rounding of a speed capped at it, and does not shorten the dwell a raster step.
+_DWELL_SLACK = 1.0 + 1e-4
+
+
 def traj2grad(
-    trajectory, system, *, oversampling=8, start_at_zero=True, end_at_zero=True
+    trajectory,
+    system,
+    *,
+    oversampling=8,
+    start_at_zero=True,
+    end_at_zero=True,
+    max_speed=None,
 ):
     """Return the gradient waveform that traces a k-space path within the system limits.
 
@@ -43,6 +54,10 @@ def traj2grad(
     start_at_zero, end_at_zero : bool, default=True
         Start from and end at zero gradient amplitude. False at an endpoint
         where a prewinder or rewinder meets the readout at nonzero amplitude.
+    max_speed : float, default=None
+        Largest k-space speed (Hz/m) the readout's dwell allows,
+        ``1 / (dwell * oversamp * fov)``: the amplitude is capped there, which
+        slows only the stretches that would outrun the dwell.
 
     Returns
     -------
@@ -51,6 +66,9 @@ def traj2grad(
         third column is zero for a 2D path.
     """
     trajectory = np.atleast_2d(np.asarray(trajectory, dtype=float))
+    if max_speed is not None and max_speed < system.max_grad:
+        system = copy.copy(system)
+        system.max_grad = float(max_speed)
     gradient, _ = pp.traj_to_grad(
         trajectory.T,
         system=system,
@@ -498,9 +516,12 @@ class Arbitrary(NonCartesianGradient):
     """Base interleaf from a caller-supplied 2D or 3D k-space path.
 
     A path not starting at k = 0 gets prewinders, and one not ending there
-    gets rewinders. The readout is stretched to last at least its sample count
-    over ``bandwidth_hz_px``, and the dwell is the longest on the ADC raster
-    that fits the samples in it.
+    gets rewinders. The gradient amplitude is capped at the k-space speed that
+    keeps adjacent samples within ``1 / (oversamp * fov)`` at a dwell of
+    ``1 / bandwidth_hz_px``, the field of view being ``matrix / (2 kmax)``,
+    which slows only the stretches that would exceed it. The readout is then
+    stretched to last at least its sample count over ``bandwidth_hz_px``, and
+    the dwell is the longest on the ADC raster that fits the samples in it.
 
     Parameters
     ----------
@@ -616,12 +637,16 @@ class Arbitrary(NonCartesianGradient):
         has_pre = not np.allclose(k_start, 0.0, atol=1e-12)
         has_rew = not np.allclose(path[-1], 0.0, atol=1e-12)
         n_adc = max(2, round(n * oversamp))
+        # The path's field of view is matrix / (2 kmax), so a dwell of
+        # 1 / bandwidth allows a k-space speed of 2 kmax bandwidth / n_adc.
+        kmax = float(np.max(np.linalg.norm(path, axis=1)))
         gradient = traj2grad(
             path,
             system,
             oversampling=solver_oversampling,
             start_at_zero=not has_pre,
             end_at_zero=not has_rew,
+            max_speed=2.0 * kmax * float(bandwidth_hz_px) / n_adc if kmax > 0 else None,
         )[:, : path.shape[1]]
         gradient = _stretch_gradient(
             gradient, n_adc / bandwidth_hz_px, system.grad_raster_time
@@ -735,9 +760,11 @@ class Spiral(NonCartesianGradient):
     samples like two outward ones.
 
     The dwell is ``1 / bandwidth_hz_px`` floored to the ADC raster.
-    Where the time-optimal arm would put adjacent samples more than
-    ``1 / (oversamp * fov)`` apart at that dwell, the arm is slowed rather
-    than the bandwidth raised. The ADC fills the arm with whole samples.
+    Adjacent samples stay within ``1 / (oversamp * fov)`` of each other at
+    that dwell: the arm is designed with its gradient amplitude capped at
+    ``bandwidth_hz_px / (oversamp * fov)`` (Hz/m), which slows only the
+    stretches the time-optimal arm would play faster, rather than raising
+    the bandwidth. The ADC fills the arm with whole samples.
 
     Parameters
     ----------
@@ -892,10 +919,8 @@ class Spiral(NonCartesianGradient):
             oversampling=solver_oversampling,
             start_at_zero=True,
             end_at_zero=False,
+            max_speed=float(bandwidth_hz_px) / (fov_m * float(oversamp)),
         )[:, :2]
-        # Adjacent samples may be no further apart than 1 / (oversamp * fov),
-        # so at the requested dwell the arm may traverse k no faster than
-        # that; where the time-optimal arm is faster, stretch it.
         speed = float(np.max(np.linalg.norm(grad_out, axis=1)))
         stretch = max(1.0, speed * fov_m * float(oversamp) / float(bandwidth_hz_px))
         grad_out = _stretch_gradient(
@@ -949,7 +974,8 @@ class Spiral(NonCartesianGradient):
         )
         dwell = max(
             float(system.adc_raster_time),
-            math.floor(dwell / system.adc_raster_time + 1e-12) * system.adc_raster_time,
+            math.floor(dwell / system.adc_raster_time * _DWELL_SLACK)
+            * system.adc_raster_time,
         )
         n_adc = _adc_samples(
             system,
@@ -1007,12 +1033,13 @@ class Rosette(NonCartesianGradient):
         The ramps at each end can make the first and last crossing intervals
         differ slightly from the mean.
     bandwidth_hz_px : float, default=250000.0
-        Requested ADC sampling rate ``1 / dwell`` (Hz). The step limit and
-        the ADC raster can only shorten the dwell, so the realised rate can be
+        Requested ADC sampling rate ``1 / dwell`` (Hz). The gradient amplitude
+        is capped at ``bandwidth_hz_px / (oversamp * fov)`` (Hz/m), which slows
+        only the stretches that would exceed the step limit at that dwell; the
+        ADC raster can still shorten the dwell, so the realised rate can be
         higher.
     oversamp : float, default=1.0
-        ADC oversampling; tightens the step limit without changing the
-        gradient.
+        ADC oversampling; tightens the step limit.
     axes : tuple of str, default=('x', 'y')
         Channels of the path's two components.
     solver_oversampling : int, default=8
@@ -1116,6 +1143,7 @@ class Rosette(NonCartesianGradient):
             oversampling=solver_oversampling,
             start_at_zero=True,
             end_at_zero=True,
+            max_speed=float(bandwidth_hz_px) / (fov_m * float(oversamp)),
         )[:, :2]
         raster = float(system.grad_raster_time)
         min_read_duration = gradient.shape[0] * raster
@@ -1142,7 +1170,7 @@ class Rosette(NonCartesianGradient):
         # samples into every petal, so the ADC covers every petal even when the
         # gradient and ADC rasters differ.
         dwell = (
-            math.floor(max_dwell / system.adc_raster_time + 1e-12)
+            math.floor(max_dwell / system.adc_raster_time * _DWELL_SLACK)
             * system.adc_raster_time
         )
         dwell = max(float(system.adc_raster_time), dwell)

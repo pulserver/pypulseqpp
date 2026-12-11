@@ -1,5 +1,7 @@
 #include "shaped_mag.h"
 
+#include "pulseq/resonance.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -242,65 +244,165 @@ namespace shaped
             return arc[std::min(j + 1, arc.size() - 1)];
         }
 
+        // Running minimum, then running mean, over `width` samples centred on
+        // each: every value ends at or below the one it replaces, and the
+        // result changes by at most the step it eases over `width` samples.
+        std::vector<double> ease(const std::vector<double>& target, long width)
+        {
+            const size_t n = target.size();
+            if (width < 2 || n < 2)
+                return target;
+            const size_t half = static_cast<size_t>(width / 2);
+            std::vector<double> low(n);
+            for (size_t i = 0; i < n; ++i)
+            {
+                const size_t from = i > half ? i - half : 0;
+                const size_t to = std::min(n - 1, i + half);
+                low[i] = *std::min_element(target.begin() + static_cast<std::ptrdiff_t>(from),
+                                           target.begin() + static_cast<std::ptrdiff_t>(to) + 1);
+            }
+            std::vector<double> sum(n + 1, 0.0);
+            for (size_t i = 0; i < n; ++i)
+                sum[i + 1] = sum[i] + low[i];
+            std::vector<double> eased(n);
+            for (size_t i = 0; i < n; ++i)
+            {
+                const size_t from = i > half ? i - half : 0;
+                const size_t to = std::min(n - 1, i + half);
+                eased[i] = (sum[to + 1] - sum[from]) / static_cast<double>(to + 1 - from);
+            }
+            return eased;
+        }
+
+        // Lowers `limit` along the stretch each sample plays to the eased
+        // `target`, where that is below what the limit holds there.
+        void lower_eased(const std::vector<double>& target, const std::vector<double>& arc,
+                         const std::vector<double>& grid, long width, double floor,
+                         std::vector<double>* limit)
+        {
+            const PathLimit was{grid, *limit};
+            const std::vector<double> eased = ease(target, width);
+            for (size_t j = 0; j < eased.size(); ++j)
+                if (eased[j] < was(arc[j]))
+                    lower(grid, limit, arc_before(arc, j), arc_after(arc, j),
+                          std::max(floor, eased[j]));
+        }
+
         // Lowers the slew limit over the window before every sample whose nerve
         // response passes the target, by the ratio it passes it by; true when any is.
         bool lower_slew_for_nerve(const vv3& g, const std::vector<double>& arc,
                                   const std::vector<double>& grid, const Shaping& shaping,
-                                  long window, double floor, std::vector<double>* slew)
+                                  long window, long width, double floor,
+                                  std::vector<double>* slew)
         {
             const size_t n = g.size();
             const std::vector<double> r = nerve_response(g, shaping);
             std::vector<double> factor(n, 1.0);
+            bool lowered = false;
             for (size_t i = 0; i < n; ++i)
                 if (r[i] > kPnsSlack * shaping.pns_target)
                 {
+                    lowered = true;
                     const size_t from = i > static_cast<size_t>(window) ? i - window : 0;
                     for (size_t j = from; j <= i; ++j)
                         factor[j] = std::min(factor[j], shaping.pns_target / r[i]);
                 }
+            if (!lowered)
+                return false;
             const PathLimit was{grid, *slew};
-            bool lowered = false;
+            std::vector<double> target(n);
             for (size_t j = 0; j < n; ++j)
             {
+                target[j] = was(arc[j]);
                 if (factor[j] >= 1.0)
                     continue;
                 const double played = v3::norm(g[j] - (j ? g[j - 1] : v3())) / shaping.dt;
-                const double held = std::min(was(arc[j]), std::max(played, floor));
-                lower(grid, slew, arc_before(arc, j), arc_after(arc, j),
-                      std::max(floor, held * factor[j]));
-                lowered = true;
+                const double held = std::min(target[j], std::max(played, floor));
+                target[j] = std::max(floor, held * factor[j]);
             }
-            return lowered;
+            lower_eased(target, arc, grid, width, floor, slew);
+            return true;
         }
 
         // Caps the amplitude limit where a gradient above a band's tolerance
-        // rotates at a frequency in the band, to the amplitude that rotates just
-        // below it; returns the samples found in a band.
+        // rotates at a frequency in the band, widened by `widen` (negative for
+        // a band not held), to the amplitude that rotates just below it;
+        // returns the samples found in a band.
         size_t cap_for_bands(const vv3& g, const std::vector<double>& arc,
                              const std::vector<double>& grid, const Shaping& shaping,
+                             const std::vector<double>& widen, long width,
                              std::vector<double>* grad)
         {
-            if (shaping.bands.empty())
-                return 0;
             const std::vector<double> f = rotation_frequency(g, shaping.dt);
+            const PathLimit was{grid, *grad};
+            std::vector<double> target(g.size());
+            for (size_t j = 0; j < g.size(); ++j)
+                target[j] = was(arc[j]);
             size_t hits = 0;
-            for (const Band& band : shaping.bands)
+            for (size_t b = 0; b < shaping.bands.size(); ++b)
             {
-                const double below = band.f_min - shaping.margin;
+                if (widen[b] < 0.0)
+                    continue;
+                const Band& band = shaping.bands[b];
+                const double below = band.f_min - widen[b];
                 if (below <= 0.0)
                     continue;
                 for (size_t j = 0; j < g.size(); ++j)
                 {
                     const double amplitude = v3::norm(g[j]);
-                    if (f[j] <= below || f[j] >= band.f_max + shaping.margin ||
+                    if (f[j] <= below || f[j] >= band.f_max + widen[b] ||
                         amplitude <= band.tolerance)
                         continue;
                     ++hits;
-                    lower(grid, grad, arc_before(arc, j), arc_after(arc, j),
-                          0.98 * amplitude * below / f[j]);
+                    target[j] = std::min(target[j], 0.98 * amplitude * below / f[j]);
                 }
             }
+            if (hits)
+                lower_eased(target, arc, grid, width, 0.0, grad);
             return hits;
+        }
+
+        // Failing windows per band of the waveform's spectrum, every band on every axis.
+        std::vector<int64_t> failing_windows(const vv3& g, const Shaping& shaping)
+        {
+            pulseq::Sequence seq;
+            seq.set_rasters(1e-6, shaping.dt, 100e-9, shaping.dt);
+            pulseq::Block block;
+            block.duration = static_cast<double>(g.size()) * shaping.dt;
+            int32_t* channel[3] = {&block.gx, &block.gy, &block.gz};
+            std::vector<double> wave(g.size());
+            for (int a = 0; a < 3; ++a)
+            {
+                double peak = 0.0;
+                for (const v3& sample : g)
+                    peak = std::max(peak, std::fabs(sample[a]));
+                if (peak == 0.0)
+                    continue;
+                for (size_t n = 0; n < g.size(); ++n)
+                    wave[n] = g[n][a] / peak;
+                const int shape = seq.register_raw_shape(wave.data(), static_cast<int>(wave.size()));
+                const double row[pulseq::ARB_WIDTH] = {
+                    peak, g.front()[a], g.back()[a], static_cast<double>(shape), 0.0, 0.0};
+                *channel[a] = seq.register_arbitrary(row);
+            }
+            if (!block.gx && !block.gy && !block.gz)
+                return std::vector<int64_t>(shaping.bands.size(), 0);
+            seq.compress_shapes();
+            seq.add_block(block);
+            std::vector<pulseq::ForbiddenBand> guarded;
+            for (const Band& band : shaping.bands)
+            {
+                pulseq::ForbiddenBand one;
+                one.f_min = band.f_min;
+                one.f_max = band.f_max;
+                one.threshold = band.tolerance > 0.0 ? shaping.spectrum_line : shaping.spectrum_floor;
+                one.gradient_limit = band.tolerance > 0.0 ? band.tolerance : 0.0;
+                guarded.push_back(one);
+            }
+            pulseq::ResonanceOptions options;
+            options.window = shaping.spectrum_window;
+            options.stride = 0.5 * shaping.spectrum_window;
+            return pulseq::mech_resonance(seq, guarded, options).band_violations;
         }
     } // namespace
 
@@ -371,24 +473,56 @@ namespace shaped
         std::vector<double> grad(grid.size(), shaping.max_grad);
         const double floor = shaping.slew_floor * shaping.max_slew;
         const long window = nerve_window(shaping);
-        size_t last_hits = SIZE_MAX;
-        for (int round = 1;; ++round)
+        const long width = std::lround(shaping.slew_ease / shaping.dt);
+        const long band_width = std::lround(shaping.band_ease / shaping.dt);
+        std::vector<double> widen(shaping.bands.size(), -1.0);
+        std::vector<double> arc;
+        vv3 best;
+        int64_t best_failing = 0;
+        *rounds = 0;
+        const int reads = shaping.bands.empty() ? 1 : std::max(1, shaping.band_rounds);
+        for (int read = 0; read < reads; ++read)
         {
-            *rounds = round;
-            std::vector<double> arc;
-            if (!played(path, PathLimit{grid, slew}, PathLimit{grid, grad}, shaping, gradient,
-                        &arc))
-                return false;
-            if (round >= shaping.rounds)
+            size_t last_hits = SIZE_MAX;
+            for (int round = 1;; ++round)
+            {
+                ++*rounds;
+                if (!played(path, PathLimit{grid, slew}, PathLimit{grid, grad}, shaping, gradient,
+                            &arc))
+                    return false;
+                if (round >= shaping.rounds)
+                    break;
+                const bool lowered = shaping.model != nullptr &&
+                    lower_slew_for_nerve(*gradient, arc, grid, shaping, window, width, floor,
+                                         &slew);
+                const size_t hits =
+                    cap_for_bands(*gradient, arc, grid, shaping, widen, band_width, &grad);
+                const bool bands_settled = hits == 0 || hits >= last_hits;
+                last_hits = hits;
+                if (!lowered && bands_settled)
+                    break;
+            }
+            if (shaping.bands.empty())
                 return true;
-            const bool lowered = shaping.model != nullptr &&
-                lower_slew_for_nerve(*gradient, arc, grid, shaping, window, floor, &slew);
-            const size_t hits = cap_for_bands(*gradient, arc, grid, shaping, &grad);
-            const bool bands_settled = hits == 0 || hits >= last_hits;
-            last_hits = hits;
-            if (!lowered && bands_settled)
-                return true;
+            const std::vector<int64_t> failing = failing_windows(*gradient, shaping);
+            int64_t total = 0;
+            for (int64_t count : failing)
+                total += count;
+            if (best.empty() || total < best_failing ||
+                (total == best_failing && gradient->size() < best.size()))
+            {
+                best = *gradient;
+                best_failing = total;
+            }
+            if (total == 0)
+                break;
+            for (size_t b = 0; b < failing.size(); ++b)
+                if (failing[b] > 0)
+                    widen[b] = widen[b] < 0.0 ? shaping.widen_first : widen[b] + shaping.widen_step;
+            cap_for_bands(*gradient, arc, grid, shaping, widen, band_width, &grad);
         }
+        *gradient = best;
+        return true;
     }
 
 } // namespace shaped
