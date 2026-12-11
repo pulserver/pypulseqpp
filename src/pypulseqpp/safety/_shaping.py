@@ -177,10 +177,15 @@ def pns_limited_slew(
         (s1, r1), (s2, r2) = readings[-2], readings[-1]
         proposed = math.nan
         if r1 != r2 and s1 != s2:
-            x = (r2 - r1) / (r1 / s1 - r2 / s2)
-            amplitude = r1 * (s1 + x) / s1
-            if x > 0.0 and amplitude > target:
-                proposed = 0.995 * target * x / (amplitude - target)
+            bend = r1 / s1 - r2 / s2
+            if abs(bend) <= 1e-12 * abs(r1 / s1):
+                # A response proportional to the slew rate: x is unbounded.
+                proposed = 0.995 * target * s2 / r2
+            else:
+                x = (r2 - r1) / bend
+                amplitude = r1 * (s1 + x) / s1
+                if x > 0.0 and amplitude > target:
+                    proposed = 0.995 * target * x / (amplitude - target)
         slew = proposed if low < proposed < high else 0.5 * (low + high)
     floor = 0.25 * slew_max if slew_min is None else float(slew_min)
     return max(low, floor)

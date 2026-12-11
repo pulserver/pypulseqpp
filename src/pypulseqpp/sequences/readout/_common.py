@@ -8,6 +8,7 @@ __all__ = [
     "as_tuple",
     "gradient_end",
     "left_align_rephaser",
+    "make_wave",
     "present",
     "quiet_delay",
     "solve_delay",
@@ -15,6 +16,7 @@ __all__ = [
     "wave_channels",
 ]
 
+import copy
 from typing import Any
 
 import numpy as np
@@ -292,6 +294,49 @@ WAVE_MODES = {
     "partition": (None, "z"),
     "both": ("y", "z"),
 }
+
+
+def make_wave(system, flat_time, cycles, amplitude, *, sine, cosine, delay):
+    """Wave-encoding gradients of :func:`pypulseqpp.make_wave_gradients`, held under the nerve target.
+
+    Under ``system.pns_model`` the wave is designed at the slew rate
+    :func:`pypulseqpp.safety.pns_limited_slew` finds for it, which lowers its
+    amplitude, ``amplitude`` being an upper bound; ``cycles`` is kept, and a
+    wave whose frequency lies in a forbidden band is left to the sequence's
+    resonance check.
+
+    Returns
+    -------
+    tuple
+        ``(sine event, cosine event, peak amplitude in T/m)``, an event
+        ``None`` where its channel is.
+    """
+    from pypulseqpp import safety
+
+    def designed(limits):
+        return pp.make_wave_gradients(
+            flat_time,
+            cycles,
+            amplitude,
+            sine_channel=sine,
+            cosine_channel=cosine,
+            delay=delay,
+            return_amplitude=True,
+            system=limits,
+        )
+
+    if getattr(system, "pns_model", None) is not None:
+
+        def played(slew):
+            limits = copy.copy(system)
+            limits.max_slew = slew
+            return [tuple(event for event in designed(limits)[:2] if event is not None)]
+
+        slew = safety.pns_limited_slew(played, system)
+        if slew < system.max_slew:
+            system = copy.copy(system)
+            system.max_slew = slew
+    return designed(system)
 
 
 def wave_channels(mode: str) -> tuple:

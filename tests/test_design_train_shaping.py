@@ -167,3 +167,20 @@ def test_an_spsp_design_whose_train_lies_in_a_band_is_passed_over_for_the_next(
 
     assert moved.n_subpulses != plain.n_subpulses
     assert everywhere.n_subpulses == plain.n_subpulses
+
+
+def test_a_wave_under_a_nerve_model_lowers_its_amplitude_and_keeps_its_cycles(system):
+    from pypulseqpp.sequences.readout._common import make_wave
+
+    def wave(limits):
+        return make_wave(limits, 10e-3, 8, 0.03, sine="y", cosine="z", delay=0.0)
+
+    plain_y, _, plain_peak = wave(system)
+    gy, gz, peak = wave(with_safety(system, pns_model=MODEL, pns_limit=0.8))
+    sequence = pp.Sequence(system)
+    sequence.add_block(gy, gz)
+    _, found = safety.check_pns(sequence, MODEL, system=system)
+
+    assert peak < plain_peak
+    assert found.peak.value <= 1.02 * pp.MAX_PNS_DERATE * 0.8
+    assert pp.calc_duration(gy) == pp.calc_duration(plain_y)
