@@ -465,61 +465,107 @@ namespace shaped
         }
     } // namespace
 
+    namespace
+    {
+        // The limits along the path a design is solved under, lowered from read to read.
+        struct Design
+        {
+            Spline_TrajFunc& path;
+            const Shaping& shaping;
+            std::vector<double> grid;
+            std::vector<double> slew;
+            std::vector<double> grad;
+            /** Per band, how far it is widened on each side (Hz); negative while not held. */
+            std::vector<double> widen;
+            std::vector<double> arc;
+            double floor;
+            long window;
+            long slew_width;
+            long band_width;
+
+            Design(Spline_TrajFunc& p, const Shaping& s, size_t samples)
+                : path(p),
+                  shaping(s),
+                  grid(arc_grid(p, samples)),
+                  slew(grid.size(), s.max_slew),
+                  grad(grid.size(), s.max_grad),
+                  widen(s.bands.size(), -1.0),
+                  floor(s.slew_floor * s.max_slew),
+                  window(nerve_window(s)),
+                  slew_width(std::lround(s.slew_ease / s.dt)),
+                  band_width(std::lround(s.band_ease / s.dt))
+            {
+            }
+
+            // Solves under the limits and lowers them, round by round, until
+            // neither the nerve response nor a held band lowers them again.
+            bool settle(vv3* gradient, int* rounds)
+            {
+                size_t last_hits = SIZE_MAX;
+                for (int round = 1;; ++round)
+                {
+                    ++*rounds;
+                    if (!played(path, PathLimit{grid, slew}, PathLimit{grid, grad}, shaping,
+                                gradient, &arc))
+                        return false;
+                    if (round >= shaping.rounds)
+                        return true;
+                    const bool lowered = shaping.model != nullptr &&
+                        lower_slew_for_nerve(*gradient, arc, grid, shaping, window, slew_width,
+                                             floor, &slew);
+                    const size_t hits = hold_bands(*gradient);
+                    const bool bands_settled = hits == 0 || hits >= last_hits;
+                    last_hits = hits;
+                    if (!lowered && bands_settled)
+                        return true;
+                }
+            }
+
+            size_t hold_bands(const vv3& gradient)
+            {
+                return cap_for_bands(gradient, arc, grid, shaping, widen, band_width, &grad);
+            }
+
+            // Widens every band `gradient` fails and returns its failing windows.
+            int64_t widen_failing(const vv3& gradient)
+            {
+                const std::vector<int64_t> failing = failing_windows(gradient, shaping);
+                int64_t total = 0;
+                for (size_t b = 0; b < failing.size(); ++b)
+                {
+                    if (failing[b] == 0)
+                        continue;
+                    total += failing[b];
+                    widen[b] = widen[b] < 0.0 ? shaping.widen_first : widen[b] + shaping.widen_step;
+                }
+                return total;
+            }
+        };
+    } // namespace
+
     bool shape(const vv3& samples, const Shaping& shaping, vv3* gradient, int* rounds)
     {
         Spline_TrajFunc path(samples);
-        const std::vector<double> grid = arc_grid(path, samples.size());
-        std::vector<double> slew(grid.size(), shaping.max_slew);
-        std::vector<double> grad(grid.size(), shaping.max_grad);
-        const double floor = shaping.slew_floor * shaping.max_slew;
-        const long window = nerve_window(shaping);
-        const long width = std::lround(shaping.slew_ease / shaping.dt);
-        const long band_width = std::lround(shaping.band_ease / shaping.dt);
-        std::vector<double> widen(shaping.bands.size(), -1.0);
-        std::vector<double> arc;
+        Design design(path, shaping, samples.size());
+        *rounds = 0;
+        if (shaping.bands.empty())
+            return design.settle(gradient, rounds);
         vv3 best;
         int64_t best_failing = 0;
-        *rounds = 0;
-        const int reads = shaping.bands.empty() ? 1 : std::max(1, shaping.band_rounds);
-        for (int read = 0; read < reads; ++read)
+        for (int read = 0; read < std::max(1, shaping.band_rounds); ++read)
         {
-            size_t last_hits = SIZE_MAX;
-            for (int round = 1;; ++round)
-            {
-                ++*rounds;
-                if (!played(path, PathLimit{grid, slew}, PathLimit{grid, grad}, shaping, gradient,
-                            &arc))
-                    return false;
-                if (round >= shaping.rounds)
-                    break;
-                const bool lowered = shaping.model != nullptr &&
-                    lower_slew_for_nerve(*gradient, arc, grid, shaping, window, width, floor,
-                                         &slew);
-                const size_t hits =
-                    cap_for_bands(*gradient, arc, grid, shaping, widen, band_width, &grad);
-                const bool bands_settled = hits == 0 || hits >= last_hits;
-                last_hits = hits;
-                if (!lowered && bands_settled)
-                    break;
-            }
-            if (shaping.bands.empty())
-                return true;
-            const std::vector<int64_t> failing = failing_windows(*gradient, shaping);
-            int64_t total = 0;
-            for (int64_t count : failing)
-                total += count;
-            if (best.empty() || total < best_failing ||
-                (total == best_failing && gradient->size() < best.size()))
+            if (!design.settle(gradient, rounds))
+                return false;
+            const int64_t failing = design.widen_failing(*gradient);
+            if (best.empty() || failing < best_failing ||
+                (failing == best_failing && gradient->size() < best.size()))
             {
                 best = *gradient;
-                best_failing = total;
+                best_failing = failing;
             }
-            if (total == 0)
+            if (failing == 0)
                 break;
-            for (size_t b = 0; b < failing.size(); ++b)
-                if (failing[b] > 0)
-                    widen[b] = widen[b] < 0.0 ? shaping.widen_first : widen[b] + shaping.widen_step;
-            cap_for_bands(*gradient, arc, grid, shaping, widen, band_width, &grad);
+            design.hold_bands(*gradient);
         }
         *gradient = best;
         return true;
