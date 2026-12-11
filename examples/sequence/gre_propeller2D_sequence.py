@@ -149,7 +149,7 @@ def gre_propeller2d(
     raster = system.block_duration_raster
     spoil = pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
     # The readout holds the silence it ends a repetition on
-    # (``Opts.quiet_time``) in its duration; each shot plays it in the delay
+    # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = ro.duration + spoil + raster

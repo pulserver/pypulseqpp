@@ -34,8 +34,12 @@ jobs:
           name: pypulseqpp-docs-pdf
           path: docs/build/pypulseqpp-docs.pdf
 
+  # Publishes once the Linux and Windows wheels and the sdist exist, whether or
+  # not the macOS runner delivered; a rerun adds the macOS wheels to the same
+  # version (skip-existing).
   publish-to-pypi:
     needs: [build]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -48,10 +52,17 @@ jobs:
           pattern: "{wheels-*,sdist}"
           path: dist
           merge-multiple: true
+      - run: ls dist/*manylinux*.whl dist/*win_amd64.whl dist/*.tar.gz
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+          # PyPI attestations go through sigstore's transparency log; an
+          # outage there would block the release.
+          attestations: false
 
   github-release:
     needs: [publish-to-pypi, docs]
+    if: ${{ !cancelled() && needs.publish-to-pypi.result == 'success' && needs.docs.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release
@@ -67,6 +78,7 @@ jobs:
           name: pypulseqpp-docs-pdf
           path: dist
       - uses: sigstore/gh-action-sigstore-python@v3.5.0
+        continue-on-error: true
         with:
           inputs: |
             ./dist/*.tar.gz

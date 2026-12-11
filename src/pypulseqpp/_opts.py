@@ -50,14 +50,21 @@ class Opts(_pp.Opts):
     excitation and refocusing modules lengthen a pulse that would exceed
     :data:`MAX_B1_DERATE` of it.
 
-    ``quiet_time`` is the silence, in s, a readout module ends each repetition
-    on, and each shell of a ZTE readout: no gradient in the last
-    ``quiet_time``, no RF pulse within ``rf_busy_time`` more and no readout
-    sample within ``adc_busy_time`` more. A scanner that pauses between the
-    stored segments it plays back to back needs it at their joins, and the
-    modules' shortest TR includes it; under it, a 3D fast-spin-echo train is
-    also marked as one packed section (:meth:`Sequence.pack_sections`). Zero,
-    the default, asks for none.
+    ``segment_dead_time`` and ``segment_ringdown_time`` are the scanner's
+    dead time at the start of a stored segment and ringdown at its end, in s,
+    as pge2 names them. ``rf_ssp_clearance`` and ``adc_ssp_clearance`` are the
+    shortest distance, in s, the scanner keeps between an RF pulse or a
+    readout sample and an SSP-bearing sequencer event (a segment edge, a variable delay, a
+    trigger output). Unlike ``rf_dead_time``, ``rf_ringdown_time`` and
+    ``adc_dead_time``, which every block must leave, they bind only next to
+    such an event. The modules end each repetition, and each shell of a ZTE
+    readout, on the segment silence: no gradient in its last
+    ``segment_dead_time + segment_ringdown_time``, no RF pulse within
+    ``rf_ssp_clearance`` more and no readout sample within ``adc_ssp_clearance`` more.
+    A scanner that plays stored segments back to back needs it at their
+    joins, and the modules' shortest TR includes it; under it, a 3D
+    fast-spin-echo train is also marked as one packed section
+    (:meth:`Sequence.pack_sections`). Zero, the default, asks for none.
 
     ``pns_model`` (a :class:`~pypulseqpp.safety.ChronaxieModel` or a SAFE
     description, as :func:`~pypulseqpp.safety.check_pns` takes it), its
@@ -75,7 +82,7 @@ class Opts(_pp.Opts):
     ------
     ValueError
         If ``max_b1`` is not positive or ``b1_unit`` is not one listed, or a
-        quiet or busy time is negative, or ``pns_limit`` is not positive.
+        segment time or SSP clearance is negative, or ``pns_limit`` is not positive.
 
     Examples
     --------
@@ -109,9 +116,10 @@ class Opts(_pp.Opts):
         B0: float | None = None,
         max_b1: float | None = None,
         b1_unit: str = "uT",
-        quiet_time: float = 0.0,
-        rf_busy_time: float = 0.0,
-        adc_busy_time: float = 0.0,
+        segment_dead_time: float = 0.0,
+        segment_ringdown_time: float = 0.0,
+        rf_ssp_clearance: float = 0.0,
+        adc_ssp_clearance: float = 0.0,
         pns_model=None,
         pns_limit: float = 1.0,
         forbidden_bands=(),
@@ -138,11 +146,22 @@ class Opts(_pp.Opts):
             B0=B0,
         )
         self.max_b1 = None if max_b1 is None else _b1_to_hz(max_b1, b1_unit, self.gamma)
-        if min(quiet_time, rf_busy_time, adc_busy_time) < 0.0:
-            raise ValueError("quiet_time and the busy times must not be negative")
-        self.quiet_time = float(quiet_time)
-        self.rf_busy_time = float(rf_busy_time)
-        self.adc_busy_time = float(adc_busy_time)
+        if (
+            min(
+                segment_dead_time,
+                segment_ringdown_time,
+                rf_ssp_clearance,
+                adc_ssp_clearance,
+            )
+            < 0.0
+        ):
+            raise ValueError(
+                "the segment times and SSP clearances must not be negative"
+            )
+        self.segment_dead_time = float(segment_dead_time)
+        self.segment_ringdown_time = float(segment_ringdown_time)
+        self.rf_ssp_clearance = float(rf_ssp_clearance)
+        self.adc_ssp_clearance = float(adc_ssp_clearance)
         if not float(pns_limit) > 0.0:
             raise ValueError("pns_limit must be positive")
         self.pns_model = pns_model

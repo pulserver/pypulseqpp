@@ -1,4 +1,4 @@
-"""The silence a readout module ends each repetition on, ``Opts.quiet_time``."""
+"""The silence a readout module ends each repetition on, ``Opts.segment_dead_time`` plus ``segment_ringdown_time``."""
 
 from __future__ import annotations
 
@@ -25,9 +25,9 @@ def _system(quiet: float = 0.0) -> pp.Opts:
         rf_dead_time=100e-6,
         rf_ringdown_time=20e-6,
         adc_dead_time=10e-6,
-        quiet_time=quiet,
-        rf_busy_time=RF_BUSY,
-        adc_busy_time=ADC_BUSY,
+        segment_ringdown_time=quiet,
+        rf_ssp_clearance=RF_BUSY,
+        adc_ssp_clearance=ADC_BUSY,
     )
 
 
@@ -64,11 +64,11 @@ def _line(system: pp.Opts, **kwargs) -> design.LineReadout3D:
     )
 
 
-def test_a_negative_quiet_or_busy_time_is_refused():
+def test_a_negative_segment_time_or_ssp_clearance_is_refused():
     with pytest.raises(ValueError, match="must not be negative"):
-        pp.Opts(quiet_time=-1e-6)
+        pp.Opts(segment_ringdown_time=-1e-6)
     with pytest.raises(ValueError, match="must not be negative"):
-        pp.Opts(adc_busy_time=-1e-6)
+        pp.Opts(adc_ssp_clearance=-1e-6)
 
 
 def test_the_shortest_line_repetition_ends_on_the_quiet_time():
@@ -131,7 +131,7 @@ def _zte(system: pp.Opts) -> design.ZteReadout:
     return design.ZteReadout(system, rf, fov=0.2, matrix=32, n_shots=8)
 
 
-def test_a_zte_shell_ends_its_last_sample_the_busy_and_quiet_times_before_its_end():
+def test_a_zte_shell_ends_its_last_sample_the_ssp_clearance_and_segment_times_before_its_end():
     plain = _zte(_system())
     quiet = _zte(_system(QUIET))
 
