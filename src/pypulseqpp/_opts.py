@@ -52,12 +52,18 @@ class Opts(_pp.Opts):
 
     ``segment_dead_time`` and ``segment_ringdown_time`` are the scanner's
     dead time at the start of a stored segment and ringdown at its end, in s,
-    as pge2 names them; their sum is the silence a readout module ends each
-    repetition on, and each shell of a ZTE readout: no gradient in its last
-    stretch, no RF pulse within ``rf_busy_time`` more and no readout sample
-    within ``adc_busy_time`` more. A scanner that plays stored segments back
-    to back needs it at their joins, and the modules' shortest TR includes it;
-    under it, a 3D fast-spin-echo train is also marked as one packed section
+    as pge2 names them. ``rf_busy_time`` and ``adc_busy_time`` are the
+    shortest distance, in s, the scanner keeps between an RF pulse or a
+    readout sample and a sequencer event (a segment edge, a variable delay, a
+    trigger output). Unlike ``rf_dead_time``, ``rf_ringdown_time`` and
+    ``adc_dead_time``, which every block must leave, they bind only next to
+    such an event. The modules end each repetition, and each shell of a ZTE
+    readout, on the segment silence: no gradient in its last
+    ``segment_dead_time + segment_ringdown_time``, no RF pulse within
+    ``rf_busy_time`` more and no readout sample within ``adc_busy_time`` more.
+    A scanner that plays stored segments back to back needs it at their
+    joins, and the modules' shortest TR includes it; under it, a 3D
+    fast-spin-echo train is also marked as one packed section
     (:meth:`Sequence.pack_sections`). Zero, the default, asks for none.
 
     ``pns_model`` (a :class:`~pypulseqpp.safety.ChronaxieModel` or a SAFE
