@@ -455,7 +455,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..excitation._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfModule</span><span class="p">,</span> <span class="n">rf_reference</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..excitation._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfModule</span><span class="p">,</span> <span class="n">b1_fitted</span><span class="p">,</span> <span class="n">rf_reference</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AXES</span><span class="p">,</span> <span class="n">spoiler_gradients</span>
 
 <span class="c1">#: The transform exemptions the pulse block carries: the band is placed in the</span>
@@ -498,10 +498,12 @@
 <span class="sd">    flip_angle_deg : float, default=90.0</span>
 <span class="sd">        Flip angle (degrees).</span>
 <span class="sd">    duration_s : float, default=0.003</span>
-<span class="sd">        Pulse duration (s).</span>
+<span class="sd">        Pulse duration (s), lengthened at the flip angle and time-bandwidth</span>
+<span class="sd">        product while the pulse peaks above the derated ``system.max_b1``</span>
+<span class="sd">        (:func:`~pypulseqpp.sequences.excitation._base.b1_fitted`).</span>
 <span class="sd">    time_bw_product : float, default=4.0</span>
 <span class="sd">        Time-bandwidth product; with the duration and thickness it sets the</span>
-<span class="sd">        selection amplitude ``time_bw_product / (duration_s * thickness)``</span>
+<span class="sd">        selection amplitude ``time_bw_product / (duration * thickness)``</span>
 <span class="sd">        (Hz/m).</span>
 <span class="sd">    spoiling_cycles : float, default=4.0</span>
 <span class="sd">        Cycles of dephasing of each spoiler across ``voxel_size_m``.</span>
@@ -575,15 +577,21 @@
             <span class="p">)</span>
         <span class="n">normal</span> <span class="o">=</span> <span class="n">normal</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">normal</span><span class="p">)</span>
 
-        <span class="n">rf_prep</span><span class="p">,</span> <span class="n">gz</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">flip_angle_deg</span><span class="p">),</span>
-            <span class="n">duration</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
-            <span class="n">slice_thickness</span><span class="o">=</span><span class="n">thickness</span><span class="p">,</span>
-            <span class="n">time_bw_product</span><span class="o">=</span><span class="n">time_bw_product</span><span class="p">,</span>
-            <span class="n">return_gz</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">use</span><span class="o">=</span><span class="s2">"saturation"</span><span class="p">,</span>
-            <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
-        <span class="p">)[:</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">_</span><span class="p">,</span> <span class="p">(</span><span class="n">rf_prep</span><span class="p">,</span> <span class="n">gz</span><span class="p">)</span> <span class="o">=</span> <span class="n">b1_fitted</span><span class="p">(</span>
+            <span class="n">system</span><span class="p">,</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+            <span class="k">lambda</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">flip_angle_deg</span><span class="p">),</span>
+                    <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+                    <span class="n">slice_thickness</span><span class="o">=</span><span class="n">thickness</span><span class="p">,</span>
+                    <span class="n">time_bw_product</span><span class="o">=</span><span class="n">time_bw_product</span><span class="p">,</span>
+                    <span class="n">return_gz</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                    <span class="n">use</span><span class="o">=</span><span class="s2">"saturation"</span><span class="p">,</span>
+                    <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+                <span class="p">)[:</span><span class="mi">2</span><span class="p">]</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
         <span class="c1"># The pulse starts at the dead time, or once the selection gradient is</span>
         <span class="c1"># up, whatever the thickness: pypulseq ceils the gradient's delay in</span>
         <span class="c1"># floating point and can push the pulse a raster later for some</span>

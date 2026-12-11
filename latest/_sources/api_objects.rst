@@ -274,6 +274,7 @@ from.
    fat_null_inversion_time
    FAT_T1_S
    FAT_SAT_BANDWIDTH_PPM
+   FAT_SAT_MIN_BANDWIDTH_PPM
    FAT_INVERSION_BANDWIDTH_PPM
 
 .. currentmodule:: pypulseqpp

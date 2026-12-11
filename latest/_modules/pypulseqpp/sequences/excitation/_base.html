@@ -469,7 +469,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">b1_fitted</span><span class="p">(</span>
-    <span class="n">system</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">make</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">raster</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">system</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">duration_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">make</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">raster</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">longest</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return a duration from ``duration_s`` up at which a pulse fits the derated ``system.max_b1``, and the pulse.</span>
 
@@ -496,6 +501,10 @@
 <span class="sd">    raster : float, default=None</span>
 <span class="sd">        Raster a lengthened duration is rounded up to (s);</span>
 <span class="sd">        ``system.grad_raster_time`` when ``None``.</span>
+<span class="sd">    longest : float, default=None</span>
+<span class="sd">        Longest duration the pulse may be lengthened to (s), rounded down to</span>
+<span class="sd">        ``raster``; the pulse designed there is returned even if it still</span>
+<span class="sd">        exceeds the limit. ``None`` for no bound.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -506,7 +515,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the pulse still exceeds the limit after four redesigns.</span>
+<span class="sd">        If the pulse still exceeds the limit after four redesigns and no</span>
+<span class="sd">        ``longest`` bounds it.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -530,15 +540,22 @@
     <span class="k">if</span> <span class="n">limit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">duration_s</span><span class="p">,</span> <span class="n">events</span>
     <span class="n">step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span> <span class="k">if</span> <span class="n">raster</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">raster</span><span class="p">)</span>
+    <span class="n">bound</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">longest</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="k">else</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">longest</span> <span class="o">/</span> <span class="n">step</span> <span class="o">+</span> <span class="mf">1e-9</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span><span class="p">),</span> <span class="n">duration_s</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">duration</span> <span class="o">=</span> <span class="n">duration_s</span>
     <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
         <span class="n">rf</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="n">events</span>
         <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rf</span><span class="o">.</span><span class="n">signal</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="k">if</span> <span class="n">peak</span> <span class="o">&lt;=</span> <span class="n">limit</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">peak</span> <span class="o">&lt;=</span> <span class="n">limit</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="ow">or</span> <span class="n">duration</span> <span class="o">==</span> <span class="n">bound</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">duration</span><span class="p">,</span> <span class="n">events</span>
         <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
             <span class="k">break</span>
         <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">duration</span> <span class="o">*</span> <span class="n">peak</span> <span class="o">/</span> <span class="n">limit</span> <span class="o">/</span> <span class="n">step</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">bound</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">duration</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">bound</span><span class="p">)</span>
         <span class="n">events</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"the pulse peaks at </span><span class="si">{</span><span class="n">peak</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz at </span><span class="si">{</span><span class="n">duration</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms, above the "</span>
@@ -624,6 +641,10 @@
 <span class="sd">    raster : float, default=None</span>
 <span class="sd">        Raster a lengthened duration is rounded up to (s);</span>
 <span class="sd">        ``system.grad_raster_time`` when ``None``.</span>
+<span class="sd">    longest : float, default=None</span>
+<span class="sd">        Longest duration the pulse may be lengthened to (s), rounded down to</span>
+<span class="sd">        ``raster``; the pulse designed there is returned even if it still</span>
+<span class="sd">        exceeds the limit. ``None`` for no bound.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

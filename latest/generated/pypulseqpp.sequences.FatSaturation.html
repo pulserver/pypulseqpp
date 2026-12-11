@@ -533,7 +533,13 @@ which an interpreter resolves against the field of the scan.</p></li>
 <li><p><strong>flip_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=110.0</em>) – Saturation flip angle (degrees).</p></li>
 <li><p><strong>bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Spectral passband (Hz); <code class="docutils literal notranslate"><span class="pre">FAT_SAT_BANDWIDTH_PPM</span></code> of <code class="docutils literal notranslate"><span class="pre">system.B0</span></code>
 when not given. The pulse lasts <code class="docutils literal notranslate"><span class="pre">time_bw_product</span> <span class="pre">/</span> <span class="pre">bandwidth_hz</span></code>,
-rounded up to an even number of RF raster samples.</p></li>
+rounded up to an even number of RF raster samples, and is lengthened
+at its flip angle and time-bandwidth product while it peaks above the
+derated <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>, down to a passband of
+<code class="docutils literal notranslate"><span class="pre">min_bandwidth_hz</span></code>, where it is kept above the limit.</p></li>
+<li><p><strong>min_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Narrowest passband a peak-B1 limit lengthens the pulse to (Hz);
+<code class="docutils literal notranslate"><span class="pre">FAT_SAT_MIN_BANDWIDTH_PPM</span></code> of <code class="docutils literal notranslate"><span class="pre">system.B0</span></code> when not given, and
+never wider than <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code>.</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Time-bandwidth product.</p></li>
 <li><p><strong>spoiling_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Cycles of dephasing of each spoiler across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>.</p></li>
 <li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Length the dephasing is counted over (m).</p></li>
