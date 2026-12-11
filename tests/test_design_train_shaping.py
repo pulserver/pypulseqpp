@@ -124,3 +124,46 @@ def test_the_read_train_is_held_under_the_nerve_target_while_the_prewinder_keeps
     # The second block holds the read prewinder, designed under the full slew rate.
     prewinder = shaped.seq.get_block(2).gx
     assert slew(prewinder) > 1.5 * slew(shaped.gx[0])
+
+
+@pytest.fixture
+def system_3t():
+    return pp.Opts(
+        max_grad=40, grad_unit="mT/m", max_slew=200, slew_unit="T/m/s", B0=3.0
+    )
+
+
+def test_a_thin_spsp_slab_takes_the_ramp_slew_that_keeps_its_train_under_the_nerve_target(
+    system_3t,
+):
+    plain = design.make_excitation(system_3t, "spsp", 12.0, 0.02)
+    shaped = design.make_excitation(
+        with_safety(system_3t, pns_model=MODEL, pns_limit=0.8), "spsp", 12.0, 0.02
+    )
+    _, before = safety.check_pns(plain.seq, MODEL, system=system_3t)
+    _, after = safety.check_pns(shaped.seq, MODEL, system=system_3t)
+
+    assert before.peak.value > 0.8
+    assert after.peak.value <= 1.02 * pp.MAX_PNS_DERATE * 0.8
+    assert shaped.n_subpulses == plain.n_subpulses
+
+
+def test_an_spsp_design_whose_train_lies_in_a_band_is_passed_over_for_the_next(
+    system_3t,
+):
+    plain = design.make_excitation(system_3t, "spsp", 12.0, 0.12)
+    moved = design.make_excitation(
+        with_safety(system_3t, forbidden_bands=(band(650.0, 800.0),)),
+        "spsp",
+        12.0,
+        0.12,
+    )
+    everywhere = design.make_excitation(
+        with_safety(system_3t, forbidden_bands=(band(100.0, 5000.0),)),
+        "spsp",
+        12.0,
+        0.12,
+    )
+
+    assert moved.n_subpulses != plain.n_subpulses
+    assert everywhere.n_subpulses == plain.n_subpulses

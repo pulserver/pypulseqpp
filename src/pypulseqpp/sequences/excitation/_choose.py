@@ -4,8 +4,13 @@ from __future__ import annotations
 
 __all__ = ["EXCITATIONS", "make_excitation"]
 
+import copy
 import math
 from typing import Any
+
+import numpy as np
+
+from pypulseqpp import safety
 
 from .nonselective import NonSelectiveExcitation
 from .selective import SpatialSelectiveExcitation
@@ -90,7 +95,12 @@ def make_excitation(
         The ``'spsp'`` pulse is the first design of ``SPSP_DESIGNS`` whose
         spectral envelope fits ``SPSP_MAX_ENVELOPE_S`` and whose
         slab-selection ramps the slew allows; where no envelope fits, the
-        designs are tried shortest envelope first.
+        designs are tried shortest envelope first. Under ``system.pns_model``
+        each design's ramps take the slew rate that keeps the subpulse train
+        under the nerve target; under ``system.forbidden_bands`` a design
+        whose alternating gradient puts its fundamental, ``1 / (2 lobe)``, or
+        third harmonic in a band is passed over for the next, and taken only
+        when every design does.
 
     Returns
     -------
@@ -136,24 +146,81 @@ def make_excitation(
         else tuple(spatial_time_bw_product)
     )
     designs = spsp_designs(abs(fat_offset_hz))
+    refusal = None
+    in_band = None
     for spatial_time_bw, (n_subpulses, spectral_time_bw_product) in (
         (t, d) for t in spatial for d in designs
     ):
-        try:
+
+        def design(
+            limits, n=n_subpulses, spectral=spectral_time_bw_product, t=spatial_time_bw
+        ):
             return SpspExcitation(
-                system,
+                limits,
                 flip_angle_deg,
                 thickness_m=thickness_m,
                 spectral_bandwidth_hz=abs(fat_offset_hz),
-                n_subpulses=n_subpulses,
-                spectral_time_bw_product=spectral_time_bw_product,
-                spatial_time_bw_product=spatial_time_bw,
+                n_subpulses=n,
+                spectral_time_bw_product=spectral,
+                spatial_time_bw_product=t,
                 timing_thickness_m=spsp_timing_thickness_m,
                 is_slab=True,
             )
+
+        try:
+            excitation = design(_spsp_system(system, design))
         except ValueError as error:
             refusal = error
+            continue
+        raster = system.grad_raster_time
+        lobe = raster * round(
+            spectral_time_bw_product / (abs(fat_offset_hz) * n_subpulses) / raster
+        )
+        if not _drives_a_band(system, excitation, lobe):
+            return excitation
+        in_band = in_band or excitation
+    if in_band is not None:
+        return in_band
     raise refusal
+
+
+def _spsp_system(system, design):
+    """Return ``system`` at the slew rate whose subpulse train stays under the nerve target.
+
+    The lowest slew rate tried is the one the design's ramps still fit at.
+    """
+    if getattr(system, "pns_model", None) is None:
+        return system
+
+    def limited(slew):
+        limits = copy.copy(system)
+        limits.max_slew = slew
+        return limits
+
+    lowest = 0.25 * system.max_slew
+    while lowest < system.max_slew:
+        try:
+            design(limited(lowest))
+            break
+        except ValueError:
+            lowest = min(system.max_slew, 1.25 * lowest)
+    slew = safety.pns_limited_slew(
+        lambda slew: [(design(limited(slew)).gz,)], system, slew_min=lowest
+    )
+    return system if slew >= system.max_slew else limited(slew)
+
+
+def _drives_a_band(system, excitation, lobe: float) -> bool:
+    """Whether the subpulse train, lobes of ``lobe`` seconds, puts its fundamental or third harmonic in a forbidden band."""
+    bands = tuple(getattr(system, "forbidden_bands", ()))
+    if not bands:
+        return False
+    peak = float(np.max(np.abs(excitation.gz.waveform))) / system.gamma * 1e3
+    fundamental = 1.0 / (2.0 * lobe)
+    allowed = safety.allowed_frequency(
+        fundamental, bands, harmonics=(1, 3), amplitude=4.0 / math.pi * peak
+    )
+    return allowed < fundamental
 
 
 def spsp_designs(spectral_bandwidth_hz: float) -> list[tuple[int, float]]:
