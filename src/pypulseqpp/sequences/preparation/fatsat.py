@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     "FAT_INVERSION_BANDWIDTH_PPM",
     "FAT_SAT_BANDWIDTH_PPM",
+    "FAT_SAT_MIN_BANDWIDTH_PPM",
     "FAT_T1_S",
     "FatInversion",
     "FatSaturation",
@@ -19,7 +20,7 @@ import numpy as np
 import pypulseqpp as pp
 
 from ..._adiabatic import HYPSEC_MU
-from ..excitation._base import RfModule, adiabatic_fitted, rf_reference
+from ..excitation._base import RfModule, adiabatic_fitted, b1_fitted, rf_reference
 from ._common import spoiler_gradients
 
 #: Main fat resonance relative to water (ppm); negative, because fat precesses
@@ -30,6 +31,11 @@ FAT_SHIFT_PPM = -3.45
 #: fat that the head's own field moves by a few hundred hertz at 7 T, and
 #: still clear of water.
 FAT_SAT_BANDWIDTH_PPM = 2.0
+
+#: Narrowest passband (ppm of the field) a peak-B1 limit lengthens the
+#: saturation to: 1.5 ppm still holds the main fat peak where the head's own
+#: field moves it by up to 0.75 ppm, a few hundred hertz at 7 T.
+FAT_SAT_MIN_BANDWIDTH_PPM = 1.5
 
 #: Inverted band of the fat inversion (ppm of the field): the methylene peaks
 #: from -3.8 to -2.6 ppm with the head's field spread on either side.
@@ -141,7 +147,14 @@ class FatSaturation(RfModule):
     bandwidth_hz : float or None, default=None
         Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0``
         when not given. The pulse lasts ``time_bw_product / bandwidth_hz``,
-        rounded up to an even number of RF raster samples.
+        rounded up to an even number of RF raster samples, and is lengthened
+        at its flip angle and time-bandwidth product while it peaks above the
+        derated ``system.max_b1``, down to a passband of
+        ``min_bandwidth_hz``, where it is kept above the limit.
+    min_bandwidth_hz : float or None, default=None
+        Narrowest passband a peak-B1 limit lengthens the pulse to (Hz);
+        ``FAT_SAT_MIN_BANDWIDTH_PPM`` of ``system.B0`` when not given, and
+        never wider than ``bandwidth_hz``.
     time_bw_product : float, default=2.0
         Time-bandwidth product.
     spoiling_cycles : float, default=4.0
@@ -203,14 +216,21 @@ class FatSaturation(RfModule):
         freq_offset_ppm: float = FAT_SHIFT_PPM,
         flip_angle_deg: float = 110.0,
         bandwidth_hz: float | None = None,
+        min_bandwidth_hz: float | None = None,
         time_bw_product: float = 2.0,
         spoiling_cycles: float = 4.0,
         voxel_size_m: float = 1e-3,
     ) -> None:
         if bandwidth_hz is None:
             bandwidth_hz = 1e-6 * system.gamma * system.B0 * FAT_SAT_BANDWIDTH_PPM
-        if bandwidth_hz <= 0 or time_bw_product <= 0:
-            raise ValueError("bandwidth_hz and time_bw_product must be positive")
+        if min_bandwidth_hz is None:
+            min_bandwidth_hz = (
+                1e-6 * system.gamma * system.B0 * FAT_SAT_MIN_BANDWIDTH_PPM
+            )
+        if bandwidth_hz <= 0 or min_bandwidth_hz <= 0 or time_bw_product <= 0:
+            raise ValueError(
+                "bandwidth_hz, min_bandwidth_hz and time_bw_product must be positive"
+            )
         if voxel_size_m <= 0:
             raise ValueError("voxel_size_m must be positive")
         if spoiling_cycles <= 0:
@@ -219,19 +239,26 @@ class FatSaturation(RfModule):
                 "tipped over stays in the transverse plane and is read with the water"
             )
 
+        pair = 2 * system.rf_raster_time
         samples = 2 * math.ceil(
             time_bw_product / bandwidth_hz / system.rf_raster_time / 2
         )
-        rf_prep = pp.make_slr_pulse(
-            np.deg2rad(flip_angle_deg),
-            duration=samples * system.rf_raster_time,
-            slice_thickness=0.0,
-            time_bw_product=time_bw_product,
-            pulse_type="sat",
-            freq_ppm=freq_offset_ppm,
-            return_gz=False,
-            use="saturation",
-            system=system,
+        _, rf_prep = b1_fitted(
+            system,
+            samples * system.rf_raster_time,
+            lambda duration: pp.make_slr_pulse(
+                np.deg2rad(flip_angle_deg),
+                duration=duration,
+                slice_thickness=0.0,
+                time_bw_product=time_bw_product,
+                pulse_type="sat",
+                freq_ppm=freq_offset_ppm,
+                return_gz=False,
+                use="saturation",
+                system=system,
+            ),
+            raster=pair,
+            longest=time_bw_product / min(min_bandwidth_hz, bandwidth_hz),
         )
         gx_spoil, gy_spoil, gz_spoil = spoiler_gradients(
             system, spoiling_cycles, voxel_size_m
