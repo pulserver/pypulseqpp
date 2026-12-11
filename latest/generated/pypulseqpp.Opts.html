@@ -533,14 +533,21 @@ Hz (gamma B1) after conversion from <code class="docutils literal notranslate"><
 <code class="docutils literal notranslate"><span class="pre">mT</span></code>, <code class="docutils literal notranslate"><span class="pre">uT</span></code> (the default) and <code class="docutils literal notranslate"><span class="pre">G</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> sets no limit. The
 excitation and refocusing modules lengthen a pulse that would exceed
 <a class="reference internal" href="pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a> of it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">quiet_time</span></code> is the silence, in s, a readout module ends each repetition
-on, and each shell of a ZTE readout: no gradient in the last
-<code class="docutils literal notranslate"><span class="pre">quiet_time</span></code>, no RF pulse within <code class="docutils literal notranslate"><span class="pre">rf_busy_time</span></code> more and no readout
-sample within <code class="docutils literal notranslate"><span class="pre">adc_busy_time</span></code> more. A scanner that pauses between the
-stored segments it plays back to back needs it at their joins, and the
-modules’ shortest TR includes it; under it, a 3D fast-spin-echo train is
-also marked as one packed section (<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). Zero,
-the default, asks for none.</p>
+<p><code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code> are the scanner’s
+dead time at the start of a stored segment and ringdown at its end, in s,
+as pge2 names them. <code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> are the
+shortest distance, in s, the scanner keeps between an RF pulse or a
+readout sample and an SSP-bearing sequencer event (a segment edge, a variable delay, a
+trigger output). Unlike <code class="docutils literal notranslate"><span class="pre">rf_dead_time</span></code>, <code class="docutils literal notranslate"><span class="pre">rf_ringdown_time</span></code> and
+<code class="docutils literal notranslate"><span class="pre">adc_dead_time</span></code>, which every block must leave, they bind only next to
+such an event. The modules end each repetition, and each shell of a ZTE
+readout, on the segment silence: no gradient in its last
+<code class="docutils literal notranslate"><span class="pre">segment_dead_time</span> <span class="pre">+</span> <span class="pre">segment_ringdown_time</span></code>, no RF pulse within
+<code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> more and no readout sample within <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> more.
+A scanner that plays stored segments back to back needs it at their
+joins, and the modules’ shortest TR includes it; under it, a 3D
+fast-spin-echo train is also marked as one packed section
+(<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). Zero, the default, asks for none.</p>
 <p><code class="docutils literal notranslate"><span class="pre">pns_model</span></code> (a <a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a> or a SAFE
 description, as <a class="reference internal" href="pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a> takes it), its
 <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> (largest response, as a fraction of threshold) and
@@ -554,7 +561,7 @@ set_as_default or reset_default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> is not positive or <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code> is not one listed, or a
-    quiet or busy time is negative, or <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> is not positive.</p>
+    segment time or SSP clearance is negative, or <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> is not positive.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

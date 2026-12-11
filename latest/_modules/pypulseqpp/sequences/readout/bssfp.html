@@ -456,7 +456,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._module</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequenceModule</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_tuple</span><span class="p">,</span> <span class="n">present</span><span class="p">,</span> <span class="n">solve_delay</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_tuple</span><span class="p">,</span> <span class="n">present</span><span class="p">,</span> <span class="n">segment_silence</span><span class="p">,</span> <span class="n">solve_delay</span>
 
 <span class="c1">#: Fraction of ``max_grad`` the readout plateau may reach.</span>
 <span class="n">_READOUT_GRAD_MARGIN</span> <span class="o">=</span> <span class="mf">0.8</span>
@@ -791,17 +791,13 @@
         <span class="c1"># pulse centre is after the echo, which is one equation between the two</span>
         <span class="c1"># windows either side of the excitation block. The rewinders end the</span>
         <span class="c1"># system's quiet time before the next excitation, and the last sample</span>
-        <span class="c1"># that and its busy time before it, so the encode window grows by as</span>
+        <span class="c1"># that and its SSP clearance before it, so the encode window grows by as</span>
         <span class="c1"># much as the rewind window does.</span>
         <span class="n">offset</span> <span class="o">=</span> <span class="p">(</span><span class="n">flat_span</span> <span class="o">-</span> <span class="n">readout_duration</span><span class="p">)</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">rf_center</span> <span class="o">-</span> <span class="n">excite_span</span>
-        <span class="n">quiet</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="mf">0.0</span>
-            <span class="k">if</span> <span class="n">bridge</span>
-            <span class="k">else</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"quiet_time"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">raster</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">quiet</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">bridge</span> <span class="k">else</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span><span class="n">segment_silence</span><span class="p">(</span><span class="n">system</span><span class="p">),</span> <span class="n">raster</span><span class="p">)</span>
         <span class="n">after_adc</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">quiet</span>
-            <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"adc_busy_time"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+            <span class="o">+</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"adc_ssp_clearance"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
             <span class="o">-</span> <span class="p">(</span><span class="n">flat_span</span> <span class="o">-</span> <span class="n">n_samples</span> <span class="o">*</span> <span class="n">dwell</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="n">rewind_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
