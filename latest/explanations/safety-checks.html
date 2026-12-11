@@ -657,7 +657,11 @@ at <code class="docutils literal notranslate"><span class="pre">max_grad</span><
 S_{\mathrm{rh}}(1 + c/\tau)\)</span>, and the response depends on the slew history, so
 the whole sequence is evaluated from rest. A readout train alternating at echo
 spacing <span class="math notranslate nohighlight">\(\Delta t\)</span> concentrates its gradient spectrum at <span class="math notranslate nohighlight">\(1/(2\,\Delta t)\)</span>: for
-EPI, the echo spacing is what a forbidden band constrains.</p>
+EPI, the echo spacing is what a forbidden band constrains. A spiral or cone
+sweeps its rotation frequency instead, so <a class="reference internal" href="../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a>
+reads the interleaf’s own spectrum and, for a band it fails, lowers the
+amplitude where the rotation frequency lies in the band, bending the envelope
+below it; an interleaf whose spectrum passes is left as the limits shape it.</p>
 </section>
 <section id="reference-pulse-sar-ratios">
 <h3>Reference-pulse SAR ratios<a class="headerlink" href="#reference-pulse-sar-ratios" title="Link to this heading">#</a></h3>

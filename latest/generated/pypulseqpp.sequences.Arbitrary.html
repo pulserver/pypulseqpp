@@ -523,9 +523,12 @@
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient" title="pypulseqpp.sequences.readout._trajectories.NonCartesianGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></p>
 <p>Base interleaf from a caller-supplied 2D or 3D k-space path.</p>
 <p>A path not starting at k = 0 gets prewinders, and one not ending there
-gets rewinders. The readout is stretched to last at least its sample count
-over <code class="docutils literal notranslate"><span class="pre">bandwidth_hz_px</span></code>, and the dwell is the longest on the ADC raster
-that fits the samples in it.</p>
+gets rewinders. The gradient amplitude is capped at the k-space speed that
+keeps adjacent samples within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> at a dwell of
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">bandwidth_hz_px</span></code>, the field of view being <code class="docutils literal notranslate"><span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">kmax)</span></code>,
+which slows only the stretches that would exceed it. The readout is then
+stretched to last at least its sample count over <code class="docutils literal notranslate"><span class="pre">bandwidth_hz_px</span></code>, and
+the dwell is the longest on the ADC raster that fits the samples in it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

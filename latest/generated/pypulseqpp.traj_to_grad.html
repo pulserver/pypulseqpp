@@ -536,13 +536,13 @@ raster and are differentiated without limit enforcement.</p>
 <code class="docutils literal notranslate"><span class="pre">raster_time</span></code> is omitted, the raster. Not limiting when
 <code class="docutils literal notranslate"><span class="pre">time_optimal</span></code> is false. With a <code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, the slew rate is
 lowered locally, over the three chronaxies before any sample whose
-nerve response passes <code class="docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span> <span class="pre">*</span> <span class="pre">pns_limit</span></code>; with
-<code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>, the amplitude is capped where the gradient
-vector’s rotation frequency, <code class="docutils literal notranslate"><span class="pre">|g</span> <span class="pre">x</span> <span class="pre">dg/dt|</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi</span> <span class="pre">|g|^2)</span></code>, lies in a
-band and the amplitude exceeds the band’s tolerance, so a spiral or
-cone passes below the band. Both hold under any rotation of the
-waveform. A path whose spectral lines are set by a repeating period
-(a rosette) clears a band by its period, not here.</p></li>
+nerve response passes <code class="docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span> <span class="pre">*</span> <span class="pre">pns_limit</span></code>, which holds
+under any rotation of the waveform. With <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>, the
+waveform’s spectrum is read over 20 ms windows on every axis; a band
+it fails then caps the amplitude where the gradient vector’s rotation
+frequency, <code class="docutils literal notranslate"><span class="pre">|g</span> <span class="pre">x</span> <span class="pre">dg/dt|</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi</span> <span class="pre">|g|^2)</span></code>, lies in the band, and the
+band is widened on both sides until the spectrum passes. A band the
+waveform already passes leaves it unchanged.</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Path-resampling factor the solver works at; read only when
 <code class="docutils literal notranslate"><span class="pre">time_optimal</span></code>.</p></li>
 <li><p><strong>start_at_zero</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Ramp the waveform up from and back down to zero amplitude; read only

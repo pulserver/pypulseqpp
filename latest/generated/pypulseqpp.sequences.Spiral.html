@@ -530,9 +530,11 @@ with rewinders), <code class="docutils literal notranslate"><span class="pre">&q
 <code class="docutils literal notranslate"><span class="pre">&quot;in_out&quot;</span></code> arm is designed for twice the interleaf counts, so one arm
 samples like two outward ones.</p>
 <p>The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">bandwidth_hz_px</span></code> floored to the ADC raster.
-Where the time-optimal arm would put adjacent samples more than
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> apart at that dwell, the arm is slowed rather
-than the bandwidth raised. The ADC fills the arm with whole samples.</p>
+Adjacent samples stay within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> of each other at
+that dwell: the arm is designed with its gradient amplitude capped at
+<code class="docutils literal notranslate"><span class="pre">bandwidth_hz_px</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> (Hz/m), which slows only the
+stretches the time-optimal arm would play faster, rather than raising
+the bandwidth. The ADC fills the arm with whole samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

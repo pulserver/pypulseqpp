@@ -248,8 +248,8 @@ has to wind through it at the Nyquist pitch.
 
  .. code-block:: none
 
-    twisting radial    968 samples, readout  3.88 ms, interleaf  4.62 ms
-    spiral            1100 samples, readout  4.42 ms, interleaf  5.04 ms
+    twisting radial    968 samples, readout 24.46 ms, interleaf 25.02 ms
+    spiral             988 samples, readout  3.98 ms, interleaf  4.66 ms
     transition radius 11.6 of 290.9 1/m
 
 
@@ -305,7 +305,7 @@ Repetition
  .. code-block:: none
 
     events: adc, gx, gy, gz, gz_reph, gz_spoil, rf
-    TE 2.080 ms over a 9.980 ms repetition
+    TE 2.080 ms over a 30.380 ms repetition
 
 
 
@@ -349,7 +349,7 @@ designed once and stored once; only the rotation changes from shot to shot.
 
  .. code-block:: none
 
-    48 blocks, 159.7 ms, timing True
+    48 blocks, 486.1 ms, timing True
 
 
 
@@ -412,7 +412,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.267 seconds)
+   **Total running time of the script:** (0 minutes 0.320 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_08_twisting_radial_readout.py:

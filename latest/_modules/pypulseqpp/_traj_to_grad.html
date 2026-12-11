@@ -492,13 +492,13 @@
 <span class="sd">        ``raster_time`` is omitted, the raster. Not limiting when</span>
 <span class="sd">        ``time_optimal`` is false. With a ``pns_model``, the slew rate is</span>
 <span class="sd">        lowered locally, over the three chronaxies before any sample whose</span>
-<span class="sd">        nerve response passes ``MAX_PNS_DERATE * pns_limit``; with</span>
-<span class="sd">        ``forbidden_bands``, the amplitude is capped where the gradient</span>
-<span class="sd">        vector's rotation frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in a</span>
-<span class="sd">        band and the amplitude exceeds the band's tolerance, so a spiral or</span>
-<span class="sd">        cone passes below the band. Both hold under any rotation of the</span>
-<span class="sd">        waveform. A path whose spectral lines are set by a repeating period</span>
-<span class="sd">        (a rosette) clears a band by its period, not here.</span>
+<span class="sd">        nerve response passes ``MAX_PNS_DERATE * pns_limit``, which holds</span>
+<span class="sd">        under any rotation of the waveform. With ``forbidden_bands``, the</span>
+<span class="sd">        waveform's spectrum is read over 20 ms windows on every axis; a band</span>
+<span class="sd">        it fails then caps the amplitude where the gradient vector's rotation</span>
+<span class="sd">        frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in the band, and the</span>
+<span class="sd">        band is widened on both sides until the spectrum passes. A band the</span>
+<span class="sd">        waveform already passes leaves it unchanged.</span>
 <span class="sd">    oversampling : int, default=8</span>
 <span class="sd">        Path-resampling factor the solver works at; read only when</span>
 <span class="sd">        ``time_optimal``.</span>
@@ -549,34 +549,18 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">time_optimal</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_differentiate</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">raster_time</span><span class="p">)</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_arbgrad</span>
-
     <span class="n">flat</span> <span class="o">=</span> <span class="n">k</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">k</span>
     <span class="c1"># The solver wants a plane at minimum; a single axis rides in one of a pair.</span>
     <span class="n">solved</span> <span class="o">=</span> <span class="n">flat</span> <span class="k">if</span> <span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">flat</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">flat</span><span class="p">)])</span>
-    <span class="n">shaping</span> <span class="o">=</span> <span class="n">_shaping</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">shaping</span><span class="p">:</span>
-        <span class="n">gradient</span> <span class="o">=</span> <span class="n">_cxx</span><span class="o">.</span><span class="n">shaped_trajectory_gradient</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">solved</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
-            <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">_SOLVER_SLEW_MARGIN</span><span class="p">),</span>
-            <span class="n">system</span><span class="o">.</span><span class="n">max_grad</span><span class="p">,</span>
-            <span class="n">raster_time</span><span class="p">,</span>
-            <span class="n">oversampling</span><span class="p">,</span>
-            <span class="n">start_at_zero</span><span class="p">,</span>
-            <span class="n">end_at_zero</span><span class="p">,</span>
-            <span class="n">gamma</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">gamma</span><span class="p">,</span>
-            <span class="o">**</span><span class="n">shaping</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">gradient</span> <span class="o">=</span> <span class="n">_arbgrad</span><span class="o">.</span><span class="n">traj2grad</span><span class="p">(</span>
-            <span class="n">solved</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
-            <span class="n">max_slew</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">_SOLVER_SLEW_MARGIN</span><span class="p">),</span>
-            <span class="n">max_grad</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">max_grad</span><span class="p">,</span>
-            <span class="n">dt</span><span class="o">=</span><span class="n">raster_time</span><span class="p">,</span>
-            <span class="n">oversampling</span><span class="o">=</span><span class="n">oversampling</span><span class="p">,</span>
-            <span class="n">start_at_zero</span><span class="o">=</span><span class="n">start_at_zero</span><span class="p">,</span>
-            <span class="n">end_at_zero</span><span class="o">=</span><span class="n">end_at_zero</span><span class="p">,</span>
-        <span class="p">)</span>
+    <span class="n">limits</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"max_slew"</span><span class="p">:</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">_SOLVER_SLEW_MARGIN</span><span class="p">),</span>
+        <span class="s2">"max_grad"</span><span class="p">:</span> <span class="n">system</span><span class="o">.</span><span class="n">max_grad</span><span class="p">,</span>
+        <span class="s2">"dt"</span><span class="p">:</span> <span class="n">raster_time</span><span class="p">,</span>
+        <span class="s2">"oversampling"</span><span class="p">:</span> <span class="n">oversampling</span><span class="p">,</span>
+        <span class="s2">"start_at_zero"</span><span class="p">:</span> <span class="n">start_at_zero</span><span class="p">,</span>
+        <span class="s2">"end_at_zero"</span><span class="p">:</span> <span class="n">end_at_zero</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">gradient</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">solved</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="n">system</span><span class="p">,</span> <span class="n">limits</span><span class="p">,</span> <span class="n">_shaping</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
     <span class="c1"># The solver always works in three dimensions; give back the ones asked for.</span>
     <span class="n">g</span> <span class="o">=</span> <span class="n">gradient</span><span class="o">.</span><span class="n">T</span><span class="p">[:</span> <span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
     <span class="n">slew</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">raster_time</span>
@@ -585,34 +569,56 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_shaping</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Arguments holding the solve to ``system``'s nerve model and forbidden bands; empty without either."""</span>
+<span class="w">    </span><span class="sd">"""Arguments holding the solve to ``system``'s nerve model; empty without one."""</span>
     <span class="n">model</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="n">bands</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"forbidden_bands"</span><span class="p">,</span> <span class="p">()))</span>
-    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">bands</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{}</span>
-    <span class="n">shaping</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">.safety._pns</span><span class="w"> </span><span class="kn">import</span> <span class="n">_coefficients</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.safety._pns</span><span class="w"> </span><span class="kn">import</span> <span class="n">_coefficients</span>
 
-        <span class="n">kind</span><span class="p">,</span> <span class="n">safe</span><span class="p">,</span> <span class="n">chronaxie</span> <span class="o">=</span> <span class="n">_coefficients</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-        <span class="n">shaping</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-            <span class="n">pns_kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
-            <span class="n">safe</span><span class="o">=</span><span class="n">safe</span><span class="p">,</span>
-            <span class="n">chronaxie</span><span class="o">=</span><span class="n">chronaxie</span><span class="p">,</span>
-            <span class="n">pns_target</span><span class="o">=</span><span class="n">MAX_PNS_DERATE</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">pns_limit</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="n">bands</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">.safety</span><span class="w"> </span><span class="kn">import</span> <span class="n">BAND_MARGIN_HZ</span>
+    <span class="n">kind</span><span class="p">,</span> <span class="n">safe</span><span class="p">,</span> <span class="n">chronaxie</span> <span class="o">=</span> <span class="n">_coefficients</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"pns_kind"</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span>
+        <span class="s2">"safe"</span><span class="p">:</span> <span class="n">safe</span><span class="p">,</span>
+        <span class="s2">"chronaxie"</span><span class="p">:</span> <span class="n">chronaxie</span><span class="p">,</span>
+        <span class="s2">"pns_target"</span><span class="p">:</span> <span class="n">MAX_PNS_DERATE</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">pns_limit</span><span class="p">,</span>
+    <span class="p">}</span>
 
-        <span class="n">to_hz_per_m</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">gamma</span>
-        <span class="n">shaping</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-            <span class="n">bands</span><span class="o">=</span><span class="p">[</span>
-                <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">f_min</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">f_max</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">tolerance</span><span class="p">)</span> <span class="o">*</span> <span class="n">to_hz_per_m</span><span class="p">)</span>
-                <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bands</span>
-            <span class="p">],</span>
-            <span class="n">margin</span><span class="o">=</span><span class="n">BAND_MARGIN_HZ</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">shaping</span>
+
+<span class="c1">#: Window (s), floor and line amplitude (mT/m) the waveform's spectrum is read</span>
+<span class="c1">#: with: a scanner's own reading over 20 ms windows, whose wider main lobe is</span>
+<span class="c1">#: the stricter one, its threshold for a band that states no amplitude, and</span>
+<span class="c1">#: the line a band with a tolerance must hold before the tolerance applies.</span>
+<span class="n">_SPECTRUM_WINDOW</span> <span class="o">=</span> <span class="mf">20e-3</span>
+<span class="n">_SPECTRUM_FLOOR</span> <span class="o">=</span> <span class="mf">8.0</span>
+<span class="n">_SPECTRUM_LINE</span> <span class="o">=</span> <span class="mf">6.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_solve</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">limits</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">shaping</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Gradient ``(samples, 3)`` along ``path`` under the limits, the nerve model and the forbidden bands."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_arbgrad</span>
+
+    <span class="n">bands</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"forbidden_bands"</span><span class="p">,</span> <span class="p">()))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">shaping</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">bands</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_arbgrad</span><span class="o">.</span><span class="n">traj2grad</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">limits</span><span class="p">)</span>
+    <span class="n">to_hz_per_m</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">gamma</span>
+    <span class="k">return</span> <span class="n">_cxx</span><span class="o">.</span><span class="n">shaped_trajectory_gradient</span><span class="p">(</span>
+        <span class="n">path</span><span class="p">,</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"max_slew"</span><span class="p">],</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"max_grad"</span><span class="p">],</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"dt"</span><span class="p">],</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"oversampling"</span><span class="p">],</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"start_at_zero"</span><span class="p">],</span>
+        <span class="n">limits</span><span class="p">[</span><span class="s2">"end_at_zero"</span><span class="p">],</span>
+        <span class="n">gamma</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">gamma</span><span class="p">,</span>
+        <span class="n">bands</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">f_min</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">f_max</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">tolerance</span><span class="p">)</span> <span class="o">*</span> <span class="n">to_hz_per_m</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bands</span>
+        <span class="p">],</span>
+        <span class="n">spectrum_window</span><span class="o">=</span><span class="n">_SPECTRUM_WINDOW</span><span class="p">,</span>
+        <span class="n">spectrum_floor</span><span class="o">=</span><span class="n">_SPECTRUM_FLOOR</span> <span class="o">*</span> <span class="n">to_hz_per_m</span><span class="p">,</span>
+        <span class="n">spectrum_line</span><span class="o">=</span><span class="n">_SPECTRUM_LINE</span> <span class="o">*</span> <span class="n">to_hz_per_m</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">shaping</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_differentiate</span><span class="p">(</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">raster_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>

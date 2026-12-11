@@ -215,14 +215,14 @@ gradient amplitude limit to above it.
  .. code-block:: none
 
       slew         100 kHz         250 kHz         600 kHz
-        40    10.96 ms band     7.52 ms slew     7.52 ms slew
-        60    10.96 ms band     6.13 ms slew     6.14 ms slew
-        80    11.00 ms band     5.31 ms slew     5.32 ms slew
-       100    11.00 ms band     4.75 ms slew     4.76 ms slew
-       120    10.96 ms band     4.37 ms band     4.34 ms slew
-       150    11.00 ms band     4.40 ms band     3.88 ms slew
-       180    10.96 ms band     4.37 ms band     3.54 ms slew
-       210    10.92 ms band     4.35 ms band     3.26 ms ampl
+        40     8.80 ms band     7.52 ms slew     7.52 ms slew
+        60     8.44 ms band     6.13 ms slew     6.14 ms slew
+        80     8.32 ms band     5.31 ms slew     5.32 ms slew
+       100     8.24 ms band     4.75 ms slew     4.76 ms slew
+       120     8.20 ms band     4.34 ms band     4.34 ms slew
+       150     8.16 ms band     3.95 ms band     3.88 ms slew
+       180     8.16 ms band     3.76 ms band     3.54 ms slew
+       210     8.12 ms band     3.62 ms band     3.26 ms ampl
 
 
 
@@ -321,11 +321,11 @@ longer to play.
 
 
       arms      readout      per arm     full set
-         4     17.15 ms     20.94 ms     0.084 s
-         8      8.61 ms     12.42 ms     0.099 s
-        16      4.40 ms      8.20 ms     0.131 s
-        32      2.27 ms      6.08 ms     0.195 s
-        48      1.60 ms      5.60 ms     0.269 s
+         4     15.46 ms     19.32 ms     0.077 s
+         8      7.78 ms     11.66 ms     0.093 s
+        16      3.95 ms      7.82 ms     0.125 s
+        32      2.05 ms      5.92 ms     0.189 s
+        48      1.44 ms      5.44 ms     0.261 s
 
 
 
@@ -359,7 +359,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.832 seconds)
+   **Total running time of the script:** (0 minutes 0.855 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_06_spiral.py:
