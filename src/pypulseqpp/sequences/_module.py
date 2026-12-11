@@ -32,6 +32,19 @@ def _unique(events: tuple) -> list:
     return list(seen.values())
 
 
+def _for_role(role: str, args: tuple, kwargs: dict) -> tuple[tuple, dict]:
+    """Swap the system argument for the limits of ``role`` (:func:`pypulseqpp.module_system`)."""
+    from pypulseq import Opts
+
+    from .._opts import module_system
+
+    if "system" in kwargs and isinstance(kwargs["system"], Opts):
+        return args, {**kwargs, "system": module_system(kwargs["system"], role)}
+    if args and isinstance(args[0], Opts):
+        return (module_system(args[0], role), *args[1:]), kwargs
+    return args, kwargs
+
+
 #: Docstring sections a module inherits from the modules it is built on. With
 #: the signature they are the constructor's contract, which a family states
 #: once and its variants narrow; the description and every other section stay
@@ -203,7 +216,13 @@ class SequenceModule(ABC):
     Parameters
     ----------
     *args, **kwargs
-        Forwarded to :meth:`init_module`.
+        Forwarded to :meth:`init_module`. The system limits, the first
+        argument or ``system``, are first replaced by
+        :func:`pypulseqpp.module_system` of the module's role.
+    role : str, default=None
+        Keyword only. The name the module's ceilings are looked up by
+        (:func:`pypulseqpp.with_module_caps`); its class name when None. Two
+        modules of one class share their ceilings unless one is given a role.
 
     Attributes
     ----------
@@ -213,6 +232,8 @@ class SequenceModule(ABC):
     center : float
         Timing reference (s) from the module start, set by the subclass:
         typically an RF centre or an echo.
+    role : str
+        The name the module's ceilings are looked up by.
 
     Notes
     -----
@@ -250,7 +271,9 @@ class SequenceModule(ABC):
         cls._written_doc = vars(cls).get("__doc__")
         cls.__doc__ = _constructor_doc(cls)
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, role: str | None = None, **kwargs: Any) -> None:
+        self.role = type(self).__name__ if role is None else str(role)
+        args, kwargs = _for_role(self.role, args, kwargs)
         self._seq = None
         self._blocks: list[tuple] = []
         self._played: dict[int, Any] = {}

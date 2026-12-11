@@ -42,6 +42,8 @@ from ._opts import (
     apply_system_derates,
     cap_system,
     default_system,
+    module_system,
+    with_module_caps,
 )
 from ._opts import Opts as _Opts
 from ._ptx import calc_rf_shim, split_ptx_pulse
