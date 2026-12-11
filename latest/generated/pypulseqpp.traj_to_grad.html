@@ -534,7 +534,15 @@ raster and are differentiated without limit enforcement.</p>
 <li><p><strong>time_optimal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Re-parameterise the path within the limits rather than differentiate it.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits; supplies <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>, <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> and, when
 <code class="docutils literal notranslate"><span class="pre">raster_time</span></code> is omitted, the raster. Not limiting when
-<code class="docutils literal notranslate"><span class="pre">time_optimal</span></code> is false.</p></li>
+<code class="docutils literal notranslate"><span class="pre">time_optimal</span></code> is false. With a <code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, the slew rate is
+lowered locally, over the three chronaxies before any sample whose
+nerve response passes <code class="docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span> <span class="pre">*</span> <span class="pre">pns_limit</span></code>; with
+<code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>, the amplitude is capped where the gradient
+vector’s rotation frequency, <code class="docutils literal notranslate"><span class="pre">|g</span> <span class="pre">x</span> <span class="pre">dg/dt|</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi</span> <span class="pre">|g|^2)</span></code>, lies in a
+band and the amplitude exceeds the band’s tolerance, so a spiral or
+cone passes below the band. Both hold under any rotation of the
+waveform. A path whose spectral lines are set by a repeating period
+(a rosette) clears a band by its period, not here.</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Path-resampling factor the solver works at; read only when
 <code class="docutils literal notranslate"><span class="pre">time_optimal</span></code>.</p></li>
 <li><p><strong>start_at_zero</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Ramp the waveform up from and back down to zero amplitude; read only

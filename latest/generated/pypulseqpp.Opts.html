@@ -541,13 +541,20 @@ stored segments it plays back to back needs it at their joins, and the
 modules’ shortest TR includes it; under it, a 3D fast-spin-echo train is
 also marked as one packed section (<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). Zero,
 the default, asks for none.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pns_model</span></code> (a <a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a> or a SAFE
+description, as <a class="reference internal" href="pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a> takes it), its
+<code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> (largest response, as a fraction of threshold) and
+<code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code> (<a class="reference internal" href="pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForbiddenBand</span></code></a> values) are
+the scanner’s nerve model and mechanical resonances. Modules that play a
+periodic gradient train choose its period and ramp slew rate from them;
+with neither, every module designs to the gradient and slew limits alone.</p>
 <p>Importing pypulseqpp installs these defaults for PyPulseq factories.
 Constructing Opts alone does not change the shared default; use
 set_as_default or reset_default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> is not positive or <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code> is not one listed, or a
-    quiet or busy time is negative.</p>
+    quiet or busy time is negative, or <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> is not positive.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

@@ -467,13 +467,16 @@
     <span class="n">read_forbidden_bands</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._sar</span><span class="w"> </span><span class="kn">import</span> <span class="n">VopModel</span><span class="p">,</span> <span class="n">check_sar</span><span class="p">,</span> <span class="n">example_vops</span><span class="p">,</span> <span class="n">read_vops</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._shaping</span><span class="w"> </span><span class="kn">import</span> <span class="n">BAND_MARGIN_HZ</span><span class="p">,</span> <span class="n">allowed_frequency</span><span class="p">,</span> <span class="n">pns_limited_slew</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"BAND_MARGIN_HZ"</span><span class="p">,</span>
     <span class="s2">"AcousticResponse"</span><span class="p">,</span>
     <span class="s2">"ChronaxieModel"</span><span class="p">,</span>
     <span class="s2">"ForbiddenBand"</span><span class="p">,</span>
     <span class="s2">"VopModel"</span><span class="p">,</span>
     <span class="s2">"a_weighting"</span><span class="p">,</span>
+    <span class="s2">"allowed_frequency"</span><span class="p">,</span>
     <span class="s2">"check_grad_continuity"</span><span class="p">,</span>
     <span class="s2">"check_max_grad"</span><span class="p">,</span>
     <span class="s2">"check_max_slew"</span><span class="p">,</span>
@@ -483,6 +486,7 @@
     <span class="s2">"check_spl"</span><span class="p">,</span>
     <span class="s2">"example_vops"</span><span class="p">,</span>
     <span class="s2">"mech_resonance_spectrum"</span><span class="p">,</span>
+    <span class="s2">"pns_limited_slew"</span><span class="p">,</span>
     <span class="s2">"read_acoustic_response"</span><span class="p">,</span>
     <span class="s2">"read_forbidden_bands"</span><span class="p">,</span>
     <span class="s2">"read_safe_model"</span><span class="p">,</span>

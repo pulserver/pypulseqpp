@@ -202,6 +202,9 @@ from.
    check_pns
    read_safe_model
    ChronaxieModel
+   allowed_frequency
+   pns_limited_slew
+   BAND_MARGIN_HZ
    check_spl
    read_acoustic_response
    AcousticResponse
@@ -294,6 +297,7 @@ from.
    cap_system
    MAX_GRAD_DERATE
    MAX_SLEW_DERATE
+   MAX_PNS_DERATE
    MAX_B1_DERATE
 
 .. autosummary::

@@ -460,6 +460,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">as_tuple</span><span class="p">,</span>
     <span class="n">left_align_rephaser</span><span class="p">,</span>
+    <span class="n">make_wave</span><span class="p">,</span>
     <span class="n">present</span><span class="p">,</span>
     <span class="n">quiet_delay</span><span class="p">,</span>
     <span class="n">solve_delay</span><span class="p">,</span>
@@ -765,15 +766,14 @@
         <span class="n">wave_peak</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="k">if</span> <span class="n">waving</span><span class="p">:</span>
             <span class="n">sine</span><span class="p">,</span> <span class="n">cosine</span> <span class="o">=</span> <span class="n">wave_channels</span><span class="p">(</span><span class="n">wave</span><span class="p">)</span>
-            <span class="n">gy_wave</span><span class="p">,</span> <span class="n">gz_wave</span><span class="p">,</span> <span class="n">wave_peak</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_wave_gradients</span><span class="p">(</span>
+            <span class="n">gy_wave</span><span class="p">,</span> <span class="n">gz_wave</span><span class="p">,</span> <span class="n">wave_peak</span> <span class="o">=</span> <span class="n">make_wave</span><span class="p">(</span>
+                <span class="n">system</span><span class="p">,</span>
                 <span class="n">readout_duration</span><span class="p">,</span>
                 <span class="n">wave_cycles</span><span class="p">,</span>
                 <span class="n">wave_amplitude</span><span class="p">,</span>
-                <span class="n">sine_channel</span><span class="o">=</span><span class="n">sine</span><span class="p">,</span>
-                <span class="n">cosine_channel</span><span class="o">=</span><span class="n">cosine</span><span class="p">,</span>
+                <span class="n">sine</span><span class="o">=</span><span class="n">sine</span><span class="p">,</span>
+                <span class="n">cosine</span><span class="o">=</span><span class="n">cosine</span><span class="p">,</span>
                 <span class="n">delay</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">adc</span><span class="o">.</span><span class="n">delay</span><span class="p">),</span>
-                <span class="n">return_amplitude</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">echo_offset</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">adc</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span> <span class="o">+</span> <span class="n">n_pre</span> <span class="o">*</span> <span class="n">dwell</span>
         <span class="n">flat_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">adc</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span> <span class="o">+</span> <span class="n">readout_duration</span><span class="p">,</span> <span class="n">raster</span><span class="p">)</span>

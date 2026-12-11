@@ -448,8 +448,13 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"EXCITATIONS"</span><span class="p">,</span> <span class="s2">"make_excitation"</span><span class="p">]</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.nonselective</span><span class="w"> </span><span class="kn">import</span> <span class="n">NonSelectiveExcitation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.selective</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialSelectiveExcitation</span>
@@ -536,7 +541,12 @@
 <span class="sd">        The ``'spsp'`` pulse is the first design of ``SPSP_DESIGNS`` whose</span>
 <span class="sd">        spectral envelope fits ``SPSP_MAX_ENVELOPE_S`` and whose</span>
 <span class="sd">        slab-selection ramps the slew allows; where no envelope fits, the</span>
-<span class="sd">        designs are tried shortest envelope first.</span>
+<span class="sd">        designs are tried shortest envelope first. Under ``system.pns_model``</span>
+<span class="sd">        each design's ramps take the slew rate that keeps the subpulse train</span>
+<span class="sd">        under the nerve target; under ``system.forbidden_bands`` a design</span>
+<span class="sd">        whose alternating gradient puts its fundamental, ``1 / (2 lobe)``, or</span>
+<span class="sd">        third harmonic in a band is passed over for the next, and taken only</span>
+<span class="sd">        when every design does.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -581,26 +591,100 @@
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spatial_time_bw_product</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
         <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">spatial_time_bw_product</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">designs</span> <span class="o">=</span> <span class="n">spsp_designs</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fat_offset_hz</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">spatial_time_bw</span><span class="p">,</span> <span class="p">(</span><span class="n">n_subpulses</span><span class="p">,</span> <span class="n">spectral_time_bw_product</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span>
-        <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">spatial</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">designs</span>
-    <span class="p">):</span>
-        <span class="k">try</span><span class="p">:</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">spectral</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">spatial</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">spectral</span> <span class="ow">in</span> <span class="n">spsp_designs</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fat_offset_hz</span><span class="p">))</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">_first_spsp</span><span class="p">(</span>
+        <span class="n">system</span><span class="p">,</span>
+        <span class="n">candidates</span><span class="p">,</span>
+        <span class="n">flip_angle_deg</span><span class="o">=</span><span class="n">flip_angle_deg</span><span class="p">,</span>
+        <span class="n">thickness_m</span><span class="o">=</span><span class="n">thickness_m</span><span class="p">,</span>
+        <span class="n">spectral_bandwidth_hz</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">fat_offset_hz</span><span class="p">),</span>
+        <span class="n">timing_thickness_m</span><span class="o">=</span><span class="n">spsp_timing_thickness_m</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_first_spsp</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">candidates</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">spectral_bandwidth_hz</span><span class="p">,</span> <span class="o">**</span><span class="n">prescription</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Build the first ``(spatial tbw, subpulses, spectral tbw)`` design the limits allow.</span>
+
+<span class="sd">    A design whose subpulse train drives a forbidden band is passed over for</span>
+<span class="sd">    the next and returned only when every buildable design does; the last</span>
+<span class="sd">    refusal is raised when none builds.</span>
+<span class="sd">    """</span>
+    <span class="n">refusal</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">in_band</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">raster</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
+    <span class="k">for</span> <span class="n">spatial_time_bw</span><span class="p">,</span> <span class="n">n_subpulses</span><span class="p">,</span> <span class="n">spectral_time_bw_product</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">design</span><span class="p">(</span>
+            <span class="n">limits</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">n_subpulses</span><span class="p">,</span> <span class="n">spectral</span><span class="o">=</span><span class="n">spectral_time_bw_product</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">spatial_time_bw</span>
+        <span class="p">):</span>
             <span class="k">return</span> <span class="n">SpspExcitation</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span>
-                <span class="n">flip_angle_deg</span><span class="p">,</span>
-                <span class="n">thickness_m</span><span class="o">=</span><span class="n">thickness_m</span><span class="p">,</span>
-                <span class="n">spectral_bandwidth_hz</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">fat_offset_hz</span><span class="p">),</span>
-                <span class="n">n_subpulses</span><span class="o">=</span><span class="n">n_subpulses</span><span class="p">,</span>
-                <span class="n">spectral_time_bw_product</span><span class="o">=</span><span class="n">spectral_time_bw_product</span><span class="p">,</span>
-                <span class="n">spatial_time_bw_product</span><span class="o">=</span><span class="n">spatial_time_bw</span><span class="p">,</span>
-                <span class="n">timing_thickness_m</span><span class="o">=</span><span class="n">spsp_timing_thickness_m</span><span class="p">,</span>
+                <span class="n">limits</span><span class="p">,</span>
+                <span class="n">spectral_bandwidth_hz</span><span class="o">=</span><span class="n">spectral_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">n_subpulses</span><span class="o">=</span><span class="n">n</span><span class="p">,</span>
+                <span class="n">spectral_time_bw_product</span><span class="o">=</span><span class="n">spectral</span><span class="p">,</span>
+                <span class="n">spatial_time_bw_product</span><span class="o">=</span><span class="n">t</span><span class="p">,</span>
                 <span class="n">is_slab</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">prescription</span><span class="p">,</span>
             <span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">excitation</span> <span class="o">=</span> <span class="n">design</span><span class="p">(</span><span class="n">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">))</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
             <span class="n">refusal</span> <span class="o">=</span> <span class="n">error</span>
-    <span class="k">raise</span> <span class="n">refusal</span></div>
+            <span class="k">continue</span>
+        <span class="n">lobe</span> <span class="o">=</span> <span class="n">raster</span> <span class="o">*</span> <span class="nb">round</span><span class="p">(</span>
+            <span class="n">spectral_time_bw_product</span> <span class="o">/</span> <span class="p">(</span><span class="n">spectral_bandwidth_hz</span> <span class="o">*</span> <span class="n">n_subpulses</span><span class="p">)</span> <span class="o">/</span> <span class="n">raster</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_drives_a_band</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">lobe</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">excitation</span>
+        <span class="n">in_band</span> <span class="o">=</span> <span class="n">in_band</span> <span class="ow">or</span> <span class="n">excitation</span>
+    <span class="k">if</span> <span class="n">in_band</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">in_band</span>
+    <span class="k">raise</span> <span class="n">refusal</span>
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return ``system`` at the slew rate whose subpulse train stays under the nerve target.</span>
+
+<span class="sd">    The lowest slew rate tried is the one the design's ramps still fit at.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">system</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">):</span>
+        <span class="n">limits</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+        <span class="n">limits</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">=</span> <span class="n">slew</span>
+        <span class="k">return</span> <span class="n">limits</span>
+
+    <span class="n">lowest</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span>
+    <span class="k">while</span> <span class="n">lowest</span> <span class="o">&lt;</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">design</span><span class="p">(</span><span class="n">limited</span><span class="p">(</span><span class="n">lowest</span><span class="p">))</span>
+            <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">,</span> <span class="mf">1.25</span> <span class="o">*</span> <span class="n">lowest</span><span class="p">)</span>
+    <span class="n">slew</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">slew</span><span class="p">:</span> <span class="p">[(</span><span class="n">design</span><span class="p">(</span><span class="n">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">))</span><span class="o">.</span><span class="n">gz</span><span class="p">,)],</span> <span class="n">system</span><span class="p">,</span> <span class="n">slew_min</span><span class="o">=</span><span class="n">lowest</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">system</span> <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="k">else</span> <span class="n">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_drives_a_band</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">lobe</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the subpulse train, lobes of ``lobe`` seconds, puts its fundamental or third harmonic in a forbidden band."""</span>
+    <span class="n">bands</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"forbidden_bands"</span><span class="p">,</span> <span class="p">()))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">bands</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">excitation</span><span class="o">.</span><span class="n">gz</span><span class="o">.</span><span class="n">waveform</span><span class="p">)))</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">gamma</span> <span class="o">*</span> <span class="mf">1e3</span>
+    <span class="n">fundamental</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">lobe</span><span class="p">)</span>
+    <span class="n">allowed</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">allowed_frequency</span><span class="p">(</span>
+        <span class="n">fundamental</span><span class="p">,</span> <span class="n">bands</span><span class="p">,</span> <span class="n">harmonics</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">4.0</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">peak</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">allowed</span> <span class="o">&lt;</span> <span class="n">fundamental</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">spsp_designs</span><span class="p">(</span><span class="n">spectral_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>

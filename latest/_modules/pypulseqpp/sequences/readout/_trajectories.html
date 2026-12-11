@@ -460,6 +460,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._trajectories</span><span class="w"> </span><span class="kn">import</span> <span class="n">_as_scalar</span><span class="p">,</span> <span class="n">_validate_common</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AXES</span> <span class="k">as</span> <span class="n">_AXES</span>
@@ -633,6 +634,35 @@
         <span class="p">)</span>
         <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">grad</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bridge_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">gradients</span><span class="p">,</span> <span class="n">prewinders</span><span class="p">,</span> <span class="n">rewinders</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return ``system`` at the slew rate the prewinder and rewinder are designed at.</span>
+
+<span class="sd">    ``prewinders`` and ``rewinders`` take a system and return the bridge</span>
+<span class="sd">    events, or ``()``. Without a ``pns_model`` the system is returned as</span>
+<span class="sd">    given; with one, its ``max_slew`` is lowered until the bridges and the</span>
+<span class="sd">    readout between them, read together from rest, stay under the nerve</span>
+<span class="sd">    target of :func:`pypulseqpp.safety.pns_limited_slew`.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">system</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">played</span><span class="p">(</span><span class="n">slew</span><span class="p">):</span>
+        <span class="n">limits</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+        <span class="n">limits</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">=</span> <span class="n">slew</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">events</span>
+            <span class="k">for</span> <span class="n">events</span> <span class="ow">in</span> <span class="p">(</span><span class="n">prewinders</span><span class="p">(</span><span class="n">limits</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">gradients</span><span class="p">),</span> <span class="n">rewinders</span><span class="p">(</span><span class="n">limits</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">events</span>
+        <span class="p">]</span>
+
+    <span class="n">slew</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span><span class="n">played</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">system</span>
+    <span class="n">limits</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">limits</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">=</span> <span class="n">slew</span>
+    <span class="k">return</span> <span class="n">limits</span>
 
 
 <div class="viewcode-block" id="NonCartesianGradient">
@@ -1050,17 +1080,23 @@
         <span class="p">)</span>
         <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">gradient</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">gradient</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">gradients</span> <span class="o">=</span> <span class="n">_make_grad_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">gradient</span><span class="p">,</span> <span class="n">axes</span><span class="p">,</span> <span class="n">first</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="o">=</span><span class="n">last</span><span class="p">)</span>
-        <span class="n">prewinders</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">k_start</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">first</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">has_pre</span>
-            <span class="k">else</span> <span class="p">()</span>
-        <span class="p">)</span>
         <span class="n">actual_end</span> <span class="o">=</span> <span class="n">k_start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">gradient</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
-        <span class="n">rewinders</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">-</span><span class="n">actual_end</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">axes</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">has_rew</span>
-            <span class="k">else</span> <span class="p">()</span>
-        <span class="p">)</span>
+        <span class="n">zero</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">prewinding</span><span class="p">(</span><span class="n">limits</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">k_start</span><span class="p">,</span> <span class="n">zero</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span> <span class="k">if</span> <span class="n">has_pre</span> <span class="k">else</span> <span class="p">()</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">rewinding</span><span class="p">(</span><span class="n">limits</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="o">-</span><span class="n">actual_end</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">zero</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">has_rew</span>
+                <span class="k">else</span> <span class="p">()</span>
+            <span class="p">)</span>
+
+        <span class="n">bridges</span> <span class="o">=</span> <span class="n">_bridge_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">gradients</span><span class="p">,</span> <span class="n">prewinding</span><span class="p">,</span> <span class="n">rewinding</span><span class="p">)</span>
+        <span class="n">prewinders</span><span class="p">,</span> <span class="n">rewinders</span> <span class="o">=</span> <span class="n">prewinding</span><span class="p">(</span><span class="n">bridges</span><span class="p">),</span> <span class="n">rewinding</span><span class="p">(</span><span class="n">bridges</span><span class="p">)</span>
         <span class="n">adc</span> <span class="o">=</span> <span class="n">_make_adc</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">n_adc</span><span class="p">,</span> <span class="n">gradient</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
@@ -1340,16 +1376,23 @@
         <span class="n">first</span> <span class="o">=</span> <span class="n">gradient</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">last</span> <span class="o">=</span> <span class="n">gradient</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">gradients</span> <span class="o">=</span> <span class="n">_make_grad_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">gradient</span><span class="p">,</span> <span class="n">axes</span><span class="p">,</span> <span class="n">first</span><span class="o">=</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="o">=</span><span class="n">last</span><span class="p">)</span>
-        <span class="n">prewinders</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">pre_area</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">first</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">pre_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="p">()</span>
-        <span class="p">)</span>
-        <span class="n">rewinders</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">rew_area</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">axes</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">rew_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="p">()</span>
-        <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">prewinding</span><span class="p">(</span><span class="n">limits</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">pre_area</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">first</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">pre_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="p">()</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">rewinding</span><span class="p">(</span><span class="n">limits</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_moment_bridges</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">rew_area</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">axes</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rew_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="p">()</span>
+            <span class="p">)</span>
+
+        <span class="n">bridges</span> <span class="o">=</span> <span class="n">_bridge_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">gradients</span><span class="p">,</span> <span class="n">prewinding</span><span class="p">,</span> <span class="n">rewinding</span><span class="p">)</span>
+        <span class="n">prewinders</span><span class="p">,</span> <span class="n">rewinders</span> <span class="o">=</span> <span class="n">prewinding</span><span class="p">(</span><span class="n">bridges</span><span class="p">),</span> <span class="n">rewinding</span><span class="p">(</span><span class="n">bridges</span><span class="p">)</span>
         <span class="n">read_duration</span> <span class="o">=</span> <span class="n">gradient</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
         <span class="c1"># Choose the dwell first, then fit whole samples into the arm: the arm's</span>
         <span class="c1"># duration is set by the limits, so a dwell derived from a fixed sample</span>

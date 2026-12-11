@@ -449,6 +449,7 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"MAX_B1_DERATE"</span><span class="p">,</span>
     <span class="s2">"MAX_GRAD_DERATE"</span><span class="p">,</span>
+    <span class="s2">"MAX_PNS_DERATE"</span><span class="p">,</span>
     <span class="s2">"MAX_SLEW_DERATE"</span><span class="p">,</span>
     <span class="s2">"Opts"</span><span class="p">,</span>
     <span class="s2">"apply_system_derates"</span><span class="p">,</span>
@@ -504,6 +505,14 @@
 <span class="sd">    also marked as one packed section (:meth:`Sequence.pack_sections`). Zero,</span>
 <span class="sd">    the default, asks for none.</span>
 
+<span class="sd">    ``pns_model`` (a :class:`~pypulseqpp.safety.ChronaxieModel` or a SAFE</span>
+<span class="sd">    description, as :func:`~pypulseqpp.safety.check_pns` takes it), its</span>
+<span class="sd">    ``pns_limit`` (largest response, as a fraction of threshold) and</span>
+<span class="sd">    ``forbidden_bands`` (:class:`~pypulseqpp.safety.ForbiddenBand` values) are</span>
+<span class="sd">    the scanner's nerve model and mechanical resonances. Modules that play a</span>
+<span class="sd">    periodic gradient train choose its period and ramp slew rate from them;</span>
+<span class="sd">    with neither, every module designs to the gradient and slew limits alone.</span>
+
 <span class="sd">    Importing pypulseqpp installs these defaults for PyPulseq factories.</span>
 <span class="sd">    Constructing Opts alone does not change the shared default; use</span>
 <span class="sd">    set_as_default or reset_default.</span>
@@ -512,7 +521,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``max_b1`` is not positive or ``b1_unit`` is not one listed, or a</span>
-<span class="sd">        quiet or busy time is negative.</span>
+<span class="sd">        quiet or busy time is negative, or ``pns_limit`` is not positive.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -549,6 +558,9 @@
         <span class="n">quiet_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">rf_busy_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">adc_busy_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">pns_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">pns_limit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="n">forbidden_bands</span><span class="o">=</span><span class="p">(),</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Every raster is passed on explicitly rather than left None, which</span>
         <span class="c1"># upstream would fill from the shared default -- and the shared</span>
@@ -577,6 +589,11 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">quiet_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">quiet_time</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">rf_busy_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rf_busy_time</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">adc_busy_time</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">adc_busy_time</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">pns_limit</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"pns_limit must be positive"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pns_model</span> <span class="o">=</span> <span class="n">pns_model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pns_limit</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pns_limit</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">forbidden_bands</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">forbidden_bands</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Opts.reset_default">
 <a class="viewcode-back" href="../../generated/pypulseqpp.Opts.reset_default.html#pypulseqpp.Opts.reset_default">[docs]</a>
@@ -623,6 +640,9 @@
 <span class="n">MAX_GRAD_DERATE</span> <span class="o">=</span> <span class="mf">0.9</span>
 <span class="c1">#: Fraction of the slew-rate limit a designed waveform may reach.</span>
 <span class="n">MAX_SLEW_DERATE</span> <span class="o">=</span> <span class="mf">0.9</span>
+<span class="c1">#: Fraction of the PNS limit a module's own periodic train may reach, leaving</span>
+<span class="c1">#: room for the response the blocks around it add.</span>
+<span class="n">MAX_PNS_DERATE</span> <span class="o">=</span> <span class="mf">0.9</span>
 <span class="c1">#: Fraction of the peak-B1 limit a designed pulse may reach.</span>
 <span class="n">MAX_B1_DERATE</span> <span class="o">=</span> <span class="mf">0.9</span>
 

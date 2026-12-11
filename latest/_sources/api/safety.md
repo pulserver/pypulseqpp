@@ -52,6 +52,19 @@ read from `system`.
 | {obj}`~pypulseqpp.safety.read_safe_model` | Siemens `.asc` path | SAFE model, per-axis coefficients | SAFE model from a hardware description. |
 | {obj}`~pypulseqpp.safety.ChronaxieModel` | Chronaxie (s), rheobase (T/m/s), `alpha` | Model for `check_pns` | Rheobase–chronaxie nerve model: one chronaxie, and rheobase and `alpha` for every axis or per physical axis. |
 
+## Train design
+
+A module that plays a periodic gradient train reads the scanner's nerve model
+and forbidden bands from `Opts` (`pns_model`, `pns_limit`, `forbidden_bands`) and chooses the train's period and
+ramp slew rate to keep within them. The whole-sequence checks above remain the
+verdict on the sequence the modules make.
+
+| Object | Input | Returns | Purpose |
+| --- | --- | --- | --- |
+| {obj}`~pypulseqpp.safety.allowed_frequency` | Fundamental (Hz), bands, harmonics, amplitude (mT/m), margin (Hz) | Frequency (Hz) | Highest fundamental at or below the one given whose harmonics clear every band. |
+| {obj}`~pypulseqpp.safety.pns_limited_slew` | Train builder, `Opts` | Slew rate (Hz/m/s) | Highest slew rate at which a train's nerve response stays under target. |
+| {obj}`~pypulseqpp.safety.BAND_MARGIN_HZ` | — | `float` | Default margin `allowed_frequency` keeps from a band's edges. |
+
 ## Acoustic noise
 
 Gradient-derived: the check evaluates the physical gradient axes after the block
@@ -81,3 +94,4 @@ channel drive calibration `drive_per_hz`, and `local_limit` and
 | {obj}`~pypulseqpp.safety.read_vops` | `.mat` or `.npz` path | `VopModel` | VOPs, global SAR matrices and metadata from a file. |
 | {obj}`~pypulseqpp.safety.example_vops` | Channel count | `model`, `drive_per_hz` (V/Hz), `cp_shim` | Synthetic VOP model, for demonstrations and tests only. |
 | {obj}`~pypulseqpp.safety.VopModel` | VOPs `(N, Nc, Nc)`, optional global matrices `(Nc, Nc)` or `(B, Nc, Nc)`, metadata | Model for `check_sar`, W/kg per unit drive squared | Virtual observation points and the global SAR matrices of the body models. |
+

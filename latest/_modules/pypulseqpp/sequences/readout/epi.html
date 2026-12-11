@@ -450,11 +450,13 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._epi</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_epi_shot_offsets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._gradients</span><span class="w"> </span><span class="kn">import</span> <span class="n">_trapezoid</span>
@@ -472,6 +474,12 @@
 <span class="n">_READOUT_GRAD_MARGIN</span> <span class="o">=</span> <span class="mf">0.8</span>
 <span class="c1">#: Window widenings tried before a read lobe is declared unsampleable.</span>
 <span class="n">_NYQUIST_ATTEMPTS</span> <span class="o">=</span> <span class="mi">500</span>
+<span class="c1">#: Lines of a train its nerve response is judged on: enough for the response</span>
+<span class="c1">#: of a periodic train to settle.</span>
+<span class="n">_PNS_LINES</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="c1">#: Harmonics of the read gradient's fundamental kept out of forbidden bands;</span>
+<span class="c1">#: a trapezoid train carries odd ones.</span>
+<span class="n">_BAND_HARMONICS</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_EpiReadout</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
@@ -761,110 +769,35 @@
         <span class="c1"># Oversampling widens the sampled read field of view; resolution stays.</span>
         <span class="n">delta_k</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">oversampling</span> <span class="o">*</span> <span class="n">fov</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="o">*</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">value</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
 
-        <span class="c1"># One blip window serves every step, so it is built for the largest</span>
-        <span class="c1"># step in the pattern and every other is that shape scaled. Half of it</span>
-        <span class="c1"># runs into a line and half out, so it has to be an even raster count.</span>
         <span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="n">shortest_blip</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">ndim</span><span class="p">):</span>
-            <span class="n">widest</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">steps</span><span class="p">[:,</span> <span class="n">axis</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
-            <span class="k">if</span> <span class="n">widest</span><span class="p">:</span>
-                <span class="n">trial</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span>
-                    <span class="n">channel</span><span class="o">=</span><span class="s2">"yz"</span><span class="p">[</span><span class="n">axis</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">area</span><span class="o">=</span><span class="n">widest</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">[</span><span class="n">axis</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span>
-                <span class="p">)</span>
-                <span class="n">shortest_blip</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">shortest_blip</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">trial</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">blip_span</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">blip_span</span> <span class="o">&lt;</span> <span class="n">shortest_blip</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"blip_span </span><span class="si">{</span><span class="n">blip_span</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> us is shorter than the "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shortest_blip</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> us the widest step needs"</span>
-            <span class="p">)</span>
-        <span class="n">blip_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
-            <span class="n">shortest_blip</span> <span class="k">if</span> <span class="n">blip_span</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">blip_span</span><span class="p">,</span>
-            <span class="mf">2.0</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Sampling. A flyback line reads on its own and hands the step to the</span>
-        <span class="c1"># rewind, so nothing rides its ramps and the pad is only what the</span>
-        <span class="c1"># receiver needs.</span>
-        <span class="n">n_full</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">oversampling</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-        <span class="n">k_width</span> <span class="o">=</span> <span class="n">n_full</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">lobe_blip</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">flyback</span> <span class="k">else</span> <span class="n">blip_span</span>
-        <span class="n">target_dwell</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
-            <span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">,</span>
-            <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">readout_bandwidth_hz</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">),</span>
-        <span class="p">)</span>
-        <span class="c1"># The window widens until the read gradient's peak, where samples</span>
-        <span class="c1"># one dwell apart are furthest apart in k, stays within one step of</span>
-        <span class="c1"># the field of view: a wider spacing aliases the read axis.</span>
-        <span class="n">sampling_step</span> <span class="o">=</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">oversampling</span>
-        <span class="n">span</span> <span class="o">=</span> <span class="n">_min_sample_span</span><span class="p">(</span>
-            <span class="n">system</span><span class="p">,</span>
-            <span class="n">k_width</span><span class="p">,</span>
-            <span class="n">lobe_blip</span><span class="p">,</span>
-            <span class="n">ramp_sampling</span><span class="p">,</span>
-            <span class="n">nyquist</span><span class="o">=</span><span class="n">sampling_step</span> <span class="o">/</span> <span class="n">target_dwell</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_NYQUIST_ATTEMPTS</span><span class="p">):</span>
-            <span class="n">n_samples</span><span class="p">,</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">sample_span</span> <span class="o">=</span> <span class="n">_adc_timing</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span> <span class="n">n_full</span><span class="p">,</span> <span class="n">target_dwell</span><span class="p">,</span> <span class="n">span</span>
-            <span class="p">)</span>
-            <span class="n">lobe</span><span class="p">,</span> <span class="n">echo_offset</span> <span class="o">=</span> <span class="n">_read_lobe</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span> <span class="n">k_width</span><span class="p">,</span> <span class="n">sample_span</span><span class="p">,</span> <span class="n">lobe_blip</span><span class="p">,</span> <span class="n">ramp_sampling</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">_peak</span><span class="p">(</span><span class="n">lobe</span><span class="p">))</span> <span class="o">*</span> <span class="n">dwell</span> <span class="o">&lt;=</span> <span class="n">sampling_step</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1e-9</span><span class="p">):</span>
-                <span class="k">break</span>
-            <span class="n">span</span> <span class="o">=</span> <span class="n">sample_span</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"could not sample the read lobe at the Nyquist rate of its "</span>
-                <span class="s2">"field of view; lower readout_bandwidth_hz's dwell or the matrix"</span>
-            <span class="p">)</span>
-        <span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span>
-            <span class="n">num_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span>
-            <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span>
-            <span class="n">delay</span><span class="o">=</span><span class="n">echo_offset</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">sample_span</span><span class="p">,</span>
-            <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+        <span class="n">arguments</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"steps"</span><span class="p">:</span> <span class="n">steps</span><span class="p">,</span>
+            <span class="s2">"delta_k"</span><span class="p">:</span> <span class="n">delta_k</span><span class="p">,</span>
+            <span class="s2">"ndim"</span><span class="p">:</span> <span class="n">ndim</span><span class="p">,</span>
+            <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+            <span class="s2">"etl"</span><span class="p">:</span> <span class="n">etl</span><span class="p">,</span>
+            <span class="s2">"oversampling"</span><span class="p">:</span> <span class="n">oversampling</span><span class="p">,</span>
+            <span class="s2">"readout_bandwidth_hz"</span><span class="p">:</span> <span class="n">readout_bandwidth_hz</span><span class="p">,</span>
+            <span class="s2">"blip_span"</span><span class="p">:</span> <span class="n">blip_span</span><span class="p">,</span>
+            <span class="s2">"ramp_sampling"</span><span class="p">:</span> <span class="n">ramp_sampling</span><span class="p">,</span>
+            <span class="s2">"flyback"</span><span class="p">:</span> <span class="n">flyback</span><span class="p">,</span>
+            <span class="s2">"navigator_lines"</span><span class="p">:</span> <span class="n">navigator_lines</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">system_train</span> <span class="o">=</span> <span class="n">_train_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+        <span class="n">train</span> <span class="o">=</span> <span class="n">_design_train</span><span class="p">(</span><span class="n">system_train</span><span class="p">,</span> <span class="o">**</span><span class="n">arguments</span><span class="p">)</span>
+        <span class="n">train</span> <span class="o">=</span> <span class="n">_clear_bands</span><span class="p">(</span><span class="n">system_train</span><span class="p">,</span> <span class="n">train</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+        <span class="n">blip_span</span><span class="p">,</span> <span class="n">lobe</span><span class="p">,</span> <span class="n">echo_offset</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">blip_span</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">lobe</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">echo_offset</span>
+        <span class="n">adc</span><span class="p">,</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">adc</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">dwell</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">n_samples</span>
+        <span class="n">k_width</span><span class="p">,</span> <span class="n">gx</span><span class="p">,</span> <span class="n">esp</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">k_width</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">gx</span><span class="p">,</span> <span class="n">train</span><span class="o">.</span><span class="n">esp</span>
+        <span class="n">gy_blips</span><span class="p">,</span> <span class="n">gz_blips</span><span class="p">,</span> <span class="n">gx_flyback</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">train</span><span class="o">.</span><span class="n">gy_blips</span><span class="p">,</span>
+            <span class="n">train</span><span class="o">.</span><span class="n">gz_blips</span><span class="p">,</span>
+            <span class="n">train</span><span class="o">.</span><span class="n">gx_flyback</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="c1"># The prewinder is half a lobe against the first line, so the window is</span>
         <span class="c1"># centred on k = 0 whatever shape the ramps took.</span>
         <span class="n">gx_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">_area</span><span class="p">(</span><span class="n">lobe</span><span class="p">),</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">flyback</span><span class="p">:</span>
-            <span class="c1"># Every line reads the same way and a rewind between them puts the</span>
-            <span class="c1"># read axis back where it started, carrying the step as it goes.</span>
-            <span class="n">gap_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
-                <span class="nb">max</span><span class="p">(</span>
-                    <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span>
-                        <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="n">_area</span><span class="p">(</span><span class="n">lobe</span><span class="p">),</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-                    <span class="p">),</span>
-                    <span class="n">blip_span</span><span class="p">,</span>
-                <span class="p">),</span>
-                <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">gx_flyback</span> <span class="o">=</span> <span class="n">_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="n">_area</span><span class="p">(</span><span class="n">lobe</span><span class="p">),</span> <span class="n">system</span><span class="p">,</span> <span class="n">gap_span</span><span class="p">)</span>
-            <span class="n">gx</span> <span class="o">=</span> <span class="p">[</span><span class="n">lobe</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
-            <span class="n">esp</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">lobe</span><span class="p">)</span> <span class="o">+</span> <span class="n">gap_span</span>
-            <span class="n">gy_blips</span> <span class="o">=</span> <span class="n">_gap_blips</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">gap_span</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
-            <span class="n">gz_blips</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">_gap_blips</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">gap_span</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
-                <span class="k">else</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
-            <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># The train continues the navigator's alternation.</span>
-            <span class="n">gx</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">lobe</span><span class="p">,</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="p">(</span><span class="n">navigator_lines</span> <span class="o">+</span> <span class="n">line</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
-                <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">etl</span><span class="p">)</span>
-            <span class="p">]</span>
-            <span class="n">esp</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">lobe</span><span class="p">)</span>
-            <span class="n">gy_blips</span> <span class="o">=</span> <span class="n">_blip_events</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">blip_span</span><span class="p">,</span> <span class="n">lobe</span><span class="p">,</span> <span class="n">etl</span>
-            <span class="p">)</span>
-            <span class="n">gz_blips</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">_blip_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">blip_span</span><span class="p">,</span> <span class="n">lobe</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
-                <span class="k">else</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
-            <span class="p">)</span>
 
         <span class="n">gy_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_phase_encoding</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
         <span class="n">gz_pre</span> <span class="o">=</span> <span class="p">(</span>
@@ -1042,6 +975,215 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">bandwidth_hz</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">dwell</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="o">=</span> <span class="n">n_samples</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">delta_kx</span> <span class="o">=</span> <span class="n">k_width</span> <span class="o">/</span> <span class="n">n_samples</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_design_train</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">steps</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">delta_k</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
+    <span class="n">ndim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">n</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
+    <span class="n">etl</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">oversampling</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">readout_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">blip_span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ramp_sampling</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">flyback</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">navigator_lines</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">min_span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Design the read lobes, blips and sampling of one train under ``system``.</span>
+
+<span class="sd">    ``min_span`` (s) is the shortest acquisition window allowed, which</span>
+<span class="sd">    lengthens the echo spacing.</span>
+<span class="sd">    """</span>
+    <span class="c1"># One blip window serves every step, so it is built for the largest</span>
+    <span class="c1"># step in the pattern and every other is that shape scaled. Half of it</span>
+    <span class="c1"># runs into a line and half out, so it has to be an even raster count.</span>
+    <span class="n">shortest_blip</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">ndim</span><span class="p">):</span>
+        <span class="n">widest</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">steps</span><span class="p">[:,</span> <span class="n">axis</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="n">widest</span><span class="p">:</span>
+            <span class="n">trial</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span>
+                <span class="n">channel</span><span class="o">=</span><span class="s2">"yz"</span><span class="p">[</span><span class="n">axis</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">area</span><span class="o">=</span><span class="n">widest</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">[</span><span class="n">axis</span><span class="p">],</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span>
+            <span class="p">)</span>
+            <span class="n">shortest_blip</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">shortest_blip</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">trial</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">blip_span</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">blip_span</span> <span class="o">&lt;</span> <span class="n">shortest_blip</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"blip_span </span><span class="si">{</span><span class="n">blip_span</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> us is shorter than the "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shortest_blip</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> us the widest step needs"</span>
+        <span class="p">)</span>
+    <span class="n">blip_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
+        <span class="n">shortest_blip</span> <span class="k">if</span> <span class="n">blip_span</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">blip_span</span><span class="p">,</span>
+        <span class="mf">2.0</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Sampling. A flyback line reads on its own and hands the step to the</span>
+    <span class="c1"># rewind, so nothing rides its ramps and the pad is only what the</span>
+    <span class="c1"># receiver needs.</span>
+    <span class="n">n_full</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">oversampling</span> <span class="o">*</span> <span class="n">n</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">k_width</span> <span class="o">=</span> <span class="n">n_full</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">lobe_blip</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">flyback</span> <span class="k">else</span> <span class="n">blip_span</span>
+    <span class="n">target_dwell</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+        <span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">,</span>
+        <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">readout_bandwidth_hz</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="c1"># The window widens until the read gradient's peak, where samples</span>
+    <span class="c1"># one dwell apart are furthest apart in k, stays within one step of</span>
+    <span class="c1"># the field of view: a wider spacing aliases the read axis.</span>
+    <span class="n">sampling_step</span> <span class="o">=</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">oversampling</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="n">_min_sample_span</span><span class="p">(</span>
+        <span class="n">system</span><span class="p">,</span>
+        <span class="n">k_width</span><span class="p">,</span>
+        <span class="n">lobe_blip</span><span class="p">,</span>
+        <span class="n">ramp_sampling</span><span class="p">,</span>
+        <span class="n">nyquist</span><span class="o">=</span><span class="n">sampling_step</span> <span class="o">/</span> <span class="n">target_dwell</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">min_span</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_NYQUIST_ATTEMPTS</span><span class="p">):</span>
+        <span class="n">n_samples</span><span class="p">,</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">sample_span</span> <span class="o">=</span> <span class="n">_adc_timing</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">n_full</span><span class="p">,</span> <span class="n">target_dwell</span><span class="p">,</span> <span class="n">span</span><span class="p">)</span>
+        <span class="n">lobe</span><span class="p">,</span> <span class="n">echo_offset</span> <span class="o">=</span> <span class="n">_read_lobe</span><span class="p">(</span>
+            <span class="n">system</span><span class="p">,</span> <span class="n">k_width</span><span class="p">,</span> <span class="n">sample_span</span><span class="p">,</span> <span class="n">lobe_blip</span><span class="p">,</span> <span class="n">ramp_sampling</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">_peak</span><span class="p">(</span><span class="n">lobe</span><span class="p">))</span> <span class="o">*</span> <span class="n">dwell</span> <span class="o">&lt;=</span> <span class="n">sampling_step</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1e-9</span><span class="p">):</span>
+            <span class="k">break</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">sample_span</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"could not sample the read lobe at the Nyquist rate of its "</span>
+            <span class="s2">"field of view; lower readout_bandwidth_hz's dwell or the matrix"</span>
+        <span class="p">)</span>
+    <span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span>
+        <span class="n">num_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span>
+        <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span>
+        <span class="n">delay</span><span class="o">=</span><span class="n">echo_offset</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">sample_span</span><span class="p">,</span>
+        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">flyback</span><span class="p">:</span>
+        <span class="c1"># Every line reads the same way and a rewind between them puts the</span>
+        <span class="c1"># read axis back where it started, carrying the step as it goes.</span>
+        <span class="n">gap_span</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
+            <span class="nb">max</span><span class="p">(</span>
+                <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span>
+                    <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="n">_area</span><span class="p">(</span><span class="n">lobe</span><span class="p">),</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+                <span class="p">),</span>
+                <span class="n">blip_span</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">gx_flyback</span> <span class="o">=</span> <span class="n">_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="n">_area</span><span class="p">(</span><span class="n">lobe</span><span class="p">),</span> <span class="n">system</span><span class="p">,</span> <span class="n">gap_span</span><span class="p">)</span>
+        <span class="n">gx</span> <span class="o">=</span> <span class="p">[</span><span class="n">lobe</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
+        <span class="n">esp</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">lobe</span><span class="p">)</span> <span class="o">+</span> <span class="n">gap_span</span>
+        <span class="n">gy_blips</span> <span class="o">=</span> <span class="n">_gap_blips</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">gap_span</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
+        <span class="n">gz_blips</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">_gap_blips</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">gap_span</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
+            <span class="k">else</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># The train continues the navigator's alternation.</span>
+        <span class="n">gx</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">lobe</span><span class="p">,</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="p">(</span><span class="n">navigator_lines</span> <span class="o">+</span> <span class="n">line</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">etl</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">esp</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">lobe</span><span class="p">)</span>
+        <span class="n">gy_blips</span> <span class="o">=</span> <span class="n">_blip_events</span><span class="p">(</span>
+            <span class="n">system</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">blip_span</span><span class="p">,</span> <span class="n">lobe</span><span class="p">,</span> <span class="n">etl</span>
+        <span class="p">)</span>
+        <span class="n">gz_blips</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">_blip_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="n">steps</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">delta_k</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">blip_span</span><span class="p">,</span> <span class="n">lobe</span><span class="p">,</span> <span class="n">etl</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
+            <span class="k">else</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">etl</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">SimpleNamespace</span><span class="p">(</span>
+        <span class="n">blip_span</span><span class="o">=</span><span class="n">blip_span</span><span class="p">,</span>
+        <span class="n">lobe</span><span class="o">=</span><span class="n">lobe</span><span class="p">,</span>
+        <span class="n">echo_offset</span><span class="o">=</span><span class="n">echo_offset</span><span class="p">,</span>
+        <span class="n">sample_span</span><span class="o">=</span><span class="n">sample_span</span><span class="p">,</span>
+        <span class="n">adc</span><span class="o">=</span><span class="n">adc</span><span class="p">,</span>
+        <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span>
+        <span class="n">n_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span>
+        <span class="n">k_width</span><span class="o">=</span><span class="n">k_width</span><span class="p">,</span>
+        <span class="n">gx</span><span class="o">=</span><span class="n">gx</span><span class="p">,</span>
+        <span class="n">esp</span><span class="o">=</span><span class="n">esp</span><span class="p">,</span>
+        <span class="n">gy_blips</span><span class="o">=</span><span class="n">gy_blips</span><span class="p">,</span>
+        <span class="n">gz_blips</span><span class="o">=</span><span class="n">gz_blips</span><span class="p">,</span>
+        <span class="n">gx_flyback</span><span class="o">=</span><span class="n">gx_flyback</span> <span class="k">if</span> <span class="n">flyback</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_train_system</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``system`` with the slew rate the train's nerve response allows.</span>
+
+<span class="sd">    Only the read lobes and blips are designed under it; the encoding and</span>
+<span class="sd">    spoiling gradients keep ``system``'s slew rate.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">system</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lines</span><span class="p">(</span><span class="n">slew</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="n">capped</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="n">slew</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"Hz/m/s"</span><span class="p">)</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">arguments</span><span class="p">[</span><span class="s2">"etl"</span><span class="p">],</span> <span class="n">_PNS_LINES</span><span class="p">)</span>
+        <span class="n">trial</span> <span class="o">=</span> <span class="n">_design_train</span><span class="p">(</span>
+            <span class="n">capped</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="o">**</span><span class="n">arguments</span><span class="p">,</span>
+                <span class="s2">"steps"</span><span class="p">:</span> <span class="n">arguments</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">][:</span> <span class="n">count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"etl"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
+                <span class="s2">"blip_span"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"navigator_lines"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+            <span class="n">blips</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">present</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">gy_blips</span><span class="p">[</span><span class="n">line</span><span class="p">]),</span> <span class="o">*</span><span class="n">present</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">gz_blips</span><span class="p">[</span><span class="n">line</span><span class="p">]))</span>
+            <span class="k">if</span> <span class="n">trial</span><span class="o">.</span><span class="n">gx_flyback</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">trial</span><span class="o">.</span><span class="n">gx</span><span class="p">[</span><span class="n">line</span><span class="p">],</span> <span class="o">*</span><span class="n">blips</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">trial</span><span class="o">.</span><span class="n">gx</span><span class="p">[</span><span class="n">line</span><span class="p">],))</span>
+                <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">trial</span><span class="o">.</span><span class="n">gx_flyback</span><span class="p">,</span> <span class="o">*</span><span class="n">blips</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">blocks</span>
+
+    <span class="n">slew</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">system</span>
+    <span class="k">return</span> <span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="n">slew</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"Hz/m/s"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clear_bands</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">train</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the train with its echo spacing lengthened until the read gradient clears the forbidden bands.</span>
+
+<span class="sd">    A bipolar train plays its fundamental at ``1 / (2 esp)``, a flyback train</span>
+<span class="sd">    at ``1 / esp``. The acquisition window is widened by what the echo</span>
+<span class="sd">    spacing lacks and the train designed again, until it reaches the period</span>
+<span class="sd">    the bands allow.</span>
+<span class="sd">    """</span>
+    <span class="n">bands</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"forbidden_bands"</span><span class="p">,</span> <span class="p">()))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">bands</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">train</span>
+    <span class="n">cycle</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">arguments</span><span class="p">[</span><span class="s2">"flyback"</span><span class="p">]</span> <span class="k">else</span> <span class="mf">2.0</span>
+    <span class="c1"># The fundamental of a square wave of the lobe's peak bounds a trapezoid</span>
+    <span class="c1"># train's, in mT/m.</span>
+    <span class="n">amplitude</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">_peak</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">lobe</span><span class="p">))</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">gamma</span> <span class="o">*</span> <span class="mf">1e3</span>
+    <span class="n">duration</span> <span class="o">=</span> <span class="n">arguments</span><span class="p">[</span><span class="s2">"etl"</span><span class="p">]</span> <span class="o">*</span> <span class="n">train</span><span class="o">.</span><span class="n">esp</span>
+    <span class="n">allowed</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">allowed_frequency</span><span class="p">(</span>
+        <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">cycle</span> <span class="o">*</span> <span class="n">train</span><span class="o">.</span><span class="n">esp</span><span class="p">),</span>
+        <span class="n">bands</span><span class="p">,</span>
+        <span class="n">harmonics</span><span class="o">=</span><span class="n">_BAND_HARMONICS</span><span class="p">,</span>
+        <span class="n">amplitude</span><span class="o">=</span><span class="n">amplitude</span><span class="p">,</span>
+        <span class="n">margin</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">safety</span><span class="o">.</span><span class="n">BAND_MARGIN_HZ</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">duration</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">cycle</span> <span class="o">*</span> <span class="n">allowed</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_NYQUIST_ATTEMPTS</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">train</span><span class="o">.</span><span class="n">esp</span> <span class="o">&gt;=</span> <span class="n">target</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">train</span>
+        <span class="n">widened</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">sample_span</span> <span class="o">+</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">train</span><span class="o">.</span><span class="n">esp</span><span class="p">)</span>
+        <span class="n">train</span> <span class="o">=</span> <span class="n">_design_train</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="o">**</span><span class="n">arguments</span><span class="p">,</span> <span class="n">min_span</span><span class="o">=</span><span class="n">widened</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"could not lengthen the echo spacing out of the forbidden bands"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_adc_timing</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="n">minimum</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">target_dwell</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>

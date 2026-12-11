@@ -611,7 +611,7 @@ modify their argument.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Opts</span></code></a></p></td>
-<td><p>Gradient and slew limits with units, peak B1 <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> with its unit, rasters, dead times, <code class="docutils literal notranslate"><span class="pre">gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">B0</span></code>, and the <code class="docutils literal notranslate"><span class="pre">quiet_time</span></code> a repetition ends on with the <code class="docutils literal notranslate"><span class="pre">rf_busy_time</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_busy_time</span></code> it counts from</p></td>
+<td><p>Gradient and slew limits with units, peak B1 <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> with its unit, rasters, dead times, <code class="docutils literal notranslate"><span class="pre">gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">B0</span></code>, the <code class="docutils literal notranslate"><span class="pre">quiet_time</span></code> a repetition ends on with the <code class="docutils literal notranslate"><span class="pre">rf_busy_time</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_busy_time</span></code> it counts from, and the scanner’s <code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Opts</span></code> holding limits in Hz/m, Hz/m/s, <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> in Hz and rasters and times in s</p></td>
 <td><p>System limits and rasters.</p></td>
 </tr>
@@ -640,7 +640,12 @@ modify their argument.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
 <td><p>Default <code class="docutils literal notranslate"><span class="pre">slew_derate</span></code> of <code class="docutils literal notranslate"><span class="pre">apply_system_derates</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.MAX_PNS_DERATE.html#pypulseqpp.MAX_PNS_DERATE" title="pypulseqpp.MAX_PNS_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span></code></a></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p>Fraction of the PNS limit a module’s own periodic train is designed to.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a></p></td>
 <td><p>—</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
 <td><p>Default <code class="docutils literal notranslate"><span class="pre">b1_derate</span></code> of <code class="docutils literal notranslate"><span class="pre">apply_system_derates</span></code>, and the fraction of <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> the excitation and refocusing modules fit their pulses to.</p></td>
