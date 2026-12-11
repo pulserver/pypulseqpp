@@ -90,6 +90,7 @@ from.
 
    SequenceModule
    RfModule
+   record_modules
    NonSelectiveExcitation
    NonSelectiveRefocusing
    SpatialSelectiveExcitation
@@ -297,6 +298,8 @@ from.
    cap_system
    with_module_caps
    module_system
+   module_costs
+   ModuleCost
    MAX_GRAD_DERATE
    MAX_SLEW_DERATE
    MAX_PNS_DERATE

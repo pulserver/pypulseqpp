@@ -17,6 +17,7 @@ blocks, as {doc}`../explanations/sequence-modules` describes.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.SequenceModule` | Arguments forwarded to `init_module` | `blocks`, named events on `events`, `center` (s) | Base class of reusable block layouts. |
 | {obj}`~pypulseqpp.sequences.RfModule` | Arguments forwarded to `init_module` | As `SequenceModule`, plus `sim_rf` of its RF event | Base class of every excitation and preparation module. |
+| {obj}`~pypulseqpp.sequences.record_modules` | None | The modules constructed inside the `with` block | Collects the modules a design builds, for {obj}`~pypulseqpp.module_costs`. |
 
 ## Excitation and refocusing
 
