@@ -11,9 +11,12 @@ __all__ = [
     "apply_system_derates",
     "cap_system",
     "default_system",
+    "module_system",
+    "with_module_caps",
 ]
 
 import copy as _copy
+from collections.abc import Mapping as _Mapping
 
 import pypulseq as _pp
 from pypulseq.convert import convert as _convert
@@ -409,3 +412,86 @@ def cap_system(
             kept = getattr(capped, f"_ceiling_{name}", ceiling)
             setattr(capped, f"_ceiling_{name}", min(kept, ceiling))
     return capped
+
+
+#: Keywords of :func:`cap_system` a module ceiling may hold.
+_MODULE_CAP_KEYS = frozenset(
+    ("max_grad", "max_slew", "grad_unit", "slew_unit", "max_b1", "b1_unit")
+)
+
+
+def with_module_caps(
+    opts: _pp.Opts, caps: _Mapping[str, _Mapping[str, float | str]]
+) -> _pp.Opts:
+    """Return a copy holding ceilings for the sequence modules of the named roles.
+
+    A module's role is its class name, or the ``role`` it was constructed
+    with (:class:`~pypulseqpp.sequences.SequenceModule`). A module built on the
+    copy is designed under :func:`module_system` of its role: the copy's limits
+    lowered to that role's ceilings. Modules of other roles are designed under
+    the copy's own limits.
+
+    Parameters
+    ----------
+    opts : Opts
+        System limits. Not modified.
+    caps : mapping of str to mapping
+        Per role, keyword arguments of :func:`cap_system`: ``max_grad``,
+        ``max_slew``, ``max_b1`` and their units. A role ``opts`` already
+        holds ceilings for has them replaced; the others are kept.
+
+    Returns
+    -------
+    Opts
+        The copy.
+
+    Raises
+    ------
+    ValueError
+        If a ceiling names a keyword :func:`cap_system` does not take.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=80, grad_unit="mT/m")
+    >>> capped = pp.with_module_caps(system, {"LineReadout2D": {"max_grad": 40}})
+    >>> pp.module_system(capped, "LineReadout2D").max_grad < capped.max_grad
+    True
+    >>> pp.module_system(capped, "SpatialSelectiveExcitation") is capped
+    True
+    """
+    held = dict(getattr(opts, "module_caps", None) or {})
+    for role, ceiling in caps.items():
+        unknown = set(ceiling) - _MODULE_CAP_KEYS
+        if unknown:
+            raise ValueError(
+                f"the ceilings of role {role!r} name {sorted(unknown)}, "
+                f"which cap_system does not take"
+            )
+        held[str(role)] = dict(ceiling)
+    capped = _copy.copy(opts)
+    capped.module_caps = held
+    return capped
+
+
+def module_system(opts: _pp.Opts, role: str) -> _pp.Opts:
+    """Return the limits the sequence modules of ``role`` are designed under.
+
+    Parameters
+    ----------
+    opts : Opts
+        System limits, with the ceilings :func:`with_module_caps` put on them,
+        if any.
+    role : str
+        The module's role: its class name, or the ``role`` it was constructed
+        with.
+
+    Returns
+    -------
+    Opts
+        ``opts`` itself where it holds no ceilings for ``role``; otherwise a
+        copy capped by them (:func:`cap_system`), which keeps the ceilings of
+        every role.
+    """
+    ceiling = (getattr(opts, "module_caps", None) or {}).get(role)
+    return opts if ceiling is None else cap_system(opts, **ceiling)
