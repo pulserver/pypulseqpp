@@ -15,6 +15,7 @@ from ._common import (
     AXES,
     as_tuple,
     left_align_rephaser,
+    make_wave,
     present,
     quiet_delay,
     solve_delay,
@@ -369,15 +370,14 @@ class _LineReadout(SequenceModule):
         wave_peak = 0.0
         if waving:
             sine, cosine = wave_channels(wave)
-            gy_wave, gz_wave, wave_peak = pp.make_wave_gradients(
+            gy_wave, gz_wave, wave_peak = make_wave(
+                system,
                 readout_duration,
                 wave_cycles,
                 wave_amplitude,
-                sine_channel=sine,
-                cosine_channel=cosine,
+                sine=sine,
+                cosine=cosine,
                 delay=flat_top_start,
-                return_amplitude=True,
-                system=system,
             )
 
         # Phase encoding, at its largest step: resolution alone fixes it, since

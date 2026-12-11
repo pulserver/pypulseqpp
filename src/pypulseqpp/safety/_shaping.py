@@ -1,0 +1,196 @@
+"""Period and slew choices for a module's periodic gradient train, from the scanner's bands and nerve model."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterable, Sequence
+
+import numpy as np
+
+from ._pns import check_pns
+from ._resonance import ForbiddenBand
+
+#: Half-width (Hz) added to either side of a band: the main lobe of a 40 ms
+#: Hann window, over which a line outside the band still reads inside it.
+BAND_MARGIN_HZ = 50.0
+
+# Logical x onto physical x, y and z in turn, so a train is judged on every axis
+# the prescription could turn it onto.
+_ONTO_EACH_AXIS = (
+    np.eye(3),
+    np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]),
+    np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]]),
+)
+
+
+def _guarding(
+    bands: Iterable[ForbiddenBand], harmonics: Sequence[int], amplitude: float
+) -> list[tuple[int, float, float]]:
+    """Return ``(harmonic, f_min, f_max)`` for each band a harmonic's amplitude exceeds."""
+    found = []
+    for band in bands:
+        for harmonic in harmonics:
+            if amplitude / harmonic > float(band.tolerance):
+                found.append((int(harmonic), float(band.f_min), float(band.f_max)))
+    return found
+
+
+def allowed_frequency(
+    frequency: float,
+    bands: Iterable[ForbiddenBand],
+    *,
+    harmonics: Sequence[int] = (1,),
+    amplitude: float = math.inf,
+    margin: float = BAND_MARGIN_HZ,
+) -> float:
+    """Return the highest fundamental frequency, at most ``frequency``, whose harmonics clear every band.
+
+    A band guards every axis, whatever axis it names: a module does not know
+    the prescription rotation that turns its logical axes onto physical ones.
+    Harmonic ``h`` is taken at ``amplitude / h``, the bound of a square wave's,
+    and a band whose tolerance it does not exceed is not avoided.
+
+    Parameters
+    ----------
+    frequency : float
+        Fundamental frequency of the train as designed (Hz).
+    bands : iterable of ForbiddenBand
+        The scanner's forbidden bands.
+    harmonics : sequence of int, default=(1,)
+        Harmonics of the fundamental to keep out of the bands.
+    amplitude : float, default=math.inf
+        Amplitude of the fundamental (mT/m); infinite avoids every band.
+    margin : float, default=BAND_MARGIN_HZ
+        Distance (Hz) a harmonic keeps from a band's edges.
+
+    Returns
+    -------
+    float
+        ``frequency`` itself when it clears every band, otherwise the
+        frequency that puts the lowest offending harmonic ``margin`` below the
+        band it falls in, lowered again until no harmonic falls in any band.
+
+    Raises
+    ------
+    ValueError
+        If ``frequency`` is not positive, or no positive frequency below it
+        clears the bands.
+    """
+    if not frequency > 0.0:
+        raise ValueError("frequency must be positive")
+    guarded = _guarding(bands, harmonics, amplitude)
+    chosen = float(frequency)
+    # Each pass only lowers the frequency, below at least one more band edge.
+    for _ in range(len(guarded) + 1):
+        lowered = chosen
+        for harmonic, f_min, f_max in guarded:
+            if f_min - margin < harmonic * lowered < f_max + margin:
+                lowered = (f_min - margin) / harmonic
+        if lowered == chosen:
+            return chosen
+        if not lowered > 0.0:
+            break
+        chosen = lowered
+    raise ValueError(
+        f"no fundamental frequency at or below {frequency:.1f} Hz clears the "
+        "forbidden bands"
+    )
+
+
+def pns_limited_slew(
+    build: Callable[[float], Sequence[Sequence]],
+    system,
+    *,
+    slew_min: float | None = None,
+    steps: int = 8,
+) -> float:
+    """Return the highest slew rate at which a periodic train's nerve response stays under target.
+
+    The target is :data:`~pypulseqpp.MAX_PNS_DERATE` of ``system.pns_limit``,
+    leaving room for the blocks around the train. The train is placed on
+    each physical axis in turn and judged on the one that responds most. The
+    response grows with slew rate; each slew rate tried is the one where a
+    fit of ``A S / (S + x)`` through the last two responses reaches the
+    target, inside the bracket of slew rates read so far.
+
+    Parameters
+    ----------
+    build : callable
+        Takes a slew rate (Hz/m/s) and returns the train's blocks, each a
+        sequence of events, designed under that slew rate.
+    system : pypulseqpp.Opts
+        System limits, carrying ``max_slew``, ``pns_model`` and ``pns_limit``.
+    slew_min : float, default=None
+        Lowest slew rate returned (Hz/m/s); a quarter of ``max_slew`` when
+        ``None``.
+    steps : int, default=8
+        Most slew rates tried after ``max_slew``.
+
+    Returns
+    -------
+    float
+        ``system.max_slew`` when the train designed under it stays under
+        target or the system carries no nerve model; otherwise the highest
+        slew rate found under target, within 2 % of the target or 3 % of
+        ``max_slew`` where the steps allow,
+        and never below ``slew_min``; a train that exceeds the target even
+        there is left to the whole-sequence check.
+    """
+    from .. import _opts
+    from .._sequence import Sequence as _Sequence
+
+    model = getattr(system, "pns_model", None)
+    slew_max = float(system.max_slew)
+    if model is None:
+        return slew_max
+    target = _opts.MAX_PNS_DERATE * float(system.pns_limit)
+
+    def response(slew: float) -> float:
+        train = _Sequence(system)
+        for block in build(slew):
+            train.add_block(*block)
+        return max(
+            check_pns(train, model, rotation=onto, system=system)[1].peak.value
+            for onto in _ONTO_EACH_AXIS
+        )
+
+    first = response(slew_max)
+    if first <= target:
+        return slew_max
+    # A train's response follows A S / (S + x) in its slew rate S closely; the
+    # fit through the last two readings proposes the next slew rate, held to
+    # the bracket a bisection would keep.
+    low, high = 0.0, slew_max
+    readings = [(slew_max, first)]
+    slew = slew_max * target / first
+    for _ in range(int(steps)):
+        reading = response(slew)
+        readings.append((slew, reading))
+        if reading <= target:
+            low = slew
+            if reading >= 0.98 * target:
+                return slew
+        else:
+            high = slew
+        if low and high - low < 0.03 * slew_max:
+            return low
+        proposed = _proposed_slew(readings[-2], readings[-1], target)
+        slew = proposed if low < proposed < high else 0.5 * (low + high)
+    floor = 0.25 * slew_max if slew_min is None else float(slew_min)
+    return max(low, floor)
+
+
+def _proposed_slew(earlier, later, target):
+    """Slew rate where ``A S / (S + x)`` through two ``(slew, response)`` readings reaches ``target``; NaN where the fit does not."""
+    (s1, r1), (s2, r2) = earlier, later
+    if r1 == r2 or s1 == s2:
+        return math.nan
+    bend = r1 / s1 - r2 / s2
+    if abs(bend) <= 1e-12 * abs(r1 / s1):
+        # A response proportional to the slew rate: x is unbounded.
+        return 0.995 * target * s2 / r2
+    x = (r2 - r1) / bend
+    amplitude = r1 * (s1 + x) / s1
+    if x > 0.0 and amplitude > target:
+        return 0.995 * target * x / (amplitude - target)
+    return math.nan

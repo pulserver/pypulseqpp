@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     "MAX_B1_DERATE",
     "MAX_GRAD_DERATE",
+    "MAX_PNS_DERATE",
     "MAX_SLEW_DERATE",
     "Opts",
     "apply_system_derates",
@@ -58,6 +59,14 @@ class Opts(_pp.Opts):
     also marked as one packed section (:meth:`Sequence.pack_sections`). Zero,
     the default, asks for none.
 
+    ``pns_model`` (a :class:`~pypulseqpp.safety.ChronaxieModel` or a SAFE
+    description, as :func:`~pypulseqpp.safety.check_pns` takes it), its
+    ``pns_limit`` (largest response, as a fraction of threshold) and
+    ``forbidden_bands`` (:class:`~pypulseqpp.safety.ForbiddenBand` values) are
+    the scanner's nerve model and mechanical resonances. Modules that play a
+    periodic gradient train choose its period and ramp slew rate from them;
+    with neither, every module designs to the gradient and slew limits alone.
+
     Importing pypulseqpp installs these defaults for PyPulseq factories.
     Constructing Opts alone does not change the shared default; use
     set_as_default or reset_default.
@@ -66,7 +75,7 @@ class Opts(_pp.Opts):
     ------
     ValueError
         If ``max_b1`` is not positive or ``b1_unit`` is not one listed, or a
-        quiet or busy time is negative.
+        quiet or busy time is negative, or ``pns_limit`` is not positive.
 
     Examples
     --------
@@ -103,6 +112,9 @@ class Opts(_pp.Opts):
         quiet_time: float = 0.0,
         rf_busy_time: float = 0.0,
         adc_busy_time: float = 0.0,
+        pns_model=None,
+        pns_limit: float = 1.0,
+        forbidden_bands=(),
     ) -> None:
         # Every raster is passed on explicitly rather than left None, which
         # upstream would fill from the shared default -- and the shared
@@ -131,6 +143,11 @@ class Opts(_pp.Opts):
         self.quiet_time = float(quiet_time)
         self.rf_busy_time = float(rf_busy_time)
         self.adc_busy_time = float(adc_busy_time)
+        if not float(pns_limit) > 0.0:
+            raise ValueError("pns_limit must be positive")
+        self.pns_model = pns_model
+        self.pns_limit = float(pns_limit)
+        self.forbidden_bands = tuple(forbidden_bands)
 
     @classmethod
     def reset_default(cls) -> None:
@@ -170,6 +187,9 @@ def default_system(system: _pp.Opts | None) -> _pp.Opts:
 MAX_GRAD_DERATE = 0.9
 #: Fraction of the slew-rate limit a designed waveform may reach.
 MAX_SLEW_DERATE = 0.9
+#: Fraction of the PNS limit a module's own periodic train may reach, leaving
+#: room for the response the blocks around it add.
+MAX_PNS_DERATE = 0.9
 #: Fraction of the peak-B1 limit a designed pulse may reach.
 MAX_B1_DERATE = 0.9
 

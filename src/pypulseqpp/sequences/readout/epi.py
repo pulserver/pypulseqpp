@@ -6,11 +6,13 @@ __all__ = ["EpiReadout2D", "EpiReadout3D"]
 
 import math
 from fractions import Fraction
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp import safety
 
 from ..._epi import make_epi_shot_offsets
 from ..._gradients import _trapezoid
@@ -28,6 +30,12 @@ from ._common import (
 _READOUT_GRAD_MARGIN = 0.8
 #: Window widenings tried before a read lobe is declared unsampleable.
 _NYQUIST_ATTEMPTS = 500
+#: Lines of a train its nerve response is judged on: enough for the response
+#: of a periodic train to settle.
+_PNS_LINES = 8
+#: Harmonics of the read gradient's fundamental kept out of forbidden bands;
+#: a trapezoid train carries odd ones.
+_BAND_HARMONICS = (1, 3)
 
 
 class _EpiReadout(SequenceModule):
@@ -317,110 +325,35 @@ class _EpiReadout(SequenceModule):
         # Oversampling widens the sampled read field of view; resolution stays.
         delta_k = (1.0 / (oversampling * fov[0]), *(1.0 / value for value in fov[1:]))
 
-        # One blip window serves every step, so it is built for the largest
-        # step in the pattern and every other is that shape scaled. Half of it
-        # runs into a line and half out, so it has to be an even raster count.
         steps = np.diff(order, axis=0)
-        shortest_blip = 0.0
-        for axis in range(1, ndim):
-            widest = int(np.max(np.abs(steps[:, axis - 1]))) if len(steps) else 0
-            if widest:
-                trial = pp.make_trapezoid(
-                    channel="yz"[axis - 1], area=widest * delta_k[axis], system=system
-                )
-                shortest_blip = max(shortest_blip, pp.calc_duration(trial))
-        if blip_span is not None and blip_span < shortest_blip - 1e-9:
-            raise ValueError(
-                f"blip_span {blip_span * 1e6:.1f} us is shorter than the "
-                f"{shortest_blip * 1e6:.1f} us the widest step needs"
-            )
-        blip_span = pp.ceil_to_raster(
-            shortest_blip if blip_span is None else blip_span,
-            2.0 * system.grad_raster_time,
-        )
-
-        # Sampling. A flyback line reads on its own and hands the step to the
-        # rewind, so nothing rides its ramps and the pad is only what the
-        # receiver needs.
-        n_full = round(oversampling * n[0])
-        k_width = n_full * delta_k[0]
-        lobe_blip = 0.0 if flyback else blip_span
-        target_dwell = max(
-            system.adc_raster_time,
-            pp.round_to_raster(1.0 / readout_bandwidth_hz, system.adc_raster_time),
-        )
-        # The window widens until the read gradient's peak, where samples
-        # one dwell apart are furthest apart in k, stays within one step of
-        # the field of view: a wider spacing aliases the read axis.
-        sampling_step = delta_k[0] * oversampling
-        span = _min_sample_span(
-            system,
-            k_width,
-            lobe_blip,
-            ramp_sampling,
-            nyquist=sampling_step / target_dwell,
-        )
-        for _ in range(_NYQUIST_ATTEMPTS):
-            n_samples, dwell, sample_span = _adc_timing(
-                system, n_full, target_dwell, span
-            )
-            lobe, echo_offset = _read_lobe(
-                system, k_width, sample_span, lobe_blip, ramp_sampling
-            )
-            if abs(_peak(lobe)) * dwell <= sampling_step * (1.0 + 1e-9):
-                break
-            span = sample_span + 2.0 * system.grad_raster_time
-        else:
-            raise ValueError(
-                "could not sample the read lobe at the Nyquist rate of its "
-                "field of view; lower readout_bandwidth_hz's dwell or the matrix"
-            )
-        adc = pp.make_adc(
-            num_samples=n_samples,
-            dwell=dwell,
-            delay=echo_offset - 0.5 * sample_span,
-            system=system,
+        arguments = {
+            "steps": steps,
+            "delta_k": delta_k,
+            "ndim": ndim,
+            "n": n,
+            "etl": etl,
+            "oversampling": oversampling,
+            "readout_bandwidth_hz": readout_bandwidth_hz,
+            "blip_span": blip_span,
+            "ramp_sampling": ramp_sampling,
+            "flyback": flyback,
+            "navigator_lines": navigator_lines,
+        }
+        system_train = _train_system(system, arguments)
+        train = _design_train(system_train, **arguments)
+        train = _clear_bands(system_train, train, arguments)
+        blip_span, lobe, echo_offset = train.blip_span, train.lobe, train.echo_offset
+        adc, dwell, n_samples = train.adc, train.dwell, train.n_samples
+        k_width, gx, esp = train.k_width, train.gx, train.esp
+        gy_blips, gz_blips, gx_flyback = (
+            train.gy_blips,
+            train.gz_blips,
+            train.gx_flyback,
         )
 
         # The prewinder is half a lobe against the first line, so the window is
         # centred on k = 0 whatever shape the ramps took.
         gx_pre = pp.make_trapezoid(channel="x", area=-0.5 * _area(lobe), system=system)
-        if flyback:
-            # Every line reads the same way and a rewind between them puts the
-            # read axis back where it started, carrying the step as it goes.
-            gap_span = pp.ceil_to_raster(
-                max(
-                    pp.calc_duration(
-                        pp.make_trapezoid(channel="x", area=-_area(lobe), system=system)
-                    ),
-                    blip_span,
-                ),
-                system.grad_raster_time,
-            )
-            gx_flyback = _trapezoid("x", -_area(lobe), system, gap_span)
-            gx = [lobe] * etl
-            esp = pp.calc_duration(lobe) + gap_span
-            gy_blips = _gap_blips(system, "y", steps[:, 0], delta_k[1], gap_span, etl)
-            gz_blips = (
-                _gap_blips(system, "z", steps[:, 1], delta_k[2], gap_span, etl)
-                if ndim == 3
-                else [None] * etl
-            )
-        else:
-            # The train continues the navigator's alternation.
-            gx = [
-                pp.scale_grad(lobe, 1.0 if (navigator_lines + line) % 2 == 0 else -1.0)
-                for line in range(etl)
-            ]
-            esp = pp.calc_duration(lobe)
-            gy_blips = _blip_events(
-                system, "y", steps[:, 0], delta_k[1], blip_span, lobe, etl
-            )
-            gz_blips = (
-                _blip_events(system, "z", steps[:, 1], delta_k[2], blip_span, lobe, etl)
-                if ndim == 3
-                else [None] * etl
-            )
 
         gy_pre = pp.make_phase_encoding("y", fov[1] / n[1], system=system)
         gz_pre = (
@@ -598,6 +531,215 @@ class _EpiReadout(SequenceModule):
         self.bandwidth_hz = 1.0 / dwell
         self.n_samples = n_samples
         self.delta_kx = k_width / n_samples
+
+
+def _design_train(
+    system: pp.Opts,
+    *,
+    steps: np.ndarray,
+    delta_k: tuple,
+    ndim: int,
+    n: tuple,
+    etl: int,
+    oversampling: float,
+    readout_bandwidth_hz: float,
+    blip_span: float | None,
+    ramp_sampling: bool,
+    flyback: bool,
+    navigator_lines: int,
+    min_span: float = 0.0,
+) -> SimpleNamespace:
+    """Design the read lobes, blips and sampling of one train under ``system``.
+
+    ``min_span`` (s) is the shortest acquisition window allowed, which
+    lengthens the echo spacing.
+    """
+    # One blip window serves every step, so it is built for the largest
+    # step in the pattern and every other is that shape scaled. Half of it
+    # runs into a line and half out, so it has to be an even raster count.
+    shortest_blip = 0.0
+    for axis in range(1, ndim):
+        widest = int(np.max(np.abs(steps[:, axis - 1]))) if len(steps) else 0
+        if widest:
+            trial = pp.make_trapezoid(
+                channel="yz"[axis - 1], area=widest * delta_k[axis], system=system
+            )
+            shortest_blip = max(shortest_blip, pp.calc_duration(trial))
+    if blip_span is not None and blip_span < shortest_blip - 1e-9:
+        raise ValueError(
+            f"blip_span {blip_span * 1e6:.1f} us is shorter than the "
+            f"{shortest_blip * 1e6:.1f} us the widest step needs"
+        )
+    blip_span = pp.ceil_to_raster(
+        shortest_blip if blip_span is None else blip_span,
+        2.0 * system.grad_raster_time,
+    )
+
+    # Sampling. A flyback line reads on its own and hands the step to the
+    # rewind, so nothing rides its ramps and the pad is only what the
+    # receiver needs.
+    n_full = round(oversampling * n[0])
+    k_width = n_full * delta_k[0]
+    lobe_blip = 0.0 if flyback else blip_span
+    target_dwell = max(
+        system.adc_raster_time,
+        pp.round_to_raster(1.0 / readout_bandwidth_hz, system.adc_raster_time),
+    )
+    # The window widens until the read gradient's peak, where samples
+    # one dwell apart are furthest apart in k, stays within one step of
+    # the field of view: a wider spacing aliases the read axis.
+    sampling_step = delta_k[0] * oversampling
+    span = _min_sample_span(
+        system,
+        k_width,
+        lobe_blip,
+        ramp_sampling,
+        nyquist=sampling_step / target_dwell,
+    )
+    span = max(span, min_span)
+    for _ in range(_NYQUIST_ATTEMPTS):
+        n_samples, dwell, sample_span = _adc_timing(system, n_full, target_dwell, span)
+        lobe, echo_offset = _read_lobe(
+            system, k_width, sample_span, lobe_blip, ramp_sampling
+        )
+        if abs(_peak(lobe)) * dwell <= sampling_step * (1.0 + 1e-9):
+            break
+        span = sample_span + 2.0 * system.grad_raster_time
+    else:
+        raise ValueError(
+            "could not sample the read lobe at the Nyquist rate of its "
+            "field of view; lower readout_bandwidth_hz's dwell or the matrix"
+        )
+    adc = pp.make_adc(
+        num_samples=n_samples,
+        dwell=dwell,
+        delay=echo_offset - 0.5 * sample_span,
+        system=system,
+    )
+
+    if flyback:
+        # Every line reads the same way and a rewind between them puts the
+        # read axis back where it started, carrying the step as it goes.
+        gap_span = pp.ceil_to_raster(
+            max(
+                pp.calc_duration(
+                    pp.make_trapezoid(channel="x", area=-_area(lobe), system=system)
+                ),
+                blip_span,
+            ),
+            system.grad_raster_time,
+        )
+        gx_flyback = _trapezoid("x", -_area(lobe), system, gap_span)
+        gx = [lobe] * etl
+        esp = pp.calc_duration(lobe) + gap_span
+        gy_blips = _gap_blips(system, "y", steps[:, 0], delta_k[1], gap_span, etl)
+        gz_blips = (
+            _gap_blips(system, "z", steps[:, 1], delta_k[2], gap_span, etl)
+            if ndim == 3
+            else [None] * etl
+        )
+    else:
+        # The train continues the navigator's alternation.
+        gx = [
+            pp.scale_grad(lobe, 1.0 if (navigator_lines + line) % 2 == 0 else -1.0)
+            for line in range(etl)
+        ]
+        esp = pp.calc_duration(lobe)
+        gy_blips = _blip_events(
+            system, "y", steps[:, 0], delta_k[1], blip_span, lobe, etl
+        )
+        gz_blips = (
+            _blip_events(system, "z", steps[:, 1], delta_k[2], blip_span, lobe, etl)
+            if ndim == 3
+            else [None] * etl
+        )
+    return SimpleNamespace(
+        blip_span=blip_span,
+        lobe=lobe,
+        echo_offset=echo_offset,
+        sample_span=sample_span,
+        adc=adc,
+        dwell=dwell,
+        n_samples=n_samples,
+        k_width=k_width,
+        gx=gx,
+        esp=esp,
+        gy_blips=gy_blips,
+        gz_blips=gz_blips,
+        gx_flyback=gx_flyback if flyback else None,
+    )
+
+
+def _train_system(system: pp.Opts, arguments: dict) -> pp.Opts:
+    """Return ``system`` with the slew rate the train's nerve response allows.
+
+    Only the read lobes and blips are designed under it; the encoding and
+    spoiling gradients keep ``system``'s slew rate.
+    """
+    if getattr(system, "pns_model", None) is None:
+        return system
+
+    def lines(slew: float):
+        capped = pp.cap_system(system, max_slew=slew, slew_unit="Hz/m/s")
+        count = min(arguments["etl"], _PNS_LINES)
+        trial = _design_train(
+            capped,
+            **{
+                **arguments,
+                "steps": arguments["steps"][: count - 1],
+                "etl": count,
+                "blip_span": None,
+                "navigator_lines": 0,
+            },
+        )
+        blocks = []
+        for line in range(count):
+            blips = (*present(trial.gy_blips[line]), *present(trial.gz_blips[line]))
+            if trial.gx_flyback is None:
+                blocks.append((trial.gx[line], *blips))
+            else:
+                blocks.append((trial.gx[line],))
+                blocks.append((trial.gx_flyback, *blips))
+        return blocks
+
+    slew = safety.pns_limited_slew(lines, system)
+    if slew >= system.max_slew:
+        return system
+    return pp.cap_system(system, max_slew=slew, slew_unit="Hz/m/s")
+
+
+def _clear_bands(
+    system: pp.Opts, train: SimpleNamespace, arguments: dict
+) -> SimpleNamespace:
+    """Return the train with its echo spacing lengthened until the read gradient clears the forbidden bands.
+
+    A bipolar train plays its fundamental at ``1 / (2 esp)``, a flyback train
+    at ``1 / esp``. The acquisition window is widened by what the echo
+    spacing lacks and the train designed again, until it reaches the period
+    the bands allow.
+    """
+    bands = tuple(getattr(system, "forbidden_bands", ()))
+    if not bands:
+        return train
+    cycle = 1.0 if arguments["flyback"] else 2.0
+    # The fundamental of a square wave of the lobe's peak bounds a trapezoid
+    # train's, in mT/m.
+    amplitude = 4.0 / math.pi * abs(_peak(train.lobe)) / system.gamma * 1e3
+    duration = arguments["etl"] * train.esp
+    allowed = safety.allowed_frequency(
+        1.0 / (cycle * train.esp),
+        bands,
+        harmonics=_BAND_HARMONICS,
+        amplitude=amplitude,
+        margin=max(safety.BAND_MARGIN_HZ, 1.0 / duration),
+    )
+    target = 1.0 / (cycle * allowed)
+    for _ in range(_NYQUIST_ATTEMPTS):
+        if train.esp >= target - 1e-9:
+            return train
+        widened = train.sample_span + (target - train.esp)
+        train = _design_train(system, **arguments, min_span=widened)
+    raise ValueError("could not lengthen the echo spacing out of the forbidden bands")
 
 
 def _adc_timing(system: pp.Opts, minimum: int, target_dwell: float, span: float):

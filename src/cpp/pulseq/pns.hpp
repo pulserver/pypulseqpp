@@ -105,6 +105,16 @@ namespace pulseq
      */
     PnsReport pns(const Sequence& seq, const PnsModel& model, const PnsOptions& options);
 
+    /**
+     * Root-sum-square nerve response, as a fraction of the model threshold,
+     * at each sample of a physical-axis gradient waveform in Hz/m on a
+     * raster of @p raster seconds, played from rest: the slew of sample n
+     * is its difference from sample n - 1, from zero before the first, and
+     * each sample is read as pns() reads a sequence's raster.
+     */
+    std::vector<double> pns_waveform(const std::vector<std::array<double, 3>>& gradient,
+                                     double raster, const PnsModel& model, double gamma);
+
 } // namespace pulseq
 
 #endif /* PULSEQ_PNS_HPP */

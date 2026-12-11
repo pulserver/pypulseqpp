@@ -37,6 +37,7 @@ from ._offsets import calc_absolute_offsets
 from ._opts import (
     MAX_B1_DERATE,
     MAX_GRAD_DERATE,
+    MAX_PNS_DERATE,
     MAX_SLEW_DERATE,
     apply_system_derates,
     cap_system,
