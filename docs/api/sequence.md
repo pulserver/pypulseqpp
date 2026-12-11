@@ -42,7 +42,7 @@ modify their argument.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.Opts` | Gradient and slew limits with units, peak B1 `max_b1` with its unit, rasters, dead times, `gamma`, `B0`, the `segment_dead_time` and `segment_ringdown_time` whose sum a repetition ends on, with the `rf_busy_time` and `adc_busy_time` it counts from, and the scanner's `pns_model`, `pns_limit` and `forbidden_bands` | `Opts` holding limits in Hz/m, Hz/m/s, `max_b1` in Hz and rasters and times in s | System limits and rasters. |
+| {obj}`~pypulseqpp.Opts` | Gradient and slew limits with units, peak B1 `max_b1` with its unit, rasters, dead times, `gamma`, `B0`, the `segment_dead_time` and `segment_ringdown_time` whose sum a repetition ends on, with the `rf_ssp_clearance` and `adc_ssp_clearance` it counts from, and the scanner's `pns_model`, `pns_limit` and `forbidden_bands` | `Opts` holding limits in Hz/m, Hz/m/s, `max_b1` in Hz and rasters and times in s | System limits and rasters. |
 | {obj}`~pypulseqpp.default_system` | `Opts` or `None` | The argument, or the shared default `Opts` | Default-system resolution. |
 | {obj}`~pypulseqpp.apply_system_derates` | `Opts`, gradient, slew and peak-B1 fractions | `Opts` copy, limits scaled from base values | Derated design limits. |
 | {obj}`~pypulseqpp.cap_system` | `Opts`, gradient, slew and peak-B1 ceilings with their units | `Opts` copy, limits lowered to the ceilings | Capped design limits. |

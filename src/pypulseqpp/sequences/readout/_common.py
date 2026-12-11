@@ -156,15 +156,15 @@ def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
 
     The silence counts from where the last gradient returns to zero for the
     last time (:func:`gradient_end`), the last RF pulse ends plus
-    ``system.rf_busy_time``, and the last readout's last sample ends plus
-    ``system.adc_busy_time``.
+    ``system.rf_ssp_clearance``, and the last readout's last sample ends plus
+    ``system.adc_ssp_clearance``.
 
     Parameters
     ----------
     seq : pypulseqpp.Sequence
         The blocks the delay follows.
     system : pypulseqpp.Opts
-        System limits, read for the segment and busy times and the block
+        System limits, read for the segment times, the SSP clearances and the block
         duration raster; a system without them asks for none.
 
     Returns
@@ -176,8 +176,8 @@ def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
     quiet = segment_silence(system)
     if quiet <= 0.0:
         return 0.0
-    rf_busy = float(getattr(system, "rf_busy_time", 0.0))
-    adc_busy = float(getattr(system, "adc_busy_time", 0.0))
+    rf_clearance = float(getattr(system, "rf_ssp_clearance", 0.0))
+    adc_clearance = float(getattr(system, "adc_ssp_clearance", 0.0))
     durations = seq.block_durations
     end = start = float(seq.duration()[0])
     last = 0.0
@@ -190,11 +190,15 @@ def quiet_delay(seq: pp.Sequence, system: pp.Opts) -> float:
             gradient_end(g) for g in (block.gx, block.gy, block.gz) if g is not None
         ]
         if block.rf is not None:
-            ends.append(float(block.rf.delay) + float(block.rf.shape_dur) + rf_busy)
+            ends.append(
+                float(block.rf.delay) + float(block.rf.shape_dur) + rf_clearance
+            )
         if block.adc is not None:
             adc = block.adc
             ends.append(
-                float(adc.delay) + int(adc.num_samples) * float(adc.dwell) + adc_busy
+                float(adc.delay)
+                + int(adc.num_samples) * float(adc.dwell)
+                + adc_clearance
             )
         last = max([last, *(start + e for e in ends)])
     missing = quiet - (end - last)

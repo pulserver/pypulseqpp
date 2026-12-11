@@ -347,13 +347,13 @@ class _BssfpReadout(SequenceModule):
         # pulse centre is after the echo, which is one equation between the two
         # windows either side of the excitation block. The rewinders end the
         # system's quiet time before the next excitation, and the last sample
-        # that and its busy time before it, so the encode window grows by as
+        # that and its SSP clearance before it, so the encode window grows by as
         # much as the rewind window does.
         offset = (flat_span - readout_duration) + 2.0 * rf_center - excite_span
         quiet = 0.0 if bridge else pp.ceil_to_raster(segment_silence(system), raster)
         after_adc = (
             quiet
-            + getattr(system, "adc_busy_time", 0.0)
+            + getattr(system, "adc_ssp_clearance", 0.0)
             - (flat_span - n_samples * dwell)
         )
         rewind_span = pp.ceil_to_raster(

@@ -122,7 +122,7 @@ A system's `segment_dead_time` plus `segment_ringdown_time`, the pge2 names
 for the scanner's dead time at a stored segment's start and ringdown at its
 end, is the silence a readout module ends each repetition on: no gradient for
 that long before its end, no RF pulse within
-`rf_busy_time` more and no sample within `adc_busy_time` more. A scanner that
+`rf_ssp_clearance` more and no sample within `adc_ssp_clearance` more. A scanner that
 pauses between the stored segments it plays back to back needs it at their
 joins. The line, EPI, non-Cartesian and FSE readouts add what their blocks
 leave short of it to `wait_tr`, so their shortest TR and their `duration`
