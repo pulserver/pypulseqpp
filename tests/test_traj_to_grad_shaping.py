@@ -132,6 +132,36 @@ def test_a_band_below_its_tolerance_leaves_the_path_alone(system):
     np.testing.assert_allclose(shaped, plain, atol=1e-3 * np.abs(plain).max())
 
 
+def test_a_short_arm_already_within_the_nerve_target_and_the_bands_is_mrarbgrads_own(
+    system,
+):
+    plain, _ = pp.traj_to_grad(_spiral(), system=system)
+    lenient = _with(
+        system,
+        pns_model=MODEL,
+        pns_limit=10.0,
+        forbidden_bands=(safety.ForbiddenBand(None, 2000.0, 2200.0, 0.0),),
+    )
+    assert _nerve_peak(plain, system) < 10.0 * pp.MAX_PNS_DERATE
+    assert _band_violations(plain, lenient.forbidden_bands[0], system) == 0
+
+    shaped, _ = pp.traj_to_grad(_spiral(), system=lenient)
+
+    assert shaped.shape == plain.shape
+    np.testing.assert_allclose(shaped, plain, atol=1e-3 * np.abs(plain).max())
+
+
+def test_a_bandwidth_cap_above_the_arms_speed_leaves_mrarbgrads_waveform_alone(
+    system,
+):
+    from pypulseqpp.sequences.readout._trajectories import traj2grad
+
+    path = _spiral().T
+    plain = traj2grad(path, system)
+    peak = float(np.linalg.norm(plain, axis=1).max())
+    np.testing.assert_array_equal(traj2grad(path, system, max_speed=1.01 * peak), plain)
+
+
 def test_a_spiral_under_a_nerve_model_rises_without_steps(system):
     shaped, _ = pp.traj_to_grad(
         _spiral(), system=_with(system, pns_model=MODEL, pns_limit=1.0)
