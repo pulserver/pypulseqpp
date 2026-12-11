@@ -304,63 +304,86 @@ namespace shaped
         }
     } // namespace
 
-    bool shape(const vv3& samples, const Shaping& shaping, vv3* gradient, int* rounds)
+    namespace
     {
-        Spline_TrajFunc path(samples);
-        const double p0 = path.getP0();
-        const double p1 = path.getP1();
-        const size_t points = std::max<size_t>(samples.size(), 64);
-        std::vector<double> grid(points);
-        for (size_t i = 0; i < points; ++i)
-            grid[i] = p0 + (p1 - p0) * static_cast<double>(i) / static_cast<double>(points - 1);
-        if (p1 < p0)
-            std::reverse(grid.begin(), grid.end());
-        std::vector<double> slew(points, shaping.max_slew);
-        std::vector<double> grad(points, shaping.max_grad);
-        const double floor = shaping.slew_floor * shaping.max_slew;
-        const long window = shaping.model == nullptr
-            ? 0
-            : static_cast<long>(std::lround(
-                  (shaping.model->kind == pulseq::PnsModel::Kind::Chronaxie
-                       ? 3.0 * shaping.model->chronaxie
-                       : 1e-3) /
-                  shaping.dt));
-        size_t last_hits = SIZE_MAX;
-        for (int round = 1;; ++round)
+        // Arc lengths from the path's start to its end, at least 64 of them.
+        std::vector<double> arc_grid(Spline_TrajFunc& path, size_t samples)
         {
-            *rounds = round;
-            const PathLimit slew_at{grid, slew};
-            const PathLimit grad_at{grid, grad};
+            const double p0 = path.getP0();
+            const double p1 = path.getP1();
+            const size_t points = std::max<size_t>(samples, 64);
+            std::vector<double> grid(points);
+            for (size_t i = 0; i < points; ++i)
+                grid[i] = p0 + (p1 - p0) * static_cast<double>(i) / static_cast<double>(points - 1);
+            if (p1 < p0)
+                std::reverse(grid.begin(), grid.end());
+            return grid;
+        }
+
+        // Samples of the past three chronaxies (1 ms under SAFE), the stretch a
+        // response is lowered over.
+        long nerve_window(const Shaping& shaping)
+        {
+            if (shaping.model == nullptr)
+                return 0;
+            const double span = shaping.model->kind == pulseq::PnsModel::Kind::Chronaxie
+                ? 3.0 * shaping.model->chronaxie
+                : 1e-3;
+            return static_cast<long>(std::lround(span / shaping.dt));
+        }
+
+        // The swept gradient with its ramps from and to zero, and the arc each sample reaches.
+        bool played(Spline_TrajFunc& path, const PathLimit& slew_at, const PathLimit& grad_at,
+                    const Shaping& shaping, vv3* g, std::vector<double>* arc)
+        {
             Solved solved;
             if (!solve_path(path, slew_at, grad_at, shaping.dt, shaping.oversampling,
                             shaping.start_at_zero ? 0.0 : shaping.max_grad,
                             shaping.end_at_zero ? 0.0 : shaping.max_grad, &solved))
                 return false;
-            vv3 g;
-            std::vector<double> arc;
+            g->clear();
+            arc->clear();
             if (shaping.start_at_zero)
             {
-                Mag::ramp_front(&g, solved.gradient.front(), v3(), slew_at(solved.arc.front()),
+                Mag::ramp_front(g, solved.gradient.front(), v3(), slew_at(solved.arc.front()),
                                 shaping.dt);
-                arc.assign(g.size(), solved.arc.front());
+                arc->assign(g->size(), solved.arc.front());
             }
-            g.insert(g.end(), solved.gradient.begin(), solved.gradient.end());
-            arc.insert(arc.end(), solved.arc.begin(), solved.arc.end());
+            g->insert(g->end(), solved.gradient.begin(), solved.gradient.end());
+            arc->insert(arc->end(), solved.arc.begin(), solved.arc.end());
             if (shaping.end_at_zero)
             {
                 vv3 ramp;
                 Mag::ramp_back(&ramp, solved.gradient.back(), v3(), slew_at(solved.arc.back()),
                                shaping.dt);
-                g.insert(g.end(), ramp.begin(), ramp.end());
-                arc.insert(arc.end(), ramp.size(), solved.arc.back());
+                g->insert(g->end(), ramp.begin(), ramp.end());
+                arc->insert(arc->end(), ramp.size(), solved.arc.back());
             }
-            *gradient = g;
+            return true;
+        }
+    } // namespace
+
+    bool shape(const vv3& samples, const Shaping& shaping, vv3* gradient, int* rounds)
+    {
+        Spline_TrajFunc path(samples);
+        const std::vector<double> grid = arc_grid(path, samples.size());
+        std::vector<double> slew(grid.size(), shaping.max_slew);
+        std::vector<double> grad(grid.size(), shaping.max_grad);
+        const double floor = shaping.slew_floor * shaping.max_slew;
+        const long window = nerve_window(shaping);
+        size_t last_hits = SIZE_MAX;
+        for (int round = 1;; ++round)
+        {
+            *rounds = round;
+            std::vector<double> arc;
+            if (!played(path, PathLimit{grid, slew}, PathLimit{grid, grad}, shaping, gradient,
+                        &arc))
+                return false;
             if (round >= shaping.rounds)
                 return true;
-
             const bool lowered = shaping.model != nullptr &&
-                lower_slew_for_nerve(g, arc, grid, shaping, window, floor, &slew);
-            const size_t hits = cap_for_bands(g, arc, grid, shaping, &grad);
+                lower_slew_for_nerve(*gradient, arc, grid, shaping, window, floor, &slew);
+            const size_t hits = cap_for_bands(*gradient, arc, grid, shaping, &grad);
             const bool bands_settled = hits == 0 || hits >= last_hits;
             last_hits = hits;
             if (!lowered && bands_settled)

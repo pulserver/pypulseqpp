@@ -174,18 +174,23 @@ def pns_limited_slew(
             high = slew
         if low and high - low < 0.03 * slew_max:
             return low
-        (s1, r1), (s2, r2) = readings[-2], readings[-1]
-        proposed = math.nan
-        if r1 != r2 and s1 != s2:
-            bend = r1 / s1 - r2 / s2
-            if abs(bend) <= 1e-12 * abs(r1 / s1):
-                # A response proportional to the slew rate: x is unbounded.
-                proposed = 0.995 * target * s2 / r2
-            else:
-                x = (r2 - r1) / bend
-                amplitude = r1 * (s1 + x) / s1
-                if x > 0.0 and amplitude > target:
-                    proposed = 0.995 * target * x / (amplitude - target)
+        proposed = _proposed_slew(readings[-2], readings[-1], target)
         slew = proposed if low < proposed < high else 0.5 * (low + high)
     floor = 0.25 * slew_max if slew_min is None else float(slew_min)
     return max(low, floor)
+
+
+def _proposed_slew(earlier, later, target):
+    """Slew rate where ``A S / (S + x)`` through two ``(slew, response)`` readings reaches ``target``; NaN where the fit does not."""
+    (s1, r1), (s2, r2) = earlier, later
+    if r1 == r2 or s1 == s2:
+        return math.nan
+    bend = r1 / s1 - r2 / s2
+    if abs(bend) <= 1e-12 * abs(r1 / s1):
+        # A response proportional to the slew rate: x is unbounded.
+        return 0.995 * target * s2 / r2
+    x = (r2 - r1) / bend
+    amplitude = r1 * (s1 + x) / s1
+    if x > 0.0 and amplitude > target:
+        return 0.995 * target * x / (amplitude - target)
+    return math.nan

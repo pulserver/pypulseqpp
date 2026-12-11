@@ -145,26 +145,44 @@ def make_excitation(
         if isinstance(spatial_time_bw_product, (int, float))
         else tuple(spatial_time_bw_product)
     )
-    designs = spsp_designs(abs(fat_offset_hz))
+    candidates = [
+        (t, n, spectral)
+        for t in spatial
+        for n, spectral in spsp_designs(abs(fat_offset_hz))
+    ]
+    return _first_spsp(
+        system,
+        candidates,
+        flip_angle_deg=flip_angle_deg,
+        thickness_m=thickness_m,
+        spectral_bandwidth_hz=abs(fat_offset_hz),
+        timing_thickness_m=spsp_timing_thickness_m,
+    )
+
+
+def _first_spsp(system, candidates, *, spectral_bandwidth_hz, **prescription):
+    """Build the first ``(spatial tbw, subpulses, spectral tbw)`` design the limits allow.
+
+    A design whose subpulse train drives a forbidden band is passed over for
+    the next and returned only when every buildable design does; the last
+    refusal is raised when none builds.
+    """
     refusal = None
     in_band = None
-    for spatial_time_bw, (n_subpulses, spectral_time_bw_product) in (
-        (t, d) for t in spatial for d in designs
-    ):
+    raster = system.grad_raster_time
+    for spatial_time_bw, n_subpulses, spectral_time_bw_product in candidates:
 
         def design(
             limits, n=n_subpulses, spectral=spectral_time_bw_product, t=spatial_time_bw
         ):
             return SpspExcitation(
                 limits,
-                flip_angle_deg,
-                thickness_m=thickness_m,
-                spectral_bandwidth_hz=abs(fat_offset_hz),
+                spectral_bandwidth_hz=spectral_bandwidth_hz,
                 n_subpulses=n,
                 spectral_time_bw_product=spectral,
                 spatial_time_bw_product=t,
-                timing_thickness_m=spsp_timing_thickness_m,
                 is_slab=True,
+                **prescription,
             )
 
         try:
@@ -172,9 +190,8 @@ def make_excitation(
         except ValueError as error:
             refusal = error
             continue
-        raster = system.grad_raster_time
         lobe = raster * round(
-            spectral_time_bw_product / (abs(fat_offset_hz) * n_subpulses) / raster
+            spectral_time_bw_product / (spectral_bandwidth_hz * n_subpulses) / raster
         )
         if not _drives_a_band(system, excitation, lobe):
             return excitation
