@@ -1,0 +1,342 @@
+#include "shaped_mag.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+namespace shaped
+{
+
+    double PathLimit::operator()(double p) const
+    {
+        if (at.size() == 1 || p <= at.front())
+            return value.front();
+        if (p >= at.back())
+            return value.back();
+        const auto upper = std::upper_bound(at.begin(), at.end(), p);
+        const size_t i = static_cast<size_t>(upper - at.begin());
+        const double w = (p - at[i - 1]) / (at[i] - at[i - 1]);
+        return value[i - 1] + w * (value[i] - value[i - 1]);
+    }
+
+    namespace
+    {
+
+        double curvature_radius(const Spline_TrajFunc& path, double p)
+        {
+            v3 d1;
+            v3 d2;
+            path.getDkDp(&d1, p);
+            path.getD2kDp2(&d2, p);
+            const double bend = v3::norm(v3::cross(d1, d2));
+            return bend > 0.0 ? std::pow(v3::norm(d1), 3.0) / bend : 1e300;
+        }
+
+        // The largest gradient norm reachable from g along the path direction
+        // at p within one step of slew s; false when none is.
+        bool reach(const Spline_TrajFunc& path, double p, double sign, const v3& g,
+                   double s, double dt, v3* unit, double* norm)
+        {
+            v3 dkdp;
+            path.getDkDp(&dkdp, p);
+            *unit = dkdp / (v3::norm(dkdp) * sign);
+            const double b = -2.0 * v3::inner(g, *unit);
+            const double c = v3::inner(g, g) - (s * dt) * (s * dt);
+            const double delta = b * b - 4.0 * c;
+            *norm = std::fabs((-b + (delta < 0.0 ? 0.0 : std::sqrt(delta))) / 2.0);
+            return delta >= 0.0;
+        }
+
+        double step_arc(const Spline_TrajFunc& path, const v3& g, double dt, double p,
+                        double sign)
+        {
+            const double l = v3::norm(g) * dt;
+            v3 d;
+            path.getDkDp(&d, p);
+            const double k1 = 1.0 / (v3::norm(d) * sign);
+            path.getDkDp(&d, p + k1 * l);
+            const double k2 = 1.0 / (v3::norm(d) * sign);
+            return l * 0.5 * (k1 + k2);
+        }
+
+        double bound(const Spline_TrajFunc& path, const PathLimit& slew, const PathLimit& grad,
+                     double p, double norm)
+        {
+            norm = std::min(norm, grad(p));
+            return std::min(norm, std::sqrt(slew(p) * curvature_radius(path, p)));
+        }
+
+    } // namespace
+
+    namespace
+    {
+        bool solve_path(Spline_TrajFunc& path, const PathLimit& slew,
+                        const PathLimit& grad, double dt, long oversampling, double g0,
+                        double g1, Solved* out);
+    }
+
+    bool solve(const vv3& samples, const PathLimit& slew, const PathLimit& grad, double dt,
+               long oversampling, double g0, double g1, Solved* out)
+    {
+        Spline_TrajFunc path(samples);
+        return solve_path(path, slew, grad, dt, oversampling, g0, g1, out);
+    }
+
+    namespace
+    {
+    bool solve_path(Spline_TrajFunc& path, const PathLimit& slew, const PathLimit& grad,
+                    double dt, long oversampling, double g0, double g1, Solved* out)
+    {
+        const double p0 = path.getP0();
+        const double p1 = path.getP1();
+        const double h = dt / static_cast<double>(oversampling);
+        const double span = std::fabs(p1 - p0);
+
+        // Backward sweep from the end: the largest norm from which the end is
+        // still reachable at every arc length.
+        std::vector<double> back_p{p1};
+        std::vector<double> back_norm;
+        {
+            v3 unit;
+            path.getDkDp(&unit, p1);
+            unit = unit / -v3::norm(unit);
+            v3 g = unit * bound(path, slew, grad, p1, g1);
+            back_norm.push_back(v3::norm(g));
+            for (;;)
+            {
+                const double p = back_p.back();
+                double norm = 0.0;
+                reach(path, p, -1.0, g, slew(p), h, &unit, &norm);
+                g = unit * bound(path, slew, grad, p, norm);
+                const double next = p + step_arc(path, g, h, p, -1.0);
+                if (std::fabs(p - p1) >= (1.0 - 1e-6) * span)
+                    break;
+                back_p.push_back(next);
+                back_norm.push_back(v3::norm(g));
+                if (back_p.size() > 50000000)
+                    return false;
+            }
+        }
+        std::reverse(back_p.begin(), back_p.end());
+        std::reverse(back_norm.begin(), back_norm.end());
+        PathLimit backward{back_p, back_norm};
+
+        // Forward sweep, held under the backward one.
+        std::vector<double> fore_p{p0};
+        {
+            v3 unit;
+            path.getDkDp(&unit, p0);
+            unit = unit / v3::norm(unit);
+            v3 g = unit * std::min(bound(path, slew, grad, p0, g0), backward(p0));
+            for (;;)
+            {
+                const double p = fore_p.back();
+                double norm = 0.0;
+                reach(path, p, 1.0, g, slew(p), h, &unit, &norm);
+                norm = std::min(norm, backward(p));
+                g = unit * norm;
+                const double next = p + step_arc(path, g, h, p, 1.0);
+                if (std::fabs(p - p0) >= (1.0 - 1e-6) * span)
+                    break;
+                fore_p.push_back(next);
+                if (fore_p.size() > 50000000)
+                    return false;
+            }
+        }
+
+        // One raster sample per `oversampling` steps, the gradient as the
+        // k-space step between them.
+        std::vector<double> arc;
+        for (size_t i = 0; i < fore_p.size(); ++i)
+            if (static_cast<long>(i) % oversampling == oversampling / 2)
+                arc.push_back(fore_p[i]);
+        out->gradient.clear();
+        out->arc.clear();
+        v3 k0;
+        v3 k1;
+        for (size_t i = 1; i < arc.size(); ++i)
+        {
+            path.getK(&k1, arc[i]);
+            path.getK(&k0, arc[i - 1]);
+            out->gradient.push_back((k1 - k0) / dt);
+            out->arc.push_back(arc[i]);
+        }
+        return out->gradient.size() >= 2;
+    }
+
+    } // namespace
+
+    namespace
+    {
+        constexpr double kPi = 3.14159265358979323846;
+        // A response this close to the target is not lowered again, which ends
+        // the rounds the raster's quantisation would otherwise keep alive.
+        constexpr double kPnsSlack = 1.01;
+
+        std::vector<double> nerve_response(const vv3& g, const Shaping& shaping)
+        {
+            std::vector<std::array<double, 3>> axes(g.size());
+            const pulseq::PnsModel& model = *shaping.model;
+            bool alike = model.kind == pulseq::PnsModel::Kind::Chronaxie;
+            for (int a = 1; a < 3 && alike; ++a)
+                alike = model.rheobase[a] == model.rheobase[0] && model.alpha[a] == model.alpha[0];
+            std::vector<double> worst;
+            // Under any rotation the waveform can land on any axis: an axis-dependent
+            // model is read with the gradient on each cyclic assignment of axes.
+            for (int shift = 0; shift < (alike ? 1 : 3); ++shift)
+            {
+                for (size_t n = 0; n < g.size(); ++n)
+                    for (int a = 0; a < 3; ++a)
+                        axes[n][static_cast<size_t>((a + shift) % 3)] = g[n][a];
+                std::vector<double> r = pulseq::pns_waveform(axes, shaping.dt, model, shaping.gamma);
+                if (worst.empty())
+                    worst = std::move(r);
+                else
+                    for (size_t n = 0; n < r.size(); ++n)
+                        worst[n] = std::max(worst[n], r[n]);
+            }
+            return worst;
+        }
+
+        // Rotation frequency of the gradient vector at each sample, in Hz.
+        std::vector<double> rotation_frequency(const vv3& g, double dt)
+        {
+            std::vector<double> f(g.size(), 0.0);
+            for (size_t n = 1; n + 1 < g.size(); ++n)
+            {
+                const v3 dg = (g[n + 1] - g[n - 1]) / (2.0 * dt);
+                const double m2 = v3::inner(g[n], g[n]);
+                if (m2 > 0.0)
+                    f[n] = v3::norm(v3::cross(g[n], dg)) / (2.0 * kPi * m2);
+            }
+            return f;
+        }
+
+        // Lowers `limit` at the grid points between arcs `lo` and `hi` to `value`.
+        void lower(const std::vector<double>& grid, std::vector<double>* limit, double lo,
+                   double hi, double value)
+        {
+            auto first = std::lower_bound(grid.begin(), grid.end(), std::min(lo, hi));
+            auto last = std::upper_bound(grid.begin(), grid.end(), std::max(lo, hi));
+            if (first != grid.begin())
+                --first;
+            if (last == grid.end())
+                --last;
+            for (auto it = first; it <= last; ++it)
+            {
+                double& v = (*limit)[static_cast<size_t>(it - grid.begin())];
+                v = std::min(v, value);
+            }
+        }
+    } // namespace
+
+    bool shape(const vv3& samples, const Shaping& shaping, vv3* gradient, int* rounds)
+    {
+        Spline_TrajFunc path(samples);
+        const double p0 = path.getP0();
+        const double p1 = path.getP1();
+        const size_t points = std::max<size_t>(samples.size(), 64);
+        std::vector<double> grid(points);
+        for (size_t i = 0; i < points; ++i)
+            grid[i] = p0 + (p1 - p0) * static_cast<double>(i) / static_cast<double>(points - 1);
+        if (p1 < p0)
+            std::reverse(grid.begin(), grid.end());
+        std::vector<double> slew(points, shaping.max_slew);
+        std::vector<double> grad(points, shaping.max_grad);
+        const double floor = shaping.slew_floor * shaping.max_slew;
+        const long window = shaping.model == nullptr
+            ? 0
+            : static_cast<long>(std::lround(
+                  (shaping.model->kind == pulseq::PnsModel::Kind::Chronaxie
+                       ? 3.0 * shaping.model->chronaxie
+                       : 1e-3) /
+                  shaping.dt));
+        size_t last_hits = SIZE_MAX;
+        for (int round = 1;; ++round)
+        {
+            *rounds = round;
+            const PathLimit slew_at{grid, slew};
+            const PathLimit grad_at{grid, grad};
+            Solved solved;
+            if (!solve_path(path, slew_at, grad_at, shaping.dt, shaping.oversampling,
+                            shaping.start_at_zero ? 0.0 : shaping.max_grad,
+                            shaping.end_at_zero ? 0.0 : shaping.max_grad, &solved))
+                return false;
+            vv3 g;
+            std::vector<double> arc;
+            if (shaping.start_at_zero)
+            {
+                Mag::ramp_front(&g, solved.gradient.front(), v3(), slew_at(solved.arc.front()),
+                                shaping.dt);
+                arc.assign(g.size(), solved.arc.front());
+            }
+            g.insert(g.end(), solved.gradient.begin(), solved.gradient.end());
+            arc.insert(arc.end(), solved.arc.begin(), solved.arc.end());
+            if (shaping.end_at_zero)
+            {
+                vv3 ramp;
+                Mag::ramp_back(&ramp, solved.gradient.back(), v3(), slew_at(solved.arc.back()),
+                               shaping.dt);
+                g.insert(g.end(), ramp.begin(), ramp.end());
+                arc.insert(arc.end(), ramp.size(), solved.arc.back());
+            }
+            *gradient = g;
+            if (round >= shaping.rounds)
+                return true;
+
+            const size_t n = g.size();
+            const auto before = [&](size_t j) { return arc[j ? j - 1 : 0]; };
+            const auto after = [&](size_t j) { return arc[std::min(j + 1, n - 1)]; };
+            bool lowered = false;
+            if (shaping.model != nullptr)
+            {
+                const std::vector<double> r = nerve_response(g, shaping);
+                std::vector<double> factor(n, 1.0);
+                const PathLimit was{grid, slew};
+                for (size_t i = 0; i < n; ++i)
+                    if (r[i] > kPnsSlack * shaping.pns_target)
+                    {
+                        const size_t from = i > static_cast<size_t>(window) ? i - window : 0;
+                        for (size_t j = from; j <= i; ++j)
+                            factor[j] = std::min(factor[j], shaping.pns_target / r[i]);
+                    }
+                for (size_t j = 0; j < n; ++j)
+                {
+                    if (factor[j] >= 1.0)
+                        continue;
+                    const double played = v3::norm(g[j] - (j ? g[j - 1] : v3())) / shaping.dt;
+                    const double here = was(arc[j]);
+                    lower(grid, &slew, before(j), after(j),
+                          std::max(floor, std::min(here, std::max(played, floor)) * factor[j]));
+                    lowered = true;
+                }
+            }
+            size_t hits = 0;
+            if (!shaping.bands.empty())
+            {
+                const std::vector<double> f = rotation_frequency(g, shaping.dt);
+                for (const Band& band : shaping.bands)
+                {
+                    const double below = band.f_min - shaping.margin;
+                    for (size_t j = 0; j < n; ++j)
+                    {
+                        const double amplitude = v3::norm(g[j]);
+                        if (f[j] <= below || f[j] >= band.f_max + shaping.margin ||
+                            amplitude <= band.tolerance || below <= 0.0)
+                            continue;
+                        ++hits;
+                        lower(grid, &grad, before(j), after(j),
+                              0.98 * amplitude * below / f[j]);
+                    }
+                }
+            }
+            const bool bands_settled = hits == 0 || hits >= last_hits;
+            last_hits = hits;
+            if (!lowered && bands_settled)
+                return true;
+        }
+    }
+
+} // namespace shaped

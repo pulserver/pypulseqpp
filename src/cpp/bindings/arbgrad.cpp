@@ -7,12 +7,18 @@
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
 
 #include <algorithm>
+#include <array>
+#include <string>
 #include <cmath>
 #include <stdexcept>
+#include <vector>
 
 #include "arbgrad.h"
+#include "pns_model.h"
+#include "shaped_mag.h"
 
 #include "traj/Rosette.h"
 #include "traj/VDSpiral.h"
@@ -131,6 +137,58 @@ namespace
         return vv3_to_numpy(gradient);
     }
 
+    py::array_t<double> shaped_trajectory_gradient(
+        const py::array_t<double, py::array::c_style | py::array::forcecast>& trajectory,
+        double max_slew,
+        double max_grad,
+        double dt,
+        int oversampling,
+        bool start_at_zero,
+        bool end_at_zero,
+        const std::string& pns_kind,
+        const std::vector<std::array<double, 8>>& safe,
+        const std::array<double, 7>& chronaxie,
+        double pns_target,
+        const std::vector<std::array<double, 3>>& bands,
+        double margin,
+        double gamma,
+        int rounds)
+    {
+        if (!(max_slew > 0.0) || !(max_grad > 0.0) || !(dt > 0.0) || oversampling < 2)
+            throw std::invalid_argument(
+                "max_slew, max_grad and dt must be positive and oversampling >= 2");
+        if (rounds < 1)
+            throw std::invalid_argument("rounds must be at least 1");
+        const vv3 samples = numpy_to_vv3(trajectory);
+        pulseq::PnsModel model;
+        shaped::Shaping shaping;
+        shaping.max_slew = max_slew;
+        shaping.max_grad = max_grad;
+        shaping.dt = dt;
+        shaping.oversampling = oversampling;
+        shaping.start_at_zero = start_at_zero;
+        shaping.end_at_zero = end_at_zero;
+        if (!pns_kind.empty())
+        {
+            model = pypulseqpp_bindings::pns_model(pns_kind, safe, chronaxie);
+            shaping.model = &model;
+        }
+        shaping.pns_target = pns_target;
+        shaping.gamma = gamma;
+        for (const std::array<double, 3>& band : bands)
+            shaping.bands.push_back({band[0], band[1], band[2]});
+        shaping.margin = margin;
+        shaping.rounds = rounds;
+        vv3 gradient;
+        int used = 0;
+        {
+            py::gil_scoped_release unlocked;
+            if (!shaped::shape(samples, shaping, &gradient, &used))
+                throw std::runtime_error("shaped trajectory sweep failed");
+        }
+        return vv3_to_numpy(gradient);
+    }
+
     // Constructs `TrajT` with nStack fixed to 1 and returns the single base-shot
     // waveform (iAcq=0): (k0, gradient, n_shots).
     template <typename TrajT, typename... ShapeArgs>
@@ -229,4 +287,27 @@ void pypulseqpp_bind_arbgrad(py::module_& m)
         py::arg("start_at_zero") = true,
         py::arg("end_at_zero") = true,
         "Generate a gradient waveform for sampled k-space coordinates under vector limits.");
+
+    m.def(
+        "shaped_trajectory_gradient",
+        &shaped_trajectory_gradient,
+        py::arg("trajectory"),
+        py::arg("max_slew"),
+        py::arg("max_grad"),
+        py::arg("dt"),
+        py::arg("oversampling") = 8,
+        py::arg("start_at_zero") = true,
+        py::arg("end_at_zero") = true,
+        py::arg("pns_kind") = "",
+        py::arg("safe") = std::vector<std::array<double, 8>>{},
+        py::arg("chronaxie") = std::array<double, 7>{},
+        py::arg("pns_target") = 1.0,
+        py::arg("bands") = std::vector<std::array<double, 3>>{},
+        py::arg("margin") = 50.0,
+        py::arg("gamma") = 42.576e6,
+        py::arg("rounds") = 8,
+        "Gradient waveform along sampled k-space coordinates whose slew is lowered "
+        "where a nerve model's response passes pns_target and whose amplitude is "
+        "capped where its rotation frequency falls in a band (f_min, f_max in Hz, "
+        "tolerance in Hz/m).");
 }

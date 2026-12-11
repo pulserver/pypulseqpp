@@ -608,4 +608,40 @@ namespace pulseq
         return out;
     }
 
+    namespace
+    {
+        template <class Model>
+        std::vector<double> respond_waveform(const std::vector<std::array<double, 3>>& gradient,
+                                             double raster, double gamma, Model model)
+        {
+            std::vector<double> out(gradient.size());
+            const double to_slew = 1.0 / (raster * gamma);
+            std::array<double, 3> previous = {0.0, 0.0, 0.0};
+            for (size_t n = 0; n < gradient.size(); ++n)
+            {
+                double sum = 0.0;
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    const double r =
+                        model.respond(axis, (gradient[n][axis] - previous[axis]) * to_slew);
+                    sum += r * r;
+                }
+                out[n] = std::sqrt(sum);
+                previous = gradient[n];
+            }
+            return out;
+        }
+    } // namespace
+
+    std::vector<double> pns_waveform(const std::vector<std::array<double, 3>>& gradient,
+                                     double raster, const PnsModel& model, double gamma)
+    {
+        const FlushSubnormals flush;
+        if (model.kind == PnsModel::Kind::Safe)
+            return respond_waveform(gradient, raster, gamma, Safe(model.safe, raster));
+        return respond_waveform(
+            gradient, raster, gamma,
+            Chronaxie(model.chronaxie, model.rheobase, model.alpha, raster));
+    }
+
 } // namespace pulseq

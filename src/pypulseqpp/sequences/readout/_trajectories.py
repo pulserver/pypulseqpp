@@ -16,6 +16,7 @@ import math
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp import safety
 
 from ..._trajectories import _as_scalar, _validate_common
 from ._common import AXES as _AXES
@@ -189,6 +190,35 @@ def _moment_bridges(system, area, grad_start, grad_end, axes):
         )
         events.append(grad)
     return tuple(events)
+
+
+def _bridge_system(system, gradients, prewinders, rewinders):
+    """Return ``system`` at the slew rate the prewinder and rewinder are designed at.
+
+    ``prewinders`` and ``rewinders`` take a system and return the bridge
+    events, or ``()``. Without a ``pns_model`` the system is returned as
+    given; with one, its ``max_slew`` is lowered until the bridges and the
+    readout between them, read together from rest, stay under the nerve
+    target of :func:`pypulseqpp.safety.pns_limited_slew`.
+    """
+    if getattr(system, "pns_model", None) is None:
+        return system
+
+    def played(slew):
+        limits = copy.copy(system)
+        limits.max_slew = slew
+        return [
+            events
+            for events in (prewinders(limits), tuple(gradients), rewinders(limits))
+            if events
+        ]
+
+    slew = safety.pns_limited_slew(played, system)
+    if slew >= system.max_slew:
+        return system
+    limits = copy.copy(system)
+    limits.max_slew = slew
+    return limits
 
 
 class NonCartesianGradient:
@@ -598,17 +628,23 @@ class Arbitrary(NonCartesianGradient):
         )
         first, last = gradient[0], gradient[-1]
         gradients = _make_grad_events(system, gradient, axes, first=first, last=last)
-        prewinders = (
-            _moment_bridges(system, k_start, np.zeros(path.shape[1]), first, axes)
-            if has_pre
-            else ()
-        )
         actual_end = k_start + np.sum(gradient, axis=0) * system.grad_raster_time
-        rewinders = (
-            _moment_bridges(system, -actual_end, last, np.zeros(path.shape[1]), axes)
-            if has_rew
-            else ()
-        )
+        zero = np.zeros(path.shape[1])
+
+        def prewinding(limits):
+            return (
+                _moment_bridges(limits, k_start, zero, first, axes) if has_pre else ()
+            )
+
+        def rewinding(limits):
+            return (
+                _moment_bridges(limits, -actual_end, last, zero, axes)
+                if has_rew
+                else ()
+            )
+
+        bridges = _bridge_system(system, gradients, prewinding, rewinding)
+        prewinders, rewinders = prewinding(bridges), rewinding(bridges)
         adc = _make_adc(system, n_adc, gradient.shape[0] * system.grad_raster_time)
         super().__init__(
             system=system,
@@ -885,16 +921,23 @@ class Spiral(NonCartesianGradient):
         first = gradient[0]
         last = gradient[-1]
         gradients = _make_grad_events(system, gradient, axes, first=first, last=last)
-        prewinders = (
-            _moment_bridges(system, pre_area, np.zeros(2), first, axes)
-            if pre_area is not None
-            else ()
-        )
-        rewinders = (
-            _moment_bridges(system, rew_area, last, np.zeros(2), axes)
-            if rew_area is not None
-            else ()
-        )
+
+        def prewinding(limits):
+            return (
+                _moment_bridges(limits, pre_area, np.zeros(2), first, axes)
+                if pre_area is not None
+                else ()
+            )
+
+        def rewinding(limits):
+            return (
+                _moment_bridges(limits, rew_area, last, np.zeros(2), axes)
+                if rew_area is not None
+                else ()
+            )
+
+        bridges = _bridge_system(system, gradients, prewinding, rewinding)
+        prewinders, rewinders = prewinding(bridges), rewinding(bridges)
         read_duration = gradient.shape[0] * system.grad_raster_time
         # Choose the dwell first, then fit whole samples into the arm: the arm's
         # duration is set by the limits, so a dwell derived from a fixed sample
