@@ -59,13 +59,3 @@ with phase-encode blips between them.
 ```{eval-rst}
 .. include:: generated/sequences/tables/echo-planar-imaging.rst
 ```
-
-## Zero echo time
-
-The readout gradient is at amplitude before the pulse is transmitted, so
-acquisition begins without a ramp and the trajectory starts at the centre of
-k-space.
-
-```{eval-rst}
-.. include:: generated/sequences/tables/zero-echo-time.rst
-```

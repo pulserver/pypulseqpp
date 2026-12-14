@@ -13,6 +13,7 @@ import numpy as np
 
 import pypulseqpp as pp
 from pypulseqpp import safety
+from pypulseqpp.safety import _shaping
 
 from ..._epi import make_epi_shot_offsets
 from ..._gradients import _trapezoid
@@ -679,19 +680,18 @@ def _train_system(system: pp.Opts, arguments: dict) -> pp.Opts:
     if getattr(system, "pns_model", None) is None:
         return system
 
+    count = min(arguments["etl"], _PNS_LINES)
+    trial_arguments = {
+        **arguments,
+        "steps": arguments["steps"][: count - 1],
+        "etl": count,
+        "blip_span": None,
+        "navigator_lines": 0,
+    }
+
     def lines(slew: float):
         capped = pp.cap_system(system, max_slew=slew, slew_unit="Hz/m/s")
-        count = min(arguments["etl"], _PNS_LINES)
-        trial = _design_train(
-            capped,
-            **{
-                **arguments,
-                "steps": arguments["steps"][: count - 1],
-                "etl": count,
-                "blip_span": None,
-                "navigator_lines": 0,
-            },
-        )
+        trial = _design_train(capped, **trial_arguments)
         blocks = []
         for line in range(count):
             blips = (*present(trial.gy_blips[line]), *present(trial.gz_blips[line]))
@@ -702,7 +702,11 @@ def _train_system(system: pp.Opts, arguments: dict) -> pp.Opts:
                 blocks.append((trial.gx_flyback, *blips))
         return blocks
 
-    slew = safety.pns_limited_slew(lines, system)
+    slew = _shaping.remembered_slew(
+        ("epi train", _shaping.hashable(trial_arguments)),
+        system,
+        lambda: safety.pns_limited_slew(lines, system),
+    )
     if slew >= system.max_slew:
         return system
     return pp.cap_system(system, max_slew=slew, slew_unit="Hz/m/s")

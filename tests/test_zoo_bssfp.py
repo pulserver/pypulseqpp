@@ -1,17 +1,15 @@
 """The balanced SSFP example sequences: 2D (cine gating) and 3D (phase-cycled chain)."""
 
 from itertools import pairwise
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 import pypulseqpp as pp
-from pypulseqpp import cli, sequences
+from pypulseqpp import sequences
 
 bssfp2d = sequences.bssfp2D_sequence
-bssfp3d = sequences.bssfp3D_sequence
 
 SMALL_2D = {"n_x": 64, "n_y": 16, "readout_bandwidth_hz": 50e3, "n_dummy": 2}
 SMALL_3D = {"n_x": 64, "n_y": 16, "n_z": 4}
@@ -55,16 +53,6 @@ def at_rest(before, after):
         and abs(edge(getattr(after, axis), 0)) < 1.0
         for axis in ("gx", "gy", "gz")
     )
-
-
-def chain_3d(**kwargs):
-    """The sequences the small 3D prescription designs, in play order, with ``kwargs`` changed."""
-    return bssfp3d.main(**{**SMALL_3D, **kwargs})
-
-
-def main_3d(**kwargs):
-    """The last cycle's train of the small 3D prescription, with ``kwargs`` changed."""
-    return chain_3d(**kwargs)[-1]
 
 
 def recorded(seq, key):
@@ -465,183 +453,12 @@ def test_a_slice_train_of_any_length_is_one_repetition():
 # -- 3D ------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("n_cycles", [1, 2, 3])
-def test_the_chain_alternates_catalysts_and_cycles(n_cycles):
-    chain = chain_3d(n_phase_cycles=n_cycles)
-
-    assert [seq.definitions["Name"] for seq in chain] == [
-        "bssfp_3d_catalyst",
-        "bssfp_3d",
-    ] * n_cycles
-    assert [recorded(seq, "PhaseCycle") for seq in chain] == [
-        k for k in range(n_cycles) for _ in range(2)
-    ]
-    for seq in chain:
-        assert seq.check_timing()[0]
-        assert seq.repetition()[1] == 1
-
-
-def test_the_chain_is_written_as_files_linked_through_next_sequence(tmp_path):
-    chain = chain_3d()
-    paths = sequences.write(tmp_path / "scan.seq", chain)
-    files = []
-    for path in paths:
-        seq = pp.Sequence(system=chain[0].system)
-        seq.read(path)
-        files.append(seq)
-
-    assert [Path(p).name for p in paths] == ["scan.seq", "scan_bssfp_3d.seq"]
-    assert [seq.definitions["Name"] for seq in files] == [
-        "bssfp_3d_catalyst",
-        "bssfp_3d",
-    ]
-    assert files[0].definitions["NextSequence"] == "scan_bssfp_3d.seq"
-    assert "NextSequence" not in files[1].definitions
-    for seq in files:
-        assert seq.check_timing()[0]
-        assert seq.repetition()[1] == 1
-
-
-def test_a_tr_off_the_raster_is_written_as_the_tr_the_excitations_are_spaced_by():
-    """The TR moves from the shortest in steps of two rasters, keeping TE = TR/2 on it."""
-    shortest = recorded(main_3d(), "TR")
-    seq = main_3d(tr=shortest + 63.3e-6)
-    tr = recorded(seq, "TR")
-    times = [time for time, _, _ in excitations(seq)]
-    steps = (tr - shortest) / (2 * seq.system.block_duration_raster)
-
-    assert np.diff(times) == pytest.approx(tr, abs=1e-9)
-    assert steps == pytest.approx(round(steps))
-    assert round(steps) > 0
-
-
-@pytest.mark.parametrize("excitation", ["nonselective", "slab"])
-def test_a_cycle_repeats_one_balanced_repetition_from_its_first_excitation(excitation):
-    seq = main_3d(excitation=excitation, ry=2, n_acs_y=4, n_acs_z=2)
-    rows = excitations(seq)
-
-    assert seq.repetition() == (3, 1)
-    assert seq.get_block(1).rf is not None
-    assert np.diff([time for time, _, _ in rows]) == pytest.approx(recorded(seq, "TR"))
-
-
-def test_every_repetition_returns_its_gradient_moments_to_zero():
-    seq = main_3d(ry=2, n_acs_y=4, n_acs_z=2)
-    waves, pulses = seq.waveforms_and_times()[:2]
-    edges = np.asarray(pulses)[0]
-    for channel in waves:
-        t, g = np.asarray(channel)
-        if t.size == 0:
-            continue
-        grid = np.union1d(t, edges)
-        amplitude = np.interp(grid, t, g, left=0.0, right=0.0)
-        area = np.concatenate(
-            [[0.0], np.cumsum(np.diff(grid) * (amplitude[1:] + amplitude[:-1]) / 2)]
-        )
-        assert np.diff(np.interp(edges, grid, area)) == pytest.approx(0.0, abs=1e-3)
-
-
-@pytest.mark.parametrize("n_cycles", [1, 2, 4])
-def test_each_cycle_steps_its_phase_by_its_own_increment(n_cycles):
-    for k, seq in enumerate(chain_3d(n_phase_cycles=n_cycles)[1::2]):
-        rows = excitations(seq)
-        increment = np.pi + 2 * np.pi * k / n_cycles
-        adc = [block.adc.phase_offset for block in blocks(seq) if block.adc is not None]
-        (cycle,) = labels(seq, "SET")
-
-        assert same_phase(
-            [p for _, p, _ in rows], increment * np.arange(1, len(rows) + 1)
-        )
-        assert same_phase(adc, [p for _, p, _ in rows])
-        assert recorded(seq, "PhaseIncrement") == pytest.approx(np.rad2deg(increment))
-        assert set(cycle) == {k}
-
-
-@pytest.mark.parametrize("n_dummy", [0, 3])
-def test_a_catalyst_is_a_half_flip_and_dummies_leading_into_its_cycle(n_dummy):
-    catalyst, cycle = chain_3d(n_dummy=n_dummy)
-    half, *dummies = excitations(catalyst)
-    first = excitations(cycle)[0]
-    increment = np.deg2rad(recorded(cycle, "PhaseIncrement"))
-    tr = recorded(cycle, "TR")
-    lead = catalyst.duration()[0] + first[0]
-    times = [t - lead for t, _, _ in (half, *dummies)]
-
-    assert len(dummies) == n_dummy
-    assert half[2] == pytest.approx(0.5 * first[2])
-    assert all(peak == pytest.approx(first[2]) for _, _, peak in dummies)
-    assert times == pytest.approx(
-        [-(n_dummy + 0.5) * tr, *(-tr * (n + 1) for n in reversed(range(n_dummy)))],
-        abs=1e-9,
-    )
-    phases = [phase for _, phase, _ in (half, *dummies)]
-    expected = [first[1] - (n_dummy + 1 - n) * increment for n in range(n_dummy + 1)]
-    assert same_phase(phases, expected)
-    assert all(block.adc is None for block in blocks(catalyst))
-
-
-def test_every_view_is_read_once_inside_the_ellipse_back_and_forth():
-    n_y, n_z = SMALL_3D["n_y"], 8
-    seq = main_3d(ry=2, rz=2, n_z=n_z, n_acs_y=4, n_acs_z=2)
-    lin, par, ima = labels(seq, "LIN", "PAR", "IMA")
-    views = list(zip(lin, par, strict=True))
-    calibrating, imaging = pp.make_cartesian_plane_sampling(
-        (n_y, n_z), (2, 2), (4, 2), elliptical=True
-    )
-
-    assert views == sorted({*calibrating, *imaging})
-    assert len(set(views)) == len(views)
-    assert all(
-        ((y - 8) / 16) ** 2 + ((z - 4) / 8) ** 2 <= 0.25 or (y, z) in calibrating
-        for y, z in views
-    )
-    assert list(ima) == [int(view in calibrating) for view in views]
-    steps = [abs(b[1] - a[1]) for a, b in pairwise(views)]
-    assert max(steps) <= 4
-
-
-@pytest.mark.parametrize(
-    "prescription",
-    [{"excitation": "spsp"}, {"tr": 1e-4}, {"n_phase_cycles": 0}, {"caipi_shift": 2}],
-    ids=str,
-)
-def test_a_3d_prescription_that_cannot_be_played_is_refused(prescription):
-    with pytest.raises(ValueError):
-        chain_3d(**prescription)
-
-
-@pytest.mark.parametrize(
-    ("module", "flag", "help_text"),
-    [
-        (bssfp2d, "--gating", "No gating; each segment cycled over one heartbeat"),
-        (bssfp3d, "--n-phase-cycles", "Trains acquired, each with its own RF phase"),
-    ],
-)
-def test_a_bssfp_flag_is_named_and_described_by_its_docstring(
-    capsys, module, flag, help_text
-):
-    with pytest.raises(SystemExit):
-        cli.run(module.main, ["--help"])
-
-    printed = " ".join(capsys.readouterr().out.split())
-
-    assert flag in printed
-    assert help_text in printed
-
-
 def slice_moment_to_first_excitation(seq):
     """The slice-axis moment (1/m) from the half-flip centre to the next pulse centre."""
     half, first = (t for t, _, _ in excitations(seq)[:2])
     times, amplitudes = (np.asarray(v) for v in seq.waveforms()[2][:2])
     grid = np.linspace(half, first, 20001)
     return np.trapezoid(np.interp(grid, times, amplitudes, left=0, right=0), grid)
-
-
-def test_the_slice_axis_is_balanced_from_the_half_flip_to_the_next_excitation():
-    # The catalyst file holds the half flip and the first dummy.
-    seq = chain_3d(excitation="slab", n_dummy=1)[0]
-
-    assert slice_moment_to_first_excitation(seq) == pytest.approx(0.0, abs=1e-3)
 
 
 def dummies_before_the_first_readout(seq):
@@ -715,11 +532,6 @@ INFLOW = {
 }
 
 
-def segmented_3d(**kwargs):
-    [seq] = chain_3d(**kwargs)
-    return seq
-
-
 def imaging_views(seq):
     """``(line, partition, segment)`` of every readout that is not a navigator."""
     lin, par, seg, nav = labels(seq, "LIN", "PAR", "SEG", "NAV")
@@ -729,110 +541,3 @@ def imaging_views(seq):
         for a, b, c, n in zip(lin, par, seg, nav, strict=True)
         if not n
     ]
-
-
-@pytest.mark.parametrize("prescription", [CORONARY, INFLOW], ids=["coronary", "inflow"])
-def test_every_segment_waits_for_its_own_trigger(prescription):
-    seq = segmented_3d(**prescription)
-    triggers = [b.trig for b in blocks(seq) if getattr(b, "trig", None)]
-
-    assert len(triggers) == recorded(seq, "NumSegments")
-    assert {t[0].channel for t in triggers} == {
-        prescription.get("trigger_channel", "physio2")
-    }
-
-
-@pytest.mark.parametrize("prescription", [CORONARY, INFLOW], ids=["coronary", "inflow"])
-def test_the_segments_acquire_every_view_of_the_free_running_scan_once(prescription):
-    seq = segmented_3d(**prescription)
-    free = main_3d()
-    lin, par = labels(free, "LIN", "PAR")
-    views = imaging_views(seq)
-
-    assert sorted((y, z) for y, z, _ in views) == sorted(zip(lin, par, strict=True))
-    assert max(s for *_, s in views) + 1 == recorded(seq, "NumSegments")
-
-
-def test_each_segment_opens_next_to_the_k_space_centre_and_reads_outwards():
-    seq = segmented_3d(**CORONARY)
-    views = imaging_views(seq)
-    n_y, n_z = SMALL_3D["n_y"], SMALL_3D["n_z"]
-
-    def radius(y, z):
-        return np.hypot((y - n_y // 2) / (n_y / 2), (z - n_z // 2) / (n_z / 2))
-
-    for s in range(int(recorded(seq, "NumSegments"))):
-        radii = [radius(y, z) for y, z, segment in views if segment == s]
-        assert radii == sorted(radii)
-        assert radii[0] <= 0.5
-
-
-def test_each_segment_ramps_its_flip_angle_up_to_the_nominal_one():
-    seq = segmented_3d(
-        **{**CORONARY, "navigator": False, "t2_prep_te": 0.0, "fat_saturation": False}
-    )
-    peaks = np.array([peak for *_, peak in excitations(seq)])
-    per_segment = CORONARY["n_ramp"] + CORONARY["views_per_segment"]
-    first = peaks[: CORONARY["n_ramp"]]
-
-    np.testing.assert_allclose(
-        first / peaks[CORONARY["n_ramp"]], [0.25, 0.5, 0.75, 1.0]
-    )
-    np.testing.assert_allclose(peaks[per_segment : per_segment + 4], first)
-
-
-def test_the_navigator_reads_the_central_partition_during_every_ramp():
-    seq = segmented_3d(**CORONARY)
-    lin, par, nav = labels(seq, "LIN", "PAR", "NAV")
-    navigators = np.flatnonzero(nav)
-    n_segments = int(recorded(seq, "NumSegments"))
-
-    assert navigators.size == n_segments * CORONARY["n_ramp"]
-    assert set(par[navigators]) == {SMALL_3D["n_z"] // 2}
-    assert len(set(lin[navigators])) == CORONARY["n_ramp"]
-
-
-def test_the_first_imaging_excitation_is_the_inversion_time_after_the_inversion():
-    seq = segmented_3d(**INFLOW)
-    rows, t = [], 0.0
-    for block in blocks(seq):
-        if block.rf is not None:
-            rows.append((t + block.rf.delay + block.rf.center, block.rf.use))
-        t += block.block_duration
-    inversion = next(time for time, use in rows if use == "inversion")
-    after = [time for time, use in rows if time > inversion and use == "excitation"]
-
-    assert after[INFLOW["n_ramp"]] - inversion == pytest.approx(
-        INFLOW["inversion_time"], abs=1e-5
-    )
-
-
-@pytest.mark.parametrize(
-    ("change", "message"),
-    [
-        ({"trigger_period": 0.05}, "trigger period"),
-        ({"inversion_time": 0.02}, "inversion_time"),
-        ({"n_phase_cycles": 2}, "phase cycle"),
-        ({"trigger_delay": 1e-4}, "trigger_delay"),
-        ({"gating": "retrospective"}, "gating"),
-    ],
-    ids=[
-        "segment-past-period",
-        "short-inversion",
-        "phase-cycles",
-        "short-delay",
-        "gating",
-    ],
-)
-def test_a_segmented_scan_that_cannot_be_played_is_refused(change, message):
-    with pytest.raises(ValueError, match=message):
-        segmented_3d(**{**INFLOW, **change})
-
-
-def test_a_t2_preparation_too_strong_for_the_peak_b1_is_designed_less_adiabatic_but_above_an_inversion():
-    strong = bssfp3d.t2_preparation(pp.Opts(max_b1=20, b1_unit="uT"), 0.05, 1e-3)
-    weak = bssfp3d.t2_preparation(pp.Opts(max_b1=11.2, b1_unit="uT"), 0.05, 1e-3)
-
-    assert strong.half_passage_adiabaticity == 8
-    assert 4 < weak.half_passage_adiabaticity < 8
-    assert 4 < weak.refocusing_adiabaticity < 8

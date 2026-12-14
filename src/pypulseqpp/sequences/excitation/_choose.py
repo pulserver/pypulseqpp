@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from pypulseqpp import safety
+from pypulseqpp.safety import _shaping
 
 from .nonselective import NonSelectiveExcitation
 from .selective import SpatialSelectiveExcitation
@@ -185,8 +186,16 @@ def _first_spsp(system, candidates, *, spectral_bandwidth_hz, **prescription):
                 **prescription,
             )
 
+        key = (
+            "spsp",
+            spatial_time_bw,
+            n_subpulses,
+            spectral_time_bw_product,
+            spectral_bandwidth_hz,
+            _shaping.hashable(prescription),
+        )
         try:
-            excitation = design(_spsp_system(system, design))
+            excitation = design(_spsp_system(system, design, key))
         except ValueError as error:
             refusal = error
             continue
@@ -201,30 +210,37 @@ def _first_spsp(system, candidates, *, spectral_bandwidth_hz, **prescription):
     raise refusal
 
 
-def _spsp_system(system, design):
+def _spsp_system(system, design, key):
     """Return ``system`` at the slew rate whose subpulse train stays under the nerve target.
 
     The lowest slew rate tried is the one the design's ramps still fit at.
+    The slew rate is remembered by ``key``, which holds what ``design``
+    builds from besides the limits.
     """
     if getattr(system, "pns_model", None) is None:
         return system
+    slew = _shaping.remembered_slew(key, system, lambda: _spsp_slew(system, design))
+    return system if slew >= system.max_slew else _limited(system, slew)
 
-    def limited(slew):
-        limits = copy.copy(system)
-        limits.max_slew = slew
-        return limits
+
+def _limited(system, slew):
+    limits = copy.copy(system)
+    limits.max_slew = slew
+    return limits
+
+
+def _spsp_slew(system, design):
 
     lowest = 0.25 * system.max_slew
     while lowest < system.max_slew:
         try:
-            design(limited(lowest))
+            design(_limited(system, lowest))
             break
         except ValueError:
             lowest = min(system.max_slew, 1.25 * lowest)
-    slew = safety.pns_limited_slew(
-        lambda slew: [(design(limited(slew)).gz,)], system, slew_min=lowest
+    return safety.pns_limited_slew(
+        lambda slew: [(design(_limited(system, slew)).gz,)], system, slew_min=lowest
     )
-    return system if slew >= system.max_slew else limited(slew)
 
 
 def _drives_a_band(system, excitation, lobe: float) -> bool:

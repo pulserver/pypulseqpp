@@ -94,7 +94,9 @@ def test_incompatible_prescriptions_raise(kwargs, message):
         sequences.fse3D_sequence(**arguments)
 
 
-def test_outer_fit_keeps_family_and_improves_forward_psf(monkeypatch):
+def test_the_busse_fit_keeps_the_family_and_effective_te_and_lowers_energy_plus_psf_width(
+    monkeypatch,
+):
     torch = pytest.importorskip("torch")
     simulators = pytest.importorskip("blochsim.simulators")
     from pypulseqpp._busse_opt import optimize_controls, psf_weights
@@ -159,21 +161,28 @@ def test_outer_fit_keeps_family_and_improves_forward_psf(monkeypatch):
         b1_scales=module.DESIGN_B1_SCALES,
         contrast_pair=module.DESIGN_CONTRAST,
     )
-    reference = pp.make_busse_schedule(acquired + 6)
-    low, middle = np.rad2deg(angles[[np.argmin(angles), centre]])
-    assert 20 - 1e-6 <= low <= 30 + 1e-6 and 65 - 1e-6 <= middle <= 75 + 1e-6
+    reference = pp.make_busse_schedule(acquired + 6, centre_echo=centre)
+    low, middle, high = np.rad2deg(angles[[np.argmin(angles), centre, 0]])
+    assert 5 - 1e-6 <= low <= 45 + 1e-6 and 50 - 1e-6 <= middle <= 90 + 1e-6
+    assert 100 - 1e-6 <= high <= 120 + 1e-6
     np.testing.assert_allclose(
         angles,
         pp.make_busse_schedule(
             acquired + 6,
             minimum_flip_angle=np.deg2rad(low),
             centre_flip_angle=np.deg2rad(middle),
+            maximum_flip_angle=np.deg2rad(high),
+            centre_echo=centre,
         ),
-        atol=1e-8,
+        atol=1e-6,
     )
-    assert angles[0] == reference[0] and angles[-1] == pytest.approx(reference[-1])
     assert sum(angles**2) <= sum(reference**2) * (1 + 1e-6)
-    assert all(flips[0] == pytest.approx(120) for flips, _ in seen)
+    effective = pp.calc_fse_effective_te(
+        np.stack([reference, angles])[:, : centre + 1],
+        0.003416,
+        first_echo_time=0.004162,
+    )[:, -1]
+    assert effective[1] == pytest.approx(effective[0], abs=1.01e-4)
     baseline = seen[0][1].reshape(3, 3, acquired + 6)
     final = seen[-1][1].reshape(3, 3, acquired + 6)
     np.testing.assert_allclose(np.rad2deg(angles), seen[-1][0])
@@ -190,7 +199,11 @@ def test_outer_fit_keeps_family_and_improves_forward_psf(monkeypatch):
             / np.einsum("bi,ij,bj->b", data, energy, data)
         ).mean()
 
-    assert radius(final) <= radius(baseline) * (1 + 1e-4)
+    # The objective, RF energy plus PSF radius each relative to the
+    # prescription, is no larger than at the prescription.
+    assert sum(angles**2) / sum(reference**2) + radius(final) / radius(
+        baseline
+    ) <= 2 * (1 + 1e-4)
 
 
 @pytest.mark.parametrize("ordering", ["busse_radial", "pclo"])

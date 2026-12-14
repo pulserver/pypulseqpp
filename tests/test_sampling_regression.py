@@ -83,10 +83,6 @@ CONFIGURATIONS = {
         {**ACCELERATED_3D, "elliptical_sampling": True, "elliptical_acs": True},
     ),
     "se3D-caipi": ("se3D_sequence", {**ACCELERATED_3D, "tr": None}),
-    "bssfp3D-caipi": (
-        "bssfp3D_sequence",
-        {"n_x": 64, "n_y": 16, "n_z": 4, "ry": 2, "rz": 2, "caipi_shift": 1},
-    ),
     "gre_multiecho3D-caipi": (
         "gre_multiecho3D_sequence",
         {**ACCELERATED_3D, "n_echoes": 2},
@@ -123,25 +119,9 @@ CONFIGURATIONS = {
         "gre_stack_of_stars3D_sequence",
         {"n": 32, "n_z": 8, "rz": 2, "n_acs_z": 2},
     ),
-    "se_stack_of_stars3D": (
-        "se_stack_of_stars3D_sequence",
-        {"n": 32, "n_z": 8, "rz": 2, "n_acs_z": 2, "tr": None},
-    ),
     "gre_stack_of_spirals3D": (
         "gre_stack_of_spirals3D_sequence",
         {"n": 32, "n_z": 8, "n_shots": 4, "rz": 2, "n_acs_z": 2},
-    ),
-    "se_stack_of_spirals3D": (
-        "se_stack_of_spirals3D_sequence",
-        {"n": 32, "n_z": 8, "n_shots": 4, "rz": 2, "n_acs_z": 2, "tr": None},
-    ),
-    "gre_stack_of_blades3D": (
-        "gre_stack_of_blades3D_sequence",
-        {"n": 32, "n_z": 8, "blade_width": 8, "rz": 2, "n_acs_z": 2},
-    ),
-    "se_stack_of_blades3D": (
-        "se_stack_of_blades3D_sequence",
-        {"n": 32, "n_z": 8, "blade_width": 8, "rz": 2, "n_acs_z": 2, "tr": None},
     ),
     "mprage_stack_of_stars3D": (
         "mprage_stack_of_stars3D_sequence",
@@ -157,18 +137,6 @@ CONFIGURATIONS = {
             "n_acs_z": 2,
             "ti": 100e-3,
             "tr": 300e-3,
-        },
-    ),
-    "se_epi_propeller2D": (
-        "se_epi_propeller2D_sequence",
-        {
-            "n_x": 32,
-            "blade_width": 8,
-            "n_blades": 4,
-            "n_slices": 3,
-            "slice_order": "interleaved",
-            "te": None,
-            "tr": None,
         },
     ),
     "epi2D-segmented": (

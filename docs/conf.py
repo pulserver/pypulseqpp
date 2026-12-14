@@ -97,30 +97,21 @@ GALLERY_BACKREFERENCES.update(
         "gre3D_sequence",
         "gre_multiecho2D_sequence",
         "gre_multiecho3D_sequence",
-        "gre_propeller2D_sequence",
         "gre_radial2D_sequence",
         "gre_spiral2D_sequence",
-        "gre_stack_of_blades3D_sequence",
         "gre_stack_of_spirals3D_sequence",
         "gre_stack_of_stars3D_sequence",
         "se2D_sequence",
         "se3D_sequence",
-        "se_epi_propeller2D_sequence",
-        "se_propeller2D_sequence",
         "se_radial2D_sequence",
         "se_spiral2D_sequence",
-        "se_stack_of_blades3D_sequence",
-        "se_stack_of_spirals3D_sequence",
-        "se_stack_of_stars3D_sequence",
         "mprage3D_sequence",
         "mprage_stack_of_spirals3D_sequence",
         "mprage_stack_of_stars3D_sequence",
         "fse3D_sequence",
         "bssfp2D_sequence",
-        "bssfp3D_sequence",
         "epi2D_sequence",
         "epi3D_sequence",
-        "zte3D_sequence",
     )
 )
 autosummary_context = {"gallery_backreferences": GALLERY_BACKREFERENCES}
@@ -155,7 +146,6 @@ GALLERY_SECTIONS = [
     "../gallery/12-mprage",
     "../gallery/14-bssfp",
     "../gallery/15-epi",
-    "../gallery/16-zte",
 ]
 
 sphinx_gallery_conf = {
