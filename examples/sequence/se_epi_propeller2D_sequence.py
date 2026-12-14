@@ -198,7 +198,7 @@ def se_epi_propeller2d(
         )
     # Slices one TR cannot hold are dealt round-robin into passes, so
     # neighbours are never excited back to back.
-    per_pass = n_slices if tr is None else max(1, int(tr / shot))
+    per_pass = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     n_passes = -(-n_slices // per_pass)
     groups = [list(range(start, n_slices, n_passes)) for start in range(n_passes)]
     passes = [

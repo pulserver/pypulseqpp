@@ -565,3 +565,15 @@ def test_a_flag_is_named_and_described_by_the_function_it_runs(
 
     assert flag in printed
     assert help_text in printed
+
+
+@pytest.mark.parametrize("n_slices", [3, 8])
+def test_the_shortest_tr_stated_in_microseconds_plays_every_slice_in_one_pass(
+    n_slices,
+):
+    shortest = se_epi(n_slices=n_slices, tr=None, n_dummy=0)
+    tr = round(float(np.atleast_1d(shortest.definitions["TR"])[0]), 6)
+
+    prescribed = se_epi(n_slices=n_slices, tr=tr, n_dummy=0)
+
+    assert prescribed.duration()[0] == pytest.approx(shortest.duration()[0])
