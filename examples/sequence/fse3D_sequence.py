@@ -800,18 +800,18 @@ def fse3d(
     busse_initial_decay : float, default=1.3
         Initial exponential time constant, measured in echoes, under ``busse`` and ``pd``.
     busse_optimize : bool, default=False
-        Optimize only the minimum and centre controls within five degrees of
-        their prescription, using forward EPG over ``DESIGN_T1_MS``,
-        ``DESIGN_T2_MS`` and ``DESIGN_B1_SCALES``. Minimize the mean PSF RMS
-        radius for the actual view order, allowing signed contrast to drop by
-        at most 4.5% of its prescribed magnitude and bounding RF energy. The
-        startup count, centre echo, maximum angle and initial decay stay fixed.
-        Requires ``busse`` trains and the ``design`` extra. With varying train
-        parameters, the centre endpoint maximizes model contrast and the
-        periphery endpoint minimizes PSF radius. Each endpoint is fitted at
-        its own TR/ETL over a representative complete-plane ordering; controls
-        then follow the cubic shot transition. This is an endpoint design,
-        not a joint optimization of the entire varying-TR acquisition.
+        Fit the minimum, centre and maximum angle for low RF energy and a
+        narrow point-spread function of the actual view order, by forward EPG
+        over ``DESIGN_T1_MS``, ``DESIGN_T2_MS`` and ``DESIGN_B1_SCALES``
+        differentiated with blochsim. Each control moves at most 20 degrees,
+        the maximum only down; the fit holds the effective TE of the
+        prescribed train within min(0.1 ms, 5 % ESP), its RF energy at most
+        the prescribed train's, and each B1 case's signed contrast within
+        4.5 % of the prescribed. The startup count, centre echo and initial
+        decay stay fixed. Requires ``busse`` trains and the ``design`` extra.
+        With varying train parameters each endpoint is fitted at its own
+        TR/ETL over a representative complete-plane ordering, and controls
+        then follow the cubic shot transition.
     busse_minimum_angle_periphery_deg : float | None, default=None
         Minimum actual angle at the periphery (degrees). ``None`` inherits
         ``busse_minimum_angle_deg``. Requires adaptive radial ordering when
@@ -1386,12 +1386,7 @@ def fse3d(
                     t2_ms=DESIGN_T2_MS,
                     b1_scales=DESIGN_B1_SCALES,
                     contrast_pair=DESIGN_CONTRAST,
-                    objective="contrast" if individual and endpoint == 0 else "psf",
-                    effective_te=(
-                        prescribed_effective_te
-                        if busse_effective_te is not None and endpoint == 0
-                        else None
-                    ),
+                    effective_te=prescribed_effective_te if endpoint == 0 else None,
                 )
                 endpoint_controls[endpoint] = np.rad2deg(
                     fitted[[np.argmin(fitted), startup + te_echo, -1]]

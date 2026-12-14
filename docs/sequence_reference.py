@@ -27,7 +27,6 @@ FAMILIES = (
     "MPRAGE",
     "Balanced SSFP",
     "Echo-planar imaging",
-    "Zero echo time",
 )
 
 
@@ -112,22 +111,6 @@ SEQUENCES: tuple[SequenceDoc, ...] = (
         readout="One interleaf at one partition per repetition, RF-spoiled",
     ),
     SequenceDoc(
-        module="gre_propeller2D_sequence",
-        title="2D PROPELLER gradient echo",
-        family="Gradient echo",
-        dimensionality="2D, multi-slice",
-        sampling="PROPELLER blades",
-        readout="One line of one blade per repetition, RF-spoiled",
-    ),
-    SequenceDoc(
-        module="gre_stack_of_blades3D_sequence",
-        title="3D stack-of-blades gradient echo",
-        family="Gradient echo",
-        dimensionality="3D, slab-selective",
-        sampling="PROPELLER in-plane, Cartesian partitions",
-        readout="One blade line at one partition per repetition, RF-spoiled",
-    ),
-    SequenceDoc(
         module="se2D_sequence",
         title="2D Cartesian spin echo",
         family="Spin echo",
@@ -152,52 +135,12 @@ SEQUENCES: tuple[SequenceDoc, ...] = (
         readout="One full spoke per excitation, read at a refocused echo",
     ),
     SequenceDoc(
-        module="se_stack_of_stars3D_sequence",
-        title="3D stack-of-stars spin echo",
-        family="Spin echo",
-        dimensionality="3D, slab-selective",
-        sampling="Radial in-plane, Cartesian partitions",
-        readout="One spoke at one partition per excitation",
-    ),
-    SequenceDoc(
         module="se_spiral2D_sequence",
         title="2D spiral spin echo",
         family="Spin echo",
         dimensionality="2D, multi-slice",
         sampling="Spiral",
         readout="One interleaf per excitation, read at a refocused echo",
-    ),
-    SequenceDoc(
-        module="se_stack_of_spirals3D_sequence",
-        title="3D stack-of-spirals spin echo",
-        family="Spin echo",
-        dimensionality="3D, slab-selective",
-        sampling="Spiral in-plane, Cartesian partitions",
-        readout="One interleaf at one partition per excitation",
-    ),
-    SequenceDoc(
-        module="se_propeller2D_sequence",
-        title="2D PROPELLER spin echo",
-        family="Spin echo",
-        dimensionality="2D, multi-slice",
-        sampling="PROPELLER blades",
-        readout="One line of one blade per excitation",
-    ),
-    SequenceDoc(
-        module="se_epi_propeller2D_sequence",
-        title="2D PROPELLER spin echo with echo-planar blades",
-        family="Spin echo",
-        dimensionality="2D, multi-slice",
-        sampling="PROPELLER blades, echo-planar within a blade",
-        readout="One whole blade per excitation, read as an echo-planar train",
-    ),
-    SequenceDoc(
-        module="se_stack_of_blades3D_sequence",
-        title="3D stack-of-blades spin echo",
-        family="Spin echo",
-        dimensionality="3D, slab-selective",
-        sampling="PROPELLER in-plane, Cartesian partitions",
-        readout="One blade line at one partition per excitation",
     ),
     SequenceDoc(
         module="fse3D_sequence",
@@ -276,17 +219,6 @@ SEQUENCES: tuple[SequenceDoc, ...] = (
         readout="One phase-encode line per repetition, every gradient axis balanced",
     ),
     SequenceDoc(
-        module="bssfp3D_sequence",
-        title="3D balanced SSFP",
-        family="Balanced SSFP",
-        dimensionality="3D, slab-selective or non-selective",
-        sampling="Cartesian",
-        readout=(
-            "One (line, partition) view per repetition, every gradient axis "
-            "balanced"
-        ),
-    ),
-    SequenceDoc(
         module="epi2D_sequence",
         title="2D echo-planar imaging",
         family="Echo-planar imaging",
@@ -301,17 +233,6 @@ SEQUENCES: tuple[SequenceDoc, ...] = (
         dimensionality="3D, slab-selective",
         sampling="Cartesian, skipped-CAIPI when undersampled",
         readout="One blipped echo train per (shot, shell)",
-    ),
-    SequenceDoc(
-        module="zte3D_sequence",
-        title="3D zero echo time",
-        family="Zero echo time",
-        dimensionality="3D, non-selective",
-        sampling="Radial half-spokes on a sphere",
-        readout=(
-            "A hard pulse transmitted with the readout gradient already at "
-            "amplitude, one half-spoke per view"
-        ),
     ),
 )
 
