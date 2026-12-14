@@ -454,6 +454,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp.safety</span><span class="w"> </span><span class="kn">import</span> <span class="n">_shaping</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.nonselective</span><span class="w"> </span><span class="kn">import</span> <span class="n">NonSelectiveExcitation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.selective</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpatialSelectiveExcitation</span>
@@ -631,8 +632,16 @@
                 <span class="o">**</span><span class="n">prescription</span><span class="p">,</span>
             <span class="p">)</span>
 
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"spsp"</span><span class="p">,</span>
+            <span class="n">spatial_time_bw</span><span class="p">,</span>
+            <span class="n">n_subpulses</span><span class="p">,</span>
+            <span class="n">spectral_time_bw_product</span><span class="p">,</span>
+            <span class="n">spectral_bandwidth_hz</span><span class="p">,</span>
+            <span class="n">_shaping</span><span class="o">.</span><span class="n">hashable</span><span class="p">(</span><span class="n">prescription</span><span class="p">),</span>
+        <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">excitation</span> <span class="o">=</span> <span class="n">design</span><span class="p">(</span><span class="n">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">))</span>
+            <span class="n">excitation</span> <span class="o">=</span> <span class="n">design</span><span class="p">(</span><span class="n">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
             <span class="n">refusal</span> <span class="o">=</span> <span class="n">error</span>
             <span class="k">continue</span>
@@ -647,30 +656,37 @@
     <span class="k">raise</span> <span class="n">refusal</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_spsp_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Return ``system`` at the slew rate whose subpulse train stays under the nerve target.</span>
 
 <span class="sd">    The lowest slew rate tried is the one the design's ramps still fit at.</span>
+<span class="sd">    The slew rate is remembered by ``key``, which holds what ``design``</span>
+<span class="sd">    builds from besides the limits.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">system</span>
+    <span class="n">slew</span> <span class="o">=</span> <span class="n">_shaping</span><span class="o">.</span><span class="n">remembered_slew</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">_spsp_slew</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">system</span> <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="k">else</span> <span class="n">_limited</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">slew</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">):</span>
-        <span class="n">limits</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-        <span class="n">limits</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">=</span> <span class="n">slew</span>
-        <span class="k">return</span> <span class="n">limits</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_limited</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">slew</span><span class="p">):</span>
+    <span class="n">limits</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">limits</span><span class="o">.</span><span class="n">max_slew</span> <span class="o">=</span> <span class="n">slew</span>
+    <span class="k">return</span> <span class="n">limits</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_spsp_slew</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">design</span><span class="p">):</span>
 
     <span class="n">lowest</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span>
     <span class="k">while</span> <span class="n">lowest</span> <span class="o">&lt;</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">design</span><span class="p">(</span><span class="n">limited</span><span class="p">(</span><span class="n">lowest</span><span class="p">))</span>
+            <span class="n">design</span><span class="p">(</span><span class="n">_limited</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">lowest</span><span class="p">))</span>
             <span class="k">break</span>
         <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
             <span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">,</span> <span class="mf">1.25</span> <span class="o">*</span> <span class="n">lowest</span><span class="p">)</span>
-    <span class="n">slew</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span>
-        <span class="k">lambda</span> <span class="n">slew</span><span class="p">:</span> <span class="p">[(</span><span class="n">design</span><span class="p">(</span><span class="n">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">))</span><span class="o">.</span><span class="n">gz</span><span class="p">,)],</span> <span class="n">system</span><span class="p">,</span> <span class="n">slew_min</span><span class="o">=</span><span class="n">lowest</span>
+    <span class="k">return</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">slew</span><span class="p">:</span> <span class="p">[(</span><span class="n">design</span><span class="p">(</span><span class="n">_limited</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">slew</span><span class="p">))</span><span class="o">.</span><span class="n">gz</span><span class="p">,)],</span> <span class="n">system</span><span class="p">,</span> <span class="n">slew_min</span><span class="o">=</span><span class="n">lowest</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">system</span> <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span> <span class="k">else</span> <span class="n">limited</span><span class="p">(</span><span class="n">slew</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_drives_a_band</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">lobe</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

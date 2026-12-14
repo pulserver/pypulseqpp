@@ -456,6 +456,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp.safety</span><span class="w"> </span><span class="kn">import</span> <span class="n">_shaping</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._epi</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_epi_shot_offsets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._gradients</span><span class="w"> </span><span class="kn">import</span> <span class="n">_trapezoid</span>
@@ -1122,19 +1123,18 @@
     <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="s2">"pns_model"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">system</span>
 
+    <span class="n">count</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">arguments</span><span class="p">[</span><span class="s2">"etl"</span><span class="p">],</span> <span class="n">_PNS_LINES</span><span class="p">)</span>
+    <span class="n">trial_arguments</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="o">**</span><span class="n">arguments</span><span class="p">,</span>
+        <span class="s2">"steps"</span><span class="p">:</span> <span class="n">arguments</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">][:</span> <span class="n">count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"etl"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
+        <span class="s2">"blip_span"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"navigator_lines"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">}</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">lines</span><span class="p">(</span><span class="n">slew</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
         <span class="n">capped</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="n">slew</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"Hz/m/s"</span><span class="p">)</span>
-        <span class="n">count</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">arguments</span><span class="p">[</span><span class="s2">"etl"</span><span class="p">],</span> <span class="n">_PNS_LINES</span><span class="p">)</span>
-        <span class="n">trial</span> <span class="o">=</span> <span class="n">_design_train</span><span class="p">(</span>
-            <span class="n">capped</span><span class="p">,</span>
-            <span class="o">**</span><span class="p">{</span>
-                <span class="o">**</span><span class="n">arguments</span><span class="p">,</span>
-                <span class="s2">"steps"</span><span class="p">:</span> <span class="n">arguments</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">][:</span> <span class="n">count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span>
-                <span class="s2">"etl"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
-                <span class="s2">"blip_span"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="s2">"navigator_lines"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="p">},</span>
-        <span class="p">)</span>
+        <span class="n">trial</span> <span class="o">=</span> <span class="n">_design_train</span><span class="p">(</span><span class="n">capped</span><span class="p">,</span> <span class="o">**</span><span class="n">trial_arguments</span><span class="p">)</span>
         <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
             <span class="n">blips</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">present</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">gy_blips</span><span class="p">[</span><span class="n">line</span><span class="p">]),</span> <span class="o">*</span><span class="n">present</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">gz_blips</span><span class="p">[</span><span class="n">line</span><span class="p">]))</span>
@@ -1145,7 +1145,11 @@
                 <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">trial</span><span class="o">.</span><span class="n">gx_flyback</span><span class="p">,</span> <span class="o">*</span><span class="n">blips</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">blocks</span>
 
-    <span class="n">slew</span> <span class="o">=</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+    <span class="n">slew</span> <span class="o">=</span> <span class="n">_shaping</span><span class="o">.</span><span class="n">remembered_slew</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"epi train"</span><span class="p">,</span> <span class="n">_shaping</span><span class="o">.</span><span class="n">hashable</span><span class="p">(</span><span class="n">trial_arguments</span><span class="p">)),</span>
+        <span class="n">system</span><span class="p">,</span>
+        <span class="k">lambda</span><span class="p">:</span> <span class="n">safety</span><span class="o">.</span><span class="n">pns_limited_slew</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">system</span><span class="p">),</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">slew</span> <span class="o">&gt;=</span> <span class="n">system</span><span class="o">.</span><span class="n">max_slew</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">system</span>
     <span class="k">return</span> <span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="n">slew</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"Hz/m/s"</span><span class="p">)</span>

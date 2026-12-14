@@ -446,7 +446,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -543,6 +545,53 @@
 
 
 
+<span class="c1"># Slew rates found by remembered_slew, most recent last.</span>
+<span class="n">_SLEWS</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="ne">ValueError</span><span class="p">]</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>
+<span class="n">_SLEWS_KEPT</span> <span class="o">=</span> <span class="mi">512</span>
+<span class="n">_SLEWS_LOCK</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">remembered_slew</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">find</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``find()``, remembered by ``key`` and the limits of ``system``.</span>
+
+<span class="sd">    ``key`` must hold everything ``find`` designs its train from besides</span>
+<span class="sd">    ``system``, as values compared by equality (see :func:`hashable`). A</span>
+<span class="sd">    ``ValueError`` from ``find``, a train the limits cannot design, is</span>
+<span class="sd">    remembered and raised again. The most recent results are kept for the</span>
+<span class="sd">    life of the process.</span>
+<span class="sd">    """</span>
+    <span class="n">full</span> <span class="o">=</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">hashable</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">system</span><span class="p">)))</span>
+    <span class="k">with</span> <span class="n">_SLEWS_LOCK</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="n">_SLEWS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">full</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_SLEWS</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">full</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">found</span> <span class="o">=</span> <span class="n">find</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">found</span> <span class="o">=</span> <span class="n">error</span>
+        <span class="k">with</span> <span class="n">_SLEWS_LOCK</span><span class="p">:</span>
+            <span class="n">_SLEWS</span><span class="p">[</span><span class="n">full</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
+            <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">_SLEWS</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_SLEWS_KEPT</span><span class="p">:</span>
+                <span class="n">_SLEWS</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">found</span>
+    <span class="k">return</span> <span class="n">found</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hashable</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hashable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``value`` as a key equal for equal values: arrays by shape, type and bytes, mappings by sorted items."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="s2">"array"</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">str</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">hashable</span><span class="p">(</span><span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">hashable</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="nb">repr</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="pns_limited_slew">
 <a class="viewcode-back" href="../../../generated/pypulseqpp.safety.pns_limited_slew.html#pypulseqpp.safety.pns_limited_slew">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">pns_limited_slew</span><span class="p">(</span>
@@ -605,12 +654,15 @@
     <span class="n">first</span> <span class="o">=</span> <span class="n">response</span><span class="p">(</span><span class="n">slew_max</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">first</span> <span class="o">&lt;=</span> <span class="n">target</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">slew_max</span>
+    <span class="n">floor</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">slew_max</span> <span class="k">if</span> <span class="n">slew_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">slew_min</span><span class="p">)</span>
     <span class="c1"># A train's response follows A S / (S + x) in its slew rate S closely; the</span>
     <span class="c1"># fit through the last two readings proposes the next slew rate, held to</span>
-    <span class="c1"># the bracket a bisection would keep.</span>
+    <span class="c1"># the bracket a bisection would keep and never below the floor, under</span>
+    <span class="c1"># which a train is not designed: two slew rates the raster rounds to one</span>
+    <span class="c1"># train read alike, and the fit through them reaches the target near zero.</span>
     <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">slew_max</span>
     <span class="n">readings</span> <span class="o">=</span> <span class="p">[(</span><span class="n">slew_max</span><span class="p">,</span> <span class="n">first</span><span class="p">)]</span>
-    <span class="n">slew</span> <span class="o">=</span> <span class="n">slew_max</span> <span class="o">*</span> <span class="n">target</span> <span class="o">/</span> <span class="n">first</span>
+    <span class="n">slew</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">slew_max</span> <span class="o">*</span> <span class="n">target</span> <span class="o">/</span> <span class="n">first</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">steps</span><span class="p">)):</span>
         <span class="n">reading</span> <span class="o">=</span> <span class="n">response</span><span class="p">(</span><span class="n">slew</span><span class="p">)</span>
         <span class="n">readings</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">slew</span><span class="p">,</span> <span class="n">reading</span><span class="p">))</span>
@@ -622,9 +674,11 @@
             <span class="n">high</span> <span class="o">=</span> <span class="n">slew</span>
         <span class="k">if</span> <span class="n">low</span> <span class="ow">and</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="mf">0.03</span> <span class="o">*</span> <span class="n">slew_max</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">low</span>
+        <span class="n">bottom</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">high</span> <span class="o">&lt;=</span> <span class="n">bottom</span><span class="p">:</span>
+            <span class="k">break</span>
         <span class="n">proposed</span> <span class="o">=</span> <span class="n">_proposed_slew</span><span class="p">(</span><span class="n">readings</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">readings</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">target</span><span class="p">)</span>
-        <span class="n">slew</span> <span class="o">=</span> <span class="n">proposed</span> <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">proposed</span> <span class="o">&lt;</span> <span class="n">high</span> <span class="k">else</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span>
-    <span class="n">floor</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">slew_max</span> <span class="k">if</span> <span class="n">slew_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">slew_min</span><span class="p">)</span>
+        <span class="n">slew</span> <span class="o">=</span> <span class="n">proposed</span> <span class="k">if</span> <span class="n">bottom</span> <span class="o">&lt;</span> <span class="n">proposed</span> <span class="o">&lt;</span> <span class="n">high</span> <span class="k">else</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">bottom</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span></div>
 
 
