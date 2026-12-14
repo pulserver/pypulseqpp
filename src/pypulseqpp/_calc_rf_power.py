@@ -20,15 +20,16 @@ def _channels(t: np.ndarray) -> int:
     return count
 
 
-def calc_rf_power(rf, dt: float = 1e-6) -> tuple[float, float, float]:
+def calc_rf_power(rf, dt: float | None = 1e-6) -> tuple[float, float, float]:
     """Return an RF event's energy, peak power and RMS amplitude, as MATLAB Pulseq's ``calcRfPower``.
 
     Parameters
     ----------
     rf : RF event
         Anything with ``t`` (s), ``signal`` (Hz) and ``shape_dur`` (s).
-    dt : float, default=1e-06
-        Resampling step, in seconds.
+    dt : float or None, default=1e-06
+        Resampling step, in seconds. None integrates the stored samples by
+        the trapezoidal rule instead, and takes the peak over them.
 
     Returns
     -------
@@ -51,18 +52,23 @@ def calc_rf_power(rf, dt: float = 1e-6) -> tuple[float, float, float]:
     t = np.asarray(rf.t, dtype=float).ravel()
     signal = np.asarray(rf.signal).ravel()
     shape_dur = float(rf.shape_dur)
-    samples = int(np.round(shape_dur / dt))
-    grid = (np.arange(samples) + 0.5) * dt
-
     channels = _channels(t)
     per_channel = t.size // channels
-    power = np.zeros(samples)
-    for channel in range(channels):
-        part = slice(channel * per_channel, (channel + 1) * per_channel)
-        resampled = np.interp(grid, t[part], signal[part], left=0.0, right=0.0)
-        power += np.abs(resampled) ** 2
+    parts = [slice(c * per_channel, (c + 1) * per_channel) for c in range(channels)]
 
-    total_energy = float(power.sum() * dt)
-    peak_pwr = float(power.max()) if samples else 0.0
+    if dt is None:
+        times = t[parts[0]]
+        power = sum(np.abs(signal[part]) ** 2 for part in parts)
+        total_energy = float(np.sum(np.diff(times) * (power[:-1] + power[1:]) / 2))
+        peak_pwr = float(power.max()) if power.size else 0.0
+    else:
+        samples = int(np.round(shape_dur / dt))
+        grid = (np.arange(samples) + 0.5) * dt
+        power = np.zeros(samples)
+        for part in parts:
+            resampled = np.interp(grid, t[part], signal[part], left=0.0, right=0.0)
+            power += np.abs(resampled) ** 2
+        total_energy = float(power.sum() * dt)
+        peak_pwr = float(power.max()) if samples else 0.0
     rf_rms = float(np.sqrt(total_energy / shape_dur)) if shape_dur > 0.0 else 0.0
     return total_energy, peak_pwr, rf_rms
