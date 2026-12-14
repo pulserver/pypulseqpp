@@ -228,15 +228,23 @@ def test_a_pulse_changed_in_place_is_measured_anew():
     assert pp.calc_rf_bandwidth(sinc) == pp.calc_rf_bandwidth(narrower) < wide
 
 
-def test_the_widths_kept_are_bounded_and_the_oldest_is_measured_again():
+def test_the_spectra_kept_are_bounded_and_the_oldest_is_measured_again():
     module = sys.modules["pypulseqpp._calc_rf_bandwidth"]
 
-    module._WIDTHS.clear()
+    module._SPECTRA.clear()
     pulses = [
         pp.make_sinc_pulse(flip_angle=math.pi / 2, duration=1e-3 + k * 1e-5)
-        for k in range(module._WIDTHS_KEPT + 1)
+        for k in range(module._SPECTRA_KEPT + 1)
     ]
     widths = [pp.calc_rf_bandwidth(pulse) for pulse in pulses]
 
-    assert len(module._WIDTHS) == module._WIDTHS_KEPT
+    assert len(module._SPECTRA) == module._SPECTRA_KEPT
     assert pp.calc_rf_bandwidth(pulses[0]) == widths[0]
+
+
+def test_a_remembered_spectrum_is_handed_back_as_a_copy_the_caller_may_change():
+    sinc = pp.make_sinc_pulse(flip_angle=math.pi / 2, duration=2e-3, time_bw_product=4)
+    _, spectrum = pp.calc_rf_bandwidth(sinc, return_spectrum=True)
+    spectrum[:] = 0.0
+
+    assert pp.calc_rf_bandwidth(sinc, compat=False).spectrum.any()

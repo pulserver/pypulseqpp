@@ -123,16 +123,16 @@ def _bands(frequency, spectrum, cutoff: float, band_cutoff: float):
     return centres, widths
 
 
-#: The widths of the envelopes last measured, by everything the measurement
+#: The spectra of the envelopes last measured, by everything the transform
 #: reads: a design measures the same pulse again for every module and
 #: sequence built from it, and each measurement transforms ``1 / (dw dt)``
-#: samples.
-_WIDTHS: _OrderedDict = _OrderedDict()
-_WIDTHS_KEPT = 64
+#: samples, a prime count at the default resolution and RF raster.
+_SPECTRA: _OrderedDict = _OrderedDict()
+_SPECTRA_KEPT = 16
 
 
-def _measured_width(measured, cutoff: float, dw: float, dt: float | None) -> float:
-    """Return the width :func:`calc_rf_bandwidth` measures of ``measured``, from the last measurements where it is one of them."""
+def _spectrum(measured, dw: float, dt: float | None):
+    """Return upstream's ``(spectrum, frequency)`` of ``measured``, read-only, from the last measurements where it is one of them."""
     signal = _np.asarray(measured.signal)
     t = _np.asarray(measured.t, dtype=float)
     key = (
@@ -143,20 +143,23 @@ def _measured_width(measured, cutoff: float, dw: float, dt: float | None) -> flo
         float(getattr(measured, "freq_offset", 0.0) or 0.0),
         float(getattr(measured, "freq_ppm", 0.0) or 0.0),
         getattr(measured, "center", None),
-        float(cutoff),
         float(dw),
         dt,
     )
-    width = _WIDTHS.get(key)
-    if width is None:
-        _, spectrum, frequency = _upstream(measured, cutoff, True, True, dw, dt)
-        width = _width(frequency, spectrum, cutoff)
-        _WIDTHS[key] = width
-        if len(_WIDTHS) > _WIDTHS_KEPT:
-            _WIDTHS.popitem(last=False)
+    found = _SPECTRA.get(key)
+    if found is None:
+        # The spectrum and its axis do not depend on the cutoff.
+        _, spectrum, frequency = _upstream(measured, 0.5, True, True, dw, dt)
+        spectrum, frequency = _np.asarray(spectrum), _np.asarray(frequency)
+        spectrum.setflags(write=False)
+        frequency.setflags(write=False)
+        found = spectrum, frequency
+        _SPECTRA[key] = found
+        if len(_SPECTRA) > _SPECTRA_KEPT:
+            _SPECTRA.popitem(last=False)
     else:
-        _WIDTHS.move_to_end(key)
-    return width
+        _SPECTRA.move_to_end(key)
+    return found
 
 
 def calc_rf_bandwidth(
@@ -262,12 +265,12 @@ def calc_rf_bandwidth(
         _channels_summed(_at_baseband(rf) if offset else rf), step
     )
 
-    if compat and not (return_axis or return_spectrum):
-        return _measured_width(measured, cutoff, dw, dt)
     # The spectrum is asked for whatever the caller wants, because the flanks
     # are read off it here rather than taken from upstream's bin walk.
-    _, spectrum, frequency = _upstream(measured, cutoff, True, True, dw, dt)
+    spectrum, frequency = _spectrum(measured, dw, dt)
     width = _width(frequency, spectrum, cutoff)
+    if compat and not (return_axis or return_spectrum):
+        return width
 
     if not compat:
         # Upstream's grid has an odd number of points, and it labels the bin
@@ -278,7 +281,7 @@ def calc_rf_bandwidth(
         offsets, widths = _bands(bins, spectrum, cutoff, band_cutoff)
         return _RfBandwidth(
             bandwidth=width,
-            spectrum=spectrum,
+            spectrum=spectrum.copy(),
             frequency=bins + offset,
             band_offsets=offsets,
             band_bandwidths=widths,
@@ -287,7 +290,7 @@ def calc_rf_bandwidth(
         return width
     parts = [width]
     if return_spectrum:
-        parts.append(spectrum)
+        parts.append(spectrum.copy())
     if return_axis:
-        parts.append(frequency + offset if offset else frequency)
+        parts.append(frequency + offset)
     return tuple(parts)

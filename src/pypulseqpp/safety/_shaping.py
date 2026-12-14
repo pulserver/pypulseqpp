@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable, Sequence
+import threading
+from collections import OrderedDict
+from collections.abc import Callable, Hashable, Iterable, Sequence
 
 import numpy as np
 
@@ -97,6 +99,53 @@ def allowed_frequency(
     )
 
 
+# Slew rates found by remembered_slew, most recent last.
+_SLEWS: OrderedDict[Hashable, float | ValueError] = OrderedDict()
+_SLEWS_KEPT = 512
+_SLEWS_LOCK = threading.Lock()
+
+
+def remembered_slew(key: Hashable, system, find: Callable[[], float]) -> float:
+    """Return ``find()``, remembered by ``key`` and the limits of ``system``.
+
+    ``key`` must hold everything ``find`` designs its train from besides
+    ``system``, as values compared by equality (see :func:`hashable`). A
+    ``ValueError`` from ``find``, a train the limits cannot design, is
+    remembered and raised again. The most recent results are kept for the
+    life of the process.
+    """
+    full = (key, hashable(vars(system)))
+    with _SLEWS_LOCK:
+        found = _SLEWS.get(full)
+        if found is not None:
+            _SLEWS.move_to_end(full)
+    if found is None:
+        try:
+            found = find()
+        except ValueError as error:
+            found = error
+        with _SLEWS_LOCK:
+            _SLEWS[full] = found
+            while len(_SLEWS) > _SLEWS_KEPT:
+                _SLEWS.popitem(last=False)
+    if isinstance(found, ValueError):
+        raise found
+    return found
+
+
+def hashable(value) -> Hashable:
+    """Return ``value`` as a key equal for equal values: arrays by shape, type and bytes, mappings by sorted items."""
+    if isinstance(value, np.ndarray):
+        return ("array", value.shape, value.dtype.str, value.tobytes())
+    if isinstance(value, dict):
+        return tuple(sorted((str(k), hashable(v)) for k, v in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(hashable(v) for v in value)
+    if isinstance(value, (bool, int, float, str, type(None), np.generic)):
+        return value
+    return repr(value)
+
+
 def pns_limited_slew(
     build: Callable[[float], Sequence[Sequence]],
     system,
@@ -157,12 +206,15 @@ def pns_limited_slew(
     first = response(slew_max)
     if first <= target:
         return slew_max
+    floor = 0.25 * slew_max if slew_min is None else float(slew_min)
     # A train's response follows A S / (S + x) in its slew rate S closely; the
     # fit through the last two readings proposes the next slew rate, held to
-    # the bracket a bisection would keep.
+    # the bracket a bisection would keep and never below the floor, under
+    # which a train is not designed: two slew rates the raster rounds to one
+    # train read alike, and the fit through them reaches the target near zero.
     low, high = 0.0, slew_max
     readings = [(slew_max, first)]
-    slew = slew_max * target / first
+    slew = max(slew_max * target / first, floor)
     for _ in range(int(steps)):
         reading = response(slew)
         readings.append((slew, reading))
@@ -174,9 +226,11 @@ def pns_limited_slew(
             high = slew
         if low and high - low < 0.03 * slew_max:
             return low
+        bottom = max(low, floor)
+        if high <= bottom:
+            break
         proposed = _proposed_slew(readings[-2], readings[-1], target)
-        slew = proposed if low < proposed < high else 0.5 * (low + high)
-    floor = 0.25 * slew_max if slew_min is None else float(slew_min)
+        slew = proposed if bottom < proposed < high else 0.5 * (bottom + high)
     return max(low, floor)
 
 
