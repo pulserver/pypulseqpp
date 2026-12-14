@@ -26,6 +26,6 @@ See also
 
 Other mprage sequences: :doc:`mprage3D_sequence <mprage3D_sequence>`, :doc:`mprage_stack_of_spirals3D_sequence <mprage_stack_of_spirals3D_sequence>`.
 
-The same sampling in another family: :doc:`gre_stack_of_stars3D_sequence <gre_stack_of_stars3D_sequence>`, :doc:`se_stack_of_stars3D_sequence <se_stack_of_stars3D_sequence>`.
+The same sampling in another family: :doc:`gre_stack_of_stars3D_sequence <gre_stack_of_stars3D_sequence>`.
 
 Every shipped sequence is listed in the :doc:`catalogue </sequences>`.

@@ -263,7 +263,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../examples/built-in-sequences/mprage.html">MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../examples/built-in-sequences/bssfp.html">Balanced SSFP</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../examples/built-in-sequences/epi.html">Echo-planar imaging</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../examples/built-in-sequences/zte.html">Zero echo time</a></li>
 </ul>
 </details></li>
 </ul>
@@ -643,7 +642,7 @@ centre and the far edge; <code class="docutils literal notranslate"><span class=
 calibration region is the <code class="docutils literal notranslate"><span class="pre">n_acs</span></code> contiguous views centred on <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">//</span> <span class="pre">2</span></code>, fully
 sampled and clipped by partial Fourier; it is empty when <code class="docutils literal notranslate"><span class="pre">acceleration</span></code> is 1
 or <code class="docutils literal notranslate"><span class="pre">n_acs</span></code> is 0. The axis may be the phase-encoding lines of a 2D acquisition
-or the partitions of a stack-of-stars, stack-of-spirals or stack-of-blades one.</p>
+or the partitions of a stack-of-stars or stack-of-spirals one.</p>
 </section>
 <section id="a-ky-kz-plane">
 <h3>A ky-kz plane<a class="headerlink" href="#a-ky-kz-plane" title="Link to this heading">#</a></h3>
@@ -818,10 +817,9 @@ except the polar gap at each end. <code class="docutils literal notranslate"><sp
 x-z plane at equal polar steps, simpler and oversampling the poles. Every
 generated shell is symmetric about the equator, so a half turn about a
 horizontal axis maps it onto itself in reverse order; <code class="docutils literal notranslate"><span class="pre">ZteReadout</span></code> publishes
-that turn as <code class="docutils literal notranslate"><span class="pre">reversal</span></code>, and <code class="docutils literal notranslate"><span class="pre">zte3d</span></code> plays every other quiet shell through it
-so that each starts at the pole the previous one ended on. <code class="docutils literal notranslate"><span class="pre">'quiet'</span></code> is
-<code class="docutils literal notranslate"><span class="pre">zte3d</span></code>’s default; <code class="docutils literal notranslate"><span class="pre">calc_projection_shell</span></code> and <code class="docutils literal notranslate"><span class="pre">ZteReadout</span></code> default to
-<code class="docutils literal notranslate"><span class="pre">'spiral'</span></code>.</p>
+that turn as <code class="docutils literal notranslate"><span class="pre">reversal</span></code>: a sequence that plays every other quiet shell through
+it starts each shell at the pole the previous one ended on.
+<code class="docutils literal notranslate"><span class="pre">calc_projection_shell</span></code> and <code class="docutils literal notranslate"><span class="pre">ZteReadout</span></code> default to <code class="docutils literal notranslate"><span class="pre">'spiral'</span></code>.</p>
 </section>
 <section id="rf-schedules">
 <h2>RF schedules<a class="headerlink" href="#rf-schedules" title="Link to this heading">#</a></h2>

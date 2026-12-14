@@ -14,8 +14,6 @@ The sequences differ in the k-space trajectory acquired in each repetition.
 | {doc}`/generated/gallery/10-gradient-echo/gre_stack_of_stars3D_sequence` | One spoke at one Cartesian partition per repetition |
 | {doc}`/generated/gallery/10-gradient-echo/gre_spiral2D_sequence` | One spiral interleaf per repetition |
 | {doc}`/generated/gallery/10-gradient-echo/gre_stack_of_spirals3D_sequence` | One interleaf at one Cartesian partition per repetition |
-| {doc}`/generated/gallery/10-gradient-echo/gre_propeller2D_sequence` | One line of one rotating blade per repetition |
-| {doc}`/generated/gallery/10-gradient-echo/gre_stack_of_blades3D_sequence` | One blade line at one Cartesian partition per repetition |
 
 ```{toctree}
 :hidden:
@@ -28,6 +26,4 @@ The sequences differ in the k-space trajectory acquired in each repetition.
 /generated/gallery/10-gradient-echo/gre_stack_of_stars3D_sequence
 /generated/gallery/10-gradient-echo/gre_spiral2D_sequence
 /generated/gallery/10-gradient-echo/gre_stack_of_spirals3D_sequence
-/generated/gallery/10-gradient-echo/gre_propeller2D_sequence
-/generated/gallery/10-gradient-echo/gre_stack_of_blades3D_sequence
 ```

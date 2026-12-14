@@ -487,23 +487,6 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A spoiled low-flip-angle excitation is followed by one Cartesian line from a rotating PROPELLER blade. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR, flip angle, and TE determine contrast. The overlapping central k-space region supports motion estimation in structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/10-gradient-echo/images/thumb/sphx_glr_gre_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/10-gradient-echo/gre_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER gradient echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A spoiled low-flip-angle excitation is followed by one radial spoke through k-space centre. Gradient and RF spoiling suppress residual transverse coherence before the next TR. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. Radial SPGR is used for motion-robust dynamic and structural imaging.">
 
 .. only:: html
@@ -533,23 +516,6 @@ Gradient echoes
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2D spiral gradient echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective spoiled excitation is followed by one line from a rotating in-plane PROPELLER blade with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence. TR, flip angle, and TE determine contrast. The overlapping blade centres support motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/10-gradient-echo/images/thumb/sphx_glr_gre_stack_of_blades3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/10-gradient-echo/gre_stack_of_blades3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-blades gradient echo</div>
     </div>
 
 
@@ -648,40 +614,6 @@ Spin echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form a spin echo, followed by an echo-planar readout of one rotating PROPELLER blade. Spoilers suppress unwanted coherence between shots. TE controls T2 weighting, while the EPI train introduces off-resonance sensitivity. This sequence supports rapid, motion-robust structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_epi_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_epi_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER spin echo with echo-planar blades</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form one spin echo, at which one line of a rotating PROPELLER blade is acquired. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting and TR controls longitudinal recovery. The overlapping blade centres support motion-robust structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER spin echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a radial spoke through k-space centre. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting and TR controls longitudinal recovery. Radial spin echo supports motion-robust structural imaging.">
 
 .. only:: html
@@ -711,57 +643,6 @@ Spin echoes
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2D spiral spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a PROPELLER line with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE and TR determine T2 and longitudinal recovery weighting. The overlapping blade centres support motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_blades3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_blades3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-blades spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a spiral interleaf with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE controls T2 weighting; off-resonance affects the spiral readout. This sequence supports rapid 3D T2-weighted imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_spirals3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_spirals3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-spirals spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a radial spoke with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE and TR determine T2 and longitudinal recovery weighting. Stack-of-stars spin echo supports motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_stars3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_stars3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-stars spin echo</div>
     </div>
 
 
@@ -959,23 +840,6 @@ Balanced SSFP
     </div>
 
 
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective low-flip-angle excitation and balanced Cartesian readout repeat with alternating RF phase and zero net gradient moment in every TR. The preserved transverse coherence establishes a high-SNR steady state governed by T2/T1 and off-resonance. A half-flip preparation reduces transient oscillation. 3D bSSFP is used for high-SNR structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/14-bssfp/images/thumb/sphx_glr_bssfp3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/14-bssfp/bssfp3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D balanced SSFP</div>
-    </div>
-
-
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -1041,48 +905,6 @@ Echo-planar imaging
 
     </div>
 
-==============
-Zero echo time
-==============
-
-.. include:: _gallery_header.md
-   :parser: myst_parser.sphinx_
-
-
-.. raw:: html
-
-  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbnails">
-
-.. thumbnail-parent-div-open
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A short non-selective excitation is applied while the radial readout gradient is already at amplitude. Acquisition begins after the transmit/receive dead time, without gradient-echo formation; spoiling suppresses residual transverse magnetisation between repetitions. Contrast depends on TR, flip angle, RF bandwidth, and very short-T2 decay. ZTE is used for anatomical imaging of short-T2 tissues and other minimal-TE applications.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/16-zte/images/thumb/sphx_glr_zte3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/16-zte/zte3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D zero echo time</div>
-    </div>
-
-
-.. thumbnail-parent-div-close
-
-.. raw:: html
-
-    </div>
-
 
 .. toctree::
    :hidden:
@@ -1097,7 +919,6 @@ Zero echo time
    /generated/gallery/12-mprage/index.rst
    /generated/gallery/14-bssfp/index.rst
    /generated/gallery/15-epi/index.rst
-   /generated/gallery/16-zte/index.rst
 
 
 .. only:: html

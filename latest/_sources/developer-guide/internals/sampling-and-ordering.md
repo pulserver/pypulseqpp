@@ -85,7 +85,7 @@ centre and the far edge; `partial_fourier` lies in $(0.5, 1]$. The
 calibration region is the `n_acs` contiguous views centred on `n // 2`, fully
 sampled and clipped by partial Fourier; it is empty when `acceleration` is 1
 or `n_acs` is 0. The axis may be the phase-encoding lines of a 2D acquisition
-or the partitions of a stack-of-stars, stack-of-spirals or stack-of-blades one.
+or the partitions of a stack-of-stars or stack-of-spirals one.
 
 ### A ky-kz plane
 
@@ -259,10 +259,9 @@ except the polar gap at each end. `'meridian'` is a half great circle in the
 x-z plane at equal polar steps, simpler and oversampling the poles. Every
 generated shell is symmetric about the equator, so a half turn about a
 horizontal axis maps it onto itself in reverse order; `ZteReadout` publishes
-that turn as `reversal`, and `zte3d` plays every other quiet shell through it
-so that each starts at the pole the previous one ended on. `'quiet'` is
-`zte3d`'s default; `calc_projection_shell` and `ZteReadout` default to
-`'spiral'`.
+that turn as `reversal`: a sequence that plays every other quiet shell through
+it starts each shell at the pole the previous one ended on.
+`calc_projection_shell` and `ZteReadout` default to `'spiral'`.
 
 ## RF schedules
 
