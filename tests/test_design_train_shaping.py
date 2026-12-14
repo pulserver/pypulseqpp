@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 import pypulseqpp as pp
@@ -184,3 +186,62 @@ def test_a_wave_under_a_nerve_model_lowers_its_amplitude_and_keeps_its_cycles(sy
     assert peak < plain_peak
     assert found.peak.value <= 1.02 * pp.MAX_PNS_DERATE * 0.8
     assert pp.calc_duration(gy) == pp.calc_duration(plain_y)
+
+
+def test_the_nerve_search_never_designs_a_train_below_its_floor(system, monkeypatch):
+    """Two slew rates the raster rounds to one train read alike; the fit through them must not send the search near zero."""
+    nerved = with_safety(
+        system, pns_model=safety.ChronaxieModel(360e-6, 20.0), pns_limit=0.8
+    )
+    # Each slew rate is read on three axes; the third and fourth readings
+    # are one train above target, read alike.
+    responses = [2.0, 0.9, 0.73, 0.72999999] + [0.5] * 20
+    readings = iter([value for value in responses for _ in range(3)])
+    monkeypatch.setattr(
+        safety._shaping,
+        "check_pns",
+        lambda *args, **kwargs: (
+            True,
+            SimpleNamespace(peak=SimpleNamespace(value=next(readings))),
+        ),
+    )
+    tried = []
+
+    def build(slew):
+        tried.append(slew)
+        return [(pp.make_trapezoid("x", area=100.0, system=nerved),)]
+
+    safety.pns_limited_slew(build, nerved)
+
+    assert min(tried) >= 0.25 * nerved.max_slew
+
+
+def test_a_remembered_slew_rate_is_found_once_per_train_and_limits(system):
+    found = []
+
+    def find():
+        found.append(1)
+        return 1.0
+
+    key = ("test train", safety._shaping.hashable({"steps": np.arange(3)}))
+    safety._shaping.remembered_slew(key, system, find)
+    safety._shaping.remembered_slew(key, system, find)
+    safety._shaping.remembered_slew(key, with_safety(system, max_slew=1e9), find)
+
+    assert len(found) == 2
+
+
+def test_a_train_the_limits_cannot_design_is_refused_again_without_designing_it(
+    system,
+):
+    found = []
+
+    def find():
+        found.append(1)
+        raise ValueError("no train")
+
+    for _ in range(2):
+        with pytest.raises(ValueError, match="no train"):
+            safety._shaping.remembered_slew(("refused train",), system, find)
+
+    assert len(found) == 1
