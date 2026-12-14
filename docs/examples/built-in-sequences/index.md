@@ -14,7 +14,6 @@ reference page in the {doc}`catalogue </sequences>`.
 | {doc}`/examples/built-in-sequences/mprage` | Inversion, inversion time and a spoiled gradient-echo train per partition |
 | {doc}`/examples/built-in-sequences/bssfp` | Excitation with all gradient axes balanced in each TR |
 | {doc}`/examples/built-in-sequences/epi` | Excitation and a train of readout lobes of alternating polarity |
-| {doc}`/examples/built-in-sequences/zte` | Hard pulse played with the readout gradient already on |
 
 ```{toctree}
 :hidden:
@@ -25,5 +24,4 @@ reference page in the {doc}`catalogue </sequences>`.
 /examples/built-in-sequences/mprage
 /examples/built-in-sequences/bssfp
 /examples/built-in-sequences/epi
-/examples/built-in-sequences/zte
 ```

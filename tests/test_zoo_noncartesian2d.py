@@ -1,4 +1,4 @@
-"""The 2D non-Cartesian example sequences: radial, spiral and PROPELLER, gradient and spin echo."""
+"""The 2D non-Cartesian example sequences: radial and spiral, gradient and spin echo."""
 
 import importlib
 import math
@@ -8,39 +8,24 @@ import numpy as np
 import pytest
 from zoo import packets
 
-import pypulseqpp as pp
 from pypulseqpp import cli, sequences
 
 #: A prescription small enough to build in a moment, per example sequence.
 SMALL = {
     "gre_radial2D_sequence": {"n": 32, "tr": None},
     "gre_spiral2D_sequence": {"n": 32, "n_shots": 4, "tr": None},
-    "gre_propeller2D_sequence": {"n": 32, "blade_width": 8, "tr": None},
     "se_radial2D_sequence": {"n_dummy": 0, "n": 32, "tr": None},
     "se_spiral2D_sequence": {"n_dummy": 0, "n": 32, "n_shots": 4, "tr": None},
-    "se_propeller2D_sequence": {
-        "n_dummy": 0,
-        "n": 32,
-        "blade_width": 8,
-        "te": None,
-        "tr": None,
-    },
-    "se_epi_propeller2D_sequence": {
-        "n_dummy": 0,
-        "n_x": 32,
-        "blade_width": 8,
-        "n_blades": 4,
-        "te": None,
-        "tr": None,
-    },
 }
 
 RADIAL = ["gre_radial2D_sequence", "se_radial2D_sequence"]
 SPIRAL = ["gre_spiral2D_sequence", "se_spiral2D_sequence"]
-PROPELLER = ["gre_propeller2D_sequence", "se_propeller2D_sequence"]
 #: One tilt per excitation, played in order.
-TILTED = RADIAL + SPIRAL + PROPELLER
-SPIN_ECHO = ["se_radial2D_sequence", "se_spiral2D_sequence", "se_propeller2D_sequence"]
+TILTED = RADIAL + SPIRAL
+SPIN_ECHO = [
+    "se_radial2D_sequence",
+    "se_spiral2D_sequence",
+]
 
 #: Every definition each entry writes.
 DEFINITIONS = {
@@ -50,10 +35,6 @@ DEFINITIONS = {
     **dict.fromkeys(
         SPIRAL, frozenset({"NumArms", "kSpaceCenterSample", "SlicePositions"})
     ),
-    **dict.fromkeys(
-        PROPELLER, frozenset({"BladeWidth", "NumBlades", "kSpaceCenterLine"})
-    ),
-    "se_epi_propeller2D_sequence": {"BladeWidth", "NumBlades"},
 }
 COMMON = {"FOV", "Matrix", "Name", "TE", "TR", "Trajectory"}
 
@@ -64,12 +45,6 @@ def module(name):
 
 def built(name, **kwargs):
     """The sequence a function entry designs from its small prescription."""
-    return module(name).main(**{**SMALL[name], **kwargs})
-
-
-def se_epi(**kwargs):
-    """The PROPELLER spin echo with EPI blades, built from its small prescription."""
-    name = "se_epi_propeller2D_sequence"
     return module(name).main(**{**SMALL[name], **kwargs})
 
 
@@ -102,11 +77,9 @@ def in_plane(block):
 
 #: The Nyquist set of each function entry's small prescription: the number of
 #: tilts, the span they cover (rad), and the excitations that play each one. A
-#: PROPELLER blade plays its lines at one tilt.
 TILTS = {
     **dict.fromkeys(RADIAL, (math.ceil(np.pi / 2 * 32), np.pi, 1)),
     **dict.fromkeys(SPIRAL, (4, 2 * np.pi, 1)),
-    **dict.fromkeys(PROPELLER, (math.ceil(np.pi * 32 / 16), np.pi, 8)),
 }
 
 
@@ -178,7 +151,12 @@ def test_every_in_plane_block_of_a_shot_is_turned_by_its_tilt(name):
     assert same_angles(played, intended)
 
 
-@pytest.mark.parametrize("name", [*SPIN_ECHO, "se_epi_propeller2D_sequence"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        *SPIN_ECHO,
+    ],
+)
 def test_the_refocusing_pulse_is_not_turned(name):
     seq = module(name).main(**SMALL[name])
 
@@ -196,58 +174,6 @@ def test_each_acquisition_carries_its_shot_and_slice_in_play_order(name):
     # One packet, whose even slices are excited before its odd ones.
     expected = [(i, s) for i in range(len(planned_tilts(name))) for s in (0, 2, 1)]
     assert list(zip(lin, slc, strict=True)) == expected
-
-
-@pytest.mark.parametrize("name", PROPELLER)
-def test_each_blade_line_carries_its_line_blade_and_slice_in_play_order(name):
-    seq = built(name, n_dummy=2, n_slices=3)
-    lin, seg, slc = adc_labels(seq, "LIN", "SEG", "SLC")
-
-    nyquist, _, width = TILTS[name]
-    expected = [
-        (line, blade, s)
-        for blade in range(nyquist)
-        for line in range(width)
-        for s in (0, 2, 1)
-    ]
-    assert list(zip(lin, seg, slc, strict=True)) == expected
-
-
-def test_each_line_of_an_epi_blade_carries_its_line_blade_and_slice():
-    seq = se_epi(n_slices=2, n_dummy=1)
-    lin, slc, seg = adc_labels(seq, "LIN", "SLC", "SEG")
-
-    small = SMALL["se_epi_propeller2D_sequence"]
-    # One pass holds both slices, and each is excited once per blade.
-    expected = [
-        (line, s, b)
-        for b in range(small["n_blades"])
-        for s in pp.make_traversal_order(2, "interleaved")
-        for line in range(small["blade_width"])
-    ]
-    assert list(zip(lin, slc, seg, strict=True)) == expected
-
-
-@pytest.mark.parametrize("scheme", ["uniform", "golden"])
-def test_every_encoding_block_of_an_epi_blade_is_turned_by_its_angle(scheme):
-    n_blades, n_dummy = SMALL["se_epi_propeller2D_sequence"]["n_blades"], 1
-    angles = (
-        pp.calc_uniform_angles(n_blades, span=np.pi)
-        if scheme == "uniform"
-        else pp.calc_golden_angles(n_blades)
-    )
-
-    shots = iter([0] * n_dummy + list(range(n_blades)))
-    played, intended = [], []
-    for block in blocks(se_epi(angle_scheme=scheme, n_dummy=n_dummy)):
-        if block.rf is not None and block.rf.use == "excitation":
-            angle = angles[next(shots)]
-        elif in_plane(block):
-            played.append(rotation_angle(block))
-            intended.append(angle)
-
-    assert next(shots, None) is None
-    assert same_angles(played, intended)
 
 
 # -- timing ------------------------------------------------------------------
@@ -281,51 +207,6 @@ def test_a_spin_echo_samples_its_centre_where_the_180_refocuses(name, offset):
     assert echoes[0] - excitation == pytest.approx(written, abs=1e-9)
     assert refocusing - excitation == pytest.approx(written / 2, abs=1e-9)
     assert requested - 1e-9 <= written <= requested + 2 * raster
-
-
-@pytest.mark.parametrize(
-    "te", [None, 60e-3, 60.0047e-3], ids=["shortest", "on raster", "off raster"]
-)
-def test_an_epi_blade_reads_its_central_line_at_the_resolved_echo_time(te):
-    seq = se_epi(te=te)
-    k, _, t_excitation, _, t_adc = seq.calculate_kspace()
-    n = int(next(b.adc.num_samples for b in blocks(seq) if b.adc is not None))
-    centre = SMALL["se_epi_propeller2D_sequence"]["blade_width"] // 2
-    kx = np.asarray(k)[0, centre * n : (centre + 1) * n]
-    t = np.asarray(t_adc)[centre * n : (centre + 1) * n]
-    # The first blade reads along x, and crosses k = 0 between two samples.
-    i = int(np.flatnonzero(np.diff(np.sign(kx)))[0])
-    crossing = t[i] - kx[i] * (t[i + 1] - t[i]) / (kx[i + 1] - kx[i])
-    written = np.atleast_1d(seq.definitions["TE"])[0]
-
-    assert crossing - t_excitation[0] == pytest.approx(written, abs=1e-9)
-    if te is not None:
-        assert written == pytest.approx(te, abs=2 * seq.system.block_duration_raster)
-
-
-def test_a_blade_count_left_to_the_design_resolves_to_the_nyquist_set_played():
-    seq = se_epi(n_blades=None)
-    (seg,) = adc_labels(seq, "SEG")
-    n_blades = math.ceil(np.pi * 32 / (2 * 8))
-
-    assert np.atleast_1d(seq.definitions["NumBlades"])[0] == n_blades
-    assert sorted(set(seg)) == list(range(n_blades))
-
-
-@pytest.mark.parametrize(
-    ("name", "prescription"),
-    [
-        *((name, {"te": 1e-6}) for name in RADIAL[:1] + SPIRAL[:1] + PROPELLER[:1]),
-        *((name, {"tr": 1e-4}) for name in RADIAL[:1] + SPIRAL[:1] + PROPELLER[:1]),
-        *((name, {"te": 1e-3}) for name in SPIN_ECHO),
-        *((name, {"tr": 1e-3}) for name in SPIN_ECHO),
-        ("se_epi_propeller2D_sequence", {"te": 1e-3}),
-        ("se_epi_propeller2D_sequence", {"tr": 1e-3}),
-    ],
-)
-def test_an_infeasible_prescription_is_refused(name, prescription):
-    with pytest.raises(ValueError, match="shorter than"):
-        module(name).main(**{**SMALL[name], **prescription})
 
 
 @pytest.mark.parametrize("name", TILTED)
@@ -374,28 +255,6 @@ def test_every_shot_closes_its_in_plane_gradient_moment(name):
     moments = [[moment(axis, a, b) for axis in (0, 1)] for a, b in pairwise(edges)]
 
     assert len(moments) == shots
-    assert np.abs(moments).max() < 1e-3 * delta_k
-
-
-def test_every_shot_of_an_epi_blade_closes_its_in_plane_gradient_moment():
-    """A residual moment would turn with the blade and differ from one to the next."""
-    seq = se_epi(n_dummy=1)
-    delta_k = 1.0 / seq.definitions["FOV"][0]
-
-    # Nothing in-plane plays before the refocusing pulse, so a shot's moment is
-    # the plain integral of the played physical waveforms between excitations.
-    waveforms = seq.waveforms()
-    excitations = np.asarray(seq.rf_times()[0])
-    edges = [*excitations, seq.duration()[0]]
-
-    def moment(axis, start, stop):
-        t, g = (np.asarray(v, dtype=float) for v in waveforms[axis][:2])
-        grid = np.unique(np.concatenate([t[(t > start) & (t < stop)], [start, stop]]))
-        return np.trapezoid(np.interp(grid, t, g, left=0.0, right=0.0), grid)
-
-    moments = [[moment(axis, a, b) for axis in (0, 1)] for a, b in pairwise(edges)]
-
-    assert len(moments) == 1 + SMALL["se_epi_propeller2D_sequence"]["n_blades"]
     assert np.abs(moments).max() < 1e-3 * delta_k
 
 
@@ -530,11 +389,18 @@ def test_an_unknown_density_or_a_denser_periphery_is_refused(name, prescription)
         built(name, **prescription)
 
 
-@pytest.mark.parametrize("name", PROPELLER)
-@pytest.mark.parametrize("blade_width", [0, 33])
-def test_a_blade_wider_than_the_matrix_is_refused(name, blade_width):
-    with pytest.raises(ValueError, match="blade_width"):
-        built(name, blade_width=blade_width)
+@pytest.mark.parametrize(
+    ("name", "prescription"),
+    [
+        *((name, {"te": 1e-6}) for name in RADIAL[:1] + SPIRAL[:1]),
+        *((name, {"tr": 1e-4}) for name in RADIAL[:1] + SPIRAL[:1]),
+        *((name, {"te": 1e-3}) for name in SPIN_ECHO),
+        *((name, {"tr": 1e-3}) for name in SPIN_ECHO),
+    ],
+)
+def test_an_infeasible_prescription_is_refused(name, prescription):
+    with pytest.raises(ValueError, match="shorter than"):
+        module(name).main(**{**SMALL[name], **prescription})
 
 
 # -- the command line ----------------------------------------------------------
@@ -545,12 +411,6 @@ def test_a_blade_wider_than_the_matrix_is_refused(name, blade_width):
     [
         ("gre_radial2D_sequence", "--readout-oversampling", "Readout oversampling"),
         ("gre_spiral2D_sequence", "--n-shots", "Interleaves that sample the centre"),
-        ("se_propeller2D_sequence", "--blade-width", "Phase-encode lines per blade"),
-        (
-            "se_epi_propeller2D_sequence",
-            "--blade-width",
-            "Phase-encode lines per blade",
-        ),
     ],
 )
 def test_a_flag_is_named_and_described_by_the_function_it_runs(

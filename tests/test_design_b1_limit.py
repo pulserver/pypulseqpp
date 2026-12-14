@@ -19,7 +19,6 @@ from pypulseqpp.sequences.excitation._base import (
 )
 
 se2D = importlib.import_module("pypulseqpp.sequences.sequence.se2D_sequence")
-zte3D = importlib.import_module("pypulseqpp.sequences.sequence.zte3D_sequence")
 
 GAMMA = 42.576e6
 
@@ -286,17 +285,6 @@ def test_a_spin_echo_designs_under_the_7t_limit():
     assert durations[-1] >= se2D.PULSE_DURATION
     # The shortest echo time follows the lengthened refocusing pulse.
     assert held.get_definition("TE")[0] > free.get_definition("TE")[0]
-
-
-def test_a_zte_designs_under_the_7t_limit_at_its_default_flip():
-    """At 2.5 degrees the 10 us pulse fits 10.08 uT in 18 us; at 3 it needs 20 us, two dwells."""
-    system = pp.Opts(max_b1=11.2)
-    with pytest.raises(ValueError, match="dwell"):
-        zte3D.main(system, n=32, n_shots=2, n_dummy=0, flip_angle_deg=3.0)
-    held = zte3D.main(system, n=32, n_shots=2, n_dummy=0)
-    seq = held[-1] if isinstance(held, list) else held
-    assert seq.check_timing()[0]
-    assert max(_rf_peaks(seq)) <= _design_limit(system)
 
 
 # --- Adiabatic pulses -----------------------------------------------------------

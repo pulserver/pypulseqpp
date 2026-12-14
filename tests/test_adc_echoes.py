@@ -134,9 +134,8 @@ def test_each_readout_starts_at_its_column_of_adc_kspace(system):
         lambda: sequences.epi2D_sequence(n_slices=1)[-1],
         lambda: sequences.gre_spiral2D_sequence(),
         lambda: sequences.se2D_sequence(),
-        lambda: sequences.gre_propeller2D_sequence(),
     ],
-    ids=["radial", "epi", "spiral", "spin-echo", "propeller"],
+    ids=["radial", "epi", "spiral", "spin-echo"],
 )
 def test_the_echoes_are_the_rule_written_out_over_the_whole_trajectory(build):
     seq = build()
@@ -158,10 +157,8 @@ def test_the_echoes_are_the_rule_written_out_over_the_whole_trajectory(build):
         lambda: sequences.epi2D_sequence(n_slices=1)[-1],
         lambda: sequences.gre_spiral2D_sequence(),
         lambda: sequences.se2D_sequence(),
-        lambda: sequences.gre_propeller2D_sequence(),
-        lambda: sequences.zte3D_sequence(n=16),
     ],
-    ids=["radial", "epi", "spiral", "spin-echo", "propeller", "zte"],
+    ids=["radial", "epi", "spiral", "spin-echo"],
 )
 def test_each_readout_is_its_start_plus_its_path_turned_by_its_rotation(build):
     seq = build()

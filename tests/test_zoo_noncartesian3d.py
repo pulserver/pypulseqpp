@@ -1,4 +1,4 @@
-"""3D non-Cartesian example sequences: stacks of stars, spirals and blades, and ZTE."""
+"""3D non-Cartesian example sequences: gradient-echo stacks of stars and spirals."""
 
 import importlib
 from itertools import pairwise
@@ -13,38 +13,12 @@ from pypulseqpp import cli
 SMALL = {
     "gre_stack_of_stars3D_sequence": {"n": 32, "n_z": 4},
     "gre_stack_of_spirals3D_sequence": {"n": 32, "n_z": 4, "n_shots": 4},
-    "gre_stack_of_blades3D_sequence": {"n": 32, "n_z": 4, "blade_width": 8},
-    "se_stack_of_stars3D_sequence": {"n_dummy": 0, "n": 32, "n_z": 4, "tr": None},
-    "se_stack_of_spirals3D_sequence": {
-        "n_dummy": 0,
-        "n": 32,
-        "n_z": 4,
-        "n_shots": 4,
-        "tr": None,
-    },
-    "se_stack_of_blades3D_sequence": {
-        "n_dummy": 0,
-        "n": 32,
-        "n_z": 4,
-        "blade_width": 8,
-        "tr": None,
-    },
-    "zte3D_sequence": {"n": 32, "n_shots": 2, "n_dummy": 0},
 }
 GRE = [
     "gre_stack_of_stars3D_sequence",
     "gre_stack_of_spirals3D_sequence",
-    "gre_stack_of_blades3D_sequence",
 ]
-SPIN_ECHO = [
-    "se_stack_of_stars3D_sequence",
-    "se_stack_of_spirals3D_sequence",
-    "se_stack_of_blades3D_sequence",
-]
-STACKS = GRE + SPIN_ECHO
-#: Stacks whose readout plays one arm per excitation, rather than a blade line.
-ARMED = [name for name in STACKS if "blades" not in name]
-BLADES = [name for name in STACKS if "blades" in name]
+STACKS = GRE
 
 
 def module(name):
@@ -189,14 +163,13 @@ def test_every_stack_definition_is_written(name):
     [
         *((n, int(np.ceil(np.pi / 2 * 32)), np.pi) for n in STACKS if "stars" in n),
         *((n, 4, 2 * np.pi) for n in STACKS if "spirals" in n),
-        *((n, int(np.ceil(np.pi * 32 / 16)), np.pi) for n in BLADES),
     ],
 )
 def test_ry_plays_every_ryth_tilt_of_the_nyquist_set_in_order(name, nyquist, span, ry):
     seq = built(name, ry=ry, n_dummy=0)
     angles = [z_angle(block.rotation.quaternion) for block in acquisitions(seq)]
     played = phasors(angles, span)
-    # A tilt is played at every partition, and a blade at every line, in turn.
+    # A tilt is played at every partition in turn.
     distinct = played[np.r_[True, np.abs(np.diff(played)) > 1e-6]]
     intended = span * np.arange(0, nyquist, ry) / nyquist
 
@@ -238,7 +211,7 @@ def test_a_fully_sampled_stack_has_no_calibration_partitions(name):
     assert sorted(set(par)) == list(range(n_z_of(seq)))
 
 
-@pytest.mark.parametrize("name", ARMED)
+@pytest.mark.parametrize("name", STACKS)
 def test_every_partition_of_a_stack_arm_is_acquired_before_the_next_arm(name):
     seq = built(name, n_dummy=3, n_z=8, rz=2, n_acs_z=2)
     lin, par, once = adc_labels(seq, "LIN", "PAR", "ONCE")
@@ -253,24 +226,6 @@ def test_every_partition_of_a_stack_arm_is_acquired_before_the_next_arm(name):
     ]
     assert list(zip(lin, par, strict=True)) == expected
     assert set(once) == {0}
-    assert len(excitations(seq)) == 3 + len(expected)
-
-
-@pytest.mark.parametrize("name", BLADES)
-def test_every_partition_of_a_blade_line_is_acquired_before_the_next_line(name):
-    seq = built(name, n_dummy=3, n_z=8, rz=2, n_acs_z=2)
-    lin, seg, par = adc_labels(seq, "LIN", "SEG", "PAR")
-    calibrating, imaging = pp.make_cartesian_axis_sampling(8, 2, 2, partial_fourier=1.0)
-
-    assert calibrating and imaging
-    expected = [
-        (line, blade, z)
-        for partitions in (calibrating, imaging)
-        for blade in range(n_tilts(seq))
-        for line in range(int(definition(seq, "BladeWidth")))
-        for z in partitions
-    ]
-    assert list(zip(lin, seg, par, strict=True)) == expected
     assert len(excitations(seq)) == 3 + len(expected)
 
 
@@ -381,30 +336,11 @@ def played(seq):
     raise AssertionError("no acquisition")
 
 
-@pytest.mark.parametrize("excitation", ["slab", "nonselective", "spsp"])
-@pytest.mark.parametrize("name", SPIN_ECHO)
-def test_a_spin_echo_samples_its_centre_where_the_180_refocuses(name, excitation):
-    """The 180 sits midway even for a TE off the raster, which is rounded up."""
-    requested = definition(built(name, excitation=excitation), "TE") + 4.013e-3
-    seq = built(name, excitation=excitation, te=requested)
-    pulses, echo = played(seq)
-    (excitation_time, _), (refocusing_time, use) = pulses[:2]
-    written = definition(seq, "TE")
-    raster = pp.Opts().block_duration_raster
-
-    assert use == "refocusing"
-    assert echo - excitation_time == pytest.approx(written, abs=1e-9)
-    assert refocusing_time - excitation_time == pytest.approx(written / 2, abs=1e-9)
-    assert requested - 1e-9 <= written <= requested + 2 * raster
-
-
 @pytest.mark.parametrize(
     ("name", "prescription"),
     [
         *((name, {"te": 1e-6}) for name in GRE),
         *((name, {"tr": 1e-4}) for name in GRE),
-        *((name, {"te": 1e-3}) for name in SPIN_ECHO),
-        *((name, {"tr": 1e-3}) for name in SPIN_ECHO),
     ],
 )
 def test_an_echo_or_repetition_shorter_than_the_shot_is_refused(name, prescription):
@@ -431,128 +367,6 @@ def test_an_unknown_choice_or_an_out_of_range_factor_is_refused(name, prescripti
 # -- ZTE ---------------------------------------------------------------------------
 
 
-def test_every_zte_view_of_every_shot_is_acquired_once_in_order():
-    seq = built("zte3D_sequence", n_shots=3, n_dummy=2)
-    lin, seg, once = adc_labels(seq, "LIN", "SEG", "ONCE")
-    n_views = int(definition(seq, "ViewsPerShot"))
-
-    assert list(zip(lin, seg, strict=True)) == [
-        (view, shot) for shot in range(3) for view in range(n_views)
-    ]
-    assert set(once) == {0}
-
-
-def test_every_spiral_zte_acquisition_is_turned_by_its_shot_rotation():
-    """Each spiral shot is the first turned about z by a whole share of the turn, in the design."""
-    seq = built("zte3D_sequence", n_shots=3, n_dummy=1, scheme="spiral")
-    (seg,) = adc_labels(seq, "SEG")
-    n_views = int(definition(seq, "ViewsPerShot"))
-    shell, _ = pp.calc_projection_shell(n_views, 3, scheme="spiral")
-
-    assert sorted(set(seg)) == [0, 1, 2]
-    assert all(block.rotation is None for block in blocks(seq))
-    held = np.array(
-        [
-            [float(g.first) for g in (block.gx, block.gy, block.gz)]
-            for block in blocks(seq)
-            if block.rf is not None
-        ]
-    ).reshape(4, n_views, 3)
-    held /= np.linalg.norm(held, axis=-1, keepdims=True)
-    for play, shot in enumerate([0, 0, 1, 2]):
-        assert held[play] == pytest.approx(
-            shell @ about_z(2 * np.pi * shot / 3).T, abs=2 / 128
-        )
-
-
-@pytest.mark.parametrize("r", [1, 2])
-def test_each_zte_shell_starts_at_the_pole_the_last_one_ended_on(r):
-    """By default shells alternate direction in play order, dummies included."""
-    seq = built("zte3D_sequence", n_shots=4, r=r, n_dummy=1)
-    poles = np.array(
-        [
-            [float(g.first) for g in (block.gx, block.gy, block.gz)]
-            for block in blocks(seq)
-            if block.rf is not None
-        ]
-    )
-    poles = poles.reshape(1 + 4 // r, -1, 3)
-    assert poles[1:, 0] == pytest.approx(poles[:-1, -1], abs=1e-6 * np.abs(poles).max())
-    # The first shot plays forward, from +z, so the dummy before it runs back.
-    assert poles[1, 0, 2] > 0 and poles[0, 0, 2] < 0
-
-
-@pytest.mark.parametrize("max_b1", [None, 11.2])
-def test_the_default_zte_designs_on_a_4_us_gradient_raster(max_b1):
-    """At its default bandwidth the hard pulse, stretched to a 7 T peak B1, is under two dwells."""
-    system = pp.Opts(
-        grad_raster_time=4e-6,
-        rf_raster_time=2e-6,
-        adc_raster_time=2e-6,
-        block_duration_raster=4e-6,
-        **({} if max_b1 is None else {"max_b1": max_b1}),
-    )
-
-    seq = module("zte3D_sequence").main(system, n=32, n_shots=2, n_dummy=0)
-
-    assert seq.check_timing()[0]
-
-
-def test_a_zte_pulse_too_long_for_its_dead_time_is_refused(monkeypatch):
-    """The pulse duration is a module constant, so changing it reaches the refusal."""
-    monkeypatch.setattr(module("zte3D_sequence"), "HARD_PULSE_DURATION", 1e-3)
-
-    with pytest.raises(ValueError):
-        built("zte3D_sequence")
-
-
-def test_playing_one_zte_shell_in_every_r_acquires_that_fraction_of_the_shots():
-    every = built("zte3D_sequence", n_shots=4, n_dummy=0)
-    every_other = built("zte3D_sequence", n_shots=4, r=2, n_dummy=0)
-
-    assert definition(every, "NumShots") == 4
-    assert definition(every_other, "NumShots") == 2
-    (seg,) = adc_labels(every, "SEG")
-    assert sorted(set(seg)) == [0, 1, 2, 3]
-    (seg,) = adc_labels(every_other, "SEG")
-    assert sorted(set(seg)) == [0, 2]
-
-
-def test_golden_zte_with_undersampling_plays_the_first_golden_shots():
-    """Under golden ordering ``r`` shortens the scan to a prefix, not a stride."""
-    seq = built(
-        "zte3D_sequence", n_shots=9, r=4, n_dummy=0, scheme="spiral", ordering="golden"
-    )
-    n_views = int(definition(seq, "ViewsPerShot"))
-    shell, golden = pp.calc_projection_shell(
-        n_views, 9, scheme="spiral", ordering="golden"
-    )
-    (seg,) = adc_labels(seq, "SEG")
-
-    assert definition(seq, "NumShots") == 3
-    assert sorted(set(seg)) == [0, 1, 2]
-    held = np.array(
-        [
-            [float(g.first) for g in (block.gx, block.gy, block.gz)]
-            for block in blocks(seq)
-            if block.rf is not None
-        ]
-    ).reshape(3, n_views, 3)
-    held /= np.linalg.norm(held, axis=-1, keepdims=True)
-    for shot in range(3):
-        assert held[shot] == pytest.approx(shell @ golden[shot].T, abs=2 / 128)
-
-
-def test_a_zte_shell_count_left_to_the_design_is_written_as_the_shells_played():
-    """The shells balance the spacing within one against the spacing between them."""
-    seq = built("zte3D_sequence", n=16, n_shots=None)
-    (seg,) = adc_labels(seq, "SEG")
-    n_shots = int(np.ceil(np.pi * (16 - 1)))
-
-    assert sorted(set(seg)) == list(range(n_shots))
-    assert definition(seq, "NumShots") == n_shots
-
-
 # -- the command line ----------------------------------------------------------------
 
 
@@ -564,9 +378,6 @@ def test_a_zte_shell_count_left_to_the_design_is_written_as_the_shells_played():
             "--partition-angle-shift",
             "How far each partition turns",
         ),
-        ("se_stack_of_spirals3D_sequence", "--n-shots", "Interleaves that sample"),
-        ("gre_stack_of_blades3D_sequence", "--blade-width", "Phase-encode lines"),
-        ("zte3D_sequence", "--scheme", "Shape of the shell"),
     ],
 )
 def test_a_flag_is_named_and_described_by_the_function_it_runs(
