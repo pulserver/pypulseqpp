@@ -501,8 +501,7 @@ def test_a_shot_plays_the_block_layout_its_readout_solved(name, prescription):
     played_layout = [
         layout(seq.get_block(i)) for i in range(pulse + 1, pulse + len(solved) + 1)
     ]
-    # A shot's prewinder is played rotated onto the raster, so its area
-    # matches the solved one only to within a few 1e-6 1/m.
+    # A played shot's gradient areas match the solved ones to a few 1e-6 1/m.
     for played, design in zip(played_layout, solved, strict=True):
         assert played == pytest.approx(design, abs=1e-4)
 
