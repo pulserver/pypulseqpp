@@ -233,3 +233,27 @@ def test_the_sequence_power_matches_the_reference_toolbox(system, tmp_path, wind
 
 def test_an_empty_sequence_has_no_power(system):
     assert pp.Sequence(system).calc_rf_power() == (0.0, 0.0, 0.0, 0.0)
+
+
+@pytest.mark.parametrize("dt", [1e-6, None])
+def test_a_pulse_reads_as_upstream_pypulseq_reads_it(dt):
+    from pypulseq.calc_rf_power import calc_rf_power as upstream
+
+    rf = pp.make_sinc_pulse(math.pi / 3, duration=2e-3, time_bw_product=4)
+    same = SimpleNamespace(
+        t=np.asarray(rf.t), signal=np.asarray(rf.signal), shape_dur=rf.shape_dur
+    )
+
+    assert pp.calc_rf_power(rf, dt) == pytest.approx(upstream(same, dt), rel=1e-12)
+
+
+def test_ptx_channels_add_their_powers_on_the_stored_samples():
+    one = np.ones(100) * 200.0
+    rf = pp.make_ptx_pulse(np.vstack([one, -one]))
+    single = pp.make_ptx_pulse(one[None, :])
+
+    energy, peak, _ = pp.calc_rf_power(rf, None)
+    alone, alone_peak, _ = pp.calc_rf_power(single, None)
+
+    assert energy == pytest.approx(2 * alone)
+    assert peak == pytest.approx(2 * alone_peak)

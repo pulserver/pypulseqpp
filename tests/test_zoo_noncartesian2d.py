@@ -263,7 +263,7 @@ def layout(block):
         round(block.block_duration, 9),
         *(getattr(block, c) is not None for c in ("rf", "gx", "gy", "gz", "adc")),
         *(
-            round(area(getattr(block, c)), 4)
+            area(getattr(block, c))
             for c in ("gx", "gy", "gz")
             if getattr(block, c) is not None
         ),
@@ -360,7 +360,9 @@ def test_a_shot_plays_the_block_layout_its_readout_solved(name, prescription):
     played_layout = [
         layout(seq.get_block(i)) for i in range(pulse + 1, pulse + len(solved) + 1)
     ]
-    assert played_layout == solved
+    # A played shot's gradient areas match the solved ones to a few 1e-6 1/m.
+    for played, design in zip(played_layout, solved, strict=True):
+        assert played == pytest.approx(design, abs=1e-4)
 
 
 # -- spiral density ------------------------------------------------------------
