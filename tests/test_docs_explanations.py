@@ -58,7 +58,9 @@ def test_an_explanation_page_has_a_title_an_opening_and_no_tldr(page):
     "page", EXPLANATIONS, ids=lambda path: str(path.relative_to(DOCS / "explanations"))
 )
 def test_an_explanation_page_never_addresses_the_reader(page):
-    prose = re.sub(r"^```.*?^```", "", page.read_text(encoding="utf-8"), flags=re.M | re.S)
+    prose = re.sub(
+        r"^```.*?^```", "", page.read_text(encoding="utf-8"), flags=re.M | re.S
+    )
     assert not re.search(r"\b[Yy]ou(r|rs)?\b", prose), page
 
 
