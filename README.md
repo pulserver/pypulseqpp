@@ -31,7 +31,7 @@
   stack-of-stars readouts, built from reusable excitations, preparations and
   readouts.
 - **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/latest/)
-  simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/)
+  simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/stable/)
   plays them on clinical scanners.
 
 <p align="center"><picture>

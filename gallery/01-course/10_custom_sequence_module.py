@@ -419,9 +419,9 @@ plt.show()
 # The course continues in the sister packages. The
 # `blochsim <https://pulserver.github.io/blochsim/latest/>`_ course simulates the
 # signal of a sequence built here, the
-# `bartorch <https://pulserver.github.io/bartorch/>`_ course reconstructs the
+# `bartorch <https://pulserver.github.io/bartorch/stable/>`_ course reconstructs the
 # acquired data, and the
-# `pulserver <https://pulserver.github.io/pulserver/>`_ course turns a
+# `pulserver <https://pulserver.github.io/pulserver/stable/>`_ course turns a
 # sequence function into a scanner protocol with its reconstruction.
 #
 # Specification
