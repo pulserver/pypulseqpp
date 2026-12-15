@@ -11,6 +11,13 @@
 
 **pypulseqpp is a fast, PyPulseq-compatible library for designing and checking MR pulse sequences, with a C++ core.**
 
+- **Documentation:** <https://pulserver.github.io/pypulseqpp/stable/>
+- **Source code:** <https://github.com/pulserver/pypulseqpp>
+- **Bug reports:** <https://github.com/pulserver/pypulseqpp/issues>
+- **Questions and ideas:** <https://github.com/pulserver/pypulseqpp/discussions>
+
+## Main features
+
 - **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
   methods keep PyPulseq's names, arguments and units; one changed import runs
   an existing script.
