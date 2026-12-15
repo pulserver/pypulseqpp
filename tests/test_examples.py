@@ -117,7 +117,9 @@ def test_a_function_called_twice_writes_the_same_files(tmp_path, name):
     written = []
     for run in ("first", "second"):
         (tmp_path / run).mkdir()
-        paths = sequences.write_chain(module.main(**SMALL[name]), tmp_path / run / "scan.seq")
+        paths = sequences.write_chain(
+            module.main(**SMALL[name]), tmp_path / run / "scan.seq"
+        )
         written.append([(Path(path).name, Path(path).read_bytes()) for path in paths])
 
     assert written[0] == written[1]

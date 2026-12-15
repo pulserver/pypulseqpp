@@ -278,7 +278,10 @@ def solved_readout(name, seq, **prescription):
     """
     mod = module(name)
     protocol = {
-        **{key: value.default for key, value in sequences.protocol_parameters(mod.main).items()},
+        **{
+            key: value.default
+            for key, value in sequences.protocol_parameters(mod.main).items()
+        },
         **SMALL[name],
         **prescription,
     }

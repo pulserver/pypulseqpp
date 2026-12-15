@@ -306,7 +306,7 @@ _SAMPLING = {
     "_masks": (
         "calc_cartesian_plane_sampling_probability",
         "count_cartesian_plane_sampling",
-            "make_cartesian_axis_sampling",
+        "make_cartesian_axis_sampling",
         "make_cartesian_plane_sampling",
     ),
     "_ordering": (

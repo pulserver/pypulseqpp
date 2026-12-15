@@ -73,9 +73,7 @@ def test_tightening_the_tolerance_never_returns_a_worse_mask():
     """A looser tolerance stops the search sooner; it must not search better."""
     errors = []
     for tolerance in (2.0, 1.0, 0.5, 0.3, 0.2, 0.1):
-        mask = _poisson_disc_mask(
-            (20, 20), 4.0, calib=(0, 0), seed=3, tol=tolerance
-        )
+        mask = _poisson_disc_mask((20, 20), 4.0, calib=(0, 0), seed=3, tol=tolerance)
         errors.append(abs(mask.size / mask.sum() - 4.0))
 
     assert errors == sorted(errors, reverse=True)

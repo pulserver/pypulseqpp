@@ -180,7 +180,7 @@ def fse3d(
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     ordering : {'radial', 'shuffling', 'busse_radial'}, default='radial'
-        ``'radial'`` reads the views in PCLO order (Ryden), the centre of k-space at
+        ``'radial'`` reads the views in PCLO order after Ryden, the centre of k-space at
         the TE echo; ``'busse_radial'`` is the basic Busse radius-then-angle order
         with centre echo 0, so under ``busse`` set ``busse_centre_echo=0``;
         ``'shuffling'`` uses complementary Poisson-disc echo assignment.
@@ -214,7 +214,7 @@ def fse3d(
     busse_optimize : bool, default=False
         Fit the minimum, centre and maximum angle for low RF energy and a
         narrow point-spread function of the actual view order
-        (:func:`~pypulseqpp.fit_busse_schedule`) over ``DESIGN_T1_MS``,
+        by :func:`~pypulseqpp.fit_busse_schedule` over ``DESIGN_T1_MS``,
         ``DESIGN_T2_MS`` and ``DESIGN_B1_SCALES``. Each control moves at most
         20 degrees, the maximum only down; the fit holds the effective TE of
         the prescribed train within min(0.1 ms, 5 % ESP), its RF energy at

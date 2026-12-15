@@ -277,9 +277,7 @@ def select_busse_centre_echo(
     from ._fse_contrast import _select_busse_centre
 
     startup = _integer(startup_echoes, "startup_echoes")
-    controls = np.rad2deg(
-        [minimum_flip_angle, centre_flip_angle, maximum_flip_angle]
-    )
+    controls = np.rad2deg([minimum_flip_angle, centre_flip_angle, maximum_flip_angle])
     acquired = _integer(length, "length") - startup
     return int(
         _select_busse_centre(

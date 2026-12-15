@@ -114,7 +114,9 @@ def test_the_default_passband_is_a_fixed_span_of_ppm_so_it_widens_with_the_field
 ):
     system = pp.Opts(B0=field_t)
     fatsat = design.FatSaturation(system)
-    passband = 1e-6 * system.gamma * field_t * design._preparation.fatsat.FAT_SAT_BANDWIDTH_PPM
+    passband = (
+        1e-6 * system.gamma * field_t * design._preparation.fatsat.FAT_SAT_BANDWIDTH_PPM
+    )
     assert pp.calc_duration(fatsat.rf_prep) == pytest.approx(
         2.0 / passband, abs=2 * system.rf_raster_time
     )

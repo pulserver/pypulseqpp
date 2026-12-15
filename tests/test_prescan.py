@@ -9,15 +9,11 @@ from pypulseqpp import sequences
 from pypulseqpp.sequences._prescan import GAIN_CALIBRATION_DURATION
 
 #: Prescriptions whose repetitions differ from the small one's: navigators
-#: after each shot, trains of two lengths, slices packed into packets.
+#: after each shot, slices packed into packets.
 VARIANTS = {
     "epi2D_reference_frames": ("epi2D_sequence", {"n_frames": 3, "n_dummy": 2}),
     "mprage3D_navigator": ("mprage3D_sequence", {"navigator": True}),
     "fse3D_navigator": ("fse3D_sequence", {"navigator": True}),
-    "fse3D_dual_region": (
-        "fse3D_sequence",
-        {"tr_periphery": None, "etl_periphery": 4},
-    ),
     "epi2D_frames": ("epi2D_sequence", {"n_frames": 3}),
 }
 

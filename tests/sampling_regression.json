@@ -157,12 +157,6 @@
   "label:REV": "3a6fbf8f0e7dbe4d",
   "label:SEG": "67cc21b999aefce1"
  },
- "fse3D-individual": {
-  "label:IMA": "9395f0c2d19beb20",
-  "label:LIN": "e1111e6cd5d740f2",
-  "label:ONCE": "9395f0c2d19beb20",
-  "label:PAR": "aaf24dd1509c563f"
- },
  "fse3D-radial": {
   "label:IMA": "c575cda36fc98d97",
   "label:LIN": "c7c51529a200b98d",

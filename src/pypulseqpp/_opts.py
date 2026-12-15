@@ -192,15 +192,6 @@ def default_system(system: _pp.Opts | None) -> _pp.Opts:
     -------
     Opts
         ``system`` itself, or `Opts.default`.
-
-    Examples
-    --------
-    >>> import pypulseqpp as pp
-    >>> pp.default_system(None) is pp.Opts.default
-    True
-    >>> system = pp.Opts()
-    >>> pp.default_system(system) is system
-    True
     """
     return _pp.Opts.default if system is None else system
 

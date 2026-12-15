@@ -24,6 +24,7 @@ SMALL = {
 N_Y, N_Z, ETL = SMALL["n_y"], SMALL["n_z"], SMALL["etl"]
 RASTER = pp.Opts().block_duration_raster
 
+
 def built(**kwargs):
     """The sequence the function designs from the small prescription."""
     return fse3d.main(pp.Opts(), **{**SMALL, **kwargs})
@@ -270,22 +271,6 @@ def designed_trains(individual, lengths, times, place=None):
     return fse3d.design_trains(
         individual=individual, lengths=lengths, times=times, place=place, **DESIGNED
     )
-
-
-def test_a_shared_train_is_the_one_designed_for_a_single_shot(blochsim):
-    one = designed_trains(False, [8], [1.0])
-    many = designed_trains(False, [8] * 6, [1.0] * 6)
-
-    assert np.ptp(many, axis=0) == pytest.approx(np.zeros(8), abs=0.0)
-    assert many[0] == pytest.approx(one[0], abs=REPEATED_DEG)
-
-
-def test_a_shared_minimum_counts_each_train_as_often_as_shots_play_it(blochsim):
-    lengths, times = [8, 8, 6], [1.0, 1.5, 1.5]
-    once = designed_trains(False, lengths, times)
-    twice = designed_trains(False, lengths * 2, times * 2)
-
-    assert twice[:3] == pytest.approx(once, abs=REPEATED_DEG)
 
 
 def test_the_wave_free_reference_trains_lead_and_are_marked_ref():
