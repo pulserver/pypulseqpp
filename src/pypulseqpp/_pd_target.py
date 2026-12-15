@@ -138,7 +138,7 @@ def make_pd_target_schedule(
     declines over a late tail, after the prescribed-signal design of
     Mugler et al. [1]_. Each angle is the one in ``[0, maximum_flip_angle]``
     whose echo comes nearest the target, given the train so far
-    (:func:`blochsim.trains.prescribed_flips`). The default parameters are
+    (``blochsim.trains.prescribed_flips``). The default parameters are
     fitted to the central train of Fig. 1 of Buonincontri et al. [2]_, read
     off the published figure; ``PD_PERIPHERY`` holds those of its peripheral
     train. They are the only reference the defaults were fitted to, and this
