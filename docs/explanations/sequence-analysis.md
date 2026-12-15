@@ -159,7 +159,7 @@ In a spin echo the refocusing pulse also lies midway between excitation and echo
 
 ## Worked example: a spin echo
 
-The example is a spin echo with a 9-sample readout, small enough for every number to be followed by hand; the quantities below are those returned by `calculate_kspace`, `adc_echoes`, `calc_rf_power` and `TransformFOV`.
+This worked example is a spin echo with a 9-sample readout, small enough for every number to be followed by hand; the quantities below are those returned by `calculate_kspace`, `adc_echoes`, `calc_rf_power` and `TransformFOV`.
 
 ```{figure} ../generated/figures/spin_echo_blocks_and_trajectory.png
 One spin-echo shot. The 90 degree pulse (250 Hz over 1 ms) and the 180 degree pulse (500 Hz over 1 ms) are marked at their centres. The trajectory is inverted at the refocusing pulse and crosses zero at the middle ADC sample, TE after the excitation centre.
