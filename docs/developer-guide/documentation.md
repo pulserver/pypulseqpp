@@ -33,6 +33,11 @@ does not fill a template.
 
 - A summary line classifies or directly describes the object: "Construct a
   trapezoidal gradient event", not "The workhorse gradient builder".
+- Functions and methods take an imperative or declarative verb ("Construct",
+  "Return", "Check", "Convert"); classes a noun phrase; properties a noun phrase
+  with the unit; a module one line naming its responsibility. A private helper
+  has a docstring only for a non-obvious contract, invariant or return
+  convention. Names, annotations and parameter names are not restated.
 - Every parameter with a default records `default=<repr>`, matching the
   signature; required parameters claim none.
 - A parameter entry states semantic meaning, with units and allowed values
