@@ -33,6 +33,14 @@ class VopModel(NamedTuple):
         the channel order, the ``safety_factor`` every local SAR is
         multiplied by and the ``global_safety_factor`` every global SAR is
         multiplied by.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.VopModel(vops=np.eye(2, dtype=complex)[None] * 0.1)
+    >>> model.vops.shape
+    (1, 2, 2)
     """
 
     vops: np.ndarray
@@ -144,6 +152,17 @@ def read_vops(path: str | os.PathLike) -> VopModel:
         MATLAB v7.3 (HDF5).
     OSError
         If the file cannot be read.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.example_vops(num_channels=4).model
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "vops.npz"
+    >>> np.savez(path, VOP=model.vops, Sglobal=model.global_matrix)
+    >>> pp.safety.read_vops(path).vops.shape == model.vops.shape
+    True
     """
     path = Path(path)
     if path.suffix.lower() == ".npz":
@@ -208,6 +227,13 @@ def example_vops(num_channels: int = 8) -> SimpleNamespace:
         drive in volts per channel that gives 1 Hz of B1+ at the centre in
         circular polarisation; and ``cp_shim``, that polarisation's weights,
         of magnitude ``1 / sqrt(num_channels)`` so that their squares sum to 1.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> vops = pp.safety.example_vops(num_channels=4)
+    >>> vops.model.vops.shape[1:]
+    (4, 4)
     """
     mu0, gamma = 4e-7 * np.pi, 42.576e6
     omega = 2 * np.pi * 128e6
@@ -447,6 +473,18 @@ def check_sar(
     ``global_safety_factor``, never as a scale on the global matrices. With a reference lasting its minimum TR, the energy ratios scale
     that minimum TR to this sequence's repetition, at the energy each
     repetition deposits.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> vops = pp.safety.example_vops()
+    >>> ok, report = pp.safety.check_sar(seq, vops.model, drive_per_hz=vops.drive_per_hz)
+    >>> bool(ok)
+    True
     """
     model = _validated(model)
     factor = _safety_factor(model.metadata, safety_factor)

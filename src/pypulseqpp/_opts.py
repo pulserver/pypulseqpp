@@ -81,6 +81,46 @@ class Opts(_pp.Opts):
     Constructing Opts alone does not change the shared default; use
     set_as_default or reset_default.
 
+    Parameters
+    ----------
+    adc_dead_time, rf_dead_time, rf_ringdown_time : float, default=0.0
+        Dead and ringdown times the blocks leave (s).
+    adc_raster_time, rf_raster_time : float, default=2e-6
+        ADC and RF rasters (s).
+    block_duration_raster, grad_raster_time : float, default=2e-5
+        Block-duration and gradient rasters (s).
+    max_grad, max_slew : float, default=None
+        Gradient amplitude and slew-rate limits, in ``grad_unit`` and
+        ``slew_unit``.
+    grad_unit : str, default='Hz/m'
+        Unit of ``max_grad``.
+    slew_unit : str, default='Hz/m/s'
+        Unit of ``max_slew``.
+    rise_time : float, default=None
+        Gradient rise time (s), in place of ``max_slew``.
+    gamma : float, default=None
+        Gyromagnetic ratio (Hz/T).
+    B0 : float, default=None
+        Main field (T).
+    max_b1 : float, default=None
+        Peak B1 the transmit chain allows, in ``b1_unit``.
+    b1_unit : str, default='uT'
+        Unit of ``max_b1``.
+    adc_samples_limit, adc_samples_divisor : int, default=None
+        Most samples one ADC event may hold, and the divisor its count must
+        be a multiple of.
+    segment_dead_time, segment_ringdown_time : float, default=0.0
+        Dead time at the start and ringdown at the end of a stored segment (s).
+    rf_ssp_clearance, adc_ssp_clearance : float, default=0.0
+        Shortest distance (s) the RF pulses and readout samples keep from an
+        SSP-bearing event.
+    pns_model : ChronaxieModel or SAFE description, default=None
+        Nerve model of the scanner.
+    pns_limit : float, default=1.0
+        Largest nerve response, as a fraction of threshold.
+    forbidden_bands : iterable of ForbiddenBand, default=()
+        Mechanical resonances of the gradient coil.
+
     Raises
     ------
     ValueError

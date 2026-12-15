@@ -5,6 +5,8 @@ from __future__ import annotations
 import functools as _functools
 import importlib as _importlib
 import inspect as _inspect
+import re as _re
+import textwrap as _textwrap
 from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
 from importlib.metadata import version as _distribution_version
 
@@ -24,6 +26,7 @@ from ._check_timing import print_error_report as _print_error_report
 from ._events import as_namespace as _as_namespace
 from ._events import convert as _convert
 from ._events import interoperating as _interoperating
+from ._examples import EXAMPLES as _EXAMPLES
 from ._gradients import concatenate_gradients as _concatenate_gradients
 from ._gradients import make_crusher as _make_crusher
 from ._gradients import make_phase_blip as _make_phase_blip
@@ -335,6 +338,25 @@ for _module, _names in _SAMPLING.items():
 del _module, _names, _imported, _sampling_name
 __all__.sort()
 
+
+# Examples of the vocabulary taken from PyPulseq, appended to its docstrings.
+# Where PyPulseq's own examples are not runnable they are replaced.
+_EXAMPLES_REPLACED = {"make_soft_delay"}
+for _name, _text in _EXAMPLES.items():
+    _target = globals()[_name]
+    _doc = _inspect.getdoc(_target) or ""
+    if _name in _EXAMPLES_REPLACED:
+        _doc = _re.sub(
+            r"\n\nExamples\n-{8}\n.*?(?=\n\n[A-Z][A-Za-z ]+\n-{3,}\n|\Z)",
+            "",
+            _doc,
+            flags=_re.S,
+        )
+    if "Examples\n--------" not in _doc:
+        _target.__doc__ = (
+            f"{_doc}\n\nExamples\n--------{_textwrap.dedent(_text).rstrip()}\n"
+        )
+del _name, _text, _target, _doc
 
 #: The public subpackages, imported on first use. Importing them all here
 #: would pull the module designers, the checks and the shipped sequences into

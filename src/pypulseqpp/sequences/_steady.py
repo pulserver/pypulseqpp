@@ -78,6 +78,11 @@ def steady_state_dummies(
         state is counted at; ``STEADY_STATE_B1`` without one. Not used
         for a balanced one.
 
+    Returns
+    -------
+    int
+        Number of dummy repetitions.
+
     Raises
     ------
     ValueError

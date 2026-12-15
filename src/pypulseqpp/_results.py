@@ -402,6 +402,19 @@ class RfDefinition:
         The flip angle of the base instance's RF event in degrees, as
         :meth:`pypulseqpp.Sequence.rf_flip_angles` gives it, so without the
         RF shim.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> definition = seq.rf_instances().definitions[0]
+    >>> definition.use, round(definition.flip_deg)
+    ('undefined', 30)
     """
 
     waveform: np.ndarray
@@ -433,6 +446,19 @@ class RfInstances:
         nonzero RF amplitude and so has amplitude 1. A definition played only
         at amplitude zero has amplitude 1 for every instance and a zero
         ``peak_hz``.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> instances = seq.rf_instances()
+    >>> instances.definition.tolist(), instances.amplitude.tolist()
+    ([0, 0], [1.0, 1.0])
     """
 
     definitions: tuple[RfDefinition, ...]

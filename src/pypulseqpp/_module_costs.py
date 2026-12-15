@@ -35,6 +35,13 @@ class ModuleCost(NamedTuple):
     grad_time : float
         Summed duration of those gradient events, in s, each event counted
         once whatever axis it plays on.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> cost = pp.ModuleCost(rf_energy=2.0, rf_time=1e-3)
+    >>> cost.rf_energy, cost.grad_energy
+    (2.0, (0.0, 0.0, 0.0))
     """
 
     rf_energy: float = 0.0

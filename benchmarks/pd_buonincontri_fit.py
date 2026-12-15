@@ -18,9 +18,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import least_squares
-
 from pypulseqpp._pd import PD_MAXIMUM_ANGLE_DEG, _pd_target_trains
+from scipy.optimize import least_squares
 
 ESP, FIRST = 3.416e-3, 4.162e-3
 FIXTURE = Path(__file__).parents[1] / "tests" / "fixtures" / "buonincontri_figure1.json"

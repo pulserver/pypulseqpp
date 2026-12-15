@@ -17,7 +17,20 @@ __all__ = ["ProtocolParameter", "protocol_parameters"]
 
 @dataclass(frozen=True)
 class ProtocolParameter:
-    """One protocol parameter, as a sequence function declares and documents it."""
+    """One protocol parameter, as a sequence function declares and documents it.
+
+    Parameters
+    ----------
+    name, type, default, optional, unit, choices, description
+        The fields described below, as :func:`protocol_parameters` fills them.
+
+    Examples
+    --------
+    >>> from pypulseqpp import sequences
+    >>> parameters = sequences.protocol_parameters(sequences.gre2D_sequence)
+    >>> parameters["n_x"].name
+    'n_x'
+    """
 
     #: The keyword the sequence function takes.
     name: str

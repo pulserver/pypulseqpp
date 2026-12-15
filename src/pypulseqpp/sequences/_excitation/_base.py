@@ -341,6 +341,14 @@ class RfModule(SequenceModule):
 
     Base class of the excitation and preparation modules the package ships.
 
+    Parameters
+    ----------
+    *args, **kwargs
+        As for the module's own class.
+    role : str, default=None
+        Role the module's events are costed under; the class name when
+        ``None``.
+
     Examples
     --------
     >>> import pypulseqpp.sequences as design

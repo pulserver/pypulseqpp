@@ -30,6 +30,13 @@ class ChronaxieModel(NamedTuple):
         Rheobase (T/m/s), one value or one per physical axis.
     alpha : float or tuple of float
         Dimensionless response scale, one value or one per physical axis.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0)
+    >>> model.alpha
+    1.0
     """
 
     chronaxie: float
@@ -41,7 +48,7 @@ _SAFE_FIELDS = ("a1", "a2", "a3", "tau1", "tau2", "tau3", "stim_limit", "g_scale
 
 
 def read_safe_model(path: str | os.PathLike) -> SimpleNamespace:
-    """Read a SAFE nerve model from a Siemens ``.asc`` hardware description.
+    r"""Read a SAFE nerve model from a Siemens ``.asc`` hardware description.
 
     Reading is upstream PyPulseq's ``readasc`` and ``asc_to_hw``. The result
     is shaped like ``pypulseq.utils.safe_pns_prediction.safe_example_hw()``:
@@ -58,6 +65,22 @@ def read_safe_model(path: str | os.PathLike) -> SimpleNamespace:
     types.SimpleNamespace
         The SAFE model, accepted as ``model`` by
         :func:`~pypulseqpp.safety.check_pns`.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"
+    >>> lines = []
+    >>> for axis in "XYZ":
+    ...     for i in range(3):
+    ...         lines += [f"flGSWDTau{axis}[{i}] = {0.2 + i}", f"flGSWDA{axis}[{i}] = {0.3}"]
+    ...     lines += [f"flGSWDStimulationLimit{axis} = 30.0", f"flGSWDStimulationThreshold{axis} = 20.0",
+    ...               f"asGPAParameters[0].sGCParameters.flGScaleFactor{axis} = 1.0"]
+    >>> _ = path.write_text("\n".join(lines) + "\n")
+    >>> hardware = pp.safety.read_safe_model(path)
+    >>> hardware.x.stim_limit
+    30.0
     """
     from pypulseq.utils.siemens.asc_to_hw import asc_to_hw
     from pypulseq.utils.siemens.readasc import readasc
@@ -197,6 +220,18 @@ def check_pns(
     SAFE they are the interval centres; this and the SAFE model are upstream
     PyPulseq's ``calc_pns``. The response is evaluated over the whole
     sequence in one pass, carrying each model's memory, in bounded storage.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=60.0)
+    >>> ok, report = pp.safety.check_pns(seq, model)
+    >>> bool(ok), report.model
+    (True, 'chronaxie')
     """
     kind, found = _pns(seq, model, rotation, system, keep_trace=trace)
     report = SimpleNamespace(

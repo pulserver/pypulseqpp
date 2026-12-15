@@ -29,6 +29,13 @@ class ForbiddenBand(NamedTuple):
     tolerance : float
         Largest amplitude allowed inside the band (mT/m); 0 where the table
         states none.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> band = pp.safety.ForbiddenBand(axis="y", f_min=1000.0, f_max=1200.0, tolerance=5.0)
+    >>> band.f_max - band.f_min
+    200.0
     """
 
     axis: str | None
@@ -41,7 +48,7 @@ _AXES = {"x": 0, "y": 1, "z": 2, "gx": 0, "gy": 1, "gz": 2}
 
 
 def read_forbidden_bands(path: str | os.PathLike) -> list[ForbiddenBand]:
-    """Read forbidden bands from a Siemens ``.asc`` hardware description.
+    r"""Read forbidden bands from a Siemens ``.asc`` hardware description.
 
     The file is read with upstream PyPulseq's ``readasc``. Its acoustic
     resonances are a centre and a bandwidth, with no axis and no tolerance, so
@@ -64,6 +71,15 @@ def read_forbidden_bands(path: str | os.PathLike) -> list[ForbiddenBand]:
     ------
     ValueError
         If the file is not a ``.asc`` file.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"
+    >>> _ = path.write_text("aflGCAcousticResonanceFrequency[0] = 590.0\naflGCAcousticResonanceBandwidth[0] = 100.0\n")
+    >>> [(band.f_min, band.f_max) for band in pp.safety.read_forbidden_bands(path)]
+    [(540.0, 640.0)]
     """
     path = Path(path)
     if path.suffix.lower() != ".asc":
@@ -174,6 +190,17 @@ def mech_resonance_spectrum(
         If ``window_width`` or ``stride`` is not positive,
         ``frequency_oversampling`` is below 1, ``window`` is negative, or the
         sequence has no window of that index.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> spectrum = pp.safety.mech_resonance_spectrum(seq, window_width=0.01)
+    >>> sorted(vars(spectrum))[:3]
+    ['amplitude', 'axes', 'frequency']
     """
     if window_width <= 0.0:
         raise ValueError("window_width must be positive")
@@ -314,6 +341,18 @@ def check_mech_resonance(
 
     The FFT is MKL's when the ``mkl`` package is installed, and pocketfft
     otherwise.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> bands = [pp.safety.ForbiddenBand(axis="x", f_min=1000.0, f_max=1200.0, tolerance=0.0)]
+    >>> ok, report = pp.safety.check_mech_resonance(seq, bands, window_width=0.01)
+    >>> bool(ok)
+    True
     """
     if isinstance(bands, (str, os.PathLike)):
         bands = read_forbidden_bands(bands)

@@ -25,12 +25,12 @@ import torch
 from blochsim._execution import execution
 from blochsim.simulators import FSESimulator
 from buonincontri_transition import ESP, FIRST, STARTUP, hardware, maps
+from pypulseqpp._pd import _make_pd_schedules, _pd_schedule
+from pypulseqpp._pd_opt import optimize_pd_controls
 
 import pypulseqpp as pp
 from pypulseqpp import sequences
 from pypulseqpp._busse_opt import psf_weights
-from pypulseqpp._pd import _make_pd_schedules, _pd_schedule
-from pypulseqpp._pd_opt import optimize_pd_controls
 
 
 def reference_model(length, tissues):

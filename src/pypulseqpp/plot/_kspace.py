@@ -189,6 +189,25 @@ def plot_kspace(
     Notes
     -----
     Coordinates are k-space in 1/m, after each block's rotation.
+
+    Examples
+    --------
+    >>> import matplotlib
+    >>> matplotlib.use("Agg")
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> rf, gz, _ = pp.make_sinc_pulse(flip_angle=np.pi / 6, duration=1e-3, slice_thickness=5e-3,
+    ...                                apodization=0.5, time_bw_product=4, system=system, return_gz=True)
+    >>> seq.add_block(rf, gz)
+    1
+    >>> seq.add_block(pp.make_adc(64, duration=2e-3, system=system),
+    ...               pp.make_trapezoid("x", area=64 / 0.2, duration=2e-3, system=system))
+    2
+    >>> figure = pp.plot.plot_kspace(seq, plot_now=False)
+    >>> figure.axes[0].get_xlabel() != ""
+    True
     """
     from matplotlib import pyplot as plt
 

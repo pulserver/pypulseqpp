@@ -74,6 +74,11 @@ def fat_null_flip_deg(
     t1_s : float, default=FAT_T1_S
         T1 of fat (s).
 
+    Returns
+    -------
+    float
+        Flip angle (degrees).
+
     Raises
     ------
     ValueError
@@ -112,6 +117,11 @@ def fat_null_inversion_time(period_s: float, *, t1_s: float = FAT_T1_S) -> float
         Time between two inversions (s).
     t1_s : float, default=FAT_T1_S
         T1 of fat (s).
+
+    Returns
+    -------
+    float
+        Time (s) after the inversion's centre.
 
     Raises
     ------

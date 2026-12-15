@@ -39,6 +39,11 @@ def record_modules():
     module built inside another precedes it. Nested blocks each collect every
     module constructed inside them.
 
+    Yields
+    ------
+    list of SequenceModule
+        The modules constructed inside the block, in order of completion.
+
     Examples
     --------
     >>> import pypulseqpp as pp

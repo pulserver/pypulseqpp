@@ -77,6 +77,13 @@ def allowed_frequency(
     ValueError
         If ``frequency`` is not positive, or no positive frequency below it
         clears the bands.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> band = pp.safety.ForbiddenBand(axis=None, f_min=900.0, f_max=1100.0, tolerance=0.0)
+    >>> pp.safety.allowed_frequency(1000.0, [band]) < 900.0
+    True
     """
     if not frequency > 0.0:
         raise ValueError("frequency must be positive")
@@ -184,6 +191,18 @@ def pns_limited_slew(
         ``max_slew`` where the steps allow,
         and never below ``slew_min``; a train that exceeds the target even
         there is left to the whole-sequence check.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0)
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s", pns_model=model)
+    >>> def build(slew):
+    ...     lobe = pp.make_trapezoid("x", amplitude=0.5 * system.max_grad, rise_time=0.5 * system.max_grad / slew,
+    ...                              flat_time=1e-3, system=system)
+    ...     return [[lobe]] * 20
+    >>> pp.safety.pns_limited_slew(build, system) <= system.max_slew
+    True
     """
     from .. import _opts
     from .._sequence import Sequence as _Sequence

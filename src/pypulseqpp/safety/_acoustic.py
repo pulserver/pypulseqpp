@@ -47,6 +47,14 @@ class AcousticResponse(NamedTuple):
         ``k = 0 .. bins - 1``.
     frequency_step : float
         Bin spacing (Hz).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> response = pp.safety.AcousticResponse(transfer=np.ones((3, 64), dtype=complex), frequency_step=25.0)
+    >>> response.transfer.shape
+    (3, 64)
     """
 
     transfer: np.ndarray
@@ -91,6 +99,24 @@ def read_acoustic_response(
         If the file's A-weighting departs from the IEC 61672 curve on the
         frequency axis ``sampling_interval`` sets, which is then likely not
         the interval the file was tabulated at.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib, warnings
+    >>> import h5py
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "response.h5"
+    >>> count, interval = 1024, 40e-6
+    >>> with h5py.File(path, "w") as held:
+    ...     for name in ("X_AXIS_TRANSFER_FUNCTION", "Y_AXIS_TRANSFER_FUNCTION", "Z_AXIS_TRANSFER_FUNCTION"):
+    ...         held[name] = np.stack([np.full(count, 3.0), np.zeros(count)])
+    ...     held["A_WEIGHTED_FILTER"] = np.stack([np.ones(count), np.zeros(count)])
+    >>> with warnings.catch_warnings():
+    ...     warnings.simplefilter("ignore")
+    ...     response = pp.safety.read_acoustic_response(path, interval)
+    >>> response.transfer.shape
+    (3, 513)
     """
     import h5py
 

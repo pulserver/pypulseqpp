@@ -222,6 +222,14 @@ def spatial_saturations(
     ValueError
         If a thickness is negative, or a band with a thickness has a zero
         normal.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> from pypulseqpp import sequences
+    >>> bands = [((0, 0, 1), 0.05, 0.02), ((0, 0, 1), -0.05, 0.0)]
+    >>> len(sequences.spatial_saturations(pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s"), bands))
+    1
     """
     played = []
     for normal, position, thickness in bands:

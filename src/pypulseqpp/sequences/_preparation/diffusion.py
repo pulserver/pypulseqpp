@@ -268,6 +268,16 @@ def diffusion_pair_b_value(lobe, middle_duration: float, raster: float) -> float
     -------
     float
         b-value (s/mm^2).
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> from pypulseqpp import sequences
+    >>> system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    >>> lobe = pp.make_trapezoid("x", amplitude=0.8 * system.max_grad, flat_time=10e-3, system=system)
+    >>> b = sequences.diffusion_pair_b_value(lobe, 20e-3, system.grad_raster_time)
+    >>> b > 0
+    True
     """
     count = round(pp.calc_duration(lobe) / raster)
     times = (np.arange(count) + 0.5) * raster

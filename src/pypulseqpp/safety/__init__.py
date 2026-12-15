@@ -97,6 +97,17 @@ def check_max_grad(seq, system=None) -> tuple[bool, SimpleNamespace]:
     disables the check. The vector peak is the largest simultaneous Euclidean
     magnitude over the three axes; it is reported but not compared
     with a limit, and it is not the norm of independently attained axis peaks.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_max_grad(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_grad")
@@ -145,6 +156,17 @@ def check_max_slew(seq, system=None) -> tuple[bool, SimpleNamespace]:
     vector slew rate is the largest simultaneous Euclidean magnitude, reported
     but not compared with a limit. Use :func:`check_grad_continuity` for
     transitions between blocks.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_max_slew(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_slew")
@@ -193,6 +215,17 @@ def check_grad_continuity(seq, system=None) -> tuple[bool, SimpleNamespace]:
     evaluated over one gradient raster period, and the final amplitude on
     every axis must be zero. Block indices are 1-based, axes are zero-based
     integers, amplitudes are in Hz/m and slew rates in Hz/m/s.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_grad_continuity(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_slew")

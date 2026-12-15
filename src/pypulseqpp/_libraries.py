@@ -49,6 +49,19 @@ class Shape:
         The values stored: the samples run-length encoded on their derivative
         when there are fewer of them than ``num_samples``, the samples
         themselves when there are as many.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> shape = seq.libraries().shapes[0]
+    >>> shape.num_samples >= len(shape.data)
+    True
     """
 
     num_samples: int
@@ -129,6 +142,19 @@ class SequenceLibraries:
         ``(S, 3)``: the delay's number, offset and factor.
     soft_delay_hints : tuple[str, ...]
         The hint each soft-delay row names.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> libraries = seq.libraries()
+    >>> libraries.blocks.shape
+    (2, 6)
     """
 
     layout: int

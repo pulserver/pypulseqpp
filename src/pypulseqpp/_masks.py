@@ -421,7 +421,10 @@ def count_cartesian_plane_sampling(
 ) -> tuple[int, int]:
     """Count the views :func:`make_cartesian_plane_sampling` returns, without listing them.
 
-    The arguments are those of :func:`make_cartesian_plane_sampling`.
+    Parameters
+    ----------
+    shape, acceleration, n_acs, caipi_shift, partial_fourier, elliptical, elliptical_acs, sampling, seed, train_length
+        As for :func:`make_cartesian_plane_sampling`.
 
     Returns
     -------
@@ -476,6 +479,11 @@ def calc_cartesian_plane_sampling_probability(
     acceleration. The fullest partition of the density holds the lines of the
     fullest partition of a mean over draws to within a few per cent; a single
     draw departs from it by its own fluctuation.
+
+    Parameters
+    ----------
+    shape, acceleration, n_acs, caipi_shift, partial_fourier, elliptical, elliptical_acs, sampling
+        As for :func:`make_cartesian_plane_sampling`.
 
     Returns
     -------
