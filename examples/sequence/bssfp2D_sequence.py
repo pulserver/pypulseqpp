@@ -99,9 +99,12 @@ def prospective_starts(
     [10, 200, 400]
     """
     lead = n_dummy + round(trigger_delay / tr)
-    starts, taken = [], lead
+    starts = []
+    taken = lead
     for s, views in enumerate(segments):
-        start = max(taken, round((s * rr + trigger_delay) / tr)) if s else lead
+        start = lead
+        if s:
+            start = max(taken, round((s * rr + trigger_delay) / tr))
         starts.append(start)
         taken = start + n_phases * views
     return starts
@@ -171,7 +174,8 @@ def triggered_starts(
     [10, 140, 270]
     """
     lead = n_dummy + round(trigger_delay / tr)
-    starts, taken = [], 0
+    starts = []
+    taken = 0
     for views in segments:
         starts.append(taken + lead)
         taken += lead + n_phases * views
@@ -366,11 +370,9 @@ def bssfp2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if gating not in GATINGS:
         raise ValueError(f"gating must be one of {GATINGS}, got {gating!r}")
     if ordering not in tuple(Ordering):
@@ -434,27 +436,29 @@ def bssfp2d(
     # set off a transient in the steady state there.
     nominal = ro.rf.amplitude
     if n_dummy is None:
-        n_dummy = (
-            PROSPECTIVE_DUMMIES
-            if gating == "prospective"
-            else sequences.steady_state_dummies(
+        if gating == "prospective":
+            n_dummy = PROSPECTIVE_DUMMIES
+        else:
+            n_dummy = sequences.steady_state_dummies(
                 ro.tr,
                 flip_angle_deg,
                 t2_s=BALANCED_T2_S,
                 tolerance=STEADY_STATE_TOLERANCE,
             )
-        )
         if gating == "retrospective":
             # One heartbeat: the residual approach spreads over every
             # segment and cardiac phase, as in product cine.
-            n_dummy = min(n_dummy, max(1, round(rr / ro.tr)))
+            one_heartbeat = max(1, round(rr / ro.tr))
+            n_dummy = min(n_dummy, one_heartbeat)
     trigger_event = pp.make_trigger(trigger_channel, system=system)
 
+    undersampling = ry
+    n_acs = n_acs_y
+    if golden or interleaved:
+        undersampling = 1
+        n_acs = 0
     calibrating, imaging = pp.make_cartesian_axis_sampling(
-        n_y,
-        1 if golden or interleaved else ry,
-        0 if golden or interleaved else n_acs_y,
-        partial_fourier=partial_fourier_y,
+        n_y, undersampling, n_acs, partial_fourier=partial_fourier_y
     )
     # The calibration block leads, so a reconstruction can estimate
     # coil sensitivities while the rest is still arriving.
@@ -466,17 +470,18 @@ def bssfp2d(
     if interleaved:
         kept = max(ry, round(n_y * phase_resolution))
         first = n_y // 2 - kept // 2
-        lines = [line for line in sorted(lines) if first <= line < first + kept]
+        central = []
+        for line in sorted(lines):
+            if first <= line < first + kept:
+                central.append(line)
+        lines = central
     # A train is a list of (line, segment, phase) repetitions, line None for
     # one that does not acquire.
-    segments = (
-        [lines]
-        if gating == "none"
-        else [
-            lines[i : i + views_per_segment]
-            for i in range(0, len(lines), views_per_segment)
-        ]
-    )
+    segments = [lines]
+    if gating != "none":
+        segments = []
+        for i in range(0, len(lines), views_per_segment):
+            segments.append(lines[i : i + views_per_segment])
     train = [(None, 0, 0)] * n_dummy
     cycles = max(1, round(rr / (views_per_segment * ro.tr)))
     if gating == "retrospective":
@@ -493,28 +498,31 @@ def bssfp2d(
     openings = set()
     lead = n_dummy + round(trigger_delay / ro.tr)
     if retriggered:
-        openings = {start - lead for start in starts[1:]}
+        for start in starts[1:]:
+            openings.add(start - lead)
     for s, segment in enumerate(segments):
         if interleaved:
-            train += [
-                (line, 0, f) for f in range(n_phases) for line in segment[f % ry :: ry]
-            ]
+            for f in range(n_phases):
+                for line in segment[f % ry :: ry]:
+                    train.append((line, 0, f))
         elif gating == "none":
             # A free-running series: the frames follow one another with the
             # steady state kept, so no dummies between them.
-            train += [(line, 0, f) for f in range(n_phases) for line in segment]
+            for f in range(n_phases):
+                for line in segment:
+                    train.append((line, 0, f))
         elif gating == "retrospective":
-            train += [(line, s, c) for c in range(cycles) for line in segment]
+            for c in range(cycles):
+                for line in segment:
+                    train.append((line, s, c))
         else:
             acquired = n_phases * len(segment) * ro.tr + trigger_delay
             if s == 0 or retriggered:
                 acquired += n_dummy * ro.tr
             if acquired > rr - trigger_window + 1e-9:
-                window = (
-                    f" less its {trigger_window * 1e3:.0f} ms trigger window"
-                    if retriggered
-                    else ""
-                )
+                window = ""
+                if retriggered:
+                    window = f" less its {trigger_window * 1e3:.0f} ms trigger window"
                 raise ValueError(
                     f"{n_phases} cardiac phases of {len(segment)} lines take "
                     f"{acquired * 1e3:.0f} ms, longer than the "
@@ -524,8 +532,13 @@ def bssfp2d(
             # one to the trigger delay, with repetitions that do not acquire:
             # the slice has one trigger, at its first excitation.
             fill = starts[s] - len(train)
-            train += [(None, s if retriggered else 0, 0)] * fill
-            train += [(line, s, f) for f in range(n_phases) for line in segment]
+            filler_segment = 0
+            if retriggered:
+                filler_segment = s
+            train += [(None, filler_segment, 0)] * fill
+            for f in range(n_phases):
+                for line in segment:
+                    train.append((line, s, f))
     n_segments = len(segments)
     # A free-running series with dummies is a chain of two files per slice:
     # the catalyst and dummies, then the frames.
@@ -537,18 +550,21 @@ def bssfp2d(
     slice_gap = slice_step - exc.slice_thickness
 
     def ky_of(line: int | None) -> float:
-        return 0.0 if line is None else (line - n_y // 2) / (n_y / 2)
+        if line is None:
+            return 0.0
+        return (line - n_y // 2) / (n_y / 2)
 
     n_ramp = min(CATALYST_RAMP, n_dummy)
 
     def rewind(target: pp.Sequence, ky: float, closes: bool, ends: bool) -> None:
         """Rewind the encode ``ky``; ``closes`` brings the slice axis to rest, ``ends`` marks the train's end."""
-        target.add_block(
-            ro.gx_rew,
-            pp.scale_grad(ro.gy_rew, ky),
-            ro.gz_close if closes and ro.bridged else ro.gz_rew,
-            *(ro.end_labels if ends else []),
-        )
+        gz_rewind = ro.gz_rew
+        if closes and ro.bridged:
+            gz_rewind = ro.gz_close
+        events = [ro.gx_rew, pp.scale_grad(ro.gy_rew, ky), gz_rewind]
+        if ends:
+            events.extend(ro.end_labels)
+        target.add_block(*events)
 
     def repetition(
         target: pp.Sequence,
@@ -572,17 +588,25 @@ def bssfp2d(
         alternation = np.pi * ((shot + 1) % 2)
         rf.phase_offset = alternation - 2 * np.pi * rf.freq_offset * rf.center
         ro.adc.phase_offset = alternation
-        rf.amplitude = nominal * (ramp + 1) / n_ramp if ramp < n_ramp else nominal
+        rf.amplitude = nominal
+        if ramp < n_ramp:
+            rf.amplitude = nominal * (ramp + 1) / n_ramp
         first = shot == 0
         triggered = gating == "prospective" and (first or shot in openings)
-        opening = [
-            *(ro.prep_labels if first else []),
-            *([trigger_event] if triggered else []),
-        ]
-        target.add_block(rf, ro.gz_open if opens and ro.bridged else ro.gz, *opening)
+        opening = []
+        if first:
+            opening.extend(ro.prep_labels)
+        if triggered:
+            opening.append(trigger_event)
+        gz_excite = ro.gz
+        if opens and ro.bridged:
+            gz_excite = ro.gz_open
+        target.add_block(rf, gz_excite, *opening)
         rf.amplitude = nominal
         ky = ky_of(line)
-        once = ro.train_labels if first else []
+        once = []
+        if first:
+            once = ro.train_labels
         if line is None:
             target.add_block(ro.gx, pp.scale_grad(ro.gy_pre, ky), ro.gz_pre, *once)
             return
@@ -603,23 +627,25 @@ def bssfp2d(
         )
 
     # Each slice's whole train is played before the next slice's.
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
     chain = []
     for s in range(n_slices):
-        target = pp.Sequence(system) if chained else seq
+        target = seq
+        if chained:
+            target = pp.Sequence(system)
         first = target.num_blocks
         # The slice's labels restart, as a ONCE through labels() would.
         labels.restart()
         previous = None
         opened = 0
-        for shot, (line, segment, phase) in enumerate(train):
+        for shot in range(len(train)):
+            line, segment, phase = train[shot]
             # The slice opens from rest, chained it rests ahead of every
             # frame as well, and retriggered ahead of every heartbeat.
-            opens = (
-                shot == 0
-                or shot in openings
-                or (chained and shot >= n_dummy and (shot - n_dummy) % len(lines) == 0)
-            )
+            opens = shot == 0 or shot in openings
+            if chained and shot >= n_dummy and (shot - n_dummy) % len(lines) == 0:
+                opens = True
             if shot in openings:
                 opened = shot
             if previous is not None:
@@ -640,6 +666,9 @@ def bssfp2d(
             plot_tr_size = target.num_blocks - first
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.
+    ordering_name = ordering
+    if gating != "none":
+        ordering_name = "sequential"
     definitions = {
         "FOV": [*fov, slab_thickness],
         "Matrix": [n_x, n_y, n_slices],
@@ -647,7 +676,7 @@ def bssfp2d(
         "TE": ro.te,
         "TR": ro.tr,
         "Gating": gating,
-        "Ordering": ordering if gating == "none" else "sequential",
+        "Ordering": ordering_name,
         "PlotTRsize": plot_tr_size,
         "PlotTRstart": plot_tr_start,
         "kSpaceCenterLine": n_y // 2,
@@ -676,8 +705,12 @@ def bssfp2d(
         frame = 3 * len(lines)
         for index, part in enumerate(chain):
             catalyst = index % 2 == 0
-            size = part.num_blocks if catalyst else frame
-            stated = definitions | {"PlotTRstart": 1, "PlotTRsize": size}
+            size = frame
+            if catalyst:
+                size = part.num_blocks
+            stated = dict(definitions)
+            stated["PlotTRstart"] = 1
+            stated["PlotTRsize"] = size
             if catalyst:
                 stated["Name"] = f"{NAME}_catalyst"
             for key, value in stated.items():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from enum import Enum
 
@@ -65,9 +66,13 @@ def trains(
     if ordering == "shuffling":
         offsets = np.asarray(views) - [n_y // 2, n_z // 2]
         order = pp.make_complementary_order(offsets, length, seed=SHUFFLE_SEED)
-        return [[views[i] for i in train] for train in order]
-    coords = (np.asarray(views, dtype=float) - [n_y // 2, n_z // 2]) / [n_y, n_z]
-    return [[views[i] for i in train] for train in pp.make_radial_order(coords, length)]
+    else:
+        coords = (np.asarray(views, dtype=float) - [n_y // 2, n_z // 2]) / [n_y, n_z]
+        order = pp.make_radial_order(coords, length)
+    dealt = []
+    for train in order:
+        dealt.append([views[i] for i in train])
+    return dealt
 
 
 def mprage3d(
@@ -231,11 +236,9 @@ def mprage3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -288,17 +291,20 @@ def mprage3d(
         wave_cycles=wave_cycles,
         wave_amplitude=wave_amplitude,
     )
-    waves = [
-        gradient
-        for gradient in (getattr(ro, "gy_wave", None), getattr(ro, "gz_wave", None))
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
     spacing = ro.duration
 
     # Every shot plays one train of as many views as a line has at this
     # undersampling, and the views fill a whole number of trains.
-    n_readouts = -(-n_y // ry)
+    n_readouts = math.ceil(n_y / ry)
+    sampling = "lattice"
+    if ordering == "shuffling":
+        sampling = "poisson"
     calibrating, imaging = pp.make_cartesian_plane_sampling(
         (n_y, n_z),
         (ry, rz),
@@ -307,12 +313,14 @@ def mprage3d(
         partial_fourier=(partial_fourier_y, partial_fourier_z),
         elliptical=True,
         elliptical_acs=elliptical_acs,
-        sampling="poisson" if ordering == "shuffling" else "lattice",
+        sampling=sampling,
         seed=SHUFFLE_SEED,
         train_length=n_readouts,
     )
     calibration = set(calibrating)
-    views = sorted({*calibrating, *imaging})
+    sampled = set(calibrating)
+    sampled.update(imaging)
+    views = sorted(sampled)
     shots = trains(views, n_readouts, n_y, n_z, ordering)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free, in shots of its own,
@@ -322,10 +330,20 @@ def mprage3d(
     # are fitted.
     reference = []
     if waves:
-        nearest = sorted(views, key=lambda v: (radius(v, n_y, n_z), v))
-        region = [v for v in nearest if v in calibration]
-        extra = [v for v in nearest if v not in calibration]
-        region += extra[: -len(region) % n_readouts]
+
+        def distance_from_centre(view):
+            return radius(view, n_y, n_z), view
+
+        nearest = sorted(views, key=distance_from_centre)
+        region = []
+        extra = []
+        for view in nearest:
+            if view in calibration:
+                region.append(view)
+            else:
+                extra.append(view)
+        n_missing = -len(region) % n_readouts
+        region += extra[:n_missing]
         reference = trains(region, n_readouts, n_y, n_z, ordering)
 
     # From the inversion centre to the first excitation centre: the rest
@@ -345,14 +363,15 @@ def mprage3d(
     inversion_time = ti_floor + wait_ti.delay
 
     body = inv.duration + wait_ti.delay + n_readouts * spacing
-    spiral_navigator = (
-        sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
-        if navigator
-        else None
-    )
+    spiral_navigator = None
+    if navigator:
+        spiral_navigator = sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
     if tr is None:
         # The shortest TR holds the shot and, where asked, one navigator.
-        tr = body + (spiral_navigator.duration if navigator else 0.0) + raster
+        navigator_duration = 0.0
+        if navigator:
+            navigator_duration = spiral_navigator.duration
+        tr = body + navigator_duration + raster
     recovery = tr - body
     if recovery < raster - 1e-9:
         raise ValueError(
@@ -376,13 +395,12 @@ def mprage3d(
     repetition_time = body + navigating + wait_recovery.delay
     # After the navigators, the recovery lengthens the delay that ends them,
     # so a shot ends on one pure delay.
-    ending = (
-        spiral_navigator.train(n_navigators, wait_recovery.delay)
-        if n_navigators
-        else [(wait_recovery,)]
-    )
+    ending = [(wait_recovery,)]
+    if n_navigators:
+        ending = spiral_navigator.train(n_navigators, wait_recovery.delay)
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(
         views: list[tuple[int, int] | None], phases, kind: str = "image"
@@ -394,29 +412,40 @@ def mprage3d(
         the wave, and a repetition past the end of ``views``, or at ``None``,
         acquires nothing either.
         """
-        wave_events = no_waves if kind == "reference" else waves
+        wave_events = waves
+        if kind == "reference":
+            wave_events = no_waves
         wait_te = getattr(ro, "wait_te", None)
         wait_tr = getattr(ro, "wait_tr", None)
         views = list(views) + [None] * (n_readouts - len(views))
         if kind == "dummy":
             flags = {"ONCE": 1}
         else:
-            flags = {"ONCE": 0} if n_dummy else {}
+            flags = {}
+            if n_dummy:
+                flags["ONCE"] = 0
             if waves:
                 flags["REF"] = int(kind == "reference")
 
         seq.add_block(inv.rf_prep, *labels(**flags))
         seq.add_block(inv.gz_spoil)
         seq.add_block(wait_ti)
-        for echo, (view, phase) in enumerate(zip(views, phases, strict=True)):
+        view_phases = list(zip(views, phases, strict=True))
+        for echo in range(len(view_phases)):
+            view, phase = view_phases[echo]
             # The slab sits at isocentre, so the excitation has no frequency
             # offset and its phase is the spoiling phase alone.
             ro.rf.phase_offset = phase
             ro.adc.phase_offset = phase
-            line, partition = (n_y // 2, n_z // 2) if view is None else view
+            line, partition = n_y // 2, n_z // 2
+            if view is not None:
+                line, partition = view
             ky = (line - n_y // 2) / (n_y / 2)
             kz = (partition - n_z // 2) / (n_z / 2)
-            seq.add_block(ro.rf, *([] if gz is None else [gz]))
+            events = [ro.rf]
+            if gz is not None:
+                events.append(gz)
+            seq.add_block(*events)
             if wait_te is not None:
                 seq.add_block(wait_te)
             seq.add_block(

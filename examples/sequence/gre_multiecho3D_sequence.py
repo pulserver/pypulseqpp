@@ -194,11 +194,9 @@ def gre_multiecho3d(
     >>> len(seq.definitions["TE"]), seq.definitions["Name"]
     (3, 'gre_multiecho_3d')
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -268,21 +266,21 @@ def gre_multiecho3d(
     calibration = set(calibrating)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free ahead of the scan.
-    waves = [
-        gradient
-        for gradient in (
-            getattr(ro, "gy_wave", None),
-            getattr(ro, "gz_wave", None),
-        )
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
-    reference_views = views[: len(calibration)] if waves else []
+    reference_views = []
+    if waves:
+        reference_views = views[: len(calibration)]
     repetition_time = ro.duration
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(
         view: tuple[int, int] | None, phase: float, reference: bool = False
@@ -308,9 +306,14 @@ def gre_multiecho3d(
                 is_calibration = view in calibration
                 flags = {"IMA": is_calibration, "SEG": not is_calibration}
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
-        played_waves = no_waves if reference else waves
+        played_waves = waves
+        if reference:
+            played_waves = no_waves
 
-        seq.add_block(rf, *([] if gz is None else [gz]), *label_events)
+        events = [rf]
+        if gz is not None:
+            events.append(gz)
+        seq.add_block(*events, *label_events)
         wait_te = getattr(ro, "wait_te", None)
         if wait_te is not None:
             seq.add_block(wait_te)
@@ -322,7 +325,9 @@ def gre_multiecho3d(
                 seq.add_block(ro.gx_flyback)
             if echo and hasattr(ro, "wait_esp"):
                 seq.add_block(ro.wait_esp)
-            lobe = ro.gx if flyback or echo % 2 == 0 else ro.gx_rev
+            lobe = ro.gx
+            if not flyback and echo % 2 == 1:
+                lobe = ro.gx_rev
             if view is None:
                 seq.add_block(lobe, *played_waves)
             else:

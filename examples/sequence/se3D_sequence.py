@@ -148,11 +148,9 @@ def se3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -195,13 +193,16 @@ def se3d(
     half_floor = exc.duration - exc.center + ref.center
 
     def readout(half_te: float | None):
+        readout_te = None
+        if half_te is not None:
+            readout_te = half_te - crusher
         return sequences.LineReadout3D(
             system,
             rf,
             None,
             fov=fov,
             matrix=matrix,
-            te=None if half_te is None else half_te - crusher,
+            te=readout_te,
             partial_echo=partial_fourier_x,
             oversampling=readout_oversampling,
             readout_bandwidth_hz=readout_bandwidth_hz,
@@ -219,10 +220,15 @@ def se3d(
     # The 180 must sit midway, so both halves are solved on the block raster:
     # the excitation half waits a whole number of rasters, and the readout
     # is asked for the same span.
-    target = (te_min if te is None else te) / 2 - half_floor
+    echo_time_target = te_min
+    if te is not None:
+        echo_time_target = te
+    target = echo_time_target / 2 - half_floor
     wait = pp.ceil_to_raster(max(target, 0.0) - 1e-9, raster)
     ro = readout(half_floor + wait)
-    wait_half_te = pp.make_delay(wait) if wait > 0 else None
+    wait_half_te = None
+    if wait > 0:
+        wait_half_te = pp.make_delay(wait)
     echo_time = 2 * (half_floor + wait)
 
     # The readout's first block, the 180 alone, is not played.
@@ -236,8 +242,12 @@ def se3d(
     # The readout holds the silence it ends a repetition on
     # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
-    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
-    wait_tr = pp.make_delay(quiet) if quiet else None
+    quiet = 0.0
+    if hasattr(ro, "wait_tr"):
+        quiet = pp.calc_duration(ro.wait_tr)
+    wait_tr = None
+    if quiet:
+        wait_tr = pp.make_delay(quiet)
     if tr is not None:
         if tr < length - 1e-9:
             raise ValueError(
@@ -267,18 +277,18 @@ def se3d(
     calibration = set(calibrating)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free ahead of the scan.
-    waves = [
-        gradient
-        for gradient in (
-            getattr(ro, "gy_wave", None),
-            getattr(ro, "gz_wave", None),
-        )
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
-    reference_views = views[: len(calibration)] if waves else []
+    reference_views = []
+    if waves:
+        reference_views = views[: len(calibration)]
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(view: tuple[int, int] | None, reference: bool = False) -> None:
         """Add one spin echo encoding ``(line, partition)``.
@@ -298,9 +308,14 @@ def se3d(
                 is_calibration = view in calibration
                 flags = {"IMA": is_calibration, "SEG": not is_calibration}
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
-        played_waves = no_waves if reference else waves
+        played_waves = waves
+        if reference:
+            played_waves = no_waves
 
-        seq.add_block(exc.rf, *([] if gz is None else [gz]), *label_events)
+        events = [exc.rf]
+        if gz is not None:
+            events.append(gz)
+        seq.add_block(*events, *label_events)
         if wait_half_te is not None:
             seq.add_block(wait_half_te)
         for block in ref.blocks:
@@ -311,7 +326,10 @@ def se3d(
         seq.add_block(
             ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), pp.scale_grad(ro.gz_pre, kz)
         )
-        seq.add_block(ro.gx, *played_waves, *([] if view is None else [ro.adc]))
+        readout_events = [ro.gx, *played_waves]
+        if view is not None:
+            readout_events.append(ro.adc)
+        seq.add_block(*readout_events)
         seq.add_block(
             ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), pp.scale_grad(ro.gz_rew, kz)
         )
