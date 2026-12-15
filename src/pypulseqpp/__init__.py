@@ -309,6 +309,7 @@ _SAMPLING = {
         "make_pd_target_schedule",
     ),
     "_masks": (
+        "calc_caipi_shift",
         "calc_cartesian_plane_sampling_probability",
         "count_cartesian_plane_sampling",
         "make_cartesian_axis_sampling",
@@ -322,6 +323,8 @@ _SAMPLING = {
         "make_radial_adaptive_order",
         "make_radial_order",
         "make_shuffling_order",
+        "make_slice_packets",
+        "make_view_trains",
         "make_loop_order",
     ),
     "_schedules": (

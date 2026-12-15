@@ -23,6 +23,7 @@ disjoint lists: calibration views and the other acquired views.
 | {obj}`~pypulseqpp.make_cartesian_plane_sampling` | Prescription of a ky-kz plane, with `sampling='lattice'` or `'poisson'` | `(calibration, imaging)`: encoded view indices `(y, z)` | Views of a 3D Cartesian acquisition. |
 | {obj}`~pypulseqpp.count_cartesian_plane_sampling` | The arguments of `make_cartesian_plane_sampling` | `(n_calibration, n_imaging)` | Number of views of a 3D Cartesian acquisition, without listing them. |
 | {obj}`~pypulseqpp.calc_cartesian_plane_sampling_probability` | The arguments of `make_cartesian_plane_sampling`, without the seed | `(calibration, imaging)`: probability of each view | Expected views of a 3D Cartesian acquisition; a Poisson-disc draw's expected density, without drawing it. |
+| {obj}`~pypulseqpp.calc_caipi_shift` | Accelerations `ry`, `rz` | Shift in partitions per `ry` lines | CAIPI shift that keeps the aliases furthest apart; the `caipi_shift` of `make_cartesian_plane_sampling` and of simultaneous multislice. |
 
 ## Boolean sampling masks
 
@@ -36,7 +37,8 @@ disjoint lists: calibration views and the other acquired views.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_loop_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines. |
+| {obj}`~pypulseqpp.make_loop_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines; `'golden'` for golden-step lines or spokes. |
+| {obj}`~pypulseqpp.make_slice_packets` | Slices, most slices per packet | Slices of each packet, in excitation order | Multislice packets dealt round-robin, even slices of a packet first. |
 
 ## Echo-train ordering
 
@@ -58,6 +60,13 @@ example by the Poisson-disc support of
 | {obj}`~pypulseqpp.make_radial_adaptive_order` | Centred coordinates, train length | Indices as `[shot][echo]` | Distance bands folded about `center_echo`. |
 | {obj}`~pypulseqpp.make_shuffling_order` | Centred coordinates, train length, seed | Indices as `[shot][echo]` | Random echo positions within raster-contiguous trains (T2 Shuffling). |
 | {obj}`~pypulseqpp.make_complementary_order` | Centred integer coordinates, train length, seed | Indices as `[shot][echo]` | Echo positions forming a complementary Poisson-disc pattern per echo (Levine et al.). |
+
+{obj}`~pypulseqpp.make_view_trains` applies one of these orderings to encoded
+views `(y, z)` and returns the views themselves, `trains[s][e] = (y, z)`.
+
+| Object | Input | Returns | Purpose |
+| --- | --- | --- | --- |
+| {obj}`~pypulseqpp.make_view_trains` | Encoded views, grid shape, train length, ordering | Views as `[shot][echo]` | Echo or inversion trains of a 3D FSE or MPRAGE scan, without the centring and index bookkeeping. |
 
 ## EPI shot offsets
 

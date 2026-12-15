@@ -49,32 +49,6 @@ def radius(view: tuple[int, int], n_y: int, n_z: int) -> float:
     return ((view[0] - n_y // 2) / n_y) ** 2 + ((view[1] - n_z // 2) / n_z) ** 2
 
 
-def trains(
-    views: list[tuple[int, int]], length: int, n_y: int, n_z: int, ordering: str
-) -> list[list[tuple[int, int]]]:
-    """Deal views ``(y, z)`` into trains of ``length``.
-
-    ``radial`` cuts the plane into angular wedges, each read centre-out
-    (:func:`~pypulseqpp.make_radial_order`), so every train opens near the
-    k-space centre; ``shuffling`` assigns the views to train positions with
-    :func:`~pypulseqpp.make_complementary_order`, so that each position is a
-    Poisson-disc pattern of its own and neighbouring positions complement
-    each other.
-    """
-    if not views:
-        return []
-    if ordering == "shuffling":
-        offsets = np.asarray(views) - [n_y // 2, n_z // 2]
-        order = pp.make_complementary_order(offsets, length, seed=SHUFFLE_SEED)
-    else:
-        coords = (np.asarray(views, dtype=float) - [n_y // 2, n_z // 2]) / [n_y, n_z]
-        order = pp.make_radial_order(coords, length)
-    dealt = []
-    for train in order:
-        dealt.append([views[i] for i in train])
-    return dealt
-
-
 def mprage3d(
     system: pp.Opts | None = None,
     *,
@@ -321,7 +295,12 @@ def mprage3d(
     sampled = set(calibrating)
     sampled.update(imaging)
     views = sorted(sampled)
-    shots = trains(views, n_readouts, n_y, n_z, ordering)
+    view_ordering = "radial"
+    if ordering == "shuffling":
+        view_ordering = "complementary"
+    shots = pp.make_view_trains(
+        views, (n_y, n_z), n_readouts, view_ordering, seed=SHUFFLE_SEED
+    )
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free, in shots of its own,
     # the last filled with the views nearest the centre. They are ordered as
@@ -344,7 +323,9 @@ def mprage3d(
                 extra.append(view)
         n_missing = -len(region) % n_readouts
         region += extra[:n_missing]
-        reference = trains(region, n_readouts, n_y, n_z, ordering)
+        reference = pp.make_view_trains(
+            region, (n_y, n_z), n_readouts, view_ordering, seed=SHUFFLE_SEED
+        )
 
     # From the inversion centre to the first excitation centre: the rest
     # of the inversion module, the TI wait and the pulse's place in its

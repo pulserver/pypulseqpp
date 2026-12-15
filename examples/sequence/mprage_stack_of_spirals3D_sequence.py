@@ -49,28 +49,6 @@ VARIABLE_DENSITY_POWER = 2.0
 TRANSITION_RADIUS = 0.5
 
 
-def golden_order(n: int) -> list[int]:
-    """Return a play order of ``n`` evenly spread angles whose every prefix is spread too.
-
-    The ``t``-th angle played is the rank of ``t / phi`` (mod 1) among the
-    first ``n`` such values, so the angles played by any time lie close to a
-    golden-angle set and a train binned in time still covers the full turn.
-
-    Parameters
-    ----------
-    n : int
-        Angles to order.
-
-    Returns
-    -------
-    list of int
-        The angle played at each time, as an index into the evenly spread
-        set.
-    """
-    positions = (np.arange(n) * (math.sqrt(5) - 1) / 2) % 1.0
-    return np.argsort(np.argsort(positions, kind="stable"), kind="stable").tolist()
-
-
 def mprage_stack_of_spirals3d(
     system: pp.Opts | None = None,
     *,
@@ -105,7 +83,7 @@ def mprage_stack_of_spirals3d(
     inversion-to-inversion interval the TR. Partitions are played in order.
     ``n_shots`` interleaves, spread evenly over a full turn, sample the centre
     of each plane at Nyquist, and every ``ry``-th of them is played in a golden
-    order (:func:`golden_order`), so a train binned in time still covers the
+    order (:func:`~pypulseqpp.make_loop_order`, ``'golden'``), so a train binned in time still covers the
     full turn; one solved interleaf serves every repetition, turned by a
     rotation extension. Acquisitions carry the interleaf as ``LIN`` and the
     partition as ``PAR``; under partition undersampling the central ``n_acs_z``
@@ -268,7 +246,7 @@ def mprage_stack_of_spirals3d(
     # An interleaf covers a full turn, which the n_shots divide evenly.
     span = 2 * np.pi
     angles = span * np.arange(0, n_shots, ry) / n_shots
-    arms = golden_order(len(angles))
+    arms = pp.make_loop_order(len(angles), "golden").tolist()
     shift = PARTITION_SHIFTS[partition_angle_shift] * span
     calibrating, imaging = pp.make_cartesian_axis_sampling(
         n_z, rz, n_acs_z, partial_fourier=partial_fourier_z

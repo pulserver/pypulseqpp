@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+import pypulseqpp as pp
 from pypulseqpp import (
     make_centric_order,
     make_linear_order,
@@ -162,3 +163,65 @@ def test_pclo_echoes_after_the_centre_read_further_out_the_later_they_come(lengt
         echo = np.arange(length)
         signal = np.where(echo <= centre, 1.0, np.exp(-(echo - centre) / 10.0))
         assert np.all(np.diff(signal[rings]) <= 1e-12)
+
+
+def test_golden_loop_order_visits_every_position_once_and_spreads_every_window():
+    order = pp.make_loop_order(144, "golden")
+    assert sorted(order.tolist()) == list(range(144))
+    # Any 21 consecutive steps (a Fibonacci number) leave no gap wider than
+    # a few positions across the axis.
+    for start in range(144 - 21):
+        window = np.sort(order[start : start + 21])
+        assert np.diff(window).max() <= 2 * 144 / 21
+
+
+def test_slice_packets_deal_every_slice_once_round_robin_and_interleaved():
+    for n_slices in range(1, 30):
+        for per_packet in range(1, n_slices + 1):
+            packets = pp.make_slice_packets(n_slices, per_packet)
+            n_packets = len(packets)
+            dealt = sorted(s for packet in packets for s in packet)
+            assert dealt == list(range(n_slices))
+            sizes = [len(packet) for packet in packets]
+            assert max(sizes) <= per_packet
+            assert max(sizes) - min(sizes) <= 1
+            for start, packet in enumerate(packets):
+                positions = list(range(start, n_slices, n_packets))
+                assert packet == positions[::2] + positions[1::2]
+
+
+def test_slice_packets_refuse_an_empty_packet():
+    with pytest.raises(ValueError):
+        pp.make_slice_packets(4, 0)
+
+
+@pytest.mark.parametrize("ordering", ["radial", "centric", "pclo", "complementary"])
+def test_view_trains_hold_the_views_the_index_ordering_deals(ordering):
+    views = [(y, z) for y in range(0, 12, 2) for z in range(8)]
+    shape = (12, 8)
+    trains = pp.make_view_trains(views, shape, 8, ordering, pad=True)
+    centred = np.asarray(views) - [6, 4]
+    if ordering == "complementary":
+        order = pp.make_complementary_order(centred, 8, seed=0, pad=True)
+    else:
+        scaled = centred / np.asarray(shape, dtype=float)
+        order = {
+            "radial": pp.make_radial_order,
+            "centric": pp.make_centric_order,
+            "pclo": pp.make_pclo_order,
+        }[ordering](scaled, 8, pad=True)
+    expected = [[None if i is None else views[i] for i in t] for t in order]
+    assert trains == expected
+
+
+def test_view_trains_of_no_views_are_no_trains_and_unknown_orderings_are_refused():
+    assert pp.make_view_trains([], (4, 4), 4) == []
+    with pytest.raises(ValueError):
+        pp.make_view_trains([(0, 0)], (4, 4), 4, "spiral")
+
+
+@pytest.mark.parametrize(
+    ("ry", "rz", "shift"), [(2, 2, 1), (3, 2, 1), (2, 4, 2), (1, 6, 2), (1, 1, 0)]
+)
+def test_caipi_shift_reproduces_the_published_best_patterns(ry, rz, shift):
+    assert pp.calc_caipi_shift(ry, rz) == shift
