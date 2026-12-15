@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from pypulseqpp import _masks
-from pypulseqpp.plot._style import FAINT, MUTED, SERIES
+from pypulseqpp.plot._style import FAINT, INK, MAGNITUDE, MUTED, SERIES
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 
@@ -1808,7 +1808,7 @@ def block_table_and_snapshot():
         (before, added, "as added"),
         (after, table, "after collapsing"),
     ):
-        axis.imshow(rows > 0, cmap="Greys", vmin=0, vmax=4, aspect="auto")
+        axis.imshow(rows > 0, cmap=MAGNITUDE, vmin=-0.6, vmax=3.0, aspect="auto")
         for (row, column), value in np.ndenumerate(rows):
             axis.text(
                 column,
@@ -1816,7 +1816,7 @@ def block_table_and_snapshot():
                 str(value),
                 ha="center",
                 va="center",
-                color="w" if value else MUTED,
+                color=INK if value else MUTED,
             )
         axis.set_xticks(range(len(columns)), columns, fontsize="x-small")
         axis.set_yticks(range(len(rows)), [str(n + 1) for n in range(len(rows))])
