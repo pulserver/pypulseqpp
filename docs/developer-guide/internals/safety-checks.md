@@ -1,6 +1,6 @@
 # Safety-check computations
 
-What each function in {mod}`pypulseqpp.safety` evaluates, in which frame and
+What each function in `pypulseqpp.safety` evaluates, in which frame and
 units, and over which interval. The concepts are in
 {doc}`../../explanations/safety-checks`.
 

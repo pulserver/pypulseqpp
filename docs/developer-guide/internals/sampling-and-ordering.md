@@ -35,11 +35,10 @@ their interface.
 | --- | --- | --- | --- |
 | A. Encoded view indices | `(y, z)` with `0 ≤ y < n_y` | {func}`~pypulseqpp.make_cartesian_axis_sampling`, {func}`~pypulseqpp.make_cartesian_plane_sampling` | Zero-based line and partition numbers on the encoding grid, as the `LIN` and `PAR` labels count them. The k-space centre is `(n_y // 2, n_z // 2)`. |
 | B. Centred coordinates | `(y - n_y // 2, z - n_z // 2)` | the caller | Offsets from the k-space centre in encoding steps. The echo-train orderings measure distance and angle in this frame. |
-| C. Boolean support mask | `mask[y, z]` | `make_*_mask` | `True` where the view `(y, z)` is acquired. No order and no role. |
-| D. Ordering indices | `trains[s][e]` | `make_*_order` | Row numbers into the array the caller passed, grouped by shot `s` and echo `e`. Not coordinates. |
-| E. EPI relative offsets | `(Δky, Δkz)` per echo | {func}`~pypulseqpp.make_epi_shot_offsets` | Offsets from echo 0 of one shot. The scan loop chooses each shot's origin. |
-| F. Orientation schedules | angle per shot, or 3D directions | `calc_*_angles`, {func}`~pypulseqpp.calc_projection_shell` | Rotations applied to a non-Cartesian readout, in radians. |
-| G. RF schedules | phase or flip angle per repetition | `make_*_schedule` | Values applied to the RF (and ADC) events of each repetition. |
+| C. Ordering indices | `trains[s][e]` | `make_*_order` | Row numbers into the array the caller passed, grouped by shot `s` and echo `e`. Not coordinates. |
+| D. EPI relative offsets | `(Δky, Δkz)` per echo | {func}`~pypulseqpp.make_epi_shot_offsets` | Offsets from echo 0 of one shot. The scan loop chooses each shot's origin. |
+| E. Orientation schedules | angle per shot, or 3D directions | `calc_*_angles`, {func}`~pypulseqpp.calc_projection_shell` | Rotations applied to a non-Cartesian readout, in radians. |
+| F. RF schedules | phase or flip angle per repetition | `make_*_schedule` | Values applied to the RF (and ADC) events of each repetition. |
 
 Centred coordinates are the input of the geometric echo-train orderings
 because the k-space centre is a property of the encoding grid, not of the
@@ -62,7 +61,6 @@ view_of = [[tuple(views[i]) for i in train] for train in trains]
 
 The same indices `i` select the encoded view `views[i]`, from which the scan
 loop scales the phase-encoding gradient and writes the `LIN` and `PAR` labels.
-A boolean mask enters the same way, through `np.argwhere(mask)`.
 
 ## Support
 
@@ -90,14 +88,14 @@ or the partitions of a stack-of-stars or stack-of-spirals one.
 ### A ky-kz plane
 
 {func}`~pypulseqpp.make_cartesian_plane_sampling` takes `sampling='lattice'` or
-`'poisson'`. For the lattice, with $R_y, R_z$ = `acceleration` and
+`'poisson'`. For the CAIPIRINHA lattice [^caipi], with $R_y, R_z$ = `acceleration` and
 $\Delta$ = `caipi_shift`, line $y$ is acquired when
 $(y - n_y // 2) \bmod R_y = 0$; on the $j$-th acquired line from the centre
 line, $j = (y - n_y // 2) // R_y$, partition $z$ is acquired when
 $(z - n_z // 2 - \Delta j) \bmod R_z = 0$. The centre view is always
 acquired and $\Delta = 0$ gives a rectangular lattice.
 
-For `'poisson'` the support is a draw of {func}`~pypulseqpp.make_poisson_disc_mask`
+For `'poisson'` the support is a Poisson-disc draw (below)
 at nominal acceleration $R_y R_z$, and `caipi_shift` is ignored. A rectangular
 calibration region is seeded into the draw as a fully sampled block; an
 elliptical one (`elliptical_acs=True`) is not, so the corners of its bounding
@@ -108,28 +106,19 @@ views outside the calibration region, and the calibration region is acquired in
 full within partial Fourier. `elliptical=False` removes no view for lying
 outside the inscribed ellipse.
 
-### Masks
+### Poisson-disc draw
 
-`mask[y, z]` is `True` where the view is acquired. A mask encodes no order.
-
-- {func}`~pypulseqpp.make_caipirinha_mask` is anchored at `(0, 0)`: line `y`
-  is acquired when `y mod ry = 0`, and on it partition `z` when
-  `(z - delta * (y // ry)) mod rz = 0` [^caipi]. The nominal acceleration is
-  `ry * rz`; the finite grid can change the realised factor.
-- {func}`~pypulseqpp.make_poisson_disc_mask` places views by Bridson's dart
-  throwing, adapted from `sigpy.mri.samp.poisson`. The minimum distance
-  between acquired views grows with the distance $r$ from the centre as
-  $1 + s r$, and the slope $s$ is found by bisection so that the realised
-  acceleration matches `accel` within `tol`. The calibration block, rows
-  `n_y // 2 - c_y // 2` to `n_y // 2 + (c_y + 1) // 2 - 1` and likewise for
-  columns, is seeded into the draw, so no other view is placed within the minimum
-  distance of it. `crop_corner` removes the views whose normalised distance
-  outside the calibration block is at least 1: with no calibration block, the
-  views outside the ellipse inscribed in the grid. Equal seeds give equal masks.
-  A request the grid cannot meet raises `ValueError`.
-- {func}`~pypulseqpp.make_random_mask` holds `round(n_y * n_z / accel)` views:
-  the centred calibration block, and the remainder drawn uniformly without
-  replacement. When the block alone exceeds that number, the mask is the block.
+The `'poisson'` support places views by Bridson's dart throwing, adapted from
+`sigpy.mri.samp.poisson`. The minimum distance between acquired views grows
+with the distance $r$ from the centre as $1 + s r$, and the slope $s$ is found
+by bisection so that the realised acceleration matches the nominal one. The
+calibration block, rows `n_y // 2 - c_y // 2` to `n_y // 2 + (c_y + 1) // 2 - 1`
+and likewise for columns, is seeded into the draw, so no other view is placed
+within the minimum distance of it. With `elliptical=True`, views whose
+normalised distance outside the calibration block is at least 1 are removed:
+with no calibration block, the views outside the ellipse inscribed in the grid.
+Equal seeds give equal supports. A request the grid cannot meet raises
+`ValueError`.
 
 [^caipi]: Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
     volumetric parallel imaging (2D CAIPIRINHA). *Magn Reson Med*
@@ -197,7 +186,7 @@ $\Delta k_{y,e} = e S R_y$. $S$ shots with origins $y_0, y_0 + R_y, \dots,
 y_0 + (S - 1) R_y$ interleave to acquire every $R_y$-th line. `'caipi'` adds
 the partition offset of the CAIPIRINHA lattice with $R_z$ =
 `partition_acceleration` and shift `caipi_shift`, reduced modulo $R_z$, read
-from {func}`~pypulseqpp.make_caipirinha_mask` so that the offsets tile it
+from {func}`~pypulseqpp.make_cartesian_plane_sampling` so that the offsets tile it
 exactly. `'zigzag'` alternates an outward and a return pass across `extent`
 lines, the return pass displaced by half a blip, which acquires the same lines
 at several echo times; `extent` is required for it and rejected by the others,

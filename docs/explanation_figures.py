@@ -1188,7 +1188,7 @@ def kspace_reset_and_unbroken():
     """
     import pypulseqpp as pp
     from pypulseqpp import _masks
-from pypulseqpp.plot._style import SERIES
+    from pypulseqpp.plot._style import SERIES
 
     plt = _pyplot()
     system = pp.Opts()

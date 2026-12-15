@@ -10,7 +10,7 @@
 
 An oblique slice puts two logical axes on one gradient coil, and an
 echo-planar train can drive the coil at one of its mechanical resonances.
-{mod}`pypulseqpp.safety` evaluates the sequence a function returns against the
+`pypulseqpp.safety` evaluates the sequence a function returns against the
 scanner's limits and models before the scan, as in
 lesson 7 of the {doc}`Course <../examples/course>`.
 

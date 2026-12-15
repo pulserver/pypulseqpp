@@ -25,11 +25,11 @@ reads its result. The shipped sequences are written that way, as in
   Code: {func}`~pypulseqpp.make_cartesian_axis_sampling`, {func}`~pypulseqpp.make_cartesian_plane_sampling`. Tests: *the centre view is acquired whatever the undersampling*; *the calibration block and the lattice do not overlap*; *partial Fourier drops the views before the centre and no others* (`test_sampling_cartesian.py`).
 
   </details>
-- **Draws CAIPIRINHA, variable-density Poisson-disc and uniform-random supports as boolean masks.**
+- **Selects the acquired views of a Cartesian ky-kz plane on a CAIPIRINHA lattice or a variable-density Poisson-disc draw.**
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.make_caipirinha_mask`, {func}`~pypulseqpp.make_poisson_disc_mask`, {func}`~pypulseqpp.make_random_mask`. Tests: *a caipirinha shift climbs one partition per acquired line* (`test_sampling_cartesian.py`); *one seed gives one mask*; *the calibration block is always fully sampled*; *a request is either met or refused for a reason it states* (`test_sampling_poisson.py`).
+  Code: {func}`~pypulseqpp.make_cartesian_plane_sampling`. Tests: *a caipirinha shift climbs one partition per acquired line* (`test_sampling_cartesian.py`); *one seed gives one mask*; *the calibration block is always fully sampled*; *a request is either met or refused for a reason it states* (`test_sampling_poisson.py`).
 
   </details>
 - **Orders selected views into shots and echoes: linear, centric, radial, radial about a target echo, and T2 Shuffling.**
