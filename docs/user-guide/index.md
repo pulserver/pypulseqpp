@@ -33,7 +33,7 @@ Each wheel carries the compiled C++ core. The macOS wheels can be added to a
 release after the Linux and Windows wheels are published. Other platforms build
 from source, which needs a C++17 compiler, CMake and the Python development
 headers; those builds are not release-tested. Development setup:
-{doc}`../developer-guide/installation`.
+{doc}`../developer-guide/index`.
 
 ## Getting help
 
