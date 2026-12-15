@@ -5,8 +5,13 @@ import doctest
 import importlib
 import inspect
 import io
+import re
 
+import matplotlib
 import pytest
+
+# Examples that draw a figure run without a display.
+matplotlib.use("Agg")
 
 MODULES = [
     "pypulseqpp",
@@ -89,3 +94,52 @@ def test_the_examples_of_a_public_object_run(obj):
     with contextlib.redirect_stdout(out):
         runner.run(test, out=out.write)
     assert runner.failures == 0, out.getvalue()
+
+
+#: Sections whose entries are read as one-line-ish descriptions.
+_ENTRY_SECTIONS = {"Parameters", "Other Parameters", "Returns", "Yields", "Attributes"}
+
+#: Longest description of one entry, in docstring lines.
+DESCRIPTION_LINES = 2
+
+
+def _entries(doc):
+    """``(section, heading, description lines)`` of every entry in ``doc``."""
+    lines = doc.splitlines()
+    section, found = None, []
+    for i, line in enumerate(lines):
+        if i + 1 < len(lines) and re.fullmatch(r"-{3,}", lines[i + 1].strip()):
+            section = line.strip()
+            continue
+        if re.fullmatch(r"-{3,}", line.strip()) or section not in _ENTRY_SECTIONS:
+            continue
+        if line and not line.startswith(" "):
+            found.append([section, line.strip(), 0])
+        elif line.strip() and found:
+            found[-1][2] += 1
+    return found
+
+
+def _documented():
+    for param in _public():
+        (obj,) = param.values
+        yield param
+        if inspect.isclass(obj):
+            for name, member in vars(obj).items():
+                if name.startswith("_"):
+                    continue
+                target = member.fget if isinstance(member, property) else member
+                target = getattr(target, "__func__", target)
+                if callable(target) and getattr(target, "__doc__", None):
+                    yield pytest.param(target, id=f"{param.id}.{name}")
+
+
+@pytest.mark.parametrize("obj", list(_documented()))
+def test_every_parameter_and_return_is_described_in_two_lines(obj):
+    doc = inspect.getdoc(obj) or ""
+    long = [
+        f"{section}: {heading} ({count} lines)"
+        for section, heading, count in _entries(doc)
+        if count > DESCRIPTION_LINES
+    ]
+    assert not long, "\n".join(long)

@@ -51,9 +51,8 @@ class _LineReadout(SequenceModule):
     gz : GradEvent, default=None
         Selection gradient played with ``rf``; ``None`` for a hard pulse.
     gz_reph : GradEvent, default=None
-        Rephaser of ``gz``, left-aligned in the first block after the pulse
-        (the TE wait if there is one, else the prewinder block). ``None`` for
-        a slab excitation (``is_slab=True``), which carries it in ``gz``.
+        Rephaser of ``gz``, left-aligned in the first block after the pulse (the TE wait
+        if there is one, else the prewinder block).
     fov : float or sequence of float
         Field of view per encoded axis, readout first (m).
     matrix : int or sequence of int
@@ -85,25 +84,19 @@ class _LineReadout(SequenceModule):
     n_echoes : int, default=1
         Echoes per repetition.
     flyback : bool, default=True
-        With several echoes, rewind between them so that all are read in the
-        same direction (monopolar), or alternate the readout sign (bipolar).
-        A bipolar train reads even echoes backwards, so a gradient delay error
-        becomes a phase difference between echoes, and it needs as many
-        samples before the echo as after it: ``partial_echo < 1`` and an odd
-        sample count are rejected.
+        With several echoes, rewind between them so that all are read in the same
+        direction (monopolar), or alternate the readout sign (bipolar).
     echo_spacing : float, default=None
         Echo spacing (s); ``None`` is as short as possible. Ignored with one
         echo.
     wave : {'phase', 'partition', 'both'}, default=None
-        Wave-CAIPI encoding under the readout flat top: a sine on y, a cosine
-        on z, or both. 3D only, unless ``wave_cycles`` or ``wave_amplitude`` is
-        zero, which builds no wave gradients.
+        Wave-CAIPI encoding under the readout flat top: a sine on y, a cosine on z, or
+        both.
     wave_cycles : int, default=8
         Wave periods across the sampling window.
     wave_amplitude : float, default=0.008
-        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew
-        rate may lower it. The module's ``wave_amplitude`` attribute is the
-        amplitude built.
+        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may
+        lower it.
     labels : sequence of str, default=None
         Labels set to 0 on the acquisition block, to be changed per shot by the
         caller.
@@ -122,19 +115,12 @@ class _LineReadout(SequenceModule):
         Readout prephaser, right-aligned in the prewinder block; includes the
         spoiler area under ``spoiling_position='pre'``.
     gx : GradEvent
-        Readout lobe. With a single echo and a spoiler, the spoiler is joined
-        to the lobe, which then lacks the ramp on that side. A spoiler joined
-        at the end leaves from a plateau held to the end of the acquisition
-        block, past the last sample by the ADC dead time, and ``gx_spoil`` has
-        correspondingly less area.
+        Readout lobe.
     gx_spoil : GradEvent
-        Last read-axis gradient of the TR, left-aligned with ``gy_rew``:
-        rewinds the part of the line after the echo and, under
-        ``spoiling_position='post'``, adds the spoiler.
+        Read-axis rewinder after the echo (plus spoiler with ``'post'``), left-aligned
+        with ``gy_rew``.
     gy_pre, gz_pre : TrapEvent
-        Phase encodes at their largest step, to be scaled per shot. ``gz_pre``
-        is 3D only. Right-aligned in the prewinder block, except under
-        ``spoiling_position='pre'``, where they start it.
+        Phase encodes at their largest step, to be scaled per shot.
     gy_rew, gz_rew : TrapEvent
         The negated encodes that unwind them.
     gx_flyback : TrapEvent
@@ -142,9 +128,8 @@ class _LineReadout(SequenceModule):
     gx_rev : GradEvent
         Negated lobe that reads the even echoes of a bipolar train.
     gy_wave, gz_wave : GradEvent
-        Wave gradients under the readout flat top, each self-balanced so that
-        scaling one to zero changes nothing else. Only the channels driven by
-        ``wave``.
+        Wave gradients under the readout flat top, each self-balanced so that scaling
+        one to zero changes nothing else.
     adc : AdcEvent
         The acquisition window, shared by every echo.
     adc_labels : LabelSetEvent or list of LabelSetEvent
@@ -153,13 +138,11 @@ class _LineReadout(SequenceModule):
         Present only when ``te`` exceeds the minimum and the wait can hold
         ``gz_reph``; otherwise the prewinder block starts later.
     wait_esp : DelayEvent
-        Present only when ``echo_spacing`` exceeds the minimum; played after
-        every echo but the last (after the readout lobe of a bipolar train,
-        after the rewinder of a monopolar one).
+        Echo-spacing fill, after every echo but the last; present when ``echo_spacing``
+        exceeds the minimum.
     wait_tr : DelayEvent
-        Present when ``tr`` exceeds the duration of the blocks: above the
-        minimum, or at it where the system's quiet time
-        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+        TR fill; present when ``tr`` exceeds the blocks' duration or the system asks for
+        quiet time.
     echo_time : float
         Time from the RF centre to the first echo (s), on the block raster.
     echo_spacing : float
@@ -187,6 +170,38 @@ class _LineReadout(SequenceModule):
         or would build wave gradients on a 2D readout, ``gz_reph`` shares a
         channel with an encoded axis, or ``te``, ``tr`` or ``echo_spacing`` is
         shorter than the module can achieve.
+
+    Notes
+    -----
+    ``gz_reph``: ``None`` for a slab excitation (``is_slab=True``), which carries it in
+    ``gz``.
+
+    ``flyback``: a bipolar train reads even echoes backwards, so a gradient delay error
+    becomes a phase difference between echoes, and it needs as many samples before the
+    echo as after it: ``partial_echo < 1`` and an odd sample count are rejected.
+
+    ``wave``: 3D only, unless ``wave_cycles`` or ``wave_amplitude`` is zero, which
+    builds no wave gradients.
+
+    ``wave_amplitude``: the module's ``wave_amplitude`` attribute is the amplitude
+    built.
+
+    ``gx``: with a single echo and a spoiler, the spoiler is joined to the lobe, which
+    then lacks the ramp on that side. A spoiler joined at the end leaves from a plateau
+    held to the end of the acquisition block, past the last sample by the ADC dead time,
+    and ``gx_spoil`` has correspondingly less area.
+
+    ``gy_pre``: ``gz_pre`` is 3D only. Right-aligned in the prewinder block, except
+    under ``spoiling_position='pre'``, where they start it.
+
+    ``gy_wave``: only the channels driven by ``wave``.
+
+    ``wait_esp``: it follows the readout lobe of a bipolar train and the rewinder of a
+    monopolar one.
+
+    ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do
+    not end in silence.
+
     """
 
     #: 2 or 3. The only thing that separates the two shipped line readouts.

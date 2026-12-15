@@ -89,10 +89,8 @@ def make_slr_pulse(
     freq_offset, phase_offset : float, default=0.0
         Frequency (Hz) and phase (rad) offsets.
     center_pos : float, default=None
-        Position of the effective centre within the pulse, in ``[0, 1]``: the
-        centre the event records and the point the rephaser refocuses from.
-        ``None`` takes the magnitude peak of the designed waveform, as
-        :func:`calc_rf_center` finds it.
+        Effective centre within the pulse, in ``[0, 1]``; ``None`` takes the magnitude
+        peak.
     slice_thickness : float, default=0.0
         Slice thickness (m); required when ``return_gz``.
     return_gz : bool, default=False
@@ -108,12 +106,8 @@ def make_slr_pulse(
     cancel_alpha_phase : bool, default=False
         Remove the SLR alpha polynomial's phase.
     root_flip : bool, default=False
-        Flip roots of the SLR beta polynomial to minimise peak B1 for the same
-        profile magnitude (Sharma, Lustig and Grissom, 2016); the profile
-        phase is no longer linear. Needs a ``pulse_type`` with a nominal flip
-        and searches every subset of the passband's roots. The pulse plays at
-        its designed amplitude scaled by ``flip_angle`` over the nominal flip,
-        not by area.
+        Flip SLR beta-polynomial roots to minimise peak B1; the profile phase becomes
+        nonlinear.
     max_grad, max_slew : float, default=0.0
         Override the system limits for the selection gradient.
     system : pypulseqpp.Opts, default=None
@@ -137,6 +131,15 @@ def make_slr_pulse(
         ``slice_thickness``, or ``root_flip`` is asked of a small-tip pulse,
         alongside ``cancel_alpha_phase``, or of a passband with more roots
         than an exhaustive search can visit.
+
+    Notes
+    -----
+    ``center_pos``: this is the centre the event records and the point the rephaser
+    refocuses from. The peak is found as :func:`calc_rf_center` finds it.
+
+    ``root_flip``: after Sharma, Lustig and Grissom, 2016. Needs a ``pulse_type`` with a
+    nominal flip and searches every subset of the passband's roots. The pulse plays at
+    its designed amplitude scaled by ``flip_angle`` over the nominal flip, not by area.
 
     Examples
     --------
@@ -274,14 +277,11 @@ def make_sms_pulse(
     band_offset : float
         Spacing between adjacent bands (Hz).
     sideband_power : float or sequence of float, default=1.0
-        Power, not amplitude, relative to the on-resonance band; weights take
-        its square root. A scalar applies to every off-resonance band; a
-        sequence gives one value per band, the on-resonance one included.
+        Power relative to the on-resonance band: a scalar for every sideband, or one per
+        band.
     phases : {'quadratic', 'wong', 'malik'} or sequence of float, default=None
-        Per-band phase (rad), lowest frequency first, or a schedule that keeps
-        the peak down: Grissom's quadratic one, Wong's optimised table (3 to
-        16 bands) or Malik's Hermitian one (4 to 12 bands). ``None`` leaves
-        every band in phase.
+        Per-band phase (rad), lowest frequency first, or a peak-reducing schedule;
+        ``None`` is in phase.
 
     Returns
     -------
@@ -291,6 +291,14 @@ def make_sms_pulse(
         Band offsets applied (Hz).
     weights : numpy.ndarray
         Complex weight applied to each band.
+
+    Notes
+    -----
+    ``sideband_power``: weights take its square root. A sequence includes the
+    on-resonance band.
+
+    ``phases``: the schedules are Grissom's quadratic one, Wong's optimised table (3 to
+    16 bands) and Malik's Hermitian one (4 to 12 bands).
 
     Examples
     --------
@@ -390,10 +398,8 @@ def make_spsp_pulse(
     n_subpulses : int, default=10
         Number of subpulses (>= 4, rounded up to even).
     timing_thickness : float, default=None
-        Slice thickness (m) the lobe ramps are designed for. The waveform is
-        the same for every ``slice_thickness`` at or above it, only the
-        gradient amplitude scaling; a thinner slice takes the ramps it needs
-        itself. ``None`` designs for ``slice_thickness``.
+        Slice thickness (m) the lobe ramps are designed for; ``None`` designs for
+        ``slice_thickness``.
     system : pypulseqpp.Opts, default=None
         System limits.
     use : str, default='excitation'
@@ -414,6 +420,12 @@ def make_spsp_pulse(
     ValueError
         If the requested selectivity exceeds the gradient or slew limit, or the
         spectral bandwidth is too wide for the subpulse count.
+
+    Notes
+    -----
+    ``timing_thickness``: the waveform is the same for every ``slice_thickness`` at or
+    above it, only the gradient amplitude scaling; a thinner slice takes the ramps it
+    needs itself.
 
     Examples
     --------
@@ -638,18 +650,12 @@ def make_2d_selective_pulse(
         Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
         disc.
     n_interleaves : int, default=None
-        Spiral arms to play. The default covers excitation k-space at the
-        Nyquist spacing; fewer arms shorten the pulse and reduce the
-        alias-free excitation field of view.
+        Spiral arms; default covers excitation k-space at the Nyquist spacing.
     axes : sequence of str, default=('x', 'y')
         The two gradient channels the trajectory runs on.
     b1_maps : array_like, default=None
-        Complex B1+ per transmit channel, ``(num_channels, matrix, matrix)``,
-        relative to nominal. When given, the pulse is designed in the
-        spatial domain against them (Grissom et al., Magn Reson Med 56:620,
-        2006) and returned as a pTx pulse, one waveform per channel, whose
-        small-tip flip is ``flip_angle`` times the target; a single channel
-        is a pulse tailored to that channel's B1.
+        Complex relative B1+ per channel, ``(num_channels, matrix, matrix)``; given, a
+        pTx pulse is designed.
     off_resonance : array_like, default=None
         Off-resonance map, ``(matrix, matrix)``, in Hz, for the spatial-domain
         design.
@@ -682,6 +688,16 @@ def make_2d_selective_pulse(
     ValueError
         If a size is out of range, ``target`` does not match ``matrix``, or the
         requested profile has no response on the trajectory.
+
+    Notes
+    -----
+    ``n_interleaves``: fewer arms shorten the pulse and reduce the alias-free excitation
+    field of view.
+
+    ``b1_maps``: the pulse is designed in the spatial domain against the maps (Grissom
+    et al., Magn Reson Med 56:620, 2006) and returned with one waveform per channel,
+    whose small-tip flip is ``flip_angle`` times the target; a single channel gives a
+    pulse tailored to that channel's B1.
 
     Examples
     --------
@@ -888,9 +904,7 @@ def make_half_passages(
     duration : float
         Duration of each half passage, in s.
     adiabaticity : float, default=8
-        Sweep-rate margin over the adiabatic condition. The default is twice
-        an inversion's, because a half passage has only half a sweep to
-        converge in.
+        Sweep-rate margin over the adiabatic condition.
     dwell : float, default=1e-05
         RF raster, in s.
     pulse_type : str, default='hypsec'
@@ -909,6 +923,11 @@ def make_half_passages(
     -------
     down, up : RfEvent
         The first and the second half passage.
+
+    Notes
+    -----
+    ``adiabaticity``: the default is twice an inversion's, because a half passage has
+    only half a sweep to converge in.
 
     Examples
     --------
@@ -985,9 +1004,7 @@ def make_recursive_slr_pulses(
     n_segments : int
         Pulses in the train.
     duration : float, default=DEFAULT_DURATION
-        Duration of each pulse, in s. The SLR core, to which
-        ``time_bw_product`` and ``refocusing_tbw`` refer, spans about
-        ``duration / 1.75``; a Blackman taper fills the rest.
+        Duration of each pulse (s).
     spin_echo : bool, default=False
         Design for a spin-echo segment, whose refocusing pulse is returned too.
     refocusing_tbw : float, default=8.0
@@ -1016,6 +1033,11 @@ def make_recursive_slr_pulses(
     ValueError
         If ``n_segments`` is below one, or ``return_gz`` is asked for without
         a positive ``slice_thickness``.
+
+    Notes
+    -----
+    ``duration``: the SLR core, to which ``time_bw_product`` and ``refocusing_tbw``
+    refer, spans about ``duration / 1.75``; a Blackman taper fills the rest.
     """
     if n_segments < 1:
         raise ValueError("n_segments must be at least one")

@@ -127,9 +127,8 @@ def mprage3d(
         Spacing of successive line excitations (s). ``None`` is as short
         as the readout admits.
     ti : float | None, default=0.9
-        Inversion time (s), from the inversion pulse's centre to the first
-        line's excitation. ``None`` is as short as the inversion module
-        admits.
+        Inversion time (s), from the inversion pulse's centre to the first line's
+        excitation.
     tr : float | None, default=5.0
         Inversion-to-inversion interval (s). ``None`` leaves one raster of
         recovery after the train.
@@ -138,9 +137,8 @@ def mprage3d(
     ry, rz : int, default=1
         Undersampling along the phase and the partition encode.
     caipi_shift : int, default=0
-        CAIPIRINHA shift: partitions by which the lattice is displaced per
-        acquired line, in ``[0, rz)``.
-        Unused by ``shuffling``.
+        CAIPIRINHA shift: partitions by which the lattice is displaced per acquired
+        line, in ``[0, rz)``.
     partial_fourier_x : float, default=1.0
         Fraction of the echo acquired, in ``[0.75, 1]``. Truncates the samples
         before the echo.
@@ -164,28 +162,17 @@ def mprage3d(
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     ordering : {'radial', 'shuffling'}, default='radial'
-        Train order, and the support it is drawn from. ``'radial'``:
-        CAIPIRINHA lattice support, each train an angular wedge of the ky-kz
-        plane acquired centre-out (:func:`~pypulseqpp.make_radial_order`).
-        ``'shuffling'``: variable-density Poisson-disc support
-        (``sampling='poisson'`` of
-        :func:`~pypulseqpp.make_cartesian_plane_sampling`), views assigned to
-        train positions as complementary Poisson-disc patterns
-        (:func:`~pypulseqpp.make_complementary_order`).
+        Train order, and the support it is drawn from.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
         Requested peak wave-encoding gradient amplitude (T/m); zero, the
         default, plays no wave. The slew rate may lower it.
     navigator : bool, default=False
-        Play three-plane spiral navigators in the recovery after each
-        shot, as many as it holds up to ``NAVIGATOR_COUNT`` and at least
-        one, which the shortest TR holds.
+        Play three-plane spiral navigators in each shot's recovery, up to
+        ``NAVIGATOR_COUNT``.
 
     Returns
     -------
@@ -200,6 +187,25 @@ def mprage3d(
         one, ``caipi_shift`` is outside ``[0, rz)``, ``wave`` names no wave
         mode, or the TE, the spacing, the TI or the TR is shorter than the
         shot takes.
+
+    Notes
+    -----
+    ``ti``: ``None`` is as short as the inversion module admits.
+
+    ``caipi_shift``: unused by ``shuffling``.
+
+    ``ordering``: ``'radial'``: CAIPIRINHA lattice support, each train an angular wedge
+    of the ky-kz plane acquired centre-out (:func:`~pypulseqpp.make_radial_order`).
+    ``'shuffling'``: variable-density Poisson-disc support (``sampling='poisson'`` of
+    :func:`~pypulseqpp.make_cartesian_plane_sampling`), views assigned to train
+    positions as complementary Poisson-disc patterns
+    (:func:`~pypulseqpp.make_complementary_order`).
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
+
+    ``navigator``: at least one is played, which the shortest TR holds.
+
 
     Examples
     --------

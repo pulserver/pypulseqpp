@@ -26,9 +26,8 @@ class InversionPreparation(RfModule):
     system : pypulseqpp.Opts
         System limits.
     duration_s : float, default=0.01
-        Inversion pulse duration (s) while the pulse fits the system's peak
-        B1; a shorter pulse needs a faster sweep, which may violate the
-        adiabatic condition.
+        Inversion pulse duration (s) while the pulse fits the system's peak B1; a
+        shorter pulse needs a faster sweep, which may violate the adiabatic condition.
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of the crusher across ``voxel_size_m``. Zero omits
         the crusher.

@@ -53,9 +53,8 @@ def calc_adc_timing(
     target_dwell : float, default=None
         Requested dwell time (s). Give this or ``bandwidth``.
     bandwidth : float, default=None
-        Requested receiver bandwidth ``1 / dwell`` (Hz), the full sampling
-        bandwidth rather than the bandwidth per pixel. Give this or
-        ``target_dwell``.
+        Requested receiver bandwidth ``1 / dwell`` (Hz), the full sampling bandwidth
+        rather than the bandwidth per pixel.
     grad_raster_time : float
         Gradient raster (s), e.g. ``system.grad_raster_time``.
     adc_raster_time : float
@@ -81,6 +80,10 @@ def calc_adc_timing(
     --------
     make_adc : build the ADC event from the returned dwell.
     calc_adc_segments : split a long ADC into equal segments.
+
+    Notes
+    -----
+    ``bandwidth``: give this or ``target_dwell``.
 
     Examples
     --------

@@ -577,36 +577,24 @@ def epi2d(
         centre line among them.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent read, in ``[0.5, 1]``.
-        Truncates the lines before the centre, which shortens the minimum
-        TE.
     n_shots : int, default=1
         Interleaved shots each volume's phase encode is split into.
     multiband : int, default=1
         Slices excited at once. It must divide ``n_slices``.
     fat_saturation : bool, default=False
-        Saturate fat before every shot, at the flip
-        :func:`~pypulseqpp.sequences.fat_null_flip_deg` gives, which leaves it
-        at zero when the shot's excitation comes.
+        Saturate fat before every shot at
+        :func:`~pypulseqpp.sequences.fat_null_flip_deg`.
     fat_saturation_bandwidth_ppm : float, default=2.0
-        Passband of the fat saturation (ppm). The pulse keeps the length of
-        the default band, so a wider band raises the time-bandwidth product
-        with it and saturates fully over more of the band: 3 ppm saturates
-        fat moved 1 ppm either way by the head's field, and partly saturates
-        water more than about 1.5 ppm below its peak.
+        Passband of the fat saturation (ppm).
     fat_inversion : bool, default=False
-        Invert fat before every shot with a spectrally selective adiabatic
-        pulse, SPAIR, and wait until fat crosses zero: the suppression holds
-        where B1+ falls to about half its nominal value, at the cost of the
-        wait and of the pulse's RF energy. Not with ``fat_saturation``.
+        Invert fat (SPAIR) before every shot and wait for its null; not with
+        ``fat_saturation``.
     fat_inversion_shots : int, default=2
-        Consecutive shots of a packet that share one fat inversion, their
-        excitations centred on the time fat crosses zero. One inversion a
-        shot nulls fat at every excitation; two halve the inversions and the
-        wait, and leave fat a few percent from zero.
+        Consecutive shots of a packet that share one fat inversion, their excitations
+        centred on the time fat crosses zero.
     n_dummy : int | None, default=None
-        Non-acquiring volumes before a time series; with one frame,
-        non-acquiring shots per slice before each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring volumes before a time series; with one frame, non-acquiring shots
+        per slice before each packet.
     readout_oversampling : float, default=1.0
         Minimum EPI readout oversampling factor, at least one. Additional
         samples preserve the requested dwell under the gradient limits.
@@ -614,9 +602,8 @@ def epi2d(
         Phase-encode lines of the calibration; FLEET rounds them up to a
         whole number of lines per shot.
     calibration : {'fleet', 'gre'}, default='fleet'
-        The calibration: FLEET,
-        segmented EPI at the imaging train's echo spacing, or a gradient echo
-        per line.
+        The calibration: FLEET, segmented EPI at the imaging train's echo spacing, or a
+        gradient echo per line.
     volume_output : bool, default=False
         Play a digital output on ``OUTPUT_CHANNEL`` at the first
         excitation of every volume, dummy volumes included.
@@ -624,9 +611,8 @@ def epi2d(
         Acquire a blip-free reference train in a dummy shot of each slice, for
         odd/even phase correction.
     navigator_lines : int | None, default=None
-        Centre lines read without blips at the start of every shot, for
-        odd/even phase correction. ``None`` is ``NAVIGATOR_LINES`` without
-        ``phase_reference`` and none with it.
+        Centre lines read without blips at the start of every shot, for odd/even phase
+        correction.
     spin_echo : bool, default=False
         Refocus the echo with a slice-selective 180 degree pulse; the
         excitation is then 90 degrees, whatever ``flip_angle_deg``.
@@ -638,49 +624,25 @@ def epi2d(
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
     field_pair : bool, default=True
-        Play a pair of single-band volumes before the scan, fully sampled at
-        ``FIELD_PAIR_VOXEL`` in plane and at their shortest echo time: one
-        with the phase encode forward, labelled ``SET = 2``, and one
-        reversed, labelled ``SET = 3``. The two are displaced in opposite
-        directions by the susceptibility field, and the reconstruction
-        estimates the displacement field of the scan from them. Their
-        ``ry * n_shots`` interleaved shots step as many lines per echo as an
-        imaging shot. Each volume states its geometry to the reconstruction
-        (``FieldPairMatrix``, ``FieldPairFOV``, ``FieldPairEchoTime``,
-        ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between
-        successive echoes), and the scan states its own
-        (``TrainEchoSpacing`` and ``TrainLineStep``), to which the
-        reconstruction rescales the pair's displacement field.
+        Play forward and reversed phase-encode volumes (``SET`` 2 and 3) for the field
+        map.
     field_pair_tr : float or None, default=None
-        Repetition time (s) of the field pair; ``None`` plays it at its
-        shortest. A TR longer than the scan's lets its refocusing pulses fit
-        a SAR limit the scan meets.
+        Repetition time (s) of the field pair; ``None`` plays it at its shortest.
     field_pair_n_x, field_pair_n_y : int or None, default=None
-        Matrix of the field pair over the scan's field of view; ``None`` is
-        the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
-        scan's.
+        Matrix of the field pair over the scan's field of view; ``None`` is the even
+        size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the scan's.
     field_pair_spin_echo : bool, default=True
-        Refocus the field pair's echo with a slice-selective 180 degree
-        pulse, as the HCP reversed-phase-encode pair of Glasser et al.,
-        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is
-        not lost to intravoxel dephasing near air cavities, where a gradient
-        echo's is, so the displacement field is fitted there too. The pair
-        states it (``FieldPairSpinEcho``). A spin-echo scan plays a
-        spin-echo pair whatever this says.
+        Refocus the field pair with a slice-selective 180 degree pulse
+        (``FieldPairSpinEcho``).
     sbref : bool, default=True
-        Under ``multiband``, play a single-band reference, SBRef: one
-        single-band volume of every slice with the scan's train, read lobe,
-        sampling and echo time, labelled ``SET = 4``, from which the
-        reconstruction draws each band's coil sensitivities.
+        Under ``multiband``, play a single-band reference volume (``SET = 4``) for coil
+        maps.
 
     Returns
     -------
     list of pypulseqpp.Sequence
-        The designed sequences in play order: the ``calibration``, the
-        ``reference`` after a gradient-echo calibration, the forward and the
-        reversed volume of the ``field_pair``, the ``sbref``, then the scan,
-        which is the main sequence. ``io.write`` writes them as files
-        linked through ``NextSequence``.
+        Sequences in play order (calibration, reference, field pair, SBRef), the scan
+        last.
 
     Raises
     ------
@@ -691,6 +653,57 @@ def epi2d(
         share the lines, the TE is shorter than the train admits, or the TR
         cannot hold one slice, or every slice when ``n_frames`` is above
         one.
+
+    Notes
+    -----
+    ``partial_fourier_y``: truncates the lines before the centre, which shortens the
+    minimum TE.
+
+    ``fat_saturation_bandwidth_ppm``: the pulse keeps the length of the default band, so
+    a wider band raises the time-bandwidth product with it and saturates fully over more
+    of the band: 3 ppm saturates fat moved 1 ppm either way by the head's field, and
+    partly saturates water more than about 1.5 ppm below its peak.
+
+    ``fat_inversion_shots``: one inversion a shot nulls fat at every excitation; two
+    halve the inversions and the wait, and leave fat a few percent from zero.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
+    ``navigator_lines``: ``None`` is ``NAVIGATOR_LINES`` without ``phase_reference`` and
+    none with it.
+
+    ``field_pair_tr``: a TR longer than the scan's lets its refocusing pulses fit a SAR
+    limit the scan meets.
+
+    ``fat_saturation``: that flip leaves fat at zero when the shot's excitation comes.
+
+    ``fat_inversion``: the spectrally selective adiabatic pulse holds the suppression
+    where B1+ falls to about half its nominal value, at the cost of the wait and of the
+    pulse's RF energy.
+
+    ``field_pair``: the pair is single-band, fully sampled at ``FIELD_PAIR_VOXEL`` in
+    plane and at its shortest echo time. The two volumes are displaced in opposite
+    directions by the susceptibility field, and the reconstruction estimates the
+    displacement field of the scan from them. Their ``ry * n_shots`` interleaved shots
+    step as many lines per echo as an imaging shot. Each volume states its geometry to
+    the reconstruction (``FieldPairMatrix``, ``FieldPairFOV``, ``FieldPairEchoTime``,
+    ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between successive
+    echoes), and the scan states its own (``TrainEchoSpacing`` and ``TrainLineStep``),
+    to which the reconstruction rescales the pair's displacement field.
+
+    ``field_pair_spin_echo``: as the HCP reversed-phase-encode pair of Glasser et al.,
+    NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is not lost to
+    intravoxel dephasing near air cavities, so the displacement field is fitted there
+    too. A spin-echo scan plays a spin-echo pair whatever this says.
+
+    ``sbref``: the SBRef covers every slice with the scan's train, read lobe, sampling
+    and echo time; the reconstruction draws each band's coil sensitivities from it.
+
+    Return value: the ``reference`` follows a gradient-echo
+    calibration. ``io.write`` writes them as files linked through ``NextSequence``; the
+    scan is the main sequence.
+
 
     Examples
     --------

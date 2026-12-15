@@ -104,15 +104,19 @@ def read_diffusion_table(
     b : numpy.ndarray
         ``(volumes,)``, s/mm².
     g : numpy.ndarray
-        ``(volumes, 3)``, unit directions along the sequence's gradient
-        channels x, y and z, and zero where ``b`` is zero. Those channels turn
-        with the prescription, so the directions are in its logical frame.
+        ``(volumes, 3)``, unit directions along the sequence's gradient channels x, y
+        and z, and zero where ``b`` is zero.
 
     Raises
     ------
     ValueError
         If the file matches none of the layouts, a block direction table is
         read without ``b_value``, or no block has ``directions`` rows.
+
+    Notes
+    -----
+    ``g``: those channels turn with the prescription, so the directions are in its
+    logical frame.
 
     Examples
     --------

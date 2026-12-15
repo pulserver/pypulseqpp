@@ -114,8 +114,6 @@ def se2d(
         pulse at its midpoint. ``None`` is as short as possible.
     tr : float | None, default=0.5
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
@@ -135,9 +133,7 @@ def se2d(
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     sat1_normal_x, sat1_normal_y, sat1_normal_z : float, default=0.0
-        Normal of the first spatial saturation band along the physical
-        gradient axes. Normalised; not the zero vector for a band with a
-        thickness.
+        Normal of the first spatial saturation band along the physical gradient axes.
     sat1_position : float, default=0.0
         Centre of the first band along its normal, from the isocentre (m).
     sat1_thickness : float, default=0.0
@@ -162,6 +158,12 @@ def se2d(
         below one, a saturation band has a thickness and a zero normal or a
         negative thickness, or the TE or TR is shorter than the pulses and
         the readout take.
+
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``sat1_normal_x``: normalised; not the zero vector for a band with a thickness.
 
     Examples
     --------

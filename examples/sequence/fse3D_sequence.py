@@ -140,10 +140,8 @@ def fse3d(
     n_z : int, default=240
         Matrix size along the partition encode.
     te : float | None, default=0.028
-        Effective echo time (s): the echo the centre of k-space is read
-        at, rounded onto the echo grid. ``None`` is the first echo.
-        Meaningless under ``shuffling``. Under ``busse``, pass ``None`` and
-        prescribe the centre with ``busse_centre_echo`` instead.
+        Effective echo time (s): the echo the centre of k-space is read at, rounded onto
+        the echo grid.
     tr : float, default=1.8
         Repetition time (s), one per train.
     etl : int, default=45
@@ -157,9 +155,8 @@ def fse3d(
     ry, rz : int, default=1
         Undersampling along the phase and the partition encode.
     caipi_shift : int, default=0
-        CAIPIRINHA shift: partitions by which the lattice is displaced per
-        acquired line, in ``[0, rz)``.
-        Unused by ``shuffling``.
+        CAIPIRINHA shift: partitions by which the lattice is displaced per acquired
+        line, in ``[0, rz)``.
     partial_fourier_x : float, default=1.0
         Fraction of the echo acquired, in ``[0.75, 1]``. Truncates the samples
         before the echo.
@@ -167,14 +164,9 @@ def fse3d(
         Fraction of the phase- and partition-encode extent acquired, in
         ``[0.75, 1]``.
     n_dummy : int | None, default=None
-        Trains played without acquiring before the first. ``None`` is as many
-        as bring the longitudinal magnetisation to its steady state
-        (:func:`~pypulseqpp.sequences.steady_state_dummies`): the radial
-        order reads the centre of k-space in the first train acquired.
+        Trains played without acquiring before the first.
     excitation : {'slab', 'nonselective'}, default='slab'
-        Slab-selective or hard excitation. The refocusing pulses are hard
-        either way, crushed on the readout axis: spins outside the slab are
-        never excited, and hard pulses keep the echo spacing short.
+        Slab-selective or hard excitation.
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     esp : float | None, default=None
@@ -191,14 +183,9 @@ def fse3d(
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     ordering : {'radial', 'shuffling', 'busse_radial'}, default='radial'
-        ``'radial'`` reads the views in PCLO order after Ryden, the centre of k-space at
-        the TE echo; ``'busse_radial'`` is the basic Busse radius-then-angle order
-        with centre echo 0, so under ``busse`` set ``busse_centre_echo=0``;
-        ``'shuffling'`` uses complementary Poisson-disc echo assignment.
+        View order: PCLO radial, T2-shuffling Poisson disc, or Busse radius-then-angle.
     flip_modulation : {'constant', 'busse'}, default='constant'
-        Constant refocusing angles, or the prescribed-PSS Busse train. The
-        Busse train is designed with blochsim, which the ``design`` extra
-        installs.
+        Constant refocusing angles, or the prescribed-PSS Busse train.
     busse_minimum_angle_deg : float, default=25.0
         Minimum actual refocusing angle (degrees), under ``busse``.
     busse_centre_angle_deg : float, default=70.0
@@ -209,46 +196,24 @@ def fse3d(
         Leading unacquired refocusing pulses, additional to ``etl``, under
         ``busse``. They play in imaging, calibration and dummy trains.
     busse_centre_echo : int | None, default=None
-        Zero-based acquired echo index under ``busse``. ``None`` selects
-        ``(etl - 1) // 2``, or the nearest feasible echo to
-        ``busse_effective_te``. Startup precedes this index.
+        Zero-based acquired echo index under ``busse``.
     busse_effective_te : float | None, default=None
-        Requested contrast-equivalent TE (s). Selects the nearest feasible
-        acquired centre echo
-        (:func:`~pypulseqpp.select_busse_centre_echo`); the centre-angle
-        constraint follows the selected echo. ``None`` retains the midpoint
-        prescription; an explicit ``busse_centre_echo`` takes precedence.
-        The ``TE`` definition remains physical centre time; the achieved
-        reference contrast time is ``EffectiveEchoTime``. Requires ``busse``.
+        Requested contrast-equivalent TE (s).
     busse_initial_decay : float, default=1.3
         Initial exponential time constant, measured in echoes, under ``busse``.
     busse_optimize : bool, default=False
-        Fit the minimum, centre and maximum angle for low RF energy and a
-        narrow point-spread function of the actual view order
-        by :func:`~pypulseqpp.fit_busse_schedule` over ``DESIGN_T1_MS``,
-        ``DESIGN_T2_MS`` and ``DESIGN_B1_SCALES``. Each control moves at most
-        20 degrees, the maximum only down; the fit holds the effective TE of
-        the prescribed train within min(0.1 ms, 5 % ESP), its RF energy at
-        most the prescribed train's, and each B1 case's signed contrast
-        within 4.5 % of the prescribed. Requires ``busse`` and the ``design``
-        extra.
+        Fit the Busse control angles by :func:`~pypulseqpp.fit_busse_schedule`; needs
+        ``busse``.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
         Requested peak wave-encoding gradient amplitude (T/m); zero, the
         default, plays no wave. The slew rate may lower it.
     navigator : bool, default=False
-        Play three-plane spiral navigators after each train, as many as
-        the shortest TR holds up to ``NAVIGATOR_COUNT`` and at least one,
-        which the shortest TR holds. Under a system with a quiet time the
-        train ends on it before the navigators, and the closing delay
-        lengthens the one that ends them
-        (:meth:`~pypulseqpp.sequences.SpiralNavigator.train`).
+        Play three-plane spiral navigators after each train, as many as the shortest TR
+        holds up to ``NAVIGATOR_COUNT`` and at least one, which the shortest TR holds.
 
     Returns
     -------
@@ -265,6 +230,56 @@ def fse3d(
         train.
     ImportError
         If the Busse train is asked for without blochsim.
+
+    Notes
+    -----
+    ``te``: ``None`` is the first echo. Meaningless under ``shuffling``. Under
+    ``busse``, pass ``None`` and prescribe the centre with ``busse_centre_echo``
+    instead.
+
+    ``caipi_shift``: unused by ``shuffling``.
+
+    ``n_dummy``: ``None`` is as many as bring the longitudinal magnetisation to its
+    steady state (:func:`~pypulseqpp.sequences.steady_state_dummies`): the radial order
+    reads the centre of k-space in the first train acquired.
+
+    ``excitation``: the refocusing pulses are hard either way, crushed on the readout
+    axis: spins outside the slab are never excited, and hard pulses keep the echo
+    spacing short.
+
+    ``flip_modulation``: the Busse train is designed with blochsim, which the ``design``
+    extra installs.
+
+    ``busse_centre_echo``: ``None`` selects ``(etl - 1) // 2``, or the nearest feasible
+    echo to ``busse_effective_te``. Startup precedes this index.
+
+    ``busse_effective_te``: selects the nearest feasible acquired centre echo
+    (:func:`~pypulseqpp.select_busse_centre_echo`); the centre-angle constraint follows
+    the selected echo. ``None`` retains the midpoint prescription; an explicit
+    ``busse_centre_echo`` takes precedence. The ``TE`` definition remains physical
+    centre time; the achieved reference contrast time is ``EffectiveEchoTime``. Requires
+    ``busse``.
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
+
+    ``navigator``: under a system with a quiet time the train ends on it before the
+    navigators, and the closing delay lengthens the one that ends them
+    (:meth:`~pypulseqpp.sequences.SpiralNavigator.train`).
+
+    ``ordering``: ``'radial'`` follows Ryden, with the centre of k-space at the TE echo;
+    ``'busse_radial'`` has centre echo 0, so under ``busse`` set
+    ``busse_centre_echo=0``; ``'shuffling'`` uses complementary Poisson-disc echo
+    assignment.
+
+    ``busse_optimize``: the minimum, centre and maximum angle are fitted for low RF
+    energy and a narrow point-spread function of the actual view order, over
+    ``DESIGN_T1_MS``, ``DESIGN_T2_MS`` and ``DESIGN_B1_SCALES``. Each control moves at
+    most 20 degrees, the maximum only down; the fit holds the effective TE within
+    min(0.1 ms, 5 % ESP), the RF energy at most the prescribed train's, and each B1
+    case's signed contrast within 4.5 % of the prescribed. Requires the ``design``
+    extra.
+
 
     Examples
     --------

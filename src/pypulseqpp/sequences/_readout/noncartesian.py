@@ -93,10 +93,8 @@ class _RadialReadout(_ArmedReadout):
     gz : GradEvent, default=None
         Selection gradient played with ``rf``.
     gz_reph : GradEvent, default=None
-        Rephaser of ``gz``, left-aligned in the first block after the pulse
-        (the TE wait if there is one, else the prephaser block). Only on an
-        axis the shot rotation leaves unchanged: z for an in-plane acquisition,
-        none for a projection.
+        Rephaser of ``gz``, left-aligned in the first block after the pulse (the TE wait
+        if there is one, else the prephaser block).
     fov : float
         Isotropic in-plane field of view (m).
     matrix : int
@@ -143,13 +141,10 @@ class _RadialReadout(_ArmedReadout):
     gz_reph : GradEvent
         Its rephaser, if one was given.
     gx, gy : GradEvent
-        The spoke from prephaser through rewinder. ``gy`` is the same waveform
-        at zero amplitude, so a rotation always has a y event to fill. Lists
-        with one entry per angle when ``explicit``.
+        The spoke from prephaser through rewinder.
     gz_enc : GradEvent
-        Partition encode, ending where the readout starts, and its rewinder,
-        starting where it ends, as one waveform at ``+kmax``; scale it by
-        ``kz / kmax`` per partition. Its net area is zero. Stacks only.
+        Stacks only: partition encode and rewinder at ``+kmax``, net area zero; scale by
+        ``kz / kmax``.
     gz_spoil : GradEvent
         End-of-TR spoiler; present when ``spoiling_cycles`` is nonzero.
     adc : AdcEvent
@@ -157,10 +152,7 @@ class _RadialReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        ``wait_te`` is present only when ``te`` exceeds the minimum;
-        ``wait_tr`` when ``tr`` exceeds the duration of an arm's blocks: above
-        the minimum, or at it where the system's quiet time
-        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.
     echo_time : float
         Echo time from the RF centre to the centre crossing (s).
     echo_spacing : float
@@ -181,6 +173,21 @@ class _RadialReadout(_ArmedReadout):
     ValueError
         If a count is out of range, ``angles`` and ``explicit`` disagree, or
         ``te`` or ``tr`` is shorter than the module can achieve.
+
+    Notes
+    -----
+    ``gz_reph``: only on an axis the shot rotation leaves unchanged: z for an in-plane
+    acquisition, none for a projection.
+
+    ``gx``: ``gy`` is the same waveform at zero amplitude, so a rotation always has a y
+    event to fill. Lists with one entry per angle when ``explicit``.
+
+    ``gz_enc``: the encode ends where the readout starts and the rewinder starts where
+    it ends, as one waveform.
+
+    ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet
+    time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+
     """
 
     #: Set by the stack variants to the axis they encode partitions on.
@@ -551,13 +558,11 @@ class NonCartesianReadout(_ArmedReadout):
     gz_reph : GradEvent
         Its rephaser, if one was given.
     gx, gy : GradEvent
-        The prewinder, interleaf and rewinder as one waveform per axis, sampled
-        at the gradient raster centres. Lists with one entry per angle when
-        ``explicit``.
+        The prewinder, interleaf and rewinder as one waveform per axis, sampled at the
+        gradient raster centres.
     gz_enc : GradEvent
-        Partition encode, ending where the readout starts, and its rewinder,
-        starting where it ends, as one waveform at ``+kmax``; scale it by
-        ``kz / kmax`` per partition. Its net area is zero. Stacks only.
+        Stacks only: partition encode and rewinder at ``+kmax``, net area zero; scale by
+        ``kz / kmax``.
     gz_spoil : GradEvent
         End-of-TR spoiler; present when ``spoiling_cycles`` is nonzero.
     adc : AdcEvent
@@ -565,10 +570,7 @@ class NonCartesianReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        ``wait_te`` is present only when ``te`` exceeds the minimum;
-        ``wait_tr`` when ``tr`` exceeds the duration of an arm's blocks: above
-        the minimum, or at it where the system's quiet time
-        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.
     trajectory : NonCartesianGradient
         The interleaf, for its k-space path and timings.
     echo_time : float
@@ -589,6 +591,17 @@ class NonCartesianReadout(_ArmedReadout):
     ValueError
         If a count is out of range, ``angles`` and ``explicit`` disagree, or
         ``te`` or ``tr`` is shorter than the module can achieve.
+
+    Notes
+    -----
+    ``gx``: lists with one entry per angle when ``explicit``.
+
+    ``gz_enc``: the encode ends where the readout starts and the rewinder starts where
+    it ends, as one waveform.
+
+    ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet
+    time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+
 
     Examples
     --------
@@ -1011,15 +1024,18 @@ class _RosetteReadout(NonCartesianReadout):
     angular_frequency_ratio : float, default=3.0 / 5.0
         Angular over radial frequency, positive.
     echo_spacing_s : float, default=None
-        Mean centre-to-centre petal duration (s); the waveform is stretched to
-        it. ``None`` is the minimum the system limits allow, and a shorter
-        request is rejected.
+        Mean centre-to-centre petal duration (s); the waveform is stretched to it.
     oversampling : float, default=1.0
         ADC oversampling, at least 1.
     readout_bandwidth_hz : float, default=250000.0
         Requested ADC sampling rate (Hz); not the bandwidth per pixel.
     derate : bool, default=True
         Apply the package's system derates before solving.
+
+    Notes
+    -----
+    ``echo_spacing_s``: ``None`` is the minimum the system limits allow, and a shorter
+    request is rejected.
     """
 
     def init_module(
@@ -1249,9 +1265,8 @@ def _balanced_spoke(readout_area, readout_duration, system):
     pre_span, rew_span : float
         Durations of the prephaser and the rewinder (s).
     ramp_in, ramp_out : float
-        Time from the zero crossing that opens the readout lobe to the
-        plateau, and from the plateau to the zero crossing that closes it (s),
-        rounded up to the gradient raster.
+        Times (s) from zero to the readout plateau and back, rounded up to the gradient
+        raster.
     """
     amplitude = readout_area / readout_duration
     _, pre_times, pre_amplitudes = pp.make_extended_trapezoid_area(

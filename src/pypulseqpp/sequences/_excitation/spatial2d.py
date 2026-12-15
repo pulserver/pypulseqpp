@@ -36,9 +36,7 @@ class SpatialSelective2DExcitation(RfModule):
     target : numpy.ndarray, default=None
         Complex profile on the ``(matrix, matrix)`` grid, instead of a disc.
     n_interleaves : int, default=None
-        Spiral arms played. ``None`` samples excitation k-space at Nyquist;
-        fewer arms give a proportionally shorter pulse and a repeated disc
-        proportionally closer.
+        Spiral arms played.
     axes : sequence of str, default=('x', 'y')
         The two gradient channels the trajectory runs on.
     use : str, default='excitation'
@@ -64,6 +62,11 @@ class SpatialSelective2DExcitation(RfModule):
     ValueError
         If a size is out of range, ``target`` does not match ``matrix``, or the
         requested profile has no response on the trajectory.
+
+    Notes
+    -----
+    ``n_interleaves``: ``None`` samples excitation k-space at Nyquist; fewer arms give a
+    proportionally shorter pulse and a repeated disc proportionally closer.
 
     Examples
     --------

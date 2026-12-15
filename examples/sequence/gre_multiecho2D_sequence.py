@@ -84,8 +84,6 @@ def gre_multiecho2d(
         First echo time (s). ``None`` is as short as the readout admits.
     tr : float | None, default=0.25
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     n_echoes : int, default=4
         Echoes per excitation.
     readout_bandwidth_hz : float, default=250000.0
@@ -95,9 +93,7 @@ def gre_multiecho2d(
         Phase-encode undersampling: one line in every ``ry`` is acquired,
         the centre line among them.
     partial_fourier_x : float, default=1.0
-        Fraction of the echo acquired, in ``[0.75, 1]``. Truncates the
-        samples before the echo, which shortens the minimum TE. A bipolar
-        train needs a full echo.
+        Fraction of the echo acquired, in ``[0.75, 1]``.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
         Truncates the lines before the centre.
@@ -110,13 +106,10 @@ def gre_multiecho2d(
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     echo_spacing : float | None, default=None
-        Echo spacing (s). ``None`` is as short as the readout admits; a
-        longer one adds a delay after every echo but the last, following
-        the flyback rewinder of a monopolar train.
+        Echo spacing (s).
     flyback : bool, default=True
-        Monopolar echo train, rewound after every echo but the last so
-        every echo is read the same way; off, a bipolar train. A bipolar
-        train has a shorter echo spacing and reads even echoes backwards.
+        Monopolar echo train, rewound after every echo but the last so every echo is
+        read the same way; off, a bipolar train.
 
     Returns
     -------
@@ -130,6 +123,20 @@ def gre_multiecho2d(
         below one, the echo spacing is shorter than the readout admits, a
         bipolar train is given a partial echo or an odd sample count, or
         the TR cannot hold one slice.
+
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``partial_fourier_x``: truncates the samples before the echo, which shortens the
+    minimum TE. A bipolar train needs a full echo.
+
+    ``echo_spacing``: ``None`` is as short as the readout admits; a longer one adds a
+    delay after every echo but the last, following the flyback rewinder of a monopolar
+    train.
+
+    ``flyback``: a bipolar train has a shorter echo spacing and reads even echoes
+    backwards.
 
     Examples
     --------

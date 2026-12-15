@@ -68,8 +68,7 @@ class SpatialSelectiveExcitation(RfModule):
         ``system.max_b1`` requires.
     stopband_edge : float
         Where the profile reaches its stopband, as a multiple of the selected
-        half-width: tissue beyond ``stopband_edge * slice_thickness`` is not
-        excited.
+        half-width: tissue beyond ``stopband_edge * slice_thickness`` is not excited.
 
     Raises
     ------

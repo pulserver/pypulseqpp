@@ -61,22 +61,17 @@ def se_radial2d(
     slice_spacing : float, default=0.0
         Gap between adjacent slices (m); zero is contiguous.
     te : float | None, default=None
-        Echo time (s), excitation centre to the spoke's centre crossing,
-        with the refocusing pulse at its midpoint. ``None`` is as short as
-        possible.
+        Echo time (s), excitation centre to the spoke's centre crossing, with the
+        refocusing pulse at its midpoint.
     tr : float | None, default=0.5
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one spoke in every ``ry`` of the Nyquist set
         is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first spoke's angle, before each
-        packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first spoke's angle, before each packet.
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
 
@@ -90,6 +85,15 @@ def se_radial2d(
     ValueError
         If ``ry`` is below one, or the TE or TR is shorter than the pulses
         and the readout take.
+
+    Notes
+    -----
+    ``te``: ``None`` is as short as possible.
+
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
 
     Examples
     --------

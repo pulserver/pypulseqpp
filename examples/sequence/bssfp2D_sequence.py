@@ -261,53 +261,36 @@ def bssfp2d(
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
     n_phases : int, default=25
-        Frames. Without gating, the times each slice's k-space is acquired
-        back to back, a free-running dynamic series; under ``prospective``
-        gating, the cardiac phases each heartbeat acquires. Unused under
-        ``retrospective`` gating, where the heartbeat sets the cycles.
+        Frames.
     n_dummy : int | None, default=None
-        Repetitions played without acquiring at the start of each slice, the
-        first ``CATALYST_RAMP`` of them its catalyst ramp. ``None`` is as many
-        as bring the balanced steady state within ``STEADY_STATE_TOLERANCE``
-        (:func:`~pypulseqpp.sequences.steady_state_dummies` at
-        ``BALANCED_T2_S``), at most one
-        heartbeat under ``retrospective`` gating, or
-        :data:`PROSPECTIVE_DUMMIES` under ``prospective`` gating.
+        Repetitions played without acquiring at the start of each slice, the first
+        ``CATALYST_RAMP`` of them its catalyst ramp.
     readout_oversampling : float, default=1.0
         Readout oversampling factor, at least one.
     n_acs_y : int, default=24
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     gating : {'none', 'retrospective', 'prospective'}, default='none'
-        No gating; each segment cycled over one heartbeat; or each slice
-        triggered once and every nominal heartbeat acquired once per cardiac
-        phase.
+        No gating; each segment cycled over one heartbeat; or each slice triggered once
+        and every nominal heartbeat acquired once per cardiac phase.
     heart_rate_bpm : float, default=60.0
         Nominal heart rate (beats per minute) the segments are timed to.
     views_per_segment : int, default=12
         Phase-encode lines per segment, one segment per heartbeat. Unused
         without gating.
     trigger_delay : float, default=0.0
-        Time from a slice's prospective trigger to its first excitation's
-        place in its first heartbeat, played as repetitions that do not
-        acquire, to the nearest repetition (s).
+        Delay (s) from a slice's trigger to its first excitation, rounded to whole
+        repetitions.
     trigger_window : float, default=0.0
-        Time at the end of each nominal heartbeat left free for the next
-        trigger under ``prospective`` gating (s). Zero triggers each slice
-        once; more triggers every heartbeat.
+        Time at the end of each nominal heartbeat left free for the next trigger under
+        ``prospective`` gating (s).
     trigger_channel : {'physio1', 'physio2'}, default='physio1'
         Physiological signal a prospective trigger waits for.
     ordering : {'sequential', 'golden'}, default='sequential'
-        Phase-encode order of a free-running series: the lines in k-space
-        order, calibration first, once a frame; or every line of the grid in
-        the order of :func:`~pypulseqpp.make_loop_order`, ``'golden'``, ``ry`` and ``n_acs_y`` then
-        unused; or the central ``phase_resolution`` of the lines, every
-        ``ry``-th of them a frame, interleaved across ``ry`` frames,
-        ``n_acs_y`` then unused. Unused with gating.
+        Phase-encode order of a free-running series; unused with gating.
     phase_resolution : float, default=1.0
-        Fraction of the phase-encode lines, about the centre, an
-        ``interleaved`` series acquires; the rest of k-space is left
-        empty. Unused with other orderings.
+        Fraction of the phase-encode lines, about the centre, an ``interleaved`` series
+        acquires; the rest of k-space is left empty.
 
     Returns
     -------
@@ -322,6 +305,32 @@ def bssfp2d(
         negative or not shorter than the heartbeat, ``partial_fourier_y`` is outside
         ``[0.75, 1]``, a count is below one, a prospective heartbeat cannot
         hold its phases, or the TR is shorter than the balanced repetition.
+
+    Notes
+    -----
+    ``n_phases``: without gating, the times each slice's k-space is acquired back to
+    back, a free-running dynamic series; under ``prospective`` gating, the cardiac
+    phases each heartbeat acquires. Unused under ``retrospective`` gating, where the
+    heartbeat sets the cycles.
+
+    ``n_dummy``: ``None`` is as many as bring the balanced steady state within
+    ``STEADY_STATE_TOLERANCE`` (:func:`~pypulseqpp.sequences.steady_state_dummies` at
+    ``BALANCED_T2_S``), at most one heartbeat under ``retrospective`` gating, or
+    :data:`PROSPECTIVE_DUMMIES` under ``prospective`` gating.
+
+    ``trigger_window``: zero triggers each slice once; more triggers every heartbeat.
+
+    ``phase_resolution``: unused with other orderings.
+
+    ``trigger_delay``: it is played as repetitions that do not acquire, in the slice's
+    first heartbeat.
+
+    ``ordering``: ``'sequential'`` reads the lines in k-space order, calibration first,
+    once a frame. ``'golden'`` reads every line of the grid in the order of
+    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused. Otherwise
+    the central ``phase_resolution`` of the lines, every ``ry``-th of them a frame,
+    interleaved across ``ry`` frames, ``n_acs_y`` then unused.
+
 
     Examples
     --------

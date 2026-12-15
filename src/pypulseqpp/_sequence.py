@@ -144,9 +144,8 @@ class Sequence:
         Duration of each block in seconds, keyed by 1-based block index.
         Assigning an entry changes the stored block duration.
     block_events : dict[int, NDArray[np.int32]]
-        Event IDs of each block, keyed by 1-based block index: delay, RF,
-        gx, gy, gz, ADC and extension. The delay column is zero for Pulseq
-        1.5. Reading it allocates a dictionary for all blocks.
+        Event IDs of each block, keyed by 1-based block index: delay, RF, gx, gy, gz,
+        ADC and extension.
     definitions : dict[str, Any]
         The definitions written to the `[DEFINITIONS]` section.
     grad_raster_time : float
@@ -159,9 +158,7 @@ class Sequence:
         Block duration raster in seconds; every block duration is a whole
         number of these.
     version_major : int
-        Major version of the Pulseq format the sequence is held as. A file
-        older than 1.5 is converted as it is read, so this is the format of
-        the sequence in memory, not the version its file declared.
+        Major version of the Pulseq format the sequence is held as.
     version_minor : int
         Minor version of the format the sequence is held as.
     version_revision : int
@@ -173,6 +170,14 @@ class Sequence:
         Format that file was written in, ``'text'`` or ``'bin'``.
     signature_value : str | None
         The signature itself.
+
+    Notes
+    -----
+    ``block_events``: the delay column is zero for Pulseq 1.5. Reading it allocates a
+    dictionary for all blocks.
+
+    ``version_major``: a file older than 1.5 is converted as it is read, so this is the
+    format of the sequence in memory, not the version its file declared.
 
     Examples
     --------
@@ -308,9 +313,8 @@ class Sequence:
         Parameters
         ----------
         *events
-            Any mixture of RF, gradient, ADC, delay, label, trigger,
-            rotation, RF shim and soft delay events. A bare delay sets a
-            floor on the block's duration.
+            Any mixture of RF, gradient, ADC, delay, label, trigger, rotation, RF shim
+            and soft delay events.
 
         Returns
         -------
@@ -321,6 +325,9 @@ class Sequence:
         -----
         The block lasts as long as its longest event, rounded up onto the
         block duration raster.
+
+        ``*events``: a bare delay sets a floor on the block's duration.
+
 
         Examples
         --------
@@ -433,9 +440,8 @@ class Sequence:
         num_blocks : int
             How many blocks there are.
         event_count : NDArray[np.float64]
-            How many blocks carry an event in each column of the block
-            table, in upstream's column order: delay, RF, the three
-            gradient axes, ADC, extension.
+            How many blocks carry an event in each column of the block table, in
+            upstream's column order: delay, RF, the three gradient axes, ADC, extension.
 
         Examples
         --------
@@ -813,9 +819,8 @@ class Sequence:
             Value of each label before the first block evaluated. A label
             named here is reported whether or not the blocks touch it.
         evolution : {'none', 'blocks', 'adc', 'label'}, default='none'
-            Where to record a value: at the end, at every block, at every
-            block that acquires, or at every block that sets or increments
-            one.
+            Where to record a value: at the end, at every block, at every block that
+            acquires, or at every block that sets or increments one.
         time_range : Sequence[float], default=None
             Two times in seconds; only the blocks they touch are walked.
         block_range : Sequence[int], default=None
@@ -824,14 +829,16 @@ class Sequence:
         Returns
         -------
         dict[str, int | np.int32 | NDArray[np.int32]]
-            Label names mapped to their recorded values. Values are arrays if
-            any label has more than one recorded value; otherwise they are
-            scalars, with zero for an empty record.
+            Label names mapped to their recorded values.
 
         Notes
         -----
         Labels retain their values until set or incremented. For a partial range,
         ``init`` supplies the incoming state; preceding blocks are not evaluated.
+
+        Return value: values are arrays if any label has more than one recorded
+        value; otherwise they are scalars, with zero for an empty record.
+
 
         Examples
         --------
@@ -928,9 +935,8 @@ class Sequence:
         Returns
         -------
         NDArray[np.int32]
-            ``(n, 2)``: the first and last 1-based block of each section,
-            both included, in block order; empty when no block sets either
-            label to 1.
+            ``(n, 2)``: the first and last 1-based block of each section, both included,
+            in block order; empty when no block sets either label to 1.
 
         Raises
         ------
@@ -1004,16 +1010,12 @@ class Sequence:
             Two 1-based block indices. Not with ``time_range``.
         compat : bool, default=True
             Return upstream's five values, which a drop-in caller unpacks.
-            False returns a named result covering all seven Pulseq RF uses,
-            which those five values cannot carry.
 
         Returns
         -------
         tuple | WaveformsAndTimes
-            With ``compat``: ``(wave_data, tfp_excitation, tfp_refocusing,
-            t_adc, fp_adc)``. Otherwise a named result whose ``waveforms``,
-            ``rf`` and ``adc`` carry every RF use tag, per-sample ADC phases
-            and the 1-based block each pulse and sample belongs to.
+            With ``compat``: ``(wave_data, tfp_excitation, tfp_refocusing, t_adc,
+            fp_adc)``.
 
         Notes
         -----
@@ -1021,6 +1023,14 @@ class Sequence:
         (Hz/m); the optional RF channel is complex with amplitude in Hz. Block
         rotations are applied. A time range keeps times measured from the
         start of the scan; a block range restarts them at its first block.
+
+        ``compat``: false returns a named result covering all seven Pulseq RF uses,
+        which those five values cannot carry.
+
+        Return value: otherwise a named result whose
+        ``waveforms``, ``rf`` and ``adc`` carry every RF use tag, per-sample ADC phases
+        and the 1-based block each pulse and sample belongs to.
+
 
         Examples
         --------
@@ -1056,9 +1066,13 @@ class Sequence:
         Returns
         -------
         list[NDArray]
-            One ``(2, n)`` array of time over amplitude per axis, empty where
-            an axis plays nothing, then the RF channel when asked for; the
-            first value `waveforms_and_times` returns.
+            One ``(2, n)`` time-amplitude array per axis, then the RF channel when asked
+            for.
+
+        Notes
+        -----
+        Return value: an axis that plays nothing gives an empty array. This is
+        the first value `waveforms_and_times` returns.
 
         Examples
         --------
@@ -1096,10 +1110,8 @@ class Sequence:
         Returns
         -------
         NDArray[np.float64]
-            ``(2, n)`` samples, from the start of the first block played, with
-            ``n = floor(duration * sample_rate) + 1`` for the duration of the
-            blocks played, scaled so that the largest magnitude is 0.95.
-            :func:`~pypulseqpp.gradient_sound` states the channels and the filter.
+            ``(2, n)`` stereo samples from the start of the first block played, peak
+            magnitude 0.95.
 
         Raises
         ------
@@ -1113,6 +1125,11 @@ class Sequence:
         rotation. With ``block_range``, the audio lasts as long as the blocks
         in the range; MATLAB Pulseq's lasts as long as the whole sequence,
         with silence after the range.
+
+        Return value: ``n = floor(duration * sample_rate) + 1`` for the
+        duration of the blocks played. :func:`~pypulseqpp.gradient_sound` states the
+        channels and the filter.
+
 
         Examples
         --------
@@ -1188,10 +1205,13 @@ class Sequence:
         -------
         tuple | RfTimes
             With ``compat``: ``(t_excitation, fp_excitation, t_refocusing,
-            fp_refocusing)``. A pulse whose row records no use is counted as
-            an excitation, as upstream counts it. Otherwise a named result
-            carrying ``t``, ``freq_offset``, ``phase_offset``, ``use`` and
-            ``block`` for every pulse.
+            fp_refocusing)``.
+
+        Notes
+        -----
+        Return value: a pulse whose row records no use is counted as an
+        excitation, as upstream counts it. Otherwise a named result carrying ``t``,
+        ``freq_offset``, ``phase_offset``, ``use`` and ``block`` for every pulse.
 
         Examples
         --------
@@ -1276,10 +1296,8 @@ class Sequence:
         block_range : Sequence[int], default=None
             Two 1-based block indices; only those blocks are followed.
         readouts : Sequence[int], default=None
-            Half-open range ``(first, stop)`` of 0-based readout indices, in
-            the order of :meth:`adc_echoes`. Only those readouts' samples are
-            returned, at the positions the whole sequence gives them. Not with
-            ``block_range``; see Notes.
+            Half-open range ``(first, stop)`` of 0-based readout indices, in the order
+            of :meth:`adc_echoes`.
 
         Returns
         -------
@@ -1299,6 +1317,10 @@ class Sequence:
         recorded) and does not acquire. A trajectory delay that moves an
         earlier block's gradient past that pulse's centre is therefore not
         seen.
+
+        ``readouts``: only those readouts' samples are returned, at the positions the
+        whole sequence gives them. Not with ``block_range``; see Notes.
+
 
         Examples
         --------
@@ -1329,12 +1351,15 @@ class Sequence:
         Returns
         -------
         AdcEchoes
-            ``moving`` is true along an axis where the readout's k-space spans
-            more than 1e-6 of its widest span. The fields ``start``, ``path``,
-            ``paths``, ``rotation`` and ``rotations`` are None when an RF pulse
-            that excites or refocuses, or has no use recorded, plays in a block
-            that acquires, or when more than one readout in 16 has a path of
-            its own.
+            ``moving`` is true along an axis where the readout's k-space spans more than
+            1e-6 of its widest span.
+
+        Notes
+        -----
+        Return value: the fields ``start``, ``path``, ``paths``, ``rotation`` and
+        ``rotations`` are None when an RF pulse that excites or refocuses, or has no use
+        recorded, plays in a block that acquires, or when more than one readout in 16
+        has a path of its own.
 
         Examples
         --------
@@ -1444,9 +1469,7 @@ class Sequence:
         block_range : Sequence[int], default=None
             First and last block, 1-based and inclusive; all by default.
         window_duration : float, default=None
-            Seconds. Energy, mean power and rms are then the largest over
-            windows this long, each starting at a block and rounded up to the
-            whole blocks it overlaps, and are divided by it.
+            Seconds.
 
         Returns
         -------
@@ -1471,6 +1494,11 @@ class Sequence:
         summed in whole picoseconds for that comparison. MATLAB Pulseq counts
         that block too whenever its floating-point sum of the durations does
         not exceed the window.
+
+        ``window_duration``: energy, mean power and rms are then the largest over
+        windows this long, each starting at a block and rounded up to the whole blocks
+        it overlaps, and are divided by it.
+
 
         Examples
         --------
@@ -1541,19 +1569,21 @@ class Sequence:
         Returns
         -------
         dict[str, Any]
-            ``num_blocks``, ``event_count`` and ``libraries``; ``duration``,
-            ``TE`` and ``TR`` in seconds; ``flip_angles_deg``;
-            ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and
-            ``max_slew_rate`` (Hz/m/s and T/m/s), each per axis and as a
-            vector magnitude, after each block's rotation; and ``timing_ok``
-            with ``timing_error_report``.
-            A sequence whose encoding visits more than one position also
-            carries ``dimensions``, ``spatial_resolution_mm``,
-            ``repetitions`` and ``is_cartesian``.
+            Counts, timing, flip angles, k-space coverage and gradient peaks; keys in
+            Notes.
 
         Notes
         -----
         Runs `check_timing`, which may record TotalDuration.
+
+        Return value: keys ``num_blocks``, ``event_count`` and ``libraries``;
+        ``duration``, ``TE`` and ``TR`` in seconds; ``flip_angles_deg``;
+        ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and ``max_slew_rate``
+        (Hz/m/s and T/m/s), each per axis and as a vector magnitude, after each block's
+        rotation; and ``timing_ok`` with ``timing_error_report``. A sequence whose
+        encoding visits more than one position also carries ``dimensions``,
+        ``spatial_resolution_mm``, ``repetitions`` and ``is_cartesian``.
+
 
         Examples
         --------
@@ -1727,9 +1757,8 @@ class Sequence:
         Returns
         -------
         RfInstances
-            ``definitions``, numbered in order of first play; ``definition``,
-            the one each instance plays; and ``amplitude``, each instance's
-            RF amplitude over that of its definition's base instance.
+            Distinct RF definitions, the definition each instance plays and its relative
+            amplitude.
 
         Raises
         ------
@@ -1755,6 +1784,11 @@ class Sequence:
         channel as :func:`split_ptx_pulse` splits it. An RF shim multiplies
         channel ``c`` by its complex weight ``s_c``, and a single-transmit
         pulse is played on every channel of its shim.
+
+        Return value: ``definitions`` are numbered in order of first play;
+        ``definition`` is the one each instance plays; ``amplitude`` is each instance's
+        RF amplitude over that of its definition's base instance.
+
 
         Examples
         --------
@@ -1796,10 +1830,13 @@ class Sequence:
         Returns
         -------
         GradientStatistics
-            ``peak_slew``, the steepest slew rate in Hz/m/s; ``energy``, the
-            integral of the squared gradient in (Hz/m)^2 s; and
-            ``slew_energy``, the integral of the squared slew rate in
-            (Hz/m/s)^2 s; each ``(g,)``.
+            Per-gradient ``(g,)`` arrays ``peak_slew``, ``energy`` and ``slew_energy``.
+
+        Notes
+        -----
+        Return value: ``peak_slew`` is the steepest slew rate (Hz/m/s);
+        ``energy`` the integral of the squared gradient ((Hz/m)^2 s); ``slew_energy``
+        the integral of the squared slew rate ((Hz/m/s)^2 s).
 
         Examples
         --------
@@ -1920,10 +1957,7 @@ class Sequence:
         Returns
         -------
         list
-            The scan in play order. Each item is a block definition id, as
-            :meth:`block_definitions` numbers it, or a loop: a pair
-            ``(body, count)`` whose ``body`` is a list of the same form,
-            played ``count`` times. Empty when the sequence has no blocks.
+            The scan in play order.
 
         Notes
         -----
@@ -1940,6 +1974,11 @@ class Sequence:
         length of a pure delay vary from one iteration to the next. The loops
         are checked to play the block definitions back. Nothing is written
         into the sequence.
+
+        Return value: each item is a block definition id, as :meth:`block_definitions`
+        numbers it, or a loop: a pair ``(body, count)`` whose ``body`` is a list of the
+        same form, played ``count`` times. Empty when the sequence has no blocks.
+
 
         Examples
         --------
@@ -2071,10 +2110,8 @@ class Sequence:
         error_report : list[str]
             One line per inconsistency found; empty when there is none.
         limits : list[dict | None]
-            Per numeric id, None if unused, else a dict with the default
-            (``'def'``), the hint (``'hint'``), the first block it was derived
-            from (``'blk'``) and the range of values that keep the block
-            duration non-negative (``'min'``, ``'max'``).
+            Per numeric id, None if unused, else a dict with keys ``'def'``, ``'hint'``,
+            ``'blk'``, ``'min'``, ``'max'``.
 
         Raises
         ------
@@ -2085,6 +2122,11 @@ class Sequence:
         -----
         UserWarning
             If the numeric ids are not contiguous.
+
+        Notes
+        -----
+        ``limits``: the keys hold the default, the hint, the first block the value was
+        derived from, and the range of values that keep the block duration non-negative.
 
         Examples
         --------
@@ -2214,9 +2256,8 @@ class Sequence:
         Returns
         -------
         int | tuple[int, list[int]]
-            A trapezoid's row id on its own; an arbitrary waveform's row id
-            with its waveform and time shape ids, the way the toolboxes
-            report them.
+            A trapezoid's row id on its own; an arbitrary waveform's row id with its
+            waveform and time shape ids, the way the toolboxes report them.
         """
         stored = self._register(event, ("grad",), "register_grad_event", "a gradient")
         return (stored["id"], stored["shapes"]) if stored["shapes"] else stored["id"]
@@ -2467,9 +2508,7 @@ class Sequence:
         gamma : float, default=None
             Gyromagnetic ratio in Hz/T; the sequence's system's when None.
         field : float, default=None
-            Main field strength in T; the sequence's system's ``B0`` when
-            None. With ``gamma``, resolves ppm offsets as
-            :func:`pypulseqpp.calc_absolute_offsets` does.
+            Main field strength in T; the sequence's system's ``B0`` when None.
 
         Returns
         -------
@@ -2485,6 +2524,11 @@ class Sequence:
         -----
         UserWarning
             When soft delays are omitted.
+
+        Notes
+        -----
+        ``field``: with ``gamma``, resolves ppm offsets as
+        :func:`pypulseqpp.calc_absolute_offsets` does.
 
         Examples
         --------
@@ -2543,13 +2587,10 @@ class Sequence:
         Parameters
         ----------
         file_path : str | os.PathLike[str] | typing.BinaryIO
-            The file to read, or a binary file object whose ``read()``
-            returns its contents, such as :class:`io.BytesIO` over bytes
-            received without a file.
+            The file to read, or a binary file object whose ``read()`` returns its
+            contents, such as :class:`io.BytesIO` over bytes received without a file.
         detect_rf_use : bool, default=False
-            Assign a use to each RF event without one, as
-            :meth:`detect_rf_use` does. Files before revision 1.5.0 record no
-            use.
+            Assign a use to each RF event without one, as :meth:`detect_rf_use` does.
         remove_duplicates : bool, default=True
             Collapse identical library rows after reading.
         verify : bool, default=False
@@ -2569,6 +2610,10 @@ class Sequence:
         UserWarning
             If ``detect_rf_use`` is set and every pulse in the file already
             records what it is for.
+
+        Notes
+        -----
+        ``detect_rf_use``: files before revision 1.5.0 record no use.
 
         Examples
         --------
@@ -2707,8 +2752,6 @@ class Sequence:
             The first and last block to draw, 1-based and inclusive.
         tr_range : Sequence[int], default=None
             The first and last repetition to draw, 1-based and inclusive.
-            A repetition is the period of the block definition stream from
-            the first block; a sequence that does not repeat is one.
 
         Returns
         -------
@@ -2734,6 +2777,10 @@ class Sequence:
         The ignored parameters are upstream's, accepted so a script written
         for it runs: SeqEyes draws units, labels and block edges its own way,
         from its own settings.
+
+        ``tr_range``: a repetition is the period of the block definition stream from the
+        first block; a sequence that does not repeat is one.
+
 
         Examples
         --------
@@ -2808,13 +2855,9 @@ class Sequence:
         rf_plot : {'abs', 'real', 'imag'}, default='abs'
             Which part of the RF waveform to draw.
         tr : int, default=None
-            1-based repetition to draw solid. By default, the one that
-            acquires the most ADC blocks, ties broken by the largest gradient
-            excursion on the axes that differ between repetitions.
+            1-based repetition to draw solid.
         max_underlays : int, default=16
-            At most this many repetitions, evenly spaced, are drawn underneath,
-            together with those in which each axis reaches its most negative and
-            most positive value; 0 draws none.
+            Most repetitions drawn underneath, evenly spaced; 0 draws none.
         underlay_color : str | tuple[float, ...], default=None
             A Matplotlib colour. The package's muted ink by default.
         ax : matplotlib.axes.Axes, default=None
@@ -2823,16 +2866,25 @@ class Sequence:
         Returns
         -------
         SimpleNamespace
-            ``diagram``, the :class:`mrsd.Diagram`, whose ``annotate`` and
-            ``interval`` add labels; ``tr``, the repetition drawn solid, and
-            ``underlays``, those drawn underneath, 1-based (``None`` and
-            empty for a ``time_range``).
+            ``diagram`` (:class:`mrsd.Diagram`), ``tr`` (repetition drawn solid) and
+            ``underlays`` (1-based).
 
         Notes
         -----
         Repetitions are those of :meth:`repetition`, or the range declared by
         the ``PlotTRsize`` and ``PlotTRstart`` definitions when present; a
         sequence that does not repeat is one repetition, drawn whole.
+
+        ``tr``: by default, the one that acquires the most ADC blocks, ties broken by
+        the largest gradient excursion on the axes that differ between repetitions.
+
+        ``max_underlays``: the repetitions in which each axis reaches its most negative
+        and most positive value are drawn as well.
+
+        Return value: ``annotate`` and ``interval`` of the diagram add
+        labels. With a ``time_range``, ``tr`` is ``None`` and ``underlays`` empty.
+
+
 
         Examples
         --------
@@ -2957,9 +3009,8 @@ class Sequence:
         Returns
         -------
         dict[str, int]
-            ``repeats``, ``blocks_before`` and ``blocks_after``, and the number
-            of blocks of one pass whose ``ONCE`` is 1, 0 and 2:
-            ``prep_blocks``, ``body_blocks`` and ``cooldown_blocks``.
+            ``repeats``, ``blocks_before``, ``blocks_after``, ``prep_blocks``,
+            ``body_blocks``, ``cooldown_blocks``.
 
         Raises
         ------
@@ -2969,6 +3020,11 @@ class Sequence:
             If a block's ``ONCE`` is outside 0, 1 and 2, if ``repeats`` exceeds
             1 and no block plays on every repetition, or if the scan already
             writes ``label``.
+
+        Notes
+        -----
+        Return value: the last three count the blocks of one pass whose ``ONCE`` is
+        1, 0 and 2.
 
         Examples
         --------

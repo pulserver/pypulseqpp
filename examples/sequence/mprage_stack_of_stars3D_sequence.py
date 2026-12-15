@@ -101,9 +101,8 @@ def mprage_stack_of_stars3d(
         Spacing of successive spoke excitations (s). ``None`` is as short
         as the readout admits.
     ti : float | None, default=0.9
-        Inversion time (s), from the inversion pulse's centre to the first
-        spoke's excitation. ``None`` is as short as the inversion module
-        admits.
+        Inversion time (s), from the inversion pulse's centre to the first spoke's
+        excitation.
     tr : float | None, default=8.0
         Inversion-to-inversion interval (s). ``None`` leaves one raster of
         recovery after the train.
@@ -131,9 +130,8 @@ def mprage_stack_of_stars3d(
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     navigator : bool, default=False
-        Play three-plane spiral navigators in the recovery after each
-        shot, as many as it holds up to ``NAVIGATOR_COUNT`` and at least
-        one, which the shortest TR holds.
+        Play three-plane spiral navigators in each shot's recovery, up to
+        ``NAVIGATOR_COUNT``.
 
     Returns
     -------
@@ -147,6 +145,13 @@ def mprage_stack_of_stars3d(
         undersampling factor is below one, ``partial_fourier_z`` is outside
         ``[0.75, 1]``, or the TE, the spacing, the TI or the TR is shorter
         than the shot takes.
+
+    Notes
+    -----
+    ``ti``: ``None`` is as short as the inversion module admits.
+
+    ``navigator``: at least one is played, which the shortest TR holds.
+
 
     Examples
     --------

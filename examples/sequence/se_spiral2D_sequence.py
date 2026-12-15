@@ -70,22 +70,17 @@ def se_spiral2d(
     slice_spacing : float, default=0.0
         Gap between adjacent slices (m); zero is contiguous.
     te : float | None, default=None
-        Echo time (s), excitation centre to the start of the outward path,
-        with the refocusing pulse at its midpoint. ``None`` is as short as
-        possible.
+        Echo time (s), excitation centre to the start of the outward path, with the
+        refocusing pulse at its midpoint.
     tr : float | None, default=0.5
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one interleaf in every ``ry`` of the
         ``n_shots`` is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first interleaf's angle, before
-        each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first interleaf's angle, before each packet.
     n_shots : int, default=16
         Interleaves that sample the centre of k-space at Nyquist.
     density : {'constant', 'variable', 'dual'}, default='constant'
@@ -108,6 +103,15 @@ def se_spiral2d(
         If ``density`` is unknown, ``ry`` or ``periphery_undersampling`` is
         below one, or the TE or TR is shorter than the pulses and the
         readout take.
+
+    Notes
+    -----
+    ``te``: ``None`` is as short as possible.
+
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
 
     Examples
     --------

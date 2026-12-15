@@ -155,16 +155,10 @@ class FatSaturation(RfModule):
     flip_angle_deg : float, default=110.0
         Saturation flip angle (degrees).
     bandwidth_hz : float or None, default=None
-        Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0``
-        when not given. The pulse lasts ``time_bw_product / bandwidth_hz``,
-        rounded up to an even number of RF raster samples, and is lengthened
-        at its flip angle and time-bandwidth product while it peaks above the
-        derated ``system.max_b1``, down to a passband of
-        ``min_bandwidth_hz``, where it is kept above the limit.
+        Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0`` when not
+        given.
     min_bandwidth_hz : float or None, default=None
-        Narrowest passband a peak-B1 limit lengthens the pulse to (Hz);
-        ``FAT_SAT_MIN_BANDWIDTH_PPM`` of ``system.B0`` when not given, and
-        never wider than ``bandwidth_hz``.
+        Narrowest passband (Hz) a peak-B1 limit lengthens the pulse to.
     time_bw_product : float, default=2.0
         Time-bandwidth product.
     spoiling_cycles : float, default=4.0
@@ -189,6 +183,17 @@ class FatSaturation(RfModule):
     ValueError
         If a bandwidth, time-bandwidth product or voxel size is not positive,
         or ``spoiling_cycles`` is not positive.
+
+    Notes
+    -----
+    ``bandwidth_hz``: the pulse lasts ``time_bw_product / bandwidth_hz``, rounded up to
+    an even number of RF raster samples, and is lengthened at its flip angle and
+    time-bandwidth product while it peaks above the derated ``system.max_b1``, down to a
+    passband of ``min_bandwidth_hz``, where it is kept above the limit.
+
+    ``min_bandwidth_hz``: ``FAT_SAT_MIN_BANDWIDTH_PPM`` of ``system.B0`` when not given,
+    and never wider than ``bandwidth_hz``.
+
 
     Examples
     --------
@@ -304,13 +309,10 @@ class FatInversion(RfModule):
     bandwidth_ppm : float, default=FAT_INVERSION_BANDWIDTH_PPM
         Inverted band (ppm of ``system.B0``).
     duration_s : float or None, default=None
-        Pulse duration (s); ``FAT_INVERSION_DURATION_BANDWIDTH`` over the band
-        in Hz when not given, rounded up to an even number of RF raster
-        samples.
+        Pulse duration (s); ``FAT_INVERSION_DURATION_BANDWIDTH`` over the band in Hz
+        when not given, rounded up to an even number of RF raster samples.
     adiabaticity : float, default=4.0
-        Margin over the adiabatic condition at nominal B1. The inversion
-        holds down to about ``1 / sqrt(adiabaticity)`` of nominal B1; RF
-        energy grows in proportion.
+        Margin over the adiabatic condition at nominal B1.
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
     voxel_size_m : float, default=0.001
@@ -336,6 +338,11 @@ class FatInversion(RfModule):
     ValueError
         If the band, duration, adiabaticity, spoiling or voxel size is not
         positive.
+
+    Notes
+    -----
+    ``adiabaticity``: the inversion holds down to about ``1 / sqrt(adiabaticity)`` of
+    nominal B1; RF energy grows in proportion.
 
     Examples
     --------

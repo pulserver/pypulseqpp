@@ -68,15 +68,18 @@ def allowed_frequency(
     Returns
     -------
     float
-        ``frequency`` itself when it clears every band, otherwise the
-        frequency that puts the lowest offending harmonic ``margin`` below the
-        band it falls in, lowered again until no harmonic falls in any band.
+        ``frequency`` if it clears every band, else the next lower frequency that does.
 
     Raises
     ------
     ValueError
         If ``frequency`` is not positive, or no positive frequency below it
         clears the bands.
+
+    Notes
+    -----
+    Return value: the lowest offending harmonic is put ``margin`` below the band it
+    falls in, and the frequency lowered again until no harmonic falls in any band.
 
     Examples
     --------
@@ -185,12 +188,14 @@ def pns_limited_slew(
     Returns
     -------
     float
-        ``system.max_slew`` when the train designed under it stays under
-        target or the system carries no nerve model; otherwise the highest
-        slew rate found under target, within 2 % of the target or 3 % of
-        ``max_slew`` where the steps allow,
-        and never below ``slew_min``; a train that exceeds the target even
-        there is left to the whole-sequence check.
+        Highest slew rate keeping the train under target, at least ``slew_min``.
+
+    Notes
+    -----
+    Return value: ``system.max_slew`` is returned when the train designed under it
+    stays under target or the system carries no nerve model; otherwise the search stops
+    within 2 % of the target or 3 % of ``max_slew`` where the steps allow. A train that
+    exceeds the target even at ``slew_min`` is left to the whole-sequence check.
 
     Examples
     --------

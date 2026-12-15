@@ -139,36 +139,26 @@ def gre_multiecho3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_sampling : bool, default=True
-        Acquire only the views inside the ellipse inscribed in the
-        ``n_y x n_z`` grid; off, the whole grid. The calibration region is
-        acquired whole either way.
+        Acquire only the views inside the ellipse inscribed in the ``n_y x n_z`` grid;
+        off, the whole grid.
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     sampling : {'lattice', 'poisson'}, default='lattice'
-        Views outside the calibration region: the CAIPIRINHA lattice, or a
-        variable-density Poisson-disc draw at the undersampling ``ry * rz``,
-        for a compressed-sensing reconstruction. The draw is seeded with 0, so
-        a protocol always plays the same views. ``caipi_shift`` applies to the
-        lattice only.
+        Views outside the calibration region: CAIPIRINHA lattice or Poisson disc at ``ry
+        * rz``.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
         Requested peak wave-encoding gradient amplitude (T/m); zero, the
         default, plays no wave. The slew rate may lower it.
     echo_spacing : float | None, default=None
-        Echo spacing (s). ``None`` is as short as the readout admits; a
-        longer one adds a delay after every echo but the last, following
-        the flyback rewinder of a monopolar train.
+        Echo spacing (s).
     flyback : bool, default=True
-        Monopolar echo train, rewound after every echo but the last so
-        every echo is read the same way; off, a bipolar train. A bipolar
-        train has a shorter echo spacing and reads even echoes backwards.
+        Monopolar echo train, rewound after every echo but the last so every echo is
+        read the same way; off, a bipolar train.
 
     Returns
     -------
@@ -184,6 +174,25 @@ def gre_multiecho3d(
         names no scheme, the TE, TR or echo spacing is shorter than the
         readout takes, or a bipolar train is given a partial echo or an odd
         sample count.
+
+    Notes
+    -----
+    ``elliptical_sampling``: the calibration region is acquired whole either way.
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
+
+    ``echo_spacing``: ``None`` is as short as the readout admits; a longer one adds a
+    delay after every echo but the last, following the flyback rewinder of a monopolar
+    train.
+
+    ``flyback``: a bipolar train has a shorter echo spacing and reads even echoes
+    backwards.
+
+    ``sampling``: the variable-density Poisson-disc draw serves compressed sensing and
+    is seeded with 0, so a protocol always plays the same views. ``caipi_shift`` applies
+    to the lattice only.
+
 
     Examples
     --------

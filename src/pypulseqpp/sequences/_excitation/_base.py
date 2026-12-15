@@ -58,9 +58,8 @@ def b1_fitted(
         Raster a lengthened duration is rounded up to (s);
         ``system.grad_raster_time`` when ``None``.
     longest : float, default=None
-        Longest duration the pulse may be lengthened to (s), rounded down to
-        ``raster``; the pulse designed there is returned even if it still
-        exceeds the limit. ``None`` for no bound.
+        Longest duration the pulse may be lengthened to (s), rounded down to ``raster``;
+        the pulse designed there is returned even if it still exceeds the limit.
 
     Returns
     -------
@@ -73,6 +72,10 @@ def b1_fitted(
     ValueError
         If the pulse still exceeds the limit after four redesigns and no
         ``longest`` bounds it.
+
+    Notes
+    -----
+    ``longest``: ``None`` for no bound.
 
     Examples
     --------
@@ -198,9 +201,8 @@ def adiabatic_fitted(
         Raster a lengthened duration is rounded up to (s);
         ``system.grad_raster_time`` when ``None``.
     longest : float, default=None
-        Longest duration the pulse may be lengthened to (s), rounded down to
-        ``raster``; the pulse designed there is returned even if it still
-        exceeds the limit. ``None`` for no bound.
+        Longest duration the pulse may be lengthened to (s), rounded down to ``raster``;
+        the pulse designed there is returned even if it still exceeds the limit.
 
     Returns
     -------
@@ -213,6 +215,10 @@ def adiabatic_fitted(
     ValueError
         If the pulse exceeds the limit at :data:`ADIABATIC_MAX_STRETCH` times
         its duration and :data:`ADIABATICITY_FLOOR` of its adiabaticity.
+
+    Notes
+    -----
+    ``longest``: ``None`` for no bound.
 
     Examples
     --------

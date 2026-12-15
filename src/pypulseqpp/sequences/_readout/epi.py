@@ -68,17 +68,13 @@ class _EpiReadout(SequenceModule):
     matrix : int or sequence of int
         Matrix size per encoded axis, readout first.
     order : array_like, default=None
-        Integer offsets from the shot origin, ``(etl,)`` or ``(etl, 2)``, one
-        row per line. When given, ``etl`` to ``extent`` are ignored; ``None``
-        generates the train with :func:`~pypulseqpp.make_epi_shot_offsets`.
+        Integer offsets from the shot origin, ``(etl,)`` or ``(etl, 2)``, one row per
+        line.
     etl : int, default=None
         Lines per repetition. ``None`` is what one shot of ``scheme`` needs to
         cross the phase-encode matrix.
     scheme : {'linear', 'caipi', 'zigzag'}, default='linear'
-        Ordering to generate. ``'linear'`` steps by ``segments * acceleration``
-        every line within one partition; ``'caipi'`` adds the partition
-        sawtooth of blipped-CAIPI; ``'zigzag'`` traverses up and down a
-        phase-encode segment instead of across the matrix.
+        Ordering to generate.
     acceleration : int, default=1
         Phase-encode undersampling ``Ry``: the number of lines a blip steps.
     segments : int, default=1
@@ -94,8 +90,6 @@ class _EpiReadout(SequenceModule):
         rejected by the other schemes.
     te : float, default=None
         Echo time (s), from the RF centre to the echo of line ``te_line``.
-        ``None`` is as short as possible. Consecutive echoes are ``esp``
-        apart; ``echo_times`` lists them.
     te_line : float, default=0.0
         Line, counted from zero and possibly fractional, that ``te`` is timed
         to.
@@ -103,32 +97,24 @@ class _EpiReadout(SequenceModule):
         Repetition time (s) of the whole module, including the longest echo
         shift. ``None`` is as short as possible.
     navigator_lines : int, default=0
-        Lines read without blips between the read and phase-encode prewinders,
-        for odd-even phase correction, after one unsampled lobe that lets the
-        read axis settle from the prewinder. Rejected with ``flyback``.
+        Blip-free navigator lines for odd-even phase correction; rejected with
+        ``flyback``.
     echo_shifts : int, default=1
-        Number of shots whose trains are delayed by successive multiples of
-        ``esp / echo_shifts``. The module plays no shift: the caller lengthens
-        ``wait_shift``.
+        Number of shots whose trains are delayed by successive multiples of ``esp /
+        echo_shifts``.
     oversampling : float, default=1.0
-        Minimum readout oversampling. The sample count may increase to cover
-        the gradient-limited acquisition window at the requested dwell time.
-        The k-space extent is unchanged.
+        Minimum readout oversampling.
     readout_bandwidth_hz : float, default=500000.0
         Requested ADC sampling rate (Hz); ``bandwidth_hz`` is the rate achieved
         on the ADC and gradient rasters.
     blip_span : float, default=None
-        Duration of the phase-encode step window (s). ``None`` is the shortest
-        the widest step of ``order`` admits; a longer one, such as another
-        train's ``blip_span``, gives this train that train's read lobe and
-        echo spacing.
+        Duration of the phase-encode step window (s).
     ramp_sampling : bool, default=True
         Sample across the read ramps as well as the plateau, which shortens the
         echo spacing. False restricts the window to the plateau.
     flyback : bool, default=False
-        Read every line in the same direction, rewinding between lines, instead
-        of alternating polarity. Adds a rewind per line and removes the
-        odd-even echo inconsistency of a bipolar train.
+        Read every line in the same direction, rewinding between lines, instead of
+        alternating polarity.
     spoiling_cycles : float, default=0.0
         Cycles of read-axis dephasing across ``voxel_size_m`` left at the end
         of the repetition.
@@ -152,9 +138,8 @@ class _EpiReadout(SequenceModule):
         Its rephaser, if one was given, left-aligned in whichever block follows
         the pulse.
     gx_pre : TrapEvent
-        Read prewinder, half a line lobe against the polarity of the first lobe
-        played, right-aligned in the prewinder block so that it ends where that
-        lobe starts.
+        Read prewinder, half a line lobe against the polarity of the first lobe played,
+        right-aligned in the prewinder block so that it ends where that lobe starts.
     gx : list of GradEvent
         One read lobe per line: alternating polarity for a blipped train, the
         same lobe every time for a flyback one.
@@ -162,23 +147,16 @@ class _EpiReadout(SequenceModule):
         One read lobe per navigator line, the first positive; present only with
         ``navigator_lines``.
     gx_settle : GradEvent
-        The unsampled negative lobe played between the prewinder and the
-        navigator; present only with ``navigator_lines``. The first lobe after
-        the prewinder can echo away from where the steady train does, which
-        would bias the odd-even phase the navigator measures.
+        The unsampled negative lobe played between the prewinder and the navigator;
+        present only with ``navigator_lines``.
     gx_flyback : TrapEvent
         The rewind between two lines. ``flyback`` only.
     gy_blips, gz_blips : list
-        One phase-encode event per line, ``etl`` long, with ``None`` where no
-        step is taken. In a blipped train an entry carries the second half of
-        the step into the line and the first half of the step to the next line
-        out of it; in a flyback train it is the whole step, played in the
-        rewind block after that line, so the last entry is ``None``.
-        ``gz_blips`` is 3D only.
+        One phase-encode event per line, ``etl`` long, with ``None`` where no step is
+        taken.
     gy_pre, gz_pre : TrapEvent
-        Phase encodes at their largest step, to be scaled per shot,
-        right-aligned with ``gx_pre``; with ``navigator_lines`` they play in a
-        block of their own after the navigator. ``gz_pre`` is 3D only.
+        Phase encodes at their largest step, scaled per shot, right-aligned with
+        ``gx_pre``.
     gy_rew, gz_rew : TrapEvent
         The negated encodes, left-aligned in the last block of the repetition.
     gx_spoil : GradEvent
@@ -187,9 +165,8 @@ class _EpiReadout(SequenceModule):
     adc : AdcEvent
         The acquisition window, shared by every line.
     shot_labels : tuple of LabelSetEvent
-        ``SET`` events on the prewinder block, one per name in ``labels``, for
-        the caller to set to the shot origin. Always a tuple, so it can be
-        unpacked into a block.
+        ``SET`` events on the prewinder block, one per name in ``labels``, for the
+        caller to set to the shot origin.
     line_labels : tuple of tuple of LabelIncEvent
         Per line, the ``INC`` events that step from the previous line to this
         one; empty for the first line, which ``shot_labels`` places.
@@ -198,15 +175,11 @@ class _EpiReadout(SequenceModule):
     wait_te : DelayEvent
         Present only when ``te`` exceeds the minimum.
     wait_shift : DelayEvent
-        Echo-shift delay before the first train line, one block raster long;
-        present only with ``echo_shifts`` above 1. The caller lengthens it by
-        ``s * echo_shift_step`` on shot ``s`` and shortens ``wait_tr`` by the
-        same amount.
+        Echo-shift delay before the first train line, one block raster long; present
+        only with ``echo_shifts`` above 1.
     wait_tr : DelayEvent
-        Present when ``tr`` exceeds the minimum, when ``echo_shifts`` is above
-        1, in which case it holds the longest shift, or where the system's
-        quiet time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do
-        not end on, which it then holds as well.
+        TR fill; also holds the longest echo shift and any quiet time the system asks
+        for.
     etl : int
         Lines per repetition.
     esp : float
@@ -215,8 +188,7 @@ class _EpiReadout(SequenceModule):
         Echo time of each line (s) from the RF centre, without echo shift.
     navigator_times : numpy.ndarray
         Echo time of each navigator line (s) from the RF centre; empty without
-        ``navigator_lines``. The echo shift plays after the navigator, so every
-        shot reads its navigator at these times.
+        ``navigator_lines``.
     echo_time : float
         Echo time (s) of line ``te_line``, the time ``te`` specifies.
     echo_shift_step : float
@@ -240,6 +212,57 @@ class _EpiReadout(SequenceModule):
         axis, ``te_line`` lies outside the train, a navigator is asked of a
         flyback train, ``blip_span`` is shorter than the widest step needs, or
         the requested TE or TR is shorter than the train can achieve.
+
+    Notes
+    -----
+    ``order``: when given, ``etl`` to ``extent`` are ignored; ``None`` generates the
+    train with :func:`~pypulseqpp.make_epi_shot_offsets`.
+
+    ``scheme``: ``'linear'`` steps by ``segments * acceleration`` every line within one
+    partition; ``'caipi'`` adds the partition sawtooth of blipped-CAIPI; ``'zigzag'``
+    traverses up and down a phase-encode segment instead of across the matrix.
+
+    ``te``: ``None`` is as short as possible. Consecutive echoes are ``esp`` apart;
+    ``echo_times`` lists them.
+
+    ``echo_shifts``: the module plays no shift: the caller lengthens ``wait_shift``.
+
+    ``oversampling``: the sample count may increase to cover the gradient-limited
+    acquisition window at the requested dwell time. The k-space extent is unchanged.
+
+    ``blip_span``: ``None`` is the shortest the widest step of ``order`` admits; a
+    longer one, such as another train's ``blip_span``, gives this train that train's
+    read lobe and echo spacing.
+
+    ``flyback``: adds a rewind per line and removes the odd-even echo inconsistency of a
+    bipolar train.
+
+    ``gx_settle``: the first lobe after the prewinder can echo away from where the
+    steady train does, which would bias the odd-even phase the navigator measures.
+
+    ``gy_blips``: in a blipped train an entry carries the second half of the step into
+    the line and the first half of the step to the next line out of it; in a flyback
+    train it is the whole step, played in the rewind block after that line, so the last
+    entry is ``None``. ``gz_blips`` is 3D only.
+
+    ``shot_labels``: always a tuple, so it can be unpacked into a block.
+
+    ``wait_shift``: the caller lengthens it by ``s * echo_shift_step`` on shot ``s`` and
+    shortens ``wait_tr`` by the same amount.
+
+    ``navigator_times``: the echo shift plays after the navigator, so every shot reads
+    its navigator at these times.
+
+    ``navigator_lines``: they are read between the read and phase-encode prewinders,
+    after one unsampled lobe that lets the read axis settle from the prewinder.
+
+    ``gy_pre``: with ``navigator_lines`` they play in a block of their own after the
+    navigator. ``gz_pre`` is 3D only.
+
+    ``wait_tr``: present when ``tr`` exceeds the minimum, when ``echo_shifts`` is above
+    1, or where the system's quiet time (:class:`~pypulseqpp.Opts`) asks for silence the
+    blocks do not end on.
+
     """
 
     #: 2 or 3. The only thing that separates the two shipped EPI readouts.

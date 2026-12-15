@@ -35,8 +35,6 @@ def plot(seq, *args, **kwargs):
 
     Examples
     --------
-    >>> import matplotlib
-    >>> matplotlib.use("Agg")
     >>> import numpy as np
     >>> import pypulseqpp as pp
     >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
@@ -66,15 +64,16 @@ def paper_plot(seq, *args, **kwargs):
     Returns
     -------
     types.SimpleNamespace
-        ``diagram``, the :class:`mrsd.Diagram`; ``tr``, the 1-based repetition
-        drawn solid; and ``underlays``, the 1-based repetitions drawn
-        underneath. ``tr`` is ``None`` and ``underlays`` empty when
-        ``time_range`` is given.
+        ``diagram``, the :class:`mrsd.Diagram`; ``tr``, the 1-based repetition drawn
+        solid; and ``underlays``, the 1-based repetitions drawn underneath.
+
+    Notes
+    -----
+    Return value: ``tr`` is ``None`` and ``underlays`` empty when
+    ``time_range`` is given.
 
     Examples
     --------
-    >>> import matplotlib
-    >>> matplotlib.use("Agg")
     >>> import numpy as np
     >>> import pypulseqpp as pp
     >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")

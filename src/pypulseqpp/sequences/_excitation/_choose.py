@@ -82,9 +82,8 @@ def make_excitation(
     system : pypulseqpp.Opts
         System limits.
     kind : {'nonselective', 'slab', 'spsp'}
-        A hard pulse, a slab-selective SLR pulse, or a slab- and
-        water-selective spectral-spatial pulse, as :class:`Excitation` names
-        them.
+        A hard pulse, a slab-selective SLR pulse, or a slab- and water-selective
+        spectral-spatial pulse, as :class:`Excitation` names them.
     flip_angle_deg : float
         Flip angle (degrees).
     thickness_m : float
@@ -94,31 +93,16 @@ def make_excitation(
     time_bw_product : float, default=4.0
         Time-bandwidth product of the ``'slab'`` SLR pulse.
     spatial_time_bw_product : float or tuple of float, default=4.0
-        Time-bandwidth product of the ``'spsp'`` pulse's subpulses, which sets
-        the width of the slab profile's transition. Several values are tried
-        in the order given, each over every design of ``SPSP_DESIGNS``, and
-        the first that the slew allows is built.
+        Time-bandwidth product of the ``'spsp'`` pulse's subpulses, which sets the width
+        of the slab profile's transition.
     spsp_timing_thickness_m : float | None, default=None
-        Slab thickness (m) the ``'spsp'`` subpulse timing, and the design and
-        time-bandwidth product chosen, are fixed for: every slab at least this
-        thick plays the same RF waveform, so a console that lists the pulse
-        once scales it for any of them. ``None`` designs for ``thickness_m``.
+        Slab thickness (m) fixing the ``'spsp'`` timing; ``None`` designs for
+        ``thickness_m``.
     hard_duration_s : float, default=0.0005
-        Duration of the hard pulse (s), rounded up to an even number of block
-        rasters so that its centre lands on the raster, which a spin echo
-        needs in order to place its refocusing pulse midway.
+        Hard-pulse duration (s), rounded up to an even number of block rasters.
     fat_shift_ppm : float, default=-3.4
         Methylene shift from water (ppm), converted with ``system.gamma`` and
         ``system.B0`` to the frequency band the ``'spsp'`` pulse rejects.
-        The ``'spsp'`` pulse is the first design of ``SPSP_DESIGNS`` whose
-        spectral envelope fits ``SPSP_MAX_ENVELOPE_S`` and whose
-        slab-selection ramps the slew allows; where no envelope fits, the
-        designs are tried shortest envelope first. Under ``system.pns_model``
-        each design's ramps take the slew rate that keeps the subpulse train
-        under the nerve target; under ``system.forbidden_bands`` a design
-        whose alternating gradient puts its fundamental, ``1 / (2 lobe)``, or
-        third harmonic in a band is passed over for the next, and taken only
-        when every design does.
 
     Returns
     -------
@@ -131,6 +115,27 @@ def make_excitation(
     ValueError
         If ``kind`` is not one of :class:`Excitation`, or no design of
         ``SPSP_DESIGNS`` selects the slab.
+
+    Notes
+    -----
+    ``spatial_time_bw_product``: several values are tried in the order given, each over
+    every design of ``SPSP_DESIGNS``, and the first that the slew allows is built.
+
+    ``fat_shift_ppm``: the ``'spsp'`` pulse is the first design of ``SPSP_DESIGNS``
+    whose spectral envelope fits ``SPSP_MAX_ENVELOPE_S`` and whose slab-selection ramps
+    the slew allows; where no envelope fits, the designs are tried shortest envelope
+    first. Under ``system.pns_model`` each design's ramps take the slew rate that keeps
+    the subpulse train under the nerve target; under ``system.forbidden_bands`` a design
+    whose alternating gradient puts its fundamental, ``1 / (2 lobe)``, or third harmonic
+    in a band is passed over for the next, and taken only when every design does.
+
+    ``spsp_timing_thickness_m``: the subpulse timing, design and time-bandwidth product
+    are fixed for it, so every slab at least this thick plays the same RF waveform and a
+    console that lists the pulse once scales it for any of them.
+
+    ``hard_duration_s``: its centre then lands on the raster, which a spin echo needs to
+    place its refocusing pulse midway.
+
 
     Examples
     --------

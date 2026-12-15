@@ -242,9 +242,12 @@ def rf_times(seq, time_range=None, *, compat: bool = True):
     Returns
     -------
     tuple or RfTimes
-        With ``compat``: ``(t_excitation, fp_excitation, t_refocusing,
-        fp_refocusing)``. A pulse whose row records no use is counted as an
-        excitation, as in upstream PyPulseq.
+        With ``compat``: ``(t_excitation, fp_excitation, t_refocusing, fp_refocusing)``.
+
+    Notes
+    -----
+    Return value: a pulse whose row records no use is counted as an
+    excitation, as in upstream PyPulseq.
     """
     expanded, elapsed = _expand(seq, time_range=time_range)
     pulses = _named(expanded, elapsed, False).rf

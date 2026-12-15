@@ -333,9 +333,8 @@ def epi3d(
     fov_y : float, default=0.22
         Field of view along the phase encode (m).
     fov_z : float, default=0.096
-        Field of view along the partition encode (m), and the thickness of
-        the excited slab. ``slab_oversampling`` encodes partitions beyond it;
-        ``Matrix`` and ``FOV`` state the prescription without them.
+        Field of view along the partition encode (m), and the thickness of the excited
+        slab.
     n_x : int, default=128
         Matrix size along the readout.
     n_y : int, default=128
@@ -364,20 +363,13 @@ def epi3d(
     n_shots : int, default=1
         Interleaved shots each shell's lines are split into.
     n_dummy : int | None, default=None
-        Non-acquiring volumes before a time series; with one frame,
-        non-acquiring shots.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring volumes before a time series; with one frame, non-acquiring shots.
     excitation : {'slab', 'nonselective', 'spsp'}, default='slab'
         A slab-selective SLR pulse, a hard pulse, or a slab- and
         water-selective spectral-spatial pulse.
     slab_oversampling : float | None, default=None
-        Encoded partition extent over ``fov_z``, at least one: the partitions
-        beyond ``n_z``, half on each side and rounded up to whole partitions,
-        which the reconstruction crops. Tissue the slab profile excites past
-        the encoded extent wraps onto the opposite edge, and under ``rz`` its
-        aliases fall on the centre partitions. ``None`` encodes up to the
-        profile's stopband (:func:`minimum_slab_oversampling`); 1.0 encodes
-        the slab alone.
+        Encoded partition extent over ``fov_z``, at least 1; ``None`` encodes to the
+        profile's stopband.
     readout_oversampling : float, default=1.0
         Minimum EPI readout oversampling factor, at least one. Additional
         samples preserve the requested dwell under the gradient limits.
@@ -396,25 +388,17 @@ def epi3d(
         Acquire a blip-free reference train in a dummy shot, for odd/even
         phase correction.
     navigator_lines : int | None, default=None
-        Centre lines read without blips at the start of every shot, for
-        odd/even phase correction. ``None`` is ``NAVIGATOR_LINES`` without
-        ``phase_reference`` and none with it.
+        Centre lines read without blips at the start of every shot, for odd/even phase
+        correction.
     field_pair : bool, default=True
-        Play a pair of volumes before the scan, fully sampled at
-        ``FIELD_PAIR_VOXEL`` over the scan's field of view and at their
-        shortest echo time: one with the phase encode forward, labelled
-        ``SET = 2``, and one reversed, labelled ``SET = 3``. The two are
-        displaced in opposite directions by the susceptibility field along
-        the phase encode, and the reconstruction estimates the displacement
-        field of the scan from them. Their ``ry * n_shots`` interleaved shots
-        step as many lines per echo as an imaging shot.
+        Play forward and reversed phase-encode volumes (``SET`` 2 and 3) for the field
+        map.
     field_pair_tr : float or None, default=None
         Volume repetition time (s) of the field pair; ``None`` plays it at
         its shortest.
     field_pair_n_x, field_pair_n_y, field_pair_n_z : int or None, default=None
-        Matrix of the field pair over the scan's field of view; ``None`` is
-        the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
-        scan's.
+        Matrix of the field pair over the scan's field of view; ``None`` is the even
+        size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the scan's.
     field_pair_ry, field_pair_rz : int or None, default=None
         Acceleration of the field pair along each phase encode; ``None`` is
         one.
@@ -426,28 +410,12 @@ def epi3d(
         Dummy shots of the field pair; ``None`` counts them as the scan's
         ``n_dummy`` does.
     field_pair_spin_echo : bool, default=True
-        Play the field pair as multi-slice 2D spin-echo EPI over the slab,
-        contiguous slices of ``fov_z / field_pair_n_z``, which carry no
-        intravoxel dephasing at their echo, as the HCP pair of Glasser et al.,
-        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is then designed by
-        ``epi2D_sequence``'s spin-echo field pair, its shots
-        ``field_pair_shots`` and its echo time its shortest:
-        ``field_pair_ry``, ``field_pair_rz`` and ``field_pair_te`` apply to
-        the gradient-echo pair only.
+        Play the field pair as multi-slice 2D spin-echo EPI over the slab.
 
     Returns
     -------
     list of pypulseqpp.Sequence
-        The designed sequences in play order: the ``calibration``, the
-        ``reference`` after a gradient-echo calibration, the forward and the
-        reversed volume of the ``field_pair``, then the scan, which is the
-        main sequence. ``io.write`` writes them
-        as files linked through ``NextSequence``. Each volume of the pair
-        states its geometry to the reconstruction (``FieldPairMatrix``,
-        ``FieldPairFOV``, ``FieldPairEchoTime``, ``FieldPairEchoSpacing`` and
-        ``FieldPairLineStep``, the lines between successive echoes), and the
-        scan states its own (``TrainEchoSpacing`` and ``TrainLineStep``), to
-        which the reconstruction rescales the pair's displacement field.
+        Sequences in play order (calibration, reference, field pair), the scan last.
 
     Raises
     ------
@@ -457,6 +425,45 @@ def epi3d(
         ``[0.5, 1]``, a count is below one, the shots cannot share the lines
         or the partitions hold no shell, the TE or TR is shorter than
         the shots take.
+
+    Notes
+    -----
+    ``fov_z``: ``slab_oversampling`` encodes partitions beyond it; ``Matrix`` and
+    ``FOV`` state the prescription without them.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
+    ``navigator_lines``: ``None`` is ``NAVIGATOR_LINES`` without ``phase_reference`` and
+    none with it.
+
+    ``slab_oversampling``: the partitions beyond ``n_z``, half on each side and rounded
+    up to whole partitions, are cropped by the reconstruction. Tissue the slab profile
+    excites past the encoded extent wraps onto the opposite edge, and under ``rz`` its
+    aliases fall on the centre partitions. ``None`` uses
+    :func:`minimum_slab_oversampling`; 1.0 encodes the slab alone.
+
+    ``field_pair``: the pair is fully sampled at ``FIELD_PAIR_VOXEL`` over the scan's
+    field of view, at its shortest echo time. The two volumes are displaced in opposite
+    directions by the susceptibility field along the phase encode, and the
+    reconstruction estimates the displacement field of the scan from them. Their ``ry *
+    n_shots`` interleaved shots step as many lines per echo as an imaging shot. Each
+    volume states its geometry (``FieldPairMatrix``, ``FieldPairFOV``,
+    ``FieldPairEchoTime``, ``FieldPairEchoSpacing``, ``FieldPairLineStep``), and the
+    scan states its own (``TrainEchoSpacing``, ``TrainLineStep``), to which the
+    reconstruction rescales the pair's displacement field.
+
+    ``field_pair_spin_echo``: contiguous slices of ``fov_z / field_pair_n_z`` carry no
+    intravoxel dephasing at their echo, as the HCP pair of Glasser et al., NeuroImage
+    2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is designed by
+    ``epi2D_sequence``'s spin-echo field pair, its shots ``field_pair_shots`` and its
+    echo time its shortest; ``field_pair_ry``, ``field_pair_rz`` and ``field_pair_te``
+    apply to the gradient-echo pair only.
+
+    Return value: the ``reference`` follows a gradient-echo
+    calibration. ``io.write`` writes them as files linked through ``NextSequence``; the
+    scan is the main sequence.
+
 
     Examples
     --------

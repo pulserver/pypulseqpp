@@ -50,16 +50,9 @@ class _BssfpReadout(SequenceModule):
     matrix : int or sequence of int
         Matrix size per encoded axis, readout first.
     tr : float, default=None
-        Repetition time (s). ``None`` is as short as possible; a longer TR is
-        added evenly either side of the echo, so TE stays at TR/2. Unbridged,
-        the rewinders end the system's quiet time (:class:`~pypulseqpp.Opts`)
-        before the next excitation, and the shortest TR holds it on both
-        sides of the echo.
+        Repetition time (s).
     half_flip_prep : bool, default=True
-        Build ``wait_prep`` for the half-flip preparation. Requires the
-        acquisition block after the echo to be at least as long as the
-        excitation block after the pulse centre. False when the caller ramps
-        the signal in with dummy repetitions.
+        Build ``wait_prep`` for the half-flip preparation.
     oversampling : float, default=1.0
         Readout oversampling: the sample spacing in k-space is
         ``1 / (oversampling * fov)``.
@@ -72,22 +65,8 @@ class _BssfpReadout(SequenceModule):
     trigger : TriggerEvent or DigitalOutputEvent, default=None
         Event armed on the rewind block.
     bridge : bool, default=False
-        Join the blocks of a slice on the slice axis, 2D with a trapezoidal
-        ``gz`` only: the ramps of the selection plateau run through zero to
-        a fraction of its amplitude where the excitation block meets the
-        rewind before it and the acquisition after it, and the rephasers end
-        and start there. No join between two repetitions then has every
-        gradient at rest, so a scanner that prepares a segment between blocks
-        at rest plays the slice as one, at every repetition time: a longer
-        ``tr`` lengthens the acquisition and rewind blocks, which carry the
-        read and phase lobes from one end to the other. The windows either
-        side of the excitation hold the bridged rephasers and ``gz_close``, so
-        the shortest repetition can differ by a few rasters from that of a
-        slice axis that rests. The caller opens a bridged slice with
-        ``gz_open`` in place of ``gz`` and closes it with ``gz_close`` in
-        place of ``gz_rew``; a rewind with ``gz_close`` followed by an
-        excitation with ``gz_open`` rests the slice between two repetitions,
-        each of the same duration.
+        2D, trapezoidal ``gz`` only: keep the slice gradient off rest across block
+        joins.
 
 
     Attributes
@@ -98,23 +77,19 @@ class _BssfpReadout(SequenceModule):
     gz : GradEvent
         Its selection gradient, if one was given.
     gx, gx_rew : GradEvent
-        ``gx`` ramps up from zero, prephases and holds the readout plateau to
-        the end of the acquisition block; ``gx_rew`` ramps down from the
-        plateau and rewinds the read axis.
+        ``gx``: ramp-up, prephaser and readout plateau; ``gx_rew``: ramp-down and read
+        rewinder.
     gy_pre, gy_rew : TrapEvent
         In-plane encode at its largest step, and the same negated, to be scaled
         per shot.
     gz_pre, gz_rew : TrapEvent
-        Slice rephasers: ``gz_pre`` in the acquisition block after the pulse,
-        ``gz_rew`` in the rewind block before the next pulse. Absent for a
-        hard pulse.
+        Slice rephasers: ``gz_pre`` in the acquisition block after the pulse, ``gz_rew``
+        in the rewind block before the next pulse.
     bridged : bool
         Whether the blocks of a slice join on the slice axis.
     gz_open, gz_close : GradEvent
-        Bridged only: the selection gradient of an excitation block that
-        opens from rest, and the rephaser of a rewind that starts and ends at
-        rest and rephases ``gz_open``. They open and close a slice, and rest
-        it between two of its repetitions.
+        Bridged only: selection gradient opening from rest, and the rephaser closing to
+        rest.
     gz_partition, gz_partition_rew : TrapEvent
         Partition encode at its largest step, and the same negated, sharing
         the window of ``gz_pre`` and ``gz_rew`` respectively. 3D only.
@@ -126,14 +101,11 @@ class _BssfpReadout(SequenceModule):
         ``ONCE`` set to 1, 0 and 2, for the half-flip block, the block after
         it and the final rewind.
     wait_prep : DelayEvent
-        Delay after the half-flip block, which places the half-flip pulse
-        half a repetition before the first excitation. Absent with
-        ``half_flip_prep=False``.
+        Delay after the half-flip block, which places the half-flip pulse half a
+        repetition before the first excitation.
     gz_prep : TrapEvent
-        Slice rephaser played with ``wait_prep``: the two rephasers of a
-        repetition in one lobe, so that the slice axis is balanced from the
-        half-flip pulse to the first excitation. None without a selection
-        gradient; absent with ``half_flip_prep=False``.
+        Both slice rephasers in one lobe, played with ``wait_prep``; balances the
+        half-flip prep.
     tr, te : float
         Repetition and echo time (s); ``te`` is always half of ``tr``.
     bandwidth_hz : float
@@ -152,6 +124,41 @@ class _BssfpReadout(SequenceModule):
         fails, the requested TR is shorter than the module can achieve, or
         ``bridge`` is asked of a 3D readout or of a ``gz`` that is not a
         trapezoid.
+
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible; a longer TR is added evenly either side of
+    the echo, so TE stays at TR/2. Unbridged, the rewinders end the system's quiet time
+    (:class:`~pypulseqpp.Opts`) before the next excitation, and the shortest TR holds it
+    on both sides of the echo.
+
+    ``half_flip_prep``: requires the acquisition block after the echo to be at least as
+    long as the excitation block after the pulse centre. False when the caller ramps the
+    signal in with dummy repetitions.
+
+    ``gz_pre``: absent for a hard pulse.
+
+    ``wait_prep``: absent with ``half_flip_prep=False``.
+
+    ``bridge``: the ramps of the selection plateau run through zero to a fraction of its
+    amplitude where the excitation block meets the rewind before it and the acquisition
+    after it, and the rephasers end and start there. No join between two repetitions
+    then has every gradient at rest, so a scanner that prepares a segment between blocks
+    at rest plays the slice as one, at every repetition time: a longer ``tr`` lengthens
+    the acquisition and rewind blocks, which carry the read and phase lobes from one end
+    to the other. The windows either side of the excitation hold the bridged rephasers
+    and ``gz_close``, so the shortest repetition can differ by a few rasters from that
+    of a slice axis that rests. The caller opens a bridged slice with ``gz_open`` in
+    place of ``gz`` and closes it with ``gz_close`` in place of ``gz_rew``; a rewind
+    with ``gz_close`` followed by an excitation with ``gz_open`` rests the slice between
+    two repetitions, each of the same duration.
+
+    ``gz_open``: ``gz_close`` rephases ``gz_open``; together they open and close a slice
+    and rest it between two of its repetitions.
+
+    ``gz_prep``: the slice axis is then balanced from the half-flip pulse to the first
+    excitation. None without a selection gradient; absent with ``half_flip_prep=False``.
+
     """
 
     #: 2 or 3. The only thing that separates the two shipped bSSFP readouts.

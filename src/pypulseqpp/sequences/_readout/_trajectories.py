@@ -1017,9 +1017,7 @@ class Rosette(NonCartesianGradient):
     system : pypulseqpp.Opts
         System limits. Tighter limits lengthen the petals but not their reach.
     fov : float or array-like
-        Isotropic field of view (m). With ``matrix`` it sets
-        ``kmax = matrix / (2 * fov)``, and it bounds the k-space step between
-        adjacent ADC samples to ``1 / (oversamp * fov)``.
+        Isotropic field of view (m).
     matrix : int or array-like
         Isotropic matrix size.
     petals : int, default=5
@@ -1028,16 +1026,10 @@ class Rosette(NonCartesianGradient):
         Angular over radial frequency: below one the petals are open, one is
         the circular limit, above one they wind more tightly.
     echo_spacing_s : float, default=None
-        Mean centre-to-centre petal duration (s); ``None`` is the minimum the
-        limits allow, and a longer value stretches the waveform uniformly.
-        The ramps at each end can make the first and last crossing intervals
-        differ slightly from the mean.
+        Mean centre-to-centre petal duration (s); ``None`` is the minimum the limits
+        allow, and a longer value stretches the waveform uniformly.
     bandwidth_hz_px : float, default=250000.0
-        Requested ADC sampling rate ``1 / dwell`` (Hz). The gradient amplitude
-        is capped at ``bandwidth_hz_px / (oversamp * fov)`` (Hz/m), which slows
-        only the stretches that would exceed the step limit at that dwell; the
-        ADC raster can still shorten the dwell, so the realised rate can be
-        higher.
+        Requested ADC sampling rate ``1 / dwell`` (Hz).
     oversamp : float, default=1.0
         ADC oversampling; tightens the step limit.
     axes : tuple of str, default=('x', 'y')
@@ -1052,6 +1044,19 @@ class Rosette(NonCartesianGradient):
     ValueError
         If ``echo_spacing_s`` is below the minimum the limits allow, or a
         parameter is out of range.
+
+    Notes
+    -----
+    ``fov``: with ``matrix`` it sets ``kmax = matrix / (2 * fov)``, and it bounds the
+    k-space step between adjacent ADC samples to ``1 / (oversamp * fov)``.
+
+    ``echo_spacing_s``: the ramps at each end can make the first and last crossing
+    intervals differ slightly from the mean.
+
+    ``bandwidth_hz_px``: the gradient amplitude is capped at ``bandwidth_hz_px /
+    (oversamp * fov)`` (Hz/m), which slows only the stretches that would exceed the step
+    limit at that dwell; the ADC raster can still shorten the dwell, so the realised
+    rate can be higher.
 
     Examples
     --------

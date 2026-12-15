@@ -102,16 +102,7 @@ def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.n
     n : int
         Number of positions.
     order : {'sequential', 'reverse', 'interleaved', 'center_out', 'outside_in', 'golden', 'random'}, default='sequential'
-        Traversal scheme. ``'interleaved'`` visits the even positions and
-        then the odd ones, the conventional multi-slice order.
-        ``'center_out'`` starts at the middle position and alternates
-        outward, the lower position first on a tie; ``'outside_in'`` is its
-        reverse. ``'golden'`` visits at step ``k`` the rank of
-        ``k / phi`` (mod 1) among the first ``n`` such values, ``phi`` the
-        golden ratio: every run of consecutive steps covers the positions
-        close to uniformly, so a window of any length binned in time still
-        spans the axis (golden-angle spokes or golden-step lines from an
-        evenly spaced set). ``'random'`` is a seeded random permutation.
+        Traversal scheme.
     seed : int, default=0
         Seed for ``order='random'``.
 
@@ -129,6 +120,17 @@ def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.n
     --------
     make_cartesian_axis_sampling : selection of the views on one axis.
     make_centric_order : assignment of views to echo trains.
+
+    Notes
+    -----
+    ``order``: ``'interleaved'`` visits the even positions and then the odd ones, the
+    conventional multi-slice order. ``'center_out'`` starts at the middle position and
+    alternates outward, the lower position first on a tie; ``'outside_in'`` is its
+    reverse. ``'golden'`` visits at step ``k`` the rank of ``k / phi`` (mod 1) among the
+    first ``n`` such values, ``phi`` the golden ratio: every run of consecutive steps
+    covers the positions close to uniformly, so a window of any length binned in time
+    still spans the axis (golden-angle spokes or golden-step lines from an evenly spaced
+    set). ``'random'`` is a seeded random permutation.
 
     Examples
     --------
@@ -273,32 +275,22 @@ def make_linear_order(
     Parameters
     ----------
     coords : array_like
-        Centred coordinates of the selected views: an ``(N, 2)`` array of
-        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space
-        centre, which is the origin. Encoded view indices ``(y, z)`` on an
-        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.
-        Boolean masks are not accepted.
+        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean
+        masks.
     train_length : int
         Echo-train length, at least 1. The number of shots is
         ``ceil(N / train_length)``.
     center_echo : int or None, default=None
-        Echo at which the view nearest the origin is acquired, in
-        ``[0, train_length)``. ``None`` keeps the bands in raster order; an
-        integer rotates the band order so that the band containing that view
-        is acquired at ``center_echo``.
+        Echo at which the view nearest the origin is acquired, in ``[0, train_length)``.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view
-        acquired at echo ``e`` of shot ``s``. The values are indices, not
-        coordinates; every row of ``coords`` appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``.
 
     Raises
     ------
@@ -313,6 +305,21 @@ def make_linear_order(
     --------
     make_centric_order, make_radial_order, make_radial_adaptive_order,
     make_shuffling_order
+
+    Notes
+    -----
+    ``center_echo``: ``None`` keeps the bands in raster order; an integer rotates the
+    band order so that the band containing that view is acquired at ``center_echo``.
+
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears
+    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
+
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``.
+
 
     Examples
     --------
@@ -367,33 +374,22 @@ def make_centric_order(
     Parameters
     ----------
     coords : array_like
-        Centred coordinates of the selected views: an ``(N, 2)`` array of
-        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space
-        centre, which is the origin. Encoded view indices ``(y, z)`` on an
-        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.
-        Distances and angles are evaluated in the units supplied. Boolean
-        masks are not accepted.
+        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean
+        masks.
     train_length : int
         Echo-train length, at least 1. The number of shots is
         ``ceil(N / train_length)``.
     center_echo : int or None, default=None
-        Echo at which the innermost band is acquired, in
-        ``[0, train_length)``. ``None`` acquires it at echo 0; an integer
-        rotates the band order, which moves the effective echo time without
-        changing the train membership.
+        Echo at which the innermost band is acquired, in ``[0, train_length)``.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view
-        acquired at echo ``e`` of shot ``s``. The values are indices, not
-        coordinates; every row of ``coords`` appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``.
 
     Raises
     ------
@@ -408,6 +404,22 @@ def make_centric_order(
     --------
     make_radial_order : centre-out order within angular wedges.
     make_radial_adaptive_order : distance order folded about a target echo.
+
+    Notes
+    -----
+    ``center_echo``: ``None`` acquires it at echo 0; an integer rotates the band order,
+    which moves the effective echo time without changing the train membership.
+
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears
+    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
+
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units
+    supplied.
+
 
     Examples
     --------
@@ -464,28 +476,20 @@ def make_radial_order(
     Parameters
     ----------
     coords : array_like
-        Centred coordinates of the selected views: an ``(N, 2)`` array of
-        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space
-        centre, which is the origin. Encoded view indices ``(y, z)`` on an
-        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.
-        Distances and angles are evaluated in the units supplied. Boolean
-        masks are not accepted.
+        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean
+        masks.
     train_length : int
         Echo-train length, at least 1. The number of shots is
         ``ceil(N / train_length)``.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view
-        acquired at echo ``e`` of shot ``s``. The values are indices, not
-        coordinates; every row of ``coords`` appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``.
 
     Raises
     ------
@@ -498,6 +502,19 @@ def make_radial_order(
     See Also
     --------
     make_radial_adaptive_order : a target echo other than the first.
+
+    Notes
+    -----
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears
+    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
+
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units
+    supplied.
+
 
     Examples
     --------
@@ -554,12 +571,8 @@ def make_radial_adaptive_order(
     Parameters
     ----------
     coords : array_like
-        Centred coordinates of the selected views: an ``(N, 2)`` array of
-        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space
-        centre, which is the origin. Encoded view indices ``(y, z)`` on an
-        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.
-        Distances and angles are evaluated in the units supplied. Boolean
-        masks are not accepted.
+        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean
+        masks.
     train_length : int
         Echo-train length, at least 1. The number of shots is
         ``ceil(N / train_length)``.
@@ -567,18 +580,14 @@ def make_radial_adaptive_order(
         Echo at which the innermost band, and so the view nearest the
         origin, is acquired, in ``[0, train_length)``. ``None`` is echo 0.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view
-        acquired at echo ``e`` of shot ``s``. The values are indices, not
-        coordinates; every row of ``coords`` appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``.
 
     Raises
     ------
@@ -593,6 +602,19 @@ def make_radial_adaptive_order(
     --------
     make_radial_order : centre-out order within angular wedges.
     make_centric_order : distance order rotated rather than folded.
+
+    Notes
+    -----
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears
+    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
+
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units
+    supplied.
+
 
     Examples
     --------
@@ -658,11 +680,8 @@ def make_shuffling_order(
     Parameters
     ----------
     coords : array_like
-        Centred coordinates of the selected views: an ``(N, 2)`` array of
-        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space
-        centre, which is the origin. Encoded view indices ``(y, z)`` on an
-        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.
-        Boolean masks are not accepted.
+        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean
+        masks.
     train_length : int
         Echo-train length, at least 1. The number of shots is
         ``ceil(N / train_length)``.
@@ -672,18 +691,14 @@ def make_shuffling_order(
         Form each train from contiguous views in raster order; when
         ``False``, assign views to trains at random.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view
-        acquired at echo ``e`` of shot ``s``. The values are indices, not
-        coordinates; every row of ``coords`` appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``.
 
     Raises
     ------
@@ -697,6 +712,18 @@ def make_shuffling_order(
     --------
     make_linear_order : raster order dealt echo-major, so a train spans
         bands rather than contiguous views.
+
+    Notes
+    -----
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears
+    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
+
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``.
+
 
     References
     ----------
@@ -776,30 +803,23 @@ def make_complementary_order(
     Parameters
     ----------
     coords : array_like
-        Centred integer coordinates of the selected views: an ``(N, 2)`` array
-        of ``(ky, kz)`` or an ``(N,)`` array of ``ky``. Encoded view indices
-        ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
-        ``views - (n_y // 2, n_z // 2)``. Views must not repeat.
+        Centred integer coordinates of the selected views: an ``(N, 2)`` array of ``(ky,
+        kz)`` or an ``(N,)`` array of ``ky``.
     train_length : int
         Echo-train length, at least 1: the number of frames.
     seed : int, default=0
         Seed of the random draw. Equal seeds give equal orders.
     temporal_width : float or None, default=None
         Half-width, in echoes, of the exclusion between neighbouring echoes.
-        ``0`` makes every echo a Poisson-disc pattern on its own with no
-        coupling between echoes. ``None`` is ``train_length / 8``.
     pad : bool, default=False
-        Pad every train to ``train_length`` with ``None``, so that the
-        position in a train is the echo index. With ``False`` the ``None``
-        entries are removed.
+        Pad every train to ``train_length`` with ``None``, so that the position in a
+        train is the echo index.
 
     Returns
     -------
     trains : list of list of int
-        ``trains[s][e]`` is the row index into ``coords`` of the view acquired
-        at echo ``e`` of shot ``s``; every row appears exactly once. With
-        ``pad=True``, ``None`` marks an echo that acquires no view. Empty
-        ``coords`` give ``[]``.
+        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo
+        ``e`` of shot ``s``; every row appears exactly once.
 
     Raises
     ------
@@ -816,6 +836,19 @@ def make_complementary_order(
         trains.
     make_cartesian_plane_sampling : the Poisson-disc support itself
         (``sampling='poisson'``).
+
+    Notes
+    -----
+    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
+    ``views - (n_y // 2, n_z // 2)``. Views must not repeat.
+
+    ``temporal_width``: ``0`` makes every echo a Poisson-disc pattern on its own with no
+    coupling between echoes. ``None`` is ``train_length / 8``.
+
+    ``pad``: with ``False`` the ``None`` entries are removed.
+
+    ``trains``: with ``pad=True``, ``None`` marks an echo that acquires no view. Empty
+    ``coords`` give ``[]``.
 
     References
     ----------
@@ -927,9 +960,7 @@ def make_pclo_order(
     Parameters
     ----------
     coords : array_like
-        Centred view coordinates, shape ``(N, 2)`` or ``(N,)``. Indices in
-        the result refer to these rows. Distances use the supplied units;
-        boolean masks are refused.
+        Centred view coordinates, shape ``(N, 2)`` or ``(N,)``.
     train_length : int
         Number of echoes per shot, at least 1. The number of shots is
         ``ceil(N / train_length)``.
@@ -963,6 +994,10 @@ def make_pclo_order(
     echoes after it take the outer bands in order. Rydén et al. mirror the
     permutation from the end of the train for such a centre, which puts the
     earliest echoes at the edge of k-space; this function does not.
+
+    ``coords``: indices in the result refer to these rows. Distances use the supplied
+    units; boolean masks are refused.
+
 
     Examples
     --------

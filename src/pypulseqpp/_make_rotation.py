@@ -72,15 +72,7 @@ def make_rotation(*args: Any) -> SimpleNamespace | list[SimpleNamespace]:
     Parameters
     ----------
     *args
-        Accepted forms (angles in radians):
-
-        - ``(rotation,)`` : a SciPy rotation object, retained by reference.
-        - ``(phi,)`` : rotation about z.
-        - ``(phi, theta)`` : ``Rz(phi) @ Ry(theta)``; y is applied first.
-        - ``(axis, angle)`` : rotation about a nonzero three-vector.
-        - ``(quaternion,)`` : four scalar-first components, normalised here.
-        - ``(matrix,)`` : a 3-by-3 rotation matrix.
-        - ``(matrices,)`` : an N-by-3-by-3 stack of rotation matrices.
+        The rotation, in one of the forms listed in Notes (angles in radians).
 
     Returns
     -------
@@ -96,6 +88,16 @@ def make_rotation(*args: Any) -> SimpleNamespace | list[SimpleNamespace]:
 
     Notes
     -----
+    Accepted forms of ``args``:
+
+    - ``(rotation,)`` : a SciPy rotation object, retained by reference.
+    - ``(phi,)`` : rotation about z.
+    - ``(phi, theta)`` : ``Rz(phi) @ Ry(theta)``; y is applied first.
+    - ``(axis, angle)`` : rotation about a nonzero three-vector.
+    - ``(quaternion,)`` : four scalar-first components, normalised here.
+    - ``(matrix,)`` : a 3-by-3 rotation matrix.
+    - ``(matrices,)`` : an N-by-3-by-3 stack of rotation matrices.
+
     Registration caches quaternions by rotation-object identity. Reuse the
     same object for blocks with the same orientation.
     """

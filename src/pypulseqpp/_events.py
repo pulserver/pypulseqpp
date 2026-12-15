@@ -148,9 +148,8 @@ def as_namespace(event: Any) -> Any:
     Returns
     -------
     object
-        The namespace, carrying the fields upstream reads and the
-        registration ids the event holds, or ``event`` itself when it is not
-        a compiled event.
+        The namespace, carrying the fields upstream reads and the registration ids the
+        event holds, or ``event`` itself when it is not a compiled event.
     """
     if not isinstance(event, _cxx.Event):
         return event
@@ -255,12 +254,45 @@ def interoperating(function: Callable[..., Any]) -> Callable[..., Any]:
 _NOTES = re.compile(r"^[ \t]*Notes\n[ \t]*-+\n", re.MULTILINE)
 
 
+#: Two-line descriptions in place of upstream's longer ones, by entry heading
+#: prefix; the API reference holds every entry to two lines.
+_SHORT_ENTRIES = {
+    "args : dict": "Events by alignment, ``left``, ``center`` or ``right``: one\n"
+    "event or a list each, e.g. ``align(right=[gx, gy])``.",
+    "args : SimpleNamespace": "Events to rotate, a block from ``Sequence.get_block()``\n"
+    "(its duration kept as a delay) or a list of events.",
+    "limit : int": "Stack depth stored per event; default 1.",
+    "use : str": "One of 'excitation', 'refocusing', 'inversion', 'saturation',\n"
+    "'preparation', 'other', 'undefined'.",
+    "numID : int": "Numeric identifier; ``None`` assigns one per unique hint.",
+    "soft_delay : SimpleNamespace": "Event with ``type='soft_delay'``, ``hint``, ``numID``,\n"
+    "``offset``, ``factor`` and ``default_duration``.",
+}
+
+
+def _shortened(doc: str) -> str:
+    """Replace the bodies of the entries `_SHORT_ENTRIES` names."""
+    lines = doc.split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        out.append(line)
+        i += 1
+        short = next((v for k, v in _SHORT_ENTRIES.items() if line.startswith(k)), None)
+        if short is None:
+            continue
+        while i < len(lines) and lines[i].startswith(" "):
+            i += 1
+        out += ["    " + part for part in short.split("\n")]
+    return "\n".join(out)
+
+
 def _noted(doc: str | None, note: str) -> str:
     """Put ``note`` first in a docstring's Notes section, opening one if none.
 
     A second Notes heading would render as a second section.
     """
-    doc = inspect.cleandoc(doc or "")
+    doc = _shortened(inspect.cleandoc(doc or ""))
     note = textwrap.dedent(note)
     heading = _NOTES.search(doc)
     if heading is None:

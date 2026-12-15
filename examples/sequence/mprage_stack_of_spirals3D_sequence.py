@@ -112,9 +112,8 @@ def mprage_stack_of_spirals3d(
         Spacing of successive interleaf excitations (s). ``None`` is as
         short as the readout admits.
     ti : float | None, default=0.9
-        Inversion time (s), from the inversion pulse's centre to the first
-        interleaf's excitation. ``None`` is as short as the inversion module
-        admits.
+        Inversion time (s), from the inversion pulse's centre to the first interleaf's
+        excitation.
     tr : float | None, default=2.3
         Inversion-to-inversion interval (s). ``None`` leaves one raster of
         recovery after the train.
@@ -134,9 +133,8 @@ def mprage_stack_of_spirals3d(
         A slab-selective SLR pulse, a hard pulse, or a slab- and
         water-selective spectral-spatial pulse.
     partition_angle_shift : {'none', 'golden', 'tiny_golden'}, default='golden'
-        How far each partition turns the interleaves past the previous
-        one, as :data:`PARTITION_SHIFTS` names the fractions of a full
-        turn.
+        How far each partition turns the interleaves past the previous one, as
+        :data:`PARTITION_SHIFTS` names the fractions of a full turn.
     n_acs_z : int, default=16
         Fully sampled calibration partitions at the centre, acquired when
         ``rz > 1``.
@@ -151,9 +149,8 @@ def mprage_stack_of_spirals3d(
     transition_speed : float, default=12.0
         Steepness of the dual-density transition.
     navigator : bool, default=False
-        Play three-plane spiral navigators in the recovery after each
-        shot, as many as it holds up to ``NAVIGATOR_COUNT`` and at least
-        one, which the shortest TR holds.
+        Play three-plane spiral navigators in each shot's recovery, up to
+        ``NAVIGATOR_COUNT``.
 
     Returns
     -------
@@ -167,6 +164,13 @@ def mprage_stack_of_spirals3d(
         unknown, an undersampling factor or ``periphery_undersampling`` is
         below one, ``partial_fourier_z`` is outside ``[0.75, 1]``, or the
         TE, the spacing, the TI or the TR is shorter than the shot takes.
+
+    Notes
+    -----
+    ``ti``: ``None`` is as short as the inversion module admits.
+
+    ``navigator``: at least one is played, which the shortest TR holds.
+
 
     Examples
     --------

@@ -163,9 +163,8 @@ class SpspExcitation(RfModule):
     n_subpulses : int, default=10
         Subpulses in the train.
     timing_thickness_m : float | None, default=None
-        Thickness (m) the subpulse timing is designed for: at ``thickness_m``
-        at or above it the RF waveform is the same, only the gradient scaling.
-        ``None`` designs for ``thickness_m``.
+        Thickness (m) the subpulse timing is designed for: at ``thickness_m`` at or
+        above it the RF waveform is the same, only the gradient scaling.
     axis : {'z', 'x', 'y'}, default='z'
         Selection axis.
     use : str, default='excitation'
@@ -192,6 +191,10 @@ class SpspExcitation(RfModule):
     ValueError
         If a size is not positive, ``axis`` is not a gradient channel, or the
         requested selectivity exceeds a gradient limit.
+
+    Notes
+    -----
+    ``timing_thickness_m``: ``None`` designs for ``thickness_m``.
 
     Examples
     --------

@@ -44,26 +44,16 @@ class ZteReadout(SequenceModule):
     matrix : int
         Isotropic matrix size.
     directions : array_like, default=None
-        Unit spoke directions ``(n_views, 3)``, in the order the shell visits
-        them. When given, ``n_views``, ``n_shots`` and ``scheme`` are ignored
-        and the shell is not replayed. Every turn is allotted the duration of
-        the widest step, so the TR is set by the largest step.
+        Unit spoke directions ``(n_views, 3)``, in the order the shell visits them.
     n_views : int, default=None
-        Spokes in one shell. ``None`` splits a Nyquist-matched sphere of
-        ``ceil(pi * matrix ** 2)`` spokes evenly between the shots, so a
-        larger ``n_shots`` shortens the shell.
+        Spokes in one shell.
     n_shots : int, default=None
-        Shells the sphere is split into, each the shell turned about z by
-        ``2 * pi / n_shots`` relative to the previous one. Playing only some of
-        the shots undersamples in angle. ``None`` is ``ceil(pi * (matrix - 1))``,
-        or under ``'raga'`` the support size nearest it
-        (:func:`pypulseqpp.calc_raga_size`).
+        Shells the sphere is split into, each the shell turned about z by ``2 * pi /
+        n_shots`` relative to the previous one.
     scheme : {'spiral', 'quiet', 'meridian'}, default='spiral'
         Shape of the shell, as in :func:`pypulseqpp.calc_projection_shell`.
     ordering : {'sequential', 'golden', 'raga'}, default='sequential'
-        Order of ``shot_rotations``, as in
-        :func:`pypulseqpp.calc_projection_shell`. Under ``'golden'`` the first
-        shots, or any run of consecutive ones, spread evenly in azimuth.
+        Order of ``shot_rotations``, as in :func:`pypulseqpp.calc_projection_shell`.
     tiny_index : int, default=1
         Tiny-golden index of the golden step, as in
         :func:`pypulseqpp.calc_projection_shell`.
@@ -71,9 +61,8 @@ class ZteReadout(SequenceModule):
         Radial oversampling: the k-space sample spacing along the spoke is
         ``1 / (oversampling * fov)``.
     readout_bandwidth_hz : float, default=62500.0
-        Requested ADC sampling rate (Hz); ``bandwidth_hz`` is the rate achieved
-        on the ADC raster. It also sets the gradient amplitude, one sample
-        per ``delta_k``.
+        Requested ADC sampling rate (Hz); ``bandwidth_hz`` is the rate achieved on the
+        ADC raster.
     tr : float, default=None
         Pulse centre to pulse centre (s). ``None`` is as short as the widest
         turn allows; a longer TR slows the turns.
@@ -84,19 +73,13 @@ class ZteReadout(SequenceModule):
         Labels set to 0 on the acquisition block, to be changed per shot by the
         caller.
     turn_step : float, default=0.0078125
-        Relative step of the geometric grid a view's gradient lies on, on each
-        axis: ``+-(1 + turn_step) ** k`` times the spoke amplitude, or zero
-        below ``turn_step`` of it. A turn between two grid values is one shape
-        per pair of signs and difference of powers, scaled by its larger end,
-        so the turns on an axis share a few shapes and meet without a step.
+        Relative step of the geometric amplitude grid view gradients lie on, per axis.
 
 
     Attributes
     ----------
     rf : RfEvent
-        The pulse, delayed by the transmit dead time. It is non-selective and
-        short, because it plays on a gradient and its bandwidth has to cover
-        the spoke.
+        The pulse, delayed by the transmit dead time.
     g_ramp : list of GradEvent
         Ramp from zero to the first view's gradient, played once at the head
         of a shell; one event per axis.
@@ -107,17 +90,15 @@ class ZteReadout(SequenceModule):
         Per view, the plateau under the acquisition followed by the turn onto
         the next view; the last entry slews to zero instead.
     wait_close : DelayEvent
-        Delay after the last view that ends the shell on the system's quiet
-        time (:class:`~pypulseqpp.Opts`), counted from the last sample and the
-        ramp to zero. Absent where the shell already ends on it.
+        Delay after the last view that ends the shell on the system's quiet time
+        (:class:`~pypulseqpp.Opts`), counted from the last sample and the ramp to zero.
     adc : AdcEvent
         The acquisition, delayed past the gap.
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     shot_rotations : numpy.ndarray
         Rotations about z ``(n_shots, 3, 3)`` that map the shell onto the spoke
-        directions of each shot. Present only when the module generated the
-        shell, not when ``directions`` is supplied.
+        directions of each shot.
     directions : numpy.ndarray
         Unit spoke directions of one shell ``(n_views, 3)``, in play order.
     step_rad : float
@@ -148,6 +129,39 @@ class ZteReadout(SequenceModule):
         dead-time gap covers the whole spoke, two consecutive views coincide,
         ``dead_time_s`` is below ``system.adc_dead_time``, or ``tr`` is shorter
         than the turn needs.
+
+    Notes
+    -----
+    ``directions``: when given, ``n_views``, ``n_shots`` and ``scheme`` are ignored and
+    the shell is not replayed. Every turn is allotted the duration of the widest step,
+    so the TR is set by the largest step.
+
+    ``n_views``: ``None`` splits a Nyquist-matched sphere of ``ceil(pi * matrix ** 2)``
+    spokes evenly between the shots, so a larger ``n_shots`` shortens the shell.
+
+    ``n_shots``: playing only some of the shots undersamples in angle. ``None`` is
+    ``ceil(pi * (matrix - 1))``, or under ``'raga'`` the support size nearest it
+    (:func:`pypulseqpp.calc_raga_size`).
+
+    ``ordering``: under ``'golden'`` the first shots, or any run of consecutive ones,
+    spread evenly in azimuth.
+
+    ``readout_bandwidth_hz``: it also sets the gradient amplitude, one sample per
+    ``delta_k``.
+
+    ``rf``: it is non-selective and short, because it plays on a gradient and its
+    bandwidth has to cover the spoke.
+
+    ``wait_close``: absent where the shell already ends on it.
+
+    ``shot_rotations``: present only when the module generated the shell, not when
+    ``directions`` is supplied.
+
+    ``turn_step``: grid values are ``+-(1 + turn_step) ** k`` times the spoke amplitude,
+    or zero below ``turn_step`` of it. A turn between two grid values is one shape per
+    pair of signs and difference of powers, scaled by its larger end, so the turns on an
+    axis share a few shapes and meet without a step.
+
 
     Examples
     --------
@@ -398,11 +412,15 @@ class ZteReadout(SequenceModule):
         Returns
         -------
         types.SimpleNamespace
-            ``ramp``, the three ramps from zero; ``hold`` and ``read``, per
-            view, the three plateaus under the pulse and the three readout
-            gradients with their turn, the last ramping to zero; and
-            ``directions``, the unit directions the views play, ``(n_views,
-            3)``.
+            ``ramp``, per-view ``hold`` and ``read`` gradients, and ``directions``
+            ``(n_views, 3)``.
+
+        Notes
+        -----
+        Return value: ``ramp`` holds the three ramps from zero;
+        ``hold`` the three plateaus under the pulse; ``read`` the three readout
+        gradients with their turn, the last ramping to zero; ``directions`` the unit
+        directions the views play.
         """
         targets = self.gradient_amplitude * (
             self._directions

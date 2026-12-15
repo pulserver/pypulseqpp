@@ -102,9 +102,8 @@ def gre_stack_of_stars3d(
     partial_fourier_z : float, default=1.0
         Fraction of the partition extent acquired, in ``[0.75, 1]``.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first spoke's angle and the
-        centre partition, before the scan.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first spoke's angle and the centre partition,
+        before the scan.
     excitation : {'slab', 'nonselective', 'spsp'}, default='slab'
         A slab-selective SLR pulse, a hard pulse, or a slab- and
         water-selective spectral-spatial pulse.
@@ -128,6 +127,11 @@ def gre_stack_of_stars3d(
         If ``excitation`` or ``partition_angle_shift`` is unknown, an
         undersampling factor is below one, ``partial_fourier_z`` is outside
         ``[0.75, 1]``, or the TE or TR is shorter than the readout takes.
+
+    Notes
+    -----
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
 
     Examples
     --------

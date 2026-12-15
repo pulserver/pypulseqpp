@@ -65,9 +65,6 @@ def make_epi_shot_offsets(
         Echo-train length: the number of echoes, and of rows returned.
     scheme : {'linear', 'caipi', 'zigzag'}, default='linear'
         ``'linear'``: segmented or single-shot EPI, ``Δkz = 0``.
-        ``'caipi'``: segmented blipped-CAIPI. ``'zigzag'``: repeated
-        up-and-down traversal of one phase-encoding segment, which acquires
-        the same lines at several echo times; ``Δkz = 0``.
     acceleration : int, default=1
         In-plane undersampling factor ``R_y``.
     segments : int, default=1
@@ -102,6 +99,12 @@ def make_epi_shot_offsets(
     _caipirinha_mask : the lattice the ``'caipi'`` offsets tile.
     make_cartesian_plane_sampling : acquisition support of a Cartesian plane.
     make_loop_order : loop order over shots or slices.
+
+    Notes
+    -----
+    ``scheme``: ``'caipi'``: segmented blipped-CAIPI. ``'zigzag'``: repeated up-and-down
+    traversal of one phase-encoding segment, which acquires the same lines at several
+    echo times; ``Δkz = 0``.
 
     Examples
     --------

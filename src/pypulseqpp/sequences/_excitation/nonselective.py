@@ -36,16 +36,11 @@ class NonSelectiveExcitation(RfModule):
         Flip angle (degrees).
     duration_s : float, default=0.001
         Pulse duration (s); spectral width scales inversely with duration.
-        Lengthened when the pulse would peak above the derated ``system.max_b1``: to a
-        whole number of two block rasters when ``duration_s`` is one, else to
-        the RF raster.
     use : str, default='excitation'
         Pulseq use tag. Undefined pulses are treated as excitations by
         k-space analysis.
     freq_offset_hz, phase_offset_rad : float, default=0.0
-        Transmit frequency (Hz) and phase (rad) offsets of the pulse. A scan
-        loop changes ``module.rf.freq_offset`` and ``module.rf.phase_offset``
-        per shot instead of rebuilding the module.
+        Transmit frequency (Hz) and phase (rad) offsets of the pulse.
 
     Attributes
     ----------
@@ -54,6 +49,15 @@ class NonSelectiveExcitation(RfModule):
     pulse_duration : float
         Duration the pulse is designed at (s): ``duration_s``, or longer where
         ``system.max_b1`` requires.
+
+    Notes
+    -----
+    ``duration_s``: lengthened when the pulse would peak above the derated
+    ``system.max_b1``: to a whole number of two block rasters when ``duration_s`` is
+    one, else to the RF raster.
+
+    ``freq_offset_hz``: a scan loop changes ``module.rf.freq_offset`` and
+    ``module.rf.phase_offset`` per shot instead of rebuilding the module.
 
     Examples
     --------
@@ -121,9 +125,7 @@ class NonSelectiveRefocusing(RfModule):
     flip_angle_deg : float, default=180.0
         Flip angle (degrees).
     duration_s : float, default=0.001
-        Pulse duration (s). Lengthened when the pulse would peak above the
-        derated ``system.max_b1``: to a whole number of two block rasters when
-        ``duration_s`` is one, else to the RF raster.
+        Pulse duration (s).
     spoiling_cycles : float, default=4.0
         Cycles of dephasing each crusher produces across ``voxel_size_m``.
         Zero omits the crushers.
@@ -154,6 +156,12 @@ class NonSelectiveRefocusing(RfModule):
     ValueError
         If ``spoiling_cycles`` is negative, ``voxel_size_m`` is not positive,
         or ``axis`` is not a gradient channel.
+
+    Notes
+    -----
+    ``duration_s``: lengthened when the pulse would peak above the derated
+    ``system.max_b1``: to a whole number of two block rasters when ``duration_s`` is
+    one, else to the RF raster.
 
     Examples
     --------

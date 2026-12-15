@@ -46,9 +46,7 @@ class _PropellerReadout(_EpiReadout):
         Blades in the set. ``None`` is the smallest number that samples the
         edge of the disc at Nyquist, ``ceil(pi * matrix / (2 * blade_width))``.
     scheme : {'uniform', 'golden'}, default='uniform'
-        Distribution of the generated angles. ``'uniform'`` divides half a turn
-        evenly between the blades, uniform only for the complete set;
-        ``'golden'`` keeps any prefix of the set near-uniform.
+        Distribution of the generated angles.
     angles : array_like, default=None
         In-plane blade angles (rad) instead of a generated set; excludes
         ``n_blades``.
@@ -73,6 +71,11 @@ class _PropellerReadout(_EpiReadout):
     ValueError
         If a count is out of range, ``scheme`` is unknown, or ``angles`` is
         given together with ``n_blades``.
+
+    Notes
+    -----
+    ``scheme``: ``'uniform'`` divides half a turn evenly between the blades, uniform
+    only for the complete set; ``'golden'`` keeps any prefix of the set near-uniform.
     """
 
     def init_module(

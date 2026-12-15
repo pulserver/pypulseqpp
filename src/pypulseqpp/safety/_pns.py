@@ -172,9 +172,8 @@ def check_pns(
     seq : Sequence
         Sequence to check.
     model : ChronaxieModel, mapping, SAFE description, or path
-        A :class:`ChronaxieModel` or a mapping of its fields; a SAFE
-        description shaped like upstream's ``safe_example_hw()``; or a ``.asc``
-        file for :func:`read_safe_model`.
+        A :class:`ChronaxieModel` or mapping of its fields, a SAFE description, or a
+        ``.asc`` file.
     rotation : array_like, default=None
         3x3 prescription rotation from logical to physical axes, composed
         after each block's own rotation; identity (axial) when ``None``.
@@ -183,9 +182,6 @@ def check_pns(
         ``None``, then the default :class:`~pypulseqpp.Opts`.
     trace : bool, default=False
         Also return the response over time, which a diagnostic plot draws.
-        The trace has one value per gradient raster interval over the whole
-        sequence: at its end under a chronaxie model, at its centre under
-        SAFE.
 
     Returns
     -------
@@ -193,13 +189,8 @@ def check_pns(
         True when the axis-combined response, as a fraction of the model's
         threshold, stays below 1 at every sample.
     report : SimpleNamespace
-        ``model`` (``"safe"`` or ``"chronaxie"``), ``raster`` (s),
-        ``samples``, ``peak``, the largest root-sum-square response, and
-        ``axes``, the largest response of each of x, y and z. A peak carries
-        ``value`` as a fraction of threshold, the sample ``time`` (s) and the
-        1-based ``block`` that plays it. Under ``trace``, ``time`` (s),
-        ``response`` -- the root-sum-square, as a fraction of threshold -- and
-        each axis's own ``response``, all of length ``samples``.
+        ``model``, ``raster``, ``samples``, ``peak`` and per-axis ``axes`` peaks; with
+        ``trace``, the response.
 
     Raises
     ------
@@ -220,6 +211,21 @@ def check_pns(
     SAFE they are the interval centres; this and the SAFE model are upstream
     PyPulseq's ``calc_pns``. The response is evaluated over the whole
     sequence in one pass, carrying each model's memory, in bounded storage.
+
+    ``trace``: the trace has one value per gradient raster interval over the whole
+    sequence: at its end under a chronaxie model, at its centre under SAFE.
+
+    ``model``: a SAFE description is shaped like upstream's ``safe_example_hw()``; a
+    file is read by :func:`read_safe_model`.
+
+    ``report``: ``model`` is ``"safe"`` or ``"chronaxie"``; ``raster`` is in s; ``peak``
+    is the largest root-sum-square response and ``axes`` the largest of each of x, y and
+    z. A peak carries ``value`` as a fraction of threshold, the sample ``time`` (s) and
+    the 1-based ``block`` that plays it. Under ``trace``, ``time`` (s), ``response``
+    (root-sum-square, fraction of threshold) and each axis's own ``response``, all of
+    length ``samples``.
+
+
 
     Examples
     --------

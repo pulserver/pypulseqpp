@@ -467,9 +467,8 @@ def with_module_caps(
     opts : Opts
         System limits. Not modified.
     caps : mapping of str to mapping
-        Per role, keyword arguments of :func:`cap_system`: ``max_grad``,
-        ``max_slew``, ``max_b1`` and their units. A role ``opts`` already
-        holds ceilings for has them replaced; the others are kept.
+        Per role, keyword arguments of :func:`cap_system`: ``max_grad``, ``max_slew``,
+        ``max_b1`` and their units.
 
     Returns
     -------
@@ -480,6 +479,11 @@ def with_module_caps(
     ------
     ValueError
         If a ceiling names a keyword :func:`cap_system` does not take.
+
+    Notes
+    -----
+    ``caps``: a role ``opts`` already holds ceilings for has them replaced; the others
+    are kept.
 
     Examples
     --------
@@ -520,9 +524,8 @@ def module_system(opts: _pp.Opts, role: str) -> _pp.Opts:
     Returns
     -------
     Opts
-        ``opts`` itself where it holds no ceilings for ``role``; otherwise a
-        copy capped by them (:func:`cap_system`), which keeps the ceilings of
-        every role.
+        ``opts`` itself where it holds no ceilings for ``role``; otherwise a copy capped
+        by them (:func:`cap_system`), which keeps the ceilings of every role.
     """
     ceiling = (getattr(opts, "module_caps", None) or {}).get(role)
     return opts if ceiling is None else cap_system(opts, **ceiling)

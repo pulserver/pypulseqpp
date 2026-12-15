@@ -57,17 +57,11 @@ class _FseReadout(SequenceModule):
         Rephaser of ``gz``. ``None`` for a slab excitation (``is_slab=True``),
         which carries it in ``gz``; a 3D train takes none.
     rf_ref : RfEvent
-        Refocusing pulse, built with ``use="refocusing"``: the ``rf_ref`` of a
-        :class:`~pypulseqpp.sequences.SpatialSelectiveRefocusing` for a
-        selective train, or of a
-        :class:`~pypulseqpp.sequences.NonSelectiveRefocusing` for a hard-pulse
-        train.
+        Refocusing pulse (``use="refocusing"``) of a selective or non-selective
+        refocusing module.
     gz_ref : GradEvent, default=None
-        Selection gradient of ``rf_ref`` with its crushers, as one event
-        played in the pulse's block: the ``gz`` of a
-        :class:`~pypulseqpp.sequences.SpatialSelectiveRefocusing`. ``None`` for
-        a non-selective train, which is crushed on the read axis by
-        ``spoiling_cycles``.
+        Selection gradient of ``rf_ref`` with its crushers; ``None`` for a non-selective
+        train.
     fov : float or sequence of float
         Field of view per encoded axis, readout first (m).
     matrix : int or sequence of int
@@ -76,9 +70,7 @@ class _FseReadout(SequenceModule):
     etl : int, default=8
         Echo train length: refocusing pulses and encoded lines per repetition.
     esp : float, default=None
-        Echo spacing (s). ``None`` is as short as possible, including the
-        excitation, its rephaser and the read prephaser in the first half
-        spacing in 2D; in 3D they set ``esp_first`` instead.
+        Echo spacing (s).
     tr : float, default=None
         Repetition time (s), over the whole module. ``None`` is as short as
         possible.
@@ -104,15 +96,13 @@ class _FseReadout(SequenceModule):
         Event armed on the prephaser block. 2D only: a 3D train's prephaser
         shares the excitation block.
     wave : {'phase', 'partition', 'both'}, default=None
-        Wave-CAIPI encoding under every readout plateau: a sine on y, a cosine
-        on z, or both. 3D only, unless ``wave_cycles`` or ``wave_amplitude`` is
-        zero, which builds no wave gradients.
+        Wave-CAIPI encoding under every readout plateau: a sine on y, a cosine on z, or
+        both.
     wave_cycles : int, default=8
         Wave periods across the sampling window.
     wave_amplitude : float, default=0.008
-        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew
-        rate may lower it. The module's ``wave_amplitude`` attribute is the
-        amplitude built.
+        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may
+        lower it.
 
 
     Attributes
@@ -132,10 +122,8 @@ class _FseReadout(SequenceModule):
         Read prephaser, played once before the train and right-aligned in its
         block.
     gx_bridge_pre, gx_bridge_post : GradEvent
-        Read-axis lobes, including the crushers, that ramp onto and off the
-        readout plateau, one on each side of every acquisition. Each spans its
-        whole block, so the echo timing is unchanged when the loop omits an
-        encode.
+        Read-axis lobes, including the crushers, that ramp onto and off the readout
+        plateau, one on each side of every acquisition.
     gx : GradEvent
         The readout plateau, flat from end to end.
     gy_pre, gz_pre : TrapEvent
@@ -145,17 +133,15 @@ class _FseReadout(SequenceModule):
         The encodes negated, unwinding each line before the next refocusing
         pulse.
     gy_wave, gz_wave : GradEvent
-        Wave gradients under the readout plateau, each self-balanced so that
-        scaling one to zero changes nothing else. Only the channels driven by
-        ``wave``.
+        Wave gradients under the readout plateau, each self-balanced so that scaling one
+        to zero changes nothing else.
     adc : AdcEvent
         The acquisition window, shared by every echo.
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_tr : DelayEvent
-        Present when ``tr`` exceeds the duration of the blocks: above the
-        minimum, or at it where the system's quiet time
-        (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
+        TR fill; present when ``tr`` exceeds the blocks' duration or the system asks for
+        quiet time.
     esp : float
         Echo spacing (s).
     esp_first : float
@@ -189,6 +175,35 @@ class _FseReadout(SequenceModule):
         channel or given to a 3D train, a 3D train is given a ``trigger``,
         ``rf_ref`` is not a refocusing pulse, or ``esp`` or ``tr`` is shorter
         than the train can achieve.
+
+    Notes
+    -----
+    ``esp``: ``None`` is as short as possible, including the excitation, its rephaser
+    and the read prephaser in the first half spacing in 2D; in 3D they set ``esp_first``
+    instead.
+
+    ``wave``: 3D only, unless ``wave_cycles`` or ``wave_amplitude`` is zero, which
+    builds no wave gradients.
+
+    ``wave_amplitude``: the module's ``wave_amplitude`` attribute is the amplitude
+    built.
+
+    ``gx_bridge_pre``: each spans its whole block, so the echo timing is unchanged when
+    the loop omits an encode.
+
+    ``gy_wave``: only the channels driven by ``wave``.
+
+    ``rf_ref``: ``rf_ref`` of a
+    :class:`~pypulseqpp.sequences.SpatialSelectiveRefocusing` for a selective train, of
+    a :class:`~pypulseqpp.sequences.NonSelectiveRefocusing` for a hard-pulse train.
+
+    ``gz_ref``: it is the ``gz`` of a
+    :class:`~pypulseqpp.sequences.SpatialSelectiveRefocusing`, played in the pulse's
+    block. A non-selective train is crushed on the read axis by ``spoiling_cycles``.
+
+    ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do
+    not end in silence.
+
     """
 
     #: 2 or 3. The only thing that separates the two shipped FSE readouts.

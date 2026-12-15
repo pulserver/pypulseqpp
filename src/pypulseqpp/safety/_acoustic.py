@@ -42,9 +42,8 @@ class AcousticResponse(NamedTuple):
     Attributes
     ----------
     transfer : numpy.ndarray
-        Complex, shape ``(3, bins)``: sound pressure (Pa) per mT/m of gradient
-        on x, y and z, at the frequencies ``k * frequency_step`` for
-        ``k = 0 .. bins - 1``.
+        Complex ``(3, bins)`` sound pressure (Pa) per mT/m of gradient on x, y and z,
+        at frequencies ``k * frequency_step``, ``k = 0 .. bins - 1``.
     frequency_step : float
         Bin spacing (Hz).
 
@@ -256,11 +255,8 @@ def check_spl(
     is_ok : bool
         True when neither level exceeds its limit.
     report : SimpleNamespace
-        ``peak``, the largest sound pressure in dB; ``average``, the A-weighted
-        RMS sound pressure in dB(A); ``average_unweighted``, the RMS sound
-        pressure in dB; ``peak_limit`` and ``average_limit``; ``repetition``,
-        the 1-based first and last block of the repetition evaluated; and its
-        ``duration`` (s). A sequence without gradients reads ``-inf``.
+        ``peak`` (dB), ``average`` (dB(A)), ``average_unweighted`` (dB), limits and the
+        repetition.
 
     Raises
     ------
@@ -276,6 +272,12 @@ def check_spl(
     interpolated between bins and zero above them, and summed over the axes;
     the averages are taken over the harmonics (Parseval), the A-weighted one
     with :func:`a_weighting`. Levels are referred to 20 uPa.
+
+    ``report``: ``peak`` is the largest sound pressure, ``average`` the A-weighted RMS
+    and ``average_unweighted`` the RMS; ``peak_limit`` and ``average_limit``;
+    ``repetition``, the 1-based first and last block evaluated, and its ``duration``
+    (s). A sequence without gradients reads ``-inf``.
+
 
     Examples
     --------

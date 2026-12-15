@@ -84,9 +84,8 @@ def make_adiabatic_pulse(
         Full frequency sweep, in Hz. Unused by ``"hypsec"``, whose sweep is
         ``mu * beta``.
     beta : float, default=None
-        Envelope parameter: in 1/s for ``"hypsec"`` (800 by default), and
-        dimensionless for ``"bir4"``, where it sets how steep the tanh
-        quarters are (10 by default).
+        Envelope parameter: in 1/s for ``"hypsec"`` (800 by default), and dimensionless
+        for ``"bir4"``, where it sets how steep the tanh quarters are (10 by default).
     delay : float, default=0.0
         Delay before the pulse, in s. A ``"goia_wurst"`` pulse starts no
         earlier than its gradient's ramp ends, so its delay can be longer.
@@ -121,10 +120,7 @@ def make_adiabatic_pulse(
         ``"bir4"`` frequency-sweep shape: ``tan(kappa * s) / tan(kappa)``
         over each quarter.
     gradient_modulation : float, default=0.9
-        ``"goia_wurst"`` gradient modulation depth, in ``[0, 1)``: the gradient
-        follows ``(1 - gradient_modulation) + gradient_modulation *
-        |cos(pi t / T)|^gradient_order`` of its peak,
-        ``bandwidth / slice_thickness``.
+        ``"goia_wurst"`` gradient modulation depth, in ``[0, 1)``.
     gradient_order : float, default=4
         ``"goia_wurst"`` exponent of the gradient modulation.
 
@@ -133,9 +129,8 @@ def make_adiabatic_pulse(
     rf : RfEvent
         The pulse.
     gz, gzr : GradEvent or TrapEvent, optional
-        The slice-selection gradient and its rephaser, when ``return_gz``: a
-        trapezoid for the first two sweeps, the modulated gradient for
-        ``"goia_wurst"``.
+        The slice-selection gradient and its rephaser, when ``return_gz``: a trapezoid
+        for the first two sweeps, the modulated gradient for ``"goia_wurst"``.
 
     Raises
     ------
@@ -143,6 +138,12 @@ def make_adiabatic_pulse(
         If ``pulse_type`` is unknown, a BIR-4 pulse is asked for a gradient,
         a GOIA-WURST pulse is not or has no positive ``slice_thickness``, or a
         BIR-4 or GOIA-WURST duration holds fewer than eight RF samples.
+
+    Notes
+    -----
+    ``gradient_modulation``: the gradient follows ``(1 - gradient_modulation) +
+    gradient_modulation * |cos(pi t / T)|^gradient_order`` of its peak, ``bandwidth /
+    slice_thickness``.
 
     Examples
     --------

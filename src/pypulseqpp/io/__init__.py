@@ -85,8 +85,7 @@ def read(
         Slew-rate limit (Hz/m/s), resolved the same way.
     detect_rf_use : bool, default=False
         Assign a use to each RF event without one, as
-        :meth:`~pypulseqpp.Sequence.detect_rf_use` does. Files before revision
-        1.5.0 record no use.
+        :meth:`~pypulseqpp.Sequence.detect_rf_use` does.
     remove_duplicates : bool, default=True
         Collapse identical library rows after reading.
     verify : bool, default=False
@@ -112,6 +111,10 @@ def read(
     --------
     write : The other direction.
     pypulseqpp.Sequence.read : Read into an existing sequence, keeping its system.
+
+    Notes
+    -----
+    ``detect_rf_use``: files before revision 1.5.0 record no use.
 
     Examples
     --------

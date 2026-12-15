@@ -77,10 +77,7 @@ def make_cartesian_axis_sampling(
         Calibration views, ascending. Empty when ``acceleration`` is 1 or
         ``n_acs`` is 0.
     imaging : list of int
-        Lattice views not in ``calibration``, ascending. The two lists are
-        disjoint; the acquired support is their union. Neither list is an
-        acquisition order: the sequence function decides when each view is
-        acquired, and creates its labels.
+        Lattice views not in ``calibration``, ascending.
 
     Raises
     ------
@@ -100,6 +97,11 @@ def make_cartesian_axis_sampling(
     views first or marking them with the ``IMA`` label. Both lists are in
     ascending order; ``sorted(calibration + imaging)`` is the whole support in
     ascending order.
+
+    ``imaging``: the two lists are disjoint; the acquired support is their union.
+    Neither list is an acquisition order: the sequence function decides when each view
+    is acquired, and creates its labels.
+
 
     Examples
     --------
@@ -200,22 +202,15 @@ def make_cartesian_plane_sampling(
         Restrict the views outside the calibration region to the ellipse
         inscribed in the grid, for both support schemes.
     elliptical_acs : bool, default=False
-        Make the fully sampled calibration region the ellipse inscribed in
-        its ``n_acs`` rectangle. The rectangle's corners are then acquired
-        only where the support scheme selects them.
+        Make the fully sampled calibration region the ellipse inscribed in its ``n_acs``
+        rectangle.
     sampling : {'lattice', 'poisson'}, default='lattice'
         Support scheme: the deterministic CAIPIRINHA lattice, or a
         variable-density Poisson-disc draw.
     seed : int, default=0
         Random seed of the Poisson-disc draw. ``sampling='poisson'`` only.
     train_length : int, default=1
-        Number of views per echo train. The unsampled views nearest the
-        centre, by distance normalised to the grid and within partial
-        Fourier, are added to ``imaging`` until the number of views is a
-        multiple of it, so that every train is full. They lie inside the
-        ``elliptical`` crop while any view there is unsampled. When fewer
-        views than that remain unsampled, all of them are added and the last
-        train stays short.
+        Number of views per echo train.
 
     Returns
     -------
@@ -224,9 +219,6 @@ def make_cartesian_plane_sampling(
         Empty when there is no calibration region.
     imaging : list of tuple of int
         Acquired views ``(y, z)`` not in ``calibration``, in the same order.
-        The two lists are disjoint; the acquired support is their union.
-        Neither list is an acquisition order: the sequence function
-        decides when each view is acquired, and creates its labels.
 
     Raises
     ------
@@ -251,6 +243,20 @@ def make_cartesian_plane_sampling(
     coordinate lists separated by role. With ``sampling='poisson'`` the
     realised acceleration can differ from ``R_y * R_z``: partial Fourier and
     an elliptical calibration region are applied after the draw.
+
+    ``elliptical_acs``: the rectangle's corners are then acquired only where the support
+    scheme selects them.
+
+    ``train_length``: the unsampled views nearest the centre, by distance normalised to
+    the grid and within partial Fourier, are added to ``imaging`` until the number of
+    views is a multiple of it, so that every train is full. They lie inside the
+    ``elliptical`` crop while any view there is unsampled. When fewer views than that
+    remain unsampled, all of them are added and the last train stays short.
+
+    ``imaging``: the two lists are disjoint; the acquired support is their union.
+    Neither list is an acquisition order: the sequence function decides when each view
+    is acquired, and creates its labels.
+
 
     Examples
     --------
@@ -668,9 +674,8 @@ def _caipirinha_mask(
     Returns
     -------
     numpy.ndarray
-        Boolean support mask of shape ``shape``, with nominal acceleration
-        ``ry * rz``; the finite grid can change the realised factor. It
-        encodes no acquisition order.
+        Boolean support mask of shape ``shape``, with nominal acceleration ``ry * rz``;
+        the finite grid can change the realised factor.
 
     Raises
     ------
@@ -683,6 +688,10 @@ def _caipirinha_mask(
         centre, with calibration and partial Fourier.
     make_epi_shot_offsets : segmented blipped-CAIPI shot offsets that tile
         this lattice.
+
+    Notes
+    -----
+    Return value: it encodes no acquisition order.
 
     References
     ----------
@@ -725,10 +734,8 @@ def _poisson_disc_mask(
     accel : float
         Target acceleration factor, greater than one.
     calib : tuple of int, default=(0, 0)
-        Extent ``(c_y, c_z)`` of the fully sampled calibration block: rows
-        ``n_y // 2 - c_y // 2`` to ``n_y // 2 + (c_y + 1) // 2 - 1``, and
-        likewise for columns. It is seeded into the draw, so no other view is
-        placed within the minimum distance of it.
+        Extent ``(c_y, c_z)`` of the fully sampled calibration block: rows ``n_y // 2 -
+        c_y // 2`` to ``n_y // 2 + (c_y + 1) // 2 - 1``, and likewise for columns.
     seed : int, default=0
         Seed of the random draw. Equal seeds give equal masks.
     max_attempts : int, default=30
@@ -743,9 +750,7 @@ def _poisson_disc_mask(
     Returns
     -------
     numpy.ndarray
-        Boolean support mask of shape ``shape``. It encodes no acquisition
-        order; :func:`make_shuffling_order` is an echo ordering, not a
-        support.
+        Boolean support mask of shape ``shape``.
 
     Raises
     ------
@@ -758,6 +763,14 @@ def _poisson_disc_mask(
     --------
     make_cartesian_plane_sampling : Poisson-disc support with calibration and
         partial Fourier, as coordinate lists (``sampling='poisson'``).
+
+    Notes
+    -----
+    ``calib``: it is seeded into the draw, so no other view is placed within the minimum
+    distance of it.
+
+    Return value: it encodes no acquisition order;
+    :func:`make_shuffling_order` is an echo ordering, not a support.
 
     References
     ----------

@@ -269,13 +269,9 @@ class SequenceModule(ABC):
     Parameters
     ----------
     *args, **kwargs
-        Forwarded to :meth:`init_module`. The system limits, the first
-        argument or ``system``, are first replaced by
-        :func:`pypulseqpp.module_system` of the module's role.
+        Forwarded to :meth:`init_module`.
     role : str, default=None
-        Keyword only. The name the module's ceilings are looked up by
-        (:func:`pypulseqpp.with_module_caps`); its class name when None. Two
-        modules of one class share their ceilings unless one is given a role.
+        Keyword only.
 
     Attributes
     ----------
@@ -295,6 +291,14 @@ class SequenceModule(ABC):
     Of the sequence's methods, only ``calculate_kspace``, ``check_timing``,
     ``paper_plot``, ``test_report`` and ``waveforms_and_times`` are forwarded
     to ``seq``.
+
+    ``*args``: the system limits, the first argument or ``system``, are first replaced
+    by :func:`pypulseqpp.module_system` of the module's role.
+
+    ``role``: the name the module's ceilings are looked up by
+    (:func:`pypulseqpp.with_module_caps`); its class name when None. Two modules of one
+    class share their ceilings unless one is given a role.
+
 
     Examples
     --------

@@ -46,9 +46,8 @@ class Shape:
     num_samples : int
         Samples the shape stands for.
     data : NDArray[np.float64]
-        The values stored: the samples run-length encoded on their derivative
-        when there are fewer of them than ``num_samples``, the samples
-        themselves when there are as many.
+        Stored values: derivative run-length encoded when shorter than ``num_samples``,
+        else raw.
 
     Examples
     --------
@@ -86,22 +85,16 @@ class SequenceLibraries:
     Attributes
     ----------
     layout : int
-        The layout of these tables, 1 for the one described here. It rises
-        when a table gains, loses or reorders a column, or a column changes
-        unit.
+        The layout of these tables, 1 for the one described here.
     block_durations : NDArray[np.float64]
         ``(N,)``: each block's duration.
     blocks : NDArray[np.int32]
         ``(N, 6)``: each block's RF, gx, gy, gz, ADC and extension ids.
     rf : NDArray[np.float64]
-        ``(R, 10)``: amplitude in Hz; the magnitude, phase and time shape ids,
-        0 for a time shape on the RF raster; centre; delay; frequency ppm
-        offset in ppm; phase ppm offset in rad/MHz; frequency offset in Hz;
-        phase offset in rad.
+        ``(R, 10)`` RF library; columns in Notes.
     rf_use : tuple[str, ...]
-        Per RF id, the event's use: ``'excitation'``, ``'refocusing'``,
-        ``'inversion'``, ``'saturation'``, ``'preparation'``, ``'other'`` or
-        ``'undefined'``.
+        Per RF id, the event's use: ``'excitation'``, ``'refocusing'``, ``'inversion'``,
+        ``'saturation'``, ``'preparation'``, ``'other'`` or ``'undefined'``.
     trapezoid_ids : NDArray[np.int32]
         ``(T,)``: the gradient id each row of :attr:`trapezoids` holds.
     trapezoids : NDArray[np.float64]
@@ -110,17 +103,11 @@ class SequenceLibraries:
         ``(A,)``: the gradient id each row of :attr:`arbitrary_gradients`
         holds.
     arbitrary_gradients : NDArray[np.float64]
-        ``(A, 6)``: amplitude, first and last values in Hz/m; the waveform
-        shape id; the time shape id, 0 for samples at the centres of the
-        gradient raster and -1 for samples every half raster; delay.
+        ``(A, 6)`` arbitrary-gradient library; columns in Notes.
     adc : NDArray[np.float64]
-        ``(D, 8)``: sample count; dwell; delay; frequency ppm offset in ppm;
-        phase ppm offset in rad/MHz; frequency offset in Hz; phase offset in
-        rad; the phase-modulation shape id, 0 for none.
+        ``(D, 8)`` ADC library; columns in Notes.
     shapes : tuple[Shape, ...]
-        By shape id. An RF magnitude is normalised to its peak, an RF phase is
-        in cycles, a gradient waveform is normalised to its amplitude, a time
-        shape counts rasters and a phase modulation is in rad.
+        By shape id.
     extensions : NDArray[np.int32]
         ``(E, 3)``: each link's extension type id, the id of the row it names
         in that type's table, and the id of the next link, 0 ending the chain.
@@ -142,6 +129,28 @@ class SequenceLibraries:
         ``(S, 3)``: the delay's number, offset and factor.
     soft_delay_hints : tuple[str, ...]
         The hint each soft-delay row names.
+
+    Notes
+    -----
+    ``layout``: it rises when a table gains, loses or reorders a column, or a column
+    changes unit.
+
+    ``shapes``: an RF magnitude is normalised to its peak, an RF phase is in cycles, a
+    gradient waveform is normalised to its amplitude, a time shape counts rasters and a
+    phase modulation is in rad.
+
+    ``rf``: ``rf`` columns: amplitude (Hz); magnitude, phase and time shape ids (0 for a
+    time shape on the RF raster); centre; delay; frequency ppm offset (ppm); phase ppm
+    offset (rad/MHz); frequency offset (Hz); phase offset (rad).
+
+    ``arbitrary_gradients``: ``arbitrary_gradients`` columns: amplitude, first and last
+    values (Hz/m); waveform shape id; time shape id (0 for samples at raster centres, -1
+    for samples every half raster); delay.
+
+    ``adc``: ``adc`` columns: sample count; dwell; delay; frequency ppm offset (ppm);
+    phase ppm offset (rad/MHz); frequency offset (Hz); phase offset (rad);
+    phase-modulation shape id (0 for none).
+
 
     Examples
     --------
@@ -193,9 +202,8 @@ class SequenceLibraries:
         Returns
         -------
         rf : NDArray[np.float64]
-            ``(R, 2)``: each RF row's frequency offset in Hz and phase offset
-            in rad, as :func:`pypulseqpp.calc_absolute_offsets` gives them for
-            its event.
+            ``(R, 2)``: each RF row's frequency offset in Hz and phase offset in rad, as
+            :func:`pypulseqpp.calc_absolute_offsets` gives them for its event.
         adc : NDArray[np.float64]
             ``(D, 2)``: the same for each ADC row.
 

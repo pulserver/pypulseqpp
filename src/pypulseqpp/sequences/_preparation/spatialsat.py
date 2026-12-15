@@ -52,13 +52,11 @@ class SpatialSaturation(RfModule):
     flip_angle_deg : float, default=90.0
         Flip angle (degrees).
     duration_s : float, default=0.003
-        Pulse duration (s), lengthened at the flip angle and time-bandwidth
-        product while the pulse peaks above the derated ``system.max_b1``
-        (the B1 fit shared by the preparation modules).
+        Pulse duration (s); lengthened while the pulse peaks above the derated
+        ``system.max_b1``.
     time_bw_product : float, default=4.0
-        Time-bandwidth product; with the duration and thickness it sets the
-        selection amplitude ``time_bw_product / (duration * thickness)``
-        (Hz/m).
+        Time-bandwidth product; with the duration and thickness it sets the selection
+        amplitude ``time_bw_product / (duration * thickness)`` (Hz/m).
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
     voxel_size_m : float, default=0.001
@@ -70,9 +68,7 @@ class SpatialSaturation(RfModule):
     Attributes
     ----------
     rf_prep : RfEvent
-        The saturation pulse. Its frequency offset is the selection amplitude
-        times ``position`` (Hz), and its phase offset makes the phase zero at
-        the pulse centre.
+        The saturation pulse.
     gx_sel, gy_sel, gz_sel : GradEvent
         Selection gradient on each channel, ``gz.amplitude * normal`` as
         stored (Hz/m); absent for a channel whose component is zero.
@@ -90,6 +86,15 @@ class SpatialSaturation(RfModule):
         If ``normal`` is the zero vector or not three components, or a
         thickness, duration, time-bandwidth product, spoiling count or voxel
         size is not positive.
+
+    Notes
+    -----
+    ``rf_prep``: its frequency offset is the selection amplitude times ``position``
+    (Hz), and its phase offset makes the phase zero at the pulse centre.
+
+    ``duration_s``: the flip angle and time-bandwidth product are kept; the B1 fit is
+    the one shared by the preparation modules.
+
 
     Examples
     --------

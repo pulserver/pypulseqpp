@@ -110,17 +110,13 @@ def se3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_sampling : bool, default=True
-        Acquire only the views inside the ellipse inscribed in the
-        ``n_y x n_z`` grid; off, the whole grid. The calibration region is
-        acquired whole either way.
+        Acquire only the views inside the ellipse inscribed in the ``n_y x n_z`` grid;
+        off, the whole grid.
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
@@ -140,6 +136,13 @@ def se3d(
         ``caipi_shift`` is outside ``[0, rz)``, ``wave`` names no wave
         mode, or the TE or TR is shorter than the pulses and the readout
         take.
+
+    Notes
+    -----
+    ``elliptical_sampling``: the calibration region is acquired whole either way.
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
 
     Examples
     --------

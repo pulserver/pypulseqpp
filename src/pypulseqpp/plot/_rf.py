@@ -238,33 +238,26 @@ def plot_rf(
         simulated unless a range is given; a module is simulated in full.
     pulse : RF event or str, default=None
         Which pulse of ``source``: an event, or the ``use`` it is tagged with
-        (``"refocusing"`` finds a spin echo's refocusing pulse). The first
-        pulse by default.
+        (``"refocusing"`` finds a spin echo's refocusing pulse).
     time_range, block_range : sequence, default=None
         Range to simulate over, for a sequence source: two times (s), or the
         first and last block (1-based, inclusive). At most one.
     plane : str, default=None
-        One of ``x``, ``y``, ``z`` and ``f`` (off-resonance) for a profile, or
-        two for a plane drawn as ``|Mxy|`` and ``Mz`` heatmaps. When ``None``,
-        the axis the pulse is selective along, or ``f`` without a gradient.
+        One of ``x``, ``y``, ``z`` and ``f`` (off-resonance) for a profile, or two for a
+        plane drawn as ``|Mxy|`` and ``Mz`` heatmaps.
     kind : str, default=None
-        Response a profile draws: ``'refocusing'`` draws refocusing
-        efficiency, ``'inversion'``, ``'saturation'`` and ``'preparation'``
-        draw ``Mz``, and any other value ``|Mxy|``. The pulse's ``use`` when
-        ``None``.
+        Profile response; the pulse's ``use`` when ``None``.
     extent, span : float or pair of float, default=None
-        Limits of the first and second axis of ``plane``: a half-width about
-        zero or a ``(low, high)`` pair, in mm for a position and Hz for
-        off-resonance. Derived from the pulse when ``None``.
+        Limits of the first and second axis of ``plane``: a half-width about zero or a
+        ``(low, high)`` pair, in mm for a position and Hz for off-resonance.
     samples : int, default=401
         Points per axis; a plane caps at 91 a side.
     dt : float, default=8e-06
         Integration step (s) where the window is integrated rather than the
         pulse alone.
     whole : bool, default=False
-        Integrate everything in the window -- every pulse, gradient and the
-        precession between them -- rather than the pulse alone. A plane is
-        always integrated this way.
+        Integrate everything in the window -- every pulse, gradient and the precession
+        between them -- rather than the pulse alone.
     title : str, default=None
         Figure title.
     plot_now : bool, default=True
@@ -292,10 +285,22 @@ def plot_rf(
     selection gradient at the pulse centre. Everything else integrates
     :func:`pypulseqpp.sim_bloch` over the window without relaxation.
 
+    ``pulse``: the first pulse by default.
+
+    ``plane``: when ``None``, the axis the pulse is selective along, or ``f`` without a
+    gradient.
+
+    ``extent``: derived from the pulse when ``None``.
+
+    ``whole``: a plane is always integrated this way.
+
+    ``kind``: ``'refocusing'`` draws refocusing efficiency; ``'inversion'``,
+    ``'saturation'`` and ``'preparation'`` draw ``Mz``; any other value ``|Mxy|``.
+
+
+
     Examples
     --------
-    >>> import matplotlib
-    >>> matplotlib.use("Agg")
     >>> import numpy as np
     >>> import pypulseqpp as pp
     >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")

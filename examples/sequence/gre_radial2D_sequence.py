@@ -69,17 +69,13 @@ def gre_radial2d(
         as possible.
     tr : float | None, default=0.02
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one spoke in every ``ry`` of the Nyquist set
         is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first spoke's angle, before each
-        packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first spoke's angle, before each packet.
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
 
@@ -92,6 +88,13 @@ def gre_radial2d(
     ------
     ValueError
         If ``ry`` is below one, or the TR cannot hold one slice.
+
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
 
     Examples
     --------

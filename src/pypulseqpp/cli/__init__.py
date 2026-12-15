@@ -62,9 +62,7 @@ def run(
     Parameters
     ----------
     main : callable
-        A sequence function ``main(system, **protocol)``, or the script's
-        entry point. Returns the sequence, or for a sequence function a list
-        of sequences.
+        A sequence function ``main(system, **protocol)``, or the script's entry point.
     argv : list of str, default=None
         The arguments, without the program name. ``sys.argv[1:]`` when
         omitted.
@@ -90,6 +88,9 @@ def run(
 
     The sequence a script's ``main`` returns is written to ``--output`` with
     :func:`pypulseqpp.io.write`, in binary form under ``--binary``.
+
+    ``main``: returns the sequence, or for a sequence function a list of sequences.
+
 
     Examples
     --------

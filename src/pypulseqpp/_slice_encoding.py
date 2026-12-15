@@ -305,8 +305,7 @@ def make_gslider_pulse(
     num_subslices : int
         Number of sub-slices or sub-bands.
     subslice : int
-        Encoded sub-slice, in ``[0, num_subslices)``, counted from the most
-        negative position under a positive selection gradient, or from the
+        Encoded sub-slice in ``[0, num_subslices)``, from the most negative position or
         lowest B1.
     selection : {'position', 'b1'}, default='position'
         Quantity the sub-slices split.
@@ -321,9 +320,8 @@ def make_gslider_pulse(
         ``selection='b1'`` only: centre of the selected B1 band, relative to
         ``amplitude``.
     passband_width : float, default=None
-        ``selection='b1'`` only: width of the selected B1 band, relative to
-        ``amplitude``; 0.5 when ``None``. The pulse lasts about
-        ``2 * time_bw_product`` over this width in Hz.
+        ``selection='b1'`` only: selected B1 band width relative to ``amplitude``; 0.5
+        when ``None``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
         ``selection='b1'`` only: maps the ripples onto the filter, as in
         :func:`make_slr_pulse`; the flip is ``flip_angle``.
@@ -346,6 +344,13 @@ def make_gslider_pulse(
         If ``subslice`` is out of range, the selection is unknown or needs
         an argument that is missing, the time-bandwidth product does not fit
         the pulse's samples, or a B1 passband reaches zero.
+
+    Notes
+    -----
+    ``subslice``: positions count under a positive selection gradient.
+
+    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in
+    Hz.
 
     Examples
     --------
