@@ -12,7 +12,7 @@ An MR acquisition is a loop. One *repetition* plays a fixed pattern, and the loo
 | Preparation | Inversion, T2 preparation, saturation, diffusion or magnetisation-transfer blocks | the contrast the preparation generates |
 | Readout | Prephasing, ADC event, readout gradients, spoiling or rewinding | field of view, matrix, bandwidth, trajectory |
 
-A sequence module is the design of one such part. It depends on the system limits and on physical parameters, not on the view being acquired, which belongs to the loop. A Pulseq file stores each distinct RF event, gradient event and ADC event once in a library and refers to it by identifier from every block that plays it ({doc}`pulseq-file`), so a readout played for 256 spokes is one gradient definition and 256 block references. A module follows the same economy at design time: the part is designed once and replayed.
+A sequence module designs one such part. It depends on the system limits and on physical parameters, not on the view being acquired, which belongs to the loop. A Pulseq file stores each distinct RF event, gradient event and ADC event once in a library and refers to it by identifier from every block that plays it ({doc}`pulseq-file`), so a readout played for 256 spokes is one gradient definition and 256 block references. A module follows the same economy at design time: the part is designed once and replayed.
 
 ## Sequence modules
 

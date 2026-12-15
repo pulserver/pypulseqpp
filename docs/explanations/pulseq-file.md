@@ -333,7 +333,7 @@ reported by `check_timing`. A gradient that ends at a nonzero amplitude
 before its block ends is reported as well, because the amplitude over the
 remaining interval is undefined.
 
-## From a file to a sequence function
+## Wrapping up
 
 The file of the running example is correct, and it is also the end of a chain of arithmetic: the slice gradient from the bandwidth, the rephaser from the slice gradient, the prewinder from the readout, the delay from the echo and repetition times, all rounded to rasters. Every sequence repeats that chain for its own events, and a change of one parameter, the slice thickness or the matrix, has to propagate through all of it. {doc}`sequence-modules` packages the chain once.
 

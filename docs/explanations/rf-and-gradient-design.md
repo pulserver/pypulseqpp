@@ -129,7 +129,7 @@ Left: $|M_{xy}|$ of a 90 degree excitation of $\mathrm{TBW}=4$ and 3 ms under 6.
 
 The Fourier relation between envelope and profile holds only while the flip angle is small. Beyond it the rotation is not linear in $b_1$, and a design for a 90° or 180° pulse needs a description of the rotation itself.
 
-## Spinor description and Cayley-Klein parameters
+## Spinors and Cayley-Klein parameters
 
 A rotation of the magnetisation vector is described by a $2\times2$ unitary matrix of unit determinant, a *spinor* (an element of SU(2)). A rotation by $\varphi$ about the unit axis $\mathbf{n}=(n_x,n_y,n_z)$ has the matrix with entries
 
@@ -296,7 +296,7 @@ A static *RF shim* applies one complex weight $w_c$ per channel to a common wave
 - Rotations are right-handed about $(\operatorname{Re}b_1,\operatorname{Im}b_1,b_z)$; magnetisation starts on $+z$ unless given.
 - `center_pos` is a fraction of the duration in $[0,1]$; by default it is the magnitude peak of the designed waveform. A minimum-phase pulse is used at `center_pos=1.0`.
 
-## From excitation to encoding
+## Wrapping up
 
 After the rephaser, the slice of the running example carries transverse magnetisation of uniform phase. All of it contributes to one signal: the excitation selects the slice but carries no information about position within it. {doc}`sequence-analysis` encodes that position with gradients.
 

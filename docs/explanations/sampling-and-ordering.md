@@ -222,7 +222,7 @@ For the running example, the schedule is computed once before the loop and each 
 - Angles are in radians and phases in radians, reduced to $[0, 2\pi)$.
 - Equal seeds give equal masks and orders.
 
-## From the loop to a file
+## Wrapping up
 
 The running example is now a loop of 128 repetitions, each of four blocks, in which the phase-encoding amplitude, the RF phase and the ADC phase change from one repetition to the next and every other event repeats. The scanner needs all 512 blocks, in order, with the timing of each event fixed on its hardware clock. {doc}`pulseq-file` describes how a Pulseq file stores them.
 

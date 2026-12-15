@@ -284,7 +284,7 @@ middle of the readout, where the ADC samples (dots) are placed.
 
 A prescription places the field of view with three operations. A scale multiplies the gradient amplitude per axis, so the field of view, which is $1/\Delta k$, scales inversely with it. A translation moves the field of view by $\Delta\mathbf{r}$ in metres, and it acts as the phases of the previous section, which makes it depend on the gradient history of the whole sequence. A rotation turns the logical axes into the physical axes of the scanner and is stored as an annotation of each block, composed after the rotation the block already holds, so many orientations share one set of waveforms. A shift along a readout axis of 10 mm at $k_u = 100$ 1/m is one full cycle of phase, $2\pi \times 100 \times 0.01$. Every analysis after the transform sees the shifted and rotated sequence.
 
-## Limits of the model
+## Limits
 
 The trajectory follows the spin-echo pathway the pulse uses declare: a pulse with the use `excitation`, or one with no use recorded, resets $\mathbf{k}$, and one with the use `refocusing` inverts it. The flip angle of a pulse is not evaluated, so the stimulated and other coherence pathways of a train with refocusing angles below 180 degrees are not followed. Concomitant fields, eddy currents and the gradient system response are not part of the integral; a gradient timing error is entered as a per-axis `trajectory_delay` in seconds and a background gradient as `gradient_offset` in Hz/m, and neither is estimated. A readout whose k-space does not move, such as a navigator without gradient, has no echo. The RF power is relative; absolute SAR needs a tissue and a coil model. A sequence is analysed as played: the unbroken integral needs every block before the one analysed, so a range of blocks does not integrate those before it.
 
@@ -292,7 +292,7 @@ The trajectory follows the spin-echo pathway the pulse uses declare: a pulse wit
 
 Gradient amplitudes are in Hz/m and gradient areas and k-space in 1/m, in the logical axes after each block's rotation. Times are in seconds from the start of the selected range, with 1-based block indices and 0-based sample indices. RF envelopes are in Hz, RF phase offsets and ADC phase offsets in radians, and RF phase shapes in cycles. A translation is in metres along the channel axes, or along the logical axes with `through_rotation`; the transform order is scale, then translation, then rotation. The sign convention of the phase is $+2\pi\,\mathbf{k}\cdot\mathbf{r}$ with $\mathbf{k}$ the integral of the gradient.
 
-## From one line to an image
+## Wrapping up
 
 Each repetition of the running example acquires one line, so the full 128 × 128 image takes $128 \times 20\ \mathrm{ms} = 2.56$ s for one slice, and a multi-slice or 3D version of the same scan multiplies that time. The repetition time is set by contrast and by $T_1$, not by the encoding, so the only way to shorten the scan is to acquire fewer lines. {doc}`sampling-and-ordering` decides which lines can be left out, and in which order the remaining ones are played.
 

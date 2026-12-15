@@ -1,11 +1,14 @@
-"""Executable snippets in the user guide run as written."""
+"""Executable snippets in the user guide and the explanations run as written."""
 
 import doctest
 from pathlib import Path
 
 import pytest
 
-GUIDES = sorted((Path(__file__).parents[1] / "docs/user-guide").glob("*.md"))
+DOCS = Path(__file__).parents[1] / "docs"
+GUIDES = sorted(
+    [*(DOCS / "user-guide").glob("*.md"), *(DOCS / "explanations").glob("*.md")]
+)
 
 
 def test_the_user_guide_directory_is_not_empty():

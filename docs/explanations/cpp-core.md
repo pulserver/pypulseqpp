@@ -1,6 +1,6 @@
 # C++ core
 
-A PyPulseq script builds a sequence from Python objects, and a sequence of $10^{6}$ blocks, one per gradient raster step of a volumetric or non-Cartesian acquisition, makes the object count and the interpreted loops over it the limit of the workflow. pypulseqpp keeps the PyPulseq vocabulary and stores the sequence as tables in a compiled core. This page derives the size of that representation, the three ways an object model scales with the block count, and the two mechanisms, copy-on-write snapshots and an edit counter, that let arrays and derived results coexist with a design loop that keeps appending.
+The running example has 512 blocks, and every check of {doc}`safety-checks` reads all of them. A clinical protocol reaches far more. A PyPulseq script builds a sequence from Python objects, and a sequence of $10^{6}$ blocks, one per gradient raster step of a volumetric or non-Cartesian acquisition, makes the object count and the interpreted loops over it the limit of the workflow. pypulseqpp keeps the PyPulseq vocabulary and stores the sequence as tables in a compiled core. This page derives the size of that representation, the three ways an object model scales with the block count, and the two mechanisms, copy-on-write snapshots and an edit counter, that let arrays and derived results coexist with a design loop that keeps appending.
 
 ## Sequence tables
 
@@ -24,7 +24,7 @@ Where:
 
 Thus $N = 10^{6}$ takes 40 MB in two contiguous buffers that analysis reads in order. The libraries do not enter $M_{\mathrm{table}}$: after equal events are merged they hold one row per distinct event, which is the size of one repetition (the period reported by {meth}`~pypulseqpp.Sequence.repetition`), however many times it plays. Identifiers are 1-based and zero denotes the absence of an event on that channel.
 
-## Cost of an object model
+## Memory and time cost
 
 PyPulseq holds the same data as Python objects: each event is an object with attributes, blocks are entries of dictionaries keyed by block number, and every inserted block is converted, checked and registered by interpreted code. Three costs follow, each growing with $N$:
 
@@ -47,7 +47,7 @@ The third cost is memory, $M \propto N$ with the footprint of several Python obj
 Time of a loop adding one trapezoid block per iteration against the number of blocks, in pypulseqpp and in PyPulseq when it is installed. Both curves grow linearly with the number of blocks; the separation between them is the per-block insertion cost. Measured when the page is built, so the absolute times depend on the machine.
 ```
 
-## Facade
+## PyPulseq interface
 
 A PyPulseq script calls a fixed vocabulary: `Opts`, `make_trapezoid`, `make_sinc_pulse`, `Sequence.add_block` and so on. pypulseqpp provides these names and signatures over the compiled store, so replacing the import is the only change a script needs. The `Sequence` a script holds is a handle on native data. A call such as `add_block` converts the event objects it receives once, registers them in the libraries and appends one row, in a single native call.
 
@@ -67,7 +67,7 @@ Where:
 
 An array therefore shows the table as it was when it was taken, remains valid while the table grows and after the sequence is deleted, and costs nothing while no array is out. Appending is the common write, and it can only disturb an array if the buffer is reallocated, so the store compares the buffer's capacity with the size after the append and checks for sharing only when the table has to grow.
 
-## Edit counter and derived results
+## Edit counter
 
 Results derived from the table are expensive and requested repeatedly. The store increments a counter $e$ at every edit, and a record of a derived result stores the counter at which it was made:
 
@@ -121,6 +121,10 @@ The store speeds up the loops that are regular over blocks: insertion, deduplica
 - Block durations are in seconds and a whole number of block-duration rasters.
 - The block table seen from Python has the six columns RF, $G_x$, $G_y$, $G_z$, ADC and extension, in that order; the rotation and RF-shim columns are held natively.
 - The edit counter is independent of the Pulseq format revision.
+
+## Wrapping up
+
+The story of these pages runs from one excitation to the file a scanner plays: the pulse selects a slice, gradients encode it in k-space, a sampling pattern and an order decide which lines are played and when, the Pulseq file stores the loop, a sequence function produces it from a protocol, the safety checks decide whether it may be played, and the C++ core keeps every step fast enough to run on each edit. The {doc}`Course <../generated/gallery/01-course/index>` builds the same scan as code, one lesson per step.
 
 ```{note}
 API: {class}`~pypulseqpp.Sequence`, {class}`~pypulseqpp.Opts`, {func}`~pypulseqpp.make_trapezoid`, {meth}`~pypulseqpp.Sequence.add_block`, {meth}`~pypulseqpp.Sequence.remove_duplicates`, {meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.write`, {meth}`~pypulseqpp.Sequence.write_binary`, {doc}`../api/sequence`. Rules and formulas: {doc}`../developer-guide/internals/cpp-core`.
