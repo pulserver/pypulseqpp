@@ -133,41 +133,18 @@ another.
 
 ## 2. Register
 
-Write dry, declarative technical prose in the API reference, the body of the
-explanations and the developer guide. Only the instructions of the Course
-lessons address the reader as "you". The README, the user guide, the Tours and
-the explanations use the same terse register, give the mental model before the
-code and state no implementation reasons; the rules below apply to them too.
+The prose rules of {doc}`documentation` apply to every docstring, page, comment
+and diagnostic string. The API reference, the explanations and the developer
+guide are dry and declarative; only the instructions of Course lessons address
+the reader as "you". Specific to this repository:
 
-**No personification.** A shot does not walk, a gradient does not ask for
-anything, a limit does not judge, a window is not still there, an encode does
-not ride alongside another. Objects have properties and functions have
-behavior.
-
-**No literary compression.** Do not describe an object by a relative clause
-where a noun exists: not "the container a sequence is written into" but "the
-sequence container"; not "every figure is a function that takes what it draws"
-but "each figure is a function of the object it draws"; not "what a complete
-sequence asks of the scanner and of the subject" but the names of the checks.
-
-**No taglines.** An API summary classifies its object. Write "Construct a
-trapezoidal gradient event", not "the workhorse gradient builder".
-
-**No metaphor for mechanism.** Describe the mechanism.
-
-**No conversational or tutorial voice** outside the README, the user guide,
-the Course, the Tours and the explanation openings. Nowhere "simply", "just", "note that", "under the hood", "powerful", "handy", "seamless". No rhetorical
-questions, no scene-setting.
-
-**No history.** Describe the code as it is. No "used to", "previously", "this
-replaces", no named fixed bugs, no comparison with removed designs.
-
-**No hedging about the code's own naming.** If a parameter's name is
-misleading, document what the parameter means. Do not write "despite the
-parameter suffix" or otherwise apologise in the reference.
-
-**Variation is not a virtue.** Use the same term for the same concept every
-time it appears.
+- No history. The code is described as it is: no "used to", "previously",
+  "this replaces", no fixed bugs, no comparison with removed designs.
+- No hedging about the code's own naming. A misleading parameter name is
+  documented by what the parameter means, without "despite the suffix".
+- The same term is used for the same concept every time.
+- Examples of objects that do not act: a shot does not walk, a limit does not
+  judge, an encode does not ride alongside another.
 
 ## 3. Summary lines
 
