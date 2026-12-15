@@ -117,7 +117,7 @@ GALLERY_BACKREFERENCES.update(
 autosummary_context = {
     "gallery_backreferences": GALLERY_BACKREFERENCES,
     # The methods a str-valued enum inherits from str are not its own.
-    "str_methods": dir(str),
+    "str_methods": sorted(set(dir(str)) | set(dir(tuple))),
 }
 
 napoleon_numpy_docstring = True
@@ -145,7 +145,17 @@ nitpick_ignore_regex = [
         r"mrsd\.Diagram|SAFE description|sequence module|str to mapping|"
         r"[0-9.]+|dict\{str|golden_order|PARTITION_SHIFTS|gre2D_sequence|"
         r"triggered_starts|prospective_starts|_caipirinha_mask|"
-        r"pypulseq\.opts\.Opts)",
+        r"pypulseq\.opts\.Opts|AdcEvent|LabelEvent|Rotation|RF|ADC event|"
+        r"WaveformsAndTimes|RfTimes|RfGradients|GradientStatistics|"
+        r"EventDefinitions|AdcEchoes|g|b|pypulseqpp\._ext\.LabelWriter)",
+    ),
+    (
+        r"py:(mod|func|data|attr|obj)",
+        r"(gre2D_sequence|gre3D_sequence|gre_radial2D_sequence|"
+        r"gre_spiral2D_sequence|golden_order|PARTITION_SHIFTS|"
+        r"PROSPECTIVE_DUMMIES|triggered_starts|prospective_starts|"
+        r"minimum_slab_oversampling|caipi_shift|directions|_caipirinha_mask|"
+        r"_poisson_disc_mask)",
     ),
     (r"py:(func|obj|meth|attr)", r"pypulseq\..*"),
 ]

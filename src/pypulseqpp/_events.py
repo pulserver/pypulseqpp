@@ -9,7 +9,9 @@ Event setters do not revalidate hardware limits.
 from __future__ import annotations
 
 import functools
+import inspect
 import re
+import textwrap
 from collections.abc import Callable
 from contextlib import suppress as _suppress
 from types import SimpleNamespace as _SimpleNamespace
@@ -258,10 +260,11 @@ def _noted(doc: str | None, note: str) -> str:
 
     A second Notes heading would render as a second section.
     """
-    doc = doc or ""
+    doc = inspect.cleandoc(doc or "")
+    note = textwrap.dedent(note)
     heading = _NOTES.search(doc)
     if heading is None:
-        return f"{doc.rstrip()}\n\n    Notes\n    -----\n{note}"
+        return f"{doc.rstrip()}\n\nNotes\n-----\n{note}"
     return f"{doc[: heading.end()]}{note}\n{doc[heading.end() :]}"
 
 

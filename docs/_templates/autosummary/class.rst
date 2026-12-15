@@ -17,6 +17,7 @@
 {%- endfor %}
 {% endif %}
 
+{% set attributes = attributes | reject("in", str_methods) | list %}
 {% if attributes %}
 .. rubric:: {{ _("Attributes") }}
 
