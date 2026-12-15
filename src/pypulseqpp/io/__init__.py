@@ -177,7 +177,7 @@ def read_chain(
     """Read a sequence file and every file its ``NextSequence`` definitions name, in play order.
 
     A ``NextSequence`` name is relative to the directory of the file naming
-    it, as :func:`pypulseqpp.sequences.write` writes a scan with prescans.
+    it, as :func:`pypulseqpp.sequences.write_chain` writes a scan with prescans.
     Each file is read by :func:`read`.
 
     Parameters

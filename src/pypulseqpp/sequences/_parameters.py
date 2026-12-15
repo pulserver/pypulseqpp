@@ -12,7 +12,7 @@ from typing import Any
 
 from pypulseqpp._prescription import accepts_none, documented, scalar
 
-__all__ = ["ProtocolParameter", "parameters"]
+__all__ = ["ProtocolParameter", "protocol_parameters"]
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ def _prescribed(function: Callable[..., Any]) -> dict[str, inspect.Parameter]:
     }
 
 
-def parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
+def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
     """Return the protocol parameters of a sequence function.
 
     The protocol is every parameter after the first, which is ``system``. Its
@@ -93,7 +93,7 @@ def parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
     ...     n : int, default=64
     ...         Matrix size.
     ...     '''
-    >>> protocol = sequences.parameters(gre)
+    >>> protocol = sequences.protocol_parameters(gre)
     >>> list(protocol), protocol["te"].unit, protocol["te"].optional
     (['te', 'n'], 's', True)
     """

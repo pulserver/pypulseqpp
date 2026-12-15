@@ -24,7 +24,7 @@ def sampled(name, **kwargs):
     protocol = {
         **{
             parameter: entry.default
-            for parameter, entry in sequences.parameters(
+            for parameter, entry in sequences.protocol_parameters(
                 getattr(sequences, name).main
             ).items()
         },

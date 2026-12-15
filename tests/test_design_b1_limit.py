@@ -11,7 +11,7 @@ import pytest
 
 import pypulseqpp as pp
 from pypulseqpp import sequences as design
-from pypulseqpp.sequences.excitation._base import (
+from pypulseqpp.sequences._excitation._base import (
     ADIABATIC_MAX_STRETCH,
     ADIABATICITY_FLOOR,
     b1_fitted,
@@ -452,7 +452,7 @@ def test_a_fat_saturation_above_the_limit_is_lengthened_down_to_its_narrowest_pa
     assert reference.shape_dur < held.shape_dur
     assert _peak(held) <= pp.MAX_B1_DERATE * limit * GAMMA / 1e6 * (1 + 1e-6)
     narrowest = _fat_saturation(max_b1=0.1)
-    passband = 1e-6 * GAMMA * 7.0 * design.FAT_SAT_MIN_BANDWIDTH_PPM
+    passband = 1e-6 * GAMMA * 7.0 * design._preparation.fatsat.FAT_SAT_MIN_BANDWIDTH_PPM
     assert narrowest.shape_dur == pytest.approx(2.0 / passband, abs=4e-6)
     assert len(narrowest.signal) % 2 == 0
 

@@ -36,6 +36,8 @@ TIME_BW_PRODUCT = 2.0
 CATALYST_RAMP = 20
 #: Distance from the balanced steady state the default dummies leave.
 STEADY_STATE_TOLERANCE = 0.05
+#: T2 (s) of the tissue whose balanced steady state the default dummies reach.
+BALANCED_T2_S = 0.1
 #: Physiological signal a prospective heartbeat waits for unless
 #: ``trigger_channel`` names another.
 TRIGGER_CHANNEL = "physio1"
@@ -293,7 +295,7 @@ def bssfp2d(
         first ``CATALYST_RAMP`` of them its catalyst ramp. ``None`` is as many
         as bring the balanced steady state within ``STEADY_STATE_TOLERANCE``
         (:func:`~pypulseqpp.sequences.steady_state_dummies` at
-        :data:`~pypulseqpp.sequences.STEADY_STATE_T2_S`), at most one
+        ``BALANCED_T2_S``), at most one
         heartbeat under ``retrospective`` gating, or
         :data:`PROSPECTIVE_DUMMIES` under ``prospective`` gating.
     readout_oversampling : float, default=1.0
@@ -427,7 +429,7 @@ def bssfp2d(
             else sequences.steady_state_dummies(
                 ro.tr,
                 flip_angle_deg,
-                t2_s=sequences.STEADY_STATE_T2_S,
+                t2_s=BALANCED_T2_S,
                 tolerance=STEADY_STATE_TOLERANCE,
             )
         )

@@ -88,8 +88,8 @@ SMALL = {
 
 
 def parameters(name):
-    """The protocol of the sequence ``name``, as ``sequences.parameters`` reads it."""
-    return sequences.parameters(getattr(sequences, name).main)
+    """The protocol of the sequence ``name``, as ``sequences.protocol_parameters`` reads it."""
+    return sequences.protocol_parameters(getattr(sequences, name).main)
 
 
 def chain(result):

@@ -17,10 +17,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from figure_style import FAINT, MUTED, SAMPLING
 from matplotlib.colors import ListedColormap, to_rgba
-
-from pypulseqpp.plot import SAMPLING
-from pypulseqpp.plot._style import FAINT, MUTED
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 

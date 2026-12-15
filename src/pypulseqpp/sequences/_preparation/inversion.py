@@ -6,7 +6,7 @@ __all__ = ["InversionPreparation"]
 
 import pypulseqpp as pp
 
-from ..excitation._base import RfModule, adiabatic_fitted, held_sweep, rf_reference
+from .._excitation._base import RfModule, adiabatic_fitted, held_sweep, rf_reference
 
 _AXES = ("x", "y", "z")
 

@@ -15,10 +15,10 @@ and call it with the values the user prescribes.
 
 - Write a sequence as ``sequence(system, **protocol)``, with the protocol as
   keyword parameters documented in a NumPy ``Parameters`` section.
-- Read the protocol back with :func:`~pypulseqpp.sequences.parameters`.
+- Read the protocol back with :func:`~pypulseqpp.sequences.protocol_parameters`.
 - Raise an error that names the limit when a protocol cannot be played.
 - Run the function from the command line with :func:`pypulseqpp.cli.run`, and
-  write what it returns with :func:`~pypulseqpp.sequences.write`.
+  write what it returns with :func:`~pypulseqpp.sequences.write_chain`.
 
 Previous: :doc:`07_hardware_and_safety_checks`. Next:
 :doc:`09_sequence_modules`, where the same function is built from sequence
@@ -269,12 +269,12 @@ except ValueError as error:
 # Protocol
 # --------
 #
-# :func:`~pypulseqpp.sequences.parameters` reads the protocol of a sequence
+# :func:`~pypulseqpp.sequences.protocol_parameters` reads the protocol of a sequence
 # function: the type and default of each parameter from the signature, its
 # unit and description from the docstring. This is all a protocol editor
 # needs to show your sequence, with no list of parameters written anywhere
 # else.
-for name, parameter in sequences.parameters(radial_mprage).items():
+for name, parameter in sequences.protocol_parameters(radial_mprage).items():
     print(
         f"{name:20} {parameter.type.__name__:6} {parameter.unit:8} {parameter.default}"
     )
@@ -306,7 +306,7 @@ with contextlib.suppress(SystemExit):
 # File output
 # -----------
 #
-# :func:`~pypulseqpp.sequences.write` writes what the function returns, and
+# :func:`~pypulseqpp.sequences.write_chain` writes what the function returns, and
 # returns the paths it wrote. A function may also return a list of
 # sequences, prescans first and the main sequence last; ``write`` then
 # writes one file each, linked in order through the ``NextSequence``
@@ -315,7 +315,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 folder = Path(mkdtemp())
-written = sequences.write(folder / "radial_mprage.seq", seq)
+written = sequences.write_chain(seq, folder / "radial_mprage.seq")
 print([Path(path).name for path in written])
 
 # %%
@@ -327,7 +327,7 @@ print([Path(path).name for path in written])
 # function. The shipped radial MPRAGE, which you checked in lesson 7, has many
 # more parameters than yours, from partial Fourier to the excitation pulse,
 # but they are read the same way:
-protocol = sequences.parameters(sequences.mprage_stack_of_stars3D_sequence)
+protocol = sequences.protocol_parameters(sequences.mprage_stack_of_stars3D_sequence)
 print(f"{len(protocol)} parameters:", ", ".join(protocol))
 
 # %%

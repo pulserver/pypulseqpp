@@ -10,7 +10,7 @@ import numpy as np
 
 import pypulseqpp as pp
 
-from ..excitation._base import RfModule, rf_reference
+from .._excitation._base import RfModule, rf_reference
 from ._common import spoiler_gradients
 
 

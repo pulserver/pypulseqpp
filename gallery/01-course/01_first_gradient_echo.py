@@ -55,9 +55,9 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 
 # sphinx_gallery_start_ignore
 import numpy as np
+from figure_style import SERIES
 
 import pypulseqpp as pp
-from pypulseqpp.plot._style import SERIES
 
 _system = pp.Opts(
     max_grad=32.0,

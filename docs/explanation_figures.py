@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pypulseqpp import _masks
 from pypulseqpp.plot._style import FAINT, MUTED, SERIES
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
@@ -1067,7 +1068,7 @@ def sampling_support_order_and_angles():
     # Both ends of the ramp are series colours, which read on either background.
     ramp = LinearSegmentedColormap.from_list("order", [SERIES[0], SERIES[1]])
     n, etl, centre_echo = 64, 16, 4
-    mask = pp.make_poisson_disc_mask((n, n), 6.0, calib=(8, 8), seed=1)
+    mask = _masks._poisson_disc_mask((n, n), 6.0, calib=(8, 8), seed=1)
     views = np.argwhere(mask)
     trains = pp.make_radial_adaptive_order(
         views - (n // 2, n // 2), etl, center_echo=centre_echo, pad=True
@@ -1186,7 +1187,8 @@ def kspace_reset_and_unbroken():
     places the echo.
     """
     import pypulseqpp as pp
-    from pypulseqpp.plot._style import SERIES
+    from pypulseqpp import _masks
+from pypulseqpp.plot._style import SERIES
 
     plt = _pyplot()
     system = pp.Opts()

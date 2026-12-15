@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from .diffusion import DiffusionPreparation, diffusion_pair_b_value
 from .fatsat import (
-    FAT_INVERSION_BANDWIDTH_PPM,
-    FAT_SAT_BANDWIDTH_PPM,
-    FAT_SAT_MIN_BANDWIDTH_PPM,
-    FAT_T1_S,
+    FAT_SHIFT_PPM,
     FatInversion,
     FatSaturation,
     fat_null_flip_deg,
@@ -24,10 +21,7 @@ from .spatialsat import SpatialSaturation, spatial_saturations
 from .t2prep import T1T2Preparation, T2Preparation
 
 __all__ = [
-    "FAT_INVERSION_BANDWIDTH_PPM",
-    "FAT_SAT_BANDWIDTH_PPM",
-    "FAT_SAT_MIN_BANDWIDTH_PPM",
-    "FAT_T1_S",
+    "FAT_SHIFT_PPM",
     "BlochSiegertPreparation",
     "DiffusionPreparation",
     "FatInversion",

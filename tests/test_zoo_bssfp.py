@@ -483,7 +483,7 @@ def test_default_bssfp2d_dummies_reach_the_balanced_steady_state_unless_triggere
         else sequences.steady_state_dummies(
             recorded(seq, "TR"),
             45.0,
-            t2_s=sequences.STEADY_STATE_T2_S,
+            t2_s=bssfp2d.BALANCED_T2_S,
             tolerance=bssfp2d.STEADY_STATE_TOLERANCE,
         )
     )
@@ -497,7 +497,7 @@ def test_default_retrospective_dummies_last_at_most_one_heartbeat():
     full = sequences.steady_state_dummies(
         tr,
         45.0,
-        t2_s=sequences.STEADY_STATE_T2_S,
+        t2_s=bssfp2d.BALANCED_T2_S,
         tolerance=bssfp2d.STEADY_STATE_TOLERANCE,
     )
 

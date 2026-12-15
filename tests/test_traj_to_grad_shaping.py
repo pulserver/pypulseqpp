@@ -154,7 +154,7 @@ def test_a_short_arm_already_within_the_nerve_target_and_the_bands_is_mrarbgrads
 def test_a_bandwidth_cap_above_the_arms_speed_leaves_mrarbgrads_waveform_alone(
     system,
 ):
-    from pypulseqpp.sequences.readout._trajectories import traj2grad
+    from pypulseqpp.sequences._readout._trajectories import traj2grad
 
     path = _spiral().T
     plain = traj2grad(path, system)

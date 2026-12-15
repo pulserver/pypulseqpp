@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 import pypulseqpp as pp
+from pypulseqpp import _masks
 
 ORDERINGS = [
     pp.make_linear_order,
@@ -115,7 +116,7 @@ def test_plane_lattice_is_the_caipirinha_lattice_through_the_centre():
     _, imaging = pp.make_cartesian_plane_sampling(
         (n_y, n_z), (ry, rz), caipi_shift=shift
     )
-    mask = pp.make_caipirinha_mask((n_y, n_z), ry, rz, delta=shift)
+    mask = _masks._caipirinha_mask((n_y, n_z), ry, rz, delta=shift)
     # The mask is anchored at (0, 0) and the support at the centre view.
     shifted = np.roll(mask, (n_y // 2, n_z // 2), axis=(0, 1))
 
@@ -127,7 +128,7 @@ def test_plane_poisson_support_is_the_poisson_disc_draw_brought_to_its_expected_
     calibration, imaging = pp.make_cartesian_plane_sampling(
         shape, (2, 2), (6, 6), sampling="poisson", seed=seed
     )
-    mask = pp.make_poisson_disc_mask(
+    mask = _masks._poisson_disc_mask(
         shape, 4.0, calib=(6, 6), seed=seed, crop_corner=False
     )
     listed = set(calibration + imaging)
@@ -219,7 +220,7 @@ def test_poisson_support_without_an_ellipse_reaches_the_corners_of_the_grid():
 
 @pytest.mark.parametrize(("n", "c"), [(16, 1), (16, 3), (15, 3), (15, 4), (16, 4)])
 def test_the_poisson_calibration_block_is_centred_on_the_centre_view(n, c):
-    mask = pp.make_poisson_disc_mask((n, n), 4.0, calib=(c, c), seed=0, tol=0.5)
+    mask = _masks._poisson_disc_mask((n, n), 4.0, calib=(c, c), seed=0, tol=0.5)
     rows = slice(n // 2 - c // 2, n // 2 + (c + 1) // 2)
 
     assert mask[rows, rows].all()
@@ -232,9 +233,9 @@ def test_the_poisson_calibration_block_is_centred_on_the_centre_view(n, c):
 @pytest.mark.parametrize(
     "make",
     [
-        lambda seed: pp.make_random_mask((20, 16), 3.0, calib=(4, 4), seed=seed),
-        lambda seed: pp.make_poisson_disc_mask((20, 16), 3.0, calib=(4, 4), seed=seed),
-        lambda seed: pp.make_caipirinha_mask((20, 16), 2, 2, delta=1),
+        lambda seed: _masks._random_mask((20, 16), 3.0, calib=(4, 4), seed=seed),
+        lambda seed: _masks._poisson_disc_mask((20, 16), 3.0, calib=(4, 4), seed=seed),
+        lambda seed: _masks._caipirinha_mask((20, 16), 2, 2, delta=1),
     ],
     ids=["random", "poisson", "caipirinha"],
 )
@@ -248,8 +249,8 @@ def test_a_mask_is_boolean_of_the_requested_shape_and_reproducible(make):
 @pytest.mark.parametrize(
     "mask",
     [
-        pp.make_random_mask((20, 16), 3.0, calib=(4, 4), seed=0),
-        pp.make_poisson_disc_mask((20, 16), 3.0, calib=(4, 4), seed=0),
+        _masks._random_mask((20, 16), 3.0, calib=(4, 4), seed=0),
+        _masks._poisson_disc_mask((20, 16), 3.0, calib=(4, 4), seed=0),
     ],
     ids=["random", "poisson"],
 )
@@ -464,7 +465,7 @@ def test_caipi_offsets_tile_the_caipirinha_lattice():
     offsets = pp.make_epi_shot_offsets(
         6, scheme="caipi", acceleration=ry, partition_acceleration=rz, caipi_shift=shift
     )
-    mask = pp.make_caipirinha_mask((12, rz), ry, rz, delta=shift)
+    mask = _masks._caipirinha_mask((12, rz), ry, rz, delta=shift)
 
     assert sorted(map(tuple, offsets.tolist())) == sorted(
         map(tuple, np.argwhere(mask).tolist())

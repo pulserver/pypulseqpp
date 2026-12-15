@@ -735,7 +735,7 @@ def _clear_bands(
         bands,
         harmonics=_BAND_HARMONICS,
         amplitude=amplitude,
-        margin=max(safety.BAND_MARGIN_HZ, 1.0 / duration),
+        margin=max(_shaping.BAND_MARGIN_HZ, 1.0 / duration),
     )
     target = 1.0 / (cycle * allowed)
     for _ in range(_NYQUIST_ATTEMPTS):

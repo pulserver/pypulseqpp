@@ -20,7 +20,7 @@ import numpy as np
 import pypulseqpp as pp
 
 from ..._adiabatic import HYPSEC_MU
-from ..excitation._base import RfModule, adiabatic_fitted, b1_fitted, rf_reference
+from .._excitation._base import RfModule, adiabatic_fitted, b1_fitted, rf_reference
 from ._common import spoiler_gradients
 
 #: Main fat resonance relative to water (ppm); negative, because fat precesses

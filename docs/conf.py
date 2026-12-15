@@ -83,8 +83,8 @@ autodoc_preserve_defaults = True
 # rather than objects used incidentally throughout the gallery.
 GALLERY_BACKREFERENCES = {
     "pypulseqpp.sequences.Labels",
-    "pypulseqpp.sequences.parameters",
-    "pypulseqpp.sequences.write",
+    "pypulseqpp.sequences.protocol_parameters",
+    "pypulseqpp.sequences.write_chain",
     "pypulseqpp.sequences.SequenceModule",
     "pypulseqpp.sequences.SpatialSelectiveExcitation",
     "pypulseqpp.sequences.LineReadout2D",

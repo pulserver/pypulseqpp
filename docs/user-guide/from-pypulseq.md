@@ -27,7 +27,7 @@ last:
 | events built before the loop, `seq = pp.Sequence(system)`, the loop | the body of the function |
 | `pp.make_label` before each block | `sequences.Labels`, which writes the label events a block changes |
 | `seq.set_definition(...)` | unchanged, before the function returns `seq` |
-| `seq.write("gre.seq")` | `sequences.write`, or `cli.run`, which also derives the command-line options |
+| `seq.write("gre.seq")` | `sequences.write_chain`, or `cli.run`, which also derives the command-line options |
 
 `write_gre.py`, at a 64 matrix:
 
@@ -90,14 +90,14 @@ True
 reconstruction places the readout by, and nothing for a value that has not
 changed; `pp.make_label` does the same as in PyPulseq.
 
-{func}`~pypulseqpp.sequences.write` writes the sequence, or a list of sequences
+{func}`~pypulseqpp.sequences.write_chain` writes the sequence, or a list of sequences
 as linked files. {func}`pypulseqpp.cli.run` derives one command-line option from
 each keyword parameter, with the help text from the `Parameters` section,
 builds `system` from `--max-grad-mtm` and `--max-slew-tm-s`, and writes the
 result in the same way:
 
 ```pycon
->>> sequences.write("gre.seq", seq)
+>>> sequences.write_chain(seq, "gre.seq")
 ['gre.seq']
 >>> cli.run(gre, ["-o", "gre_32.seq", "--n", "32", "--te", "0.005"])
 Wrote sequence: gre_32.seq

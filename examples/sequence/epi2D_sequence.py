@@ -483,10 +483,13 @@ FLEET_DUMMY_SHOTS = 1
 #: calibration shot too short for a null at this flip waits until it allows one.
 CALIBRATION_FAT_NULL_FLIP_DEG = 120.0
 
-#: Time-bandwidth product of the fat saturation at
-#: ``sequences.FAT_SAT_BANDWIDTH_PPM``, ``sequences.FatSaturation``'s default;
-#: another band scales it, which keeps the pulse's length.
+#: Passband (ppm) of the fat saturation at which its time-bandwidth product is
+#: ``FAT_SAT_TIME_BW_PRODUCT``; another band scales the product, which keeps
+#: the pulse's length.
+FAT_SAT_BANDWIDTH_PPM = 2.0
 FAT_SAT_TIME_BW_PRODUCT = 2.0
+#: T1 of fat (s), for the wait that nulls it after the calibration's saturation.
+FAT_T1_S = 0.37
 
 #: Passes of the search for the wait after a fat inversion, whose null time
 #: depends on the shot duration the wait lengthens.
@@ -737,7 +740,7 @@ def epi2d(
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
         reversed volume of the ``field_pair``, the ``sbref``, then the scan,
-        which is the main sequence. ``sequences.write`` writes them as files
+        which is the main sequence. ``sequences.write_chain`` writes them as files
         linked through ``NextSequence``.
 
     Raises
@@ -1132,7 +1135,7 @@ def _designed(
         "bandwidth_hz": 1e-6 * system.gamma * system.B0 * fat_saturation_bandwidth_ppm,
         "time_bw_product": FAT_SAT_TIME_BW_PRODUCT
         * fat_saturation_bandwidth_ppm
-        / sequences.FAT_SAT_BANDWIDTH_PPM,
+        / FAT_SAT_BANDWIDTH_PPM,
     }
     fatsat = (
         sequences.FatSaturation(
@@ -1353,8 +1356,8 @@ def _designed(
         delay = fatsat.duration - fatsat.center + float(weak.delay) + float(weak.center)
         period = fatsat.duration + float(shot.duration()[0])
         cosine = np.cos(np.deg2rad(CALIBRATION_FAT_NULL_FLIP_DEG))
-        shortest = delay - sequences.FAT_T1_S * np.log(
-            1.0 - (1.0 - np.exp(delay / sequences.FAT_T1_S)) / cosine
+        shortest = delay - FAT_T1_S * np.log(
+            1.0 - (1.0 - np.exp(delay / FAT_T1_S)) / cosine
         )
         wait = pp.round_to_raster(max(shortest - period, 0.0), raster)
         flip = sequences.fat_null_flip_deg(delay, period + wait)

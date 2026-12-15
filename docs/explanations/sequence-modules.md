@@ -65,7 +65,7 @@ acquired, and in what order, is the subject of
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.sequences.parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`. Tests: *the system is not a protocol parameter*; *a parameter carries its type, default, unit and description*; *the choices of a parameter are the values its type lists in order* (`test_sequence_function.py`).
+  Code: {func}`~pypulseqpp.sequences.protocol_parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`. Tests: *the system is not a protocol parameter*; *a parameter carries its type, default, unit and description*; *the choices of a parameter are the values its type lists in order* (`test_sequence_function.py`).
 
   </details>
 - **Requires every shipped function to take the system first, state its limits and lower, never raise, the system's.**
@@ -86,7 +86,7 @@ acquired, and in what order, is the subject of
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.sequences.write`, {func}`~pypulseqpp.sequences.duration`. Tests: *a chain is written with next sequence links*; *a chain whose names repeat writes one file per sequence*; *a link is recorded in the files and not on the sequences*; *duration sums the chain* (`test_sequence_function.py`).
+  Code: {func}`~pypulseqpp.sequences.write_chain`, {func}`~pypulseqpp.sequences.chain_duration`. Tests: *a chain is written with next sequence links*; *a chain whose names repeat writes one file per sequence*; *a link is recorded in the files and not on the sequences*; *duration sums the chain* (`test_sequence_function.py`).
 
   </details>
 - **Derives command-line options and help from the same signature.**
@@ -116,7 +116,7 @@ acquired, and in what order, is the subject of
 ## Division of responsibility
 
 - **Builds its protocol editor from the same record.** It calls
-  {func}`~pypulseqpp.sequences.parameters` on the function and shows each
+  {func}`~pypulseqpp.sequences.protocol_parameters` on the function and shows each
   parameter with its unit, choices and description.
 - **Calls the function on the scanner with the scanner's limits.** The
   function is designed under the `Opts` the scanner sends; segmentation and
@@ -159,7 +159,7 @@ achieved after rounding them to the rasters.
 Each file of a chain keeps one period for
 {meth}`~pypulseqpp.Sequence.repetition` and the analyses built on it, while
 `NextSequence` joins the files into one acquisition. The files are named as
-{func}`~pypulseqpp.sequences.write` describes.
+{func}`~pypulseqpp.sequences.write_chain` describes.
 
 The rules, the naming of chain files and the parsing of the protocol are in
 {doc}`../developer-guide/internals/sequence-modules`.

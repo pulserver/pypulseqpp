@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from pypulseqpp import make_poisson_disc_mask
+from pypulseqpp._masks import _poisson_disc_mask
 
 SHAPES = [(48, 48), (48, 40), (64, 64), (32, 96), (100, 100), (20, 20)]
 ACCELERATIONS = [2.0, 3.0, 4.0, 6.0, 8.0]
@@ -33,7 +33,7 @@ def test_a_request_is_either_met_or_refused_for_a_reason_it_states(
     """Reject unattainable calibration density or discrete sample-count tolerance."""
     tolerance = 0.1
     try:
-        mask = make_poisson_disc_mask(
+        mask = _poisson_disc_mask(
             shape, acceleration, calib=calib, seed=seed, tol=tolerance
         )
     except ValueError as refusal:
@@ -54,7 +54,7 @@ def test_an_impossible_calibration_block_is_named_before_any_searching():
     with pytest.raises(
         ValueError, match=r"unreachable.*calibration block.*caps acceleration"
     ):
-        make_poisson_disc_mask((20, 20), 3.0, calib=(12, 12), seed=0)
+        _poisson_disc_mask((20, 20), 3.0, calib=(12, 12), seed=0)
 
 
 def test_a_tolerance_finer_than_the_grid_can_express_says_so():
@@ -66,14 +66,14 @@ def test_a_tolerance_finer_than_the_grid_can_express_says_so():
     with pytest.raises(
         ValueError, match=r"one sample moves the acceleration by about 0\.31"
     ):
-        make_poisson_disc_mask((16, 16), 9.0, calib=(0, 0), seed=0, tol=0.005)
+        _poisson_disc_mask((16, 16), 9.0, calib=(0, 0), seed=0, tol=0.005)
 
 
 def test_tightening_the_tolerance_never_returns_a_worse_mask():
     """A looser tolerance stops the search sooner; it must not search better."""
     errors = []
     for tolerance in (2.0, 1.0, 0.5, 0.3, 0.2, 0.1):
-        mask = make_poisson_disc_mask(
+        mask = _poisson_disc_mask(
             (20, 20), 4.0, calib=(0, 0), seed=3, tol=tolerance
         )
         errors.append(abs(mask.size / mask.sum() - 4.0))
@@ -83,19 +83,19 @@ def test_tightening_the_tolerance_never_returns_a_worse_mask():
 
 def test_one_seed_gives_one_mask():
     """Re-drawing on fresh substreams must not cost reproducibility."""
-    first = make_poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=9, tol=0.15)
-    second = make_poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=9, tol=0.15)
+    first = _poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=9, tol=0.15)
+    second = _poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=9, tol=0.15)
     np.testing.assert_array_equal(first, second)
 
 
 def test_different_seeds_give_different_masks():
-    first = make_poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=1, tol=0.15)
-    second = make_poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=2, tol=0.15)
+    first = _poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=1, tol=0.15)
+    second = _poisson_disc_mask((48, 40), 4.0, calib=(8, 6), seed=2, tol=0.15)
     assert not np.array_equal(first, second)
 
 
 def test_the_calibration_block_is_always_fully_sampled():
-    mask = make_poisson_disc_mask((64, 64), 6.0, calib=(12, 10), seed=4)
+    mask = _poisson_disc_mask((64, 64), 6.0, calib=(12, 10), seed=4)
     centre_y, centre_x = 64 // 2, 64 // 2
     block = mask[centre_y - 6 : centre_y + 6, centre_x - 5 : centre_x + 5]
     assert block.all()
@@ -103,4 +103,4 @@ def test_the_calibration_block_is_always_fully_sampled():
 
 def test_an_acceleration_below_one_is_refused():
     with pytest.raises(ValueError, match="accel must be greater than 1"):
-        make_poisson_disc_mask((16, 16), 0.5)
+        _poisson_disc_mask((16, 16), 0.5)

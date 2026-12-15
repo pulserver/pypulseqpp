@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pypulseqpp as pp
 
-__all__ = ["duration", "write"]
+__all__ = ["chain_duration", "write_chain"]
 
 
 def _chain(result: pp.Sequence | list[pp.Sequence]) -> list[pp.Sequence]:
@@ -23,11 +23,11 @@ def _paths(path: Path, chain: list[pp.Sequence]) -> list[Path]:
     return paths
 
 
-def write(
-    path: str | Path,
+def write_chain(
     result: pp.Sequence | list[pp.Sequence],
+    path: str | Path,
     *,
-    offline: bool = True,
+    binary: bool = False,
 ) -> list[str]:
     """Write a sequence, or a chain of sequences, as Pulseq files.
 
@@ -46,14 +46,12 @@ def write(
 
     Parameters
     ----------
-    path : str or pathlib.Path
-        Where the first file of the chain is written.
     result : pypulseqpp.Sequence or list of pypulseqpp.Sequence
         What a sequence function returns.
-    offline : bool, default=True
-        Write signed text. False writes the binary form;
-        :func:`pypulseqpp.io.write` takes this the other way round, as
-        ``binary``.
+    path : str or pathlib.Path
+        Where the first file of the chain is written.
+    binary : bool, default=False
+        Write the binary form instead of signed text.
 
     Returns
     -------
@@ -75,8 +73,8 @@ def write(
     ...     seq.set_definition("Name", name)
     ...     return seq
     >>> directory = pathlib.Path(tempfile.mkdtemp())
-    >>> written = sequences.write(
-    ...     directory / "scan.seq", [one_delay("calibration"), one_delay("scan")]
+    >>> written = sequences.write_chain(
+    ...     [one_delay("calibration"), one_delay("scan")], directory / "scan.seq"
     ... )
     >>> [pathlib.Path(path).name for path in written]
     ['scan.seq', 'scan_scan.seq']
@@ -89,11 +87,11 @@ def write(
         written = seq.remove_duplicates()
         if index + 1 < len(chain):
             written.set_definition("NextSequence", paths[index + 1].name)
-        pp.io.write(written, target, binary=not offline, remove_duplicates=False)
+        pp.io.write(written, target, binary=binary, remove_duplicates=False)
     return [str(target) for target in paths]
 
 
-def duration(result: pp.Sequence | list[pp.Sequence]) -> float:
+def chain_duration(result: pp.Sequence | list[pp.Sequence]) -> float:
     """Return the play time (s) of a sequence or a chain of sequences.
 
     Parameters
@@ -115,7 +113,7 @@ def duration(result: pp.Sequence | list[pp.Sequence]) -> float:
     ...     seq = pp.Sequence(pp.Opts())
     ...     seq.add_block(pp.make_delay(seconds))
     ...     return seq
-    >>> round(sequences.duration([one_delay(1e-3), one_delay(2e-3)]), 9)
+    >>> round(sequences.chain_duration([one_delay(1e-3), one_delay(2e-3)]), 9)
     0.003
     """
     return float(sum(seq.duration()[0] for seq in _chain(result)))

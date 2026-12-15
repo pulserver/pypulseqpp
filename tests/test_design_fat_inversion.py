@@ -21,7 +21,7 @@ def mz_after(system, ppm, *, b1=1.0, **kwargs):
     the offset from its centre.
     """
     centre = kwargs.pop(
-        "freq_offset_ppm", design.preparation.fatsat.FAT_INVERSION_CENTRE_PPM
+        "freq_offset_ppm", design._preparation.fatsat.FAT_INVERSION_CENTRE_PPM
     )
     pulse = design.FatInversion(system, freq_offset_ppm=0.0, **kwargs).rf_prep
     pulse.amplitude = pulse.amplitude * b1
@@ -103,7 +103,7 @@ def test_an_unspoiled_inversion_is_refused():
 def test_fat_is_zero_at_the_null_time_in_the_steady_state_of_one_inversion_every_period(
     period_s,
 ):
-    t1 = design.FAT_T1_S
+    t1 = design._preparation.fatsat.FAT_T1_S
     mz = 1.0
     for _ in range(400):
         mz = 1.0 - (1.0 + mz) * math.exp(-period_s / t1)

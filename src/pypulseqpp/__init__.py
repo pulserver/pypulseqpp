@@ -21,7 +21,9 @@ from ._calc_rf_bandwidth import calc_rf_bandwidth as _calc_rf_bandwidth
 from ._calc_rf_power import calc_rf_power as _calc_rf_power
 from ._check_timing import check_timing as _check_timing
 from ._check_timing import print_error_report as _print_error_report
-from ._events import as_namespace, convert, interoperating
+from ._events import as_namespace as _as_namespace
+from ._events import convert as _convert
+from ._events import interoperating as _interoperating
 from ._gradients import concatenate_gradients as _concatenate_gradients
 from ._gradients import make_crusher as _make_crusher
 from ._gradients import make_phase_blip as _make_phase_blip
@@ -42,11 +44,11 @@ from ._opts import (
     MAX_SLEW_DERATE,
     apply_system_derates,
     cap_system,
-    default_system,
     module_system,
     with_module_caps,
 )
 from ._opts import Opts as _Opts
+from ._opts import default_system as _default_system
 from ._ptx import calc_rf_shim, split_ptx_pulse
 from ._ptx import make_ptx_pulse as _make_ptx_pulse
 from ._ptx import make_spokes_pulse as _make_spokes_pulse
@@ -57,7 +59,6 @@ from ._rf_pulses import make_recursive_slr_pulses as _make_recursive_slr_pulses
 from ._rf_pulses import make_slr_pulse as _make_slr_pulse
 from ._rf_pulses import make_sms_pulse as _make_sms_pulse
 from ._rf_pulses import make_spsp_pulse as _make_spsp_pulse
-from ._rotate_3d import rotate_3d as _rotate_3d
 from ._sequence import Sequence as _Sequence
 from ._sim_rf import sim_bloch as _sim_bloch
 from ._sim_rf import sim_rf as _sim_rf
@@ -68,7 +69,6 @@ from ._sound import gradient_sound
 from ._timing import (
     calc_adc_timing,
     ceil_to_raster,
-    quantize_readout_timing,
     round_to_raster,
 )
 from ._traj_to_grad import traj_to_grad as _traj_to_grad
@@ -126,7 +126,7 @@ for _name in dir(_pypulseq):
         globals()[_name] = _value
         continue
     if callable(_value) and not isinstance(_value, type) and _name not in _UNWRAPPED:
-        _value = interoperating(_value)
+        _value = _interoperating(_value)
     globals()[_name] = _value
 del _name, _value
 
@@ -179,10 +179,10 @@ make_rotation = _make_rotation
 # Upstream leaves this one in a module of the same name, and hands a list
 # of events back inside a tuple rather than as the tuple its own docstring
 # promises.
-block_to_events = interoperating(_block_to_events)
+block_to_events = _interoperating(_block_to_events)
 
 # Ours, over upstream's: a hard pulse answers its own width rather than zero.
-calc_rf_bandwidth = interoperating(_calc_rf_bandwidth)
+calc_rf_bandwidth = _interoperating(_calc_rf_bandwidth)
 
 # Ours, over upstream's: the channels of a pTx pulse add their powers.
 calc_rf_power = _calc_rf_power
@@ -196,37 +196,36 @@ Opts = _Opts
 # Pulseq's, where upstream has not ported them. Those taking events go
 # through the interoperation decorator, because each is written against the
 # namespaces upstream's own helpers build; sim_bloch takes only arrays.
-make_hexagon_gradient_area = interoperating(_make_hexagon_gradient_area)
-rotate_3d = interoperating(_rotate_3d)
-sim_rf = interoperating(_sim_rf)
+make_hexagon_gradient_area = _interoperating(_make_hexagon_gradient_area)
+sim_rf = _interoperating(_sim_rf)
 sim_bloch = _sim_bloch
 
 # Waveform and pulse design. Each goes through the interoperation decorator
 # for the same reason: the bodies build with PyPulseq's own factories and
 # helpers, which want namespaces.
-concatenate_gradients = interoperating(_concatenate_gradients)
-make_2d_selective_pulse = interoperating(_make_2d_selective_pulse)
-make_crusher = interoperating(_make_crusher)
-make_half_passages = interoperating(_make_half_passages)
-make_phase_blip = interoperating(_make_phase_blip)
-make_phase_encoding = interoperating(_make_phase_encoding)
-make_slr_pulse = interoperating(_make_slr_pulse)
+concatenate_gradients = _interoperating(_concatenate_gradients)
+make_2d_selective_pulse = _interoperating(_make_2d_selective_pulse)
+make_crusher = _interoperating(_make_crusher)
+make_half_passages = _interoperating(_make_half_passages)
+make_phase_blip = _interoperating(_make_phase_blip)
+make_phase_encoding = _interoperating(_make_phase_encoding)
+make_slr_pulse = _interoperating(_make_slr_pulse)
 #: Upstream's spelling of the same design, which pulls in no sigpy: its
 #: SigpyPulseOpts argument bundle has nothing here to configure.
 make_sigpy_pulse = make_slr_pulse
-make_sms_pulse = interoperating(_make_sms_pulse)
-make_recursive_slr_pulses = interoperating(_make_recursive_slr_pulses)
-make_b1_selective_pulse = interoperating(_make_b1_selective_pulse)
-make_b1_gslider_pulse = interoperating(_make_b1_gslider_pulse)
-make_b1_hadamard_pulse = interoperating(_make_b1_hadamard_pulse)
-make_bloch_siegert_pulse = interoperating(_make_bloch_siegert_pulse)
-make_gslider_pulse = interoperating(_make_gslider_pulse)
-make_hadamard_pulse = interoperating(_make_hadamard_pulse)
-make_pins_pulse = interoperating(_make_pins_pulse)
-make_ptx_pulse = interoperating(_make_ptx_pulse)
-make_spokes_pulse = interoperating(_make_spokes_pulse)
-make_spsp_pulse = interoperating(_make_spsp_pulse)
-make_wave_gradients = interoperating(_make_wave_gradients)
+make_sms_pulse = _interoperating(_make_sms_pulse)
+make_recursive_slr_pulses = _interoperating(_make_recursive_slr_pulses)
+make_b1_selective_pulse = _interoperating(_make_b1_selective_pulse)
+make_b1_gslider_pulse = _interoperating(_make_b1_gslider_pulse)
+make_b1_hadamard_pulse = _interoperating(_make_b1_hadamard_pulse)
+make_bloch_siegert_pulse = _interoperating(_make_bloch_siegert_pulse)
+make_gslider_pulse = _interoperating(_make_gslider_pulse)
+make_hadamard_pulse = _interoperating(_make_hadamard_pulse)
+make_pins_pulse = _interoperating(_make_pins_pulse)
+make_ptx_pulse = _interoperating(_make_ptx_pulse)
+make_spokes_pulse = _interoperating(_make_spokes_pulse)
+make_spsp_pulse = _interoperating(_make_spsp_pulse)
+make_wave_gradients = _interoperating(_make_wave_gradients)
 
 # Ours, over upstream's: a path is re-parameterised within the limits rather
 # than differentiated at whatever spacing it arrived with.
@@ -242,7 +241,7 @@ check_timing = _check_timing
 print_error_report = _print_error_report
 
 #: Factories whose returned events are compiled, not namespaces.
-SLOTTED = frozenset(_events.__all__) | {
+_SLOTTED = frozenset(_events.__all__) | {
     "make_extended_trapezoid_area",
     "make_label",
     "make_rf_shim",
@@ -280,6 +279,7 @@ _WITHHELD = {
         "and reading round-trip it, and a label an interpreter does not know "
         "it ignores."
     ),
+    "convert": "a unit-conversion module rather than authoring vocabulary; import it from pypulseq.",
     "compress_shape": "a shape codec rather than authoring vocabulary; import it from pypulseq.",
     "decompress_shape": "a shape codec rather than authoring vocabulary; import it from pypulseq.",
 }
@@ -304,11 +304,8 @@ _SAMPLING = {
     "_masks": (
         "calc_cartesian_plane_sampling_probability",
         "count_cartesian_plane_sampling",
-        "make_caipirinha_mask",
-        "make_cartesian_axis_sampling",
+            "make_cartesian_axis_sampling",
         "make_cartesian_plane_sampling",
-        "make_poisson_disc_mask",
-        "make_random_mask",
     ),
     "_ordering": (
         "make_centric_order",

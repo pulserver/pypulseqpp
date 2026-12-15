@@ -11,7 +11,7 @@ import numpy as np
 
 import pypulseqpp as pp
 
-from ..excitation._base import RfModule, b1_fitted, rf_reference
+from .._excitation._base import RfModule, b1_fitted, rf_reference
 from ._common import AXES, spoiler_gradients
 
 #: The transform exemptions the pulse block carries: the band is placed in the
@@ -54,7 +54,7 @@ class SpatialSaturation(RfModule):
     duration_s : float, default=0.003
         Pulse duration (s), lengthened at the flip angle and time-bandwidth
         product while the pulse peaks above the derated ``system.max_b1``
-        (:func:`~pypulseqpp.sequences.excitation._base.b1_fitted`).
+        (:func:`~pypulseqpp.sequences._excitation._base.b1_fitted`).
     time_bw_product : float, default=4.0
         Time-bandwidth product; with the duration and thickness it sets the
         selection amplitude ``time_bw_product / (duration * thickness)``

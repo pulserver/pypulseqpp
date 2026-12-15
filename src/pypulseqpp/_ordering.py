@@ -811,8 +811,8 @@ def make_complementary_order(
     --------
     >>> import numpy as np
     >>> import pypulseqpp as pp
-    >>> mask = pp.make_poisson_disc_mask((32, 32), 4.0, calib=(8, 8), seed=0)
-    >>> views = np.argwhere(mask) - (16, 16)
+    >>> rows, columns = np.mgrid[-16:16, -16:16]
+    >>> views = np.column_stack([rows[rows**2 + columns**2 < 144], columns[rows**2 + columns**2 < 144]])
     >>> trains = pp.make_complementary_order(views, 8, seed=0, pad=True)
     >>> len(trains) == -(-len(views) // 8), {len(train) for train in trains}
     (True, {8})

@@ -8,8 +8,8 @@ from typing import Any
 
 import pypulseqpp as pp
 
+from .._excitation.selective import SpatialSelectiveExcitation
 from .._module import SequenceModule
-from ..excitation.selective import SpatialSelectiveExcitation
 from .noncartesian import SpiralReadout2D
 
 #: The planes a navigator reads, and the rotation that carries the designed

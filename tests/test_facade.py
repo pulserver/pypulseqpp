@@ -10,7 +10,7 @@ import pypulseq as upstream
 import pytest
 
 import pypulseqpp as pp
-from pypulseqpp import _ext
+from pypulseqpp import _events, _ext
 
 
 def test_every_factory_hands_back_a_compiled_event():
@@ -111,7 +111,7 @@ def test_scaling_against_a_system_refuses_what_upstream_refuses(kind, scale):
     limits = (system.max_grad, system.max_slew)
 
     try:
-        expected = upstream.scale_grad(pp.as_namespace(ours), scale, system=system)
+        expected = upstream.scale_grad(_events.as_namespace(ours), scale, system=system)
     except ValueError as refusal:
         limit = "slew rate" if "slew" in str(refusal) else "amplitude"
         with pytest.raises(ValueError, match=f"maximum {limit} exceeded"):
@@ -224,7 +224,7 @@ def test_a_name_that_is_not_here_says_why(name):
 
 def test_every_upstream_name_a_script_could_write_still_resolves():
     """The drop-in contract: pp.x answers wherever pypulseq.x did."""
-    withheld = {"compress_shape", "decompress_shape"}
+    withheld = {"compress_shape", "convert", "decompress_shape"}
 
     unresolved = {
         name
@@ -303,8 +303,8 @@ def test_calc_duration_agrees_with_upstream():
 def test_a_namespace_and_a_compiled_event_convert_both_ways():
     gx = pp.make_trapezoid("x", area=1000, duration=1e-3)
 
-    namespace = pp.as_namespace(gx)
-    back = pp.convert(namespace)
+    namespace = _events.as_namespace(gx)
+    back = _events.convert(namespace)
 
     assert namespace.type == "trap"
     assert namespace.area == pytest.approx(gx.area)

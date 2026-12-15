@@ -15,11 +15,8 @@ Poisson-disc sampling derives from SigPy (BSD 3-Clause).
 from __future__ import annotations
 
 __all__ = [
-    "make_caipirinha_mask",
     "make_cartesian_axis_sampling",
     "make_cartesian_plane_sampling",
-    "make_poisson_disc_mask",
-    "make_random_mask",
 ]
 
 import numpy as np
@@ -27,7 +24,7 @@ import numpy as np
 #: The support schemes :func:`make_cartesian_plane_sampling` draws from.
 _PLANE_SCHEMES = ("lattice", "poisson")
 # Density of a Poisson-disc draw at its tightest spacing, and its density times
-# the area of its exclusion ellipse in views, fitted to make_poisson_disc_mask.
+# the area of its exclusion ellipse in views, fitted to _poisson_disc_mask.
 _DENSITY_CAP = 0.74
 _DENSITY_SCALE = 0.8
 _BINS = 1024
@@ -165,7 +162,7 @@ def make_cartesian_plane_sampling(
 
     With ``sampling='poisson'`` the support is a variable-density Poisson-disc
     draw at nominal acceleration ``R_y * R_z`` from
-    :func:`make_poisson_disc_mask`. A rectangular calibration region is
+    ``_poisson_disc_mask``. A rectangular calibration region is
     seeded into the draw as a fully sampled block; an elliptical one
     (``elliptical_acs=True``) is not, so the corners of its bounding
     rectangle follow the draw and only the ellipse is acquired in full.
@@ -238,8 +235,8 @@ def make_cartesian_plane_sampling(
     See Also
     --------
     make_cartesian_axis_sampling : the same selection over one encoding axis.
-    make_caipirinha_mask : the lattice as a boolean mask, without calibration.
-    make_poisson_disc_mask : the Poisson-disc support as a boolean mask.
+    _caipirinha_mask : the lattice as a boolean mask, without calibration.
+    _poisson_disc_mask : the Poisson-disc support as a boolean mask.
     make_radial_order : assignment of the selected views to echo trains.
 
     Notes
@@ -362,7 +359,7 @@ def _plane_masks(
         support = (
             density
             if expected
-            else make_poisson_disc_mask(
+            else _poisson_disc_mask(
                 (n_y, n_z),
                 float(r_y * r_z),
                 calib=calib,
@@ -474,7 +471,7 @@ def calc_cartesian_plane_sampling_probability(
     draw is replaced by its expected density, at a fraction of the cost of a
     draw: the density of views at minimum distances ``r_y`` and ``r_z``, in
     views, is approximated as ``min(0.74, 0.8 / (r_y r_z))``, constants
-    fitted to draws of :func:`make_poisson_disc_mask`, with the slope of the
+    fitted to draws of ``_poisson_disc_mask``, with the slope of the
     distances set by bisection so that the expected count reaches the
     acceleration. The fullest partition of the density holds the lines of the
     fullest partition of a mean over draws to within a few per cent; a single
@@ -514,7 +511,7 @@ def calc_cartesian_plane_sampling_probability(
 def _poisson_disc_density(
     shape: tuple[int, int], accel: float, calib: tuple[int, int], crop_corner: bool
 ) -> np.ndarray:
-    """Return the expected density of :func:`make_poisson_disc_mask` on the same arguments."""
+    """Return the expected density of ``_poisson_disc_mask`` on the same arguments."""
     (n_y, n_z), (c_y, c_z) = shape, calib
 
     def distance(n: int, c: int) -> np.ndarray:
@@ -567,7 +564,7 @@ def _checked_partial_fourier(partial_fourier: float) -> float:
     return partial_fourier
 
 
-def make_random_mask(
+def _random_mask(
     shape: tuple[int, int],
     accel: float,
     *,
@@ -607,25 +604,10 @@ def make_random_mask(
 
     See Also
     --------
-    make_poisson_disc_mask : variable-density draw with a minimum distance.
-    make_caipirinha_mask : deterministic lattice for parallel imaging.
+    _poisson_disc_mask : variable-density draw with a minimum distance.
+    _caipirinha_mask : deterministic lattice for parallel imaging.
     make_linear_order : echo-train ordering of views taken from a mask with
         ``np.argwhere`` and centred.
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_random_mask((6, 6), 3.0, calib=(2, 2), seed=0)
-    >>> mask.dtype, mask.shape, int(mask.sum())
-    (dtype('bool'), (6, 6), 12)
-    >>> bool(mask[2:4, 2:4].all())
-    True
-
-    ``np.argwhere`` lists the acquired views as ``(y, z)`` coordinates:
-
-    >>> np.argwhere(mask)[:4].tolist()
-    [[0, 0], [0, 1], [0, 2], [1, 1]]
     """
     if accel <= 1:
         raise ValueError(f"accel must be greater than 1, got {accel}")
@@ -645,7 +627,7 @@ def make_random_mask(
     return flat.reshape(shape)
 
 
-def make_caipirinha_mask(
+def _caipirinha_mask(
     shape: tuple[int, int],
     ry: int,
     rz: int,
@@ -696,19 +678,6 @@ def make_caipirinha_mask(
     .. [1] Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
        volumetric parallel imaging (2D CAIPIRINHA). *Magnetic Resonance in
        Medicine*. 2006;55(3):549-556. https://doi.org/10.1002/mrm.20787
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_caipirinha_mask((4, 4), 2, 2, delta=1)
-    >>> mask.astype(int)
-    array([[1, 0, 1, 0],
-           [0, 0, 0, 0],
-           [0, 1, 0, 1],
-           [0, 0, 0, 0]])
-    >>> np.argwhere(mask).tolist()
-    [[0, 0], [0, 2], [2, 1], [2, 3]]
     """
     if ry < 1 or rz < 1:
         raise ValueError("ry and rz must be >= 1")
@@ -719,7 +688,7 @@ def make_caipirinha_mask(
     return (ky % ry == 0) & ((kz - shift) % rz == 0)
 
 
-def make_poisson_disc_mask(
+def _poisson_disc_mask(
     shape: tuple[int, int],
     accel: float,
     *,
@@ -784,18 +753,6 @@ def make_poisson_disc_mask(
     .. [1] Bridson R. Fast Poisson disk sampling in arbitrary dimensions.
        *ACM SIGGRAPH 2007 Sketches*. 2007:22.
        https://doi.org/10.1145/1278780.1278807
-
-    Examples
-    --------
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_poisson_disc_mask((24, 24), 3.0, calib=(6, 6), seed=1)
-    >>> mask.dtype, mask.shape
-    (dtype('bool'), (24, 24))
-    >>> bool(mask[9:15, 9:15].all())
-    True
-    >>> again = pp.make_poisson_disc_mask((24, 24), 3.0, calib=(6, 6), seed=1)
-    >>> bool((again == mask).all())
-    True
     """
     if accel <= 1:
         raise ValueError(f"accel must be greater than 1, got {accel}")

@@ -114,7 +114,7 @@ def test_the_default_passband_is_a_fixed_span_of_ppm_so_it_widens_with_the_field
 ):
     system = pp.Opts(B0=field_t)
     fatsat = design.FatSaturation(system)
-    passband = 1e-6 * system.gamma * field_t * design.FAT_SAT_BANDWIDTH_PPM
+    passband = 1e-6 * system.gamma * field_t * design._preparation.fatsat.FAT_SAT_BANDWIDTH_PPM
     assert pp.calc_duration(fatsat.rf_prep) == pytest.approx(
         2.0 / passband, abs=2 * system.rf_raster_time
     )
@@ -253,7 +253,7 @@ def test_the_null_flip_leaves_fat_at_zero_at_the_excitation_in_the_steady_state(
     delay, period
 ):
     flip = np.deg2rad(design.fat_null_flip_deg(delay, period))
-    t1 = design.FAT_T1_S
+    t1 = design._preparation.fatsat.FAT_T1_S
     at_excitation = 1.0
     for _ in range(2000):
         before = 1.0 - np.exp(-(period - delay) / t1)  # recovered from zero

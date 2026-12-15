@@ -81,7 +81,7 @@ def b1_fitted(
     raster:
 
     >>> import pypulseqpp as pp
-    >>> from pypulseqpp.sequences.excitation._base import b1_fitted
+    >>> from pypulseqpp.sequences._excitation._base import b1_fitted
     >>> system = pp.Opts(max_b1=5.0)
     >>> make = lambda d: pp.make_block_pulse(3.14159, duration=d, system=system)
     >>> duration, rf = b1_fitted(system, 1e-3, make)
@@ -147,7 +147,7 @@ def held_sweep(pulse_type: str, stretch: float) -> dict[str, float]:
 
     Examples
     --------
-    >>> from pypulseqpp.sequences.excitation._base import held_sweep
+    >>> from pypulseqpp.sequences._excitation._base import held_sweep
     >>> held_sweep("hypsec", 2.0)
     {'beta': 400.0, 'mu': 9.8}
     >>> held_sweep("wurst", 2.0)
@@ -221,7 +221,7 @@ def adiabatic_fitted(
     adiabaticity:
 
     >>> import pypulseqpp as pp
-    >>> from pypulseqpp.sequences.excitation._base import adiabatic_fitted, held_sweep
+    >>> from pypulseqpp.sequences._excitation._base import adiabatic_fitted, held_sweep
     >>> system = pp.Opts(max_b1=11.2)
     >>> def make(duration, adiabaticity):
     ...     return pp.make_adiabatic_pulse(

@@ -23,7 +23,7 @@ from __future__ import annotations
 # gallery figure and an analysis figure in the same ink.
 from cycler import cycler
 
-from pypulseqpp.plot._style import FAINT, INK, MUTED, SERIES
+from pypulseqpp.plot._style import FAINT, INK, MAGNITUDE, MUTED, SAMPLING, SERIES, SIGNED
 
 #: Applied by `_pyplot` in `explanation_figures`, by `plot_rcparams` for the
 #: docstring figures, and by `gallery_house_style` for the gallery.

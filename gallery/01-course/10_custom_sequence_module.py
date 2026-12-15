@@ -36,8 +36,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-from pypulseqpp.plot._style import SIGNED
+from figure_style import SIGNED
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 warnings.filterwarnings("ignore", message="Specified RF delay")

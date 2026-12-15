@@ -5,11 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from pypulseqpp import (
-    make_caipirinha_mask,
-    make_cartesian_axis_sampling,
-    make_epi_shot_offsets,
-)
+from pypulseqpp import make_cartesian_axis_sampling, make_epi_shot_offsets
+from pypulseqpp._masks import _caipirinha_mask
 
 
 def tile(ny, nz, ry, rz, shift, segments):
@@ -91,7 +88,7 @@ def test_segmenting_widens_the_blip_without_moving_the_lattice():
 def test_a_caipi_train_tiles_its_lattice_exactly(ny, nz, ry, rz, shift, segments):
     """Every point of the CAIPI mask, once each -- no gap and no repeat."""
     mask, acquired = tile(ny, nz, ry, rz, shift, segments)
-    expected = make_caipirinha_mask((ny, nz), ry, rz, delta=shift)
+    expected = _caipirinha_mask((ny, nz), ry, rz, delta=shift)
     assert np.array_equal(mask, expected)
     assert acquired == int(expected.sum())
 

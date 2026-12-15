@@ -23,10 +23,9 @@ from ._resonance import (
     read_forbidden_bands,
 )
 from ._sar import VopModel, check_sar, example_vops, read_vops
-from ._shaping import BAND_MARGIN_HZ, allowed_frequency, pns_limited_slew
+from ._shaping import allowed_frequency, pns_limited_slew
 
 __all__ = [
-    "BAND_MARGIN_HZ",
     "AcousticResponse",
     "ChronaxieModel",
     "ForbiddenBand",
