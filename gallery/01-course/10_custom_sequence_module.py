@@ -417,7 +417,7 @@ plt.show()
 # lessons 8 and 9, and the Tours treat individual topics in more depth.
 #
 # The course continues in the sister packages. The
-# `blochsim <https://pulserver.github.io/blochsim/>`_ course simulates the
+# `blochsim <https://pulserver.github.io/blochsim/latest/>`_ course simulates the
 # signal of a sequence built here, the
 # `bartorch <https://pulserver.github.io/bartorch/>`_ course reconstructs the
 # acquired data, and the

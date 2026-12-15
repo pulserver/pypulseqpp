@@ -30,7 +30,7 @@
   MPRAGE, bSSFP and EPI sequences with Cartesian, radial, spiral and
   stack-of-stars readouts, built from reusable excitations, preparations and
   readouts.
-- **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/)
+- **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/latest/)
   simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/)
   plays them on clinical scanners.
 
