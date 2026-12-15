@@ -25,10 +25,7 @@ def _spoiling_phase(count: int) -> float:
 
 def _add_received(seq, events, phase: float) -> None:
     """Add a block of ``events`` to ``seq``, its ADCs advanced by ``phase`` (rad)."""
-    adcs = []
-    for event in events:
-        if getattr(event, "type", None) == "adc":
-            adcs.append(event)
+    adcs = [event for event in events if getattr(event, "type", None) == "adc"]
     offsets = [adc.phase_offset for adc in adcs]
     for adc in adcs:
         adc.phase_offset += phase
@@ -75,13 +72,8 @@ def train_lines(
         If the lines cannot be shared among ``n_shots`` shots.
     """
     first = n - round(partial_fourier * n)
-    lattice = []
-    count = 0
-    for i in range(n):
-        if (i - n // 2) % ry == 0:
-            lattice.append(i)
-            if i >= first:
-                count += 1
+    lattice = [i for i in range(n) if (i - n // 2) % ry == 0]
+    count = sum(1 for i in lattice if i >= first)
     etl = math.ceil(count / n_shots)
     if lattice[-1] - (etl * n_shots - 1) * ry < 0:
         etl = count // n_shots
@@ -167,14 +159,11 @@ def prepared_packets(
     if inversion_to_excitation is None:
         return wait, prepared, packets
     for _ in range(INVERSION_WAIT_ITERATIONS):
-        largest = max([len(packet) for packet in packets])
+        largest = max(map(len, packets))
         sharing = min(share, largest)
-        cycle_time = 0.0
-        if cycle:
-            cycle_time = cycle
         period = max(
             prepared + sharing * body,
-            cycle_time / math.ceil(largest / share),
+            (cycle or 0.0) / math.ceil(largest / share),
         )
         settled = pp.round_to_raster(
             max(
@@ -213,8 +202,7 @@ def fleet_lines(n: int, extent: int, shots: int) -> range:
         Consecutive lines, as many as ``shots`` share evenly, at least two
         each, and ``n`` holds.
     """
-    lines_per_shot = max(math.ceil(extent / shots), 2)
-    count = min(lines_per_shot * shots, n - n % shots)
+    count = min(max(math.ceil(extent / shots), 2) * shots, n - n % shots)
     low = min(max(n // 2 - count // 2, 0), n - count)
     return range(low, low + count)
 
@@ -332,12 +320,9 @@ def spin_echo_timing(system, exc, refocus, make_train, te, b_value):
 
     def search(half):
         """Return the shortest lobe that reaches ``b_value`` at ``half``, with its b-value."""
-        duration = 0.0
-        reached = 0.0
+        duration, reached = 0.0, 0.0
         if b_value is None:
-            if halves(duration, half):
-                return duration, reached
-            return None
+            return (duration, reached) if halves(duration, half) else None
         rise = system.max_grad / system.max_slew
         duration = pp.round_to_raster(2 * rise + DIFFUSION_LOBE_STEP, raster)
         while True:
@@ -358,26 +343,19 @@ def spin_echo_timing(system, exc, refocus, make_train, te, b_value):
             f"TE {te * 1e3:.2f} ms is shorter than the spin echo admits; "
             f"the minimum is {2 * shortest_half * 1e3:.2f} ms"
         )
-    duration, reached = shortest
-    half_te = None
-    if te is not None:
-        half_te = te / 2
-        duration, reached = search(half_te)
-    half, wait = halves(duration, half_te)
+    duration, reached = shortest if te is None else search(te / 2)
+    half, wait = halves(duration, None if te is None else te / 2)
     train = make_train(half - duration)
     echo_time = (
         exc_tail + duration + wait + refocus_centre + float(train.echo_time) + duration
     )
-    wait_half = None
-    if wait > 0:
-        wait_half = pp.make_delay(wait)
     lobes = None
     if b_value is not None:
-        lobes = tuple([lobe(duration, channel) for channel in "xyz"])
+        lobes = tuple(lobe(duration, channel) for channel in "xyz")
     return types.SimpleNamespace(
         train=train,
         echo_time=echo_time,
-        wait_half=wait_half,
+        wait_half=pp.make_delay(wait) if wait > 0 else None,
         lobes=lobes,
         lobe_duration=duration,
         b_value=reached,
@@ -759,10 +737,11 @@ def epi2d(
         "diffusion_b0": diffusion_b0,
     }
     scan_train: dict = {}
-    designed = _designed(system, **protocol, encode_sets=(0, 1), scan_train=scan_train)
-    seq = designed[-1]
+    *prescans, seq = _designed(
+        system, **protocol, encode_sets=(0, 1), scan_train=scan_train
+    )
     epi_te = float(np.atleast_1d(seq.definitions["TE"])[0])
-    chain = list(designed[:-1])
+    chain = list(prescans)
     if field_pair:
         pair_n_x = _pair_matrix(n_x, fov_x, field_pair_n_x)
         pair_n_y = _pair_matrix(n_y, fov_y, field_pair_n_y)
@@ -785,9 +764,9 @@ def epi2d(
             diffusion_directions=0,
             volume_output=False,
         )
-        pair = _designed(system, **pair_protocol, encode_sets=FIELD_PAIR_SETS)
-        reversed_volume = pair[-2]
-        forward_volume = pair[-1]
+        *_, reversed_volume, forward_volume = _designed(
+            system, **pair_protocol, encode_sets=FIELD_PAIR_SETS
+        )
         forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
         reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
         navigator = _pair_navigator(forward_volume.definitions)
@@ -820,25 +799,22 @@ def epi2d(
             diffusion_directions=0,
             volume_output=False,
         )
-        designed_sbref = _designed(
+        *_, reference = _designed(
             system,
             **sbref_protocol,
             encode_sets=SBREF_SETS,
             blip_span=scan_train["blip_span"],
         )
-        reference = designed_sbref[-1]
         reference.set_definition(key="Name", value=f"{NAME}_sbref")
         chain.append(reference)
-    chain.append(seq)
-    return chain
+    return [*chain, seq]
 
 
 def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
     """Return the field pair's matrix size along one axis: ``prescribed``, or the even size nearest ``FIELD_PAIR_VOXEL`` over ``fov``, at most the scan's ``n``."""
     if prescribed is not None:
         return int(prescribed)
-    even_size = 2 * round(fov / FIELD_PAIR_VOXEL / 2)
-    return min(n, max(even_size, 2))
+    return min(n, max(2 * round(fov / FIELD_PAIR_VOXEL / 2), 2))
 
 
 def _pair_navigator(definitions: dict) -> dict:
@@ -852,16 +828,12 @@ def _pair_navigator(definitions: dict) -> dict:
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
     """Set ``definitions`` on ``seq`` and list them in its ``ReconParameters``, which the reconstruction reads."""
     names = seq.definitions.get("ReconParameters", [])
-    if isinstance(names, str):
-        names = names.split()
-    names = [str(n) for n in names]
+    names = names.split() if isinstance(names, str) else [str(n) for n in names]
     for key, value in definitions.items():
         seq.set_definition(key=key, value=value)
-    listed = []
-    for key in names + list(definitions):
-        if key not in listed:
-            listed.append(key)
-    seq.set_definition(key="ReconParameters", value=" ".join(listed))
+    seq.set_definition(
+        key="ReconParameters", value=" ".join(dict.fromkeys([*names, *definitions]))
+    )
 
 
 def _designed(
@@ -912,9 +884,7 @@ def _designed(
         system = pp.Opts()
     system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if navigator_lines is None:
-        navigator_lines = NAVIGATOR_LINES
-        if phase_reference:
-            navigator_lines = 0
+        navigator_lines = 0 if phase_reference else NAVIGATOR_LINES
     if not 0.5 <= partial_fourier_y <= 1.0:
         raise ValueError(
             f"partial_fourier_y must lie in [0.5, 1], got {partial_fourier_y}"
@@ -945,8 +915,7 @@ def _designed(
         raise ValueError("diffusion weighting needs spin_echo")
     if spin_echo and multiband > 1:
         raise ValueError("a spin echo is designed single-band; set multiband to 1")
-    b_table = None
-    g_table = None
+    b_table = g_table = None
     if diffusion_directions:
         g_table = np.concatenate(
             [
@@ -955,9 +924,7 @@ def _designed(
             ]
         )
         b_table = np.where(np.any(g_table != 0, axis=1), b_value * 1e-6, 0.0)
-    volumes = n_frames
-    if b_table is not None:
-        volumes = n_frames * len(b_table)
+    volumes = n_frames * (1 if b_table is None else len(b_table))
 
     fov = (fov_x, fov_y)
     raster = system.block_duration_raster
@@ -1032,15 +999,12 @@ def _designed(
         # frequency offset selects, which is not their mean for an even band
         # count: the offset aims that mean at the group's centre.
         lead = float(np.mean(exc.band_positions_m))
-        centers = []
-        group_centres = []
-        for g in range(n_groups):
-            group_offset = (
-                g - (n_slices - 1) / 2 + (multiband - 1) / 2 * n_groups
-            ) * slice_step
-            centre = group_offset - lead
-            centers.append(centre)
-            group_centres.append(centre + lead)
+        centers = [
+            (g - (n_slices - 1) / 2 + (multiband - 1) / 2 * n_groups) * slice_step
+            - lead
+            for g in range(n_groups)
+        ]
+        group_centres = [c + lead for c in centers]
         partition_fov = multiband * n_groups * slice_step
     elif spin_echo:
         exc = sequences.SpatialSelectiveExcitation(
@@ -1072,9 +1036,7 @@ def _designed(
                 labels=("LIN",),
             )
 
-        diffusion_b_value = None
-        if b_table is not None:
-            diffusion_b_value = b_value * 1e-6
+        diffusion_b_value = None if b_table is None else b_value * 1e-6
         echo = spin_echo_timing(system, exc, refocus, make_train, te, diffusion_b_value)
         shot_trains = [echo.train] * n_shots
         selection_amplitude = refocus.selection_amplitude
@@ -1099,17 +1061,11 @@ def _designed(
         group_centres = [0.0] * len(centers)
         partition_fov = 1.0
     epi = shot_trains[0]
-    echo_time = epi.echo_time
-    echo_extra = 0.0
-    excited = epi.rf
-    excited_gz = epi.gz
-    if spin_echo:
-        # The excitation half of a spin echo and its second diffusion lobe play
-        # around the train, which opens with the refocusing pulse.
-        echo_time = echo.echo_time
-        echo_extra = echo.excitation_half + echo.lobe_duration
-        excited = exc.rf
-        excited_gz = exc.gz
+    echo_time = echo.echo_time if spin_echo else epi.echo_time
+    # The excitation half of a spin echo and its second diffusion lobe play
+    # around the train, which opens with the refocusing pulse.
+    echo_extra = echo.excitation_half + echo.lobe_duration if spin_echo else 0.0
+    excited = exc.rf if spin_echo else epi.rf
 
     if fat_saturation_bandwidth_ppm <= 0:
         raise ValueError("fat_saturation_bandwidth_ppm must be positive")
@@ -1138,9 +1094,7 @@ def _designed(
             pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
             voxel_size_m=voxel_size,
         )
-    share = 1
-    if spair is not None:
-        share = fat_inversion_shots
+    share = fat_inversion_shots if spair is not None else 1
 
     # A shot is the train and a closing delay of at least one raster, the
     # first of every ``share`` shots of a packet preceded by the fat
@@ -1152,9 +1106,7 @@ def _designed(
     elif spair is not None:
         prep = [spair]
     body = echo_extra + epi.duration + raster
-    cycle = None
-    if tr is not None:
-        cycle = tr / n_shots
+    cycle = None if tr is None else tr / n_shots
 
     def span(n: int, prepared: float) -> float:
         return packet_span(n, prepared, body, share)
@@ -1164,14 +1116,11 @@ def _designed(
         inversion_to_excitation = (
             spair.duration - spair.center + float(excited.delay) + float(excited.center)
         )
-    preparation_duration = 0.0
-    for module in prep:
-        preparation_duration += module.duration
     inversion_wait, prep_duration, packets = prepared_packets(
         n_groups,
         cycle,
         body,
-        preparation_duration,
+        sum(module.duration for module in prep),
         raster,
         share=share,
         inversion_to_excitation=inversion_to_excitation,
@@ -1192,8 +1141,7 @@ def _designed(
             f"per shot"
         )
     if cycle is None:
-        longest_packet = max([len(packet) for packet in packets])
-        cycle = span(longest_packet, prep_duration)
+        cycle = span(max(map(len, packets)), prep_duration)
     if fatsat is not None:
         # The flip that leaves fat at zero when the train's excitation comes,
         # in the steady state of one saturation every shot. The pulse's
@@ -1224,35 +1172,29 @@ def _designed(
             f"the requested TR of {tr * 1e3:.3f} ms is shorter than the "
             f"{n_shots * shot_duration * 1e3:.3f} ms the shots of one slice take"
         )
-    packet_time = {}
-    for n, pad in pads.items():
-        packet_time[n] = span(n, prep_duration) - raster + pad
+    packet_time = {n: span(n, prep_duration) - raster + pad for n, pad in pads.items()}
     repetition_time = n_shots * max(packet_time.values())
     if n_dummy is None:
         # A slice is excited once a cycle; a volume holds n_shots cycles.
-        steady_flip_deg = flip_angle_deg
-        if spin_echo:
-            steady_flip_deg = 90.0
-        excitations = sequences.steady_state_dummies(cycle, steady_flip_deg)
-        n_dummy = excitations
-        if volumes > 1:
-            n_dummy = math.ceil(excitations / n_shots)
-    dummy_cycles = n_dummy
-    if volumes > 1:
-        dummy_cycles = n_dummy * n_shots
+        excitations = sequences.steady_state_dummies(
+            cycle, 90.0 if spin_echo else flip_angle_deg
+        )
+        n_dummy = math.ceil(excitations / n_shots) if volumes > 1 else excitations
+    dummy_cycles = n_dummy * (n_shots if volumes > 1 else 1)
     if phase_reference:
         # The reference plays in the last dummy cycle, so there is one.
         dummy_cycles = max(dummy_cycles, 1)
     output_pulse = pp.make_digital_output_pulse(
         OUTPUT_CHANNEL,
-        duration=min(OUTPUT_DURATION, pp.calc_duration(excited, excited_gz)),
+        duration=min(
+            OUTPUT_DURATION,
+            pp.calc_duration(excited, exc.gz if spin_echo else epi.gz),
+        ),
         system=system,
     )
 
     # The calibration lines: centred, and a whole number per shot for FLEET.
-    acs_shots = 1
-    if calibration == "fleet":
-        acs_shots = n_shots * ry
+    acs_shots = n_shots * ry if calibration == "fleet" else 1
     acs_lines = fleet_lines(n_y, n_acs_y, acs_shots)
     weak = None
     if acs_lines:
@@ -1270,8 +1212,7 @@ def _designed(
             use=single.rf.use,
             center=single.rf.center,
         )
-    gre = None
-    acs = None
+    gre = acs = None
     if weak is not None and calibration == "gre":
         gre = sequences.LineReadout2D(
             system,
@@ -1347,10 +1288,7 @@ def _designed(
                 if settled == wait:
                     break
                 wait = settled
-            inversion_prep = [spair]
-            if wait > 0:
-                inversion_prep = [spair, _Wait(wait)]
-            return inversion_prep, 0.0
+            return ([spair, _Wait(wait)] if wait > 0 else [spair]), 0.0
         if fatsat is None:
             return [], 0.0
         shot = pp.Sequence(system)
@@ -1378,15 +1316,14 @@ def _designed(
         # a prescan's geometry from the prescan, and each acquiring file states
         # the k-space centre line: one that did not was centred on the lines it
         # read, which partial Fourier leaves off centre.
-        stated = {
+        for key, value in {
             "FOV": [*fov, slab_thickness],
             "Matrix": [n_x, n_y, n_slices],
             "SlicePositions": positions.tolist(),
             "SliceThickness": excited_thickness,
             "SliceGap": slice_gap,
-        }
-        stated.update(definitions)
-        for key, value in stated.items():
+            **definitions,
+        }.items():
             seq.set_definition(key=key, value=value)
         seq.set_definition(
             key="NumGainCalibrationReadouts",
@@ -1426,8 +1363,7 @@ def _designed(
 
     def calibrate() -> pp.Sequence:
         """Design the gradient-echo calibration: every line of every slice."""
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
+        seq, labels = pp.Sequence(system), sequences.Labels()
         order = pp.make_slice_packets(n_slices, n_slices)[0]
 
         def probe_calibration(probe):
@@ -1448,8 +1384,7 @@ def _designed(
 
     def fleet() -> pp.Sequence:
         """Design the FLEET calibration: every shot of a slice, then the next slice."""
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
+        seq, labels = pp.Sequence(system), sequences.Labels()
         order = pp.make_slice_packets(n_slices, n_slices)[0]
         starts = [acs_lines[0] + s for s in range(acs_shots)]
 
@@ -1462,9 +1397,6 @@ def _designed(
             n_played = 0
             for dummy in range(FLEET_DUMMY_SHOTS):
                 reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
-                reference_labels = []
-                if reference:
-                    reference_labels = labels(SLC=s, SEG=0, SET=0, PHASECORR=1)
                 shot_blocks(
                     seq,
                     labels,
@@ -1472,7 +1404,7 @@ def _designed(
                     starts[0],
                     0,
                     offset,
-                    reference_labels,
+                    labels(SLC=s, SEG=0, SET=0, PHASECORR=1) if reference else [],
                     raster + wait,
                     reference=reference,
                     prep=prep,
@@ -1532,7 +1464,7 @@ def _designed(
         if not acquire:
             flags = {"ONCE": 1}
             if reference:
-                flags.update(SLC=g, SEG=shot, PHASECORR=1)
+                flags |= {"SLC": g, "SEG": shot, "PHASECORR": 1}
                 if encode_sets[reversed_encode]:
                     flags["SET"] = encode_sets[reversed_encode]
         else:
@@ -1545,29 +1477,19 @@ def _designed(
                 flags["PHASECORR"] = 0
             if not dummy_cycles:
                 del flags["ONCE"]
-        half = ()
-        lobe = None
+        half, lobe = (), None
         if spin_echo:
             exc.rf.freq_offset = exc.selection_amplitude * centers[g]
             exc.rf.phase_offset = -2 * np.pi * exc.rf.freq_offset * exc.rf.center
             half = [(exc.rf, exc.gz), (exc.gz_reph,)]
             if echo.lobes is not None:
-                row = None
-                if frame is not None:
-                    row = frame % len(b_table)
-                lobe = lobes(row)
+                lobe = lobes(None if frame is None else frame % len(b_table))
                 half.append(lobe)
             if echo.wait_half is not None:
                 half.append((echo.wait_half,))
         shot_labels = list(labels(**flags))
         if output:
             shot_labels.append(output_pulse)
-        shot_prep = ()
-        if prepared:
-            shot_prep = prep
-        shot_phase = phase
-        if spin_echo:
-            shot_phase = 0.0
         shot_blocks(
             seq,
             labels,
@@ -1580,11 +1502,11 @@ def _designed(
             group_centre=group_centres[g],
             acquire=acquire,
             reversed_encode=reversed_encode and not reference,
-            prep=shot_prep,
+            prep=prep if prepared else (),
             reference=reference,
             half=half,
             lobe=lobe,
-            phase=shot_phase,
+            phase=0.0 if spin_echo else phase,
         )
 
     made_lobes: dict = {}
@@ -1648,12 +1570,8 @@ def _designed(
         )
         if half:
             train.rf.phase_offset += np.pi / 2
-        sign = 1.0
-        if reversed_encode:
-            sign = -1.0
-        train.shot_labels[0].value = origin
-        if reversed_encode:
-            train.shot_labels[0].value = n_y - origin
+        sign = -1.0 if reversed_encode else 1.0
+        train.shot_labels[0].value = n_y - origin if reversed_encode else origin
         # The prewinder and the rewinder closing the shot are scaled alike.
         ky = sign * (origin - n_y // 2) / (n_y / 2)
         swap = {
@@ -1690,10 +1608,7 @@ def _designed(
         if wait_shift is not None:
             swap[id(wait_shift)] = pp.make_delay(wait_shift.delay + step)
         wait_tr = getattr(train, "wait_tr", None)
-        wait_tr_delay = 0.0
-        if wait_tr is not None:
-            wait_tr_delay = wait_tr.delay
-        closing = pad + wait_tr_delay - step
+        closing = pad + (0.0 if wait_tr is None else wait_tr.delay) - step
 
         label_events = list(first_events)
         for module in prep:
@@ -1704,14 +1619,9 @@ def _designed(
         for block in half:
             seq.add_block(*block, *label_events)
             label_events = []
-        navigator = set()
-        for event in getattr(train, "gx_navigator", ()):
-            navigator.add(id(event))
-        readouts = set()
-        for event in train.gx:
-            readouts.add(id(event))
-        polarity = 0
-        line = 0
+        navigator = {id(event) for event in getattr(train, "gx_navigator", ())}
+        readouts = {id(event) for event in train.gx}
+        polarity, line = 0, 0
         for index, block in enumerate(train.blocks):
             head = block[0]
             if head is wait_tr:
@@ -1750,16 +1660,11 @@ def _designed(
         Returns the sequence, and the first block and the number of blocks of
         its first acquiring shot.
         """
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
+        seq, labels = pp.Sequence(system), sequences.Labels()
         first_image_shot = None
-        excitations = {}
-        for g in range(n_groups):
-            excitations[g] = 0
+        excitations = dict.fromkeys(range(n_groups), 0)
         for packet in packets:
-            cycles = []
-            for c in range(dummy_cycles):
-                cycles.append((None, c % n_shots))
+            cycles = [(None, c % n_shots) for c in range(dummy_cycles)]
             for frame in frames:
                 for shot in range(n_shots):
                     cycles.append((frame, shot))
@@ -1772,9 +1677,6 @@ def _designed(
                     before = seq.num_blocks
                     phase = _spoiling_phase(excitations[g])
                     excitations[g] += 1
-                    pad_after = raster
-                    if last:
-                        pad_after = pad
                     marks_volume = (
                         volume_output and not reversed_encode and i == 0 and shot == 0
                     )
@@ -1784,7 +1686,7 @@ def _designed(
                         g,
                         shot,
                         frame,
-                        pad_after,
+                        pad if last else raster,
                         output=marks_volume,
                         reversed_encode=reversed_encode,
                         reference=reference,
@@ -1813,9 +1715,7 @@ def _designed(
         )
         return seq
 
-    prescans = []
-    if gre is not None:
-        prescans.append(calibrate())
+    prescans = [calibrate()] if gre is not None else []
     if acs is not None:
         prescans.append(fleet())
     else:
@@ -1847,10 +1747,11 @@ def _designed(
         definitions["NavigatorEchoTime"] = float(np.mean(epi.navigator_times[::2]))
     if len(packets) == 1:
         # Excitation time of each slice from the start of its volume.
-        packet = packets[0]
-        when = {}
-        for i, g in enumerate(packet):
-            when[g] = (i // share + 1) * prep_duration + i * body - prep_duration
+        (packet,) = packets
+        when = {
+            g: (i // share + 1) * prep_duration + i * body - prep_duration
+            for i, g in enumerate(packet)
+        }
         definitions["SliceTiming"] = [when[s % n_groups] for s in range(n_slices)]
     for key, value in definitions.items():
         seq.set_definition(key=key, value=value)
@@ -1862,8 +1763,7 @@ def _designed(
     )
     if scan_train is not None:
         scan_train["blip_span"] = epi.blip_span
-    prescans.append(seq)
-    return prescans
+    return [*prescans, seq]
 
 
 main = epi2d

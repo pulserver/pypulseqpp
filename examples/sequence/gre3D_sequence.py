@@ -247,15 +247,12 @@ def gre3d(
         if gradient is not None:
             waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
-    reference_views = []
-    if waves:
-        reference_views = views[: len(calibration)]
+    reference_views = views[: len(calibration)] if waves else []
     repetition_time = ro.duration
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(
         view: tuple[int, int] | None, phase: float, reference: bool = False
@@ -281,9 +278,7 @@ def gre3d(
                 is_calibration = view in calibration
                 flags = {"IMA": is_calibration, "SEG": not is_calibration}
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
-        played_waves = waves
-        if reference:
-            played_waves = no_waves
+        played_waves = no_waves if reference else waves
 
         excitation_events = [rf]
         if gz is not None:

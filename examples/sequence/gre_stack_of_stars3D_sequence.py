@@ -213,8 +213,7 @@ def gre_stack_of_stars3d(
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def rotation_at(spoke: int, partition: int):
         """Return the rotation extension turning ``spoke`` at ``partition``.
@@ -259,11 +258,7 @@ def gre_stack_of_stars3d(
             for event in block:
                 if view is not None or event is not ro.adc:
                     events.append(encoded.get(id(event), event))
-            in_plane = False
-            for event in events:
-                if getattr(event, "channel", None) in ("x", "y"):
-                    in_plane = True
-            if in_plane:
+            if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)
         if wait_tr is not None:

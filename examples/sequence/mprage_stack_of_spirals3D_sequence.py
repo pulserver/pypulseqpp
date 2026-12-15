@@ -251,9 +251,7 @@ def mprage_stack_of_spirals3d(
     calibrating, imaging = pp.make_cartesian_axis_sampling(
         n_z, rz, n_acs_z, partial_fourier=partial_fourier_z
     )
-    sampled = set(calibrating)
-    sampled.update(imaging)
-    partitions = sorted(sampled)
+    partitions = sorted({*calibrating, *imaging})
     calibration = set(calibrating)
     rotations: dict[float, object] = {}
 
@@ -275,10 +273,7 @@ def mprage_stack_of_spirals3d(
         spiral_navigator = sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
     if tr is None:
         # The shortest TR holds the shot and, where asked, one navigator.
-        navigator_duration = 0.0
-        if navigator:
-            navigator_duration = spiral_navigator.duration
-        tr = body + navigator_duration + raster
+        tr = body + (spiral_navigator.duration if navigator else 0.0) + raster
     recovery = tr - body
     if recovery < raster - 1e-9:
         raise ValueError(
@@ -306,8 +301,7 @@ def mprage_stack_of_spirals3d(
     if n_navigators:
         ending = spiral_navigator.train(n_navigators, wait_recovery.delay)
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def rotation(arm: int, partition: int):
         """Return the rotation extension turning ``arm`` at ``partition``.
@@ -330,15 +324,11 @@ def mprage_stack_of_spirals3d(
         gradient turned to the interleaf's angle.
         """
         acquire = partition is not None
-        z = n_z // 2
-        if partition is not None:
-            z = partition
+        z = n_z // 2 if partition is None else partition
         kz = (z - n_z // 2) / (n_z / 2)
         encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, kz)}
         if acquire:
-            flags = {}
-            if n_dummy:
-                flags["ONCE"] = 0
+            flags = {"ONCE": 0} if n_dummy else {}
             flags.update(PAR=z, IMA=z in calibration)
         else:
             flags = {"ONCE": 1}
@@ -356,19 +346,12 @@ def mprage_stack_of_spirals3d(
             seq.add_block(*events)
             for block in ro.blocks[1:]:
                 events = []
-                has_adc = False
                 for event in block:
-                    if event is ro.adc:
-                        has_adc = True
                     if acquire or event is not ro.adc:
                         events.append(encoded.get(id(event), event))
-                if acquire and has_adc:
+                if acquire and any(event is ro.adc for event in block):
                     events += labels(LIN=arm)
-                in_plane = False
-                for event in events:
-                    if getattr(event, "channel", None) in ("x", "y"):
-                        in_plane = True
-                if in_plane:
+                if any(getattr(e, "channel", None) in ("x", "y") for e in events):
                     events.append(turn)
                 seq.add_block(*events)
         for block in ending:

@@ -48,13 +48,8 @@ def train_lines(
         If the lines cannot be shared among ``n_shots`` shots.
     """
     first = n - round(partial_fourier * n)
-    lattice = []
-    count = 0
-    for i in range(n):
-        if (i - n // 2) % ry == 0:
-            lattice.append(i)
-            if i >= first:
-                count += 1
+    lattice = [i for i in range(n) if (i - n // 2) % ry == 0]
+    count = sum(1 for i in lattice if i >= first)
     etl = math.ceil(count / n_shots)
     if lattice[-1] - (etl * n_shots - 1) * ry < 0:
         etl = count // n_shots
@@ -196,8 +191,7 @@ def fleet_lines(n: int, extent: int, shots: int) -> range:
         Consecutive lines, as many as ``shots`` share evenly, at least two
         each, and ``n`` holds.
     """
-    lines_per_shot = max(math.ceil(extent / shots), 2)
-    count = min(lines_per_shot * shots, n - n % shots)
+    count = min(max(math.ceil(extent / shots), 2) * shots, n - n % shots)
     low = min(max(n // 2 - count // 2, 0), n - count)
     return range(low, low + count)
 
@@ -518,13 +512,7 @@ def epi3d(
         if not field_pair:
             return []
         planes = _pair_matrix(n_z, fov_z, field_pair_n_z)
-        pair_shots = field_pair_shots
-        if pair_shots is None:
-            pair_shots = ry * n_shots
         if field_pair_spin_echo:
-            pair_dummies = field_pair_dummies
-            if pair_dummies is None:
-                pair_dummies = n_dummy
             return _spin_echo_pair(
                 system,
                 fov_x=fov_x,
@@ -533,48 +521,40 @@ def epi3d(
                 n_x=_pair_matrix(n_x, fov_x, field_pair_n_x),
                 n_y=_pair_matrix(n_y, fov_y, field_pair_n_y),
                 n_slices=planes,
-                n_shots=pair_shots,
+                n_shots=ry * n_shots if field_pair_shots is None else field_pair_shots,
                 readout_bandwidth_hz=readout_bandwidth_hz,
                 readout_oversampling=readout_oversampling,
                 tr=field_pair_tr,
-                n_dummy=pair_dummies,
+                n_dummy=n_dummy if field_pair_dummies is None else field_pair_dummies,
             )
         edge = slab_margin(planes, slab_oversampling)
-        pair_ry = field_pair_ry
-        if pair_ry is None:
-            pair_ry = 1
-        pair_rz = field_pair_rz
-        if pair_rz is None:
-            pair_rz = 1
-        own = dict(protocol)
-        own.update(
-            n_x=_pair_matrix(n_x, fov_x, field_pair_n_x),
-            n_y=_pair_matrix(n_y, fov_y, field_pair_n_y),
-            n_z=planes + 2 * edge,
-            fov_z=fov_z * (planes + 2 * edge) / planes,
-            prescribed_z=(planes, fov_z),
-            ry=pair_ry,
-            rz=pair_rz,
-            n_shots=pair_shots,
-            partial_fourier_y=1.0,
-            partial_fourier_z=1.0,
-        )
+        own = {
+            **protocol,
+            "n_x": _pair_matrix(n_x, fov_x, field_pair_n_x),
+            "n_y": _pair_matrix(n_y, fov_y, field_pair_n_y),
+            "n_z": planes + 2 * edge,
+            "fov_z": fov_z * (planes + 2 * edge) / planes,
+            "prescribed_z": (planes, fov_z),
+            "ry": 1 if field_pair_ry is None else field_pair_ry,
+            "rz": 1 if field_pair_rz is None else field_pair_rz,
+            "n_shots": ry * n_shots if field_pair_shots is None else field_pair_shots,
+            "partial_fourier_y": 1.0,
+            "partial_fourier_z": 1.0,
+        }
         own["n_acs_y"] = min(n_acs_y, own["n_y"])
         own["n_acs_z"] = min(n_acs_z, own["n_z"])
         return _field_pair(
             system, own, field_pair_te, field_pair_tr, field_pair_dummies
         )
 
-    designed = _designed(system, **protocol, encode_sets=(0, 1))
-    prescans = designed[:-1]
-    seq = designed[-1]
+    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
     if field_pair:
         _state_for_recon(
             seq,
             TrainEchoSpacing=float(np.atleast_1d(seq.definitions["EchoSpacing"])[0]),
             TrainLineStep=ry * n_shots,
         )
-    return prescans + pair() + [seq]
+    return [*prescans, *pair(), seq]
 
 
 def minimum_slab_oversampling(
@@ -615,31 +595,25 @@ def _pair_matrix(n: int, fov: float, prescribed: int | None) -> int:
     """Return the field pair's matrix size along one axis: ``prescribed``, or the even size nearest ``FIELD_PAIR_VOXEL`` over ``fov``, at most the scan's ``n``."""
     if prescribed is not None:
         return int(prescribed)
-    even_size = 2 * round(fov / FIELD_PAIR_VOXEL / 2)
-    return min(n, max(even_size, 2))
+    return min(n, max(2 * round(fov / FIELD_PAIR_VOXEL / 2), 2))
 
 
 def _state_for_recon(seq: pp.Sequence, **definitions) -> None:
     """Set ``definitions`` on ``seq`` and list them in its ``ReconParameters``, which the reconstruction reads."""
     names = seq.definitions.get("ReconParameters", [])
-    if isinstance(names, str):
-        names = names.split()
-    names = [str(n) for n in names]
+    names = names.split() if isinstance(names, str) else [str(n) for n in names]
     for key, value in definitions.items():
         seq.set_definition(key=key, value=value)
-    listed = []
-    for key in names + list(definitions):
-        if key not in listed:
-            listed.append(key)
-    seq.set_definition(key="ReconParameters", value=" ".join(listed))
+    seq.set_definition(
+        key="ReconParameters", value=" ".join(dict.fromkeys([*names, *definitions]))
+    )
 
 
 def _add_phased(seq, events, phase):
     """Add a block of ``events`` to ``seq``, its RF pulses and ADCs advanced by ``phase`` (rad)."""
-    phased = []
-    for event in events:
-        if getattr(event, "type", None) in ("rf", "adc"):
-            phased.append(event)
+    phased = [
+        event for event in events if getattr(event, "type", None) in ("rf", "adc")
+    ]
     offsets = [event.phase_offset for event in phased]
     for event in phased:
         event.phase_offset += phase
@@ -658,21 +632,18 @@ def _field_pair(
     dummies: int | None = None,
 ) -> list[pp.Sequence]:
     """Design the field pair of :func:`epi3d`: one volume of ``protocol`` at echo time ``te``, forward then reversed, at ``tr``, each stating its geometry to the reconstruction."""
-    pair_dummies = dummies
-    if dummies is None:
-        pair_dummies = protocol["n_dummy"]
     pair_protocol = dict(protocol)
     pair_protocol.update(
         te=te,
         tr=tr,
         n_frames=1,
-        n_dummy=pair_dummies,
+        n_dummy=protocol["n_dummy"] if dummies is None else dummies,
         calibration="gre",
         volume_output=False,
     )
-    pair = _designed(system, **pair_protocol, encode_sets=FIELD_PAIR_SETS)
-    reversed_volume = pair[-2]
-    forward_volume = pair[-1]
+    *_, reversed_volume, forward_volume = _designed(
+        system, **pair_protocol, encode_sets=FIELD_PAIR_SETS
+    )
     forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
     reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
     forward = forward_volume.definitions
@@ -712,10 +683,9 @@ def _spin_echo_pair(
         calibration="gre",
         sbref=False,
     )
-    volumes = {}
-    for seq in chain:
-        direction = str(seq.definitions.get("Name", "")).rsplit("_", 1)[-1]
-        volumes[direction] = seq
+    volumes = {
+        str(seq.definitions.get("Name", "")).rsplit("_", 1)[-1]: seq for seq in chain
+    }
     pair = [volumes["forward"], volumes["reversed"]]
     for volume, direction in zip(pair, ("forward", "reversed"), strict=True):
         volume.set_definition(key="Name", value=f"{NAME}_field_{direction}")
@@ -758,9 +728,7 @@ def _designed(
         system = pp.Opts()
     system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if navigator_lines is None:
-        navigator_lines = NAVIGATOR_LINES
-        if phase_reference:
-            navigator_lines = 0
+        navigator_lines = 0 if phase_reference else NAVIGATOR_LINES
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -861,12 +829,8 @@ def _designed(
     if n_dummy is None:
         # Every shot excites the slab; a volume holds len(volume) shots.
         excitations = sequences.steady_state_dummies(shot_duration, flip_angle_deg)
-        n_dummy = excitations
-        if n_frames > 1:
-            n_dummy = math.ceil(excitations / len(volume))
-    n_dummy_shots = n_dummy
-    if n_frames > 1:
-        n_dummy_shots = n_dummy * len(volume)
+        n_dummy = math.ceil(excitations / len(volume)) if n_frames > 1 else excitations
+    n_dummy_shots = n_dummy * (len(volume) if n_frames > 1 else 1)
     if phase_reference:
         # The reference plays in the last dummy shot, so there is one.
         n_dummy_shots = max(n_dummy_shots, 1)
@@ -894,8 +858,7 @@ def _designed(
     for y in lines_y:
         for z in partitions:
             views.append((y, z))
-    gre = None
-    acs = None
+    gre = acs = None
     if views:
         # The imaging pulse at the calibration's flip angle and at its
         # duration, so both play one waveform, scaled.
@@ -951,9 +914,11 @@ def _designed(
         )
 
     def define(seq: pp.Sequence, **definitions) -> None:
-        stated = {"FOV": list(stated_fov), "Matrix": list(stated_matrix)}
-        stated.update(definitions)
-        for key, value in stated.items():
+        for key, value in {
+            "FOV": list(stated_fov),
+            "Matrix": list(stated_matrix),
+            **definitions,
+        }.items():
             seq.set_definition(key=key, value=value)
         seq.set_definition(
             key="NumGainCalibrationReadouts",
@@ -968,10 +933,8 @@ def _designed(
     ) -> None:
         """Add one gradient echo at ``(line, partition)``, excited and read at RF phase ``phase``."""
         line, partition = view
-        gre.rf.phase_offset = phase
-        gre.adc.phase_offset = phase
-        gre.adc_labels[0].value = line
-        gre.adc_labels[1].value = partition
+        gre.rf.phase_offset = gre.adc.phase_offset = phase
+        gre.adc_labels[0].value, gre.adc_labels[1].value = line, partition
         ky = (line - n_y // 2) / (n_y / 2)
         kz = (partition - n_z // 2) / (n_z / 2)
         events = [gre.rf]
@@ -994,8 +957,7 @@ def _designed(
 
     def calibrate() -> pp.Sequence:
         """Design the gradient-echo calibration over the central rectangle."""
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
+        seq, labels = pp.Sequence(system), sequences.Labels()
         for view, phase in zip(views, spoiling(len(views)), strict=True):
             calibration_kernel(seq, labels, view, phase)
         define(
@@ -1008,16 +970,12 @@ def _designed(
 
     def fleet() -> pp.Sequence:
         """Design the FLEET calibration: every shot of a partition, then the next."""
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
+        seq, labels = pp.Sequence(system), sequences.Labels()
         starts = list(lines_y[:acs_shots])
         phases = spoiling(FLEET_DUMMY_SHOTS + len(partitions) * len(starts))
         n_played = 0
         for dummy in range(FLEET_DUMMY_SHOTS):
             reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
-            reference_labels = []
-            if reference:
-                reference_labels = labels(SEG=0, SET=0, PHASECORR=1)
             shot_blocks(
                 seq,
                 labels,
@@ -1025,7 +983,7 @@ def _designed(
                 starts[0],
                 n_z // 2,
                 0,
-                reference_labels,
+                labels(SEG=0, SET=0, PHASECORR=1) if reference else [],
                 raster,
                 reference=reference,
                 phase=phases[n_played],
@@ -1076,7 +1034,7 @@ def _designed(
         if not acquire:
             flags = {"ONCE": 1}
             if reference:
-                flags.update(SEG=shot, PHASECORR=1)
+                flags |= {"SEG": shot, "PHASECORR": 1}
                 if encode_sets[reversed_encode]:
                     flags["SET"] = encode_sets[reversed_encode]
         else:
@@ -1130,12 +1088,8 @@ def _designed(
         partition-encode event to zero and acquires the train lines, its
         navigator unsampled: the blip-free reference train.
         """
-        sign = 1.0
-        if reversed_encode:
-            sign = -1.0
-        train.shot_labels[0].value = line
-        if reversed_encode:
-            train.shot_labels[0].value = n_y - line
+        sign = -1.0 if reversed_encode else 1.0
+        train.shot_labels[0].value = n_y - line if reversed_encode else line
         train.shot_labels[1].value = partition
 
         # The prewinders and the rewinders closing the shot are scaled alike.
@@ -1169,19 +1123,11 @@ def _designed(
         if wait_shift is not None:
             swap[id(wait_shift)] = pp.make_delay(wait_shift.delay + step)
         wait_tr = getattr(train, "wait_tr", None)
-        wait_tr_delay = 0.0
-        if wait_tr is not None:
-            wait_tr_delay = wait_tr.delay
-        closing = pad + wait_tr_delay - step
+        closing = pad + (0.0 if wait_tr is None else wait_tr.delay) - step
 
-        navigator = set()
-        for event in getattr(train, "gx_navigator", ()):
-            navigator.add(id(event))
-        readouts = set()
-        for event in train.gx:
-            readouts.add(id(event))
-        polarity = 0
-        read = 0
+        navigator = {id(event) for event in getattr(train, "gx_navigator", ())}
+        readouts = {id(event) for event in train.gx}
+        polarity, read = 0, 0
         for index, block in enumerate(train.blocks):
             head = block[0]
             if head is wait_tr:
@@ -1210,11 +1156,8 @@ def _designed(
 
     def play(frames, reversed_encode: bool = False) -> pp.Sequence:
         """Design the dummies and then ``frames``, shot by shot."""
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
-        shots = []
-        for view in dummies:
-            shots.append((None, view))
+        seq, labels = pp.Sequence(system), sequences.Labels()
+        shots = [(None, view) for view in dummies]
         for frame in frames:
             for view in volume:
                 shots.append((frame, view))
@@ -1253,9 +1196,7 @@ def _designed(
         )
         return seq
 
-    prescans = []
-    if gre is not None:
-        prescans.append(calibrate())
+    prescans = [calibrate()] if gre is not None else []
     if acs is not None:
         prescans.append(fleet())
     else:
@@ -1291,8 +1232,7 @@ def _designed(
         key="NumGainCalibrationReadouts",
         value=sequences.gain_calibration_readouts(seq),
     )
-    prescans.append(seq)
-    return prescans
+    return [*prescans, seq]
 
 
 main = epi3d

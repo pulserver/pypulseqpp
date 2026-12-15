@@ -95,12 +95,9 @@ def prospective_starts(
     [10, 200, 400]
     """
     lead = n_dummy + round(trigger_delay / tr)
-    starts = []
-    taken = lead
+    starts, taken = [], lead
     for s, views in enumerate(segments):
-        start = lead
-        if s:
-            start = max(taken, round((s * rr + trigger_delay) / tr))
+        start = max(taken, round((s * rr + trigger_delay) / tr)) if s else lead
         starts.append(start)
         taken = start + n_phases * views
     return starts
@@ -140,8 +137,7 @@ def triggered_starts(
     [10, 140, 270]
     """
     lead = n_dummy + round(trigger_delay / tr)
-    starts = []
-    taken = 0
+    starts, taken = [], 0
     for views in segments:
         starts.append(taken + lead)
         taken += lead + n_phases * views
@@ -414,17 +410,14 @@ def bssfp2d(
         if gating == "retrospective":
             # One heartbeat: the residual approach spreads over every
             # segment and cardiac phase, as in product cine.
-            one_heartbeat = max(1, round(rr / ro.tr))
-            n_dummy = min(n_dummy, one_heartbeat)
+            n_dummy = min(n_dummy, max(1, round(rr / ro.tr)))
     trigger_event = pp.make_trigger(trigger_channel, system=system)
 
-    undersampling = ry
-    n_acs = n_acs_y
-    if golden or interleaved:
-        undersampling = 1
-        n_acs = 0
     calibrating, imaging = pp.make_cartesian_axis_sampling(
-        n_y, undersampling, n_acs, partial_fourier=partial_fourier_y
+        n_y,
+        1 if golden or interleaved else ry,
+        0 if golden or interleaved else n_acs_y,
+        partial_fourier=partial_fourier_y,
     )
     # The calibration block leads, so a reconstruction can estimate
     # coil sensitivities while the rest is still arriving.
@@ -436,11 +429,7 @@ def bssfp2d(
     if interleaved:
         kept = max(ry, round(n_y * phase_resolution))
         first = n_y // 2 - kept // 2
-        central = []
-        for line in sorted(lines):
-            if first <= line < first + kept:
-                central.append(line)
-        lines = central
+        lines = [line for line in sorted(lines) if first <= line < first + kept]
     # A train is a list of (line, segment, phase) repetitions, line None for
     # one that does not acquire.
     segments = [lines]
@@ -464,8 +453,7 @@ def bssfp2d(
     openings = set()
     lead = n_dummy + round(trigger_delay / ro.tr)
     if retriggered:
-        for start in starts[1:]:
-            openings.add(start - lead)
+        openings = {start - lead for start in starts[1:]}
     for s, segment in enumerate(segments):
         if interleaved:
             for f in range(n_phases):
@@ -516,9 +504,7 @@ def bssfp2d(
     slice_gap = slice_step - exc.slice_thickness
 
     def ky_of(line: int | None) -> float:
-        if line is None:
-            return 0.0
-        return (line - n_y // 2) / (n_y / 2)
+        return 0.0 if line is None else (line - n_y // 2) / (n_y / 2)
 
     n_ramp = min(CATALYST_RAMP, n_dummy)
 
@@ -554,9 +540,7 @@ def bssfp2d(
         alternation = np.pi * ((shot + 1) % 2)
         rf.phase_offset = alternation - 2 * np.pi * rf.freq_offset * rf.center
         ro.adc.phase_offset = alternation
-        rf.amplitude = nominal
-        if ramp < n_ramp:
-            rf.amplitude = nominal * (ramp + 1) / n_ramp
+        rf.amplitude = nominal * (ramp + 1) / n_ramp if ramp < n_ramp else nominal
         first = shot == 0
         triggered = gating == "prospective" and (first or shot in openings)
         opening = []
@@ -570,9 +554,7 @@ def bssfp2d(
         target.add_block(rf, gz_excite, *opening)
         rf.amplitude = nominal
         ky = ky_of(line)
-        once = []
-        if first:
-            once = ro.train_labels
+        once = ro.train_labels if first else []
         if line is None:
             target.add_block(ro.gx, pp.scale_grad(ro.gy_pre, ky), ro.gz_pre, *once)
             return
@@ -593,20 +575,16 @@ def bssfp2d(
         )
 
     # Each slice's whole train is played before the next slice's.
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
     chain = []
     for s in range(n_slices):
-        target = seq
-        if chained:
-            target = pp.Sequence(system)
+        target = pp.Sequence(system) if chained else seq
         first = target.num_blocks
         # The slice's labels restart, as a ONCE through labels() would.
         labels.restart()
         previous = None
         opened = 0
-        for shot in range(len(train)):
-            line, segment, phase = train[shot]
+        for shot, (line, segment, phase) in enumerate(train):
             # The slice opens from rest, chained it rests ahead of every
             # frame as well, and retriggered ahead of every heartbeat.
             opens = shot == 0 or shot in openings
@@ -632,9 +610,6 @@ def bssfp2d(
             plot_tr_size = target.num_blocks - first
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.
-    ordering_name = ordering
-    if gating != "none":
-        ordering_name = "sequential"
     definitions = {
         "FOV": [*fov, slab_thickness],
         "Matrix": [n_x, n_y, n_slices],
@@ -642,7 +617,7 @@ def bssfp2d(
         "TE": ro.te,
         "TR": ro.tr,
         "Gating": gating,
-        "Ordering": ordering_name,
+        "Ordering": ordering if gating == "none" else "sequential",
         "PlotTRsize": plot_tr_size,
         "PlotTRstart": plot_tr_start,
         "kSpaceCenterLine": n_y // 2,
@@ -671,12 +646,8 @@ def bssfp2d(
         frame = 3 * len(lines)
         for index, part in enumerate(chain):
             catalyst = index % 2 == 0
-            size = frame
-            if catalyst:
-                size = part.num_blocks
-            stated = dict(definitions)
-            stated["PlotTRstart"] = 1
-            stated["PlotTRsize"] = size
+            size = part.num_blocks if catalyst else frame
+            stated = definitions | {"PlotTRstart": 1, "PlotTRsize": size}
             if catalyst:
                 stated["Name"] = f"{NAME}_catalyst"
             for key, value in stated.items():
