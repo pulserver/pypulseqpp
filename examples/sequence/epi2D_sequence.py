@@ -39,48 +39,6 @@ def _add_received(seq, events, phase: float) -> None:
             adc.phase_offset = offset
 
 
-def caipi_shift(ry: int, rz: int) -> int:
-    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
-
-    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
-    lines and partitions. Its aliases form the dual lattice, which in two
-    dimensions is the same lattice turned and scaled, so the shift that
-    lengthens the sampling vectors also spreads the aliases most. Shifts are
-    compared on the lengths of their two shortest primitive vectors, so a tie
-    on the shortest is settled by the next, and then by the smaller shift. The rule
-    reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
-    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
-
-    Parameters
-    ----------
-    ry : int
-        Acceleration along the phase-encode axis.
-    rz : int
-        Acceleration along the partition axis, which is also the shifts to
-        choose among.
-
-    Returns
-    -------
-    int
-        The shift, in partitions per ``ry`` lines.
-    """
-
-    def shortest(shift: int) -> list[int]:
-        # One of each pair of opposite vectors, b > 0 or b == 0 < a, and no
-        # multiple of a shorter one.
-        lengths = []
-        for a in range(-rz, rz + 1):
-            for b in range(rz + 1):
-                if (b or a > 0) and math.gcd(a, b) == 1:
-                    lengths.append((b * ry) ** 2 + (a * rz + b * shift) ** 2)
-        return sorted(lengths)[:2]
-
-    def spread(shift: int):
-        return shortest(shift), -shift
-
-    return max(range(rz), key=spread)
-
-
 def train_lines(
     n: int, ry: int, n_shots: int, partial_fourier: float
 ) -> tuple[int, int]:
@@ -134,29 +92,6 @@ def train_lines(
     return lattice[-1] - (etl * n_shots - 1) * ry, etl
 
 
-def packets_of(n: int, per_packet: int) -> list[list[int]]:
-    """Deal ``n`` slices round-robin into packets, even slices first in each.
-
-    Parameters
-    ----------
-    n : int
-        Slices to deal.
-    per_packet : int
-        Most slices one packet may hold.
-
-    Returns
-    -------
-    list of list of int
-        The slices of each packet, in excitation order.
-    """
-    n_packets = math.ceil(n / per_packet)
-    packets = []
-    for start in range(n_packets):
-        dealt = list(range(start, n, n_packets))
-        packets.append(dealt[::2] + dealt[1::2])
-    return packets
-
-
 def packet_span(n: int, preparation: float, body: float, share: int = 1) -> float:
     """Return the time (s) ``n`` consecutive shots of a packet take.
 
@@ -180,7 +115,7 @@ def prepared_packets(
     """Return the wait after a fat inversion, the fat preparation's duration with it, and the packets of a volume.
 
     A packet holds the band groups one ``cycle`` (s) holds, at least one,
-    dealt round-robin (:func:`packet_span`, :func:`packets_of`); without a
+    dealt round-robin (:func:`packet_span`, :func:`~pypulseqpp.make_slice_packets`); without a
     cycle one packet holds every group. With ``inversion_to_excitation`` (s,
     from the inversion's centre to the excitation centre of the shot that
     follows it) the preparation is a fat inversion followed by a wait, on the
@@ -225,7 +160,7 @@ def prepared_packets(
                 and packet_span(per_packet + 1, prepared, body, share) <= cycle + 1e-9
             ):
                 per_packet += 1
-        return prepared, packets_of(n_groups, per_packet)
+        return prepared, pp.make_slice_packets(n_groups, per_packet)
 
     wait = 0.0
     prepared, packets = layout(wait)
@@ -1073,7 +1008,7 @@ def _designed(
         gz = pp.concatenate_gradients(exc.gz, exc.gz_reph, system=system)
         # The band axis is a partition axis of multiband partitions, with
         # its lattice anchored on the centre band like the lines are.
-        shift = caipi_shift(ry, multiband)
+        shift = pp.calc_caipi_shift(ry, multiband)
         trains = {}
         shot_trains = []
         for s in range(n_shots):
@@ -1493,7 +1428,7 @@ def _designed(
         """Design the gradient-echo calibration: every line of every slice."""
         seq = pp.Sequence(system)
         labels = sequences.Labels()
-        order = packets_of(n_slices, n_slices)[0]
+        order = pp.make_slice_packets(n_slices, n_slices)[0]
 
         def probe_calibration(probe):
             calibration_kernel(probe, sequences.Labels(), 0, acs_lines[0])
@@ -1515,7 +1450,7 @@ def _designed(
         """Design the FLEET calibration: every shot of a slice, then the next slice."""
         seq = pp.Sequence(system)
         labels = sequences.Labels()
-        order = packets_of(n_slices, n_slices)[0]
+        order = pp.make_slice_packets(n_slices, n_slices)[0]
         starts = [acs_lines[0] + s for s in range(acs_shots)]
 
         def probe_fleet(probe):

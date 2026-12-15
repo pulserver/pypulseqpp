@@ -12,48 +12,6 @@ import pypulseqpp as pp
 from pypulseqpp import cli, sequences
 
 
-def caipi_shift(ry: int, rz: int) -> int:
-    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
-
-    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
-    lines and partitions. Its aliases form the dual lattice, which in two
-    dimensions is the same lattice turned and scaled, so the shift that
-    lengthens the sampling vectors also spreads the aliases most. Shifts are
-    compared on the lengths of their two shortest primitive vectors, so a tie
-    on the shortest is settled by the next, and then by the smaller shift. The rule
-    reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
-    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
-
-    Parameters
-    ----------
-    ry : int
-        Acceleration along the phase-encode axis.
-    rz : int
-        Acceleration along the partition axis, which is also the shifts to
-        choose among.
-
-    Returns
-    -------
-    int
-        The shift, in partitions per ``ry`` lines.
-    """
-
-    def shortest(shift: int) -> list[int]:
-        # One of each pair of opposite vectors, b > 0 or b == 0 < a, and no
-        # multiple of a shorter one.
-        lengths = []
-        for a in range(-rz, rz + 1):
-            for b in range(rz + 1):
-                if (b or a > 0) and math.gcd(a, b) == 1:
-                    lengths.append((b * ry) ** 2 + (a * rz + b * shift) ** 2)
-        return sorted(lengths)[:2]
-
-    def spread(shift: int):
-        return shortest(shift), -shift
-
-    return max(range(rz), key=spread)
-
-
 def train_lines(
     n: int, ry: int, n_shots: int, partial_fourier: float
 ) -> tuple[int, int]:
@@ -335,7 +293,7 @@ def epi3d(
     The views sampled form a CAIPIRINHA lattice holding the centre of
     k-space: line ``y`` is read when ``(y - n_y // 2) % ry == 0``, at the
     partitions ``z`` with ``(z - n_z // 2 - d * j) % rz == 0``, ``j`` being the
-    line's lattice index and ``d`` the shift :func:`caipi_shift` picks. A
+    line's lattice index and ``d`` the shift :func:`~pypulseqpp.calc_caipi_shift` picks. A
     shell is ``rz`` consecutive partitions, and each of its lines holds one
     lattice partition. Shot ``s`` of a shell reads every ``n_shots``-th
     lattice line from the ``s``-th, blipping to that line's partition
@@ -850,7 +808,7 @@ def _designed(
     start, etl = train_lines(n_y, ry, n_shots, partial_fourier_y)
     origins = [start + s * ry for s in range(n_shots)]
     shells = shell_bases(n_z, rz, partial_fourier_z)
-    shift = caipi_shift(ry, rz)
+    shift = pp.calc_caipi_shift(ry, rz)
     steps = np.arange(etl) * n_shots * ry
     # Every shell starts at the same residue modulo rz, so a shot's offsets
     # within its shell depend on the shot alone.

@@ -481,23 +481,23 @@ def fse3d(
     sampled_set = set(calibrating)
     sampled_set.update(imaging)
     sampled = sorted(sampled_set)
-    coords = (np.asarray(sampled, dtype=float) - [n_y // 2, n_z // 2]) / [n_y, n_z]
+    view_ordering = "pclo"
+    centre_echo = te_echo
     if ordering == "shuffling":
-        views = np.asarray(sampled) - [n_y // 2, n_z // 2]
-        order = pp.make_complementary_order(views, etl, seed=SHUFFLE_SEED, pad=True)
+        view_ordering = "complementary"
+        centre_echo = None
     elif ordering == "busse_radial":
-        order = pp.make_centric_order(coords, etl, pad=True)
-    else:
-        order = pp.make_pclo_order(coords, etl, center_echo=te_echo, pad=True)
-    trains = []
-    for train in order:
-        views_in_train = []
-        for i in train:
-            if i is None:
-                views_in_train.append(None)
-            else:
-                views_in_train.append(sampled[i])
-        trains.append(views_in_train)
+        view_ordering = "centric"
+        centre_echo = None
+    trains = pp.make_view_trains(
+        sampled,
+        (n_y, n_z),
+        etl,
+        view_ordering,
+        center_echo=centre_echo,
+        seed=SHUFFLE_SEED,
+        pad=True,
+    )
 
     # Refocusing angles, one row per shot.
     if busse:
@@ -506,10 +506,10 @@ def fse3d(
             t1_s = tuple(1e-3 * value for value in DESIGN_T1_MS)
             t2_s = tuple(1e-3 * value for value in DESIGN_T2_MS)
             echo_map = np.full((n_y, n_z), -1, dtype=np.int32)
-            for train in order:
-                for echo, index in enumerate(train):
-                    if index is not None:
-                        echo_map[sampled[index]] = echo
+            for train in trains:
+                for echo, view in enumerate(train):
+                    if view is not None:
+                        echo_map[view] = echo
             fitted = pp.fit_busse_schedule(
                 etl + startup,
                 echo_map=echo_map,

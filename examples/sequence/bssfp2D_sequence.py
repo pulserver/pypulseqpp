@@ -23,10 +23,6 @@ class Ordering(str, Enum):
     INTERLEAVED = "interleaved"
 
 
-#: The golden ratio, whose fractional multiples order the lines of a
-#: ``golden`` free-running series.
-GOLDEN_RATIO = (1.0 + 5.0**0.5) / 2.0
-
 NAME = "bssfp_2d"
 MAX_GRAD = 80.0
 MAX_SLEW = 200.0
@@ -108,36 +104,6 @@ def prospective_starts(
         starts.append(start)
         taken = start + n_phases * views
     return starts
-
-
-def golden_order(n_lines: int) -> list[int]:
-    """Return the order in which a ``golden`` free-running frame visits its ``n_lines`` lines.
-
-    Readout ``k`` of a frame acquires the line whose rank among the
-    fractional parts of ``k / GOLDEN_RATIO``, ``k = 0 .. n_lines - 1``, is
-    the fractional part of its own. Every line is acquired once a frame, and
-    any run of consecutive readouts, across frames as well, covers the
-    phase-encode extent close to uniformly, so a real-time reconstruction may
-    take a window of any length from anywhere in the series.
-
-    Parameters
-    ----------
-    n_lines : int
-        Lines of a frame.
-
-    Returns
-    -------
-    list of int
-        For each readout of a frame, the index of its line among the
-        frame's lines in k-space order.
-
-    Examples
-    --------
-    >>> golden_order(8)
-    [0, 5, 2, 7, 4, 1, 6, 3]
-    """
-    positions = (np.arange(n_lines) / GOLDEN_RATIO) % 1.0
-    return np.argsort(np.argsort(positions, kind="stable"), kind="stable").tolist()
 
 
 def triggered_starts(
@@ -246,7 +212,7 @@ def bssfp2d(
     respiratory trigger is used this way, one segment per breath. A slice
     held in one heartbeat is a triggered single shot. Under ``golden``
     ordering, a free-running series visits every line of the full grid once
-    a frame in the order of :func:`golden_order`, so any window of
+    a frame in the order of :func:`~pypulseqpp.make_loop_order`, ``'golden'``, so any window of
     consecutive readouts is an undersampled frame with no calibration lines,
     for a real-time reconstruction or a binning by a recorded physiological
     signal. Under ``interleaved`` ordering, the real-time cine of the
@@ -338,7 +304,7 @@ def bssfp2d(
     ordering : {'sequential', 'golden'}, default='sequential'
         Phase-encode order of a free-running series: the lines in k-space
         order, calibration first, once a frame; or every line of the grid in
-        the order of :func:`golden_order`, ``ry`` and ``n_acs_y`` then
+        the order of :func:`~pypulseqpp.make_loop_order`, ``'golden'``, ``ry`` and ``n_acs_y`` then
         unused; or the central ``phase_resolution`` of the lines, every
         ``ry``-th of them a frame, interleaved across ``ry`` frames,
         ``n_acs_y`` then unused. Unused with gating.
@@ -466,7 +432,7 @@ def bssfp2d(
     calibration = set(calibrating)
     if golden:
         lines = sorted(lines)
-        lines = [lines[rank] for rank in golden_order(len(lines))]
+        lines = [lines[rank] for rank in pp.make_loop_order(len(lines), "golden")]
     if interleaved:
         kept = max(ry, round(n_y * phase_resolution))
         first = n_y // 2 - kept // 2

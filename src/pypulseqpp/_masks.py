@@ -15,9 +15,12 @@ Poisson-disc sampling derives from SigPy (BSD 3-Clause).
 from __future__ import annotations
 
 __all__ = [
+    "calc_caipi_shift",
     "make_cartesian_axis_sampling",
     "make_cartesian_plane_sampling",
 ]
+
+import math
 
 import numpy as np
 
@@ -769,3 +772,52 @@ def _poisson_disc_mask(
     return sampling.poisson_disc_mask(
         shape, accel, calib, seed, max_attempts, tol, crop_corner
     )
+
+
+def calc_caipi_shift(ry: int, rz: int) -> int:
+    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
+
+    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
+    lines and partitions. Its aliases form the dual lattice, which in two
+    dimensions is the same lattice turned and scaled, so the shift that
+    lengthens the sampling vectors also spreads the aliases most. Shifts are
+    compared on the lengths of their two shortest primitive vectors; a tie on
+    the shortest is settled by the next, and then by the smaller shift. The
+    rule reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
+    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
+
+    Parameters
+    ----------
+    ry : int
+        Acceleration along the phase-encode axis.
+    rz : int
+        Acceleration along the partition (or, in simultaneous multislice, the
+        slice) axis; the shift is chosen among ``0 .. rz - 1``.
+
+    Returns
+    -------
+    int
+        The shift, in partitions per ``ry`` lines, to pass as
+        ``caipi_shift`` to :func:`make_cartesian_plane_sampling`.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> pp.calc_caipi_shift(2, 2), pp.calc_caipi_shift(2, 4), pp.calc_caipi_shift(1, 6)
+    (1, 2, 2)
+    """
+
+    def shortest(shift: int) -> list[int]:
+        # One of each pair of opposite vectors, b > 0 or b == 0 < a, and no
+        # multiple of a shorter one.
+        lengths = []
+        for a in range(-rz, rz + 1):
+            for b in range(rz + 1):
+                if (b or a > 0) and math.gcd(a, b) == 1:
+                    lengths.append((b * ry) ** 2 + (a * rz + b * shift) ** 2)
+        return sorted(lengths)[:2]
+
+    def spread(shift: int):
+        return shortest(shift), -shift
+
+    return max(range(rz), key=spread)

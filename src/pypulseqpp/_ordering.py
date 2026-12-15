@@ -17,6 +17,8 @@ assignment follows Levine et al., Magn Reson Med 2017;77:1774-1785.
 
 from __future__ import annotations
 
+import math
+
 __all__ = [
     "make_centric_order",
     "make_complementary_order",
@@ -26,6 +28,8 @@ __all__ = [
     "make_radial_adaptive_order",
     "make_radial_order",
     "make_shuffling_order",
+    "make_slice_packets",
+    "make_view_trains",
 ]
 
 import numpy as np
@@ -64,6 +68,13 @@ def _outside_in(n: int) -> np.ndarray:
     return _center_out(n)[::-1].copy()
 
 
+def _golden(n: int) -> np.ndarray:
+    """Rank of ``k / phi`` (mod 1) among the first ``n`` such values, for each ``k``."""
+    positions = (_sequential(n) * (math.sqrt(5) - 1) / 2) % 1.0
+    ranks = np.argsort(np.argsort(positions, kind="stable"), kind="stable")
+    return ranks.astype(np.intp)
+
+
 def _random_order(n: int, seed: int = 0) -> np.ndarray:
     return np.random.default_rng(seed).permutation(_count(n))
 
@@ -74,6 +85,7 @@ _TRAVERSALS = {
     "interleaved": _interleaved,
     "center_out": _center_out,
     "outside_in": _outside_in,
+    "golden": _golden,
 }
 
 
@@ -89,12 +101,17 @@ def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.n
     ----------
     n : int
         Number of positions.
-    order : {'sequential', 'reverse', 'interleaved', 'center_out', 'outside_in', 'random'}, default='sequential'
+    order : {'sequential', 'reverse', 'interleaved', 'center_out', 'outside_in', 'golden', 'random'}, default='sequential'
         Traversal scheme. ``'interleaved'`` visits the even positions and
         then the odd ones, the conventional multi-slice order.
         ``'center_out'`` starts at the middle position and alternates
         outward, the lower position first on a tie; ``'outside_in'`` is its
-        reverse. ``'random'`` is a seeded random permutation.
+        reverse. ``'golden'`` visits at step ``k`` the rank of
+        ``k / phi`` (mod 1) among the first ``n`` such values, ``phi`` the
+        golden ratio: every run of consecutive steps covers the positions
+        close to uniformly, so a window of any length binned in time still
+        spans the axis (golden-angle spokes or golden-step lines from an
+        evenly spaced set). ``'random'`` is a seeded random permutation.
     seed : int, default=0
         Seed for ``order='random'``.
 
@@ -118,6 +135,8 @@ def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.n
     >>> import pypulseqpp as pp
     >>> pp.make_loop_order(6, "interleaved").tolist()
     [0, 2, 4, 1, 3, 5]
+    >>> pp.make_loop_order(8, "golden").tolist()
+    [0, 5, 2, 7, 4, 1, 6, 3]
 
     The permutation reorders an existing list, here the partitions of a
     stack-of-stars acquisition:
@@ -973,3 +992,147 @@ def make_pclo_order(
         for ring, view in enumerate(train):
             result[row][echo_of_ring[ring]] = view
     return _finish_trains(result, train_length, pad)
+
+
+def make_slice_packets(n_slices: int, per_packet: int) -> list[list[int]]:
+    """Deal slices round-robin into packets, even slices of each packet first.
+
+    The ``ceil(n_slices / per_packet)`` packets take slices ``p, p + P,
+    p + 2P, ...`` for packet ``p`` of ``P``, so the slices of one packet sit
+    ``P`` apart, and each packet plays the first, third, fifth ... of its
+    slices before the second, fourth ... (interleaved). Packet sizes differ
+    by one at most.
+
+    Parameters
+    ----------
+    n_slices : int
+        Slices of the prescription, indexed ``0 .. n_slices - 1`` in position
+        order.
+    per_packet : int
+        Most slices one packet holds: the shots one TR fits.
+
+    Returns
+    -------
+    list of list of int
+        The slices of each packet, in excitation order.
+
+    Raises
+    ------
+    ValueError
+        If ``per_packet`` is less than 1.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> pp.make_slice_packets(7, 4)
+    [[0, 4, 2, 6], [1, 5, 3]]
+    >>> pp.make_slice_packets(5, 5)
+    [[0, 2, 4, 1, 3]]
+    """
+    if per_packet < 1:
+        raise ValueError(f"per_packet must be at least 1, got {per_packet}")
+    n_packets = math.ceil(_count(n_slices) / per_packet)
+    packets = []
+    for start in range(n_packets):
+        dealt = list(range(start, n_slices, n_packets))
+        packets.append(dealt[::2] + dealt[1::2])
+    return packets
+
+
+#: The echo-train orderings :func:`make_view_trains` deals views with.
+_VIEW_ORDERINGS = ("radial", "centric", "pclo", "complementary")
+
+
+def make_view_trains(
+    views,
+    shape: tuple[int, int],
+    train_length: int,
+    ordering: str = "radial",
+    *,
+    center_echo: int | None = None,
+    seed: int = 0,
+    pad: bool = False,
+) -> list[list]:
+    """Deal Cartesian views ``(y, z)`` into echo or inversion trains.
+
+    The views are grid indices on a ``shape`` grid whose k-space centre is
+    ``(n_y // 2, n_z // 2)``. ``ordering`` names the echo-train ordering
+    applied: :func:`make_radial_order`, :func:`make_centric_order` and
+    :func:`make_pclo_order` on the views centred and scaled by ``shape``
+    (cycles of the FOV), and :func:`make_complementary_order` on the centred
+    integer views. The trains hold the views themselves, not indices.
+
+    Parameters
+    ----------
+    views : sequence of (int, int)
+        Sampled views ``(y, z)``, as :func:`make_cartesian_plane_sampling`
+        returns them.
+    shape : tuple of int
+        Grid ``(n_y, n_z)``.
+    train_length : int
+        Views per train.
+    ordering : {'radial', 'centric', 'pclo', 'complementary'}, default='radial'
+        Echo-train ordering.
+    center_echo : int or None, default=None
+        Echo that acquires the k-space centre, for ``'centric'`` and
+        ``'pclo'``.
+    seed : int, default=0
+        Seed of ``'complementary'``.
+    pad : bool, default=False
+        Fill every train to ``train_length`` with ``None``, the ordering's own
+        padding.
+
+    Returns
+    -------
+    list of list
+        The views ``(y, z)`` of each train, in echo order; ``None`` at a
+        padded echo. An empty ``views`` gives no train.
+
+    Raises
+    ------
+    ValueError
+        If ``ordering`` is unknown.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> views = [(y, z) for y in range(4) for z in range(4)]
+    >>> trains = pp.make_view_trains(views, (4, 4), 4, "radial")
+    >>> len(trains), [len(t) for t in trains]
+    (4, [4, 4, 4, 4])
+    >>> [t[0] for t in trains]
+    [(1, 1), (2, 1), (2, 2), (1, 2)]
+    """
+    if ordering not in _VIEW_ORDERINGS:
+        raise ValueError(
+            f"unknown ordering {ordering!r}; expected one of {', '.join(_VIEW_ORDERINGS)}"
+        )
+    views = list(views)
+    if not views:
+        return []
+    n_y, n_z = shape
+    offsets = np.asarray(views) - [n_y // 2, n_z // 2]
+    if ordering == "complementary":
+        order = make_complementary_order(offsets, train_length, seed=seed, pad=pad)
+    else:
+        coords = offsets / np.asarray([n_y, n_z], dtype=float)
+        if ordering == "radial":
+            order = make_radial_order(coords, train_length, pad=pad)
+        elif ordering == "centric":
+            order = make_centric_order(
+                coords, train_length, center_echo=center_echo, pad=pad
+            )
+        else:
+            order = make_pclo_order(
+                coords, train_length, center_echo=center_echo, pad=pad
+            )
+    trains = []
+    for train in order:
+        dealt = []
+        for index in train:
+            if index is None:
+                dealt.append(None)
+            else:
+                dealt.append(views[index])
+        trains.append(dealt)
+    return trains

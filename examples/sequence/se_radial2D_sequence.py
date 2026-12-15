@@ -172,11 +172,7 @@ def se_radial2d(
     per_packet = n_slices
     if tr is not None:
         per_packet = max(1, int(tr / shot + 1e-9))
-    n_packets = math.ceil(n_slices / per_packet)
-    packets = []
-    for start in range(n_packets):
-        dealt = list(range(start, n_slices, n_packets))
-        packets.append(dealt[::2] + dealt[1::2])
+    packets = pp.make_slice_packets(n_slices, per_packet)
     packet_sizes = [len(packet) for packet in packets]
     cycle = max(packet_sizes) * shot
     if tr is not None:
