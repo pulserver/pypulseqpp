@@ -235,7 +235,7 @@ def test_psf_radius_slopes_are_its_derivative():
 
 def test_ensemble_echo_slopes_are_the_derivative_of_the_simulated_echoes():
     pytest.importorskip("blochsim.simulators")
-    from blochsim._execution import execution
+    from blochsim.sequence import execution_device
 
     from pypulseqpp._busse_opt import _ForwardSignal
 
@@ -243,7 +243,7 @@ def test_ensemble_echo_slopes_are_the_derivative_of_the_simulated_echoes():
     flips = pp.make_busse_schedule(46, centre_echo=25)
     rng = np.random.default_rng(6)
     directions = 0.05 * rng.standard_normal((2, 46))
-    with execution("cpu"):
+    with execution_device("cpu"):
         forward = _ForwardSignal(
             46,
             esp=0.003416,

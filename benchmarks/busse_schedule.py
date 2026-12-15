@@ -24,7 +24,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from blochsim._execution import execution
+from blochsim.sequence import execution_device
 from blochsim.simulators import FSESimulator
 
 import pypulseqpp as pp
@@ -79,7 +79,7 @@ def validate_fit(prescribed, fitted, plane, centre):
                 for i, (time, op) in enumerate(program)
             ]
 
-    with execution("cpu"):
+    with execution_device("cpu"):
         model = TimedFSE(
             ESP=3.416,
             states=4 * length + 1,
@@ -141,7 +141,7 @@ def main(output):
     output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     # Initialize the native simulator before measuring construction or fitting.
-    with execution("cpu"):
+    with execution_device("cpu"):
         FSESimulator(ESP=3.416, T1=1200.0, T2=35.0, states=16).simulate(
             flip=[120.0] * 8
         )

@@ -233,7 +233,7 @@ def _optimize_controls(
         from blochsim.simulators import FSESimulator  # noqa: F401
     except ImportError as error:
         raise ImportError("Busse optimization requires pypulseqpp[design]") from error
-    from blochsim._execution import execution
+    from blochsim.sequence import execution_device
 
     prescribed = np.rad2deg([minimum_flip_angle, centre_flip_angle, maximum_flip_angle])
     baseline, _ = _schedule_slopes(
@@ -244,7 +244,7 @@ def _optimize_controls(
     low = np.maximum(prescribed - _REACH_DEG, 1.0)
     high = prescribed + _REACH_DEG
     high[2] = prescribed[2]
-    with execution("cpu"):
+    with execution_device("cpu"):
         forward = _ForwardSignal(
             length,
             esp=esp,

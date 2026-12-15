@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from blochsim._execution import execution
+from blochsim.sequence import execution_device
 from blochsim.simulators import FSESimulator
 from buonincontri_transition import ESP, FIRST, STARTUP, hardware, maps
 from pypulseqpp._pd import _make_pd_schedules, _pd_schedule
@@ -56,7 +56,7 @@ def main(output):
     torch.set_num_threads(1)
     module = sequences.fse3D_sequence
     # Initialize native EPG independently of the timed design calls.
-    with execution("cpu"):
+    with execution_device("cpu"):
         reference_model(26, [(1000, 100)]).simulate(
             flip=torch.full((26,), 120.0), TR=1800, repetitions=8
         )
@@ -124,7 +124,7 @@ def main(output):
         baseline, _ = _pd_schedule(
             acquired + STARTUP, 120, 140, final, 0.7, STARTUP, ESP, FIRST, 1.0, 0.1, 1.3
         )
-        with execution("cpu"):
+        with execution_device("cpu"):
             model = reference_model(
                 acquired + STARTUP, [(1000, 60), (1000, 100), (1000, 150)]
             )
