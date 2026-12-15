@@ -43,7 +43,9 @@ the event records and the point the slice-select rephaser refocuses from. It
 defaults to the magnitude peak of the designed waveform, as
 {func}`~pypulseqpp.calc_rf_center` finds it. A minimum-phase pulse is used at
 `center_pos=1.0`, its own end. The rephaser area follows from the centre, and
-so does the echo time a readout module measures from it.
+so does the echo time a readout module measures from it. The rephaser rule is
+small-tip: at a 90 degree flip a residual phase curvature remains across the
+slice (see the rephasing section of the RF and gradient design explanation).
 
 **Root flipping.** With `root_flip=True` the roots of the SLR beta polynomial
 are flipped to minimise the peak B1 for the same profile magnitude (Sharma,

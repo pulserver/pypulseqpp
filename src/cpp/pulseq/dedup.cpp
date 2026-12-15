@@ -809,6 +809,7 @@ namespace pulseq
         // never registered is a corrupt sequence, and the bounds test costs
         // nothing beside the six scattered lookups it guards.  Saying which
         // block and which library is the whole value of noticing at all.
+        detach_blocks();
         const size_t blocks = durations_->size();
         const auto follow =
             [](const std::vector<int32_t>& map, int32_t id, const char* what, size_t block)
@@ -840,6 +841,7 @@ namespace pulseq
         // moved and the per-event tables have just shrunk.
         rebuild_definitions();
 
+        ++edits_;
         deduplicated_ = true;
     }
 
