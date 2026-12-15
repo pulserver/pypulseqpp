@@ -169,8 +169,9 @@ class AdcTimes:
     phase_modulation : numpy.ndarray
         Per sample: phase modulation (rad).
     sample_phase : numpy.ndarray
-        Per sample: phase (rad), including ppm terms, phase modulation and
-        ``2*pi*frequency*time`` accumulated within the ADC event.
+        Per sample: phase offset (rad), ppm terms and phase modulation, plus
+        ``frequency*time`` within the ADC event without the factor 2*pi, as
+        the MATLAB toolbox's ``fp_adc`` computes it.
     sample_frequency : numpy.ndarray
         Per sample: frequency (Hz).
     block : numpy.ndarray
