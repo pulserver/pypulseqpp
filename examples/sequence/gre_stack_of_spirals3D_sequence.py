@@ -156,11 +156,9 @@ def gre_stack_of_spirals3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -230,12 +228,11 @@ def gre_stack_of_spirals3d(
     )
     calibration = set(calibrating)
     # The calibration partitions lead, at every tilt, then the rest.
-    views = [
-        (arm, z)
-        for partitions in (calibrating, imaging)
-        for arm in range(len(angles))
-        for z in partitions
-    ]
+    views = []
+    for partitions in (calibrating, imaging):
+        for arm in range(len(angles)):
+            for z in partitions:
+                views.append((arm, z))
     rotations: dict[float, object] = {}
 
     raster = system.block_duration_raster
@@ -254,7 +251,8 @@ def gre_stack_of_spirals3d(
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def rotation_at(arm: int, partition: int):
         """Return the rotation extension turning ``arm`` at ``partition``.
@@ -290,14 +288,20 @@ def gre_stack_of_spirals3d(
         encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, kz)}
         rotation = rotation_at(arm, partition)
 
-        seq.add_block(exc.rf, *([] if gz is None else [gz]), *label_events)
+        events = [exc.rf]
+        if gz is not None:
+            events.append(gz)
+        seq.add_block(*events, *label_events)
         for block in ro.blocks[1:]:
-            events = [
-                encoded.get(id(event), event)
-                for event in block
-                if view is not None or event is not ro.adc
-            ]
-            if any(getattr(event, "channel", None) in ("x", "y") for event in events):
+            events = []
+            for event in block:
+                if view is not None or event is not ro.adc:
+                    events.append(encoded.get(id(event), event))
+            in_plane = False
+            for event in events:
+                if getattr(event, "channel", None) in ("x", "y"):
+                    in_plane = True
+            if in_plane:
                 events.append(rotation)
             seq.add_block(*events)
         if wait_tr is not None:

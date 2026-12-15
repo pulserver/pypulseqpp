@@ -179,11 +179,9 @@ def mprage_stack_of_stars3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -237,7 +235,9 @@ def mprage_stack_of_stars3d(
     calibrating, imaging = pp.make_cartesian_axis_sampling(
         n_z, rz, n_acs_z, partial_fourier=partial_fourier_z
     )
-    partitions = sorted({*calibrating, *imaging})
+    sampled = set(calibrating)
+    sampled.update(imaging)
+    partitions = sorted(sampled)
     calibration = set(calibrating)
     rotations: dict[float, object] = {}
 
@@ -254,14 +254,15 @@ def mprage_stack_of_stars3d(
     wait_ti = pp.make_delay(pp.round_to_raster(ti - ti_floor, raster))
     inversion_time = ti_floor + wait_ti.delay
     body = inv.duration + wait_ti.delay + len(spokes) * spacing
-    spiral_navigator = (
-        sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
-        if navigator
-        else None
-    )
+    spiral_navigator = None
+    if navigator:
+        spiral_navigator = sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
     if tr is None:
         # The shortest TR holds the shot and, where asked, one navigator.
-        tr = body + (spiral_navigator.duration if navigator else 0.0) + raster
+        navigator_duration = 0.0
+        if navigator:
+            navigator_duration = spiral_navigator.duration
+        tr = body + navigator_duration + raster
     recovery = tr - body
     if recovery < raster - 1e-9:
         raise ValueError(
@@ -285,13 +286,12 @@ def mprage_stack_of_stars3d(
     repetition_time = body + navigating + wait_recovery.delay
     # After the navigators, the recovery lengthens the delay that ends them,
     # so a shot ends on one pure delay.
-    ending = (
-        spiral_navigator.train(n_navigators, wait_recovery.delay)
-        if n_navigators
-        else [(wait_recovery,)]
-    )
+    ending = [(wait_recovery,)]
+    if n_navigators:
+        ending = spiral_navigator.train(n_navigators, wait_recovery.delay)
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def rotation(spoke: int, partition: int):
         """Return the rotation extension turning ``spoke`` at ``partition``.
@@ -314,11 +314,15 @@ def mprage_stack_of_stars3d(
         gradient turned to the spoke's angle.
         """
         acquire = partition is not None
-        z = n_z // 2 if partition is None else partition
+        z = n_z // 2
+        if partition is not None:
+            z = partition
         kz = (z - n_z // 2) / (n_z / 2)
         encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, kz)}
         if acquire:
-            flags = {"ONCE": 0} if n_dummy else {}
+            flags = {}
+            if n_dummy:
+                flags["ONCE"] = 0
             flags.update(PAR=z, IMA=z in calibration)
         else:
             flags = {"ONCE": 1}
@@ -330,16 +334,25 @@ def mprage_stack_of_stars3d(
             exc.rf.phase_offset = phase
             ro.adc.phase_offset = phase
             turn = rotation(spoke, z)
-            seq.add_block(exc.rf, *([] if gz is None else [gz]))
+            events = [exc.rf]
+            if gz is not None:
+                events.append(gz)
+            seq.add_block(*events)
             for block in ro.blocks[1:]:
-                events = [
-                    encoded.get(id(event), event)
-                    for event in block
-                    if acquire or event is not ro.adc
-                ]
-                if acquire and any(event is ro.adc for event in block):
+                events = []
+                has_adc = False
+                for event in block:
+                    if event is ro.adc:
+                        has_adc = True
+                    if acquire or event is not ro.adc:
+                        events.append(encoded.get(id(event), event))
+                if acquire and has_adc:
                     events += labels(LIN=spoke)
-                if any(getattr(e, "channel", None) in ("x", "y") for e in events):
+                in_plane = False
+                for event in events:
+                    if getattr(event, "channel", None) in ("x", "y"):
+                        in_plane = True
+                if in_plane:
                     events.append(turn)
                 seq.add_block(*events)
         for block in ending:

@@ -173,11 +173,9 @@ def gre3d(
     >>> seq.definitions["Matrix"], seq.definitions["Name"]
     ([32.0, 16.0, 4.0], 'gre_3d')
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
@@ -243,21 +241,21 @@ def gre3d(
     calibration = set(calibrating)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free ahead of the scan.
-    waves = [
-        gradient
-        for gradient in (
-            getattr(ro, "gy_wave", None),
-            getattr(ro, "gz_wave", None),
-        )
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
-    reference_views = views[: len(calibration)] if waves else []
+    reference_views = []
+    if waves:
+        reference_views = views[: len(calibration)]
     repetition_time = ro.duration
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(
         view: tuple[int, int] | None, phase: float, reference: bool = False
@@ -283,16 +281,24 @@ def gre3d(
                 is_calibration = view in calibration
                 flags = {"IMA": is_calibration, "SEG": not is_calibration}
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
-        played_waves = no_waves if reference else waves
+        played_waves = waves
+        if reference:
+            played_waves = no_waves
 
-        seq.add_block(rf, *([] if gz is None else [gz]), *label_events)
+        excitation_events = [rf]
+        if gz is not None:
+            excitation_events.append(gz)
+        seq.add_block(*excitation_events, *label_events)
         wait_te = getattr(ro, "wait_te", None)
         if wait_te is not None:
             seq.add_block(wait_te)
         seq.add_block(
             ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), pp.scale_grad(ro.gz_pre, kz)
         )
-        seq.add_block(ro.gx, *played_waves, *([] if view is None else [ro.adc]))
+        readout_events = [ro.gx, *played_waves]
+        if view is not None:
+            readout_events.append(ro.adc)
+        seq.add_block(*readout_events)
         seq.add_block(
             ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), pp.scale_grad(ro.gz_rew, kz)
         )
@@ -302,9 +308,8 @@ def gre3d(
 
     played = [None] * n_dummy + reference_views + list(views)
     is_reference = [False] * len(played)
-    is_reference[n_dummy : n_dummy + len(reference_views)] = [True] * len(
-        reference_views
-    )
+    for i in range(n_dummy, n_dummy + len(reference_views)):
+        is_reference[i] = True
     phases = pp.make_rf_spoiling_schedule(
         len(played), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
     )

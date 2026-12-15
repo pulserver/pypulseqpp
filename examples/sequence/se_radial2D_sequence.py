@@ -98,11 +98,9 @@ def se_radial2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if ry < 1:
         raise ValueError(f"ry must be at least 1, got {ry}")
 
@@ -151,10 +149,15 @@ def se_radial2d(
     # the excitation half waits a whole number of rasters, and the readout
     # is asked for the same span.
     raster = system.block_duration_raster
-    target = (te_min if te is None else te) / 2 - half_floor
+    echo_time_target = te_min
+    if te is not None:
+        echo_time_target = te
+    target = echo_time_target / 2 - half_floor
     wait = pp.ceil_to_raster(max(target, 0.0) - 1e-9, raster)
     ro = readout(half_floor + wait)
-    wait_half_te = pp.make_delay(wait) if wait > 0 else None
+    wait_half_te = None
+    if wait > 0:
+        wait_half_te = pp.make_delay(wait)
     echo_time = 2 * (half_floor + wait)
 
     # A full spoke covers half a turn, which the Nyquist set divides evenly.
@@ -166,21 +169,29 @@ def se_radial2d(
     # slices of a packet first. Every shot closes with a pure delay: one
     # raster, and on the last slice of a packet whatever is left of the TR.
     shot = exc.duration + wait + ro.duration + raster
-    per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    per_packet = n_slices
+    if tr is not None:
+        per_packet = max(1, int(tr / shot + 1e-9))
+    n_packets = math.ceil(n_slices / per_packet)
+    packets = []
+    for start in range(n_packets):
+        dealt = list(range(start, n_slices, n_packets))
+        packets.append(dealt[::2] + dealt[1::2])
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = max(packet_sizes) * shot
+    if tr is not None:
+        cycle = tr
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"TR {cycle * 1e3:.1f} ms is shorter than one repetition takes "
             f"({shot * 1e3:.1f} ms)"
         )
-    packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
+    packet_time = {}
+    for size, pad in pads.items():
+        packet_time[size] = size * shot - raster + pad
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
@@ -191,7 +202,8 @@ def se_radial2d(
     slab_thickness = n_slices * (slice_thickness + slice_spacing) - slice_spacing
     slice_gap = slice_thickness + slice_spacing - exc.slice_thickness
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(s: int, spoke: int | None, pad: float) -> None:
         """Add one spin echo of slice ``s`` reading ``spoke``; ``None`` is a dummy.
@@ -215,15 +227,24 @@ def se_radial2d(
             label_events = labels(SLC=s, LIN=spoke, ONCE=0)
         else:
             label_events = labels(SLC=s, ONCE=1)
-        rotation = rotations[spoke if acquire else 0]
+        rotation = rotations[0]
+        if acquire:
+            rotation = rotations[spoke]
 
         seq.add_block(exc.rf, exc.gz, *label_events)
         seq.add_block(exc.gz_reph)
         if wait_half_te is not None:
             seq.add_block(wait_half_te)
         for block in ro.blocks:
-            events = [event for event in block if acquire or event is not ro.adc]
-            if any(getattr(event, "channel", None) in ("x", "y") for event in events):
+            events = []
+            for event in block:
+                if acquire or event is not ro.adc:
+                    events.append(event)
+            in_plane = False
+            for event in events:
+                if getattr(event, "channel", None) in ("x", "y"):
+                    in_plane = True
+            if in_plane:
                 events.append(rotation)
             seq.add_block(*events)
         seq.add_block(pp.make_delay(pad))
@@ -233,7 +254,10 @@ def se_radial2d(
         for spoke in spokes:
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                kernel(s, spoke, pads[len(packet)] if last else raster)
+                pad = raster
+                if last:
+                    pad = pads[len(packet)]
+                kernel(s, spoke, pad)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

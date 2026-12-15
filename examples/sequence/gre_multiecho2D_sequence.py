@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 
 import numpy as np
@@ -142,11 +143,9 @@ def gre_multiecho2d(
     >>> len(seq.definitions["TE"]), seq.definitions["Name"]
     (3, 'gre_multiecho_2d')
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
         ("partial_fourier_y", partial_fourier_y),
@@ -188,30 +187,40 @@ def gre_multiecho2d(
     # The readout holds the silence it ends a repetition on
     # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
-    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
+    quiet = 0.0
+    if hasattr(ro, "wait_tr"):
+        quiet = pp.calc_duration(ro.wait_tr)
     raster = system.block_duration_raster
     shot = ro.duration + raster
-    per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
+    per_packet = n_slices
+    if tr is not None:
+        per_packet = max(1, int(tr / shot + 1e-9))
+    n_packets = math.ceil(n_slices / per_packet)
+    packets = []
+    for start in range(n_packets):
+        dealt = list(range(start, n_slices, n_packets))
+        packets.append(dealt[::2] + dealt[1::2])
 
     # Every shot closes with a pure delay: one raster, and on the last slice
     # of a packet whatever is left of the TR. Packets of different sizes
     # then differ in a duration, not a definition, so the scan is one
     # repeating shot whatever the slices divide into.
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = max(packet_sizes) * shot
+    if tr is not None:
+        cycle = tr
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"the requested TR of {cycle * 1e3:.3f} ms is shorter than the "
             f"{shot * 1e3:.3f} ms one slice takes"
         )
     # The last shot of a packet closes with its pad rather than the raster.
-    packet_time = {n: n * shot - raster + pad for n, pad in pads.items()}
+    packet_time = {}
+    for n, pad in pads.items():
+        packet_time[n] = n * shot - raster + pad
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
@@ -229,7 +238,8 @@ def gre_multiecho2d(
     slab_thickness = n_slices * (slice_thickness + slice_spacing) - slice_spacing
     slice_gap = slice_thickness + slice_spacing - exc.slice_thickness
 
-    seq, labels = pp.Sequence(system), sequences.Labels()
+    seq = pp.Sequence(system)
+    labels = sequences.Labels()
 
     def kernel(s: int, line: int | None, phase: float, pad: float) -> None:
         """Add one excitation of slice ``s`` and its echo train at one line.
@@ -242,7 +252,8 @@ def gre_multiecho2d(
         ro.adc.phase_offset = phase
 
         if line is None:
-            ky, label_events = 0.0, labels(SLC=s, ONCE=1)
+            ky = 0.0
+            label_events = labels(SLC=s, ONCE=1)
         else:
             ky = (line - n_y // 2) / (n_y / 2)
             is_calibration = line in calibration
@@ -262,7 +273,9 @@ def gre_multiecho2d(
                 seq.add_block(ro.gx_flyback)
             if echo and hasattr(ro, "wait_esp"):
                 seq.add_block(ro.wait_esp)
-            lobe = ro.gx if flyback or echo % 2 == 0 else ro.gx_rev
+            lobe = ro.gx
+            if not flyback and echo % 2 == 1:
+                lobe = ro.gx_rev
             if line is None:
                 seq.add_block(lobe)
             else:
@@ -280,7 +293,9 @@ def gre_multiecho2d(
         for line, phase in zip(played, phases, strict=True):
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = pads[len(packet)] if last else raster
+                pad = raster
+                if last:
+                    pad = pads[len(packet)]
                 kernel(s, line, phase, pad)
 
     # The volume's offset is applied to the finished sequence with
