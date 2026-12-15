@@ -66,7 +66,7 @@ different times.
 ```{figure} ../../generated/figures/rotation_against_per_axis_limit.png
 The in-plane gradient vector of a Cartesian gradient echo at the instant its
 magnitude is largest, at prescription rotations 15 degrees apart. Left, solved
-against `max_grad`, with both axes at the limit: only diagonal orientations
+against `max_grad`, with both axes at the limit: only axis-aligned orientations
 keep both components inside. Right, solved against `max_grad` divided by
 $\sqrt2$. Below, the largest per-axis amplitude against the prescription angle.
 ```

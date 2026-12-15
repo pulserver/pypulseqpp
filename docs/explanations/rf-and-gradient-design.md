@@ -22,7 +22,7 @@ in the excitation of the {doc}`Tour on slice selection
 An RF pulse of complex envelope $b_1(t)$ in Hz rotates the magnetisation on
 resonance by the flip angle $\theta = 2\pi\int b_1\,dt$; a constant 250 Hz held
 for 1 ms is a 90 degree flip. Under a gradient $G$ along $z$ the resonance
-frequency varies with position, $\Delta f(z) = \gamma G z/2\pi$, with
+frequency offset varies with position, $\Delta f(z) = (\gamma/2\pi)\,G z$, with
 $\gamma/2\pi = 42.58$ MHz/T for protons, so a pulse that excites a band of
 frequencies excites a slab, the slice. For small flip angles the linearised
 Bloch equation gives the transverse magnetisation after the pulse as a Fourier
@@ -49,27 +49,29 @@ A pulse with $\mathrm{TBW}=4$ and $T=3$ ms has $\mathrm{BW}=1.33$ kHz, so a
 the pulse, the selection gradient for `slice_thickness` and the *rephasing
 lobe*: spins at different $z$ accrue different phases while $b_1$ acts, and a
 gradient lobe of opposite sign cancels the phase accrued from the pulse's
-effective centre to its end. For a centred pulse its area is half that of the
-selection gradient.
+effective centre to the end of the selection gradient. Its area is the
+flat-top area after the centre plus the area of the falling ramp, so for a
+centred pulse it is half the flat-top area plus that ramp.
 
 ### Shinnar-Le Roux transform
 
 The small-tip relation fails at large flip angles, where the rotation is not
 linear in $b_1$. A pulse of $N$ hard-pulse steps is a product of rotations,
-each a $2\times2$ unitary *spinor* with *Cayley-Klein parameters*
-$\alpha,\beta$, $|\alpha|^2+|\beta|^2=1$. The product is described by
+each a $2\times2$ unitary *spinor* (an SU(2) rotation) with *Cayley-Klein
+parameters* $\alpha,\beta$, $|\alpha|^2+|\beta|^2=1$. The product is described by
 polynomials $A(z)$ and $B(z)$ in $z=e^{-i2\pi f\Delta t}$ ($f$ the frequency
 offset, $\Delta t$ the sample spacing), and their values on the unit circle are
 $\alpha$ and $\beta$ at each offset. From $+z$, an excitation leaves
-$m_{xy}=2\alpha^{*}\beta\,M_0$, an inversion leaves $M_z = 1-2|\beta|^2$, and a
-spin echo pulse is $\propto\beta^2$. The Shinnar-Le Roux (SLR) transform maps
-the $N$ complex RF samples one-to-one onto the coefficients of $B$, with $A$
-fixed by $|A|^2 = 1-|B|^2$.
+$m_{xy}=2\alpha^{*}\beta\,M_0$, an inversion leaves $M_z = M_0(1-2|\beta|^2)$, and a
+spin-echo (refocusing) pulse acts on transverse magnetisation through $\beta^2$,
+with a profile of magnitude $|\beta|^2$. The Shinnar-Le Roux (SLR) transform
+maps the $N$ complex RF samples one-to-one onto the coefficients of $B$, with
+$A$ the minimum-phase polynomial fixed by $|A|^2 = 1-|B|^2$.
 
 Pulse design is then filter design: $|B|$ is specified as a finite impulse
 response filter with a passband (the slice), a stopband, a transition and
-ripples, and the inverse transform returns the RF samples, which keep the
-profile at any flip angle. `make_slr_pulse` takes `time_bw_product`,
+ripples, and the inverse transform returns the RF samples whose hard-pulse
+rotation has that profile at any flip angle. `make_slr_pulse` takes `time_bw_product`,
 `passband_ripple`, `stopband_ripple`, a `pulse_type` (`st` small-tip, `ex`
 excitation, `se` spin echo, `inv` inversion, `sat` saturation) and a
 `filter_type` (`ls` least squares, `pm` Parks-McClellan, `ms` windowed sinc,
@@ -96,8 +98,9 @@ hard-pulse steps, each a rotation by $2\pi\,\Delta t$ times the field's
 length, with one field shared by all positions or one per position, so a B1
 map or an off-resonance map enters directly. `sim_rf` applies it across a
 frequency axis with a rephasing interval after the pulse and returns $M_z$ and
-$M_x+iM_y$ against frequency. Relaxation is neglected for pulses of a few
-milliseconds, far shorter than $T_1$ and $T_2$. The profile is computed, not
+$M_x+iM_y$ against frequency. Relaxation during a pulse of a few
+milliseconds is neglected, as small against $T_1$ and, for most tissues,
+against $T_2$. The profile is computed, not
 measured on a scanner.
 
 ### Adiabatic pulses
@@ -107,13 +110,15 @@ effective field rotate slowly enough that the magnetisation follows it, and the
 rotation then does not depend on $b_1$. The condition at the crossing is
 
 $$
-(\gamma B_1)^2 \ge \mathtt{adiabaticity}\,\left|\frac{d\omega}{dt}\right| ,
+(\gamma B_1)^2 \ge K\,\left|\frac{d\omega}{dt}\right| ,
 $$
 
-with $\omega$ the angular frequency of the sweep. `make_adiabatic_pulse` builds
+with $\omega$ the angular frequency of the sweep and $K$ the adiabaticity
+factor (`adiabaticity`), which has to exceed 1 for the following to be close;
+below the threshold the rotation depends on $b_1$. `make_adiabatic_pulse` builds
 `hypsec` (hyperbolic secant), `wurst`, `goia_wurst` (a gradient modulated with
 the sweep) and `bir4`, a rotation by a chosen flip angle independent of $b_1$;
-`make_half_passages` builds half sweeps. The cost is peak power and duration.
+`make_half_passages` builds half sweeps. The cost is a minimum peak $b_1$, a high RF energy and a long duration.
 
 ### Multiband, spectral-spatial and 2D-selective pulses
 
@@ -121,10 +126,12 @@ A *multiband* pulse multiplies a single-slice envelope by
 $\sum_b w_b e^{2\pi i f_b t}$, one offset $f_b$ and weight $w_b$ per slice, so
 one gradient excites several slices. In-phase bands raise the peak amplitude,
 and `make_sms_pulse` offers phase schedules (`quadratic`, `wong`, `malik`) that
-lower it. A *spectral-spatial* pulse (`make_spsp_pulse`) plays an SLR envelope on
-an alternating gradient, selective in position and in frequency. A
+lower it. A *spectral-spatial* pulse (`make_spsp_pulse`) plays spatial subpulses on an
+alternating gradient under a spectral envelope, both SLR designs, selective in
+position and in frequency. A
 *2D-selective* pulse (`make_2d_selective_pulse`) follows a spiral k-space path,
-so the small-tip relation holds in two dimensions.
+and in the small-tip regime its profile is the two-dimensional Fourier transform of
+the RF weighted by the path.
 
 ### Gradient design from a k-space path
 

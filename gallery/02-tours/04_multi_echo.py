@@ -32,12 +32,11 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Readout train
 # -------------
 #
-# A readout gradient traverses one k-space line from one end to the other. A
-# second gradient of the opposite polarity traverses it back, so a train of
-# them needs no rewinder between the echoes and forms one echo per gradient.
-# The even echoes are therefore acquired in reverse order along the line.
-# The readout is designed as in lesson 1, with the amplitude set so that one
-# sample advances k-space by :math:`1/\mathrm{FOV}`.
+# Each echo comes from one readout gradient of alternating polarity, so the
+# even echoes are acquired in reverse order along the line (the construction of
+# the :doc:`EPI Tour <03_epi>`, here with a phase-encoding step only per
+# repetition). The readout is designed as in lesson 1, with the amplitude set so
+# that one sample advances k-space by :math:`1/\mathrm{FOV}`.
 import numpy as np
 
 import pypulseqpp as pp

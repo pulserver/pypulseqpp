@@ -28,14 +28,15 @@ as an estimate under a stated model and source.
 ### Gradient amplitude and slew rate
 
 Amplitude $G$ (Hz/m, or mT/m through $\gamma$) is limited by the amplifier
-current and voltage; slew rate $S = \mathrm{d}G/\mathrm{d}t$ (Hz/m/s) is
-limited by the voltage across the coil inductance. The limits `max_grad` and
+current; slew rate $S = \mathrm{d}G/\mathrm{d}t$ (Hz/m/s) is
+limited by the amplifier voltage available against the coil inductance. The limits `max_grad` and
 `max_slew` of the system description apply to each gradient axis separately.
 A lobe of area $A$ (1/m) at slew rate $S$ is shortest as a triangle with peak
 $\sqrt{AS}$ and duration $2\sqrt{A/S}$; when the peak would exceed `max_grad` it acquires a
 flat top. For $A = 500$ 1/m and $S = 200$ T/m/s ($8.5\times10^{9}$ Hz/m/s) the
 triangle peaks at about $2.1\times10^{6}$ Hz/m (48 mT/m) in 0.48 ms. At a block boundary the amplitude may change by at most
-$\mathtt{max\_slew}\cdot\mathtt{grad\_raster\_time}$, and every axis ends at zero.
+$\mathtt{max\_slew}\cdot\mathtt{grad\_raster\_time}$, and every axis ends the
+sequence at zero.
 
 ### Coordinate frames of the limits
 
@@ -45,7 +46,7 @@ axes without changing its magnitude. A readout along x at
 $G = G_{\max}$ rotated by 45 degrees about z puts $G_{\max}/\sqrt{2}$ on x and on y. Conversely, a design
 with two logical axes at $G_{\max}$ at the same time has magnitude
 $\sqrt{2}\,G_{\max}$ and exceeds the per-axis limit at oblique orientations;
-only the diagonal orientations leave both components within it. The
+only axis-aligned orientations leave both components within it. The
 simultaneous vector magnitude is reported but not compared with a limit. The
 checks read the waveforms after each block's own rotation and, where one is
 given, the prescription rotation.
@@ -92,7 +93,8 @@ estimated by filtering the gradient waveform of the loudest repetition, played
 without end, by the acoustic transfer function of each axis. The peak level in
 dB and the A-weighted RMS level in dB(A) are compared with the limits of IEC 60601-2-33,
 `PEAK_LIMIT_DB` and
-`AVERAGE_LIMIT_DBA`, the defaults of the check. 
+`AVERAGE_LIMIT_DBA`, the defaults of the check.
+
 ### Specific absorption rate
 
 RF power absorbed in tissue heats it. The specific absorption rate, in W/kg, is the
@@ -104,9 +106,9 @@ coil and a body model. Virtual observation points (VOPs) $Q_k$ compress the per-
 small set whose largest value bounds the local SAR over the body model.
 SAR is quadratic in the drive: doubling every channel amplitude quadruples it.
 It is averaged over a window; the package evaluates each repetition as one window
-and applies no regulatory averaging interval. Local and global SAR, the
-latter over the whole body, have separate limits; the defaults are 10 W/kg local
-and 3.2 W/kg global (IEC 60601-2-33, normal mode, head). Safety factors
+and applies no regulatory averaging interval. Local SAR and global SAR (averaged over the exposed region, here the head) have
+separate limits; the defaults are 10 W/kg local and 3.2 W/kg global, the head
+values of the normal operating mode of IEC 60601-2-33. Safety factors
 that the VOP file carries multiply local and global SAR separately.
 
 ### Reference-pulse ratios
