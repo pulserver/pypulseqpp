@@ -1,8 +1,13 @@
-"""How many readouts a receive-gain prescan acquires to play whole repetitions."""
+"""Receive-gain prescan readout counts and the noise scan."""
 
 from __future__ import annotations
 
-__all__ = ["GAIN_CALIBRATION_DURATION", "gain_calibration_readouts"]
+__all__ = [
+    "GAIN_CALIBRATION_DURATION",
+    "NOISE_READOUTS",
+    "gain_calibration_readouts",
+    "noise_scan",
+]
 
 import numpy as np
 
@@ -12,6 +17,10 @@ import pypulseqpp as pp
 #: plays last at least this long, so a short repetition is played many times
 #: and a long one once.
 GAIN_CALIBRATION_DURATION = 0.5
+
+#: Readouts of a noise scan: enough samples per channel pair for a coil
+#: noise covariance at the main readout's sample count.
+NOISE_READOUTS = 32
 
 
 def gain_calibration_readouts(
@@ -96,3 +105,70 @@ def gain_calibration_readouts(
     exempt = seq.evaluate_labels(evolution="blocks").get("NOPRESCAN", 0)
     exempt = np.broadcast_to(np.asarray(exempt) != 0, acquires.shape)
     return int(np.count_nonzero(acquires[:end] & ~exempt[:end]))
+
+
+def noise_scan(
+    system: pp.Opts | None = None,
+    *,
+    dwell: float,
+    n_samples: int,
+    n_readouts: int = NOISE_READOUTS,
+) -> pp.Sequence:
+    """Design a noise scan: readouts with the RF and gradients off.
+
+    Every readout is flagged ``NOISE`` (set once, on the first readout) and
+    played at ``dwell`` and ``n_samples``, so a reconstruction whitens the
+    imaging readouts with a noise covariance measured at their own bandwidth.
+    One ADC event is created and played in every block; a block lasts the
+    readout, ``Opts.adc_dead_time``, ``Opts.segment_dead_time`` and
+    ``Opts.segment_ringdown_time``, rounded up to the block raster.
+
+    Parameters
+    ----------
+    system : pypulseqpp.Opts, default=None
+        Scanner limits and rasters; ``None`` takes the default system.
+    dwell : float
+        Sample spacing (s), on the ADC raster.
+    n_samples : int
+        Samples per readout.
+    n_readouts : int, default=NOISE_READOUTS
+        Readouts acquired, at least one.
+
+    Returns
+    -------
+    pypulseqpp.Sequence
+        The noise scan.
+
+    Raises
+    ------
+    ValueError
+        If ``n_readouts`` or ``n_samples`` is below one.
+
+    Examples
+    --------
+    >>> from pypulseqpp import sequences
+    >>> seq = sequences.noise_scan(dwell=4e-6, n_samples=256, n_readouts=4)
+    >>> len(seq.block_events)
+    4
+    """
+    if n_readouts < 1 or n_samples < 1:
+        raise ValueError(
+            f"a noise scan acquires at least one readout of one sample, "
+            f"not {n_readouts} of {n_samples}"
+        )
+    system = pp.Opts() if system is None else system
+    seq = pp.Sequence(system)
+    adc = pp.make_adc(num_samples=n_samples, dwell=dwell, system=system)
+    block = pp.ceil_to_raster(
+        pp.calc_duration(adc)
+        + system.adc_dead_time
+        + system.segment_dead_time
+        + system.segment_ringdown_time,
+        system.block_duration_raster,
+    )
+    wait = pp.make_delay(block)
+    noise = pp.make_label(label="NOISE", type="SET", value=True)
+    seq.add_block(adc, wait, noise)
+    for _ in range(n_readouts - 1):
+        seq.add_block(adc, wait)
+    return seq

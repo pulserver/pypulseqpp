@@ -50,7 +50,7 @@ from ._preparation import (
     fat_null_inversion_time,
     spatial_saturations,
 )
-from ._prescan import gain_calibration_readouts
+from ._prescan import NOISE_READOUTS, gain_calibration_readouts, noise_scan
 from ._readout import (
     Arbitrary,
     BssfpReadout2D,
@@ -173,9 +173,11 @@ __all__ = sorted(
         *BASES,
         *ZOO,
         "Labels",
+        "NOISE_READOUTS",
         "ProtocolParameter",
         "chain_duration",
         "gain_calibration_readouts",
+        "noise_scan",
         "protocol_parameters",
     }
 )

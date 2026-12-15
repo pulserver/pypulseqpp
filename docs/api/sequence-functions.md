@@ -74,6 +74,13 @@ on the signal the scan acquires.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.gain_calibration_readouts` | Sequence, imaging repetitions | Readouts | The `NumGainCalibrationReadouts` of whole repetitions. |
 
+## Noise scan
+
+| Object | Input | Returns | Purpose |
+| --- | --- | --- | --- |
+| {obj}`~pypulseqpp.sequences.noise_scan` | System, dwell (s), samples, readouts | Sequence | `NOISE` readouts with RF and gradients off, at the imaging readout's dwell and sample count. |
+| {obj}`~pypulseqpp.sequences.NOISE_READOUTS` | | | Default readouts of a noise scan. |
+
 ## Diffusion weighting
 
 | Object | Input | Returns | Purpose |
