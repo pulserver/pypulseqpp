@@ -18,18 +18,6 @@ from pypulseqpp import cli, sequences
 PREPARATION_MAX_SLEW = 40.0
 
 
-def _received_at(adc, phase: float, system: pp.Opts):
-    """Return ``adc`` with its receiver phase advanced by ``phase`` rad."""
-    return pp.make_adc(
-        num_samples=adc.num_samples,
-        system=system,
-        dwell=adc.dwell,
-        delay=adc.delay,
-        freq_offset=adc.freq_offset,
-        phase_offset=adc.phase_offset + phase,
-    )
-
-
 def _spoiling_phase(count: int) -> float:
     """Return the quadratic RF-spoiling phase (rad) of the excitation that follows ``count`` others of its slice."""
     return math.radians(RF_SPOIL_INCREMENT_DEG * count * (count + 1) / 2 % 360.0)
@@ -1706,14 +1694,10 @@ def _designed(
                 for event in block
                 if sampled or event.type != "adc"
             ]
+            received = phase
             if reading and sampled and not reference and len(train.shot_labels) > 1:
                 kz = (int(train.order[echo, 1]) - multiband // 2) / partition_fov
-                events = [
-                    _received_at(event, 2 * np.pi * kz * group_centre, system)
-                    if event.type == "adc"
-                    else event
-                    for event in events
-                ]
+                received += 2 * np.pi * kz * group_centre
             if index == 0:
                 events += label_events
             elif id(head) in navigator or id(head) in readouts:
@@ -1723,7 +1707,7 @@ def _designed(
                         flags[ECHO_COUNTER] = echo
                     events += labels(**flags)
                 polarity ^= 1
-            _add_received(seq, events, phase)
+            _add_received(seq, events, received)
             if index == 0 and lobe is not None:
                 seq.add_block(*lobe)
         seq.add_block(pp.make_delay(closing))
