@@ -4,18 +4,21 @@
 [![Docs: stable](https://img.shields.io/badge/docs-stable-2b76ad)](https://pulserver.github.io/pypulseqpp/stable/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffbd28.svg)](https://github.com/pulserver/pypulseqpp/blob/main/LICENSE)
 
+<!-- docs-start -->
+
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo-dark.svg">
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo.svg" alt="pypulseqpp" width="620">
 </picture></p>
 
-<p align="center"><b>pypulseqpp is a Python library for designing, checking and writing MR pulse sequences as PyPulseq scripts, with a C++ core.</b></p>
+**pypulseqpp is a Python library for designing, checking and writing MR pulse sequences as** [**PyPulseq**](https://pypulseq.readthedocs.io/) **scripts, with a C++ core.**
 
-<p align="center">A PyPulseq script runs after replacing <code>import pypulseq as pp</code> with <code>import pypulseqpp as pp</code>.</p>
+A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypulseqpp as pp`.
 
 - **Documentation:** <https://pulserver.github.io/pypulseqpp/stable/>
-- **Source code:** <https://github.com/pulserver/pypulseqpp>
-- **Bug reports:** <https://github.com/pulserver/pypulseqpp/issues>
+- **Source code:** <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/github-mark.svg" alt="" width="16" height="16"> [pulserver/pypulseqpp](https://github.com/pulserver/pypulseqpp)
+- **Bug reports:** <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/github-mark.svg" alt="" width="16" height="16"> [pulserver/pypulseqpp#issues](https://github.com/pulserver/pypulseqpp/issues)
+- **Try it out:** [Course, lesson 1](https://pulserver.github.io/pypulseqpp/stable/generated/gallery/01-course/01_first_gradient_echo.html)
 
 ## Main features
 

@@ -266,6 +266,12 @@ README_REWRITES = (
     ),
     (
         re.compile(
+            r"https://pulserver\.github\.io/pypulseqpp/[^/\s]+/(generated/gallery/[^\s)\"'<>#]+)\.html"
+        ),
+        r"\1.rst",
+    ),
+    (
+        re.compile(
             r"https://pulserver\.github\.io/pypulseqpp/[^/\s]+/([^\s)\"'<>#]+)\.html"
         ),
         r"\1.md",
