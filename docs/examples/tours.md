@@ -15,6 +15,7 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 | {doc}`/generated/gallery/02-tours/09_minimum_phase_excitation` | Minimum-phase excitation and the shorter TE |
 | {doc}`/generated/gallery/02-tours/10_rf_pulses_and_preparations` | SMS and spectral-spatial excitation, fat saturation, SPAIR and MT preparations, and their RF energy |
 | {doc}`/generated/gallery/02-tours/11_sampling_and_view_order` | Accelerated ky-kz sampling, echo-train view order, golden-angle schemes and non-Cartesian gradient design |
+| {doc}`/generated/gallery/02-tours/12_refocusing_trains` | Constant, TRAPS, Busse and PD-target refocusing trains: RF energy, echo-train signal and effective TE |
 
 ```{toctree}
 :hidden:
@@ -30,4 +31,5 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 /generated/gallery/02-tours/09_minimum_phase_excitation
 /generated/gallery/02-tours/10_rf_pulses_and_preparations
 /generated/gallery/02-tours/11_sampling_and_view_order
+/generated/gallery/02-tours/12_refocusing_trains
 ```
