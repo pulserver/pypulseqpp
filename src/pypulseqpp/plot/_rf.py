@@ -318,11 +318,19 @@ def plot_rf(
     """
     from matplotlib import pyplot as plt
 
-    from .. import calc_rf_bandwidth, sim_rf
+    from .. import calc_absolute_offsets, calc_rf_bandwidth, sim_rf
+    from .._events import as_namespace
 
     window, wanted = _window(source, pulse, time_range, block_range)
     blocks = _blocks_of(window)
     pulse = _first_rf(blocks, wanted)
+    if getattr(pulse, "freq_ppm", 0.0) or getattr(pulse, "phase_ppm", 0.0):
+        # Resolve ppm offsets at the field the source was designed for.
+        pulse = as_namespace(pulse)
+        pulse.freq_offset, pulse.phase_offset = calc_absolute_offsets(
+            pulse, system=window.system
+        )
+        pulse.freq_ppm = pulse.phase_ppm = 0.0
     channel, amplitude = _selection(blocks, pulse)
     if plane is None:
         plane = "xyz"[channel] if channel is not None else "f"

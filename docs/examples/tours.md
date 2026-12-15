@@ -13,6 +13,7 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 | {doc}`/generated/gallery/02-tours/07_ramp_sampled_readout` | Ramp-sampled readout module |
 | {doc}`/generated/gallery/02-tours/08_twisting_radial_readout` | Twisting radial arm: k-space path and gradient waveform |
 | {doc}`/generated/gallery/02-tours/09_minimum_phase_excitation` | Minimum-phase excitation and the shorter TE |
+| {doc}`/generated/gallery/02-tours/10_rf_pulses_and_preparations` | SMS and spectral-spatial excitation, fat saturation, SPAIR and MT preparations, and their RF energy |
 
 ```{toctree}
 :hidden:
@@ -26,4 +27,5 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 /generated/gallery/02-tours/07_ramp_sampled_readout
 /generated/gallery/02-tours/08_twisting_radial_readout
 /generated/gallery/02-tours/09_minimum_phase_excitation
+/generated/gallery/02-tours/10_rf_pulses_and_preparations
 ```
