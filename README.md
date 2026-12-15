@@ -140,13 +140,15 @@ patient safety.
 pip install pypulseqpp
 ```
 
-Wheels are published for Linux x86-64, macOS (Apple silicon and x86-64) and
-Windows AMD64, Python 3.10 to 3.14.
+Platforms, extras and building from source are in the
+[user guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/index.html).
 
 ## Learn more
 
-- [Course](https://pulserver.github.io/pypulseqpp/stable/examples/index.html):
-  ten lessons from a pulse-acquire experiment to your own sequence module.
+- [Course](https://pulserver.github.io/pypulseqpp/stable/examples/course.html):
+  ten lessons from a 2D gradient echo to your own sequence module.
+- [Tours](https://pulserver.github.io/pypulseqpp/stable/examples/tours.html):
+  standalone examples on EPI, spiral readouts, excitation and more.
 - [Sequence catalogue](https://pulserver.github.io/pypulseqpp/stable/sequences.html):
   every shipped sequence, with its protocol and diagram.
 - [From a PyPulseq script](https://pulserver.github.io/pypulseqpp/stable/user-guide/from-pypulseq.html):

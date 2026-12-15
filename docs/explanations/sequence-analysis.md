@@ -8,9 +8,9 @@
 - A field-of-view transform changes the sequence itself, so every later analysis sees it.
 ```
 
-Before you write a file you want to know what the scanner will play: where
+Before a file is written, the questions are what the scanner will play: where
 each ADC sample lands in k-space, when the echo forms, how long a repetition
-is, how much RF it carries. These are computed from the sequence you built, as
+is, how much RF it carries. These are computed from the sequence, as
 in lessons 2 and 5 of the {doc}`Course <../examples/course>`, and they follow
 the rotations and the prescription the sequence holds.
 

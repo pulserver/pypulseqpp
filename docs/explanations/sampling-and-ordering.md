@@ -8,7 +8,7 @@
 ```
 
 A sequence has to decide which k-space samples it acquires, in what order,
-and with which RF phase on each repetition. You keep those decisions out of
+and with which RF phase on each repetition. These decisions stay out of
 the scan loop: a view-selection, ordering or schedule rule that a sequence
 needs is a function of the package, called once before the loop, and the loop
 reads its result. The shipped sequences are written that way, as in
@@ -96,12 +96,12 @@ echo at which each is played. Poisson-disc sampling changes the first and
 T2 Shuffling the second, and either can be used without the other. The
 shipped fast-spin-echo sequence combines them under `ordering='shuffling'`.
 
-The orderings return row numbers into the array you pass, not coordinates, so
+The orderings return row numbers into the array passed to them, not coordinates, so
 the same index selects the encoded view that scales the gradient. They measure
 distance and angle from the k-space centre, which is a property of the grid
 rather than of the acquired set: with an even matrix, partial Fourier or an
 asymmetric support the centroid of the views is not the centre, and an ordering
-that used it would play the wrong view at the target echo. You pass views as
+that used it would play the wrong view at the target echo. Views are passed as
 offsets from the centre.
 
 ### Golden-angle increments

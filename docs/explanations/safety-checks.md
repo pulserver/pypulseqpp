@@ -9,9 +9,9 @@
 ```
 
 An oblique slice puts two logical axes on one gradient coil, and an
-echo-planar train can drive the coil at one of its mechanical resonances. You
-find out before the scanner does by running {mod}`pypulseqpp.safety` on the
-sequence your function returns, with the scanner's limits and models, as in
+echo-planar train can drive the coil at one of its mechanical resonances.
+{mod}`pypulseqpp.safety` evaluates the sequence a function returns against the
+scanner's limits and models before the scan, as in
 lesson 7 of the {doc}`Course <../examples/course>`.
 
 ## Capabilities
@@ -126,7 +126,7 @@ lesson 7 of the {doc}`Course <../examples/course>`.
   scanner sends.
 - **SAR, RF coil heating and gradient heating, by the vendor's routines.**
   {func}`~pypulseqpp.safety.check_sar` is an estimate under the VOPs and drive
-  you supply; on a scanner, VOP ratios are the input the vendor's routine needs
+  supplied to it; on a scanner, VOP ratios are the input the vendor's routine needs
   for pTx.
 - **Resampling onto its own rasters.** pypulseqpp checks timing on the rasters
   the sequence declares ({doc}`pulseq-file`).
@@ -161,7 +161,7 @@ below it; an interleaf whose spectrum passes is left as the limits shape it.
 
 ### Reference-pulse SAR ratios
 
-The drive per Hz of $B_1$ is a calibration you rarely have. A pulse the
+The drive per Hz of $B_1$ is a calibration that is rarely available. A pulse the
 scanner knows, held at the global limit, fixes it: SAR as a ratio to that
 pulse, played under the same VOPs, is independent of the calibration.
 

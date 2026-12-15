@@ -9,9 +9,9 @@
 ```
 
 An excitation has to select a slice with a given time-bandwidth product,
-tolerate the B1 field your coil delivers, and fit inside the RF and gradient
-limits. You state the flip angle, duration and limits to a designer, simulate
-the event it returns against off-resonance or B1, and place it in a block, as
+tolerate the B1 field of the coil, and fit inside the RF and gradient
+limits. A designer takes the flip angle, duration and limits; the event it
+returns is simulated against off-resonance or B1 and placed in a block, as
 in the excitation of the {doc}`Tour on slice selection
 <../generated/gallery/02-tours/02_slice_selective_excitation>`.
 

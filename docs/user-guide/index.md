@@ -1,8 +1,7 @@
 # User guide
 
-Installation, a first sequence and getting help. If you
-are new to Pulseq, the {doc}`Course <../examples/course>` is the place to start;
-if you already have PyPulseq scripts, {doc}`from-pypulseq` shows what changes.
+Installation, shipped sequences and getting help. New to Pulseq: start with the
+{doc}`Course <../examples/course>`. Existing PyPulseq scripts: {doc}`from-pypulseq`.
 
 ```{toctree}
 :hidden:
@@ -45,8 +44,8 @@ To work on pypulseqpp itself, follow {doc}`../developer-guide/installation`.
 
 ## Shipped sequences
 
-Each shipped sequence is a module of `pypulseqpp.sequences`. You call the
-module with the prescription as keyword arguments and get the sequence back;
+Each shipped sequence is a module of `pypulseqpp.sequences`. Calling the
+module with the prescription as keyword arguments returns the sequence;
 the parameters each one takes, with their units, are on its page in the
 {doc}`catalogue <../sequences>`.
 
@@ -67,7 +66,7 @@ python -m pypulseqpp.sequences.sequence.gre2D_sequence --help
 
 Report a reproducible defect, a documentation error or a narrowly scoped
 feature request on the [issue tracker](https://github.com/pulserver/pypulseqpp/issues).
-Include the pypulseqpp, PyPulseq and Python versions, your operating system and
+Include the pypulseqpp, PyPulseq and Python versions, the operating system and
 the smallest script that reproduces the problem.
 
 Ask usage questions and propose broad design ideas in

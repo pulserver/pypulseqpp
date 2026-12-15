@@ -1,6 +1,6 @@
 # PyPulseq compatibility
 
-A PyPulseq script runs once you change its import:
+A PyPulseq script runs after its import changes:
 
 ```python
 import pypulseqpp as pp  # in place of: import pypulseq as pp
@@ -14,7 +14,7 @@ The event factories (`make_sinc_pulse`, `make_trapezoid`, `make_adc`,
 
 ## Sequence functions
 
-To reuse the script, you turn it into a sequence function: the script with the
+A reusable script becomes a sequence function: the script with the
 system and the parameters as arguments. The first parameter is `system`, the
 keyword parameters after it are the protocol, and the function returns the
 sequence, or a list of sequences with the prescans first and the main sequence

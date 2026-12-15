@@ -5,14 +5,14 @@
 
 - A script written for PyPulseq runs on a C++ sequence store after one changed import.
 - Block insertion, deduplication, file I/O, timing and analysis run natively; event design and some helpers remain PyPulseq's.
-- A few upstream names are withheld, each with the reason it is not here.
+- Upstream names withheld here raise an error that states why.
 ```
 
 A PyPulseq script builds a sequence in Python objects, which is slow when the
 sequence holds a million blocks. pypulseqpp keeps the PyPulseq vocabulary and
-moves the storage and the heavy loops into a C++ core, so the script you wrote
-for PyPulseq runs unchanged. The mental model: Python hands events across once
-per block, and everything after that happens in compiled code.
+moves block storage and the analysis loops into a C++ core, so a PyPulseq
+script runs unchanged. Events cross from Python once per block; deduplication,
+file I/O, timing and analysis run in compiled code.
 
 ## Capabilities
 
@@ -93,16 +93,13 @@ per block, and everything after that happens in compiled code.
 
 ## Division of responsibility
 
-- **Event design that is not reimplemented.** Upstream's own code answers where
-  pypulseqpp has no replacement of its own; the interoperability wrapper
-  converts events on the way in and out.
-- **Unsupported areas stay unsupported.** Automatic labelling and tiling are not
-  implemented, and `add_ramps` is withheld: it needs `calc_ramp`, which raises
-  on any join needing intermediate points. {func}`~pypulseqpp.traj_to_grad`
-  solves the same problem. `add_custom_label` has no counterpart because
-  {func}`~pypulseqpp.make_label` takes any name.
+- **Event design.** Where pypulseqpp has no replacement of its own, PyPulseq's
+  designers run, and their events are converted on the way in and out.
 - **Shape codecs** (`compress_shape`, `decompress_shape`) are imported from
   `pypulseq`.
+- **Unsupported areas.** Automatic labelling and tiling are not implemented;
+  `add_ramps` and `add_custom_label` are replaced by
+  {func}`~pypulseqpp.traj_to_grad` and {func}`~pypulseqpp.make_label`.
 
 ## Method
 
@@ -115,7 +112,7 @@ when the page is built; the absolute times depend on the machine.
 ### Block insertion
 
 `Sequence.add_block` converts the events once, registers them and appends the
-row to the block table in a single native call. The loop over blocks is yours;
+row to the block table in a single native call. The loop over blocks stays in Python;
 every loop over the blocks of a finished sequence, such as timing, waveforms or
 checks, is native. Substantial native work releases the GIL, so other Python
 threads run meanwhile.
@@ -127,12 +124,6 @@ buffer, and the core copies the buffer before a later write while an array is
 out. The core also counts its edits. Derived analyses, such as the repetition,
 record the count they were computed at, so a cached result is checked by one
 comparison rather than by a per-block update.
-
-### Event interoperability
-
-A compiled event is not a PyPulseq namespace and fails PyPulseq's type checks
-and `deepcopy`. The wrapper converts arguments to namespaces and results back,
-which is what lets the upstream namespace be used without forking it.
 
 The rules, and how insertion cost is measured, are in
 {doc}`../developer-guide/internals/cpp-core`.

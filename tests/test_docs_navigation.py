@@ -43,12 +43,9 @@ def _gallery_sections() -> list[str]:
     return re.findall(r'"\.\./gallery/([^"]+)"', block.group(1))
 
 
-def _table(page: Path, heading: str) -> list[str]:
-    """The documents linked from the first column of the table under ``heading``."""
-    text = page.read_text()
-    match = re.search(rf"^## {heading}\n(.*?)(?=^## |^```|\Z)", text, re.M | re.S)
-    assert match, heading
-    return re.findall(r"^\| \{doc\}`/?([^`<]+?)`", match.group(1), re.M)
+def _table(page: Path) -> list[str]:
+    """The documents linked from the first column of the tables on ``page``."""
+    return re.findall(r"^\| \{doc\}`/?([^`<]+?)`", page.read_text(), re.M)
 
 
 def _gallery_directories(landing: str) -> set[str]:
@@ -61,16 +58,16 @@ def _gallery_directories(landing: str) -> set[str]:
 
 
 @pytest.mark.parametrize(
-    ("heading", "pattern"),
-    [("Course", r"01-"), ("Tours", r"02-")],
+    ("page", "pattern"),
+    [("course", r"01-"), ("tours", r"02-")],
 )
-def test_the_examples_landing_tables_list_every_lesson_and_tour(heading, pattern):
+def test_the_course_and_tours_tables_list_every_lesson_and_tour(page, pattern):
     (directory,) = [name for name in _gallery_sections() if re.match(pattern, name)]
     scripts = {
         f"generated/gallery/{directory}/{path.stem}"
         for path in (DOCS.parent / "gallery" / directory).glob("*.py")
     }
-    assert set(_table(DOCS / "examples" / "index.md", heading)) == scripts
+    assert set(_table(DOCS / "examples" / f"{page}.md")) == scripts
 
 
 def test_every_gallery_section_is_reached_from_the_examples_landing_page():

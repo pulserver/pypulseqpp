@@ -8,12 +8,11 @@
 - Repetitions and shots are not stored in the file; pypulseqpp derives them from the block table.
 ```
 
-A scanner plays a `.seq` file block after block, so everything you design has
-to end up as a table of blocks, the events they play and the shapes those
-events sample. pypulseqpp keeps that table and the libraries behind it, so
-that the file you write is the one MATLAB Pulseq would write, and a file you
-read is the one you can analyse. Every event time also has to fall on a raster
-the scanner can address, which the timing check verifies.
+A scanner plays a `.seq` file block after block, so a design is a table of
+blocks, the events they play and the shapes those events sample. pypulseqpp
+keeps that table and the libraries behind it, so that a written file matches
+the one MATLAB Pulseq writes and a read file can be analysed. Every event time
+falls on a raster the scanner can address, which the timing check verifies.
 
 ## Capabilities
 
@@ -103,7 +102,7 @@ the scanner can address, which the timing check verifies.
   Code: {meth}`~pypulseqpp.Sequence.write_v141`. Tests: *a rotating sequence is refused rather than flattened*; *a ppm offset becomes the hertz it stands for*; *a soft delay is left out with a warning* (`test_v141.py`).
 
   </details>
-- **Builds the system from a file's rasters and stated limits, or keeps the one you constructed.**
+- **Builds the system from a file's rasters and stated limits, or keeps the one it was constructed with.**
 
   <details><summary>Show code and tests</summary>
 

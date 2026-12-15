@@ -10,7 +10,7 @@
 
 A gradient-echo, an MPRAGE and a stack-of-stars share their excitations,
 inversions and readouts. pypulseqpp designs each part once, as a module, and
-leaves the loop over views to a function you write. Neither is part of the
+leaves the loop over views to the sequence function. Neither is part of the
 file format: what they produce is an ordinary `.seq` file. Which views are
 acquired, and in what order, is the subject of
 {doc}`sampling-and-ordering`.
@@ -170,8 +170,8 @@ The rules, the naming of chain files and the parsing of the protocol are in
   MPRAGE as a function, its protocol and its command line.
 - {doc}`../generated/gallery/01-course/09_sequence_modules`: the same function
   built from three modules.
-- {doc}`../generated/gallery/01-course/10_custom_sequence_module`: a module of
-  your own.
+- {doc}`../generated/gallery/01-course/10_custom_sequence_module`: a custom
+  module.
 - {doc}`../sequences`: the catalogue of shipped sequence functions.
 - {doc}`../api/modules`, {doc}`../api/sequence-functions` and {doc}`../api/cli`:
   the objects.
