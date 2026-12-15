@@ -182,7 +182,7 @@ gradient raster and are differentiated with no limit enforced. The rules are in
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.make_bloch_siegert_pulse`, {func}`~pypulseqpp.make_b1_selective_pulse`, {func}`~pypulseqpp.make_b1_gslider_pulse`, {func}`~pypulseqpp.make_b1_hadamard_pulse`. Tests: *a bloch siegert phase grows with the square of b1*; *a bloch siegert pulse leaves the magnetisation along z* (`test_b1_and_recursive_pulses.py`).
+  Code: {func}`~pypulseqpp.make_bloch_siegert_pulse`, {func}`~pypulseqpp.make_b1_selective_pulse`, {func}`~pypulseqpp.make_gslider_pulse` and {func}`~pypulseqpp.make_hadamard_pulse` with `selection="b1"`. Tests: *a bloch siegert phase grows with the square of b1*; *a bloch siegert pulse leaves the magnetisation along z* (`test_b1_and_recursive_pulses.py`).
 
   </details>
 - **Stores a dynamic pTx pulse as one RF event holding every channel in turn.**

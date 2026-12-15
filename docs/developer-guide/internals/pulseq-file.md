@@ -252,7 +252,7 @@ slice positions.
 
 `NextSequence` links files into a chain. A calibration prescan and the imaging
 scan it belongs to are two files played in order rather than one file with a
-mode flag, which {func}`~pypulseqpp.sequences.write_chain` produces from a list of
+mode flag, which {func}`~pypulseqpp.io.write` produces from a list of
 sequences, the prescans first, and which keeps each file a single repeating
 unit.
 

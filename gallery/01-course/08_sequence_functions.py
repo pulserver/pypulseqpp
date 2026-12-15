@@ -18,7 +18,7 @@ and call it with the values the user prescribes.
 - Read the protocol back with :func:`~pypulseqpp.sequences.protocol_parameters`.
 - Raise an error that names the limit when a protocol cannot be played.
 - Run the function from the command line with :func:`pypulseqpp.cli.run`, and
-  write what it returns with :func:`~pypulseqpp.sequences.write_chain`.
+  write what it returns with :func:`~pypulseqpp.io.write`.
 
 Previous: :doc:`07_hardware_and_safety_checks`. Next:
 :doc:`09_sequence_modules`, where the same function is built from sequence
@@ -306,7 +306,7 @@ with contextlib.suppress(SystemExit):
 # File output
 # -----------
 #
-# :func:`~pypulseqpp.sequences.write_chain` writes what the function returns, and
+# :func:`~pypulseqpp.io.write` writes what the function returns, and
 # returns the paths it wrote. A function may also return a list of
 # sequences, prescans first and the main sequence last; ``write`` then
 # writes one file each, linked in order through the ``NextSequence``
@@ -315,7 +315,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 folder = Path(mkdtemp())
-written = sequences.write_chain(seq, folder / "radial_mprage.seq")
+written = pp.io.write(seq, folder / "radial_mprage.seq")
 print([Path(path).name for path in written])
 
 # %%

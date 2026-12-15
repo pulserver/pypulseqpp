@@ -177,7 +177,7 @@ def read_chain(
     """Read a sequence file and every file its ``NextSequence`` definitions name, in play order.
 
     A ``NextSequence`` name is relative to the directory of the file naming
-    it, as :func:`pypulseqpp.sequences.write_chain` writes a scan with prescans.
+    it, as :func:`write` writes a scan with prescans.
     Each file is read by :func:`read`.
 
     Parameters
@@ -245,6 +245,16 @@ def read_chain(
         current = current.parent / str(following)
 
 
+def _chain_paths(path: _pathlib.Path, chain: list) -> list[_pathlib.Path]:
+    paths = [path] if chain else []
+    for index, seq in enumerate(chain[1:], start=1):
+        name = f"{path.stem}_{seq.get_definition('Name') or index}"
+        while path.with_name(f"{name}.seq") in paths:
+            name = f"{name}_{index}"
+        paths.append(path.with_name(f"{name}.seq"))
+    return paths
+
+
 def write(
     seq,
     file_path: str | _os.PathLike[str],
@@ -253,15 +263,27 @@ def write(
     create_signature: bool = True,
     remove_duplicates: bool = True,
     check_timing: bool = True,
-) -> str | None:
-    """Write a sequence as a Pulseq text or binary file.
+) -> list[str]:
+    """Write a sequence, or a chain of sequences, as Pulseq files.
+
+    One sequence is written at ``file_path``. A chain is a list of sequences
+    played in order, prescans first and the main sequence last, as a sequence
+    function returns it: the first is written at ``file_path`` and each later
+    one beside it as ``<stem>_<Name>.seq``, where ``<Name>`` is the sequence's
+    ``Name`` definition, or its position in the chain, counted from 0 at the
+    first, when it has none. A later file whose name an earlier file has taken
+    is written as ``<stem>_<Name>_<position>.seq``, so every sequence has a
+    file of its own. Each file but the last records the next file's name as
+    its ``NextSequence`` definition, so an interpreter plays the chain as one
+    scan while every file stays one repeating unit. The definition is recorded
+    in the file and not on the sequence.
 
     Parameters
     ----------
-    seq : pypulseqpp.Sequence
-        Sequence to write; not modified.
+    seq : pypulseqpp.Sequence or list of pypulseqpp.Sequence
+        Sequence or chain to write; not modified.
     file_path : str | os.PathLike[str]
-        Destination path.
+        Destination path of the first file.
     binary : bool, default=False
         Write the binary form instead of text. The binary writer runs no
         timing check.
@@ -275,36 +297,49 @@ def write(
 
     Returns
     -------
-    str or None
-        The text signature, or None for binary, whose signature is in the
-        file rather than returned.
+    list of str
+        The written paths, in play order.
 
     See Also
     --------
     read : The other direction.
-    pypulseqpp.Sequence.write : The text writer this calls.
-    pypulseqpp.Sequence.write_binary : The binary writer this calls.
+    read_chain : Read the files of a chain in play order.
 
     Examples
     --------
     >>> import pathlib, tempfile
     >>> import pypulseqpp as pp
     >>> directory = pathlib.Path(tempfile.mkdtemp())
-    >>> seq = pp.Sequence(pp.Opts())
-    >>> seq.add_block(pp.make_trapezoid("x", area=1000, duration=2e-3))
-    1
-    >>> isinstance(pp.io.write(seq, directory / "gre.seq"), str)
-    True
-    >>> pp.io.write(seq, directory / "gre.bin", binary=True) is None
-    True
+    >>> def one_delay(name):
+    ...     seq = pp.Sequence(pp.Opts())
+    ...     seq.add_block(pp.make_delay(1e-3))
+    ...     seq.set_definition("Name", name)
+    ...     return seq
+    >>> [pathlib.Path(path).name for path in pp.io.write(one_delay("scan"), directory / "gre.seq")]
+    ['gre.seq']
+    >>> written = pp.io.write(
+    ...     [one_delay("calibration"), one_delay("scan")], directory / "scan.seq"
+    ... )
+    >>> [pathlib.Path(path).name for path in written]
+    ['scan.seq', 'scan_scan.seq']
+    >>> [str(path.name) for path, _ in pp.io.read_chain(written[0])]
+    ['scan.seq', 'scan_scan.seq']
     """
-    written = seq.remove_duplicates() if remove_duplicates else seq
-    if binary:
-        written.write_binary(str(file_path), create_signature=create_signature)
-        return None
-    return written.write(
-        str(file_path),
-        create_signature=create_signature,
-        remove_duplicates=False,
-        check_timing=check_timing,
-    )
+    chain = [seq] if hasattr(seq, "write") else list(seq)
+    paths = _chain_paths(_pathlib.Path(file_path), chain)
+    for index, (one, target) in enumerate(zip(chain, paths, strict=True)):
+        written = (
+            one.remove_duplicates() if remove_duplicates or len(chain) > 1 else one
+        )
+        if index + 1 < len(chain):
+            written.set_definition("NextSequence", paths[index + 1].name)
+        if binary:
+            written.write_binary(str(target), create_signature=create_signature)
+        else:
+            written.write(
+                str(target),
+                create_signature=create_signature,
+                remove_duplicates=False,
+                check_timing=check_timing,
+            )
+    return [str(target) for target in paths]

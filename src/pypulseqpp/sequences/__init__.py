@@ -80,7 +80,7 @@ from ._readout import (
     ZteReadout,
 )
 from ._steady import steady_state_dummies
-from ._write import chain_duration, write_chain
+from ._write import chain_duration
 
 #: Modules built around one RF pulse and its selection gradients, if any.
 EXCITATION = (
@@ -177,7 +177,6 @@ __all__ = sorted(
         "chain_duration",
         "gain_calibration_readouts",
         "protocol_parameters",
-        "write_chain",
     }
 )
 

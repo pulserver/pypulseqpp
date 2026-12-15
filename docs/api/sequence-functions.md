@@ -26,7 +26,6 @@ signature.
 | {obj}`~pypulseqpp.sequences.protocol_parameters` | Sequence function | `dict` of `ProtocolParameter`, in signature order | Protocol of a sequence function. |
 | {obj}`~pypulseqpp.sequences.ProtocolParameter` | Returned by `parameters` | Frozen record | One protocol parameter: its type, default, unit, choices and description. |
 | {obj}`~pypulseqpp.sequences.Labels` | The new value of each label, by Pulseq name | Label events to add to the block | Writer of the label events a block changes. |
-| {obj}`~pypulseqpp.sequences.write_chain` | Path, a sequence or a list of sequences | Written paths, in play order | Write a sequence, or a chain of linked sequences, as Pulseq files. |
 | {obj}`~pypulseqpp.sequences.chain_duration` | A sequence or a list of sequences | Duration (s) | Return the time a sequence, or a chain, plays. |
 
 ## Excitation choice

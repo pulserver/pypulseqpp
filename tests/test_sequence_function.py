@@ -74,7 +74,7 @@ def test_a_restart_writes_every_label_again_as_a_set():
 def test_one_sequence_is_written_at_its_path(tmp_path, binary):
     path = tmp_path / "one.seq"
 
-    written = sequences.write_chain(delay(1e-3, "one"), path, binary=binary)
+    written = pp.io.write(delay(1e-3, "one"), path, binary=binary)
 
     assert written == [str(path)]
     assert list(tmp_path.iterdir()) == [path]
@@ -87,7 +87,7 @@ def test_a_chain_is_written_with_next_sequence_links(tmp_path, binary):
     """The first file is at the path; a later one is named by its ``Name`` or position."""
     chain = [delay(1e-3, "calibration"), delay(2e-3), delay(3e-3, "scan")]
 
-    written = sequences.write_chain(chain, tmp_path / "scan.seq", binary=binary)
+    written = pp.io.write(chain, tmp_path / "scan.seq", binary=binary)
 
     names = ["scan.seq", "scan_1.seq", "scan_scan.seq"]
     assert [Path(path).name for path in written] == names
@@ -120,7 +120,7 @@ def test_a_chain_whose_names_repeat_writes_one_file_per_sequence(
         delay(seconds, name) for seconds, name in zip(durations, names, strict=True)
     ]
 
-    written = sequences.write_chain(chain, tmp_path / "scan.seq")
+    written = pp.io.write(chain, tmp_path / "scan.seq")
 
     assert [Path(path).name for path in written] == files
     assert sorted(path.name for path in tmp_path.iterdir()) == sorted(files)
@@ -133,7 +133,7 @@ def test_a_chain_whose_names_repeat_writes_one_file_per_sequence(
 def test_a_link_is_recorded_in_the_files_and_not_on_the_sequences(tmp_path):
     chain = [delay(1e-3, "first"), delay(2e-3, "second")]
 
-    sequences.write_chain(chain, tmp_path / "scan.seq")
+    pp.io.write(chain, tmp_path / "scan.seq")
 
     assert all("NextSequence" not in seq.definitions for seq in chain)
 
@@ -332,7 +332,7 @@ def test_the_units_the_shipped_sequences_state_are_the_package_units():
 
 @pytest.mark.parametrize("name", ["gre2D_sequence", "epi2D_sequence"])
 def test_the_cli_writes_the_files_a_function_returns(tmp_path, name):
-    """The files are those ``sequences.write_chain`` writes for what the call returns."""
+    """The files are those ``io.write`` writes for what the call returns."""
     main = getattr(sequences, name).main
     flags = [
         part
@@ -343,7 +343,7 @@ def test_the_cli_writes_the_files_a_function_returns(tmp_path, name):
         (tmp_path / route).mkdir()
 
     status = cli.run(main, ["-o", str(tmp_path / "cli" / "scan.seq"), *flags])
-    written = sequences.write_chain(
+    written = pp.io.write(
         main(pp.Opts(), **SMALL[name]), tmp_path / "call" / "scan.seq"
     )
 

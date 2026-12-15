@@ -9,8 +9,6 @@ California; BSD 3-Clause, see ``LICENSES/SigPy-BSD-3-Clause.txt``).
 from __future__ import annotations
 
 __all__ = [
-    "make_b1_gslider_pulse",
-    "make_b1_hadamard_pulse",
     "make_b1_selective_pulse",
     "make_bloch_siegert_pulse",
 ]
@@ -172,7 +170,7 @@ def make_b1_selective_pulse(
     )
 
 
-def make_b1_gslider_pulse(
+def _b1_gslider_pulse(
     flip_angle: float,
     amplitude: float,
     num_subslices: int,
@@ -193,7 +191,7 @@ def make_b1_gslider_pulse(
 ):
     """Design a B1-selective gSlider pulse with one B1 sub-band at ``subslice_phase``.
 
-    The B1 counterpart of :func:`make_gslider_pulse`: the passband is split
+    The ``selection='b1'`` form of :func:`make_gslider_pulse`: the passband is split
     into ``num_subslices`` sub-bands of B1, counted from the lowest, and
     ``subslice`` is excited at ``subslice_phase`` relative to the rest.
 
@@ -258,7 +256,7 @@ def make_b1_gslider_pulse(
     )
 
 
-def make_b1_hadamard_pulse(
+def _b1_hadamard_pulse(
     flip_angle: float,
     amplitude: float,
     order: int,
@@ -278,7 +276,7 @@ def make_b1_hadamard_pulse(
 ):
     """Design a B1-selective pulse whose B1 sub-bands are signed by a Hadamard row.
 
-    The B1 counterpart of :func:`make_hadamard_pulse`: rows are those of
+    The ``selection='b1'`` form of :func:`make_hadamard_pulse`: rows are those of
     ``scipy.linalg.hadamard(order)``, sub-bands are counted from the lowest
     B1, and row 0 is the plain band.
 

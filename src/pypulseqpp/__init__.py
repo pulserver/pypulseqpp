@@ -14,8 +14,6 @@ import pypulseq as _pypulseq
 
 from . import _events
 from ._adiabatic import make_adiabatic_pulse as _make_adiabatic_pulse
-from ._b1_pulses import make_b1_gslider_pulse as _make_b1_gslider_pulse
-from ._b1_pulses import make_b1_hadamard_pulse as _make_b1_hadamard_pulse
 from ._b1_pulses import make_b1_selective_pulse as _make_b1_selective_pulse
 from ._b1_pulses import make_bloch_siegert_pulse as _make_bloch_siegert_pulse
 from ._block_to_events import block_to_events as _block_to_events
@@ -219,8 +217,6 @@ make_sigpy_pulse = make_slr_pulse
 make_sms_pulse = _interoperating(_make_sms_pulse)
 make_recursive_slr_pulses = _interoperating(_make_recursive_slr_pulses)
 make_b1_selective_pulse = _interoperating(_make_b1_selective_pulse)
-make_b1_gslider_pulse = _interoperating(_make_b1_gslider_pulse)
-make_b1_hadamard_pulse = _interoperating(_make_b1_hadamard_pulse)
 make_bloch_siegert_pulse = _interoperating(_make_bloch_siegert_pulse)
 make_gslider_pulse = _interoperating(_make_gslider_pulse)
 make_hadamard_pulse = _interoperating(_make_hadamard_pulse)

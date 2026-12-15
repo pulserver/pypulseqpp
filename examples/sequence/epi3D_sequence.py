@@ -476,7 +476,7 @@ def epi3d(
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
         reversed volume of the ``field_pair``, then the scan, which is the
-        main sequence. ``sequences.write_chain`` writes them
+        main sequence. ``io.write`` writes them
         as files linked through ``NextSequence``. Each volume of the pair
         states its geometry to the reconstruction (``FieldPairMatrix``,
         ``FieldPairFOV``, ``FieldPairEchoTime``, ``FieldPairEchoSpacing`` and

@@ -172,7 +172,7 @@ signature order, which is what a protocol editor presents.
 keyword parameter and takes its help text from the first sentence of the
 parameter's description. The limit options `--max-grad-mtm` (mT/m) and
 `--max-slew-tm-s` (T/m/s) build the `Opts` passed as `system`, and the result
-is written with {func}`~pypulseqpp.sequences.write_chain`.
+is written with {func}`~pypulseqpp.io.write`.
 
 (encoding-labels)=
 
@@ -192,7 +192,7 @@ order rather than reconstructing it from the prescription.
 ### Prescans and chains
 
 A prescan is a sequence played before the main sequence, such as a calibration
-acquisition. {func}`~pypulseqpp.sequences.write_chain` writes the list as separate
+acquisition. {func}`~pypulseqpp.io.write` writes the list as separate
 files: the first at the given path, and each later one beside it as
 `<stem>_<Name>.seq`, where `Name` is the sequence's `Name` definition, or its
 position in the list, counted from 0 at the first, when it has none. A later

@@ -748,7 +748,7 @@ def epi2d(
         The designed sequences in play order: the ``calibration``, the
         ``reference`` after a gradient-echo calibration, the forward and the
         reversed volume of the ``field_pair``, the ``sbref``, then the scan,
-        which is the main sequence. ``sequences.write_chain`` writes them as files
+        which is the main sequence. ``io.write`` writes them as files
         linked through ``NextSequence``.
 
     Raises

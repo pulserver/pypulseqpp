@@ -253,7 +253,7 @@ def test_the_chain_is_written_in_play_order_each_file_naming_the_next(
     tmp_path, scan, files
 ):
     scan = scan()
-    paths = sequences.write_chain(scan.chain, tmp_path / "scan.seq")
+    paths = pp.io.write(scan.chain, tmp_path / "scan.seq")
 
     assert [Path(p).name for p in paths] == [name for name, _ in files]
     for i, path in enumerate(paths):
@@ -290,7 +290,7 @@ def test_every_file_of_a_partial_fourier_chain_states_the_k_space_centre(make):
 @pytest.mark.parametrize("case", CASES)
 def test_every_file_of_the_chain_repeats_from_its_first_block(tmp_path, case):
     scan = CASES[case](n_dummy=2, n_frames=2, volume_output=True, n_acs_y=4)
-    for path in sequences.write_chain(scan.chain, tmp_path / "scan.seq"):
+    for path in pp.io.write(scan.chain, tmp_path / "scan.seq"):
         seq = pp.Sequence(system=scan.system)
         seq.read(path)
         assert seq.repetition()[1] == 1, path

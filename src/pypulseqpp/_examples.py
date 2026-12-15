@@ -90,18 +90,6 @@ EXAMPLES = {
     >>> round(float(rf.shape_dur), 6)
     0.001
     """,
-    "make_b1_gslider_pulse": """
-    >>> import pypulseqpp as pp
-    >>> rf = pp.make_b1_gslider_pulse(1.5708, 20e-6, 2, 0)
-    >>> rf.type
-    'rf'
-    """,
-    "make_b1_hadamard_pulse": """
-    >>> import pypulseqpp as pp
-    >>> rf = pp.make_b1_hadamard_pulse(1.5708, 20e-6, 2, 0)
-    >>> rf.type
-    'rf'
-    """,
     "make_b1_selective_pulse": """
     >>> import pypulseqpp as pp
     >>> rf = pp.make_b1_selective_pulse(1.5708, 20e-6)
@@ -149,18 +137,6 @@ EXAMPLES = {
     "make_gauss_pulse": """
     >>> import pypulseqpp as pp
     >>> rf = pp.make_gauss_pulse(1.5708, duration=2e-3)
-    >>> rf.type
-    'rf'
-    """,
-    "make_gslider_pulse": """
-    >>> import pypulseqpp as pp
-    >>> rf = pp.make_gslider_pulse(1.5708, 2, 0)
-    >>> rf.type
-    'rf'
-    """,
-    "make_hadamard_pulse": """
-    >>> import pypulseqpp as pp
-    >>> rf = pp.make_hadamard_pulse(1.5708, 2, 0)
     >>> rf.type
     'rf'
     """,

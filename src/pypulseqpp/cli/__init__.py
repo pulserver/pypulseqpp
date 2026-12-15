@@ -84,7 +84,7 @@ def run(
     A sequence function takes ``system`` as its first parameter. It is called
     with the limit options built into a :class:`~pypulseqpp.Opts`, the
     default limits when none is given, and its result is written to
-    ``--output`` with :func:`pypulseqpp.sequences.write_chain`, in binary form under
+    ``--output`` with :func:`pypulseqpp.io.write`, in binary form under
     ``--binary``: one file for a sequence, linked files for a list of them.
     ``--report`` prints each sequence's test report.
 
@@ -194,7 +194,7 @@ def run(
         if args.report:
             for seq in [result] if isinstance(result, _pp.Sequence) else result:
                 print(seq.test_report())
-        for path in _pp.sequences.write_chain(result, args.output, binary=args.binary):
+        for path in _pp.io.write(result, args.output, binary=args.binary):
             print(f"Wrote sequence: {path}")
         return 0
 

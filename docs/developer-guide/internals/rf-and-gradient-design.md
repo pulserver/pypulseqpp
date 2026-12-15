@@ -110,10 +110,9 @@ magnetisation gains a phase proportional to $B_1^2$ (Khalighi, Rutt and Kerr,
 Magn Reson Med 70:829, 2013); playing the sweep on either side of resonance
 and differencing the phases maps B1. `duration` is rounded to an even number
 of RF samples. The sweep $\gamma B_1 t/k$ must stay below one over half the
-pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. {func}`~pypulseqpp.make_b1_selective_pulse`,
-{func}`~pypulseqpp.make_b1_gslider_pulse` and
-{func}`~pypulseqpp.make_b1_hadamard_pulse` take the amplitude in T and a
-relative passband.
+pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. {func}`~pypulseqpp.make_b1_selective_pulse` and the `selection="b1"` form of
+{func}`~pypulseqpp.make_gslider_pulse` and {func}`~pypulseqpp.make_hadamard_pulse`
+take the amplitude in T and a relative passband.
 
 ## Parallel transmit
 

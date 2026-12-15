@@ -93,13 +93,11 @@ def test_a_file_opened_as_text_is_refused_rather_than_decoded(tmp_path, gre):
         pp.Sequence().read(text)
 
 
-def test_the_binary_form_is_smaller_and_returns_no_signature(tmp_path, gre):
+def test_the_binary_form_is_smaller_and_returns_the_path_written(tmp_path, gre):
     text, binary = tmp_path / "s.seq", tmp_path / "s.bin"
 
-    signature = pp.io.write(gre, text)
-
-    assert pp.io.write(gre, binary, binary=True) is None
-    assert len(signature) == 32
+    assert pp.io.write(gre, text) == [str(text)]
+    assert pp.io.write(gre, binary, binary=True) == [str(binary)]
     assert binary.stat().st_size < text.stat().st_size
     assert "[SIGNATURE]" in text.read_text()
 

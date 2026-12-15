@@ -141,7 +141,7 @@ The modules and functions of this page are introduced in the order of the Course
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.sequences.write_chain`, {func}`~pypulseqpp.sequences.chain_duration`. Tests: *a chain is written with next sequence links*; *a chain whose names repeat writes one file per sequence*; *a link is recorded in the files and not on the sequences*; *duration sums the chain* (`test_sequence_function.py`).
+  Code: {func}`~pypulseqpp.io.write`, {func}`~pypulseqpp.sequences.chain_duration`. Tests: *a chain is written with next sequence links*; *a chain whose names repeat writes one file per sequence*; *a link is recorded in the files and not on the sequences*; *duration sums the chain* (`test_sequence_function.py`).
 
   </details>
 - **Derives command-line options and help from the same signature.**
@@ -214,7 +214,7 @@ achieved after rounding them to the rasters.
 Each file of a chain keeps one period for
 {meth}`~pypulseqpp.Sequence.repetition` and the analyses built on it, while
 `NextSequence` joins the files into one acquisition. The files are named as
-{func}`~pypulseqpp.sequences.write_chain` describes.
+{func}`~pypulseqpp.io.write` describes.
 
 The rules, the naming of chain files and the parsing of the protocol are in
 {doc}`../developer-guide/internals/sequence-modules`.
