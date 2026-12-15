@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-__all__ = ["EXCITATIONS", "make_excitation"]
+from enum import Enum
+
+__all__ = ["Excitation", "make_excitation"]
 
 import copy
 import math
@@ -17,9 +19,24 @@ from .nonselective import NonSelectiveExcitation
 from .selective import SpatialSelectiveExcitation
 from .spectral import SpspExcitation
 
-#: The excitations :func:`make_excitation` builds, in the order a prescription
-#: usually offers them.
-EXCITATIONS = ("nonselective", "slab", "spsp")
+
+class Excitation(str, Enum):
+    """The excitations :func:`make_excitation` builds.
+
+    Listed in the order a prescription usually offers them. Members compare equal to their string values.
+
+    Examples
+    --------
+    >>> from pypulseqpp.sequences import Excitation
+    >>> Excitation.SLAB == "slab"
+    True
+    >>> [member.value for member in Excitation]
+    ['nonselective', 'slab', 'spsp']
+    """
+
+    NONSELECTIVE = "nonselective"
+    SLAB = "slab"
+    SPSP = "spsp"
 
 
 #: Subpulse counts and spectral time-bandwidth products the water-selective
@@ -66,7 +83,7 @@ def make_excitation(
         System limits.
     kind : {'nonselective', 'slab', 'spsp'}
         A hard pulse, a slab-selective SLR pulse, or a slab- and
-        water-selective spectral-spatial pulse, as :data:`EXCITATIONS` names
+        water-selective spectral-spatial pulse, as :class:`Excitation` names
         them.
     flip_angle_deg : float
         Flip angle (degrees).
@@ -112,7 +129,7 @@ def make_excitation(
     Raises
     ------
     ValueError
-        If ``kind`` is not one of :data:`EXCITATIONS`, or no design of
+        If ``kind`` is not one of :class:`Excitation`, or no design of
         ``SPSP_DESIGNS`` selects the slab.
 
     Examples
@@ -125,8 +142,10 @@ def make_excitation(
     >>> pp.sequences.make_excitation(system, "nonselective", 12.0, 0.128).rf.use
     'excitation'
     """
-    if kind not in EXCITATIONS:
-        raise ValueError(f"kind must be one of {EXCITATIONS}, got {kind!r}")
+    if kind not in tuple(Excitation):
+        raise ValueError(
+            f"kind must be one of {[member.value for member in Excitation]}, got {kind!r}"
+        )
     if kind == "nonselective":
         raster = system.block_duration_raster
         duration = 2 * raster * math.ceil(hard_duration_s / (2 * raster) - 1e-9)

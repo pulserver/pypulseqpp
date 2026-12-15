@@ -551,10 +551,10 @@ def test_an_undersampled_2d_scan_calibrates_every_slice_with_a_gradient_echo():
             lambda flip, excitation=excitation: scan3d(
                 ry=2, n_acs_y=4, n_acs_z=2, excitation=excitation, flip_angle_deg=flip
             )
-            for excitation in sequences.EXCITATIONS
+            for excitation in tuple(sequences.Excitation)
         ),
     ],
-    ids=["2D", "2D multiband", *(f"3D {e}" for e in sequences.EXCITATIONS)],
+    ids=["2D", "2D multiband", *(f"3D {e}" for e in tuple(sequences.Excitation))],
 )
 @pytest.mark.parametrize("flip", [20.0, 90.0])
 def test_the_calibration_plays_the_imaging_pulse_at_its_own_flip_angle(make, flip):

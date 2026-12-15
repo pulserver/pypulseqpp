@@ -16,8 +16,7 @@ rasters.
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.calc_adc_segments` | Samples, dwell, system limits, `shorten` or `lengthen` | Number of segments; samples per segment | Equal-sample ADC segmentation. |
-| {obj}`~pypulseqpp.calc_adc_timing` | Samples, target dwell, gradient and ADC rasters | Dwell (s); acquisition duration (s) | Dwell on the ADC raster, duration on the gradient raster. |
-| {obj}`~pypulseqpp.quantize_readout_timing` | Samples, receiver bandwidth (Hz), rasters, minimum flat time | Dwell (s); flat time (s) | Dwell from a requested receiver bandwidth. |
+| {obj}`~pypulseqpp.calc_adc_timing` | Samples, target dwell or receiver bandwidth, gradient and ADC rasters | Dwell (s); acquisition duration (s) | Dwell on the ADC raster, from a dwell or a receiver bandwidth; duration on the gradient raster. |
 
 ## Raster quantization
 

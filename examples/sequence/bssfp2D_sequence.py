@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -12,8 +13,16 @@ from pypulseqpp import cli, sequences
 
 #: The cardiac gating modes ``gating`` selects from.
 GATINGS = ("none", "retrospective", "prospective")
-#: The phase-encode orders of a free-running series ``ordering`` selects from.
-ORDERINGS = ("sequential", "golden", "interleaved")
+
+
+class Ordering(str, Enum):
+    """The phase-encode orders of a free-running series ``ordering`` selects from."""
+
+    SEQUENTIAL = "sequential"
+    GOLDEN = "golden"
+    INTERLEAVED = "interleaved"
+
+
 #: The golden ratio, whose fractional multiples order the lines of a
 #: ``golden`` free-running series.
 GOLDEN_RATIO = (1.0 + 5.0**0.5) / 2.0
@@ -364,8 +373,10 @@ def bssfp2d(
     )
     if gating not in GATINGS:
         raise ValueError(f"gating must be one of {GATINGS}, got {gating!r}")
-    if ordering not in ORDERINGS:
-        raise ValueError(f"ordering must be one of {ORDERINGS}, got {ordering!r}")
+    if ordering not in tuple(Ordering):
+        raise ValueError(
+            f"ordering must be one of {[member.value for member in Ordering]}, got {ordering!r}"
+        )
     rr = 60.0 / heart_rate_bpm
     if not 0.0 <= trigger_window < rr:
         raise ValueError(

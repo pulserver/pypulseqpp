@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import sys
+from enum import Enum
 
 import numpy as np
 
 import pypulseqpp as pp
 from pypulseqpp import cli, sequences
 
-#: The line orders ``ordering`` selects from.
-ORDERINGS = ("radial", "shuffling")
+
+class Ordering(str, Enum):
+    """The line orders ``ordering`` selects from."""
+
+    RADIAL = "radial"
+    SHUFFLING = "shuffling"
+
 
 NAME = "mprage_3d"
 MAX_GRAD = 80.0
@@ -230,12 +236,14 @@ def mprage3d(
         max_grad=MAX_GRAD,
         max_slew=MAX_SLEW,
     )
-    if excitation not in sequences.EXCITATIONS:
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
-    if ordering not in ORDERINGS:
-        raise ValueError(f"ordering must be one of {ORDERINGS}, got {ordering!r}")
+    if ordering not in tuple(Ordering):
+        raise ValueError(
+            f"ordering must be one of {[member.value for member in Ordering]}, got {ordering!r}"
+        )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
         ("partial_fourier_y", partial_fourier_y),

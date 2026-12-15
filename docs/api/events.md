@@ -46,6 +46,3 @@ describes the block and extension structure.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.interoperating` | Callable taking or returning PyPulseq events | Wrapped callable with event conversion | Compiled events through upstream functions. |
-| {obj}`~pypulseqpp.convert` | PyPulseq namespace event | Compiled event; other objects unchanged | Namespace to compiled event. |
-| {obj}`~pypulseqpp.as_namespace` | Compiled event | `SimpleNamespace`; other objects unchanged | Compiled event to namespace. |

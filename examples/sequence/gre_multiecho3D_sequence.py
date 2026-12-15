@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -25,9 +26,13 @@ RF_SPOILING_INCREMENT_DEG = 117.0
 #: Dephasing left on the readout axis at the end of each repetition, in
 #: cycles across one voxel.
 SPOILING_CYCLES = 4.0
-#: The view supports ``sampling`` selects from
-#: (:func:`~pypulseqpp.make_cartesian_plane_sampling`).
-SAMPLINGS = ("lattice", "poisson")
+
+
+class Sampling(str, Enum):
+    """The view supports ``sampling`` selects from (:func:`~pypulseqpp.make_cartesian_plane_sampling`)."""
+
+    LATTICE = "lattice"
+    POISSON = "poisson"
 
 
 def gre_multiecho3d(
@@ -194,9 +199,9 @@ def gre_multiecho3d(
         max_grad=MAX_GRAD,
         max_slew=MAX_SLEW,
     )
-    if excitation not in sequences.EXCITATIONS:
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
@@ -209,8 +214,10 @@ def gre_multiecho3d(
         raise ValueError(f"ry and rz must be at least 1, got {ry} and {rz}")
     if not 0 <= caipi_shift < rz:
         raise ValueError(f"caipi_shift must lie in [0, {rz}), got {caipi_shift}")
-    if sampling not in SAMPLINGS:
-        raise ValueError(f"sampling must be one of {SAMPLINGS}, got {sampling!r}")
+    if sampling not in tuple(Sampling):
+        raise ValueError(
+            f"sampling must be one of {[member.value for member in Sampling]}, got {sampling!r}"
+        )
 
     fov = (fov_x, fov_y, fov_z)
     matrix = (n_x, n_y, n_z)

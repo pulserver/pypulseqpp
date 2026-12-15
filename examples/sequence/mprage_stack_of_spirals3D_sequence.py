@@ -204,9 +204,9 @@ def mprage_stack_of_spirals3d(
         max_grad=MAX_GRAD,
         max_slew=MAX_SLEW,
     )
-    if excitation not in sequences.EXCITATIONS:
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     if partition_angle_shift not in PARTITION_SHIFTS:
         raise ValueError(

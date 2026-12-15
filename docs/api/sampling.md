@@ -31,9 +31,6 @@ disjoint lists: calibration views and the other acquired views.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_caipirinha_mask` | Grid shape, `ry`, `rz`, shift | Boolean mask, `True` where acquired | CAIPIRINHA lattice anchored at `(0, 0)`. |
-| {obj}`~pypulseqpp.make_poisson_disc_mask` | Grid shape, acceleration, calibration block, seed | Boolean mask, `True` where acquired | Variable-density Poisson-disc support. |
-| {obj}`~pypulseqpp.make_random_mask` | Grid shape, acceleration, calibration block, seed | Boolean mask, `True` where acquired | Uniform-random support. |
 
 ## Traversal ordering
 
@@ -88,7 +85,7 @@ shot's origin `(y0, z0)`; echo `e` then acquires `(y0, z0) + offsets[e]`.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.make_rf_spoiling_schedule` | Number of repetitions, increment | Phases (rad), one per repetition | Quadratic RF spoiling. |
 | {obj}`~pypulseqpp.make_phase_cycling_schedule` | Number of repetitions, cycle | Phases (rad), one per repetition | Repeated phase cycle. |
-| {obj}`~pypulseqpp.make_pd_schedule` | Total RF count, echo timing, first/maximum/final angles, signal-tail onset | Refocusing angles (rad), including startup | Relaxation-aware prescribed-signal inverse EPG for PD imaging. Needs the `design` extra. |
-| {obj}`~pypulseqpp.make_pd_target_schedule` | RF count, echo timing, first angle, angle bound, target-signal plateau, tail and initial decay | Refocusing angles (rad), including startup | Inverse EPG of an explicit PD target signal, fitted by default to Buonincontri et al. Needs the `design` extra. |
 | {obj}`~pypulseqpp.make_busse_schedule` | Total RF count, minimum/centre/maximum angles, centre echo | Refocusing angles (rad), including startup | Prescribed-PSS envelope inverted with EPG. Needs the `design` extra. |
+| {obj}`~pypulseqpp.select_busse_centre_echo` | Echo-train length, effective TE, echo spacing, first-echo time, minimum/centre/maximum angles | Index of the echo at the k-space centre | Centre echo whose signal reaches the effective TE. Needs the `design` extra. |
+| {obj}`~pypulseqpp.fit_busse_schedule` | Echo-train length, echo map, echo timing, repetition time, T1, T2, B1 scales, contrast pair | Fitted minimum, centre and maximum angles (rad) | Angles that cut RF energy and PSF width within a contrast-loss limit; pass them to `make_busse_schedule`. Needs the `design` extra. |
 | {obj}`~pypulseqpp.make_traps_schedule` | Echo-train length, target angle | Refocusing angles (rad), one per echo | Stabilising variable refocusing angles. |

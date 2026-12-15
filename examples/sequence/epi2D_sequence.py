@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -474,8 +475,15 @@ OUTPUT_DURATION = 1e-3
 #: plays a fiftieth of a 70 degree pulse's RF power. The calibration measures
 #: coil sensitivities, which do not depend on the contrast.
 CALIBRATION_FLIP_DEG = 10.0
-#: Calibrations the scan opens with.
-CALIBRATIONS = ("fleet", "gre")
+
+
+class Calibration(str, Enum):
+    """Calibrations the scan opens with."""
+
+    FLEET = "fleet"
+    GRE = "gre"
+
+
 #: Non-acquiring shots that open the FLEET calibration of each slice, so its
 #: first acquiring shot does not read relaxed magnetization.
 FLEET_DUMMY_SHOTS = 1
@@ -951,9 +959,9 @@ def _designed(
         raise ValueError(
             f"partial_fourier_y must lie in [0.5, 1], got {partial_fourier_y}"
         )
-    if calibration not in CALIBRATIONS:
+    if calibration not in tuple(Calibration):
         raise ValueError(
-            f"calibration must be one of {CALIBRATIONS}, got {calibration!r}"
+            f"calibration must be one of {[member.value for member in Calibration]}, got {calibration!r}"
         )
     for name, count in (
         ("ry", ry),

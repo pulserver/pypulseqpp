@@ -4,19 +4,30 @@ from __future__ import annotations
 
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
 import pypulseqpp as pp
 from pypulseqpp import cli, sequences
 
-EXCITATIONS = ("nonselective", "slab")
+EXCITATIONS = (sequences.Excitation.NONSELECTIVE, sequences.Excitation.SLAB)
 
-#: The view orders ``ordering`` selects from.
-ORDERINGS = ("radial", "shuffling", "busse_radial")
 
-#: The refocusing trains ``flip_modulation`` selects from.
-MODULATIONS = ("constant", "busse")
+class Ordering(str, Enum):
+    """The view orders ``ordering`` selects from."""
+
+    RADIAL = "radial"
+    SHUFFLING = "shuffling"
+    BUSSE_RADIAL = "busse_radial"
+
+
+class Modulation(str, Enum):
+    """The refocusing trains ``flip_modulation`` selects from."""
+
+    CONSTANT = "constant"
+    BUSSE = "busse"
+
 
 NAME = "fse_3d"
 MAX_GRAD = 80.0
@@ -289,11 +300,13 @@ def fse3d(
     )
     for name, value, allowed in (
         ("excitation", excitation, EXCITATIONS),
-        ("ordering", ordering, ORDERINGS),
-        ("flip_modulation", flip_modulation, MODULATIONS),
+        ("ordering", ordering, tuple(Ordering)),
+        ("flip_modulation", flip_modulation, tuple(Modulation)),
     ):
         if value not in allowed:
-            raise ValueError(f"{name} must be one of {allowed}, got {value!r}")
+            raise ValueError(
+                f"{name} must be one of {[str(member.value) if hasattr(member, 'value') else member for member in allowed]}, got {value!r}"
+            )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
         ("partial_fourier_y", partial_fourier_y),

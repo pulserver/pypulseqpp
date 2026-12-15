@@ -26,9 +26,6 @@ them.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.plot.SAMPLING` | Normalised value in [0, 1] | RGBA colour | Acquisition order, first to last. |
-| {obj}`~pypulseqpp.plot.MAGNITUDE` | Normalised value in [0, 1] | RGBA colour, transparent at zero | Magnitude from zero. |
-| {obj}`~pypulseqpp.plot.SIGNED` | Normalised value in [0, 1] | RGBA colour, transparent at 0.5 | Signed quantity about zero. |
 
 ## k-space and RF profiles
 

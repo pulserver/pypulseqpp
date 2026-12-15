@@ -16,7 +16,7 @@ from types import ModuleType as _ModuleType
 from typing import Any
 
 from ._excitation import (
-    EXCITATIONS,
+    Excitation,
     FrequencySelectiveExcitation,
     MultibandExcitation,
     NonSelectiveExcitation,
@@ -92,7 +92,7 @@ EXCITATION = (
     "SpatialSelective2DExcitation",
     "SpatialSelectiveExcitation",
     "SpatialSelectiveRefocusing",
-    "EXCITATIONS",
+    "Excitation",
     "SpspExcitation",
 )
 
@@ -152,7 +152,7 @@ TRAJECTORIES = ("Arbitrary", "NonCartesianGradient", "Rosette", "Spiral")
 #: Base classes, for a family this package does not ship, and the chooser a
 #: volumetric prescription selects its excitation with.
 BASES = (
-    "EXCITATIONS",
+    "Excitation",
     "RfModule",
     "SequenceModule",
     "make_excitation",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -184,8 +185,15 @@ OUTPUT_DURATION = 1e-3
 #: calibration measures coil sensitivities, which do not depend on the
 #: contrast.
 CALIBRATION_FLIP_DEG = 10.0
-#: Calibrations the scan opens with.
-CALIBRATIONS = ("fleet", "gre")
+
+
+class Calibration(str, Enum):
+    """Calibrations the scan opens with."""
+
+    FLEET = "fleet"
+    GRE = "gre"
+
+
 #: Non-acquiring shots that open the FLEET calibration, so its first
 #: acquiring shot does not read relaxed magnetization.
 FLEET_DUMMY_SHOTS = 1
@@ -766,13 +774,13 @@ def _designed(
     )
     if navigator_lines is None:
         navigator_lines = 0 if phase_reference else NAVIGATOR_LINES
-    if excitation not in sequences.EXCITATIONS:
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
-    if calibration not in CALIBRATIONS:
+    if calibration not in tuple(Calibration):
         raise ValueError(
-            f"calibration must be one of {CALIBRATIONS}, got {calibration!r}"
+            f"calibration must be one of {[member.value for member in Calibration]}, got {calibration!r}"
         )
     for name, fraction in (
         ("partial_fourier_y", partial_fourier_y),
