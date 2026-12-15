@@ -1,27 +1,10 @@
-# Sampling and ordering
+# Sampling and view order
 
-A sequence decides which k-space samples it acquires, at which repetition and echo it plays each, and with which RF phase and readout orientation. The page derives how undersampling aliases the image, how the order of views sets contrast, why golden-angle increments keep any window of spokes uniform, and why quadratic RF phases spoil residual transverse magnetisation. A *view* is one readout line (or spoke) of one encoding step, a *support* is the set of views acquired, and an *order* assigns each view of the support to a repetition, shot and echo.
+The running example acquires one line per repetition, so its duration is the number of lines times the repetition time. This page derives which lines can be left out and what the image loses when they are, how the order in which lines are played sets contrast, why golden-angle increments keep any window of radial spokes uniform, and why the RF phase changes from one repetition to the next. A *view* is one readout line (or spoke) of one encoding step, a *support* is the set of views acquired, and an *order* assigns each view of the support to a repetition, shot and echo.
 
-## K-space sampling
+## K-space grid
 
-The signal of a readout is the Fourier transform of the transverse magnetisation, evaluated along a trajectory in k-space:
-
-$$
-s(\mathbf{k}) = \int M_\perp(\mathbf{r})\, e^{-i 2\pi\, \mathbf{k}\cdot\mathbf{r}}\, \mathrm{d}\mathbf{r},
-\qquad
-\mathbf{k}(t) = \frac{\gamma}{2\pi}\int_0^t \mathbf{G}(t')\,\mathrm{d}t'.
-$$
-
-Where:
-
-- $s$ is the demodulated signal (arbitrary units).
-- $\mathbf{k}$ is the spatial frequency (1/m).
-- $M_\perp(\mathbf{r})$ is the transverse magnetisation at position $\mathbf{r}$ (arbitrary units).
-- $\mathbf{r}$ is the position (m).
-- $\gamma/2\pi$ is the gyromagnetic ratio over $2\pi$, 42.576 MHz/T for ¹H.
-- $\mathbf{G}(t')$ is the gradient vector played since the excitation (T/m).
-
-In a Cartesian acquisition the samples lie on a grid of $n_y \times n_z$ encoding steps. The readout gradient samples one line along $k_x$ and a phase-encoding gradient whose area is proportional to the step number selects the line. One line is one view, indexed by `LIN` for the phase-encoding step and `PAR` for the partition. Adjacent lines are separated by $\Delta k = 1/\mathrm{FOV}$ along an encoding axis, with $\mathrm{FOV}$ the field of view (m) along it. The k-space centre, at index `(n_y // 2, n_z // 2)`, carries the lowest spatial frequencies, which set the image contrast and most of its signal-to-noise ratio; the outer views carry edges and fine detail.
+{doc}`sequence-analysis` places the samples of a readout in k-space. In a Cartesian acquisition the samples lie on a grid of $n_y \times n_z$ encoding steps: the readout gradient samples one line along $k_x$, and a phase-encoding gradient whose area is proportional to the step number selects the line. One line is one view, indexed by `LIN` for the phase-encoding step and `PAR` for the partition. Adjacent lines are $\Delta k = 1/\mathrm{FOV}$ apart along an encoding axis, with $\mathrm{FOV}$ the field of view (m) along it; for the running example $\Delta k = 4.55$ 1/m. The k-space centre, at index `(n_y // 2, n_z // 2)`, carries the lowest spatial frequencies, which set the image contrast and most of its signal-to-noise ratio; the outer views carry edges and fine detail.
 
 ## Support and order
 
@@ -29,7 +12,7 @@ Two decisions define an acquisition. The support is the set of views acquired; t
 
 None of the routines of the package creates events. Each returns an array, such as views, angles or phases, computed once before the scan loop, and the sequence function applies it: a view scales the phase-encoding gradient and sets `LIN` and `PAR`, an angle rotates the readout gradients, and a phase offsets the RF and ADC events ({doc}`sequence-modules`).
 
-## Aliasing of an undersampled lattice
+## Undersampling and aliasing
 
 Keeping every $R$-th line of a grid of $N$ lines increases the line spacing to $R\,\Delta k$. The unaliased field of view along that axis shrinks to $\mathrm{FOV}/R$, and signal outside it folds back onto the image. With zero-filled missing lines, the inverse discrete Fourier transform of the masked data is
 
@@ -61,7 +44,68 @@ Where:
 
 so the centre line is acquired for every $R$, and lines inside the calibration block are not repeated in the imaging list.
 
-## Effect of view order on contrast
+## Worked example: sixteen lines at twofold acceleration
+
+Take $n = 16$ lines, $R = 2$ and 4 calibration lines. The k-space centre is line $\lfloor 16/2 \rfloor = 8$, so the lattice is the even lines. The calibration block is the 4 lines centred on 8, lines 6 to 9, and the imaging list holds the remaining lattice lines:
+
+```python
+>>> import pypulseqpp as pp
+>>> pp.make_cartesian_axis_sampling(16, 2, 4)
+([6, 7, 8, 9], [0, 2, 4, 10, 12, 14])
+
+```
+
+The odd lines 1, 3, 5, 11, 13 and 15 are not acquired; lines 7 and 9 are, through the calibration block. The support has 10 views, an effective acceleration of 16/10 = 1.6 on the whole axis.
+
+*Aliasing.* Let the object have two non-zero pixels, $x[3] = 4$ and $x[13] = 2$. With $R = 2$ the replicas are displaced by $N/R = 8$ pixels, and the two pixels fold onto $\{3, 11\}$ and $\{13, 5\}$. The zero-filled reconstruction without the calibration lines gives $\hat{x}[3] = \hat{x}[11] = 4/2 = 2$ and $\hat{x}[5] = \hat{x}[13] = 2/2 = 1$, which a direct discrete Fourier transform of the masked data reproduces. The pixel at 3 is indistinguishable from the one at 11 except through coil sensitivities.
+
+*Ordering.* Offsets from the centre are $c = i - 8$. The ten views have $c \in \{-8, -6, -4, -2, -1, 0, 1, 2, 4, 6\}$, and are played in two shots of five echoes, so `train_length = 5`. The routines return row numbers into $c$; the views they select are:
+
+| Order | Shot 0, echoes 0 to 4 | Shot 1, echoes 0 to 4 |
+| --- | --- | --- |
+| linear, `center_echo=2` | -8, -4, -1, 1, 4 | -6, -2, 0, 2, 6 |
+| centric | 0, 2, 4, 6, -6 | 1, -1, -2, -4, -8 |
+| adaptive radial, `center_echo=2` | 6, 2, 0, 4, -6 | -4, -1, 1, -2, -8 |
+
+In the linear order the ranked views are cut into bands $\{-8,-6\}$, $\{-4,-2\}$, $\{-1,0\}$, $\{1,2\}$, $\{4,6\}$, band $e$ is echo $e$, and its two views are dealt to the two shots in order. The band holding the view nearest the origin is band 2, so $e_c = 2$ already and `center_echo=2` leaves the order unchanged. The centric order ranks the views by distance, $\{0,1\}$, $\{-1,2\}$, $\{-2,4\}$, $\{-4,6\}$, $\{-6,-8\}$, and plays the first band at echo 0. The adaptive radial order uses the same bands but plays band 0 at echo 2 and the next bands at echoes 1, 3, 0 and 4, so that distance grows monotonically away from echo 2 in both directions. In terms of the echo spacing, the centric order has $T_{E,\mathrm{eff}} \approx T_{\mathrm{esp}}$ and the other two, $e_c = 2$, have $T_{E,\mathrm{eff}} \approx 3\,T_{\mathrm{esp}}$.
+
+```{figure} ../generated/figures/sampling_worked_example.png
+The ten views of the worked example, as offsets from the k-space centre, at the
+echo at which each order plays them, for the two shots. The centre line, at
+offset 0, is at echo 2 in the linear and adaptive radial orders and at echo 0
+in the centric order; the adaptive radial order has the largest offsets at both
+ends of the train.
+```
+
+The same routine applied to the 128 lines of the running example, with twofold acceleration and a calibration block of 24 lines:
+
+```pycon
+>>> calibration, lattice = pp.make_cartesian_axis_sampling(128, 2, 24)
+>>> print(len(calibration), len(lattice), calibration[0], calibration[-1], lattice[:4])
+24 52 52 75 [0, 2, 4, 6]
+>>> print(f"{(len(calibration) + len(lattice)) * 20e-3:.2f} s per slice")
+1.52 s per slice
+
+```
+
+- The calibration block covers lines 52 to 75 around the centre line 64, and the lattice takes every second line outside it.
+- 76 of 128 lines are played, so the slice takes 1.52 s instead of 2.56 s. The calibration block costs the rest of the factor of two.
+
+## Other supports
+
+Three variations change which views are dropped.
+
+- Partial Fourier omits the views before the centre, down to a fraction `partial_fourier` of the grid. For the example with a fraction of 0.75, the indices below $16 - \mathrm{round}(0.75 \cdot 16) = 4$ are removed from the imaging list, which becomes 4, 10, 12, 14, while the calibration block is kept. The conjugate symmetry of k-space of a real-valued object, $s(-\mathbf{k}) = s^*(\mathbf{k})$, makes the omitted half recoverable, within the limit set by phase errors.
+- In a ky-kz plane, a CAIPIRINHA lattice displaces the sampled partitions by `caipi_shift` on each acquired line, so aliased replicas are shifted in both directions and overlap less than those of a rectangular lattice, which reduces the noise amplification of the unfolding [^caipi-bg]. On an $8 \times 8$ grid with $R_y = R_z = 2$, a shift of 0 acquires the even partitions on every acquired line, and a shift of 1 acquires the even partitions on lines 0 and 4 and the odd ones on lines 2 and 6.
+- A Poisson-disc draw places views at random with a minimum distance that grows with the distance from the centre. The aliasing it produces is incoherent, which suits compressed-sensing reconstructions. Equal seeds give equal masks.
+
+[^caipi-bg]: Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
+    volumetric parallel imaging (2D CAIPIRINHA). *Magn Reson Med*
+    2006;55(3):549-556. doi:10.1002/mrm.20787
+
+Every support decides which lines are acquired, not when. In a scan that acquires several lines after one excitation, or one that prepares the magnetisation before a train of lines, the time at which a line is played changes what it records.
+
+## View order and contrast
 
 In a sequence that acquires several views after one preparation, the signal evolves while the views are played. A view played at time $t$ after the preparation is weighted by the state of the magnetisation at $t$:
 
@@ -106,50 +150,9 @@ T2 Shuffling[^tamir-bg] uses the random order deliberately. Views of one k-space
 
 The same distinction applies to loops over slices or partitions: {func}`~pypulseqpp.make_loop_order` permutes the positions of one axis as sequential, reverse, interleaved, centre-out, outside-in or random. For six positions, `'interleaved'` visits 0, 2, 4, 1, 3, 5.
 
-## Worked example: sixteen lines at twofold acceleration
+Cartesian lines are a fixed grid. A radial acquisition has a choice the grid does not offer: the angle of each spoke.
 
-Take $n = 16$ lines, $R = 2$ and 4 calibration lines. The k-space centre is line $\lfloor 16/2 \rfloor = 8$, so the lattice is the even lines. The calibration block is the 4 lines centred on 8, lines 6 to 9, and the imaging list holds the remaining lattice lines:
-
-```python
->>> pp.make_cartesian_axis_sampling(16, 2, 4)
-([6, 7, 8, 9], [0, 2, 4, 10, 12, 14])
-```
-
-The odd lines 1, 3, 5, 11, 13 and 15 are not acquired; lines 7 and 9 are, through the calibration block. The support has 10 views, an effective acceleration of 16/10 = 1.6 on the whole axis.
-
-*Aliasing.* Let the object have two non-zero pixels, $x[3] = 4$ and $x[13] = 2$. With $R = 2$ the replicas are displaced by $N/R = 8$ pixels, and the two pixels fold onto $\{3, 11\}$ and $\{13, 5\}$. The zero-filled reconstruction without the calibration lines gives $\hat{x}[3] = \hat{x}[11] = 4/2 = 2$ and $\hat{x}[5] = \hat{x}[13] = 2/2 = 1$, which a direct discrete Fourier transform of the masked data reproduces. The pixel at 3 is indistinguishable from the one at 11 except through coil sensitivities.
-
-*Ordering.* Offsets from the centre are $c = i - 8$. The ten views have $c \in \{-8, -6, -4, -2, -1, 0, 1, 2, 4, 6\}$, and are played in two shots of five echoes, so `train_length = 5`. The routines return row numbers into $c$; the views they select are:
-
-| Order | Shot 0, echoes 0 to 4 | Shot 1, echoes 0 to 4 |
-| --- | --- | --- |
-| linear, `center_echo=2` | -8, -4, -1, 1, 4 | -6, -2, 0, 2, 6 |
-| centric | 0, 2, 4, 6, -6 | 1, -1, -2, -4, -8 |
-| adaptive radial, `center_echo=2` | 6, 2, 0, 4, -6 | -4, -1, 1, -2, -8 |
-
-In the linear order the ranked views are cut into bands $\{-8,-6\}$, $\{-4,-2\}$, $\{-1,0\}$, $\{1,2\}$, $\{4,6\}$, band $e$ is echo $e$, and its two views are dealt to the two shots in order. The band holding the view nearest the origin is band 2, so $e_c = 2$ already and `center_echo=2` leaves the order unchanged. The centric order ranks the views by distance, $\{0,1\}$, $\{-1,2\}$, $\{-2,4\}$, $\{-4,6\}$, $\{-6,-8\}$, and plays the first band at echo 0. The adaptive radial order uses the same bands but plays band 0 at echo 2 and the next bands at echoes 1, 3, 0 and 4, so that distance grows monotonically away from echo 2 in both directions. In terms of the echo spacing, the centric order has $T_{E,\mathrm{eff}} \approx T_{\mathrm{esp}}$ and the other two, $e_c = 2$, have $T_{E,\mathrm{eff}} \approx 3\,T_{\mathrm{esp}}$.
-
-```{figure} ../generated/figures/sampling_worked_example.png
-The ten views of the worked example, as offsets from the k-space centre, at the
-echo at which each order plays them, for the two shots. The centre line, at
-offset 0, is at echo 2 in the linear and adaptive radial orders and at echo 0
-in the centric order; the adaptive radial order has the largest offsets at both
-ends of the train.
-```
-
-## Variations of the support
-
-Three variations change which views are dropped.
-
-- Partial Fourier omits the views before the centre, down to a fraction `partial_fourier` of the grid. For the example with a fraction of 0.75, the indices below $16 - \mathrm{round}(0.75 \cdot 16) = 4$ are removed from the imaging list, which becomes 4, 10, 12, 14, while the calibration block is kept. The conjugate symmetry of k-space of a real-valued object, $s(-\mathbf{k}) = s^*(\mathbf{k})$, makes the omitted half recoverable, within the limit set by phase errors.
-- In a ky-kz plane, a CAIPIRINHA lattice displaces the sampled partitions by `caipi_shift` on each acquired line, so aliased replicas are shifted in both directions and overlap less than those of a rectangular lattice, which reduces the noise amplification of the unfolding [^caipi-bg]. On an $8 \times 8$ grid with $R_y = R_z = 2$, a shift of 0 acquires the even partitions on every acquired line, and a shift of 1 acquires the even partitions on lines 0 and 4 and the odd ones on lines 2 and 6.
-- A Poisson-disc draw places views at random with a minimum distance that grows with the distance from the centre. The aliasing it produces is incoherent, which suits compressed-sensing reconstructions. Equal seeds give equal masks.
-
-[^caipi-bg]: Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
-    volumetric parallel imaging (2D CAIPIRINHA). *Magn Reson Med*
-    2006;55(3):549-556. doi:10.1002/mrm.20787
-
-## Angular increments in radial sampling
+## Golden-angle radial sampling
 
 A radial readout samples a line through the k-space centre at an angle $\theta_k$ for spoke $k$. Uniform angles $\theta_k = k\pi/n$ cover the half circle once, but an acquisition stopped early, or a retrospective choice of subset, leaves a gap. The golden-angle increments are
 
@@ -179,9 +182,11 @@ echo at which the adaptive radial order plays it with the centre at echo 4 of
 acquisition order.
 ```
 
-## RF spoiling and steady state
+Whatever the support and the order, every repetition of the running example starts with the magnetisation the previous one left behind.
 
-When the repetition time is shorter than $T_2$, transverse magnetisation remains at the next excitation and forms echoes that contaminate the signal. Gradient spoiling dephases it within a voxel; RF spoiling additionally changes the RF phase from repetition to repetition so that the contributions of earlier repetitions do not add coherently. With the quadratic schedule the phase of the zero-based repetition $n$ is
+## RF spoiling
+
+When the repetition time is shorter than $T_2$, as the 20 ms of the running example is for most tissues, transverse magnetisation remains at the next excitation and forms echoes that contaminate the signal. Gradient spoiling dephases it within a voxel; RF spoiling additionally changes the RF phase from repetition to repetition so that the contributions of earlier repetitions do not add coherently. With the quadratic schedule the phase of the zero-based repetition $n$ is
 
 $$
 \varphi_n = \frac{n\,(n - 1)}{2}\,\Delta\varphi \bmod 2\pi,
@@ -197,6 +202,18 @@ The linear increment $\varphi_{n+1} - \varphi_n = n\,\Delta\varphi$ grows by $\D
 
 Balanced SSFP requires the opposite: the signal is brought to a steady state with a phase cycle, usually $(0, \pi)$, that alternates the RF phase by $\pi$ on each repetition and keeps the spin precession of consecutive repetitions in step. {func}`~pypulseqpp.make_phase_cycling_schedule` returns such a cycle.
 
+For the running example, the schedule is computed once before the loop and each repetition reads its entry:
+
+```pycon
+>>> import numpy as np
+>>> phases = pp.make_rf_spoiling_schedule(5)
+>>> print(np.round(np.rad2deg(phases), 1))
+[  0.   0. 117. 351. 342.]
+
+```
+
+- The loop sets `rf.phase_offset` and `adc.phase_offset` to the same entry, so the receiver follows the transmitter.
+
 ## Conventions
 
 - Encoded view indices $(y, z)$ are zero-based, $0 \le y < n_y$, as the `LIN` and `PAR` labels count them; the k-space centre is `(n_y // 2, n_z // 2)`.
@@ -204,6 +221,10 @@ Balanced SSFP requires the opposite: the signal is brought to a steady state wit
 - The orderings return row numbers into the array passed to them, not coordinates, so the same index selects the encoded view that scales the gradient. Echo indices are zero-based.
 - Angles are in radians and phases in radians, reduced to $[0, 2\pi)$.
 - Equal seeds give equal masks and orders.
+
+## From the loop to a file
+
+The running example is now a loop of 128 repetitions, each of four blocks, in which the phase-encoding amplitude, the RF phase and the ADC phase change from one repetition to the next and every other event repeats. The scanner needs all 512 blocks, in order, with the timing of each event fixed on its hardware clock. {doc}`pulseq-file` describes how a Pulseq file stores them.
 
 ```{note}
 API: {func}`~pypulseqpp.make_cartesian_axis_sampling`, {func}`~pypulseqpp.make_cartesian_plane_sampling`, {func}`~pypulseqpp.make_linear_order`, {func}`~pypulseqpp.make_centric_order`, {func}`~pypulseqpp.make_radial_order`, {func}`~pypulseqpp.make_radial_adaptive_order`, {func}`~pypulseqpp.make_shuffling_order`, {func}`~pypulseqpp.make_loop_order`, {func}`~pypulseqpp.calc_golden_angles`, {func}`~pypulseqpp.calc_tiny_golden_angles`, {func}`~pypulseqpp.make_rf_spoiling_schedule`, {func}`~pypulseqpp.make_phase_cycling_schedule`, {doc}`../api/sampling`. Rules and formulas: {doc}`../developer-guide/internals/sampling-and-ordering`.
