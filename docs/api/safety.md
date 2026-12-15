@@ -7,6 +7,8 @@ patient-safety assessment. {doc}`../explanations/safety-checks` covers what each
 one computes and the criterion it applies.
 
 ```{eval-rst}
+.. py:module:: pypulseqpp.safety
+
 .. currentmodule:: pypulseqpp.safety
 ```
 

@@ -66,7 +66,7 @@ def sampling_figure(k_read, spacing, nyquist):
 #
 # This is the same kind of class written in lesson 10. ``init_module``
 # assigns ``self.seq``, adds the blocks of the layout to it and sets
-# :attr:`~pypulseqpp.sequences.SequenceModule.center`, which for a readout is
+# ``self.center``, which for a readout is
 # the interval from the start of the module to the echo. Events bound to local
 # variables are published under those names, so a scan loop reaches the phase
 # encode as ``readout.gy_pre`` without the module returning anything.

@@ -54,7 +54,7 @@ class SpatialSaturation(RfModule):
     duration_s : float, default=0.003
         Pulse duration (s), lengthened at the flip angle and time-bandwidth
         product while the pulse peaks above the derated ``system.max_b1``
-        (:func:`~pypulseqpp.sequences._excitation._base.b1_fitted`).
+        (the B1 fit shared by the preparation modules).
     time_bw_product : float, default=4.0
         Time-bandwidth product; with the duration and thickness it sets the
         selection amplitude ``time_bw_product / (duration * thickness)``

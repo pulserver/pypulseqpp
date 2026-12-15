@@ -114,7 +114,11 @@ GALLERY_BACKREFERENCES.update(
         "epi3D_sequence",
     )
 )
-autosummary_context = {"gallery_backreferences": GALLERY_BACKREFERENCES}
+autosummary_context = {
+    "gallery_backreferences": GALLERY_BACKREFERENCES,
+    # The methods a str-valued enum inherits from str are not its own.
+    "str_methods": dir(str),
+}
 
 napoleon_numpy_docstring = True
 napoleon_use_admonition_for_references = True
@@ -126,6 +130,25 @@ pygments_style = "sphinx"
 highlight_language = "python"
 
 intersphinx_timeout = 10
+
+#: Words a Parameters field uses for a type, which name no object: defaults,
+#: quoted choices, generic descriptions and the event namespaces.
+nitpick_ignore_regex = [
+    (r"py:(class|obj)", r"default=.*"),
+    (r"py:(class|obj)", r"['\"{}\-].*"),
+    (r"py:(class|obj)", r".*['\"}]"),
+    (
+        r"py:class",
+        r"(sequence|array_like|array-like|iterable|callable|mapping|pair|path|"
+        r"report|SimpleNamespace|RfEvent|RF event|GradEvent|TrapEvent|"
+        r"TriggerEvent|DigitalOutputEvent|NDArray|ArrayLike|np\..*|Viewer|"
+        r"mrsd\.Diagram|SAFE description|sequence module|str to mapping|"
+        r"[0-9.]+|dict\{str|golden_order|PARTITION_SHIFTS|gre2D_sequence|"
+        r"triggered_starts|prospective_starts|_caipirinha_mask|"
+        r"pypulseq\.opts\.Opts)",
+    ),
+    (r"py:(func|obj|meth|attr)", r"pypulseq\..*"),
+]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),

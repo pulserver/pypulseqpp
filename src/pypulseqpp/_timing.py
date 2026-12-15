@@ -128,8 +128,8 @@ def round_to_raster(value_s: float, raster_s: float) -> float:
     """Round seconds to the nearest multiple of ``raster_s``, with ties to even.
 
     ``raster_s`` is a raster period in seconds, such as
-    :attr:`pypulseqpp.Opts.grad_raster_time` or
-    :attr:`pypulseqpp.Opts.block_duration_raster`.
+    ``Opts.grad_raster_time`` or
+    ``Opts.block_duration_raster``.
 
     Parameters
     ----------

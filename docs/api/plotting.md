@@ -1,11 +1,13 @@
 # Plotting
 
 Figures of a sequence, of its ADC sampling locations in k-space and of its RF
-pulses. Each figure is a function of the object it draws. {func}`plot` and
-{func}`paper_plot` are also {class}`pypulseqpp.Sequence` methods, for scripts
+pulses. Each figure is a function of the object it draws. {func}`~pypulseqpp.plot.plot` and
+{func}`~pypulseqpp.plot.paper_plot` are also {class}`pypulseqpp.Sequence` methods, for scripts
 written against upstream PyPulseq; the other figures are functions only.
 
 ```{eval-rst}
+.. py:module:: pypulseqpp.plot
+
 .. currentmodule:: pypulseqpp.plot
 ```
 
