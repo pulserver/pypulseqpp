@@ -126,24 +126,18 @@ An explanation starts from the concept, introduces standard terminology
 instead of avoiding it, and states mechanisms, consequences and trade-offs
 explicitly. Layout, in order:
 
-1. **Title**, the field's name for the subject.
-2. **TL;DR**, at most three one-line bullets stating what the page establishes
-   (omitted when the page has one `##` section; landing, API and example pages
-   have none).
-3. **Opening**, two to four sentences giving the mental model.
-4. **Background**, the concept taught from first principles to a reader who has
-   not met it: definitions, the physical or mathematical mechanism, equations
-   and a figure or worked case where they help, and how the topic enters a
-   pulse sequence. It uses standard terminology, introduced when first used, and
-   is as long as the teaching needs.
-5. **Capabilities**, one bold line per capability, each with a toggle naming
-   its code and the tests that hold it, in the words of the test names.
-6. **Division of responsibility**, what another layer owns: the scanner,
-   PyPulseq, pulserver.
-7. **Method**, one figure drawn at build time and at most three short
-   subsections, ending with a link to the page's counterpart under
-   `internals/`.
-8. **Examples**, links to the lessons, Tours and pages that run it.
+1. **Title**, the field's name for the subject. The index page is a bare
+   toctree.
+2. **Opening**, two to four sentences: the physical or numerical problem and
+   what the page derives. Terms are defined before first use.
+3. **Concept sections** in teaching order: the physical picture, definitions and
+   notation, the model with its equations, a worked example small enough to
+   follow by hand, extensions and limits, and the conventions of the package
+   (axes, units, signs, ranges). Every equation is followed by its symbols with
+   units; a figure replaces a paragraph and is drawn by a script in the
+   repository, in a light and a dark variant.
+4. **Pointer boxes**, one `note` naming the API objects and one `tip` naming
+   the gallery example; nothing else links outward from the body.
 
 Long rules, formulas, tables and derivations go to `internals/`. No fact is
 stated twice on a page, and a plot replaces the prose it would repeat. The
@@ -229,8 +223,8 @@ successful build shows only that the pages render.
   parameters not under study held fixed?
 - Course and Tours: does a Course lesson state its objectives and follow the
   previous one; does a Tour state its objective and prerequisites?
-- Explanation: does it follow the layout, and does every toggle name real code
-  and tests?
+- Explanation: does it follow the layout, define every symbol and name each
+  concept in its headings?
 - Is anything personified, narrated, promotional or worded to be noticed?
 - Would removing a sentence lose scientific, API or procedural information?
 

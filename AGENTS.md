@@ -379,11 +379,10 @@ notebook into the built site under `_colab/` with a note and a `%pip install`
 cell in front; the notebook the page offers for download is left as
 sphinx-gallery writes it. A section whose scripts import more than
 `pypulseqpp[plot]` and matplotlib lists the packages in `SECTION_PACKAGES`.
-An explanation page with more than one `##` section opens with a TL;DR
-admonition (```` ```{admonition} TL;DR ```` with `:class: tldr`) directly
-under its title; a page with a single section may omit it, and landing, API
-and example pages have none. `tests/test_docs_explanations.py` holds the
-TL;DR and Colab conventions; `tests/test_docs_navigation.py` holds the order of
+An explanation page opens with its title and a short opening, teaches in concept
+sections, and carries no TL;DR; the index is a bare toctree.
+`tests/test_docs_explanations.py` holds that layout and the Colab conventions;
+`tests/test_docs_navigation.py` holds the order of
 the six top-level sections and the Course and Tours tables of the Examples
 landing page.
 

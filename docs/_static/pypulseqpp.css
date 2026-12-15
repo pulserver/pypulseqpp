@@ -74,3 +74,21 @@ div.highlight-text .copybtn {
 .bd-article .capabilities li > p {
   text-align: left;
 }
+
+/* Body text is justified; headings, code, tables, equations and captions stay
+   left-aligned. */
+.bd-article p,
+.bd-article li {
+  text-align: justify;
+  hyphens: auto;
+}
+.bd-article table p,
+.bd-article table li,
+.bd-article figcaption p,
+.bd-article .caption-text,
+.bd-article .math,
+.bd-article .admonition-title,
+.bd-article dt {
+  text-align: left;
+  hyphens: manual;
+}

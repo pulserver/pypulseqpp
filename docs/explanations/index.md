@@ -1,19 +1,7 @@
 # Explanations
 
-| Page | Contents |
-| --- | --- |
-| {doc}`pulseq-file` | The `.seq` format: storage, deduplication, signatures and rasters |
-| {doc}`cpp-core` | The PyPulseq-compatible facade over the C++ core |
-| {doc}`rf-and-gradient-design` | SLR, adiabatic, Bloch-Siegert and pTx pulses; Bloch simulation; gradients from a k-space path |
-| {doc}`sequence-modules` | Sequence modules, sequence functions and protocols |
-| {doc}`sampling-and-ordering` | Undersampling masks, view ordering, golden angles and RF spoiling schedules |
-| {doc}`sequence-analysis` | Waveforms, k-space, repetition detection, RF power and FOV transforms |
-| {doc}`safety-checks` | Gradient, PNS, mechanical-resonance, acoustic and SAR checks |
-
-See also: {doc}`internals <../developer-guide/internals/index>`, the rules and derivations behind each page.
-
 ```{toctree}
-:hidden:
+:maxdepth: 1
 
 pulseq-file
 cpp-core
