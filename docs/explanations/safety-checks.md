@@ -94,7 +94,6 @@ For the checks below, the excitation of {doc}`rf-and-gradient-design` and the re
 ...         seq.add_block(gx, adc)
 ...         seq.add_block(pp.make_delay(12.9e-3))
 ...     return seq
-
 ```
 :::
 
@@ -107,7 +106,6 @@ In the running example the largest gradient is the slice rephaser, and it plays 
 True z 2 30.5 mT/m
 >>> print(f"vector {report.vector.value / 42.576e3:.1f} mT/m, limit {report.limit / 42.576e3:.1f} mT/m")
 vector 33.1 mT/m, limit 32.0 mT/m
-
 ```
 
 - The check passes: the largest per-axis value is the rephaser on $z$ in block 2, 30.5 mT/m.

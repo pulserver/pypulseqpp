@@ -14,7 +14,6 @@ The same call from Python:
 >>> from pypulseqpp import sequences
 >>> seq = sequences.gre2D_sequence(n_x=64, n_y=64, n_slices=1)
 >>> signature = seq.write("gre_2d.seq")
-
 ```
 
 ## Options

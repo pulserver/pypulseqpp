@@ -104,7 +104,6 @@ The running example is a shipped sequence function, {func}`~pypulseqpp.sequences
 >>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)
 >>> print(seq.get_definition("TE"), seq.get_definition("TR"))
 [0.00334] [0.02]
-
 ```
 
 - The protocol is read from the signature and the docstring: the slice thickness carries its default and its unit without a separate table.

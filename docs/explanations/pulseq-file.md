@@ -34,7 +34,6 @@ The excitation of {doc}`rf-and-gradient-design` and the readout of {doc}`sequenc
 ...         seq.add_block(gx, adc)
 ...         seq.add_block(pp.make_delay(12.9e-3))
 ...     return seq
-
 ```
 :::
 
@@ -256,7 +255,6 @@ The first two lines of the running example, written to a file, and three of its 
 >>> section("ADC")
 [ADC]
 1 128 30000 40 0 0 0 0 0
-
 ```
 
 Read column by column:

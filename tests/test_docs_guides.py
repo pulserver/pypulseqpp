@@ -1,6 +1,7 @@
 """Executable snippets in the user guide and the explanations run as written."""
 
 import doctest
+import re
 from pathlib import Path
 
 import pytest
@@ -20,10 +21,11 @@ def test_a_guide_runs_as_it_is_written(guide, monkeypatch, tmp_path):
     """A guide that cannot be followed literally is a guide that is wrong."""
     monkeypatch.setenv("MPLBACKEND", "Agg")
     monkeypatch.chdir(tmp_path)
-    failures, _ = doctest.testfile(
-        str(guide),
-        module_relative=False,
-        optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE,
-        verbose=False,
+    # A closing code fence ends an example's expected output.
+    text = re.sub(r"^```\s*$", "", guide.read_text(encoding="utf-8"), flags=re.M)
+    test = doctest.DocTestParser().get_doctest(text, {}, guide.stem, str(guide), 0)
+    runner = doctest.DocTestRunner(
+        optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE, verbose=False
     )
+    failures, _ = runner.run(test)
     assert not failures

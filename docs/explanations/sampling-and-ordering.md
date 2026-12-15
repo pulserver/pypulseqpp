@@ -52,7 +52,6 @@ Take $n = 16$ lines, $R = 2$ and 4 calibration lines. The k-space centre is line
 >>> import pypulseqpp as pp
 >>> pp.make_cartesian_axis_sampling(16, 2, 4)
 ([6, 7, 8, 9], [0, 2, 4, 10, 12, 14])
-
 ```
 
 The odd lines 1, 3, 5, 11, 13 and 15 are not acquired; lines 7 and 9 are, through the calibration block. The support has 10 views, an effective acceleration of 16/10 = 1.6 on the whole axis.
@@ -85,7 +84,6 @@ The same routine applied to the 128 lines of the running example, with twofold a
 24 52 52 75 [0, 2, 4, 6]
 >>> print(f"{(len(calibration) + len(lattice)) * 20e-3:.2f} s per slice")
 1.52 s per slice
-
 ```
 
 - The calibration block covers lines 52 to 75 around the centre line 64, and the lattice takes every second line outside it.
@@ -209,7 +207,6 @@ For the running example, the schedule is computed once before the loop and each 
 >>> phases = pp.make_rf_spoiling_schedule(5)
 >>> print(np.round(np.rad2deg(phases), 1))
 [  0.   0. 117. 351. 342.]
-
 ```
 
 - The loop sets `rf.phase_offset` and `adc.phase_offset` to the same entry, so the receiver follows the transmitter.

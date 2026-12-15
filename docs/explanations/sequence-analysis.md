@@ -17,7 +17,6 @@ The excitation of {doc}`rf-and-gradient-design`:
 ...     apodization=0.5, time_bw_product=4, delay=system.rf_dead_time,
 ...     system=system, use="excitation", return_gz=True,
 ... )
-
 ```
 :::
 
@@ -85,7 +84,6 @@ Receiver bandwidth is $1/\Delta t$ and bandwidth per pixel is $1/(N\,\Delta t)$.
 >>> adc = pp.make_adc(n, dwell=dwell, delay=gx.rise_time, system=system)
 >>> print(f"dwell {1e6 * dwell:.0f} us, G = {gx.amplitude:.0f} Hz/m = {gx.amplitude / 42.576e3:.2f} mT/m")
 dwell 30 us, G = 151515 Hz/m = 3.56 mT/m
-
 ```
 
 - 26 µs was asked for; `calc_adc_timing` returns the nearest dwell at or above it that both the ADC and the gradient raster admit, 30 µs.
@@ -118,7 +116,6 @@ The prewinder moves k-space to the start of the line, $-\tfrac12$ of the readout
 >>> t_adc, t_rf = seq.adc_times()[0], seq.rf_times()[0]
 >>> print(f"{1e3 * (t_adc[63] - t_rf[0]):.3f} ms, {1e3 * (t_adc[64] - t_rf[0]):.3f} ms")
 4.025 ms, 4.055 ms
-
 ```
 
 - The first line lies at $k_y = -\tfrac{N}{2}\Delta k = -290.9$ 1/m; the second, played with a phase-encoding scale of 0, at $k_y = 0$.
@@ -209,7 +206,6 @@ For the two lines of the worked example, the four blocks of one line form the re
 ```pycon
 >>> print(seq.repetition(), f"{seq.duration()[0]:.2f} s")
 (4, 1) 0.04 s
-
 ```
 
 ## RF energy and power

@@ -15,7 +15,6 @@ Every explanation page follows one scan, the RF-spoiled 2D gradient echo of {doc
 ... )
 >>> print(f"{system.max_grad:.0f} Hz/m, {system.max_slew:.3g} Hz/m/s")
 1362432 Hz/m, 5.53e+09 Hz/m/s
-
 ```
 
 - Pulseq states a gradient as the frequency offset it adds per metre, so 32 mT/m is $32\times10^{-3}\cdot42.576\times10^{6}=1\,362\,432$ Hz/m.
@@ -112,7 +111,6 @@ Where:
 G = 400000 Hz/m, flat area 800 1/m, ramps 80 us
 >>> print(f"rephaser {gz_reph.area:.0f} 1/m at {gz_reph.amplitude / 42.576e3:.1f} mT/m")
 rephaser -416 1/m at -30.5 mT/m
-
 ```
 
 - The selection gradient follows from the bandwidth and the slice thickness, as the equation above states.
