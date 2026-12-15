@@ -299,6 +299,8 @@ _SAMPLING = {
         "calc_tiny_golden_angles",
         "calc_uniform_angles",
     ),
+    "_busse": ("select_busse_centre_echo",),
+    "_busse_opt": ("fit_busse_schedule",),
     "_epi": ("make_epi_shot_offsets",),
     "_fse_contrast": ("calc_fse_effective_te",),
     "_masks": (
@@ -317,7 +319,6 @@ _SAMPLING = {
         "make_shuffling_order",
         "make_traversal_order",
     ),
-    "_pd": ("make_pd_schedule", "make_pd_target_schedule"),
     "_schedules": (
         "make_busse_schedule",
         "make_phase_cycling_schedule",

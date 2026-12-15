@@ -162,7 +162,7 @@ def test_control_fit_preserves_selected_effective_te():
 
 def test_a_short_tr_fit_converges_with_its_maximum_at_most_the_prescribed():
     pytest.importorskip("blochsim.simulators")
-    from pypulseqpp._busse_opt import optimize_controls
+    from pypulseqpp._busse_opt import _optimize_controls as optimize_controls
 
     module = sequences.fse3D_sequence
     shape = (192, 160)

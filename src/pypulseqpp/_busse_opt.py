@@ -9,7 +9,7 @@ from scipy.optimize import minimize
 from scipy.sparse import csr_matrix
 from scipy.spatial import Delaunay, cKDTree
 
-from ._busse import _schedule_slopes
+from ._busse import _integer, _schedule_slopes
 from ._fse_contrast import _effective_te_slopes
 
 
@@ -190,7 +190,7 @@ _GAP_DEG = 5.0
 _CONTRAST_LOSS = 0.045
 
 
-def optimize_controls(
+def _optimize_controls(
     length,
     *,
     minimum_flip_angle,
@@ -355,3 +355,133 @@ def optimize_controls(
                 f"Busse control optimization did not converge: {result.message}"
             )
         return final[4].copy()
+
+
+def fit_busse_schedule(
+    length: int,
+    *,
+    echo_map: np.ndarray,
+    echo_spacing: float,
+    first_echo_time: float,
+    repetition_time: float,
+    t1: tuple[float, ...],
+    t2: tuple[float, ...],
+    b1_scales: tuple[float, ...],
+    contrast_pair: tuple[int, int],
+    minimum_flip_angle: float = np.deg2rad(25.0),
+    centre_flip_angle: float = np.deg2rad(70.0),
+    maximum_flip_angle: float = np.deg2rad(120.0),
+    centre_echo: int | None = None,
+    startup_echoes: int = 6,
+    initial_decay: float = 1.3,
+    effective_te: float | None = None,
+) -> np.ndarray:
+    """Fit a Busse train's angle controls for low RF energy and a narrow point-spread function.
+
+    The objective is the train's RF energy plus the mean RMS radius of the
+    point-spread function the view order ``echo_map`` gives over the tissue
+    and B1 ensemble, each relative to the prescribed train's, by forward EPG
+    differentiated with blochsim. Each control moves at most 20 degrees from
+    its prescription, the maximum only down. The fit holds the centre echo's
+    contrast-equivalent TE within the smaller of 0.1 ms and 5 % of the echo
+    spacing of ``effective_te`` (the prescribed train's where ``None``), the
+    RF energy within the prescribed train's, and the magnitude of each B1
+    case's signed contrast at the centre echo within 4.5 % of the prescribed
+    train's. The startup count, centre echo and initial decay stay fixed.
+
+    Parameters
+    ----------
+    length : int
+        Total number of refocusing pulses, including startup pulses.
+    echo_map : numpy.ndarray
+        Echo index of each sampled view, shape ``(n_y, n_z)``; ``-1`` where
+        a view is not sampled.
+    echo_spacing : float
+        Echo spacing (s).
+    first_echo_time : float
+        Time of the first echo (s).
+    repetition_time : float
+        Repetition time of one train (s).
+    t1, t2 : tuple of float
+        Longitudinal and transverse relaxation times (s) of each tissue.
+    b1_scales : tuple of float
+        Transmit scale factors of the B1 cases.
+    contrast_pair : tuple of int
+        Indices into ``t1`` and ``t2`` of the brighter and the darker tissue
+        whose signed contrast the fit preserves.
+    minimum_flip_angle : float, default=np.deg2rad(25.0)
+        Prescribed minimum refocusing angle (rad).
+    centre_flip_angle : float, default=np.deg2rad(70.0)
+        Prescribed angle at ``centre_echo`` (rad).
+    maximum_flip_angle : float, default=np.deg2rad(120.0)
+        Prescribed first and final angle (rad).
+    centre_echo : int | None, default=None
+        Zero-based pulse index of the centre echo, counting startup pulses.
+        ``None`` is the middle of the acquired echoes.
+    startup_echoes : int, default=6
+        Leading unacquired pulses.
+    initial_decay : float, default=1.3
+        Initial exponential time constant (echoes).
+    effective_te : float | None, default=None
+        Contrast-equivalent TE (s) to hold at the centre echo.
+
+    Returns
+    -------
+    numpy.ndarray
+        Refocusing angles (rad), shape ``(length,)``, including startup.
+
+    Raises
+    ------
+    ValueError
+        If the fit does not converge or the prescribed contrast is not finite.
+    ImportError
+        If blochsim is not installed.
+
+    See Also
+    --------
+    make_busse_schedule : the prescribed train the fit starts from.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> echo_map = np.arange(10)[:, None] * np.ones((1, 8), dtype=np.int32)
+    >>> angles = pp.fit_busse_schedule(
+    ...     16,
+    ...     echo_map=echo_map,
+    ...     echo_spacing=5e-3,
+    ...     first_echo_time=5e-3,
+    ...     repetition_time=0.5,
+    ...     t1=(1.2, 1.4, 3.6),
+    ...     t2=(0.035, 0.03, 0.25),
+    ...     b1_scales=(1.0,),
+    ...     contrast_pair=(2, 0),
+    ...     startup_echoes=6,
+    ... )
+    >>> angles.shape
+    (16,)
+    """
+    startup = _integer(startup_echoes, "startup_echoes")
+    centre = (
+        startup + (length - startup - 1) // 2
+        if centre_echo is None
+        else _integer(centre_echo, "centre_echo")
+    )
+    return _optimize_controls(
+        length,
+        minimum_flip_angle=minimum_flip_angle,
+        centre_flip_angle=centre_flip_angle,
+        maximum_flip_angle=maximum_flip_angle,
+        centre_echo=centre,
+        startup_echoes=startup,
+        initial_decay=initial_decay,
+        esp=echo_spacing,
+        first_echo_time=first_echo_time,
+        tr=repetition_time,
+        echo_map=echo_map,
+        t1_ms=tuple(1e3 * value for value in t1),
+        t2_ms=tuple(1e3 * value for value in t2),
+        b1_scales=b1_scales,
+        contrast_pair=contrast_pair,
+        effective_te=effective_te,
+    )

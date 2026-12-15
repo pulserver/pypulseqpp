@@ -99,7 +99,7 @@ def test_the_busse_fit_keeps_the_family_and_effective_te_and_lowers_energy_plus_
 ):
     torch = pytest.importorskip("torch")
     simulators = pytest.importorskip("blochsim.simulators")
-    from pypulseqpp._busse_opt import optimize_controls, psf_weights
+    from pypulseqpp._busse_opt import _optimize_controls as optimize_controls, psf_weights
 
     module = sequences.fse3D_sequence
     acquired = 40
