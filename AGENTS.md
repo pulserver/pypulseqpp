@@ -62,10 +62,10 @@ resolve, the installed API is right and this table is wrong: fix the table.
 | Non-Cartesian onto the grid | `bt.tools.igrog(kspace, traj, shape, calib)`, then `bt.linop.CartesianSense` |
 | SENSE encoding | `bt.linop.CartesianSense(maps, image_shape, pattern)`, `bt.linop.NoncartesianSense`, `bt.linop.WaveSense` |
 | Off-resonance in the model | `bt.linop.FieldCorrected(encoding, field_map, readout_time, method="svd")`; field from phase `bt.tools.field_map_from_phase` |
-| CG and other solvers | `bt.optim.cg(y, A, lambda_)` or `bt.optim.CG(...)`; `bt.optim.ADMM`, `FISTA`, `IST`, `PRIDU`, `POCS` / `bt.optim.pocs`; step size `bt.optim.maxeigen` |
+| CG and other solvers | `bt.optim.cg(y, A, lambda_, maxiter=n)`; `bt.optim.fista(y, A, term, maxiter=n)`, `bt.optim.admm`, `ist`, `pridu`, `pocs`; step size `bt.optim.maxeigen` |
 | Regularised SENSE (PICS) | `bt.apps.pics(kspace, maps, regularizers=[...])` with `bt.priors.Wavelet`, `TotalVariation`, `TotalGeneralizedVariation`, `LocallyLowRank`; `bt.apps.pocsense` |
 | Noise prewhitening | `bt.tools.whiten(kspace, noise)` |
-| Coil compression (SVD / geometric) | `bt.tools.cc(calib, p=8, M=True, G=True)` for the matrix, `bt.tools.ccapply(kspace, matrix, p=8, G=True)` to apply it (`S=True` for SVD) |
+| Coil compression (SVD / geometric) | `bt.tools.cc(calib, channels=8, matrix=True, geometric=True)` for the matrix, `bt.tools.ccapply(kspace, matrix, channels=8, geometric=True)` to apply it (`svd=True` for SVD) |
 | Field-of-view rejection before compression | `bt.tools.rovir_fov(kspace, traj, coils)` (non-Cartesian), `bt.tools.rovir` |
 | Coil maps | `bt.apps.nlinv_maps(kspace, traj, size=24)` (default choice), `bt.tools.nlinv`; ESPIRiT `bt.tools.ecalib`; Walsh `bt.tools.walsh` |
 | Coil combination | `bt.rss(x, axes)` |
@@ -76,10 +76,10 @@ resolve, the installed API is right and this table is wrong: fix the table.
 | Shift and registration | `bt.tools.estimate_shift`, `bt.tools.fovshift`, `bt.tools.register_affine`, `bt.tools.register_nonrigid`, `bt.tools.warp` |
 | Image metrics | `bt.tools.nrmse`, `bt.tools.ssim`, `bt.tools.psnr`, `bt.tools.mse` |
 | Model-based reconstruction | `bt.apps.moba`, `bt.apps.mobafit`, `bt.nlop.*`, `bt.nlop.irgnm` |
-| Closed-form and EPG signals | `bs.spgr_sim`, `bs.bssfp_sim`, `bs.fse_sim`, `bs.mprage_sim`, `bs.mp2rage_sim`, `bs.mrf_sim` |
+| Closed-form and EPG signals | `bs.simulate(bs.simulators.SPGRSimulator(), diff=None, **values)`, likewise `bSSFPSimulator`, `FSESimulator`, `MPRAGESimulator`, `MP2RAGESimulator`, `MRFSimulator` |
 | Sequence models | `bs.simulators.SPGRSimulator`, `FSESimulator`, `MPRAGESimulator`, `MOLLISimulator`, ...; any sequence through `bs.Simulator.from_pulseq` / `from_description` |
 | Derivatives of a signal | `Simulator.jacobian(diff, **tissue)` (autograd; never finite differences) |
-| RF pulse rotation | `bs.compose_spinor(drive, turn_z)` (Cayley-Klein pair) |
+| RF pulse rotation | `bs.sequence.compose_spinor(drive, turn_z)` (Cayley-Klein pair) |
 | Temporal subspace | `bs.Subspace.fit(signals, rank)`, then `.project`, `.expand` |
 | Dictionary matching | `bs.estimators.DictionaryMatcher(acquisition, ...)` |
 | Parameter estimation (PERK) | `bs.estimators.PERK(acquisition, ...)`; one unknown from a monotonic curve `bs.estimators.LookupTable` |
