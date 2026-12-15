@@ -1,11 +1,42 @@
-# Pulseq file format
+# Pulseq file
 
-A scanner plays an MR pulse sequence as waveforms on a few hardware channels,
-and a design has to reach it as a finite table of numbers. The Pulseq file is
-that table: a list of blocks, the events they play and the sample shapes those
-events scale. This page derives what the table holds, how an echo time, a
-repetition time and a receiver bandwidth are read from it, and why every time
-in it lies on a raster.
+The running example is a loop of 512 blocks. A scanner plays it as waveforms on a few hardware channels, and the design has to reach it as a finite table of numbers. The Pulseq file is that table: a list of blocks, the events they play and the sample shapes those events scale. This page derives what the table holds, how an echo time, a repetition time and a receiver bandwidth are read from it, and why every time in it lies on a raster.
+
+:::{admonition} The scan so far
+The excitation of {doc}`rf-and-gradient-design` and the readout of {doc}`sequence-analysis`, with the repetition time filled to 20 ms:
+
+```pycon
+>>> import numpy as np
+>>> import pypulseqpp as pp
+>>> system = pp.Opts(
+...     max_grad=32, grad_unit="mT/m", max_slew=130, slew_unit="T/m/s",
+...     rf_dead_time=100e-6, rf_ringdown_time=20e-6, adc_dead_time=10e-6,
+... )
+>>> rf, gz, gz_reph = pp.make_sinc_pulse(
+...     flip_angle=np.deg2rad(12), duration=2e-3, slice_thickness=5e-3,
+...     apodization=0.5, time_bw_product=4, delay=system.rf_dead_time,
+...     system=system, use="excitation", return_gz=True,
+... )
+>>> fov, n = 220e-3, 128
+>>> dwell, readout_time = pp.calc_adc_timing(
+...     n, 26e-6, grad_raster_time=system.grad_raster_time,
+...     adc_raster_time=system.adc_raster_time,
+... )
+>>> gx = pp.make_trapezoid("x", flat_area=n / fov, flat_time=readout_time, system=system)
+>>> adc = pp.make_adc(n, dwell=dwell, delay=gx.rise_time, system=system)
+>>> gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
+>>> gy_pre = pp.make_trapezoid("y", area=n / 2 / fov, duration=1e-3, system=system)
+>>> def gradient_echo(steps):
+...     seq = pp.Sequence(system)
+...     for step in steps:
+...         seq.add_block(rf, gz)
+...         seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
+...         seq.add_block(gx, adc)
+...         seq.add_block(pp.make_delay(12.9e-3))
+...     return seq
+
+```
+:::
 
 ## Blocks and channels
 
@@ -193,82 +224,59 @@ The four levels are the four values $\gcd(N, r)$ takes for $r = 10$; a request
 is met only where the ceiling reaches it.
 ```
 
-## Worked example: one gradient-echo repetition
+## Worked example: the block table of the running example
 
-A two-dimensional gradient echo of 64 samples at a field of view of 0.2 m,
-with a 90 degree block pulse of 1 ms, a slice-select gradient of 10 mT/m and a
-readout bandwidth of 50 kHz, is four blocks. The numbers follow by hand and are
-the ones {class}`~pypulseqpp.Sequence` writes.
+The first two lines of the running example, written to a file, and three of its sections:
+
+```pycon
+>>> seq = gradient_echo([-1.0, 0.0])
+>>> signature = seq.write("gre.seq")
+>>> text = open("gre.seq").read()
+>>> def section(name):
+...     start = text.index(f"[{name}]")
+...     print(text[start : text.index("\n\n", start)])
+>>> section("BLOCKS")
+[BLOCKS]
+1 109   1   0   0   1  0  0
+2  50   0   2   3   4  0  0
+3 196   0   5   0   0  1  0
+4 645   0   0   0   0  0  0
+5 109   1   0   0   1  0  0
+6  50   0   2   6   4  0  0
+7 196   0   5   0   0  1  0
+8 645   0   0   0   0  0  0
+>>> section("TRAP")
+[TRAP]
+ 1       400000  80 2000  80  20
+ 2      -386762 240  520 240   0
+ 3      -382775 240  520 240   0
+ 4     -1.3e+06 240   80 240   0
+ 5       151515  40 3840  40   0
+ 6            0 240  520 240   0
+>>> section("ADC")
+[ADC]
+1 128 30000 40 0 0 0 0 0
+
+```
+
+Read column by column:
+
+- **Durations.** The second column counts ticks of the 20 µs block raster: 109, 50, 196 and 645 ticks are 2.18, 1.00, 3.92 and 12.90 ms. Their sum, 1000 ticks, is the repetition time of 20 ms.
+- **Events.** Each block names at most one event per channel by library id, 0 for none. Block 1 plays RF event 1 with trapezoid 1 on $z$, the slice gradient of 400 000 Hz/m with 80 µs ramps around a 2000 µs flat top and a 20 µs delay, which places it under the RF dead time.
+- **Shared events.** Blocks 2 and 6 differ only in their GY id: trapezoid 3 is the phase encoder scaled by $-1$, trapezoid 6 the same encoder at zero amplitude. Every other event of the second line reuses the rows of the first.
+- **Readout.** ADC event 1 has 128 samples of 30 000 ns after a 40 µs delay, the end of the readout ramp of trapezoid 5.
+- **Echo time.** The RF centre is at 0.1 + 1.0 = 1.1 ms into block 1. The readout reaches the origin 40 µs + 64 × 30 µs = 1.96 ms into block 3, which starts at 3.18 ms: $T_E = 3.18 + 1.96 - 1.1 = 4.04$ ms, the value {doc}`sequence-analysis` found from the trajectory.
+
+The full scan of 128 lines has 512 blocks, one RF event, one ADC event and 132 trapezoids: 128 phase encoders and the four gradients every line shares.
 
 ```{figure} ../generated/figures/pulseq_file_worked_example.png
-The four blocks of one repetition, with the durations of the blocks above.
+The four blocks of one repetition of a gradient echo, with the durations of the blocks above.
 Block 2 outlasts its gradients and block 4 contains no event; the lengthening
 is $T_E$ and $T_R$. The arrow runs from the RF centre to the middle of the ADC
 window.
 ```
 
-**Block 1: excitation.** The block pulse lasts 1 ms and the flip angle is
-$\pi/2$, so $A = (\pi/2)/(2\pi \cdot 1\ \mathrm{ms}) = 250$ Hz, which is
-$250/42.576 = 5.87\ \mu\mathrm{T}$. The magnitude shape is constant, two
-samples of 1, and the phase shape is two zeros. The slice-select gradient of
-10 mT/m is $42.576\,\mathrm{MHz/T} \times 10\ \mathrm{mT/m} = 425\,760$ Hz/m,
-with 200 µs ramps around a 1000 µs flat top, so it lasts 1400 µs. The block
-lasts the longer of the pulse (1000 µs) and the gradient (1400 µs): $D_1 =
-1400\ \mu\mathrm{s}$, which is 70 ticks of the 20 µs block raster. The slice
-gradient has the area $425\,760 \times (1000 + 200)\ \mu\mathrm{s} = 510.9$ 1/m.
-
-**Block 2: rephasing and the echo-time delay.** The slice rephaser must undo
-half of that area, $-255.5$ 1/m. The readout prewinder undoes half of the
-readout trapezoid, whose area is $250\,000 \times (1280 + 40)\ \mu\mathrm{s} =
-330$ 1/m, so it has the area $-165$ 1/m. Both play in one millisecond, and a
-pure delay of 2000 µs is added to the block: $D_2 = 2000\ \mu\mathrm{s}$, 100
-ticks.
-
-**Block 3: readout.** The 64 samples cover $N/\mathrm{FOV} = 320$ 1/m with the
-flat top at $G = 320\ \mathrm{1/m} / (64 \times 20\ \mu\mathrm{s}) = 250\,000$
-Hz/m, which is 5.87 mT/m. A bandwidth of 50 kHz is a dwell of 20 µs, which
-$\Delta t_{\min} = 10\ \mu\mathrm{s}$ for 64 samples admits, so the window is
-$64 \times 20\ \mu\mathrm{s} = 1280\ \mu\mathrm{s}$. The ADC starts 40 µs into
-the block, after the ramp, and the block lasts $40 + 1280 + 40 = 1360\
-\mu\mathrm{s}$, 68 ticks.
-
-**Block 4: repetition-time delay.** A pure delay of 5000 µs, 250 ticks.
-
-The intervals follow from the sum. $T_R = 1400 + 2000 + 1360 + 5000 =
-9760\ \mu\mathrm{s}$, which the file records as `TotalDuration 0.00976`. The RF
-centre is at 500 µs and the window centre at $1400 + 2000 + 40 + 640 =
-4080\ \mu\mathrm{s}$, so $T_E = 3580\ \mu\mathrm{s}$. The echo falls where the
-k-space coordinate returns to zero: the prewinder contributes $-165$ 1/m, the
-readout ramp $+5$ 1/m and the first $640\ \mu\mathrm{s}$ of the flat top
-$+160$ 1/m, which is the window centre.
-
-Written to a file, the block table is
-
-```
-[BLOCKS]
-# NUM DUR RF  GX  GY  GZ  ADC  EXT
-1  70   1   0   0   1  0  0
-2 100   0   3   0   2  0  0
-3  68   0   4   0   0  1  0
-4 250   0   0   0   0  0  0
-```
-
-with one row in the RF library (`1 250 1 2 3 500 ... e`: amplitude 250 Hz, the
-shapes 1, 2 and 3, centre 500 µs, use `e` for excitation), one in the ADC
-library (`1 64 20000 40 ...`: 64 samples, a dwell of 20000 ns and a delay of
-40 µs), and a time shape `0 500` that spans the pulse in RF raster ticks. The
-sample times reported by `adc_times` run from 3.45 ms to 4.71 ms, centred on
-4.08 ms, and `rf_times` gives 0.5 ms, so the computed $T_E$ of 3.58 ms is the
-one read back.
-
-Repeating the repetition for four phase-encode lines, $k_y = \pm 0.5, \pm 1.5$
-in units of $1/\mathrm{FOV} = 5$ 1/m, gives sixteen blocks. The phase encoder is a
-trapezoid per line and the other events are shared, so the trapezoid library
-has eight rows: the slice gradient, its rephaser, the prewinder, the readout
-and four phase encoders. The RF, ADC and shape libraries stay at one row, one
-row and three shapes. Block 2 of the lines differs only in its GY id.
-
-## The repetition in a flat file
+## Repetition
 
 The file is a flat list. It has no loops, branches or nested blocks: a scan
 that repeats a readout for each of many phase-encoding lines is written as all
@@ -279,7 +287,7 @@ splitting each event into a *definition* (timing and shapes) and an *instance*
 (amplitude and offsets) gives every line the same sequence of block
 definitions. The *repetition* is the period of that sequence: the block count
 of one $T_R$ for a gradient echo, one shot for an echo-planar or spiral
-readout. The four-line example above has a repetition of four blocks that
+readout. The running example has a repetition of four blocks that
 starts at block 1, which {meth}`~pypulseqpp.Sequence.repetition` returns as
 `(4, 1)`; the SAR check averages over the repetitions it finds.
 
@@ -306,7 +314,7 @@ is sticky: it stays in force until it is set or incremented again, so a counter
 that advances every block costs one row where it changes. Other extensions
 carry rotations, triggers, RF shims and soft delays.
 
-## Conventions of the file
+## Conventions
 
 | Quantity | In the file | In the Python API |
 |---|---|---|
@@ -324,6 +332,10 @@ duration, event delay or dwell that is not a multiple of its raster is
 reported by `check_timing`. A gradient that ends at a nonzero amplitude
 before its block ends is reported as well, because the amplitude over the
 remaining interval is undefined.
+
+## From a file to a sequence function
+
+The file of the running example is correct, and it is also the end of a chain of arithmetic: the slice gradient from the bandwidth, the rephaser from the slice gradient, the prewinder from the readout, the delay from the echo and repetition times, all rounded to rasters. Every sequence repeats that chain for its own events, and a change of one parameter, the slice thickness or the matrix, has to propagate through all of it. {doc}`sequence-modules` packages the chain once.
 
 ```{note}
 API: {class}`~pypulseqpp.Sequence`, {meth}`~pypulseqpp.Sequence.add_block`, {meth}`~pypulseqpp.Sequence.write`, {meth}`~pypulseqpp.Sequence.check_timing`, {meth}`~pypulseqpp.Sequence.repetition`, {class}`~pypulseqpp.Opts`, {func}`~pypulseqpp.calc_adc_timing`, {class}`~pypulseqpp.io.SequenceLibraries`, {class}`~pypulseqpp.io.Shape`, {doc}`../api/sequence`. Rules and formulas: {doc}`../developer-guide/internals/pulseq-file`.
