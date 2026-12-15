@@ -1,10 +1,10 @@
 # Sampling and view order
 
-The running example acquires one line per repetition, so its duration is the number of lines times the repetition time. This page derives which lines can be left out and what the image loses when they are, how the order in which lines are played sets contrast, why golden-angle increments keep any window of radial spokes uniform, and why the RF phase changes from one repetition to the next. A *view* is one readout line (or spoke) of one encoding step, a *support* is the set of views acquired, and an *order* assigns each view of the support to a repetition, shot and echo.
+The gradient echo acquires one line per repetition, so its duration is the number of lines times the repetition time. This page derives which lines can be left out and what the image loses when they are, how the order in which lines are played sets contrast, why golden-angle increments keep any window of radial spokes uniform, and why the RF phase changes from one repetition to the next. A *view* is one readout line (or spoke) of one encoding step, a *support* is the set of views acquired, and an *order* assigns each view of the support to a repetition, shot and echo.
 
 ## K-space grid
 
-{doc}`sequence-analysis` places the samples of a readout in k-space. In a Cartesian acquisition the samples lie on a grid of $n_y \times n_z$ encoding steps: the readout gradient samples one line along $k_x$, and a phase-encoding gradient whose area is proportional to the step number selects the line. One line is one view, indexed by `LIN` for the phase-encoding step and `PAR` for the partition. Adjacent lines are $\Delta k = 1/\mathrm{FOV}$ apart along an encoding axis, with $\mathrm{FOV}$ the field of view (m) along it; for the running example $\Delta k = 4.55$ 1/m. The k-space centre, at index `(n_y // 2, n_z // 2)`, carries the lowest spatial frequencies, which set the image contrast and most of its signal-to-noise ratio; the outer views carry edges and fine detail.
+{doc}`sequence-analysis` places the samples of a readout in k-space. In a Cartesian acquisition the samples lie on a grid of $n_y \times n_z$ encoding steps: the readout gradient samples one line along $k_x$, and a phase-encoding gradient whose area is proportional to the step number selects the line. One line is one view, indexed by `LIN` for the phase-encoding step and `PAR` for the partition. Adjacent lines are $\Delta k = 1/\mathrm{FOV}$ apart along an encoding axis, with $\mathrm{FOV}$ the field of view (m) along it; for the gradient echo $\Delta k = 4.55$ 1/m. The k-space centre, at index `(n_y // 2, n_z // 2)`, carries the lowest spatial frequencies, which set the image contrast and most of its signal-to-noise ratio; the outer views carry edges and fine detail.
 
 ## Support and order
 
@@ -76,7 +76,7 @@ in the centric order; the adaptive radial order has the largest offsets at both
 ends of the train.
 ```
 
-The same routine applied to the 128 lines of the running example, with twofold acceleration and a calibration block of 24 lines:
+The same routine applied to 128 lines, with twofold acceleration and a calibration block of 24 lines:
 
 ```pycon
 >>> calibration, lattice = pp.make_cartesian_axis_sampling(128, 2, 24)
@@ -180,11 +180,11 @@ echo at which the adaptive radial order plays it with the centre at echo 4 of
 acquisition order.
 ```
 
-Whatever the support and the order, every repetition of the running example starts with the magnetisation the previous one left behind.
+Whatever the support and the order, every repetition of the gradient echo starts with the magnetisation the previous one left behind.
 
 ## RF spoiling
 
-When the repetition time is shorter than $T_2$, as the 20 ms of the running example is for most tissues, transverse magnetisation remains at the next excitation and forms echoes that contaminate the signal. Gradient spoiling dephases it within a voxel; RF spoiling additionally changes the RF phase from repetition to repetition so that the contributions of earlier repetitions do not add coherently. With the quadratic schedule the phase of the zero-based repetition $n$ is
+When the repetition time is shorter than $T_2$, as 20 ms is for most tissues, transverse magnetisation remains at the next excitation and forms echoes that contaminate the signal. Gradient spoiling dephases it within a voxel; RF spoiling additionally changes the RF phase from repetition to repetition so that the contributions of earlier repetitions do not add coherently. With the quadratic schedule the phase of the zero-based repetition $n$ is
 
 $$
 \varphi_n = \frac{n\,(n - 1)}{2}\,\Delta\varphi \bmod 2\pi,
@@ -200,7 +200,7 @@ The linear increment $\varphi_{n+1} - \varphi_n = n\,\Delta\varphi$ grows by $\D
 
 Balanced SSFP requires the opposite: the signal is brought to a steady state with a phase cycle, usually $(0, \pi)$, that alternates the RF phase by $\pi$ on each repetition and keeps the spin precession of consecutive repetitions in step. {func}`~pypulseqpp.make_phase_cycling_schedule` returns such a cycle.
 
-For the running example, the schedule is computed once before the loop and each repetition reads its entry:
+For the gradient echo, the schedule is computed once before the loop and each repetition reads its entry:
 
 ```pycon
 >>> import numpy as np
@@ -221,7 +221,7 @@ For the running example, the schedule is computed once before the loop and each 
 
 ## Wrapping up
 
-The running example is now a loop of 128 repetitions, each of four blocks, in which the phase-encoding amplitude, the RF phase and the ADC phase change from one repetition to the next and every other event repeats. The scanner needs all 512 blocks, in order, with the timing of each event fixed on its hardware clock. {doc}`pulseq-file` describes how a Pulseq file stores them.
+The gradient echo is now a loop of 128 repetitions, each of four blocks, in which the phase-encoding amplitude, the RF phase and the ADC phase change from one repetition to the next and every other event repeats. The scanner needs all 512 blocks, in order, with the timing of each event fixed on its hardware clock. {doc}`pulseq-file` describes how a Pulseq file stores them.
 
 ```{note}
 API: {func}`~pypulseqpp.make_cartesian_axis_sampling`, {func}`~pypulseqpp.make_cartesian_plane_sampling`, {func}`~pypulseqpp.make_linear_order`, {func}`~pypulseqpp.make_centric_order`, {func}`~pypulseqpp.make_radial_order`, {func}`~pypulseqpp.make_radial_adaptive_order`, {func}`~pypulseqpp.make_shuffling_order`, {func}`~pypulseqpp.make_loop_order`, {func}`~pypulseqpp.calc_golden_angles`, {func}`~pypulseqpp.calc_tiny_golden_angles`, {func}`~pypulseqpp.make_rf_spoiling_schedule`, {func}`~pypulseqpp.make_phase_cycling_schedule`, {doc}`../api/sampling`. Rules and formulas: {doc}`../developer-guide/internals/sampling-and-ordering`.

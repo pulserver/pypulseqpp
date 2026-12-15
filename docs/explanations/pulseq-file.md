@@ -1,8 +1,8 @@
 # Pulseq file
 
-The running example is a loop of 512 blocks. A scanner plays it as waveforms on a few hardware channels, and the design has to reach it as a finite table of numbers. The Pulseq file is that table: a list of blocks, the events they play and the sample shapes those events scale. This page derives what the table holds, how an echo time, a repetition time and a receiver bandwidth are read from it, and why every time in it lies on a raster.
+The gradient echo is a loop of 512 blocks. A scanner plays it as waveforms on a few hardware channels, and the design has to reach it as a finite table of numbers. The Pulseq file is that table: a list of blocks, the events they play and the sample shapes those events scale. This page derives what the table holds, how an echo time, a repetition time and a receiver bandwidth are read from it, and why every time in it lies on a raster.
 
-:::{admonition} The scan so far
+:::{admonition} Gradient-echo events
 The excitation of {doc}`rf-and-gradient-design` and the readout of {doc}`sequence-analysis`, with the repetition time filled to 20 ms:
 
 ```pycon
@@ -223,9 +223,9 @@ The four levels are the four values $\gcd(N, r)$ takes for $r = 10$; a request
 is met only where the ceiling reaches it.
 ```
 
-## Worked example: the block table of the running example
+## Worked example: a gradient-echo block table
 
-The first two lines of the running example, written to a file, and three of its sections:
+The first two lines of the gradient echo, written to a file, and three of its sections:
 
 ```pycon
 >>> seq = gradient_echo([-1.0, 0.0])
@@ -285,7 +285,7 @@ splitting each event into a *definition* (timing and shapes) and an *instance*
 (amplitude and offsets) gives every line the same sequence of block
 definitions. The *repetition* is the period of that sequence: the block count
 of one $T_R$ for a gradient echo, one shot for an echo-planar or spiral
-readout. The running example has a repetition of four blocks that
+readout. The gradient echo has a repetition of four blocks that
 starts at block 1, which {meth}`~pypulseqpp.Sequence.repetition` returns as
 `(4, 1)`; the SAR check averages over the repetitions it finds.
 
@@ -333,7 +333,7 @@ remaining interval is undefined.
 
 ## Wrapping up
 
-The file of the running example is correct, and it is also the end of a chain of arithmetic: the slice gradient from the bandwidth, the rephaser from the slice gradient, the prewinder from the readout, the delay from the echo and repetition times, all rounded to rasters. Every sequence repeats that chain for its own events, and a change of one parameter, the slice thickness or the matrix, has to propagate through all of it. {doc}`sequence-modules` packages the chain once.
+The file of the gradient echo is correct, and it is also the end of a chain of arithmetic: the slice gradient from the bandwidth, the rephaser from the slice gradient, the prewinder from the readout, the delay from the echo and repetition times, all rounded to rasters. Every sequence repeats that chain for its own events, and a change of one parameter, the slice thickness or the matrix, has to propagate through all of it. {doc}`sequence-modules` packages the chain once.
 
 ```{note}
 API: {class}`~pypulseqpp.Sequence`, {meth}`~pypulseqpp.Sequence.add_block`, {meth}`~pypulseqpp.Sequence.write`, {meth}`~pypulseqpp.Sequence.check_timing`, {meth}`~pypulseqpp.Sequence.repetition`, {class}`~pypulseqpp.Opts`, {func}`~pypulseqpp.calc_adc_timing`, {class}`~pypulseqpp.io.SequenceLibraries`, {class}`~pypulseqpp.io.Shape`, {doc}`../api/sequence`. Rules and formulas: {doc}`../developer-guide/internals/pulseq-file`.

@@ -1,6 +1,6 @@
 # C++ core
 
-The running example has 512 blocks, and every check of {doc}`safety-checks` reads all of them. A clinical protocol reaches far more. A PyPulseq script builds a sequence from Python objects, and a sequence of $10^{6}$ blocks, one per gradient raster step of a volumetric or non-Cartesian acquisition, makes the object count and the interpreted loops over it the limit of the workflow. pypulseqpp keeps the PyPulseq vocabulary and stores the sequence as tables in a compiled core. This page derives the size of that representation, the three ways an object model scales with the block count, and the two mechanisms, copy-on-write snapshots and an edit counter, that let arrays and derived results coexist with a design loop that keeps appending.
+The gradient echo has 512 blocks, and every check of {doc}`safety-checks` reads all of them. A clinical protocol reaches far more. A PyPulseq script builds a sequence from Python objects, and a sequence of $10^{6}$ blocks, one per gradient raster step of a volumetric or non-Cartesian acquisition, makes the object count and the interpreted loops over it the limit of the workflow. pypulseqpp keeps the PyPulseq vocabulary and stores the sequence as tables in a compiled core. This page derives the size of that representation, the three ways an object model scales with the block count, and the two mechanisms, copy-on-write snapshots and an edit counter, that let arrays and derived results coexist with a design loop that keeps appending.
 
 ## Sequence tables
 
@@ -108,7 +108,7 @@ Registration does not search for equal events, so the second repetition creates 
 The durations are $(1.4, 1, 1, 1.4, 1, 1)$ ms: the excitation block lasts as long as its pulse and slice-select gradient with their dead times. With this array held, rewriting the duration of block 1 to 2 ms writes into a copy of the durations ($r = 2$): the held array keeps $1.4$ ms for block 1, while the table reads $2$ ms. The write increments $e$ by one, so a recorded total duration is no longer current.
 
 ```{figure} ../generated/figures/block_table_and_snapshot.png
-Block table of the example as added (left) and after the libraries are collapsed (centre), shaded where an event is played. The identifiers of blocks 4 and 5 fall to those of blocks 1 and 2, which makes the repetition of three blocks visible in the table. Right: the durations array held before block 1 is rewritten (grey) is unchanged, while the table (blue) shows the new duration.
+Block table as added (left) and after the libraries are collapsed (centre), shaded where an event is played. The identifiers of blocks 4 and 5 fall to those of blocks 1 and 2, which makes the repetition of three blocks visible in the table. Right: the durations array held before block 1 is rewritten (grey) is unchanged, while the table (blue) shows the new duration.
 ```
 
 ## Limits

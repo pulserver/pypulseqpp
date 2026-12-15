@@ -1,8 +1,8 @@
 # Gradients and k-space
 
-The excited slice of the running example gives one signal, the sum of the magnetisation over the whole slice. To form an image, the sequence makes the phase of that magnetisation depend on position, with gradients, and samples the signal while the phase changes. This page derives where each sample lies in the spatial-frequency domain, k-space, and when the echo forms, then the quantities a sequence is judged on: repetition time, RF power and the phases a shifted field of view needs. A *gradient waveform* is the amplitude a gradient channel plays against time, and an *ADC event* is a window in which the receiver samples the signal.
+The excited slice of the gradient echo gives one signal, the sum of the magnetisation over the whole slice. To form an image, the sequence makes the phase of that magnetisation depend on position, with gradients, and samples the signal while the phase changes. This page derives where each sample lies in the spatial-frequency domain, k-space, and when the echo forms, then the quantities a sequence is judged on: repetition time, RF power and the phases a shifted field of view needs. A *gradient waveform* is the amplitude a gradient channel plays against time, and an *ADC event* is a window in which the receiver samples the signal.
 
-:::{admonition} The scan so far
+:::{admonition} Gradient-echo events
 The excitation of {doc}`rf-and-gradient-design`:
 
 ```pycon
@@ -71,7 +71,7 @@ Where:
 - $N$ is the number of samples.
 - $\Delta x$ is the pixel size, in m.
 
-Receiver bandwidth is $1/\Delta t$ and bandwidth per pixel is $1/(N\,\Delta t)$. For the running example, $N = 128$ samples over a 220 mm field of view give $\Delta k = 4.55$ 1/m and a readout spanning 582 1/m. The positions of the samples depend on the whole gradient history since the last excitation, not only on the readout gradient: a prewinder before the readout and any phase-encode step shift the line.
+Receiver bandwidth is $1/\Delta t$ and bandwidth per pixel is $1/(N\,\Delta t)$. For $N = 128$ samples over a 220 mm field of view give $\Delta k = 4.55$ 1/m and a readout spanning 582 1/m. The positions of the samples depend on the whole gradient history since the last excitation, not only on the readout gradient: a prewinder before the readout and any phase-encode step shift the line.
 
 ```pycon
 >>> fov, n = 220e-3, 128
@@ -92,7 +92,7 @@ dwell 30 us, G = 151515 Hz/m = 3.56 mT/m
 
 The readout alone moves k-space from its current position by 582 1/m. Without a gradient before it, the line would start at the origin and never cross it.
 
-## Worked example: two lines of the running example
+## Worked example: two gradient-echo lines
 
 The prewinder moves k-space to the start of the line, $-\tfrac12$ of the readout area, so the readout crosses the origin halfway. A phase-encoding gradient along $y$, played in the same block, selects the line $k_y = m\,\Delta k$; one trapezoid of the largest area, $\tfrac{N}{2}\Delta k$, is designed once and scaled by $m/(N/2)$ in each repetition. A delay fills the repetition to 20 ms.
 
@@ -120,7 +120,7 @@ The prewinder moves k-space to the start of the line, $-\tfrac12$ of the readout
 
 - The first line lies at $k_y = -\tfrac{N}{2}\Delta k = -290.9$ 1/m; the second, played with a phase-encoding scale of 0, at $k_y = 0$.
 - Samples are taken half a dwell into each interval, so the 128 samples run from $-288.6$ to $+288.6$ 1/m, $\Delta k$ apart, and the origin falls between samples 63 and 64 (0-based).
-- The echo is therefore centred 4.04 ms after the centre of the excitation, between the two samples `adc_echoes` reports: the echo time of the running example is 4.04 ms.
+- The echo is therefore centred 4.04 ms after the centre of the excitation, between the two samples `adc_echoes` reports: the echo time is 4.04 ms.
 
 The gradient echo cancels only the phase the gradients added. Static field offsets, from susceptibility and from $B_0$ inhomogeneity, keep dephasing the magnetisation through the echo, so the signal decays with $T_2^*$ rather than $T_2$. A refocusing pulse removes that dephasing.
 
@@ -290,7 +290,7 @@ Gradient amplitudes are in Hz/m and gradient areas and k-space in 1/m, in the lo
 
 ## Wrapping up
 
-Each repetition of the running example acquires one line, so the full 128 × 128 image takes $128 \times 20\ \mathrm{ms} = 2.56$ s for one slice, and a multi-slice or 3D version of the same scan multiplies that time. The repetition time is set by contrast and by $T_1$, not by the encoding, so the only way to shorten the scan is to acquire fewer lines. {doc}`sampling-and-ordering` decides which lines can be left out, and in which order the remaining ones are played.
+Each repetition of the gradient echo acquires one line, so the full 128 × 128 image takes $128 \times 20\ \mathrm{ms} = 2.56$ s for one slice, and a multi-slice or 3D version of the same scan multiplies that time. The repetition time is set by contrast and by $T_1$, not by the encoding, so the only way to shorten the scan is to acquire fewer lines. {doc}`sampling-and-ordering` decides which lines can be left out, and in which order the remaining ones are played.
 
 ```{note}
 API: {meth}`~pypulseqpp.Sequence.waveforms_and_times`, {meth}`~pypulseqpp.Sequence.adc_times`, {meth}`~pypulseqpp.Sequence.rf_times`, {meth}`~pypulseqpp.Sequence.calculate_kspace`, {meth}`~pypulseqpp.Sequence.adc_kspace`, {meth}`~pypulseqpp.Sequence.adc_echoes`, {meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.calc_rf_power`, {class}`~pypulseqpp.TransformFOV`, {doc}`../api/sequence`. Rules and formulas: {doc}`../developer-guide/internals/sequence-analysis`.

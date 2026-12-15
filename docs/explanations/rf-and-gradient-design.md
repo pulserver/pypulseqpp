@@ -2,9 +2,9 @@
 
 An MR scan starts by tipping the magnetisation of a chosen region away from $B_0$. This page derives how the envelope of an RF pulse and the gradient played under it decide which spins are tipped and by how much: the rotation produced by a hard pulse, slice selection and its rephasing, the Shinnar-Le Roux (SLR), adiabatic and multidimensional pulses, and the time-optimal gradient that traces a prescribed k-space path. A *hard pulse* is a rectangular RF pulse short enough that off-resonance acts as a small perturbation; a *selective* pulse is played under a gradient so that its profile maps to position.
 
-## The scan in a nutshell
+## A 2D gradient echo
 
-Every explanation page follows one scan, the RF-spoiled 2D gradient echo of {doc}`lesson 1 of the Course <../generated/gallery/01-course/01_first_gradient_echo>`. One repetition excites a 5 mm slice with a 12° pulse, encodes one line of k-space with a phase-encoding gradient, reads it out under a readout gradient, and waits for the rest of a 20 ms repetition time; 128 repetitions fill a 128 × 128 image of a 220 mm field of view. The scan is not ideal: it runs on a gradient system limited to 32 mT/m and 130 T/m/s, and its short repetition time leaves magnetisation behind from one repetition to the next.
+The numbers on these pages are those of the RF-spoiled 2D gradient echo of {doc}`lesson 1 of the Course <../generated/gallery/01-course/01_first_gradient_echo>`. One repetition excites a 5 mm slice with a 12° pulse, encodes one line of k-space with a phase-encoding gradient, reads it out under a readout gradient, and waits for the rest of a 20 ms repetition time; 128 repetitions fill a 128 × 128 image of a 220 mm field of view. It is not an ideal scan: it runs on a gradient system limited to 32 mT/m and 130 T/m/s, and its short repetition time leaves magnetisation behind from one repetition to the next.
 
 ```pycon
 >>> import numpy as np
@@ -53,7 +53,7 @@ Where:
 
 so 250 Hz held for 1 ms is a 90° flip ($2\pi\cdot250\cdot10^{-3}=\pi/2$). With off-resonance $\Delta f$ the axis tilts towards $z$ and the angle grows to $\varphi = 2\pi T\sqrt{b_1^2+\Delta f^2}$.
 
-A hard pulse rotates every spin inside the transmit coil by nearly the same angle. It has no spatial selectivity, and the running example needs a 5 mm slice.
+A hard pulse rotates every spin inside the transmit coil by nearly the same angle. It has no spatial selectivity, and a 2D gradient echo needs a 5 mm slice.
 
 ## Slice-selective excitation
 
@@ -99,7 +99,7 @@ Where:
 - $c\in[0,1]$ is the effective centre as a fraction of the pulse duration (`center_pos`), so $c=\tfrac12$ for a symmetric pulse.
 - $A_{\mathrm{fall}}$ is the area of the falling ramp of the selection gradient, in 1/m.
 
-### Worked example: the 5 mm slice of the running example
+### Worked example: a 5 mm slice
 
 ```pycon
 >>> rf, gz, gz_reph = pp.make_sinc_pulse(
@@ -296,7 +296,7 @@ A static *RF shim* applies one complex weight $w_c$ per channel to a common wave
 
 ## Wrapping up
 
-After the rephaser, the slice of the running example carries transverse magnetisation of uniform phase. All of it contributes to one signal: the excitation selects the slice but carries no information about position within it. {doc}`sequence-analysis` encodes that position with gradients.
+After the rephaser, the slice of the gradient echo carries transverse magnetisation of uniform phase. All of it contributes to one signal: the excitation selects the slice but carries no information about position within it. {doc}`sequence-analysis` encodes that position with gradients.
 
 ```{note}
 API: {func}`~pypulseqpp.make_slr_pulse`, {func}`~pypulseqpp.make_recursive_slr_pulses`, {func}`~pypulseqpp.make_sms_pulse`, {func}`~pypulseqpp.make_spsp_pulse`, {func}`~pypulseqpp.make_2d_selective_pulse`, {func}`~pypulseqpp.make_adiabatic_pulse`, {func}`~pypulseqpp.make_half_passages`, {func}`~pypulseqpp.make_bloch_siegert_pulse`, {func}`~pypulseqpp.sim_bloch`, {func}`~pypulseqpp.sim_rf`, {func}`~pypulseqpp.traj_to_grad`, {doc}`../api/rf`. Rules and formulas: {doc}`../developer-guide/internals/rf-and-gradient-design`.

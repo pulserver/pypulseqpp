@@ -1,6 +1,6 @@
 # Sequence modules and functions
 
-The running example was written as a loop over hand-designed events, and every number in its file followed from a few prescription parameters. An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
+The gradient echo was written as a loop over hand-designed events, and every number in its file followed from a few prescription parameters. An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
 
 ## Scan loop
 
@@ -92,7 +92,7 @@ A function returns a {class}`~pypulseqpp.Sequence`, or, when the scan has presca
 
 Prescription constraints are checked while the sequence is designed: an echo time shorter than the readout admits is refused. A value the design chooses, such as the shortest echo time for `te=None`, is written to the definitions, and prescribing the written value designs a sequence that writes the same one.
 
-The running example is a shipped sequence function, {func}`~pypulseqpp.sequences.gre2D_sequence`, whose defaults are the scan of the previous pages:
+The gradient echo is a shipped sequence function, {func}`~pypulseqpp.sequences.gre2D_sequence`, whose defaults are the scan of the previous pages:
 
 ```pycon
 >>> from pypulseqpp import sequences
@@ -133,7 +133,7 @@ A module fixes waveform and timing design and leaves the per-view encoding to th
 
 ## Wrapping up
 
-A sequence function turns a protocol into a file that plays: every event fits the system limits it was designed under, and every time lies on a raster. That is not the same as a file that may be played. The rephaser of the running example reaches 30.5 mT/m on one axis, and a rotated prescription combines axes; fast gradient switching can stimulate nerves; the RF deposits power in the patient. {doc}`safety-checks` evaluates these limits on the sequence as written.
+A sequence function turns a protocol into a file that plays: every event fits the system limits it was designed under, and every time lies on a raster. That is not the same as a file that may be played. The rephaser of the gradient echo reaches 30.5 mT/m on one axis, and a rotated prescription combines axes; fast gradient switching can stimulate nerves; the RF deposits power in the patient. {doc}`safety-checks` evaluates these limits on the sequence as written.
 
 ```{note}
 API: {class}`~pypulseqpp.sequences.SequenceModule`, {class}`~pypulseqpp.sequences.RfModule`, {class}`~pypulseqpp.sequences.SpatialSelectiveExcitation`, {class}`~pypulseqpp.sequences.InversionPreparation`, {class}`~pypulseqpp.sequences.T2Preparation`, {class}`~pypulseqpp.sequences.RadialStackReadout`, {func}`~pypulseqpp.sequences.protocol_parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`, {doc}`../api/modules`. Rules and formulas: {doc}`../developer-guide/internals/sequence-modules`.

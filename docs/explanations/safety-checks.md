@@ -1,6 +1,6 @@
 # Safety checks
 
-The running example plays as written: every event of its file fits the system limits it was designed under. Whether it may be played is a different question. A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that `pypulseqpp.safety` computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.
+The gradient echo plays as written: every event of its file fits the system limits it was designed under. Whether it may be played is a different question. A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that `pypulseqpp.safety` computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.
 
 ## Hardware and physiological limits
 
@@ -62,7 +62,7 @@ The limits are stated on the physical axes of the gradient coil, while a design 
 
 The amplitude and slew checks therefore read the waveforms after the rotations, and compare the per-axis peaks with the limit. The simultaneous vector magnitude $\max_t|\mathbf{G}(t)|$ is reported and not compared with a limit. It is smaller than the root-sum-square of the three axis peaks, because the axes peak at different times.
 
-:::{admonition} The scan so far
+:::{admonition} Gradient-echo events
 For the checks below, the excitation of {doc}`rf-and-gradient-design` and the readout of {doc}`sequence-analysis`, with the repetition time filled to 20 ms:
 
 ```pycon
@@ -97,7 +97,7 @@ For the checks below, the excitation of {doc}`rf-and-gradient-design` and the re
 ```
 :::
 
-In the running example the largest gradient is the slice rephaser, and it plays together with the readout prewinder and the phase encoder:
+In the gradient echo the largest gradient is the slice rephaser, and it plays together with the readout prewinder and the phase encoder:
 
 ```pycon
 >>> seq = gradient_echo(np.arange(-64, 64) / 64)
