@@ -1,18 +1,16 @@
 # Explanations
 
-These pages follow one scan from the first RF pulse to the file a scanner plays: the RF-spoiled 2D gradient echo of {doc}`Course lesson 1 <../generated/gallery/01-course/01_first_gradient_echo>`, with a 5 mm slice, a 220 mm field of view, a 128 × 128 matrix, a 12° flip angle and a 20 ms repetition time, on a gradient system limited to 32 mT/m and 130 T/m/s. Every page works on that scan with short snippets whose output is shown, and ends with the limitation that the next page resolves.
+Every page works on the RF-spoiled 2D gradient echo of {doc}`Course lesson 1 <../generated/gallery/01-course/01_first_gradient_echo>`: a 5 mm slice, a 220 mm field of view, a 128 × 128 matrix, a 12° flip angle and a 20 ms repetition time, on a gradient system limited to 32 mT/m and 130 T/m/s.
 
-The story runs in seven steps. A sinc pulse under a gradient tips the magnetisation of the slice, but carries no information about position within it. Gradients encode that position in k-space, one line per repetition, so the image takes 128 repetitions. Undersampling and view ordering decide which lines are played and when, and RF spoiling handles the magnetisation each repetition leaves behind. The resulting loop of 512 blocks is stored as a Pulseq file of blocks, events and shapes. Sequence modules and functions produce that file from a protocol instead of hand arithmetic. Safety checks decide whether the file may be played: gradient, nerve-stimulation, acoustic and SAR limits. The C++ core keeps all of these analyses fast enough to run on every protocol edit.
-
-| Page | Explains |
+| Page | Question it answers |
 | --- | --- |
-| {doc}`rf-and-gradient-design` | How an RF pulse and a gradient select and tip the magnetisation of a slice |
-| {doc}`sequence-analysis` | How gradients encode position in k-space, and when the echo forms |
-| {doc}`sampling-and-ordering` | Which k-space lines are acquired, in what order and with which RF phase |
-| {doc}`pulseq-file` | How the Pulseq file stores the loop as blocks, events and shapes |
-| {doc}`sequence-modules` | How sequence modules and functions produce the file from a protocol |
-| {doc}`safety-checks` | Whether the sequence may be played: gradient, nerve, acoustic and SAR limits |
-| {doc}`cpp-core` | How the block table is stored so that every analysis stays fast |
+| {doc}`rf-and-gradient-design` | How do an RF pulse and a gradient tip the magnetisation of one slice only? |
+| {doc}`sequence-analysis` | The slice gives one signal: how do gradients encode position within it, and when does the echo form? |
+| {doc}`sampling-and-ordering` | One line per repetition is slow: which lines can be left out, in what order are the rest played, and with which RF phase? |
+| {doc}`pulseq-file` | How does a file store the resulting loop of 512 blocks for the scanner? |
+| {doc}`sequence-modules` | How is that file produced from a protocol rather than by hand arithmetic? |
+| {doc}`safety-checks` | A valid file may still exceed limits: may it be played? |
+| {doc}`cpp-core` | How do these analyses stay fast enough to run on every protocol edit? |
 
 ```{toctree}
 :hidden:
