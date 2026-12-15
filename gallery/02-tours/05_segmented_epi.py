@@ -10,8 +10,8 @@ of the matrix over several excitations (shots). Each shot acquires an
 interleaved subset of the lines, with a phase-encode blip between its echoes,
 so a shot has a shorter echo train.
 
-In this Tour you build the blips and the shots, check from the k-space
-analysis that the shots together cover every line once, and compute how the
+The Tour builds the blips and the shots, checks from the k-space
+analysis that the shots together cover every line once, and computes how the
 bandwidth per pixel along the phase-encode direction and the displacement of
 an off-resonant voxel change with the number of shots, against the scan time.
 
@@ -281,7 +281,7 @@ figure.legend(
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

@@ -3,12 +3,12 @@ r"""
 Ramp-sampled readout
 ====================
 
-The Cartesian readouts you have used so far sample on the flat top of the
+The Cartesian readouts used so far sample on the flat top of the
 readout lobe, so the area under the ramps is not sampled. Sampling through the
 ramps as well covers the same extent of k-space in a shorter lobe, at the cost
-of sample positions that are not evenly spaced. In this Tour you write a
-Cartesian readout module that samples through the ramps, compare its duration
-with the flat-top design at the same resolution, and measure the sample
+of sample positions that are not evenly spaced. This Tour writes a
+Cartesian readout module that samples through the ramps, compares its duration
+with the flat-top design at the same resolution, and measures the sample
 spacing along the line from the k-space analysis.
 
 **Prerequisites:** lessons 9 and 10 of the :doc:`course </examples/course>`.
@@ -64,7 +64,7 @@ def sampling_figure(k_read, spacing, nyquist):
 # Readout module
 # --------------
 #
-# This is the same kind of class you wrote in lesson 10. ``init_module``
+# This is the same kind of class written in lesson 10. ``init_module``
 # assigns ``self.seq``, adds the blocks of the layout to it and sets
 # :attr:`~pypulseqpp.sequences.SequenceModule.center`, which for a readout is
 # the interval from the start of the module to the echo. Events bound to local
@@ -310,7 +310,7 @@ seq.paper_plot(tr=1)
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

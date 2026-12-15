@@ -6,7 +6,7 @@ Spiral readout
 A spiral readout acquires k-space along a spiral arm instead of along
 straight lines or spokes. The waveform of an arm is not a trapezoid: it is
 solved numerically against the system limits by
-:class:`~pypulseqpp.sequences.SpiralReadout2D`, and in this Tour you use the
+:class:`~pypulseqpp.sequences.SpiralReadout2D`, and this Tour uses the
 module only for the arms it designs.
 
 Three limits bound the traversal of an arm. Two belong to the gradient
@@ -21,9 +21,9 @@ gradient amplitude at
 
 whatever the gradient system could deliver. The solver applies the lowest of
 the three, so the readout duration depends on the slew rate over part of the
-design space and not over the rest. You read the binding limit of each design
+design space and not over the rest. The binding limit of each design is read
 from the waveform it produces, over a range of slew limits and sampling
-rates, and then relate the interleaf count to the duration of an arm and to
+rates, and the interleaf count is then related to the duration of an arm and to
 the duration of a full set of interleaves.
 
 **Prerequisites:** lessons 5 and 9 of the :doc:`course </examples/course>`.
@@ -341,7 +341,7 @@ interleaf_figure(interleaves)
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

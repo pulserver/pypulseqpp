@@ -242,7 +242,7 @@ Gallery prose can provide more context than API reference, but should remain con
 
 Avoid:
 
-* second-person narration outside the Course and the Tours, which address the reader as "you";
+* second-person narration outside the instructions of Course lessons;
 * "we" merely to narrate execution;
 * rhetorical questions;
 * enthusiasm and promotional language;

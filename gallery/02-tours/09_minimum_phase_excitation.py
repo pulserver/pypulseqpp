@@ -9,9 +9,9 @@ RF energy near the end of the waveform, so that at a fixed duration and
 time-bandwidth product the interval from the pulse to the echo is shorter. The
 peak :math:`B_1` is larger, and the phase of the slice profile is not linear.
 
-In this Tour you write an excitation module for the minimum-phase design, and
-compare its envelope, slice profile and peak :math:`B_1` with the shipped
-linear-phase module. You then play both in front of the same readout and read
+This Tour writes an excitation module for the minimum-phase design, and
+compares its envelope, slice profile and peak :math:`B_1` with the shipped
+linear-phase module. It then plays both in front of the same readout and reads
 the shortest echo time each reaches.
 
 **Prerequisites:** lessons 1 and 10 of the :doc:`course </examples/course>`.
@@ -66,7 +66,7 @@ def design_figure(designs, thickness_m):
 # Excitation module
 # -----------------
 #
-# The module follows the structure you wrote in lesson 10: ``init_module``
+# The module follows the structure written in lesson 10: ``init_module``
 # builds ``self.seq`` and sets ``self.center``, and the events bound to its
 # local variables are published under those names. Subclassing
 # :class:`~pypulseqpp.sequences.RfModule` also gives the module
@@ -266,7 +266,7 @@ seq.paper_plot(tr=1)
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

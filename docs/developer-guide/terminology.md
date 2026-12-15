@@ -134,10 +134,10 @@ another.
 ## 2. Register
 
 Write dry, declarative technical prose in the API reference, the body of the
-explanations and the developer guide. The README, the user guide, the Course,
-the Tours and the opening paragraph of each explanation page talk to the
-reader as "you" and give the mental model before the code; the rules below
-other than the one on tutorial voice apply to them too.
+explanations and the developer guide. Only the instructions of the Course
+lessons address the reader as "you". The README, the user guide, the Tours and
+the explanations use the same terse register, give the mental model before the
+code and state no implementation reasons; the rules below apply to them too.
 
 **No personification.** A shot does not walk, a gradient does not ask for
 anything, a limit does not judge, a window is not still there, an encode does

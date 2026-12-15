@@ -16,11 +16,11 @@ A twisting radial line [JNM92]_ departs from the spoke beyond that radius and
 accumulates azimuth with radius, so that the perpendicular distance between
 neighbouring interleaves stays at the Nyquist spacing.
 
-In this Tour you state one interleaf as a path in k-space, let the
+This Tour states one interleaf as a path in k-space, lets the
 time-optimal solver turn it into a gradient waveform under the amplitude and
-slew limits, and wrap it in a readout module. You compare its readout
+slew limits, and wraps it in a readout module. It compares its readout
 duration with that of a constant-density spiral of the same coverage, and
-rotate the solved interleaf once per shot in a scan loop.
+rotates the solved interleaf once per shot in a scan loop.
 
 **Prerequisites:** lessons 5 and 10 of the :doc:`course </examples/course>`.
 
@@ -250,7 +250,7 @@ pp.plot.plot_kspace(scan, plane="xy")
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

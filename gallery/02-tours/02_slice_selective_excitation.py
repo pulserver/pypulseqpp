@@ -356,7 +356,7 @@ readout.paper_plot()
 # ``partial_echo`` is the fraction of the full echo acquired. It truncates the
 # samples before the echo, and the shortest echo time follows: the samples that
 # are no longer taken are the ones that stood between the excitation and the
-# echo. You solve the module for each fraction:
+# echo. The module is solved for each fraction:
 
 FRACTIONS = (1.0, 0.875, 0.75, 0.625, 0.5625)
 
@@ -443,7 +443,7 @@ plt.show()
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #
