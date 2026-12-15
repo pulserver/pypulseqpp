@@ -27,6 +27,13 @@
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture.svg" alt="pypulseqpp architecture" width="900">
 </picture></p>
 
+## How it works
+
+1. Describe the scanner limits and rasters in `pp.Opts`.
+2. Design events with the factories; each is solved against the limits.
+3. Add the events to a `pp.Sequence` block by block.
+4. Check the timing and the safety models, then write the `.seq` file.
+
 ## Installation
 
 ```bash
