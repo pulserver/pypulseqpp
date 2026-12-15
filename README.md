@@ -9,7 +9,15 @@
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo.svg" alt="pypulseqpp" width="620">
 </picture></p>
 
-**pypulseqpp is a PyPulseq-compatible library for designing and checking MR pulse sequences, with a C++ core.**
+<p align="center"><b>pypulseqpp is a Python library for designing, checking and writing MR pulse sequences as PyPulseq scripts, with a C++ core.</b></p>
+
+<p align="center">A PyPulseq script runs after replacing <code>import pypulseq as pp</code> with <code>import pypulseqpp as pp</code>.</p>
+
+- **Documentation:** <https://pulserver.github.io/pypulseqpp/stable/>
+- **Source code:** <https://github.com/pulserver/pypulseqpp>
+- **Bug reports:** <https://github.com/pulserver/pypulseqpp/issues>
+
+## Main features
 
 - **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
   methods keep PyPulseq's names, arguments and units.
@@ -29,10 +37,10 @@
 
 ## How it works
 
-1. Describe the scanner limits and rasters in `pp.Opts`.
-2. Design events with the factories; each is solved against the limits.
-3. Add the events to a `pp.Sequence` block by block.
-4. Check the timing and the safety models, then write the `.seq` file.
+1. The script describes the scanner limits and rasters in `pp.Opts`.
+2. The pypulseqpp factories design the events, each solved against those limits.
+3. The script adds the events to a `pp.Sequence` block by block.
+4. pypulseqpp checks timing and the safety models, then writes the `.seq` file.
 
 ## Installation
 
@@ -40,7 +48,7 @@
 pip install pypulseqpp
 ```
 
-Python 3.10 to 3.14; wheels for Linux x86-64, macOS and Windows AMD64.
+Requires Python 3.10 to 3.14; wheels for Linux x86-64, macOS and Windows AMD64.
 
 ## Usage
 
@@ -81,15 +89,14 @@ seq.write("gre.seq")
 ## Documentation
 
 - [User guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/index.html): installation, platforms, PyPulseq compatibility.
-- [Examples](https://pulserver.github.io/pypulseqpp/stable/examples/index.html): the Course, Tours and the sequence catalogue.
 - [Explanations](https://pulserver.github.io/pypulseqpp/stable/explanations/index.html): background and concepts.
+- [Course](https://pulserver.github.io/pypulseqpp/stable/examples/course.html): ten lessons from a gradient echo to a custom sequence module.
 - [API reference](https://pulserver.github.io/pypulseqpp/stable/api/index.html)
 - [Developer guide](https://pulserver.github.io/pypulseqpp/stable/developer-guide/index.html)
 
 ## Citation
 
-pypulseqpp has no publication of its own. Cite Pulseq
-and PyPulseq:
+pypulseqpp has no publication of its own; cite Pulseq and PyPulseq:
 
 ```bibtex
 @article{layton2017pulseq,
@@ -119,7 +126,7 @@ and PyPulseq:
 
 ## Contributing
 
-See the [developer guide](https://pulserver.github.io/pypulseqpp/stable/developer-guide/index.html).
+Contributions follow the [developer guide](https://pulserver.github.io/pypulseqpp/stable/developer-guide/index.html).
 
 ## License
 
