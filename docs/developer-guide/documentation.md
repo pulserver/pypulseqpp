@@ -10,7 +10,7 @@ this guide governs documentation type and register.
 | Type | Question | Register |
 | --- | --- | --- |
 | API reference | What exactly does this object do? | Terse and exhaustive: semantics, types, units, defaults, returns, with small object-centred examples |
-| Explanation | Why does this concept work this way? | Brief; equations, figures and tables introduced and interpreted |
+| Explanation | Why does this concept work this way? | Teaches a reader new to the topic: definitions, mechanism, equations and figures, as in-depth as needed |
 | User guide | How do I accomplish this task? | Prerequisites, a reliable procedure, non-obvious choices |
 | Gallery: Course | Which workflow teaches the core? | Sequential lessons with learning objectives; the only place addressing the reader as "you" |
 | Gallery: Tours | What does a representative workflow show? | Concise methodological prose; objective and prerequisites; no previous/next links |
@@ -118,6 +118,10 @@ sequence's reference page in {doc}`/sequences`.
 
 ## Explanation
 
+Terseness applies to the user guide, the developer guide and the API reference.
+Explanations may be long: they are where a reader learns the subject, and the
+gallery, a practical tutorial, sits between the two.
+
 An explanation starts from the concept, introduces standard terminology
 instead of avoiding it, and states mechanisms, consequences and trade-offs
 explicitly. Layout, in order:
@@ -127,14 +131,19 @@ explicitly. Layout, in order:
    (omitted when the page has one `##` section; landing, API and example pages
    have none).
 3. **Opening**, two to four sentences giving the mental model.
-4. **Capabilities**, one bold line per capability, each with a toggle naming
+4. **Background**, the concept taught from first principles to a reader who has
+   not met it: definitions, the physical or mathematical mechanism, equations
+   and a figure or worked case where they help, and how the topic enters a
+   pulse sequence. It uses standard terminology, introduced when first used, and
+   is as long as the teaching needs.
+5. **Capabilities**, one bold line per capability, each with a toggle naming
    its code and the tests that hold it, in the words of the test names.
-5. **Division of responsibility**, what another layer owns: the scanner,
+6. **Division of responsibility**, what another layer owns: the scanner,
    PyPulseq, pulserver.
-6. **Method**, one figure drawn at build time and at most three short
+7. **Method**, one figure drawn at build time and at most three short
    subsections, ending with a link to the page's counterpart under
    `internals/`.
-7. **Examples**, links to the lessons, Tours and pages that run it.
+8. **Examples**, links to the lessons, Tours and pages that run it.
 
 Long rules, formulas, tables and derivations go to `internals/`. No fact is
 stated twice on a page, and a plot replaces the prose it would repeat. The
