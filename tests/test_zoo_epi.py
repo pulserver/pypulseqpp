@@ -506,7 +506,7 @@ def test_the_slice_timing_is_each_slices_excitation_within_the_volume():
 def test_a_multiband_train_walks_the_caipi_lattice_from_the_centre_band(ry, multiband):
     scan = scan2d(n_slices=2 * multiband, multiband=multiband, ry=ry, n_acs_y=4)
     lin, par, nav = labels(scan.main, "LIN", "PAR", "NAV")
-    shift = epi2d.caipi_shift(ry, multiband)
+    shift = pp.calc_caipi_shift(ry, multiband)
     lin, par = lin[nav == 0], par[nav == 0]
 
     assert list(par) == list((multiband // 2 + shift * ((lin - 8) // ry)) % multiband)
@@ -611,8 +611,7 @@ def test_an_impossible_2d_prescription_is_refused(prescription):
     ],
 )
 def test_the_caipi_shift_keeps_the_aliases_furthest_apart(ry, rz, shift):
-    assert epi3d.caipi_shift(ry, rz) == shift
-    assert epi2d.caipi_shift(ry, rz) == shift
+    assert pp.calc_caipi_shift(ry, rz) == shift
 
 
 def blip_cycle(steps):
@@ -631,7 +630,7 @@ def blip_cycle(steps):
 def test_the_partition_blips_are_the_two_the_paper_derives(ry, rz, n_shots):
     """Stirnberg and Stöcker (MRM 2021), Appendix, equations A1 and A2."""
     scan = scan3d(n_y=48, n_z=2 * rz, ry=ry, rz=rz, n_shots=n_shots)
-    b1 = (n_shots * epi3d.caipi_shift(ry, rz)) % rz
+    b1 = (n_shots * pp.calc_caipi_shift(ry, rz)) % rz
     b2 = (rz - b1) % rz
     smallest = min(b1, b2)
     if smallest == 0:
@@ -655,7 +654,7 @@ def test_every_lattice_view_is_read_once_per_volume(ry, rz, n_shots):
     scan = scan3d(n_y=24, n_z=12, ry=ry, rz=rz, n_shots=n_shots)
     lin, par, nav = labels(scan.main, "LIN", "PAR", "NAV")
     views = list(zip(lin[nav == 0], par[nav == 0], strict=True))
-    shift = epi3d.caipi_shift(ry, rz)
+    shift = pp.calc_caipi_shift(ry, rz)
     lattice = {
         (y, z)
         for y in range(24)
