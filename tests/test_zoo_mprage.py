@@ -373,7 +373,7 @@ def test_every_angle_is_read_once_at_every_partition(name):
     lin, par, ima = labels(seq, "LIN", "PAR", "IMA")
     calibrating, imaging = pp.make_cartesian_axis_sampling(8, 2, 2, partial_fourier=1.0)
     acquired = sorted({*calibrating, *imaging})
-    angles = module(name).golden_order(int(definition(seq, ANGLES[name])))
+    angles = pp.make_loop_order(int(definition(seq, ANGLES[name])), "golden")
 
     assert list(zip(lin, par, strict=True)) == [
         (a, z) for z in acquired for a in angles
@@ -383,7 +383,7 @@ def test_every_angle_is_read_once_at_every_partition(name):
 
 @pytest.mark.parametrize("n", [4, 8, 13, 201])
 def test_the_golden_order_plays_every_angle_once_spread_from_the_start(n):
-    order = module(STARS).golden_order(n)
+    order = pp.make_loop_order(n, "golden")
 
     assert sorted(order) == list(range(n))
     assert order[0] == 0
