@@ -201,14 +201,30 @@ def radial_mprage(
         pp.ceil_to_raster(lead + readout_time, grad) + grad,
     )
     lobe_start = encode_end - pp.calc_duration(lobe)
-    edges = np.cumsum([0.0, lobe.rise_time, lobe.flat_time, lobe.fall_time])
-    times = np.concatenate([edges, rewind_start - lobe_start + edges])
-    values = lobe.amplitude * np.array([0, 1, 1, 0, 0, -1, -1, 0])
-    corner = np.diff(times, prepend=-1.0) > 0
-    gz_enc = pp.make_extended_trapezoid(
-        "z", times=times[corner], amplitudes=values[corner], system=system
+    first = lobe_start - grad
+    corners = np.array(
+        [
+            lobe_start,
+            lobe_start + lobe.rise_time,
+            encode_end - lobe.fall_time,
+            encode_end,
+            rewind_start,
+            rewind_start + lobe.rise_time,
+            rewind_start + lobe.rise_time + lobe.flat_time,
+            rewind_start + pp.calc_duration(lobe),
+        ]
     )
-    gz_enc.delay = lobe_start
+    values = lobe.amplitude * np.array([0, 1, 1, 0, 0, -1, -1, 0])
+    n_points = round((corners[-1] + grad - first) / grad)
+    centres = first + (np.arange(n_points) + 0.5) * grad
+    samples = np.interp(centres, corners, values)
+    played_times = np.concatenate([[first], centres, [first + n_points * grad]])
+    played = np.concatenate([[0.0], samples, [0.0]])
+    grid = np.concatenate([played_times[played_times < lead], [lead]])
+    samples *= lobe.area / np.trapezoid(np.interp(grid, played_times, played), grid)
+    gz_enc = pp.make_arbitrary_grad(
+        "z", samples, first=0.0, last=0.0, delay=first, system=system
+    )
     gy = pp.scale_grad(gx, 0.0)
     gy.channel = "y"
     gz_spoil = pp.scale_grad(

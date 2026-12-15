@@ -197,6 +197,13 @@ lobe = pp.make_trapezoid(
 # also keep one gradient raster clear of the ADC. The ADC therefore starts
 # where the later of the two needs: the spoke's prewinder, or the lobe and
 # its guard rasters before the climb.
+#
+# The encoding and its rewinder are written as one gradient, sampled at the
+# centres of the gradient raster with a zero sample at each end, so every
+# partition scales one and the same waveform and its net area stays zero.
+# Joining the samples linearly trims the lobe's corners, so the samples are
+# rescaled until the encoding reaches the lobe's area by the first ADC
+# sample.
 lead = max(pre_span, pp.calc_duration(lobe) + 2 * grad + ramp_in)
 gx.delay = lead - pre_span
 adc = pp.make_adc(n_samples, dwell=dwell, delay=lead, system=system)
@@ -210,14 +217,30 @@ rewind_start = max(
     pp.ceil_to_raster(lead + readout_time, grad) + grad,
 )
 lobe_start = encode_end - pp.calc_duration(lobe)
-edges = np.cumsum([0.0, lobe.rise_time, lobe.flat_time, lobe.fall_time])
-times = np.concatenate([edges, rewind_start - lobe_start + edges])
-values = lobe.amplitude * np.array([0, 1, 1, 0, 0, -1, -1, 0])
-corner = np.diff(times, prepend=-1.0) > 0  # a triangular lobe has no flat top
-gz_enc = pp.make_extended_trapezoid(
-    "z", times=times[corner], amplitudes=values[corner], system=system
+first = lobe_start - grad
+corners = np.array(
+    [
+        lobe_start,
+        lobe_start + lobe.rise_time,
+        encode_end - lobe.fall_time,
+        encode_end,
+        rewind_start,
+        rewind_start + lobe.rise_time,
+        rewind_start + lobe.rise_time + lobe.flat_time,
+        rewind_start + pp.calc_duration(lobe),
+    ]
 )
-gz_enc.delay = lobe_start
+values = lobe.amplitude * np.array([0, 1, 1, 0, 0, -1, -1, 0])
+n_points = round((corners[-1] + grad - first) / grad)
+centres = first + (np.arange(n_points) + 0.5) * grad
+samples = np.interp(centres, corners, values)
+played_times = np.concatenate([[first], centres, [first + n_points * grad]])
+played = np.concatenate([[0.0], samples, [0.0]])
+grid = np.concatenate([played_times[played_times < lead], [lead]])
+samples *= lobe.area / np.trapezoid(np.interp(grid, played_times, played), grid)
+gz_enc = pp.make_arbitrary_grad(
+    "z", samples, first=0.0, last=0.0, delay=first, system=system
+)
 
 # %%
 # The y channel carries the spoke at zero amplitude for the rotation, as in
@@ -421,11 +444,21 @@ print(
 print(
     f"scan time: yours {seq.duration()[0]:.3f} s, shipped {shipped.duration()[0]:.3f} s"
 )
+shot_blocks = 4 + 3 * len(spokes)
+same = all(
+    np.allclose(
+        getattr(seq.get_block(i), axis).waveform,
+        getattr(shipped.get_block(i), axis).waveform,
+    )
+    for i in range(shot_blocks + 1, 2 * shot_blocks + 1)
+    for axis in ("gx", "gz")
+    if getattr(seq.get_block(i), axis) is not None
+    and getattr(seq.get_block(i), axis).type == "grad"
+)
+print("same gradient waveforms over the first acquired shot:", same)
 
 # %%
-# The shipped readout writes the partition encoding sampled on the gradient
-# raster rather than as corner points; its moments are the ones above. The
-# function also offers a non-selective or a water-selective excitation,
+# The function also offers a non-selective or a water-selective excitation,
 # undersampling along both axes, and navigators in the recovery. In lesson 9
 # you rebuild it from modules.
 #
@@ -442,6 +475,7 @@ print(
 #    inversion (40 kHz, adiabaticity 4) and a 4-cycle z crusher; lesson 5's
 #    balanced spoke, a z partition lobe at 90 % slew ending before the climb
 #    to the plateau and its rewinder after it, one raster clear of the ADC,
+#    sampled on the gradient raster centres and rescaled to the lobe area,
 #    scaled per partition; a negated 4-cycle z spoiler. All ceil(pi/2 N)
 #    spokes per inversion in make_loop_order golden order, each partition
 #    turned by a further golden fraction of a half turn, rotations made
