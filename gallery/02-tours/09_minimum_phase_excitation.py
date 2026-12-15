@@ -14,6 +14,12 @@ compares its envelope, slice profile and peak :math:`B_1` with the shipped
 linear-phase module. It then plays both in front of the same readout and reads
 the shortest echo time each reaches.
 
+**Learning objectives**
+
+- Write an excitation module for a minimum-phase SLR design.
+- Compare envelope, slice profile and peak :math:`B_1` with the linear-phase module.
+- Read the shortest echo time each excitation reaches.
+
 **Prerequisites:** lessons 1 and 10 of the :doc:`course </examples/course>`.
 Lesson 10 writes a custom module, a T2 preparation, by subclassing
 :class:`~pypulseqpp.sequences.RfModule`; this Tour uses the same interface.

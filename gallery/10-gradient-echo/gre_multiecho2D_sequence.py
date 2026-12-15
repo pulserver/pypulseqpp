@@ -8,6 +8,13 @@ echoes of the same phase-encode line. Gradient and RF spoiling suppress
 residual transverse coherence before the next TR. The echo train samples T2*
 decay while TR and flip angle determine the T1 weighting. Multi-echo GRE is
 used for T2*/R2* mapping, susceptibility mapping, and structural imaging.
+
+**Learning objectives**
+
+- Design a four-echo 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Lengthen the echo train.
 """
 
 # sphinx_gallery_start_ignore

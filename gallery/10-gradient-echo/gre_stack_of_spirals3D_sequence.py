@@ -8,6 +8,13 @@ Cartesian partition encoding. Gradient and RF spoiling suppress residual
 transverse coherence between repetitions. TR, flip angle, and TE determine
 contrast. Stack-of-spirals SPGR supports rapid 3D structural and dynamic
 imaging.
+
+**Learning objectives**
+
+- Design a stack of spirals with sixteen interleaves.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Reduce the number of interleaves.
 """
 
 # sphinx_gallery_start_ignore

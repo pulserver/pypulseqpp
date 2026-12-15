@@ -11,6 +11,12 @@ Cartesian readout module that samples through the ramps, compares its duration
 with the flat-top design at the same resolution, and measures the sample
 spacing along the line from the k-space analysis.
 
+**Learning objectives**
+
+- Write a Cartesian readout module that samples through the ramps.
+- Compare its duration with the flat-top design.
+- Measure the uneven sample spacing from the k-space analysis.
+
 **Prerequisites:** lessons 9 and 10 of the :doc:`course </examples/course>`.
 
 The module interface, and the events a module publishes, are described in

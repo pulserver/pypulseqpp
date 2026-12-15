@@ -1,5 +1,13 @@
 # Slice excitation
 
+```{admonition} TL;DR
+:class: tldr
+
+- An RF pulse rotates the magnetisation; under a gradient its spectrum maps to a slice, $\Delta z = \mathrm{BW}/(\bar\gamma G)$.
+- The small-tip Fourier relation fails at large flip angles; SLR designs from the exact rotation, adiabatic pulses tolerate $B_1$ variation.
+- A rephaser cancels the phase accrued after the pulse centre; gradients for arbitrary k-space paths come from the time-optimal solver.
+```
+
 An MR scan starts by tipping the magnetisation of a chosen region away from $B_0$. This page derives how the envelope of an RF pulse and the gradient played under it decide which spins are tipped and by how much: the rotation produced by a hard pulse, slice selection and its rephasing, the Shinnar-Le Roux (SLR), adiabatic and multidimensional pulses, and the time-optimal gradient that traces a prescribed k-space path. A *hard pulse* is a rectangular RF pulse short enough that off-resonance acts as a small perturbation; a *selective* pulse is played under a gradient so that its profile maps to position.
 
 ## A 2D gradient echo

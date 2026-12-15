@@ -1,5 +1,13 @@
 # Safety checks
 
+```{admonition} TL;DR
+:class: tldr
+
+- Gradient amplitude and slew rate are checked per physical axis after rotation.
+- Nerve stimulation, mechanical resonances, acoustic noise and SAR are estimated from the played waveforms under stated models.
+- A passing check bounds these quantities; it does not establish that a scan is safe.
+```
+
 The gradient echo plays as written: every event of its file fits the system limits it was designed under. Whether it may be played is a different question. A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that `pypulseqpp.safety` computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.
 
 ## Hardware and physiological limits

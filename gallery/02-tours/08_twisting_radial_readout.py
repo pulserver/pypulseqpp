@@ -22,6 +22,12 @@ slew limits, and wraps it in a readout module. It compares its readout
 duration with that of a constant-density spiral of the same coverage, and
 rotates the solved interleaf once per shot in a scan loop.
 
+**Learning objectives**
+
+- State an interleaf as a k-space path and turn it into a gradient with the time-optimal solver.
+- Keep the spacing between interleaves at the Nyquist limit beyond the transition radius.
+- Compare the twisted readout with a straight spoke.
+
 **Prerequisites:** lessons 5 and 10 of the :doc:`course </examples/course>`.
 
 The module interface, and the events a module publishes, are described in

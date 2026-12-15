@@ -8,6 +8,12 @@ radial gradient echoes with Cartesian partition encoding. Each spoke crosses
 in-plane k-space centre; spoke and partition order determine the recovery time
 of the acquired data within and between inversion cycles. Stack-of-stars
 MPRAGE provides T1-weighted 3D structural imaging with radial sampling.
+
+**Learning objectives**
+
+- Read the timing of one inversion of a stack-of-stars MPRAGE.
+- Read the order in which k-space is sampled.
+- Read the radial trajectory of the train.
 """
 
 # sphinx_gallery_start_ignore

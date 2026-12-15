@@ -8,6 +8,13 @@ followed by a Cartesian readout. Spoilers suppress unwanted coherence before
 the next TR. TE controls T2 weighting and TR controls longitudinal recovery.
 Spin echo is used for conventional T1-, T2-, and proton-density-weighted
 structural imaging.
+
+**Learning objectives**
+
+- Design a fully sampled 2D spin echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Shorten it with partial Fourier.
 """
 
 # sphinx_gallery_start_ignore

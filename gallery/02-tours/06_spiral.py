@@ -26,6 +26,12 @@ from the waveform it produces, over a range of slew limits and sampling
 rates, and the interleaf count is then related to the duration of an arm and to
 the duration of a full set of interleaves.
 
+**Learning objectives**
+
+- Design spiral arms with the spiral readout module.
+- Identify the three limits on the traversal: amplitude, slew rate and sampling.
+- Read which limit binds along an arm.
+
 **Prerequisites:** lessons 5 and 9 of the :doc:`course </examples/course>`.
 """
 

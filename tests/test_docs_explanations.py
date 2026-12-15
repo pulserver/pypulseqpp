@@ -48,10 +48,11 @@ def test_the_explanations_are_one_flat_list():
 @pytest.mark.parametrize(
     "page", EXPLANATIONS, ids=lambda path: str(path.relative_to(DOCS / "explanations"))
 )
-def test_an_explanation_page_has_a_title_an_opening_and_no_tldr(page):
-    text = page.read_text(encoding="utf-8")
-    assert text.startswith("# "), page
-    assert "TL;DR" not in text, page
+def test_an_explanation_page_opens_with_a_tldr_under_its_title(page):
+    lines = page.read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("# "), page
+    following = [line for line in lines[1:] if line.strip()]
+    assert following[:2] == [TLDR, ":class: tldr"], page
 
 
 @pytest.mark.parametrize(

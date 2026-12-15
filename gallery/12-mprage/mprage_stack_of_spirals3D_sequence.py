@@ -8,6 +8,12 @@ spiral gradient echoes with Cartesian partition encoding. Interleaf and
 partition order determine the recovery time of the acquired data within and
 between inversion cycles. Stack-of-spirals MPRAGE provides rapid T1-weighted
 3D structural imaging.
+
+**Learning objectives**
+
+- Read the timing of one inversion of a stack-of-spirals MPRAGE.
+- Read the order in which k-space is sampled.
+- Read the spiral trajectory of the train.
 """
 
 # sphinx_gallery_start_ignore

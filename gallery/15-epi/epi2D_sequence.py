@@ -9,6 +9,14 @@ Spoilers suppress residual transverse coherence between repetitions.
 Off-resonance phase accumulates during the train and produces geometric
 distortion along the phase-encode axis. EPI supports rapid structural imaging
 and functional MRI.
+
+**Learning objectives**
+
+- Design a single-shot 2D EPI with the shipped function.
+- Read one repetition on the sequence diagram.
+- Segment it and accelerate it in-plane.
+- Read the echo traversal and which lines are acquired.
+- Build a functional MRI time series.
 """
 
 # sphinx_gallery_start_ignore

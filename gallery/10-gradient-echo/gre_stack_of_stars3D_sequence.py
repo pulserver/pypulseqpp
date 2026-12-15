@@ -8,6 +8,13 @@ Cartesian partition encoding. Gradient and RF spoiling suppress residual
 transverse coherence between repetitions. TR and flip angle primarily
 determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D
 structural and dynamic imaging.
+
+**Learning objectives**
+
+- Design a stack of stars with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
 """
 
 # sphinx_gallery_start_ignore

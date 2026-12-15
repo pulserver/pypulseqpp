@@ -1,5 +1,13 @@
 # Pulseq file
 
+```{admonition} TL;DR
+:class: tldr
+
+- A Pulseq file is a flat list of blocks; each names at most one event per channel from shared libraries.
+- Block durations, on the block raster, add to the echo and repetition times.
+- Every time lies on a hardware raster, which constrains dwell times and sample counts.
+```
+
 The gradient echo is a loop of 512 blocks. A scanner plays it as waveforms on a few hardware channels, and the design has to reach it as a finite table of numbers. The Pulseq file is that table: a list of blocks, the events they play and the sample shapes those events scale. This page derives what the table holds, how an echo time, a repetition time and a receiver bandwidth are read from it, and why every time in it lies on a raster.
 
 :::{admonition} Gradient-echo events

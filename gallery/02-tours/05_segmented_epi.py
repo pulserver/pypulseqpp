@@ -15,6 +15,12 @@ analysis that the shots together cover every line once, and computes how the
 bandwidth per pixel along the phase-encode direction and the displacement of
 an off-resonant voxel change with the number of shots, against the scan time.
 
+**Learning objectives**
+
+- Divide the phase-encode lines of an EPI readout over several shots.
+- Check from the k-space analysis that the shots cover every line once.
+- Relate the number of shots to the phase-encode bandwidth per pixel, the off-resonance shift and the scan time.
+
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`,
 and the :doc:`echo planar imaging Tour </generated/gallery/02-tours/03_epi>`.
 """

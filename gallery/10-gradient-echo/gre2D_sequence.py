@@ -9,6 +9,13 @@ Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent
 residual transverse magnetisation. TR and flip angle primarily determine T1
 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted
 structural imaging.
+
+**Learning objectives**
+
+- Design a fully sampled 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it in-plane with a calibration region (``ry``).
 """
 
 # sphinx_gallery_start_ignore

@@ -12,6 +12,12 @@ signal evolution along the train [BUS08a]_. Radial view ordering maps this
 evolution onto the ``(k_y, k_z)`` plane and therefore determines the
 modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for
 T2- and proton-density-weighted structural imaging.
+
+**Learning objectives**
+
+- Read one repetition on the sequence diagram.
+- Read the refocusing schedule and the echo signal it gives.
+- Read the echo and shot order, and the k-space weighting it produces.
 """
 
 # sphinx_gallery_start_ignore

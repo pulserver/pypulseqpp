@@ -14,6 +14,11 @@ pattern and neighbouring echoes do not repeat each other's neighbourhoods.
 This is the sampling condition of echo-resolved subspace reconstruction
 [TAM17]_, with the aliasing of each echo kept away from the point-spread
 function's main lobe; no reconstruction is performed here.
+
+**Learning objectives**
+
+- Sample a 3D fast spin echo with variable density.
+- Read how the echo times are distributed over k-space for T2 Shuffling.
 """
 
 # sphinx_gallery_start_ignore

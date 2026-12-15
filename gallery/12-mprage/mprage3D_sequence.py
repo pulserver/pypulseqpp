@@ -9,6 +9,12 @@ is measured to the first excitation centre; the corresponding central ADC
 sample occurs one TE later. The ordering assigns recovery times within each
 inversion cycle to ``(line, partition)`` views. MPRAGE is used for
 high-resolution 3D T1-weighted structural imaging.
+
+**Learning objectives**
+
+- Read the timing of one inversion of a Cartesian MPRAGE.
+- Read the order in which k-space is sampled.
+- Accelerate the sampling.
 """
 
 # sphinx_gallery_start_ignore

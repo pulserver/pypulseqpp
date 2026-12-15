@@ -16,6 +16,12 @@ the receiver bandwidth through the ramps. The bandwidth is swept, the echo
 spacing and the number of echoes that fit in the repetition time are read, and
 the sweep is followed to where the gradient amplitude limit stops it.
 
+**Learning objectives**
+
+- Build a multi-echo readout of alternating gradients, one ADC per echo.
+- Relate echo spacing to receiver bandwidth.
+- Find how many echoes fit in a repetition, and where the amplitude limit stops the sweep.
+
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 """
 

@@ -22,6 +22,12 @@ so a shorter pulse at the same thickness and the same time-bandwidth product
 needs a proportionally stronger selection gradient and a proportionally larger
 :math:`B_1`. The gradient amplitude limit therefore bounds the two together.
 
+**Learning objectives**
+
+- Design a slice-selective excitation from flip angle, thickness and time-bandwidth product.
+- Simulate its slice profile.
+- Measure how duration and time-bandwidth product change the profile, the selection gradient and the peak :math:`B_1`.
+
 **Prerequisites:** lessons 1 and 9 of the :doc:`course </examples/course>`.
 
 The module concept is described in :doc:`/explanations/sequence-modules`.

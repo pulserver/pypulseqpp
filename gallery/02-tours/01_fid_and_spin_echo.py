@@ -14,6 +14,12 @@ The Tour shows how the flip angle sets the FID amplitude, how the echo time is
 timed from pulse centres rather than block edges, and how the crusher
 dephasing sets the shortest echo time.
 
+**Learning objectives**
+
+- Build an FID acquisition and check its flip angle with a Bloch simulation.
+- Time a spin echo from pulse centres, not block edges.
+- Find how the crushers set the shortest echo time.
+
 **Prerequisites:** lesson 1 of the :doc:`course </examples/course>`.
 
 The representation these objects belong to is described in

@@ -12,6 +12,11 @@ follows the same transition, rounded to integer values. The views are
 assigned by an adaptive radial order. Longer trains and a different TR at the
 periphery can reduce scan time, while the contrast at the centre of k-space
 is set by the parameters of the central shots.
+
+**Learning objectives**
+
+- Set the train parameters of a 3D fast spin echo.
+- Order the echoes with the adaptive radial ordering.
 """
 
 # sphinx_gallery_start_ignore

@@ -1,5 +1,13 @@
 # Sampling and view order
 
+```{admonition} TL;DR
+:class: tldr
+
+- Undersampling by $R$ folds the image into $R$ replicas; a fully sampled calibration block lets parallel imaging separate them.
+- The order in which views are played sets contrast and artefacts without changing the support.
+- Quadratic RF phase increments (117°) spoil the transverse magnetisation a short TR leaves behind.
+```
+
 The gradient echo acquires one line per repetition, so its duration is the number of lines times the repetition time. This page derives which lines can be left out and what the image loses when they are, how the order in which lines are played sets contrast, why golden-angle increments keep any window of radial spokes uniform, and why the RF phase changes from one repetition to the next. A *view* is one readout line (or spoke) of one encoding step, a *support* is the set of views acquired, and an *order* assigns each view of the support to a repetition, shot and echo.
 
 ## K-space grid

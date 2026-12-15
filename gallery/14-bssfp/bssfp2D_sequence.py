@@ -9,6 +9,13 @@ transverse coherence and establishes a steady state governed by T2/T1 and
 off-resonance. A catalyst that ramps the flip angle over the first dummy
 repetitions damps the transient oscillation. 2D bSSFP
 is widely used for cardiac cine and dynamic cardiac imaging.
+
+**Learning objectives**
+
+- Design a fully sampled balanced SSFP with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Acquire it as a cine.
 """
 
 # sphinx_gallery_start_ignore

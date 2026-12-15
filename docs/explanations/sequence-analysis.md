@@ -1,5 +1,13 @@
 # Gradients and k-space
 
+```{admonition} TL;DR
+:class: tldr
+
+- A sample lies at the gradient area accumulated since excitation, $\mathbf{k}(t)=\int\mathbf{G}\,dt$, inverted by refocusing pulses.
+- The echo forms where $\mathbf{k}$ returns to zero; a gradient echo rephases only the gradients, a spin echo also static field offsets.
+- A field-of-view shift is applied as RF and ADC phases computed from the unbroken gradient integral.
+```
+
 The excited slice of the gradient echo gives one signal, the sum of the magnetisation over the whole slice. To form an image, the sequence makes the phase of that magnetisation depend on position, with gradients, and samples the signal while the phase changes. This page derives where each sample lies in the spatial-frequency domain, k-space, and when the echo forms, then the quantities a sequence is judged on: repetition time, RF power and the phases a shifted field of view needs. A *gradient waveform* is the amplitude a gradient channel plays against time, and an *ADC event* is a window in which the receiver samples the signal.
 
 :::{admonition} Gradient-echo events

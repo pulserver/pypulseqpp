@@ -1,5 +1,13 @@
 # Sequence modules and functions
 
+```{admonition} TL;DR
+:class: tldr
+
+- A sequence module designs one part of a repetition once and reports its duration and timing centre.
+- Modules compose through their centres, so echo and inversion times follow from module timing.
+- A sequence function turns a documented protocol into a sequence; scripts, the command line and protocol editors drive the same definition.
+```
+
 The gradient echo was written as a loop over hand-designed events, and every number in its file followed from a few prescription parameters. An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
 
 ## Scan loop

@@ -8,6 +8,13 @@ k-space centre. Gradient and RF spoiling suppress residual transverse coherence
 before the next TR. TR and flip angle primarily determine T1 weighting, with
 T2* decay during TE. Radial SPGR is used for motion-robust dynamic and
 structural imaging.
+
+**Learning objectives**
+
+- Design a radial gradient echo with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
 """
 
 # sphinx_gallery_start_ignore

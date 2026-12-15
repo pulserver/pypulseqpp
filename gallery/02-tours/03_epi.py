@@ -15,6 +15,12 @@ the phase-encode direction, and the sensitivity of a train of alternating
 readouts to a delay between the gradient waveform and the acquisition, which
 produces the half-field-of-view ghost.
 
+**Learning objectives**
+
+- Build an echo train of alternating readout gradients, then add phase-encode blips.
+- Measure the blurring that signal decay along the train causes.
+- Reproduce the half-field-of-view ghost from a gradient-acquisition delay.
+
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 """
 

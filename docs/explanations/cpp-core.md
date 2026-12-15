@@ -1,5 +1,13 @@
 # C++ core
 
+```{admonition} TL;DR
+:class: tldr
+
+- The sequence is stored as compact native tables behind the PyPulseq interface.
+- Copy-on-write snapshots let arrays of the block table coexist with a growing sequence.
+- An edit counter tells whether a derived result is still current.
+```
+
 The gradient echo has 512 blocks, and every check of {doc}`safety-checks` reads all of them. A clinical protocol reaches far more. A PyPulseq script builds a sequence from Python objects, and a sequence of $10^{6}$ blocks, one per gradient raster step of a volumetric or non-Cartesian acquisition, makes the object count and the interpreted loops over it the limit of the workflow. pypulseqpp keeps the PyPulseq vocabulary and stores the sequence as tables in a compiled core. This page derives the size of that representation, the three ways an object model scales with the block count, and the two mechanisms, copy-on-write snapshots and an edit counter, that let arrays and derived results coexist with a design loop that keeps appending.
 
 ## Sequence tables
