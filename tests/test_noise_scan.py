@@ -37,3 +37,8 @@ def test_a_noise_scan_creates_one_adc_event_and_blocks_on_the_block_raster():
 def test_a_noise_scan_refuses_an_empty_acquisition(n_samples, n_readouts):
     with pytest.raises(ValueError):
         sequences.noise_scan(dwell=4e-6, n_samples=n_samples, n_readouts=n_readouts)
+
+
+def test_noise_scan_is_named_noise():
+    seq = sequences.noise_scan(dwell=4e-6, n_samples=64, n_readouts=2)
+    assert seq.get_definition("Name") == "noise"

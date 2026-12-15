@@ -13,6 +13,8 @@ import numpy as np
 
 import pypulseqpp as pp
 
+from ._readout._common import quiet_delay
+
 #: Shortest receive-gain calibration (s): the imaging repetitions a prescan
 #: plays last at least this long, so a short repetition is played many times
 #: and a long one once.
@@ -120,8 +122,9 @@ def noise_scan(
     played at ``dwell`` and ``n_samples``, so a reconstruction whitens the
     imaging readouts with a noise covariance measured at their own bandwidth.
     One ADC event is created and played in every block; a block lasts the
-    readout, ``Opts.adc_dead_time``, ``Opts.segment_dead_time`` and
-    ``Opts.segment_ringdown_time``, rounded up to the block raster.
+    readout and ``Opts.adc_dead_time``, then the segment silence the readout
+    modules end a repetition on (``adc_ssp_clearance``, ``segment_dead_time``
+    and ``segment_ringdown_time``), on the block raster.
 
     Parameters
     ----------
@@ -137,7 +140,7 @@ def noise_scan(
     Returns
     -------
     pypulseqpp.Sequence
-        The noise scan.
+        The noise scan, with the ``Name`` definition ``"noise"``.
 
     Raises
     ------
@@ -159,16 +162,15 @@ def noise_scan(
     system = pp.Opts() if system is None else system
     seq = pp.Sequence(system)
     adc = pp.make_adc(num_samples=n_samples, dwell=dwell, system=system)
-    block = pp.ceil_to_raster(
-        pp.calc_duration(adc)
-        + system.adc_dead_time
-        + system.segment_dead_time
-        + system.segment_ringdown_time,
-        system.block_duration_raster,
+    readout = pp.ceil_to_raster(
+        pp.calc_duration(adc) + system.adc_dead_time, system.block_duration_raster
     )
-    wait = pp.make_delay(block)
+    probe = pp.Sequence(system)
+    probe.add_block(adc, pp.make_delay(readout))
+    wait = pp.make_delay(readout + quiet_delay(probe, system))
     noise = pp.make_label(label="NOISE", type="SET", value=True)
     seq.add_block(adc, wait, noise)
     for _ in range(n_readouts - 1):
         seq.add_block(adc, wait)
+    seq.set_definition("Name", "noise")
     return seq
