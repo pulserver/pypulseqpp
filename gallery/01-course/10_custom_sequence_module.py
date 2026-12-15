@@ -156,9 +156,8 @@ class HardT2Preparation(sequences.RfModule):
 
 # %%
 # Your module is constructed like a shipped one, and reports the same things:
-preparation = HardT2Preparation(
-    pp.Opts(rf_dead_time=100e-6, rf_ringdown_time=20e-6), 50e-3, voxel_size_m=5e-3
-)
+system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=150.0)
+preparation = HardT2Preparation(system, 50e-3, voxel_size_m=5e-3)
 print(
     f"echo time {1e3 * preparation.echo_time:.2f} ms, "
     f"duration {1e3 * preparation.duration:.2f} ms, "
@@ -170,146 +169,188 @@ preparation.paper_plot()
 # Interchangeable preparations
 # ----------------------------
 #
-# Your sequence function of lesson 9 played the inversion as
-# ``for block in inversion.blocks``, and placed the first excitation from
-# the inversion's ``center``. Neither cares what the preparation is. Add a
+# Your sequence function of lesson 9 played the inversion's blocks and placed
+# the first excitation from the inversion's ``duration`` and the centre of its
+# pulse. Played as ``prep.blocks``, timed from ``prep.center``, neither cares
+# what the preparation is. Add a
 # ``preparation`` parameter that chooses the module, and the loop stays as
 # it was. ``ti`` becomes the delay from the preparation's centre to the first
 # excitation: the inversion time for the inversion, and a short gap for the
 # T2 preparation.
-GOLDEN_ANGLE = np.pi * (3 - np.sqrt(5)) / 2
+import math
+
+GOLDEN_SHIFT = 2 / (1 + math.sqrt(5))  # of a half turn, per partition
 
 
 def prepared_radial(
-    system: pp.Opts,
+    system: pp.Opts | None = None,
     *,
     preparation: str = "inversion",
     t2_prep_te: float = 50e-3,
     fov: float = 220e-3,
-    matrix: int = 128,
-    partitions: int = 16,
-    partition_thickness: float = 5e-3,
-    spokes_per_train: int = 64,
-    flip_angle_deg: float = 8.0,
+    n: int = 128,
+    fov_z: float = 80e-3,
+    n_z: int = 16,
+    flip_angle_deg: float = 9.0,
     ti: float = 900e-3,
-    tr: float = 2.5,
+    tr: float = 3.0,
+    ry: int = 1,
+    n_dummy: int = 1,
 ) -> pp.Sequence:
     """3D radial gradient echo on a stack of stars, one partition per preparation.
 
     Parameters
     ----------
+    system : pypulseqpp.Opts, default=None
+        System limits, held under 80 mT/m and 200 T/m/s. ``None`` is
+        ``pypulseqpp.Opts()``.
     preparation : {'inversion', 't2'}, default='inversion'
         An adiabatic inversion, or a hard-pulse T2 preparation.
     t2_prep_te : float, default=0.05
         Echo time of the T2 preparation (s).
     fov : float, default=0.22
-        In-plane field of view (m).
-    matrix : int, default=128
+        Isotropic in-plane field of view (m).
+    n : int, default=128
         In-plane matrix size.
-    partitions : int, default=16
+    fov_z : float, default=0.08
+        Field of view along the partitions (m); the slab excited.
+    n_z : int, default=16
         Number of partitions.
-    partition_thickness : float, default=0.005
-        Thickness of one partition (m).
-    spokes_per_train : int, default=64
-        Golden-angle spokes played after each preparation.
-    flip_angle_deg : float, default=8.0
-        Readout flip angle (degrees).
+    flip_angle_deg : float, default=9.0
+        Readout excitation flip angle (degrees).
     ti : float, default=0.9
-        Time from the preparation's centre to the first excitation (s).
-    tr : float, default=2.5
+        Time from the preparation's centre to the first excitation's centre
+        (s).
+    tr : float, default=3.0
         Time between two preparations (s).
+    ry : int, default=1
+        Angular undersampling: one spoke in every ``ry`` of the Nyquist set.
+    n_dummy : int, default=1
+        Whole shots played without acquiring before the first.
+
+    Returns
+    -------
+    pypulseqpp.Sequence
+        The designed sequence.
 
     Raises
     ------
     ValueError
-        If ``preparation`` is unknown, or the train does not fit between
-        ``ti`` and the next preparation.
+        If ``preparation`` is unknown, ``ti`` is shorter than the
+        preparation takes, or the TR shorter than one shot.
     """
-    slab = partitions * partition_thickness
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=80.0, max_slew=200.0)
+    raster = system.block_duration_raster
+
+    voxel = min(fov / n, fov_z / n_z)
     if preparation == "inversion":
-        prep = sequences.InversionPreparation(system, voxel_size_m=partition_thickness)
+        prep = sequences.InversionPreparation(system, voxel_size_m=voxel)
     elif preparation == "t2":
-        prep = HardT2Preparation(system, t2_prep_te, voxel_size_m=partition_thickness)
+        prep = HardT2Preparation(system, t2_prep_te, voxel_size_m=voxel)
     else:
         raise ValueError(
             f"preparation must be 'inversion' or 't2', got {preparation!r}"
         )
-    excitation = sequences.SpatialSelectiveExcitation(
-        system, flip_angle_deg, slab, duration_s=1e-3, is_slab=True
-    )
-    readout = sequences.RadialStackReadout(
+    exc = sequences.SpatialSelectiveExcitation(
         system,
-        excitation.rf,
-        excitation.gz,
+        flip_angle_deg,
+        fov_z,
+        duration_s=3e-3,
+        time_bw_product=4.0,
+        is_slab=True,
+    )
+    ro = sequences.RadialStackReadout(
+        system,
+        exc.rf,
+        exc.gz,
         fov=fov,
-        matrix=matrix,
-        fov_z=slab,
-        matrix_z=partitions,
-        readout_bandwidth_hz=100e3,
+        matrix=n,
+        fov_z=fov_z,
+        matrix_z=n_z,
+        oversampling=2.0,
         spoiling_cycles=4.0,
     )
-    pulse, read, spoil = readout.blocks
 
-    steps = (np.arange(partitions) - partitions // 2) / (partitions / 2)
-    gz_encode = [pp.scale_grad(readout.gz_enc, step) for step in steps]
-    in_plane = [event for event in read if event is not readout.gz_enc]
+    n_nyquist = math.ceil(np.pi / 2 * n)
+    angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
+    spokes = pp.make_loop_order(len(angles), "golden").tolist()
+    rotations = {}
 
-    raster = system.block_duration_raster
-    ti_wait = pp.round_to_raster(
-        ti - (prep.duration - prep.center) - excitation.center, raster
-    )
-    if ti_wait < raster:
-        raise ValueError(f"TI of {1e3 * ti:.1f} ms is shorter than the preparation")
-    played = prep.duration + ti_wait + spokes_per_train * readout.duration
-    recovery = pp.round_to_raster(tr - played, raster)
-    if recovery < raster:
+    def rotation(spoke, partition):
+        angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
+        key = round(angle, 12)
+        if key not in rotations:
+            rotations[key] = pp.make_rotation(angle)
+        return rotations[key]
+
+    ti_floor = prep.duration - prep.center + ro.rf.delay + ro.rf.center
+    if ti < ti_floor + raster - 1e-9:
         raise ValueError(
-            f"TR of {1e3 * tr:.0f} ms is shorter than the "
-            f"{1e3 * (played + raster):.0f} ms one preparation takes"
+            f"the requested TI of {ti * 1e3:.3f} ms is shorter than the "
+            f"{(ti_floor + raster) * 1e3:.3f} ms the preparation takes"
         )
-    wait_ti, wait_recovery = pp.make_delay(ti_wait), pp.make_delay(recovery)
+    wait_ti = pp.make_delay(pp.round_to_raster(ti - ti_floor, raster))
+    body = prep.duration + wait_ti.delay + len(spokes) * ro.duration
+    if tr - body < raster - 1e-9:
+        raise ValueError(
+            f"the requested TR of {tr * 1e3:.3f} ms is shorter than the "
+            f"{(body + raster) * 1e3:.3f} ms one shot takes"
+        )
+    wait_recovery = pp.make_delay(pp.round_to_raster(tr - body, raster))
 
-    angles = (np.arange(partitions * spokes_per_train) * GOLDEN_ANGLE) % np.pi
-    rotations = [pp.make_rotation(angle) for angle in angles]
-    phases = pp.make_rf_spoiling_schedule(
-        partitions * spokes_per_train, increment=np.deg2rad(117.0)
-    )
+    played = [None] * n_dummy + list(range(n_z))
+    schedule = pp.make_rf_spoiling_schedule(
+        len(played) * len(spokes), increment=np.deg2rad(117.0)
+    ).reshape(len(played), len(spokes))
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
-    n = 0
-    for partition in range(partitions):
-        for block in prep.blocks:
-            seq.add_block(*block)
+    seq, labels = pp.Sequence(system), sequences.Labels()
+    for partition, phases in zip(played, schedule, strict=True):
+        acquire = partition is not None
+        z = partition if acquire else n_z // 2
+        encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2))}
+        if acquire:
+            flags = {"ONCE": 0, "PAR": z, "IMA": False} if n_dummy else {"PAR": z}
+        else:
+            flags = {"ONCE": 1}
+        for i, block in enumerate(prep.blocks):
+            seq.add_block(*block, *(labels(**flags) if i == 0 else ()))
         seq.add_block(wait_ti)
-        for spoke in range(spokes_per_train):
-            readout.rf.phase_offset = readout.adc.phase_offset = phases[n]
-            seq.add_block(*pulse, *labels(LIN=spoke, PAR=partition))
-            seq.add_block(*in_plane, gz_encode[partition], rotations[n])
-            seq.add_block(*spoil)
-            n += 1
+        for spoke, phase in zip(spokes, phases, strict=True):
+            exc.rf.phase_offset = phase
+            ro.adc.phase_offset = phase
+            seq.add_block(exc.rf, exc.gz)
+            for block in ro.blocks[1:]:
+                events = [
+                    encoded.get(id(event), event)
+                    for event in block
+                    if acquire or event is not ro.adc
+                ]
+                if acquire and any(event is ro.adc for event in block):
+                    events += labels(LIN=spoke)
+                if any(getattr(e, "channel", None) in ("x", "y") for e in events):
+                    events.append(rotation(spoke, z))
+                seq.add_block(*events)
         seq.add_block(wait_recovery)
 
-    seq.set_definition("Name", f"radial_{preparation}")
-    seq.set_definition("FOV", [fov, fov, slab])
-    seq.set_definition("Matrix", [matrix, matrix, partitions])
-    seq.set_definition("TR", tr)
+    definitions = {
+        "FOV": [fov, fov, fov_z],
+        "Matrix": [n, n, n_z],
+        "Name": f"radial_{preparation}",
+        "TE": ro.echo_time,
+        "TR": tr,
+        "NumSpokes": len(angles),
+    }
+    for key, value in definitions.items():
+        seq.set_definition(key, value)
     return seq
 
 
 # %%
 # The same function now plays either scan:
-system = pp.Opts(
-    max_grad=32.0,
-    grad_unit="mT/m",
-    max_slew=130.0,
-    slew_unit="T/m/s",
-    rf_dead_time=100e-6,
-    rf_ringdown_time=20e-6,
-    adc_dead_time=10e-6,
-)
-mprage = prepared_radial(system)
-t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3)
+mprage = prepared_radial(system, ry=3)
+t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3, ry=3)
 for name, seq in [("inversion", mprage), ("T2 preparation", t2_prepared)]:
     ok, errors = seq.check_timing()
     print(f"{name:15} timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
