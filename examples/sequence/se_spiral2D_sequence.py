@@ -187,15 +187,10 @@ def se_spiral2d(
     # the excitation half waits a whole number of rasters, and the readout
     # is asked for the same span.
     raster = system.block_duration_raster
-    echo_time_target = te_min
-    if te is not None:
-        echo_time_target = te
-    target = echo_time_target / 2 - half_floor
+    target = (te_min if te is None else te) / 2 - half_floor
     wait = pp.ceil_to_raster(max(target, 0.0) - 1e-9, raster)
     ro = readout(half_floor + wait)
-    wait_half_te = None
-    if wait > 0:
-        wait_half_te = pp.make_delay(wait)
+    wait_half_te = pp.make_delay(wait) if wait > 0 else None
     echo_time = 2 * (half_floor + wait)
 
     # An interleaf covers a full turn, which the n_shots divide evenly.
@@ -206,14 +201,10 @@ def se_spiral2d(
     # slices of a packet first. Every shot closes with a pure delay: one
     # raster, and on the last slice of a packet whatever is left of the TR.
     shot = exc.duration + wait + ro.duration + raster
-    per_packet = n_slices
-    if tr is not None:
-        per_packet = max(1, int(tr / shot + 1e-9))
+    per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     packets = pp.make_slice_packets(n_slices, per_packet)
     packet_sizes = [len(packet) for packet in packets]
-    cycle = max(packet_sizes) * shot
-    if tr is not None:
-        cycle = tr
+    cycle = tr if tr is not None else max(packet_sizes) * shot
     pads = {}
     for size in set(packet_sizes):
         pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
@@ -222,9 +213,7 @@ def se_spiral2d(
             f"TR {cycle * 1e3:.1f} ms is shorter than one repetition takes "
             f"({shot * 1e3:.1f} ms)"
         )
-    packet_time = {}
-    for size, pad in pads.items():
-        packet_time[size] = size * shot - raster + pad
+    packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
@@ -235,8 +224,7 @@ def se_spiral2d(
     slab_thickness = n_slices * (slice_thickness + slice_spacing) - slice_spacing
     slice_gap = slice_thickness + slice_spacing - exc.slice_thickness
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(s: int, arm: int | None, pad: float) -> None:
         """Add one spin echo of slice ``s`` reading ``arm``; ``None`` is a dummy.
@@ -260,24 +248,15 @@ def se_spiral2d(
             label_events = labels(SLC=s, LIN=arm, ONCE=0)
         else:
             label_events = labels(SLC=s, ONCE=1)
-        rotation = rotations[0]
-        if acquire:
-            rotation = rotations[arm]
+        rotation = rotations[arm if acquire else 0]
 
         seq.add_block(exc.rf, exc.gz, *label_events)
         seq.add_block(exc.gz_reph)
         if wait_half_te is not None:
             seq.add_block(wait_half_te)
         for block in ro.blocks:
-            events = []
-            for event in block:
-                if acquire or event is not ro.adc:
-                    events.append(event)
-            in_plane = False
-            for event in events:
-                if getattr(event, "channel", None) in ("x", "y"):
-                    in_plane = True
-            if in_plane:
+            events = [event for event in block if acquire or event is not ro.adc]
+            if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)
         seq.add_block(pp.make_delay(pad))
@@ -287,10 +266,7 @@ def se_spiral2d(
         for arm in arms:
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = raster
-                if last:
-                    pad = pads[len(packet)]
-                kernel(s, arm, pad)
+                kernel(s, arm, pads[len(packet)] if last else raster)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

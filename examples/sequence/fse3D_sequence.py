@@ -290,9 +290,7 @@ def fse3d(
         raise ValueError("busse_effective_te requires flip_modulation='busse'")
     if busse_optimize and not busse:
         raise ValueError("busse_optimize requires flip_modulation='busse'")
-    startup = 0
-    if busse:
-        startup = busse_startup_echoes
+    startup = busse_startup_echoes if busse else 0
     if crusher_cycles < 0:
         raise ValueError("crusher_cycles must be nonnegative")
     if system is None:
@@ -363,8 +361,7 @@ def fse3d(
     else:
         exc = sequences.NonSelectiveExcitation(system, 90.0, duration_s=hard)
     rf_ref = sequences.NonSelectiveRefocusing(system, duration_s=hard).rf_ref
-    gz_ref = None
-    read_crushing = crusher_cycles
+    gz_ref, read_crushing = None, crusher_cycles
     gz = getattr(exc, "gz", None)
     fse = sequences.FseReadout3D(
         system,
@@ -441,14 +438,9 @@ def fse3d(
     # A playout cuts its segments where the train's packed section ends and
     # where ``NAV`` changes, so the train ends on that silence before the
     # navigators as well.
-    quiet = 0.0
-    if hasattr(fse, "wait_tr"):
-        quiet = pp.calc_duration(fse.wait_tr)
-    settle = 0.0
-    navigator_span = 0.0
-    if navigator:
-        settle = quiet
-        navigator_span = settle + spiral_navigator.duration
+    quiet = pp.calc_duration(fse.wait_tr) if hasattr(fse, "wait_tr") else 0.0
+    settle = quiet if navigator else 0.0
+    navigator_span = settle + spiral_navigator.duration if navigator else 0.0
     # The shortest TR holds the train and, where asked, one navigator.
     if tr is None:
         tr = fse.duration + navigator_span + raster
@@ -462,9 +454,6 @@ def fse3d(
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
 
-    sampling = "lattice"
-    if ordering == "shuffling":
-        sampling = "poisson"
     calibrating, imaging = pp.make_cartesian_plane_sampling(
         (n_y, n_z),
         (ry, rz),
@@ -473,14 +462,12 @@ def fse3d(
         partial_fourier=(partial_fourier_y, partial_fourier_z),
         elliptical=True,
         elliptical_acs=elliptical_acs,
-        sampling=sampling,
+        sampling="poisson" if ordering == "shuffling" else "lattice",
         seed=SHUFFLE_SEED,
         train_length=etl,
     )
     calibration = set(calibrating)
-    sampled_set = set(calibrating)
-    sampled_set.update(imaging)
-    sampled = sorted(sampled_set)
+    sampled = sorted({*calibrating, *imaging})
     view_ordering = "pclo"
     centre_echo = te_echo
     if ordering == "shuffling":
@@ -503,8 +490,6 @@ def fse3d(
     if busse:
         endpoint_controls = busse_controls
         if busse_optimize:
-            t1_s = tuple(1e-3 * value for value in DESIGN_T1_MS)
-            t2_s = tuple(1e-3 * value for value in DESIGN_T2_MS)
             echo_map = np.full((n_y, n_z), -1, dtype=np.int32)
             for train in trains:
                 for echo, view in enumerate(train):
@@ -516,8 +501,8 @@ def fse3d(
                 echo_spacing=fse.esp,
                 first_echo_time=first_echo,
                 repetition_time=repetition_time,
-                t1=t1_s,
-                t2=t2_s,
+                t1=tuple(1e-3 * value for value in DESIGN_T1_MS),
+                t2=tuple(1e-3 * value for value in DESIGN_T2_MS),
                 b1_scales=DESIGN_B1_SCALES,
                 contrast_pair=DESIGN_CONTRAST,
                 effective_te=prescribed_effective_te,
@@ -581,15 +566,12 @@ def fse3d(
     )
     # After the navigators, the closing delay lengthens the one that ends
     # them, so a repetition ends on one pure delay.
-    settling = None
-    if n_navigators and settle:
-        settling = pp.make_delay(settle)
+    settling = pp.make_delay(settle) if n_navigators and settle else None
     ending = [(pp.make_delay(closing),)]
     if n_navigators:
         ending = spiral_navigator.train(n_navigators, closing)
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(views, flips, kind: str = "image") -> None:
         """Add one echo train over ``views`` at refocusing angles ``flips`` (degrees).
@@ -597,15 +579,11 @@ def fse3d(
         ``None`` plays an echo unencoded and unacquired. A ``dummy`` train
         acquires nothing and a ``reference`` train plays without the wave.
         """
-        wave_events = waves
-        if kind == "reference":
-            wave_events = no_waves
+        wave_events = no_waves if kind == "reference" else waves
         if kind == "dummy":
             flags = {"ONCE": 1}
         else:
-            flags = {}
-            if n_dummy:
-                flags["ONCE"] = 0
+            flags = {"ONCE": 0} if n_dummy else {}
             if waves:
                 flags["REF"] = int(kind == "reference")
 
@@ -616,9 +594,7 @@ def fse3d(
             fse.layout.refocusing(seq, echo == 0, previous_ky, previous_kz)
             if echo == 0 and fse.esp_first > fse.esp:
                 seq.add_block(pp.make_delay((fse.esp_first - fse.esp) / 2))
-            line, partition = n_y // 2, n_z // 2
-            if view is not None:
-                line, partition = view
+            line, partition = (n_y // 2, n_z // 2) if view is None else view
             ky = (line - n_y // 2) / (n_y / 2)
             kz = (partition - n_z // 2) / (n_z / 2)
             fse.layout.encoding(seq, ky, kz)
@@ -632,8 +608,7 @@ def fse3d(
             else:
                 seq.add_block(fse.gx, *wave_events)
             fse.layout.rewinding(seq, ky, kz, echo == fse.etl - 1)
-            previous_ky = ky
-            previous_kz = kz
+            previous_ky, previous_kz = ky, kz
         fse.rf_ref.amplitude = nominal
         if settling is not None:
             seq.add_block(settling)

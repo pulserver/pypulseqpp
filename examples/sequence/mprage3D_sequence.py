@@ -276,9 +276,6 @@ def mprage3d(
     # Every shot plays one train of as many views as a line has at this
     # undersampling, and the views fill a whole number of trains.
     n_readouts = math.ceil(n_y / ry)
-    sampling = "lattice"
-    if ordering == "shuffling":
-        sampling = "poisson"
     calibrating, imaging = pp.make_cartesian_plane_sampling(
         (n_y, n_z),
         (ry, rz),
@@ -287,14 +284,12 @@ def mprage3d(
         partial_fourier=(partial_fourier_y, partial_fourier_z),
         elliptical=True,
         elliptical_acs=elliptical_acs,
-        sampling=sampling,
+        sampling="poisson" if ordering == "shuffling" else "lattice",
         seed=SHUFFLE_SEED,
         train_length=n_readouts,
     )
     calibration = set(calibrating)
-    sampled = set(calibrating)
-    sampled.update(imaging)
-    views = sorted(sampled)
+    views = sorted({*calibrating, *imaging})
     view_ordering = "radial"
     if ordering == "shuffling":
         view_ordering = "complementary"
@@ -314,15 +309,9 @@ def mprage3d(
             return radius(view, n_y, n_z), view
 
         nearest = sorted(views, key=distance_from_centre)
-        region = []
-        extra = []
-        for view in nearest:
-            if view in calibration:
-                region.append(view)
-            else:
-                extra.append(view)
-        n_missing = -len(region) % n_readouts
-        region += extra[:n_missing]
+        region = [v for v in nearest if v in calibration]
+        extra = [v for v in nearest if v not in calibration]
+        region += extra[: -len(region) % n_readouts]
         reference = pp.make_view_trains(
             region, (n_y, n_z), n_readouts, view_ordering, seed=SHUFFLE_SEED
         )
@@ -349,10 +338,7 @@ def mprage3d(
         spiral_navigator = sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
     if tr is None:
         # The shortest TR holds the shot and, where asked, one navigator.
-        navigator_duration = 0.0
-        if navigator:
-            navigator_duration = spiral_navigator.duration
-        tr = body + navigator_duration + raster
+        tr = body + (spiral_navigator.duration if navigator else 0.0) + raster
     recovery = tr - body
     if recovery < raster - 1e-9:
         raise ValueError(
@@ -380,8 +366,7 @@ def mprage3d(
     if n_navigators:
         ending = spiral_navigator.train(n_navigators, wait_recovery.delay)
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(
         views: list[tuple[int, int] | None], phases, kind: str = "image"
@@ -393,34 +378,26 @@ def mprage3d(
         the wave, and a repetition past the end of ``views``, or at ``None``,
         acquires nothing either.
         """
-        wave_events = waves
-        if kind == "reference":
-            wave_events = no_waves
+        wave_events = no_waves if kind == "reference" else waves
         wait_te = getattr(ro, "wait_te", None)
         wait_tr = getattr(ro, "wait_tr", None)
         views = list(views) + [None] * (n_readouts - len(views))
         if kind == "dummy":
             flags = {"ONCE": 1}
         else:
-            flags = {}
-            if n_dummy:
-                flags["ONCE"] = 0
+            flags = {"ONCE": 0} if n_dummy else {}
             if waves:
                 flags["REF"] = int(kind == "reference")
 
         seq.add_block(inv.rf_prep, *labels(**flags))
         seq.add_block(inv.gz_spoil)
         seq.add_block(wait_ti)
-        view_phases = list(zip(views, phases, strict=True))
-        for echo in range(len(view_phases)):
-            view, phase = view_phases[echo]
+        for echo, (view, phase) in enumerate(zip(views, phases, strict=True)):
             # The slab sits at isocentre, so the excitation has no frequency
             # offset and its phase is the spoiling phase alone.
             ro.rf.phase_offset = phase
             ro.adc.phase_offset = phase
-            line, partition = n_y // 2, n_z // 2
-            if view is not None:
-                line, partition = view
+            line, partition = (n_y // 2, n_z // 2) if view is None else view
             ky = (line - n_y // 2) / (n_y / 2)
             kz = (partition - n_z // 2) / (n_z / 2)
             events = [ro.rf]

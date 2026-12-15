@@ -229,15 +229,10 @@ def se2d(
     # the excitation half waits a whole number of rasters, and the readout
     # is asked for the same span.
     raster = system.block_duration_raster
-    echo_time_target = te_min
-    if te is not None:
-        echo_time_target = te
-    target = echo_time_target / 2 - half_floor
+    target = (te_min if te is None else te) / 2 - half_floor
     wait = pp.ceil_to_raster(max(target, 0.0) - 1e-9, raster)
     ro = readout(half_floor + wait)
-    wait_half_te = None
-    if wait > 0:
-        wait_half_te = pp.make_delay(wait)
+    wait_half_te = pp.make_delay(wait) if wait > 0 else None
     echo_time = 2 * (half_floor + wait)
 
     bands = sequences.spatial_saturations(
@@ -278,9 +273,7 @@ def se2d(
         time_bw_product=BAND_TIME_BW_PRODUCT,
         voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
     )
-    band_duration = 0.0
-    for band in bands:
-        band_duration += band.duration
+    band_duration = sum(band.duration for band in bands)
 
     # Slices one TR cannot hold are dealt round-robin into packets, even
     # slices of a packet first; every shot closes with a pure delay, as
@@ -288,18 +281,12 @@ def se2d(
     # The readout holds the silence it ends a repetition on
     # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
-    quiet = 0.0
-    if hasattr(ro, "wait_tr"):
-        quiet = pp.calc_duration(ro.wait_tr)
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = band_duration + exc.duration + wait + ro.duration + raster
-    per_packet = n_slices
-    if tr is not None:
-        per_packet = max(1, int(tr / shot + 1e-9))
+    per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     packets = pp.make_slice_packets(n_slices, per_packet)
     packet_sizes = [len(packet) for packet in packets]
-    cycle = max(packet_sizes) * shot
-    if tr is not None:
-        cycle = tr
+    cycle = tr if tr is not None else max(packet_sizes) * shot
     pads = {}
     for size in set(packet_sizes):
         pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
@@ -309,9 +296,7 @@ def se2d(
             f"({shot * 1e3:.1f} ms)"
         )
     # The last slice of a packet plays its pad in place of the closing raster.
-    packet_time = {}
-    for n, pad in pads.items():
-        packet_time[n] = n * shot - raster + pad
+    packet_time = {n: n * shot - raster + pad for n, pad in pads.items()}
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
@@ -329,8 +314,7 @@ def se2d(
     slab_thickness = n_slices * (slice_thickness + slice_spacing) - slice_spacing
     slice_gap = slice_thickness + slice_spacing - exc.slice_thickness
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(s: int, line: int | None, pad: float) -> None:
         """Add one excitation of slice ``s`` at one line; ``None`` is a dummy."""
@@ -345,8 +329,7 @@ def se2d(
         )
 
         if line is None:
-            ky = 0.0
-            label_events = labels(SLC=s, ONCE=1)
+            ky, label_events = 0.0, labels(SLC=s, ONCE=1)
         else:
             ky = (line - n_y // 2) / (n_y / 2)
             is_calibration = line in calibration
@@ -379,10 +362,7 @@ def se2d(
         for line in played:
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = raster
-                if last:
-                    pad = pads[len(packet)]
-                kernel(s, line, pad)
+                kernel(s, line, pads[len(packet)] if last else raster)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

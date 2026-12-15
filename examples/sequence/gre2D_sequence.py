@@ -253,9 +253,7 @@ def gre2d(
         time_bw_product=BAND_TIME_BW_PRODUCT,
         voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
     )
-    band_duration = 0.0
-    for band in bands:
-        band_duration += band.duration
+    band_duration = sum(band.duration for band in bands)
 
     # Slices one TR cannot hold are dealt round-robin into packets, so the
     # slices of a packet sit a packet count apart and neighbours are never
@@ -263,14 +261,10 @@ def gre2d(
     # The readout holds the silence it ends a repetition on
     # (``Opts.segment_dead_time`` plus ``segment_ringdown_time``) in its duration; each shot plays it in the delay
     # that closes it.
-    quiet = 0.0
-    if hasattr(ro, "wait_tr"):
-        quiet = pp.calc_duration(ro.wait_tr)
+    quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     raster = system.block_duration_raster
     shot = band_duration + ro.duration + raster
-    per_packet = n_slices
-    if tr is not None:
-        per_packet = max(1, int(tr / shot + 1e-9))
+    per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
     packets = pp.make_slice_packets(n_slices, per_packet)
 
     # Every shot closes with a pure delay: one raster, and on the last slice
@@ -278,9 +272,7 @@ def gre2d(
     # then differ in a duration, not a definition, so the scan is one
     # repeating shot whatever the slices divide into.
     packet_sizes = [len(packet) for packet in packets]
-    cycle = max(packet_sizes) * shot
-    if tr is not None:
-        cycle = tr
+    cycle = tr if tr is not None else max(packet_sizes) * shot
     pads = {}
     for size in set(packet_sizes):
         pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
@@ -290,9 +282,7 @@ def gre2d(
             f"{shot * 1e3:.3f} ms one slice takes"
         )
     # The last shot of a packet closes with its pad rather than the raster.
-    packet_time = {}
-    for n, pad in pads.items():
-        packet_time[n] = n * shot - raster + pad
+    packet_time = {n: n * shot - raster + pad for n, pad in pads.items()}
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
@@ -310,8 +300,7 @@ def gre2d(
     slab_thickness = n_slices * (slice_thickness + slice_spacing) - slice_spacing
     slice_gap = slice_thickness + slice_spacing - exc.slice_thickness
 
-    seq = pp.Sequence(system)
-    labels = sequences.Labels()
+    seq, labels = pp.Sequence(system), sequences.Labels()
 
     def kernel(s: int, line: int | None, phase: float, pad: float) -> None:
         """Add one excitation of slice ``s`` at one line; ``None`` is a dummy."""
@@ -321,8 +310,7 @@ def gre2d(
         ro.adc.phase_offset = phase
 
         if line is None:
-            ky = 0.0
-            label_events = labels(SLC=s, ONCE=1)
+            ky, label_events = 0.0, labels(SLC=s, ONCE=1)
         else:
             ky = (line - n_y // 2) / (n_y / 2)
             is_calibration = line in calibration
@@ -358,9 +346,7 @@ def gre2d(
         for line, phase in zip(played, phases, strict=True):
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = raster
-                if last:
-                    pad = pads[len(packet)]
+                pad = pads[len(packet)] if last else raster
                 kernel(s, line, phase, pad)
 
     # The volume's offset is applied to the finished sequence with
