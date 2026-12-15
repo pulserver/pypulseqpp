@@ -1751,7 +1751,9 @@ def sampling_worked_example():
         axis.set_xlabel("echo")
         axis.set_title(title)
     axes[0].set_ylabel("view offset from centre (lines)")
-    axes[0].legend(loc="upper left")
+    figure.legend(
+        *axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=3
+    )
     return figure
 
 
@@ -1828,7 +1830,7 @@ def block_table_and_snapshot():
     durations.set_xlabel("block")
     durations.set_ylabel("duration (ms)")
     durations.set_title("after rewriting block 1")
-    durations.legend(loc="upper right", fontsize="small")
+    durations.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize="small")
     return figure
 
 
@@ -1920,7 +1922,7 @@ def spin_echo_blocks_and_trajectory():
     k_ax.set_ylim(-30, 42)
     k_ax.set_xlabel("time (ms)")
     k_ax.set_ylabel("$k_x$ (1/m)")
-    k_ax.legend(loc="lower left")
+    k_ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
     return figure
 
 

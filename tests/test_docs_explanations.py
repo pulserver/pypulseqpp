@@ -64,10 +64,11 @@ def test_an_explanation_page_never_addresses_the_reader(page):
     assert not re.search(r"\b[Yy]ou(r|rs)?\b", prose), page
 
 
-def test_the_explanations_index_is_a_bare_toctree():
+def test_the_explanations_index_is_a_table_of_every_page():
     text = (DOCS / "explanations" / "index.md").read_text(encoding="utf-8")
-    body = re.sub(r"^```\{toctree\}.*?^```", "", text, flags=re.M | re.S)
-    assert body.strip() == "# Explanations"
+    for page in EXPLANATIONS:
+        assert f"{{doc}}`{page.stem}`" in text, page
+        assert page.stem in text.split("```{toctree}")[1], page
 
 
 @pytest.mark.parametrize(

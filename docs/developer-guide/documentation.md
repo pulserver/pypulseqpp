@@ -126,8 +126,7 @@ An explanation starts from the concept, introduces standard terminology
 instead of avoiding it, and states mechanisms, consequences and trade-offs
 explicitly. Layout, in order:
 
-1. **Title**, the field's name for the subject. The index page is a bare
-   toctree.
+1. **Title**, the field's name for the subject. The index page is a table, one row per page.
 2. **Opening**, two to four sentences: the physical or numerical problem and
    what the page derives. Terms are defined before first use.
 3. **Concept sections** in teaching order: the physical picture, definitions and
