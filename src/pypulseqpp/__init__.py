@@ -302,6 +302,12 @@ _SAMPLING = {
     "_busse_opt": ("fit_busse_schedule",),
     "_epi": ("make_epi_shot_offsets",),
     "_fse_contrast": ("calc_fse_effective_te",),
+    "_pd_target": (
+        "PD_CENTRE",
+        "PD_MAXIMUM_ANGLE_DEG",
+        "PD_PERIPHERY",
+        "make_pd_target_schedule",
+    ),
     "_masks": (
         "calc_cartesian_plane_sampling_probability",
         "count_cartesian_plane_sampling",
