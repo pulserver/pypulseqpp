@@ -43,7 +43,7 @@ reads its result. The shipped sequences are written that way, as in
 
   <details><summary>Show code and tests</summary>
 
-  Code: {func}`~pypulseqpp.make_traversal_order`. Test: *a sampling routine returns its recorded result* (`test_sampling_regression.py`).
+  Code: {func}`~pypulseqpp.make_loop_order`. Test: *a sampling routine returns its recorded result* (`test_sampling_regression.py`).
 
   </details>
 - **Gives the within-shot phase-encoding offsets of an EPI shot: linear, segmented blipped-CAIPI or zigzag.**

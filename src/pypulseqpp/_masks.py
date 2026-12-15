@@ -88,7 +88,7 @@ def make_cartesian_axis_sampling(
     See Also
     --------
     make_cartesian_plane_sampling : the same selection over two encoding axes.
-    make_traversal_order : a loop order over the selected views.
+    make_loop_order : a loop order over the selected views.
 
     Notes
     -----

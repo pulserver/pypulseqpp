@@ -14,10 +14,10 @@ from pypulseqpp import (
     calc_uniform_angles,
     make_centric_order,
     make_linear_order,
+    make_loop_order,
     make_radial_adaptive_order,
     make_radial_order,
     make_shuffling_order,
-    make_traversal_order,
 )
 
 
@@ -364,12 +364,12 @@ def test_every_traversal_order_visits_each_view_once():
         "outside_in",
         "random",
     ):
-        visited = make_traversal_order(16, order)
+        visited = make_loop_order(16, order)
         assert sorted(visited.tolist()) == list(range(16)), order
 
 
 def test_centre_out_starts_at_the_centre():
-    assert make_traversal_order(6, "center_out")[0] in (2, 3)
+    assert make_loop_order(6, "center_out")[0] in (2, 3)
 
 
 def test_golden_angles_never_repeat_and_tiny_ones_step_less_far():

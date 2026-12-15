@@ -101,7 +101,7 @@ def make_epi_shot_offsets(
     --------
     _caipirinha_mask : the lattice the ``'caipi'`` offsets tile.
     make_cartesian_plane_sampling : acquisition support of a Cartesian plane.
-    make_traversal_order : loop order over shots or slices.
+    make_loop_order : loop order over shots or slices.
 
     Examples
     --------

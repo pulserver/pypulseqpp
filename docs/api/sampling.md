@@ -36,7 +36,7 @@ disjoint lists: calibration views and the other acquired views.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_traversal_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines. |
+| {obj}`~pypulseqpp.make_loop_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines. |
 
 ## Echo-train ordering
 

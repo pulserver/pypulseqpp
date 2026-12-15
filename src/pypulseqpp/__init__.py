@@ -320,7 +320,7 @@ _SAMPLING = {
         "make_radial_adaptive_order",
         "make_radial_order",
         "make_shuffling_order",
-        "make_traversal_order",
+        "make_loop_order",
     ),
     "_schedules": (
         "make_busse_schedule",

@@ -126,7 +126,7 @@ Equal seeds give equal supports. A request the grid cannot meet raises
 
 ## Ordering
 
-{func}`~pypulseqpp.make_traversal_order` returns a permutation `p` of
+{func}`~pypulseqpp.make_loop_order` returns a permutation `p` of
 `range(n)`; the loop visits position `p[0]` first. The positions are abstract
 indices, such as slices or the entries of a list of selected lines, and
 `[items[i] for i in p]` reorders such a list. `'interleaved'` visits the even

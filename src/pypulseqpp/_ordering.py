@@ -1,6 +1,6 @@
 """Temporal ordering of an already selected set of views.
 
-Two kinds of ordering are defined here. :func:`make_traversal_order` returns
+Two kinds of ordering are defined here. :func:`make_loop_order` returns
 a permutation of the positions of one loop axis. The echo-train orderings
 (``make_*_order``) take centred view coordinates, with the k-space centre at
 the origin, assign their rows to shots and echoes, and return indices into
@@ -21,11 +21,11 @@ __all__ = [
     "make_centric_order",
     "make_complementary_order",
     "make_linear_order",
+    "make_loop_order",
     "make_pclo_order",
     "make_radial_adaptive_order",
     "make_radial_order",
     "make_shuffling_order",
-    "make_traversal_order",
 ]
 
 import numpy as np
@@ -77,9 +77,7 @@ _TRAVERSALS = {
 }
 
 
-def make_traversal_order(
-    n: int, order: str = "sequential", *, seed: int = 0
-) -> np.ndarray:
+def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.ndarray:
     """Return the order in which a loop visits ``n`` positions.
 
     The result is a permutation ``p`` of ``range(n)``: the loop visits
@@ -118,14 +116,14 @@ def make_traversal_order(
     Examples
     --------
     >>> import pypulseqpp as pp
-    >>> pp.make_traversal_order(6, "interleaved").tolist()
+    >>> pp.make_loop_order(6, "interleaved").tolist()
     [0, 2, 4, 1, 3, 5]
 
     The permutation reorders an existing list, here the partitions of a
     stack-of-stars acquisition:
 
     >>> partitions = [10, 11, 12, 13, 14]
-    >>> order = pp.make_traversal_order(len(partitions), "center_out")
+    >>> order = pp.make_loop_order(len(partitions), "center_out")
     >>> order.tolist()
     [2, 1, 3, 0, 4]
     >>> [partitions[i] for i in order]

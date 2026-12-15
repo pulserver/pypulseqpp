@@ -214,7 +214,7 @@ CALLS = {
     },
     **{
         f"traversal-{order}-{n}": (
-            "make_traversal_order",
+            "make_loop_order",
             {"n": n, "order": order, "seed": 2},
         )
         for n in (0, 1, 6, 7)
