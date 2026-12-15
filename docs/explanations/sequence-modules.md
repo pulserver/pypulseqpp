@@ -1,8 +1,8 @@
 # Sequence modules and functions
 
-An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
+The running example was written as a loop over hand-designed events, and every number in its file followed from a few prescription parameters. An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
 
-## Repetition structure of an acquisition
+## Scan loop
 
 An MR acquisition is a loop. One *repetition* plays a fixed pattern, and the loop plays it once per view, changing only the per-view quantities: the area of a phase-encoding gradient, the angle of a readout, the RF phase. Which views are acquired, and in what order, is the subject of {doc}`sampling-and-ordering`. The pattern itself divides into three roles.
 
@@ -14,7 +14,7 @@ An MR acquisition is a loop. One *repetition* plays a fixed pattern, and the loo
 
 A sequence module is the design of one such part. It depends on the system limits and on physical parameters, not on the view being acquired, which belongs to the loop. A Pulseq file stores each distinct RF event, gradient event and ADC event once in a library and refers to it by identifier from every block that plays it ({doc}`pulseq-file`), so a readout played for 256 spokes is one gradient definition and 256 block references. A module follows the same economy at design time: the part is designed once and replayed.
 
-## Module as the design of one part
+## Sequence modules
 
 A module owns a list of *blocks*, each a tuple of events played together, in play order. It publishes the events under names, so the loop can modify them, and it reports two times from its own start:
 
@@ -34,7 +34,7 @@ for spoke, angle in enumerate(angles):
 
 The pattern is shown with the arguments and the rotation of the readout gradients left out. A readout built with `te=None` takes its shortest realisable echo time and reports the bandwidths and times it achieved after rounding to the rasters.
 
-## Timing reference of a module
+## Module timing
 
 The echo time and the inversion time are defined between pulse centres, not between block boundaries. Modules therefore compose through `center`. Let a module of duration $d$ start at time $0$ and let its reference lie at $c$. Placing an inversion module, a delay block and an excitation module in sequence, the inversion time is the distance between the two RF centres:
 
@@ -92,13 +92,32 @@ A function returns a {class}`~pypulseqpp.Sequence`, or, when the scan has presca
 
 Prescription constraints are checked while the sequence is designed: an echo time shorter than the readout admits is refused. A value the design chooses, such as the shortest echo time for `te=None`, is written to the definitions, and prescribing the written value designs a sequence that writes the same one.
 
-## Modules in one train
+The running example is a shipped sequence function, {func}`~pypulseqpp.sequences.gre2D_sequence`, whose defaults are the scan of the previous pages:
+
+```pycon
+>>> from pypulseqpp import sequences
+>>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence)
+>>> print(protocol["slice_thickness"].default, protocol["slice_thickness"].unit)
+0.005 m
+>>> print(protocol["n_y"].default, protocol["flip_angle_deg"].default)
+128 12.0
+>>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)
+>>> print(seq.get_definition("TE"), seq.get_definition("TR"))
+[0.00334] [0.02]
+
+```
+
+- The protocol is read from the signature and the docstring: the slice thickness carries its default and its unit without a separate table.
+- `te=None` asks for the shortest echo time the readout admits. The function designs it, 3.34 ms, and writes it to the definitions, so prescribing `te=0.00334` designs the same sequence.
+- Changing `slice_thickness` or `n_y` redesigns the slice gradient, the rephaser, the phase encoder and the delays in one call, the chain of arithmetic {doc}`pulseq-file` ended on.
+
+## An inversion-prepared train
 
 ```{figure} ../generated/figures/modules_in_one_train.png
 One inversion and the start of its radial train. The loop adds `inversion.blocks`, a delay placed from the modules' `duration` and `center`, and `readout.blocks` once per spoke, the readout's blocks opening with the excitation. Each module's RF is drawn to its own peak, since the inversion pulse is much stronger than the excitation.
 ```
 
-## Limits of the module model
+## Limits
 
 A module fixes waveform and timing design and leaves the per-view encoding to the loop. Three consequences follow.
 
@@ -112,6 +131,10 @@ A module fixes waveform and timing design and leaves the per-view encoding to th
 - Block durations are multiples of the system's `block_duration_raster`; a delay computed from centres is rounded to it.
 - Protocol parameters state their unit in the first sentence of their description, in SI units except where the parameter name carries another (`flip_angle_deg`, `readout_bandwidth_hz`).
 - A module publishes events under the names of its constructor's local variables; a published name that collides with a module attribute is reachable as `events.<name>`.
+
+## Wrapping up
+
+A sequence function turns a protocol into a file that plays: every event fits the system limits it was designed under, and every time lies on a raster. That is not the same as a file that may be played. The rephaser of the running example reaches 30.5 mT/m on one axis, and a rotated prescription combines axes; fast gradient switching can stimulate nerves; the RF deposits power in the patient. {doc}`safety-checks` evaluates these limits on the sequence as written.
 
 ```{note}
 API: {class}`~pypulseqpp.sequences.SequenceModule`, {class}`~pypulseqpp.sequences.RfModule`, {class}`~pypulseqpp.sequences.SpatialSelectiveExcitation`, {class}`~pypulseqpp.sequences.InversionPreparation`, {class}`~pypulseqpp.sequences.T2Preparation`, {class}`~pypulseqpp.sequences.RadialStackReadout`, {func}`~pypulseqpp.sequences.protocol_parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`, {doc}`../api/modules`. Rules and formulas: {doc}`../developer-guide/internals/sequence-modules`.
