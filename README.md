@@ -9,32 +9,42 @@
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo.svg" alt="pypulseqpp" width="620">
 </picture></p>
 
-pypulseqpp is a fast drop-in replacement for PyPulseq, written in Python with
-a C++ backend. MR pulse sequences are written exactly as in
-PyPulseq, and the result is a sequence that is fast to build, check and write,
-however long it is. Changing one line of a PyPulseq script,
+**pypulseqpp is a fast, PyPulseq-compatible library for designing and checking MR pulse sequences, with a C++ core.**
+
+- **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
+  methods keep PyPulseq's names, arguments and units; one changed import runs
+  an existing script.
+- **Fast at any length.** Blocks and events are stored and deduplicated in C++,
+  so a scan of a million blocks is built and written in seconds.
+- **Pulseq files.** Text and binary, Pulseq 1.5.1 and 1.4.1, readable by any
+  Pulseq interpreter.
+- **Checks.** Timing, gradient amplitude and slew rate, peripheral nerve
+  stimulation, mechanical resonances, acoustic noise and SAR.
+- **Sequence functions and modules.** 19 shipped sequences built from reusable
+  excitations, preparations and readouts.
 
 ```python
 import pypulseqpp as pp  # in place of: import pypulseq as pp
 ```
 
-makes it run: the event factories, `Opts` and the `Sequence` methods keep
-PyPulseq's names, arguments and units. The default rasters differ (20 µs for
-gradients and blocks, 2 µs for RF and ADC), and importing pypulseqpp makes
-them PyPulseq's defaults too, so set them in `Opts` to match a script that
-relies on PyPulseq's. Underneath, the sequence is stored by a
-C++ core, so a scan of a million blocks is built, deduplicated and written in
-seconds.
-
-pypulseqpp stores and deduplicates the events, writes Pulseq text and binary
-files that any Pulseq interpreter plays, and checks the result against the
-scanner: timing, gradient amplitude and slew rate, peripheral nerve
-stimulation, mechanical resonances, acoustic noise and SAR.
+The default rasters differ from PyPulseq's (20 µs for gradients and blocks, 2 µs
+for RF and ADC); importing pypulseqpp makes them PyPulseq's defaults, and
+`Opts` sets them explicitly.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture-dark.svg">
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture.svg" alt="pypulseqpp architecture" width="900">
 </picture></p>
+
+## Installation
+
+```bash
+pip install pypulseqpp
+```
+
+Wheels are published for Linux x86-64, macOS (Apple silicon and x86-64) and
+Windows AMD64, Python 3.10 to 3.14. Extras and building from source are in the
+[user guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/index.html).
 
 ## How it works
 
@@ -132,15 +142,6 @@ and readouts reusable in other sequence functions.
 
 The checks compute estimates. Passing them does not establish scanner or
 patient safety.
-
-## Installation
-
-```bash
-pip install pypulseqpp
-```
-
-Platforms, extras and building from source are in the
-[user guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/index.html).
 
 ## Learn more
 
