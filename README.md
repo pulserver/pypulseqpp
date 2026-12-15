@@ -20,7 +20,8 @@
 ## Main features
 
 - **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
-  methods keep PyPulseq's names, arguments and units.
+  methods keep the names, arguments and units of
+  [PyPulseq](https://pypulseq.readthedocs.io/).
 - **Pulseq files.** Text and binary, Pulseq 1.5.1 and 1.4.1.
 - **Checks.** Timing, gradient amplitude and slew rate, peripheral nerve
   stimulation, mechanical resonances, acoustic noise and SAR. A passing check
@@ -29,6 +30,9 @@
   MPRAGE, bSSFP and EPI sequences with Cartesian, radial, spiral and
   stack-of-stars readouts, built from reusable excitations, preparations and
   readouts.
+- **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/)
+  simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/)
+  plays them on clinical scanners.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture-dark.svg">
