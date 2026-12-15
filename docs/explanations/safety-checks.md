@@ -1,8 +1,8 @@
 # Safety checks
 
-A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that `pypulseqpp.safety` computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.
+The running example plays as written: every event of its file fits the system limits it was designed under. Whether it may be played is a different question. A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that `pypulseqpp.safety` computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.
 
-## Limits on a played sequence
+## Hardware and physiological limits
 
 Limits are of two kinds. Hardware limits (gradient amplitude, slew rate) belong to the amplifiers and the gradient coil. Physiological and regulatory limits (nerve stimulation, acoustic noise, SAR) bound the effect of the fields on the subject. Each is a functional of the waveforms the sequence plays, so each is computed from the gradients and RF it contains, in the physical frame in which the limit is stated.
 
@@ -61,6 +61,58 @@ At 200 T/m/s and 10 µs the bound is 2 mT/m. Every axis must also end the sequen
 The limits are stated on the physical axes of the gradient coil, while a design is written on logical axes. Each block's rotation turns its gradients from the channel axes they are stored on to the logical axes, and the prescription rotation turns the logical axes to the physical ones, composed after the block's own. A rotation moves a gradient vector between axes without changing its magnitude. A readout along x at $G_{\max}$ rotated by 45 degrees about z puts $G_{\max}/\sqrt{2}$ on x and on y, within the limit on each. Conversely, a design with two logical axes at $G_{\max}$ at the same time has magnitude $\sqrt{2}\,G_{\max}$, and some orientation of it puts a component above the per-axis limit; only axis-aligned orientations keep both within it.
 
 The amplitude and slew checks therefore read the waveforms after the rotations, and compare the per-axis peaks with the limit. The simultaneous vector magnitude $\max_t|\mathbf{G}(t)|$ is reported and not compared with a limit. It is smaller than the root-sum-square of the three axis peaks, because the axes peak at different times.
+
+:::{admonition} The scan so far
+For the checks below, the excitation of {doc}`rf-and-gradient-design` and the readout of {doc}`sequence-analysis`, with the repetition time filled to 20 ms:
+
+```pycon
+>>> import numpy as np
+>>> import pypulseqpp as pp
+>>> system = pp.Opts(
+...     max_grad=32, grad_unit="mT/m", max_slew=130, slew_unit="T/m/s",
+...     rf_dead_time=100e-6, rf_ringdown_time=20e-6, adc_dead_time=10e-6,
+... )
+>>> rf, gz, gz_reph = pp.make_sinc_pulse(
+...     flip_angle=np.deg2rad(12), duration=2e-3, slice_thickness=5e-3,
+...     apodization=0.5, time_bw_product=4, delay=system.rf_dead_time,
+...     system=system, use="excitation", return_gz=True,
+... )
+>>> fov, n = 220e-3, 128
+>>> dwell, readout_time = pp.calc_adc_timing(
+...     n, 26e-6, grad_raster_time=system.grad_raster_time,
+...     adc_raster_time=system.adc_raster_time,
+... )
+>>> gx = pp.make_trapezoid("x", flat_area=n / fov, flat_time=readout_time, system=system)
+>>> adc = pp.make_adc(n, dwell=dwell, delay=gx.rise_time, system=system)
+>>> gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
+>>> gy_pre = pp.make_trapezoid("y", area=n / 2 / fov, duration=1e-3, system=system)
+>>> def gradient_echo(steps):
+...     seq = pp.Sequence(system)
+...     for step in steps:
+...         seq.add_block(rf, gz)
+...         seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
+...         seq.add_block(gx, adc)
+...         seq.add_block(pp.make_delay(12.9e-3))
+...     return seq
+
+```
+:::
+
+In the running example the largest gradient is the slice rephaser, and it plays together with the readout prewinder and the phase encoder:
+
+```pycon
+>>> seq = gradient_echo(np.arange(-64, 64) / 64)
+>>> ok, report = pp.safety.check_max_grad(seq)
+>>> print(ok, report.per_axis.axis, report.per_axis.block, f"{report.per_axis.value / 42.576e3:.1f} mT/m")
+True z 2 30.5 mT/m
+>>> print(f"vector {report.vector.value / 42.576e3:.1f} mT/m, limit {report.limit / 42.576e3:.1f} mT/m")
+vector 33.1 mT/m, limit 32.0 mT/m
+
+```
+
+- The check passes: the largest per-axis value is the rephaser on $z$ in block 2, 30.5 mT/m.
+- In the same block the prewinder plays 9.1 mT/m on $x$ and the first phase encoder 9.0 mT/m on $y$, so the vector reaches $\sqrt{30.5^2 + 9.1^2 + 9.0^2} = 33.1$ mT/m.
+- An oblique prescription that turned this vector onto one physical axis would put 33.1 mT/m on it, above the limit. The per-axis check after rotation catches that orientation; the axis-aligned scan passes.
 
 ## Peripheral nerve stimulation
 
@@ -252,6 +304,10 @@ the drive that puts the 180 degree reference on 3.2 W/kg in 10 ms. Both fall
 as the reciprocal of the repetition time; the local SAR crosses its limit at
 24 ms, the shortest repetition time of the reference-ratio rule.
 ```
+
+## Wrapping up
+
+Each check is a pass over the played waveforms of the whole sequence: integrals, spectra, sliding windows. A protocol editor runs them on every change of a parameter, on sequences of $10^4$ to $10^6$ blocks, and the time a check takes is spent mostly reading the block table and expanding its events into waveforms. {doc}`cpp-core` describes how that table is stored so that the reading is fast.
 
 ## References
 
