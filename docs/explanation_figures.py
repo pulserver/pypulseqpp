@@ -909,6 +909,134 @@ def bandwidth_against_sample_count():
     return figure
 
 
+def pulseq_file_worked_example():
+    """The four blocks of one repetition of the hand-computed gradient echo.
+
+    The block strip gives the block durations; ``T_E`` runs from the RF centre
+    to the centre of the ADC window and ``T_R`` is the sum of the four durations.
+    """
+    import pypulseqpp as pp
+
+    plt = _pyplot()
+    system = pp.Opts(max_grad=28, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    seq = pp.Sequence(system)
+    rf = pp.make_block_pulse(np.pi / 2, duration=1e-3, system=system, use="excitation")
+    g_slice = pp.make_trapezoid(
+        "z",
+        amplitude=10e-3 * system.gamma,
+        flat_time=1e-3,
+        rise_time=2e-4,
+        system=system,
+    )
+    _, duration = pp.calc_adc_timing(
+        64,
+        bandwidth=50e3,
+        grad_raster_time=system.grad_raster_time,
+        adc_raster_time=system.adc_raster_time,
+    )
+    g_read = pp.make_trapezoid(
+        "x", flat_area=64 / 0.2, flat_time=duration, system=system
+    )
+    adc = pp.make_adc(64, duration=duration, delay=g_read.rise_time, system=system)
+    rephaser = pp.make_trapezoid(
+        "z", area=-g_slice.area / 2, duration=1e-3, system=system
+    )
+    prewinder = pp.make_trapezoid(
+        "x", area=-g_read.area / 2, duration=1e-3, system=system
+    )
+    seq.add_block(rf, g_slice)
+    seq.add_block(rephaser, prewinder, pp.make_delay(2e-3))
+    seq.add_block(g_read, adc)
+    seq.add_block(pp.make_delay(5e-3))
+
+    edges = np.cumsum([0.0, *(seq.block_durations[i] for i in range(1, 5))])
+    channels = seq.waveforms_and_times(append_RF=True)[0]
+    t_rf = seq.rf_times()[0][0]
+    t_adc = seq.adc_times()[0]
+    t_echo = 0.5 * (t_adc[0] + t_adc[-1])
+
+    figure, axes = plt.subplots(
+        5,
+        1,
+        figsize=(PAGE_WIDTH, 3.9),
+        sharex=True,
+        gridspec_kw={"height_ratios": [0.5, 1, 1, 1, 0.5]},
+    )
+    strip = axes[0]
+    for index, (left, right) in enumerate(zip(edges[:-1], edges[1:], strict=True), 1):
+        strip.add_patch(
+            plt.Rectangle(
+                (left * 1e3, 0.15),
+                (right - left) * 1e3,
+                0.7,
+                facecolor=FAINT,
+                edgecolor=MUTED,
+                lw=0.8,
+            )
+        )
+        strip.text(
+            0.5 * (left + right) * 1e3,
+            0.5,
+            f"{index}: {(right - left) * 1e6:.0f} $\\mu$s",
+            ha="center",
+            va="center",
+            fontsize="x-small",
+            color=MUTED,
+        )
+    strip.set_ylim(0, 1)
+    strip.set_yticks([])
+    strip.set_ylabel("block", rotation=0, ha="right", va="center")
+
+    rows = (
+        ("RF", channels[3], SERIES[0]),
+        ("$G_x$", channels[0], SERIES[2]),
+        ("$G_z$", channels[2], SERIES[4]),
+    )
+    for axis, (name, channel, colour) in zip(axes[1:4], rows, strict=True):
+        wave = np.asarray(channel)
+        amplitude = np.abs(wave[1]) if name == "RF" else wave[1].real
+        axis.plot(
+            wave[0].real * 1e3,
+            amplitude / np.abs(amplitude).max(),
+            lw=1.3,
+            color=colour,
+        )
+        axis.set_ylabel(name, rotation=0, ha="right", va="center")
+        axis.set_yticks([])
+        axis.set_ylim(-1.25, 1.25)
+
+    axes[4].plot(t_adc * 1e3, np.zeros_like(t_adc), "|", ms=8, color=SERIES[1])
+    axes[4].set_ylabel("ADC", rotation=0, ha="right", va="center")
+    axes[4].set_yticks([])
+    axes[4].set_ylim(-1, 1)
+    axes[4].set_xlabel("time from the start of the repetition (ms)")
+
+    echo = axes[1]
+    echo.annotate(
+        "",
+        xy=(t_echo * 1e3, 1.05),
+        xytext=(t_rf * 1e3, 1.05),
+        arrowprops={"arrowstyle": "<->", "color": MUTED, "lw": 0.9},
+    )
+    echo.text(
+        0.5 * (t_rf + t_echo) * 1e3,
+        1.15,
+        "$T_E$",
+        ha="center",
+        va="bottom",
+        fontsize="small",
+        color=MUTED,
+    )
+    for axis in axes:
+        for edge in edges:
+            axis.axvline(edge * 1e3, color=FAINT, lw=0.8)
+        axis.spines[["top", "right", "left"]].set_visible(False)
+    axes[4].set_xlim(-0.2, edges[-1] * 1e3 + 0.2)
+    axes[1].set_ylim(-1.25, 1.6)
+    figure.tight_layout()
+    return figure
+
+
 #: Each figure's file name, without the extension, and the function that draws it.
 def _each_module_to_its_peak(t, amp, owner, edges):
     """Scale each module's RF to its own peak: the inversion is far stronger."""
@@ -1372,7 +1500,661 @@ def adiabatic_inversion_under_b1_limit():
     return figure
 
 
+def inversion_time_from_module_centres():
+    """The inversion time as the delay between two modules, from their centres and durations.
+
+    The inversion's RF, the delay placed by ``t_delay = TI - (t_inv -
+    t_centre,inv) - t_centre,exc``, and the excitation's RF are drawn on three
+    time axes of their own, since the delay is a hundred times longer than
+    either module.
+    """
+    import warnings
+
+    import pypulseqpp as pp
+    from pypulseqpp import sequences
+
+    warnings.filterwarnings("ignore", message="Specified RF delay")
+    plt = _pyplot()
+    system = pp.Opts(
+        max_grad=32.0,
+        grad_unit="mT/m",
+        max_slew=130.0,
+        slew_unit="T/m/s",
+        rf_dead_time=100e-6,
+        rf_ringdown_time=20e-6,
+        adc_dead_time=10e-6,
+    )
+    inversion = sequences.InversionPreparation(system, voxel_size_m=5e-3)
+    excitation = sequences.SpatialSelectiveExcitation(
+        system, 8.0, 80e-3, duration_s=1e-3, is_slab=True
+    )
+    inversion_time = 0.9
+    delay = pp.round_to_raster(
+        inversion_time - (inversion.duration - inversion.center) - excitation.center,
+        system.block_duration_raster,
+    )
+
+    figure, axes = plt.subplots(
+        1,
+        3,
+        figsize=(PAGE_WIDTH, 2.6),
+        gridspec_kw={"width_ratios": [1.1, 1.3, 0.55]},
+    )
+    parts = (
+        (axes[0], inversion, SERIES[0], "inversion module"),
+        (axes[2], excitation, SERIES[2], "excitation module"),
+    )
+    for axis, module, colour, title in parts:
+        rf = np.asarray(module.waveforms_and_times(append_RF=True)[0][3])
+        envelope = np.abs(rf[1]) / np.abs(rf[1]).max()
+        axis.plot(rf[0].real * 1e3, envelope, lw=1.1, color=colour)
+        axis.axvline(module.center * 1e3, color=SERIES[1], lw=1.0)
+        axis.axvline(module.duration * 1e3, color=FAINT, lw=0.8)
+        axis.set_xlim(0.0, module.duration * 1e3)
+        axis.set_ylim(0.0, 1.35)
+        axis.set_yticks([])
+        axis.set_title(title, fontsize="small", color=MUTED)
+        axis.set_xlabel("time in module (ms)")
+    inv, exc = axes[0], axes[2]
+    inv.annotate(
+        "",
+        xy=(inversion.center * 1e3, 1.18),
+        xytext=(inversion.duration * 1e3, 1.18),
+        arrowprops={"arrowstyle": "<->", "color": MUTED, "lw": 0.9},
+    )
+    inv.text(
+        0.5 * (inversion.center + inversion.duration) * 1e3,
+        1.24,
+        r"$t_{\mathrm{inv}}-t_{\mathrm{centre,inv}}$",
+        ha="center",
+        va="bottom",
+        fontsize="small",
+    )
+    exc.annotate(
+        "",
+        xy=(0.0, 1.18),
+        xytext=(excitation.center * 1e3, 1.18),
+        arrowprops={"arrowstyle": "<->", "color": MUTED, "lw": 0.9},
+    )
+    exc.text(
+        0.5 * excitation.center * 1e3,
+        1.24,
+        r"$t_{\mathrm{centre,exc}}$",
+        ha="center",
+        va="bottom",
+        fontsize="small",
+    )
+    middle = axes[1]
+    middle.barh([0], [delay * 1e3], height=0.5, color=FAINT, alpha=0.45)
+    middle.text(
+        0.5 * delay * 1e3,
+        0,
+        rf"$t_{{\mathrm{{delay}}}}={delay * 1e3:.2f}$ ms",
+        ha="center",
+        va="center",
+    )
+    middle.set_xlim(0.0, delay * 1e3)
+    middle.set_ylim(-1.0, 1.35)
+    middle.set_yticks([])
+    middle.set_title("delay block", fontsize="small", color=MUTED)
+    middle.set_xlabel("time in delay (ms)")
+    for axis in axes:
+        axis.spines[["top", "right", "left"]].set_visible(False)
+    figure.tight_layout()
+    return figure
+
+
+def hard_pulse_rotation_against_offset():
+    """Compare the closed-form rotation of one hard pulse with ``sim_bloch``.
+
+    A 250 Hz, 1 ms rectangular pulse acting on magnetisation at ``+z``, over
+    off-resonance: the Rodrigues rotation about the effective field
+    ``(b1, 0, df)`` (lines) and ``sim_bloch`` (markers).
+    """
+    import pypulseqpp as pp
+
+    plt = _pyplot()
+    b1, duration, steps = 250.0, 1e-3, 100
+    offsets = np.linspace(-1000.0, 1000.0, 401)
+    simulated = pp.sim_bloch(
+        np.full(steps, b1 + 0j), np.tile(offsets[:, None], (1, steps)), duration / steps
+    )
+    effective = np.hypot(b1, offsets)
+    angle = 2 * np.pi * duration * effective
+    axis_x, axis_z = b1 / effective, offsets / effective
+    closed = np.stack(
+        [
+            axis_x * axis_z * (1 - np.cos(angle)),
+            -axis_x * np.sin(angle),
+            np.cos(angle) + axis_z**2 * (1 - np.cos(angle)),
+        ],
+        axis=1,
+    )
+    figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.4), layout="constrained")
+    for column, name in enumerate(("$M_x$", "$M_y$", "$M_z$")):
+        axis.plot(offsets, closed[:, column], lw=1.2, label=name)
+        axis.plot(
+            offsets[::16],
+            simulated[::16, column],
+            ls="none",
+            marker="o",
+            ms=3.5,
+            color=f"C{column}",
+        )
+    axis.axvline(250.0, color=FAINT, lw=0.8)
+    axis.set_xlabel("off-resonance $\\Delta f$ (Hz)")
+    axis.set_ylabel("magnetisation ($M_0$)")
+    axis.set_title(
+        "one hard pulse, $b_1=250$ Hz for 1 ms: lines closed form, markers sim_bloch"
+    )
+    axis.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
+    return figure
+
+
+def slice_profile_and_phase():
+    """Draw the slice a ``make_slr_pulse`` excitation selects, before and after its rephaser.
+
+    The magnitude of the transverse magnetisation of a 90 degree excitation of
+    time-bandwidth product 4 over position under its selection gradient, with
+    the slice thickness marked, and the phase across the slice for a 10 and a
+    90 degree flip before and after the rephasing lobe.
+    """
+    import pypulseqpp as pp
+
+    plt = _pyplot()
+    system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    thickness, duration = 5e-3, 3e-3
+    z = np.linspace(-6e-3, 6e-3, 1201)
+    figure, (mag, phase) = plt.subplots(
+        1, 2, figsize=(PAGE_WIDTH, 3.6), layout="constrained"
+    )
+    for label, flip, kind, color in (
+        ("90 degrees", np.pi / 2, "ex", "C0"),
+        ("10 degrees", np.pi / 18, "st", "C1"),
+    ):
+        rf, gz, rephaser = pp.make_slr_pulse(
+            flip,
+            duration=duration,
+            time_bw_product=4.0,
+            pulse_type=kind,
+            filter_type="ls",
+            slice_thickness=thickness,
+            return_gz=True,
+            system=system,
+        )
+        b1 = np.asarray(rf.signal)
+        m = pp.sim_bloch(b1, (gz.amplitude * z)[:, None], duration / b1.size)
+        transverse = m[:, 0] + 1j * m[:, 1]
+        inside = np.abs(z) < 0.3 * thickness
+        if kind == "ex":
+            mag.plot(z * 1e3, np.abs(transverse), color=color, lw=1.2)
+        before = np.unwrap(np.angle(transverse))
+        after = np.unwrap(np.angle(transverse * np.exp(2j * np.pi * rephaser.area * z)))
+        for values, style in ((before, "--"), (after, "-")):
+            offset = values[np.argmin(np.abs(z))]
+            phase.plot(
+                z[inside] * 1e3,
+                (values - offset)[inside] / (2 * np.pi),
+                color=color,
+                ls=style,
+                lw=1.2,
+                label=f"{label}, {'before' if style == '--' else 'after'} rephaser",
+            )
+    for edge in (-thickness / 2, thickness / 2):
+        mag.axvline(edge * 1e3, color=FAINT, lw=0.8)
+    mag.set_xlabel("position $z$ (mm)")
+    mag.set_ylabel("$|M_{xy}|/M_0$")
+    mag.set_title("profile, 5 mm slice")
+    phase.set_xlabel("position $z$ (mm)")
+    phase.set_ylabel("phase (cycles)")
+    phase.set_title("phase across the slice")
+    phase.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize="small")
+    return figure
+
+
+def sampling_worked_example():
+    """Show the echo at which each view of a 16-line, R = 2 support is played.
+
+    The support is the one of ``make_cartesian_axis_sampling(16, 2, 4)``, passed
+    as offsets from the k-space centre and cut into two trains of five echoes.
+    Each panel is one order; the marker shape is the shot.
+    """
+    import numpy as np
+
+    import pypulseqpp as pp
+
+    plt = _pyplot()
+    calibration, imaging = pp.make_cartesian_axis_sampling(16, 2, 4)
+    centred = np.array(sorted(calibration + imaging)) - 8
+    orders = (
+        ("linear", pp.make_linear_order(centred, 5, center_echo=2)),
+        ("centric", pp.make_centric_order(centred, 5)),
+        (
+            "adaptive radial",
+            pp.make_radial_adaptive_order(centred, 5, center_echo=2),
+        ),
+    )
+    figure, axes = plt.subplots(
+        1, 3, figsize=(PAGE_WIDTH, 3.0), sharey=True, layout="constrained"
+    )
+    for axis, (title, trains) in zip(axes, orders, strict=True):
+        for shot, (train, marker) in enumerate(zip(trains, ("o", "s"), strict=True)):
+            axis.plot(
+                range(len(train)),
+                centred[train],
+                marker,
+                color=SERIES[shot],
+                label=f"shot {shot}",
+            )
+        axis.axhline(0, color=FAINT, lw=0.8)
+        axis.set_xticks(range(5))
+        axis.set_xlabel("echo")
+        axis.set_title(title)
+    axes[0].set_ylabel("view offset from centre (lines)")
+    axes[0].legend(loc="upper left")
+    return figure
+
+
+def _snapshot_example():
+    """Return the worked example of the C++ core page: a sequence, its block table and a snapshot.
+
+    Two repetitions of (slice-selective excitation, readout, delay) are added
+    event by event, collapsed in place, and the duration of block 1 is then
+    changed while a snapshot of the durations is held.
+    """
+    import pypulseqpp as pp
+
+    system = pp.Opts()
+    sequence = pp.Sequence(system)
+    rf, gz, _ = pp.make_sinc_pulse(
+        flip_angle=np.pi / 2,
+        duration=1e-3,
+        slice_thickness=3e-3,
+        apodization=0.5,
+        time_bw_product=4,
+        system=system,
+        return_gz=True,
+    )
+    adc = pp.make_adc(64, duration=1e-3, system=system)
+    gx = pp.make_trapezoid("x", area=1000.0, duration=1e-3, system=system)
+    for _ in range(2):
+        sequence.add_block(rf, gz)
+        sequence.add_block(gx, adc)
+        sequence.add_block(pp.make_delay(1e-3))
+    table_added = sequence._native.block_events().copy()
+    sequence.remove_duplicates(in_place=True)
+    table = sequence._native.block_events().copy()
+    snapshot = sequence._native.block_durations()
+    sequence.block_durations[1] = 2e-3
+    return table_added, table, snapshot, sequence._native.block_durations()
+
+
+def block_table_and_snapshot():
+    """The example's block table before and after collapsing, and a snapshot of durations."""
+    plt = _pyplot()
+    added, table, snapshot, live = _snapshot_example()
+    columns = ("RF", "GX", "GY", "GZ", "ADC", "EXT")
+
+    figure, (before, after, durations) = plt.subplots(
+        1,
+        3,
+        figsize=(PAGE_WIDTH, 3.4),
+        width_ratios=(1.0, 1.0, 1.15),
+        layout="constrained",
+    )
+    for axis, rows, title in (
+        (before, added, "as added"),
+        (after, table, "after collapsing"),
+    ):
+        axis.imshow(rows > 0, cmap="Greys", vmin=0, vmax=4, aspect="auto")
+        for (row, column), value in np.ndenumerate(rows):
+            axis.text(
+                column,
+                row,
+                str(value),
+                ha="center",
+                va="center",
+                color="w" if value else MUTED,
+            )
+        axis.set_xticks(range(len(columns)), columns, fontsize="x-small")
+        axis.set_yticks(range(len(rows)), [str(n + 1) for n in range(len(rows))])
+        axis.tick_params(length=0)
+        axis.set_title(title)
+    before.set_ylabel("block")
+
+    index = np.arange(1, snapshot.size + 1)
+    durations.bar(index - 0.2, snapshot * 1e3, width=0.4, color=MUTED, label="snapshot")
+    durations.bar(index + 0.2, live * 1e3, width=0.4, color=SERIES[0], label="table")
+    durations.set_xlabel("block")
+    durations.set_ylabel("duration (ms)")
+    durations.set_title("after rewriting block 1")
+    durations.legend(loc="upper right", fontsize="small")
+    return figure
+
+
+def _analysis_spin_echo(phase_encode_steps=(0,)):
+    """Spin-echo shots with a 9-sample readout, one per phase-encode step."""
+    import pypulseqpp as pp
+
+    system = pp.Opts()
+    n_samples, delta_k, dwell = 9, 1 / 0.2, 40e-6
+    duration = n_samples * dwell
+    readout = pp.make_trapezoid(
+        "x", flat_area=n_samples * delta_k, flat_time=duration, system=system
+    )
+    adc = pp.make_adc(
+        n_samples, duration=duration, delay=readout.rise_time, system=system
+    )
+    prephaser = pp.make_trapezoid(
+        "x", area=readout.area / 2, duration=1e-3, system=system
+    )
+    seq = pp.Sequence(system)
+    for step in phase_encode_steps:
+        encode = pp.make_trapezoid(
+            "y", area=step * delta_k, duration=1e-3, system=system
+        )
+        seq.add_block(
+            pp.make_block_pulse(
+                np.pi / 2, duration=1e-3, use="excitation", system=system
+            )
+        )
+        seq.add_block(prephaser, encode)
+        seq.add_block(
+            pp.make_block_pulse(np.pi, duration=1e-3, use="refocusing", system=system)
+        )
+        seq.add_block(pp.make_delay(1.3e-3))
+        seq.add_block(readout, adc)
+    return seq
+
+
+def spin_echo_blocks_and_trajectory():
+    """Draw one spin-echo shot: blocks, the trajectory of the magnetisation and the echo time.
+
+    The trajectory of the readout axis is inverted by the refocusing pulse and
+    reaches zero at the readout centre, which is TE after the excitation centre.
+    """
+    from pypulseqpp.plot._style import SERIES
+
+    plt = _pyplot()
+    seq = _analysis_spin_echo()
+    k_adc, _, t_exc, t_ref, t_adc = seq.calculate_kspace()
+    waves = seq.waveforms_and_times(append_RF=True)[0]
+    (gx_t, gx), rf_wave = waves[0], waves[3]
+    rf_t, rf = rf_wave[0].real, np.abs(rf_wave[1])
+    scale = 1e3 / seq.system.gamma
+
+    area = np.concatenate([[0.0], np.cumsum(0.5 * (gx[1:] + gx[:-1]) * np.diff(gx_t))])
+    grid = np.unique(np.concatenate([gx_t, t_exc, t_ref]))
+    at = np.interp(grid, gx_t, area)
+    start = np.interp(t_exc[0], gx_t, area)
+    at_ref = np.interp(t_ref[0], gx_t, area)
+    trajectory = np.where(grid < t_ref[0], at - start, -(at_ref - start) + at - at_ref)
+    trajectory[grid < t_exc[0]] = np.nan
+
+    figure, (rf_ax, g_ax, k_ax) = plt.subplots(
+        3,
+        1,
+        figsize=(PAGE_WIDTH, 5.6),
+        sharex=True,
+        layout="constrained",
+        height_ratios=(1, 1, 1.6),
+    )
+    rf_ax.plot(rf_t * 1e3, rf, color=SERIES[1], lw=1.0)
+    rf_ax.set_ylabel("$|b_1|$ (Hz)")
+    g_ax.plot(gx_t * 1e3, gx * scale, color=SERIES[0], lw=1.0)
+    g_ax.set_ylabel("$G_x$ (mT/m)")
+    k_ax.plot(grid * 1e3, trajectory, color=SERIES[0], lw=1.0, label="trajectory")
+    k_ax.plot(t_adc * 1e3, k_adc[0], ".", color=SERIES[1], ms=4, label="ADC samples")
+    k_ax.axhline(0, color="C7", lw=0.6)
+    for ax in (rf_ax, g_ax, k_ax):
+        ax.axvline(t_exc[0] * 1e3, color="C7", ls=":", lw=0.8)
+        ax.axvline(t_ref[0] * 1e3, color="C7", ls="-.", lw=0.8)
+    centre = t_adc[len(t_adc) // 2]
+    k_ax.annotate(
+        "",
+        xy=(centre * 1e3, 32),
+        xytext=(t_exc[0] * 1e3, 32),
+        arrowprops={"arrowstyle": "<->", "color": MUTED},
+    )
+    k_ax.text((centre + t_exc[0]) / 2 * 1e3, 34, "TE", ha="center")
+    k_ax.set_ylim(-30, 42)
+    k_ax.set_xlabel("time (ms)")
+    k_ax.set_ylabel("$k_x$ (1/m)")
+    k_ax.legend(loc="lower left")
+    return figure
+
+
+def phase_encoding_under_refocusing():
+    """Readout lines of three shots in the (k_x, k_y) plane against the encoding area played.
+
+    A refocusing pulse inverts the encoding area, so the line of a prewinder
+    of negative area is acquired at positive $k_y$.
+    """
+    from pypulseqpp.plot._style import SERIES
+
+    plt = _pyplot()
+    steps = (-2, 0, 2)
+    seq = _analysis_spin_echo(steps)
+    k_adc = seq.calculate_kspace()[0]
+    figure, ax = plt.subplots(figsize=(PAGE_WIDTH * 0.75, 3.6), layout="constrained")
+    for index, step in enumerate(steps):
+        line = k_adc[:, index * 9 : (index + 1) * 9]
+        ax.plot(
+            line[0],
+            line[1],
+            ".-",
+            color=SERIES[index],
+            ms=5,
+            lw=0.8,
+            label=f"prewinder area ${step:d}\\,\\Delta k$"
+            if step >= 0
+            else f"prewinder area $-{-step}\\,\\Delta k$",
+        )
+    ax.set_xlabel("$k_x$ (1/m)")
+    ax.set_ylabel("$k_y$ (1/m)")
+    ax.set_ylim(-15, 15)
+    figure.legend(loc="outside right")
+    return figure
+
+
+def lobe_against_slew_and_amplitude_limits():
+    """Draw the shortest gradient lobe of one area under a slew limit alone and under both limits."""
+    import pypulseqpp as pp
+
+    plt = _pyplot()
+    area = 500.0
+    figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.2), layout="constrained")
+    for limit, colour in ((100.0, SERIES[0]), (40.0, SERIES[1])):
+        system = pp.Opts(
+            max_grad=limit, grad_unit="mT/m", max_slew=200.0, slew_unit="T/m/s"
+        )
+        lobe = pp.make_trapezoid("x", area=area, system=system)
+        scale = 1e3 / system.gamma
+        corners = np.cumsum([0.0, lobe.rise_time, lobe.flat_time, lobe.fall_time])
+        heights = np.array([0.0, 1.0, 1.0, 0.0]) * lobe.amplitude * scale
+        axis.plot(
+            corners * 1e3,
+            heights,
+            color=colour,
+            lw=1.6,
+            label=f"max_grad {limit:.0f} mT/m",
+        )
+    slew = 200.0 * pp.Opts().gamma
+    ideal_peak = np.sqrt(area * slew) * 1e3 / pp.Opts().gamma
+    ideal_time = 2.0 * np.sqrt(area / slew)
+    axis.plot(
+        [0.0, 0.5 * ideal_time * 1e3, ideal_time * 1e3],
+        [0.0, ideal_peak, 0.0],
+        color=MUTED,
+        ls=":",
+        lw=1.2,
+        label="triangle before rounding to the raster",
+    )
+    axis.set_xlabel("time (ms)")
+    axis.set_ylabel("$G_x$ (mT/m)")
+    axis.set_title("Lobe of area 500 1/m at 200 T/m/s")
+    figure.legend(loc="outside upper center", ncols=3)
+    return figure
+
+
+def ramp_duration_and_nerve_response():
+    """Draw the nerve response of two ramps of equal slew rate and different duration."""
+    import pypulseqpp as pp
+    from pypulseqpp import safety
+
+    plt = _pyplot()
+    system = pp.Opts(
+        max_grad=400.0, grad_unit="mT/m", max_slew=400.0, slew_unit="T/m/s"
+    )
+    model = safety.ChronaxieModel(chronaxie=0.4e-3, rheobase=20.0)
+    slew = 30.0
+    figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.4), layout="constrained")
+    for ramp, colour in ((0.4e-3, SERIES[0]), (4e-3, SERIES[1])):
+        seq = pp.Sequence(system)
+        seq.add_block(
+            pp.make_trapezoid(
+                "x",
+                amplitude=slew * ramp * system.gamma,
+                rise_time=ramp,
+                fall_time=ramp,
+                flat_time=2e-3,
+                system=system,
+            )
+        )
+        _, report = safety.check_pns(seq, model, trace=True)
+        axis.plot(
+            report.time * 1e3,
+            report.response,
+            color=colour,
+            lw=1.5,
+            label=f"ramp {ramp * 1e3:.1f} ms, peak {report.peak.value:.2f}",
+        )
+        axis.plot(report.peak.time * 1e3, report.peak.value, "o", color=colour, ms=5)
+    axis.axhline(1.0, color=MUTED, ls="--", lw=1.0, label="threshold")
+    axis.set_xlabel("time (ms)")
+    axis.set_ylabel("response (fraction of threshold)")
+    axis.set_title("Both ramps slew at 30 T/m/s")
+    figure.legend(loc="outside upper center", ncols=3)
+    return figure
+
+
+def trapezoid_train_line_spectrum():
+    """Draw a trapezoidal gradient train and the lines of its windowed spectrum."""
+    import pypulseqpp as pp
+    from pypulseqpp import safety
+
+    plt = _pyplot()
+    system = pp.Opts(max_grad=60.0, grad_unit="mT/m", max_slew=450.0, slew_unit="T/m/s")
+    raster = system.grad_raster_time
+    plateau, ramp, half, width = 30.0, 0.15e-3, 0.5e-3, 20e-3
+    times = (np.arange(round(width / raster)) + 0.5) * raster
+    phase = np.mod(times, 2.0 * half)
+
+    def step(offset):
+        return np.clip((phase - offset) / ramp + 0.5, 0.0, 1.0)
+
+    train = plateau * (
+        -1.0 + 2.0 * step(0.0) - 2.0 * step(half) + 2.0 * step(2.0 * half)
+    )
+    waveform = train * 1e-3 * system.gamma
+    seq = pp.Sequence(system)
+    seq.add_block(
+        pp.make_arbitrary_grad(
+            "x", waveform, system=system, first=waveform[0], last=waveform[-1]
+        )
+    )
+    spectrum = safety.mech_resonance_spectrum(seq, window_width=width)
+    fundamental = 1.0 / (2.0 * half)
+    odd = np.arange(1, 8, 2)
+    lines = 4.0 * plateau / (np.pi * odd) * np.sinc(odd * ramp * fundamental)
+
+    figure, (wave, lines_axis) = plt.subplots(
+        2, 1, figsize=(PAGE_WIDTH, 5.4), layout="constrained"
+    )
+    wave.plot(times * 1e3, train, color=SERIES[0], lw=1.2)
+    wave.set_xlim(0.0, 4.0)
+    wave.set_xlabel("time (ms)")
+    wave.set_ylabel("$G_x$ (mT/m)")
+    wave.set_title("Trapezoid train, echo spacing 0.5 ms")
+    lines_axis.plot(
+        spectrum.frequency, spectrum.amplitude[0], color=SERIES[0], lw=1.0, label="read"
+    )
+    lines_axis.plot(
+        odd * fundamental,
+        lines,
+        "o",
+        color=SERIES[1],
+        ms=5,
+        label="closed form, odd harmonics",
+    )
+    lines_axis.set_xlim(0.0, 8000.0)
+    lines_axis.set_xlabel("frequency (Hz)")
+    lines_axis.set_ylabel("amplitude (mT/m)")
+    lines_axis.set_title("20 ms Hann-windowed spectrum")
+    lines_axis.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
+    return figure
+
+
+def sar_against_repetition_time():
+    """Draw local and global SAR of one pulse as the repetition time lengthens."""
+    import pypulseqpp as pp
+    from pypulseqpp import safety
+
+    plt = _pyplot()
+    system = pp.Opts(max_grad=60.0, grad_unit="mT/m", max_slew=200.0, slew_unit="T/m/s")
+    model = safety.VopModel(
+        vops=np.stack(
+            [
+                np.array([[2.0, 0.5], [0.5, 1.0]], dtype=complex),
+                np.array([[1.0, 0.0], [0.0, 5.0]], dtype=complex),
+            ]
+        ),
+        global_matrix=0.1 * np.eye(2, dtype=complex),
+    )
+    duration = 1e-3
+
+    def played(flip, repetition):
+        seq = pp.Sequence(system)
+        seq.add_block(
+            pp.make_block_pulse(flip_angle=flip, duration=duration, system=system)
+        )
+        seq.add_block(pp.make_delay(repetition - duration))
+        return seq
+
+    reference = played(np.pi, 10e-3)
+    _, anchor = safety.check_sar(
+        played(np.pi / 2, 10e-3), model, drive_per_hz=0.01, reference=reference
+    )
+    ratios = anchor.reference
+    # The drive at which the reference sits on the global limit at its own duration.
+    drive = 0.01 * np.sqrt(3.2 / float(ratios.head[0]))
+    repetitions = np.linspace(8e-3, 40e-3, 33)
+    local, global_ = [], []
+    for repetition in repetitions:
+        _, report = safety.check_sar(
+            played(np.pi / 2, repetition), model, drive_per_hz=drive
+        )
+        local.append(report.worst_local.sar)
+        global_.append(report.worst_global.sar)
+    shortest = ratios.duration * max(
+        ratios.global_energy_ratio, ratios.local_to_head_energy * 3.2 / 10.0
+    )
+
+    figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.4), layout="constrained")
+    axis.plot(repetitions * 1e3, local, color=SERIES[0], lw=1.5, label="local SAR")
+    axis.plot(repetitions * 1e3, global_, color=SERIES[1], lw=1.5, label="global SAR")
+    axis.axhline(10.0, color=SERIES[0], ls="--", lw=1.0, label="local limit")
+    axis.axhline(3.2, color=SERIES[1], ls="--", lw=1.0, label="global limit")
+    axis.axvline(shortest * 1e3, color=MUTED, ls=":", lw=1.2, label="shortest TR")
+    axis.set_xlabel("repetition time (ms)")
+    axis.set_ylabel("SAR (W/kg)")
+    axis.set_title("A 90 degree pulse at the drive that puts the reference on 3.2 W/kg")
+    figure.legend(loc="outside upper center", ncols=5)
+    return figure
+
+
 FIGURES = {
+    "inversion_time_from_module_centres": inversion_time_from_module_centres,
     "axis_peaks_against_vector": axis_peaks_against_vector,
     "rotation_against_per_axis_limit": rotation_against_per_axis_limit,
     "continuity_seam": continuity_seam,
@@ -1380,16 +2162,27 @@ FIGURES = {
     "pns_response": pns_response,
     "gradient_spectra": gradient_spectra,
     "safety_checks_on_one_sequence": safety_checks_on_one_sequence,
+    "lobe_against_slew_and_amplitude_limits": lobe_against_slew_and_amplitude_limits,
+    "ramp_duration_and_nerve_response": ramp_duration_and_nerve_response,
+    "trapezoid_train_line_spectrum": trapezoid_train_line_spectrum,
+    "sar_against_repetition_time": sar_against_repetition_time,
     "block_table_and_libraries": block_table_and_libraries,
     "gre_repetition_blocks": gre_repetition_blocks,
     "rotation_against_materialised_shapes": rotation_against_materialised_shapes,
     "bandwidth_against_sample_count": bandwidth_against_sample_count,
+    "pulseq_file_worked_example": pulseq_file_worked_example,
     "modules_in_one_train": modules_in_one_train,
     "sampling_support_order_and_angles": sampling_support_order_and_angles,
+    "sampling_worked_example": sampling_worked_example,
     "designed_pulse_and_gradient": designed_pulse_and_gradient,
+    "hard_pulse_rotation_against_offset": hard_pulse_rotation_against_offset,
+    "slice_profile_and_phase": slice_profile_and_phase,
     "kspace_reset_and_unbroken": kspace_reset_and_unbroken,
     "block_loop_time": block_loop_time,
+    "block_table_and_snapshot": block_table_and_snapshot,
     "adiabatic_inversion_under_b1_limit": adiabatic_inversion_under_b1_limit,
+    "spin_echo_blocks_and_trajectory": spin_echo_blocks_and_trajectory,
+    "phase_encoding_under_refocusing": phase_encoding_under_refocusing,
 }
 
 

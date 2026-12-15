@@ -112,11 +112,6 @@ the exact convolution. SAFE is read at interval centres, as upstream PyPulseq's
 axis a rotation leaves $R$ unchanged; per-axis coefficients make it depend on
 the prescription.
 
-```{figure} ../../generated/figures/strength_duration.png
-Slew rate at unity response for a demonstration chronaxie model and the
-PyPulseq SAFE example hardware description.
-```
-
 ```{figure} ../../generated/figures/pns_response.png
 Axis responses, combined response, threshold and reported peak for one EPI
 acquisition under a synthetic chronaxie model.

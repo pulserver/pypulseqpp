@@ -338,26 +338,8 @@ gradient raster. Whenever the samples must be taken at constant gradient
 amplitude the window has to coincide with the flat top, and both conditions
 apply at once.
 
-Write $a$ for the ADC raster, $g$ for the gradient raster and $r = g / a$, an
-integer for any realistic pair. Admissible dwell times are the multiples
-$d = k a$ for which $N d$ is a multiple of $g$, and the smallest is
-
-$$
-d_{\min} = \frac{a\,r}{\gcd(N, r)} .
-$$
-
-At the default rasters ($a = 2\ \mu\mathrm{s}$, $g = 20\ \mu\mathrm{s}$,
-$r = 10$), a readout of 128 samples has $\gcd(128, 10) = 2$ and admits no dwell
-shorter than 10 µs, a receiver bandwidth of 100 kHz; a readout of 100 samples
-has $\gcd(100, 10) = 10$ and admits 2 µs, a bandwidth of 500 kHz. A request for
-250 kHz is met in the second case and not in the first.
-
-```{figure} ../../generated/figures/bandwidth_against_sample_count.png
-The highest receiver bandwidth each sample count admits at the default
-rasters, over one range of readout lengths. The four levels are the four
-values $\gcd(N, r)$ takes for $r = 10$, and a request is met only where the
-ceiling reaches it.
-```
+The admissible dwell times and the receiver bandwidth a sample count admits
+are derived in {doc}`../../explanations/pulseq-file`.
 
 {func}`~pypulseqpp.calc_adc_timing` performs this search and returns the dwell
 together with the acquisition duration, so the achieved bandwidth is
