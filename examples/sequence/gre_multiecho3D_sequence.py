@@ -263,8 +263,9 @@ def gre_multiecho3d(
         n_echoes=n_echoes,
         flyback=flyback,
         echo_spacing=echo_spacing,
-        # Offsets lie in (-rz, rz), so successive echoes differ by under 2 rz.
-        echo_blip=2 * (rz - 1) if shifting else 0,
+        # Successive echoes step by echo_shift, or by echo_shift - rz where
+        # the later one wraps back below the last partition.
+        echo_blip=max(echo_shift, rz - echo_shift) if shifting else 0,
     )
     echo_times = [ro.echo_time + i * ro.echo_spacing for i in range(n_echoes)]
     calibrating, imaging = pp.make_cartesian_plane_sampling(
@@ -352,7 +353,9 @@ def gre_multiecho3d(
                 else (partitions[echo] - partitions[echo - 1])
             )
             if echo and flyback and shifting:
-                blip = pp.scale_grad(ro.gz_blip, step / (2 * (rz - 1)))
+                blip = pp.scale_grad(
+                    ro.gz_blip, step / max(echo_shift, rz - echo_shift)
+                )
                 seq.add_block(ro.gx_flyback, blip)
             elif echo and flyback:
                 seq.add_block(ro.gx_flyback)
