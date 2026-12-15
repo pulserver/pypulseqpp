@@ -1,7 +1,8 @@
 r"""
 =======================================
-5. Radial sampling and gradient surgery
+5. Radial sampling and merged gradients
 =======================================
+
 
 So far each repetition of your gradient echo acquired a horizontal line of
 k-space, moved up or down by the phase encoding. A radial acquisition
@@ -11,10 +12,9 @@ robust to motion, and the spokes can be ordered so that any subset of them
 covers k-space evenly.
 
 In this lesson you turn the Cartesian readout into a radial one, work out how
-many spokes you need, and order them by the golden angle. Then you make the
-repetition shorter with *gradient surgery*: you merge gradients that follow
-each other into a single waveform, so they no longer have to ramp down to zero
-and up again in between.
+many spokes you need, and order them by the golden angle. Then you shorten the
+repetition by merging gradients that follow each other into a single waveform,
+so they no longer have to ramp down to zero and up again in between.
 
 **Learning objectives**
 
@@ -192,7 +192,7 @@ plt.show()
 # covered with even spacing, and the whole plane, less densely, with the
 # golden angle.
 #
-# Gradient surgery
+# Merged gradients
 # ----------------
 #
 # In the diagram of one repetition, the prewinder ramps down to zero,
@@ -258,7 +258,7 @@ print(f"net area of the spoke: {g_read.area:.1e} 1/m")
 # the ADC (and the slice rephaser beside it), and the spoiler on z.
 
 
-def radial_surgery(angles):
+def merge_radial_gradients(angles):
     """One repetition per spoke, with the merged gradients."""
     seq = pp.Sequence(system)
     for angle in angles:
@@ -268,11 +268,11 @@ def radial_surgery(angles):
     return seq
 
 
-merged = radial_surgery(golden)
+merged = merge_radial_gradients(golden)
 ok, errors = merged.check_timing()
 before, after = seq.duration()[0] / SPOKES, merged.duration()[0] / SPOKES
 print(f"timing ok: {ok}")
-print(f"TR {1e3 * before:.2f} ms before surgery, {1e3 * after:.2f} ms after")
+print(f"TR {1e3 * before:.2f} ms before merging, {1e3 * after:.2f} ms after")
 merged.paper_plot(tr=1)
 
 # %%

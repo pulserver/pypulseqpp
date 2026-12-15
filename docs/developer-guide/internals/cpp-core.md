@@ -1,7 +1,7 @@
 # C++ core internals
 
 The rules the native sequence store keeps and the binding conventions that
-preserve its cost. The concepts are in {doc}`../../explanations/cpp-core`.
+preserve its cost. Concepts: {doc}`../../explanations/cpp-core`.
 
 ## Language, layout and performance
 

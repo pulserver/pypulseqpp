@@ -170,10 +170,10 @@ The modules and functions of this page are introduced in the order of the Course
 
 ## Division of responsibility
 
-- **Builds its protocol editor from the same record.** It calls
+- **Pulserver builds its protocol editor from the same record.** It calls
   {func}`~pypulseqpp.sequences.protocol_parameters` on the function and shows each
   parameter with its unit, choices and description.
-- **Calls the function on the scanner with the scanner's limits.** The
+- **Pulserver calls the function with the scanner's limits.** The
   function is designed under the `Opts` the scanner sends; segmentation and
   execution are Pulserver's.
 

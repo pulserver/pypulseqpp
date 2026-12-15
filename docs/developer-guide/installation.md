@@ -21,13 +21,8 @@ python -m pip install -e '.[dev,design]' -r tests/requirements.txt
 
 The `dev` extra contains lint, test and documentation tools. The `design`
 extra brings `blochsim`, which computes the Busse and PD refocusing schedules
-and the FSE effective TE; their tests skip without it. Gallery builds
-also require the `examples` extra because the FSE examples use
-`blochsim`:
-
-```bash
-python -m pip install -e '.[dev,examples]' -r tests/requirements.txt
-```
+and the FSE effective TE; their tests skip without it, and the gallery build
+needs it because the FSE examples call it.
 
 ## Pre-commit hooks
 

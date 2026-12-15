@@ -10,15 +10,15 @@
 </picture></p>
 
 pypulseqpp is a fast drop-in replacement for PyPulseq, written in Python with
-a C++ backend. You write MR pulse sequences exactly as you write them in
-PyPulseq, and get back a sequence that is fast to build, check and write,
-however long it is. Change one line of your script,
+a C++ backend. MR pulse sequences are written exactly as in
+PyPulseq, and the result is a sequence that is fast to build, check and write,
+however long it is. Changing one line of a PyPulseq script,
 
 ```python
 import pypulseqpp as pp  # in place of: import pypulseq as pp
 ```
 
-and it runs: the event factories, `Opts` and the `Sequence` methods keep
+makes it run: the event factories, `Opts` and the `Sequence` methods keep
 PyPulseq's names, arguments and units. The default rasters differ (20 µs for
 gradients and blocks, 2 µs for RF and ADC), and importing pypulseqpp makes
 them PyPulseq's defaults too, so set them in `Opts` to match a script that
@@ -26,11 +26,10 @@ relies on PyPulseq's. Underneath, the sequence is stored by a
 C++ core, so a scan of a million blocks is built, deduplicated and written in
 seconds.
 
-You write the sequence; pypulseqpp does the rest. It stores and deduplicates
-your events, writes Pulseq text and binary files that any Pulseq interpreter
-plays, and checks the result against your scanner: timing, gradient amplitude
-and slew rate, peripheral nerve stimulation, mechanical resonances, acoustic
-noise and SAR.
+pypulseqpp stores and deduplicates the events, writes Pulseq text and binary
+files that any Pulseq interpreter plays, and checks the result against the
+scanner: timing, gradient amplitude and slew rate, peripheral nerve
+stimulation, mechanical resonances, acoustic noise and SAR.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture-dark.svg">
@@ -41,24 +40,24 @@ noise and SAR.
 
 A Pulseq sequence is a list of blocks played back to back, and each block
 holds at most one event per channel: an RF pulse, a gradient on each axis, an
-ADC window, a delay. You build it in five steps:
+ADC window, a delay. It is built in five steps:
 
-1. Describe your scanner: field strength, gradient amplitude and slew-rate
+1. Describe the scanner: field strength, gradient amplitude and slew-rate
    limits, raster times and dead times. This is the `system` object, a
    `pp.Opts`.
 2. Design the events with the factories (`pp.make_sinc_pulse`,
    `pp.make_trapezoid`, `pp.make_adc`...). Each one is solved against
-   `system`, so a gradient you ask for by its area comes back as the shortest
-   trapezoid your hardware plays.
+   `system`, so a gradient requested by its area comes back as the shortest
+   trapezoid the hardware plays.
 3. Add the events to the sequence block by block, in a loop over the lines of
    k-space.
 4. Check it. `seq.check_timing()` checks every block against the rasters and
    dead times; the gradient, PNS, mechanical-resonance and SAR checks look at
    the whole scan.
-5. Write the `.seq` file, and play it on the scanner through your vendor's
+5. Write the `.seq` file, and play it on the scanner through the vendor's
    Pulseq interpreter.
 
-Here is a 2D gradient echo, written the PyPulseq way:
+A 2D gradient echo, written the PyPulseq way:
 
 ```python
 import numpy as np
@@ -96,8 +95,8 @@ seq.write("gre.seq")
 
 ## Sequences as functions
 
-A script designs one protocol. Put the same code in a function of `system`
-and keyword arguments, and it designs any protocol you ask for:
+A script designs one protocol. The same code in a function of `system` and
+keyword arguments designs any protocol:
 
 ```python
 def gre(system, *, fov=256e-3, n=64, flip_angle_deg=15.0) -> pp.Sequence:
@@ -105,7 +104,7 @@ def gre(system, *, fov=256e-3, n=64, flip_angle_deg=15.0) -> pp.Sequence:
     return seq
 ```
 
-- The keyword arguments are your protocol. Document each in a NumPy-style
+- The keyword arguments are the protocol. Each is documented in a NumPy-style
   `Parameters` section, with its unit, and `pp.cli.run(gre)` turns them into a
   command line.
 - Return the sequence, or a list of sequences when the scan has prescans; the
@@ -114,9 +113,9 @@ def gre(system, *, fov=256e-3, n=64, flip_angle_deg=15.0) -> pp.Sequence:
   expects, so the same function becomes a sequence the operator edits in the
   scanner UI.
 
-pypulseqpp ships 28 sequences written this way (gradient echo, spin echo, FSE,
-MPRAGE, bSSFP, EPI, ZTE, with Cartesian, radial, spiral and PROPELLER
-readouts), each one a module you can call or run from the command line:
+pypulseqpp ships 19 sequences written this way (gradient echo, spin echo, 3D
+FSE, MPRAGE, bSSFP and EPI, with Cartesian, radial, spiral and stack-of-stars
+readouts), each a module that can be called or run from the command line:
 
 ```python
 from pypulseqpp import sequences
@@ -129,7 +128,7 @@ python -m pypulseqpp.sequences.sequence.gre2D_sequence --help
 ```
 
 They are built from sequence modules, ready-made excitations, preparations
-and readouts that you can reuse in your own functions.
+and readouts reusable in other sequence functions.
 
 The checks compute estimates. Passing them does not establish scanner or
 patient safety.
@@ -146,19 +145,19 @@ Platforms, extras and building from source are in the
 ## Learn more
 
 - [Course](https://pulserver.github.io/pypulseqpp/stable/examples/course.html):
-  ten lessons from a 2D gradient echo to your own sequence module.
+  ten lessons from a 2D gradient echo to a custom sequence module.
 - [Tours](https://pulserver.github.io/pypulseqpp/stable/examples/tours.html):
   standalone examples on EPI, spiral readouts, excitation and more.
 - [Sequence catalogue](https://pulserver.github.io/pypulseqpp/stable/sequences.html):
   every shipped sequence, with its protocol and diagram.
-- [From a PyPulseq script](https://pulserver.github.io/pypulseqpp/stable/user-guide/from-pypulseq.html):
-  your script, and the same script as a sequence function.
+- [PyPulseq compatibility](https://pulserver.github.io/pypulseqpp/stable/user-guide/from-pypulseq.html):
+  what changes in a PyPulseq script, and the same script as a sequence function.
 - [Documentation](https://pulserver.github.io/pypulseqpp/stable/), for every
   option and API detail.
 
 ## How to cite
 
-pypulseqpp has no publication of its own. If you use it, please cite Pulseq
+pypulseqpp has no publication of its own. Cite Pulseq
 and PyPulseq:
 
 ```bibtex

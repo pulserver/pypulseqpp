@@ -138,13 +138,13 @@ None of the routines creates events. Each returns an array, such as views, angle
 
 ## Division of responsibility
 
-- **Turns the arrays into a sequence.** It scales each phase-encoding gradient
+- **The sequence function turns the arrays into a sequence.** It scales each phase-encoding gradient
   from a view, rotates a readout by an angle, offsets the RF and ADC phase by a
   schedule value, and writes the `LIN`, `PAR`, `ECO`, `IMA`, `SEG`, `SLC`, `SET`
   and `REP` labels from the view and its place in the loop
   ({doc}`sequence-modules`).
-- **Chooses what is played first.** Calibration views, prescans and the origin
-  of each EPI shot are the loop's decisions.
+- **The sequence function decides what is played first:** calibration views,
+  prescans and the origin of each EPI shot.
 
 ## Method
 

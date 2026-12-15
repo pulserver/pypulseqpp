@@ -1,7 +1,5 @@
 # Explanations
 
-The concepts behind pypulseqpp, one topic per page.
-
 | Page | Contents |
 | --- | --- |
 | {doc}`pulseq-file` | The `.seq` format: storage, deduplication, signatures and rasters |
@@ -12,8 +10,7 @@ The concepts behind pypulseqpp, one topic per page.
 | {doc}`sequence-analysis` | Waveforms, k-space, repetition detection, RF power and FOV transforms |
 | {doc}`safety-checks` | Gradient, PNS, mechanical-resonance, acoustic and SAR checks |
 
-The rules, formulas and derivations behind each page are in the
-{doc}`internals <../developer-guide/internals/index>` of the developer guide.
+See also: {doc}`internals <../developer-guide/internals/index>`, the rules and derivations behind each page.
 
 ```{toctree}
 :hidden:

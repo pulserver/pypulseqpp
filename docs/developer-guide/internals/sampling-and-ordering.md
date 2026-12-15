@@ -1,8 +1,8 @@
 # Sampling and ordering internals
 
 The definitions, index conventions and algorithms behind the routines that
-select views, order them and schedule orientations and RF values. The concepts
-are in {doc}`../../explanations/sampling-and-ordering`.
+select views, order them and schedule orientations and RF values. Concepts:
+{doc}`../../explanations/sampling-and-ordering`.
 
 The routines live in the private modules `_masks`, `_ordering`, `_epi`,
 `_angles` and `_schedules`, re-exported by name from the package namespace

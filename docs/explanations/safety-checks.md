@@ -90,8 +90,9 @@ short train in the band.
 The same forces make the gradient coil radiate sound. The sound pressure is
 estimated by filtering the gradient waveform of the loudest repetition, played
 without end, by the acoustic transfer function of each axis. The peak level in
-dB and the A-weighted RMS level in dB(A) are compared with 140 dB and 99 dB(A)
-(IEC 60601-2-33), the defaults of the check. 
+dB and the A-weighted RMS level in dB(A) are compared with the limits of IEC 60601-2-33,
+`PEAK_LIMIT_DB` and
+`AVERAGE_LIMIT_DBA`, the defaults of the check. 
 ### Specific absorption rate
 
 RF power absorbed in tissue heats it. The specific absorption rate, in W/kg, is the
@@ -180,7 +181,7 @@ modelled), and only what is listed under *Capabilities* is evaluated.
   Code: {func}`~pypulseqpp.safety.check_mech_resonance`, {class}`~pypulseqpp.safety.ForbiddenBand`, {func}`~pypulseqpp.safety.read_forbidden_bands`, {func}`~pypulseqpp.safety.mech_resonance_spectrum`. Tests: *a sustained sinusoid reads its own amplitude*; *a band guards only the axis it names*; *the spectrum reads the amplitude the check reports*; *a steady line beside a band is leakage on the longer read*; *a short train in a band stays a violation on the longer read*; *a stated tolerance limits the gradient, not the line*; *a wide band reads the same verdict capped as read whole* (`test_mech_resonance.py`).
 
   </details>
-- **Holds the loudest repetition, played without end, to 140 dB peak and 99 dB(A) average.**
+- **Holds the loudest repetition, played without end, to the peak and average sound-level limits.**
 
   <details><summary>Show code and tests</summary>
 

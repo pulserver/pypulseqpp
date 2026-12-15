@@ -171,11 +171,11 @@ measured are in {doc}`../developer-guide/internals/cpp-core`.
 
 ## Division of responsibility
 
-- **Event design.** Where pypulseqpp has no replacement of its own, PyPulseq's
+- **PyPulseq designs the events.** Where pypulseqpp has no replacement of its own, PyPulseq's
   designers run, and their events are converted on the way in and out.
-- **Shape codecs** (`compress_shape`, `decompress_shape`) are imported from
-  `pypulseq`.
-- **Unsupported areas.** Automatic labelling and tiling are not implemented;
+- **PyPulseq supplies the shape codecs** (`compress_shape`,
+  `decompress_shape`).
+- **Neither package implements** automatic labelling and tiling are not implemented;
   `add_ramps` and `add_custom_label` are replaced by
   {func}`~pypulseqpp.traj_to_grad` and {func}`~pypulseqpp.make_label`.
 

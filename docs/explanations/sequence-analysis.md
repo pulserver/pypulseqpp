@@ -225,12 +225,12 @@ later analysis sees the shifted sequence. Frames and order are in
 
 ## Division of responsibility
 
-- **Segments the repetition into its intermediate representation.** It reads
+- **Pulserver segments the repetition into its intermediate representation.** It reads
   {meth}`~pypulseqpp.Sequence.repetition` and requires it to start at block 1.
-- **Applies the field-of-view offset a prescription carries.** It calls
+- **Pulserver applies the field-of-view offset a prescription carries.** It calls
   {class}`~pypulseqpp.TransformFOV` with `through_rotation=True`, and counts
   the gradient area on from the end of the file before.
-- **Fills the readout table.** It reads
+- **Pulserver fills the readout table.** It reads
   {meth}`~pypulseqpp.Sequence.adc_echoes` for each readout's start and path.
 
 ## Method

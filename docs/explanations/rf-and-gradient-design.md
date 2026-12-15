@@ -225,13 +225,13 @@ gradient raster and are differentiated with no limit enforced. The rules are in
 
 ## Division of responsibility
 
-- **The basic factories, kept with their signatures.**
+- **PyPulseq designs the basic events.**
   {func}`~pypulseqpp.make_sinc_pulse`, {func}`~pypulseqpp.make_gauss_pulse`,
   {func}`~pypulseqpp.make_block_pulse`, {func}`~pypulseqpp.make_trapezoid`
   and {func}`~pypulseqpp.make_extended_trapezoid` are upstream's designs,
-  re-exported and converted to compiled events.
-- **The adiabatic sweeps `hypsec` and `wurst`.** `make_adiabatic_pulse` calls
-  PyPulseq's factory for those two.
+  re-exported by pypulseqpp and converted to compiled events.
+- **PyPulseq designs the adiabatic sweeps `hypsec` and `wurst`.**
+  `make_adiabatic_pulse` calls its factory for those two.
 - **Its time-optimal solver is not used.** With `time_optimal=False`,
   `traj_to_grad` differentiates the path as upstream does.
 
