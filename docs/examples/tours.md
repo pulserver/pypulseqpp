@@ -17,6 +17,7 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 | {doc}`/generated/gallery/02-tours/11_sampling_and_view_order` | Accelerated ky-kz sampling, echo-train view order, golden-angle schemes and non-Cartesian gradient design |
 | {doc}`/generated/gallery/02-tours/12_refocusing_trains` | Constant, TRAPS, Busse and PD-target refocusing trains: RF energy, echo-train signal and effective TE |
 | {doc}`/generated/gallery/02-tours/13_ptx_and_gradient_tools` | RF shimming and spokes pTx pulses, the shortest gradient between two amplitudes, and wave encoding |
+| {doc}`/generated/gallery/02-tours/14_acoustics_and_chains` | Forbidden gradient bands, sound pressure level, and writing and reading a chain of sequences |
 
 ```{toctree}
 :hidden:
@@ -34,4 +35,5 @@ Standalone examples beyond the Course. Each names the lessons it assumes.
 /generated/gallery/02-tours/11_sampling_and_view_order
 /generated/gallery/02-tours/12_refocusing_trains
 /generated/gallery/02-tours/13_ptx_and_gradient_tools
+/generated/gallery/02-tours/14_acoustics_and_chains
 ```
