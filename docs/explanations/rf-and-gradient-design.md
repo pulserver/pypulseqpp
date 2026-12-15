@@ -1,6 +1,27 @@
-# RF and gradient design
+# Slice excitation
 
-An excitation has to select a slice of given thickness, reach a given flip angle in the presence of $B_0$ and $B_1$ inhomogeneity, and fit inside the RF and gradient limits. This page derives how the envelope of an RF pulse and the waveform of a gradient determine the magnetisation profile, from the rotation produced by one hard pulse to the Shinnar-Le Roux (SLR) design of selective pulses, adiabatic pulses and the time-optimal gradient that traces a prescribed k-space path. A *hard pulse* is a rectangular RF pulse short enough that off-resonance acts as a small perturbation; a *selective* pulse is played under a gradient so that its profile maps to position.
+An MR scan starts by tipping the magnetisation of a chosen region away from $B_0$. This page derives how the envelope of an RF pulse and the gradient played under it decide which spins are tipped and by how much: the rotation produced by a hard pulse, slice selection and its rephasing, the Shinnar-Le Roux (SLR), adiabatic and multidimensional pulses, and the time-optimal gradient that traces a prescribed k-space path. A *hard pulse* is a rectangular RF pulse short enough that off-resonance acts as a small perturbation; a *selective* pulse is played under a gradient so that its profile maps to position.
+
+## The scan in a nutshell
+
+Every explanation page follows one scan, the RF-spoiled 2D gradient echo of {doc}`lesson 1 of the Course <../generated/gallery/01-course/01_first_gradient_echo>`. One repetition excites a 5 mm slice with a 12° pulse, encodes one line of k-space with a phase-encoding gradient, reads it out under a readout gradient, and waits for the rest of a 20 ms repetition time; 128 repetitions fill a 128 × 128 image of a 220 mm field of view. The scan is not ideal: it runs on a gradient system limited to 32 mT/m and 130 T/m/s, and its short repetition time leaves magnetisation behind from one repetition to the next.
+
+```pycon
+>>> import numpy as np
+>>> import pypulseqpp as pp
+>>> system = pp.Opts(
+...     max_grad=32, grad_unit="mT/m", max_slew=130, slew_unit="T/m/s",
+...     rf_dead_time=100e-6, rf_ringdown_time=20e-6, adc_dead_time=10e-6,
+... )
+>>> print(f"{system.max_grad:.0f} Hz/m, {system.max_slew:.3g} Hz/m/s")
+1362432 Hz/m, 5.53e+09 Hz/m/s
+
+```
+
+- Pulseq states a gradient as the frequency offset it adds per metre, so 32 mT/m is $32\times10^{-3}\cdot42.576\times10^{6}=1\,362\,432$ Hz/m.
+- The dead and ringdown times are the intervals the RF and ADC hardware need around each event; every design below respects them.
+
+This page designs the excitation: which spins the pulse tips, and by how much.
 
 ## Rotation by an RF field
 
@@ -31,7 +52,82 @@ Where:
 - $\theta$ is the flip angle, in rad.
 - $|b_1|$ is the envelope magnitude, in Hz, and $T$ the pulse duration, in s.
 
-so 250 Hz held for 1 ms is a 90 degree flip ($2\pi\cdot250\cdot10^{-3}=\pi/2$). With off-resonance $\Delta f$ the axis tilts towards $z$ and the angle grows to $\varphi = 2\pi T\sqrt{b_1^2+\Delta f^2}$.
+so 250 Hz held for 1 ms is a 90° flip ($2\pi\cdot250\cdot10^{-3}=\pi/2$). With off-resonance $\Delta f$ the axis tilts towards $z$ and the angle grows to $\varphi = 2\pi T\sqrt{b_1^2+\Delta f^2}$.
+
+A hard pulse rotates every spin inside the transmit coil by nearly the same angle. It has no spatial selectivity, and the running example needs a 5 mm slice.
+
+## Slice-selective excitation
+
+Under a gradient $G$ along $z$, a spin at position $z$ is off resonance by $\Delta f(z)=(\gamma/2\pi)\,G z$, so a pulse that excites a band of frequencies excites a slab, the slice. For small flip angles the Bloch equation is linear in $b_1$, and with $G$ constant the transverse magnetisation after the pulse is a Fourier transform of the envelope:
+
+$$
+M_{xy}(z) \approx i\,2\pi M_0 \int_0^T b_1(t)\,e^{\,i\gamma G z (t - T)}\,dt .
+$$
+
+Where:
+
+- $M_0$ is the equilibrium magnetisation.
+- $b_1(t)$ is the RF envelope, in Hz, and $T$ the pulse duration, in s.
+- $G$ is the selection gradient, in T/m, and $z$ the position along it, in m.
+- $\gamma$ is in rad/s/T, so the exponent is the phase, in rad, accrued from time $t$ to the end of the pulse.
+
+A sinc envelope has a rectangular spectrum and therefore a rectangular profile. The *time-bandwidth product* $\mathrm{TBW}=T\cdot\mathrm{BW}$ measures the sharpness of the profile: for a given duration it fixes the bandwidth, and a larger product gives a narrower transition relative to the slab. The slice thickness and the selection gradient follow from the bandwidth:
+
+$$
+\Delta z = \frac{\mathrm{BW}}{(\gamma/2\pi)\,G},
+\qquad
+G = \frac{\mathrm{TBW}}{T\,(\gamma/2\pi)\,\Delta z}.
+$$
+
+Where:
+
+- $\Delta z$ is the slice thickness, in m.
+- $\mathrm{BW}$ is the pulse bandwidth, in Hz, and $\mathrm{TBW}$ the dimensionless time-bandwidth product.
+- $G$ is the selection gradient amplitude, in T/m.
+
+### Rephasing
+
+While $b_1$ acts, spins at different $z$ accrue different phases. For a small flip angle, the transverse magnetisation of a symmetric pulse is dephased as if it had been excited at the pulse centre, so a gradient lobe of opposite sign, whose area cancels the phase accrued from the centre to the end of the selection gradient, rephases the slice:
+
+$$
+A_{\mathrm{reph}} = -\bigl(A_{\mathrm{flat}}\,(1-c) + A_{\mathrm{fall}}\bigr).
+$$
+
+Where:
+
+- $A_{\mathrm{reph}}$ is the rephaser area, in 1/m.
+- $A_{\mathrm{flat}} = (\gamma/2\pi)\,G\,T$ is the area of the flat top, in 1/m.
+- $c\in[0,1]$ is the effective centre as a fraction of the pulse duration (`center_pos`), so $c=\tfrac12$ for a symmetric pulse.
+- $A_{\mathrm{fall}}$ is the area of the falling ramp of the selection gradient, in 1/m.
+
+### Worked example: the 5 mm slice of the running example
+
+```pycon
+>>> rf, gz, gz_reph = pp.make_sinc_pulse(
+...     flip_angle=np.deg2rad(12), duration=2e-3, slice_thickness=5e-3,
+...     apodization=0.5, time_bw_product=4, delay=system.rf_dead_time,
+...     system=system, use="excitation", return_gz=True,
+... )
+>>> print(f"G = {gz.amplitude:.0f} Hz/m, flat area {gz.flat_area:.0f} 1/m, ramps {1e6 * gz.rise_time:.0f} us")
+G = 400000 Hz/m, flat area 800 1/m, ramps 80 us
+>>> print(f"rephaser {gz_reph.area:.0f} 1/m at {gz_reph.amplitude / 42.576e3:.1f} mT/m")
+rephaser -416 1/m at -30.5 mT/m
+
+```
+
+- The selection gradient follows from the bandwidth and the slice thickness, as the equation above states.
+- The rephaser cancels half the flat top plus the falling ramp.
+- It is played as fast as the limits allow, and its amplitude, 30.5 mT/m, is close to the 32 mT/m limit; {doc}`safety-checks` returns to it.
+
+The sinc pulse has $\mathrm{TBW}=4$ and $T=2$ ms, so $\mathrm{BW}=4/2\ \mathrm{ms}=2000$ Hz. A 5 mm slice needs $G=2000/(42.576\times10^6\cdot0.005)=9.39$ mT/m, which is 400 000 Hz/m. `make_sinc_pulse(..., return_gz=True)` returns exactly this gradient with 80 µs ramps, so the flat top has area $A_{\mathrm{flat}}=400\,000\cdot2\times10^{-3}=800$ 1/m and each ramp $\tfrac12\cdot80\ \mu\mathrm{s}\cdot400\,000=16$ 1/m. The rephaser is $-(400+16)=-416$ 1/m, the area of the returned rephasing lobe. Played in 240 µs of ramps and 80 µs of flat top, it reaches 30.5 mT/m, close to the 32 mT/m limit; {doc}`safety-checks` returns to this lobe.
+
+The relation is small-tip. A 3 ms SLR pulse with the same flat-top area of 800 1/m shows where it fails: at 10 degrees, `sim_bloch` gives a phase slope of 400.3 cycles/m, half the flat-top area; at 90 degrees, the slope is 425.7 cycles/m: the rotation is not linear in $b_1$, the phase of the profile is not linear in time, and a residual of about 0.09 cycle across the 5 mm slice remains after the rephaser (figure, right). The profile magnitude is flat over the 5 mm with the transition bands outside it; with `cancel_alpha_phase=True` the slope of the 90 degree pulse becomes 397.0 cycles/m and the effective centre moves to 1.58 ms.
+
+```{figure} ../generated/figures/slice_profile_and_phase.png
+Left: $|M_{xy}|$ of a 90 degree excitation of $\mathrm{TBW}=4$ and 3 ms under 6.26 mT/m, from `sim_bloch`; the lines mark $\pm2.5$ mm. Right: the phase across the central part of the slice before (dashed) and after (solid) the rephasing lobe. The 10 degree pulse is rephased to a flat phase; the 90 degree pulse keeps a residual curvature.
+```
+
+The Fourier relation between envelope and profile holds only while the flip angle is small. Beyond it the rotation is not linear in $b_1$, and a design for a 90° or 180° pulse needs a description of the rotation itself.
 
 ## Spinor description and Cayley-Klein parameters
 
@@ -82,59 +178,7 @@ so $M_{xy} = 2\alpha^{*}\beta = 0.8028 - 0.5626\,i$ and $M_z = 1-2(0.4014) = 0.1
 The three components of the magnetisation after one hard pulse of 250 Hz and 1 ms, from the closed-form rotation (lines) and from `sim_bloch` (markers). On resonance the flip is 90 degrees and $M_y=-1$; away from it the axis tilts, the flip is incomplete and $M_z$ does not reach zero.
 ```
 
-## Slice-selective excitation
-
-Under a gradient $G$ along $z$, a spin at position $z$ is off resonance by $\Delta f(z)=(\gamma/2\pi)\,G z$, so a pulse that excites a band of frequencies excites a slab, the slice. For small flip angles the Bloch equation is linear in $b_1$, and with $G$ constant the transverse magnetisation after the pulse is a Fourier transform of the envelope:
-
-$$
-M_{xy}(z) \approx i\,2\pi M_0 \int_0^T b_1(t)\,e^{\,i\gamma G z (t - T)}\,dt .
-$$
-
-Where:
-
-- $M_0$ is the equilibrium magnetisation.
-- $b_1(t)$ is the RF envelope, in Hz, and $T$ the pulse duration, in s.
-- $G$ is the selection gradient, in T/m, and $z$ the position along it, in m.
-- $\gamma$ is in rad/s/T, so the exponent is the phase, in rad, accrued from time $t$ to the end of the pulse.
-
-A sinc envelope has a rectangular spectrum and therefore a rectangular profile. The *time-bandwidth product* $\mathrm{TBW}=T\cdot\mathrm{BW}$ measures the sharpness of the profile: for a given duration it fixes the bandwidth, and a larger product gives a narrower transition relative to the slab. The slice thickness and the selection gradient follow from the bandwidth:
-
-$$
-\Delta z = \frac{\mathrm{BW}}{(\gamma/2\pi)\,G},
-\qquad
-G = \frac{\mathrm{TBW}}{T\,(\gamma/2\pi)\,\Delta z}.
-$$
-
-Where:
-
-- $\Delta z$ is the slice thickness, in m.
-- $\mathrm{BW}$ is the pulse bandwidth, in Hz, and $\mathrm{TBW}$ the dimensionless time-bandwidth product.
-- $G$ is the selection gradient amplitude, in T/m.
-
-### Rephasing
-
-While $b_1$ acts, spins at different $z$ accrue different phases. For a small flip angle, the transverse magnetisation of a symmetric pulse is dephased as if it had been excited at the pulse centre, so a gradient lobe of opposite sign, whose area cancels the phase accrued from the centre to the end of the selection gradient, rephases the slice:
-
-$$
-A_{\mathrm{reph}} = -\bigl(A_{\mathrm{flat}}\,(1-c) + A_{\mathrm{fall}}\bigr).
-$$
-
-Where:
-
-- $A_{\mathrm{reph}}$ is the rephaser area, in 1/m.
-- $A_{\mathrm{flat}} = (\gamma/2\pi)\,G\,T$ is the area of the flat top, in 1/m.
-- $c\in[0,1]$ is the effective centre as a fraction of the pulse duration (`center_pos`), so $c=\tfrac12$ for a symmetric pulse.
-- $A_{\mathrm{fall}}$ is the area of the falling ramp of the selection gradient, in 1/m.
-
-### Worked example: a 5 mm slice
-
-Take $\mathrm{TBW}=4$ and $T=3$ ms, so $\mathrm{BW}=4/3\ \mathrm{ms}=1333$ Hz. A 5 mm slice needs $G=1333/(42.576\times10^6\cdot0.005)=6.26$ mT/m, which is 266 667 Hz/m. `make_slr_pulse(..., return_gz=True)` returns a selection gradient of 6.263 mT/m with 60 µs ramps, so the flat top has area $A_{\mathrm{flat}}=266\,667\cdot3\times10^{-3}=800$ 1/m and each ramp $\tfrac12\cdot60\ \mu\mathrm{s}\cdot266\,667=8$ 1/m. The rephaser is $-(400+8)=-408$ 1/m, which is the area `make_slr_pulse` returns. A 10 degree excitation simulated with `sim_bloch` under the flat-top gradient leaves a phase slope of 400.3 cycles/m, the half flat-top area of the model, and the 8 1/m of the falling ramp makes up the rest of the 408.
-
-The relation is small-tip. For the 90 degree excitation of the same design, the slope is 425.7 cycles/m: the rotation is not linear in $b_1$, the phase of the profile is not linear in time, and a residual of about 0.09 cycle across the 5 mm slice remains after the rephaser (figure, right). The profile magnitude is flat over the 5 mm with the transition bands outside it; with `cancel_alpha_phase=True` the slope of the 90 degree pulse becomes 397.0 cycles/m and the effective centre moves to 1.58 ms.
-
-```{figure} ../generated/figures/slice_profile_and_phase.png
-Left: $|M_{xy}|$ of a 90 degree excitation of $\mathrm{TBW}=4$ and 3 ms under 6.26 mT/m, from `sim_bloch`; the lines mark $\pm2.5$ mm. Right: the phase across the central part of the slice before (dashed) and after (solid) the rephasing lobe. The 10 degree pulse is rephased to a flat phase; the 90 degree pulse keeps a residual curvature.
-```
+The spinor composes rotations exactly, but it does not say which envelope produces a prescribed profile. That inverse problem is solved by the SLR transform.
 
 ## Shinnar-Le Roux transform
 
@@ -161,6 +205,8 @@ With `root_flip=True` roots of $B$ are flipped between inside and outside the un
 A linear-phase and a minimum-phase SLR excitation of one time-bandwidth product, the transverse magnetisation `sim_bloch` gives for each across off-resonance, and the gradient magnitude `traj_to_grad` assigns to a spiral against `max_grad`. The two profiles share their magnitude, the minimum-phase envelope has its energy at the end of the pulse, and the spiral ramps at the slew limit and then holds the amplitude limit.
 ```
 
+An SLR pulse reaches its flip angle only where $b_1$ has its nominal value. At high field the transmit field varies across the head, and the flip angle varies with it.
+
 ## Adiabatic pulses
 
 A pulse whose frequency sweeps through resonance at large $b_1$ makes the effective field rotate slowly enough for the magnetisation to follow it, and the rotation then does not depend on $b_1$. The condition at the crossing is
@@ -177,6 +223,8 @@ Where:
 
 `make_adiabatic_pulse` builds `hypsec` (hyperbolic secant), `wurst`, `goia_wurst` (a gradient modulated with the sweep so every position sees the same adiabaticity) and `bir4`, a rotation by a chosen flip angle independent of $b_1$; `make_half_passages` builds half sweeps. The cost is a minimum peak $b_1$, high RF energy and a long duration.
 
+Adiabatic pulses buy that robustness with energy and duration. Other acquisitions need selectivity in more than one dimension instead: several slices at once, or position and frequency together.
+
 ## Multiband, spectral-spatial and 2D-selective pulses
 
 A *multiband* pulse multiplies a single-slice envelope by
@@ -192,6 +240,8 @@ Where:
 - $t$ is time from the start of the pulse, in s.
 
 One gradient then excites several slices. In-phase bands raise the peak amplitude, and `make_sms_pulse` offers phase schedules (`quadratic`, `wong`, `malik`) that lower it. A *spectral-spatial* pulse (`make_spsp_pulse`) plays spatial subpulses on an alternating gradient under a spectral envelope, both SLR designs, selective in position and in frequency. A *2D-selective* pulse (`make_2d_selective_pulse`) follows a spiral k-space path, and in the small-tip regime its profile is the two-dimensional Fourier transform of the RF weighted by the path.
+
+A 2D-selective pulse needs its gradient to trace a prescribed k-space path, a waveform that trapezoids cannot express.
 
 ## Time-optimal gradient from a k-space path
 
@@ -221,6 +271,8 @@ Where:
 
 The shortest gradient traverses the path at the largest speed both limits allow, slew-limited where the path curves and amplitude-limited elsewhere; this is `traj_to_grad` with `time_optimal=True`. A ramp from rest to $G_{\max}$ takes $G_{\max}/S_{\max}$: at 22 mT/m and 150 T/m/s, $22/150=0.147$ ms, which is the initial ramp of the spiral in the figure. With `time_optimal=False` the samples are taken to lie on the gradient raster and are differentiated with no limit enforced.
 
+With a single transmit channel the pulse has the same shape everywhere, scaled by the coil sensitivity, which no design on that channel can undo.
+
 ## Parallel transmission
 
 With $C$ transmit channels of sensitivity $s_c(\mathbf r)$, the small-tip transverse magnetisation of an excitation under a path $\mathbf{k}(t)$ is
@@ -243,6 +295,10 @@ A static *RF shim* applies one complex weight $w_c$ per channel to a common wave
 - Gradient amplitudes are in Hz/m, slew rates in Hz/m/s and k-space in 1/m, along the channel axes. `make_wave_gradients` takes its amplitude in T/m.
 - Rotations are right-handed about $(\operatorname{Re}b_1,\operatorname{Im}b_1,b_z)$; magnetisation starts on $+z$ unless given.
 - `center_pos` is a fraction of the duration in $[0,1]$; by default it is the magnitude peak of the designed waveform. A minimum-phase pulse is used at `center_pos=1.0`.
+
+## From excitation to encoding
+
+After the rephaser, the slice of the running example carries transverse magnetisation of uniform phase. All of it contributes to one signal: the excitation selects the slice but carries no information about position within it. {doc}`sequence-analysis` encodes that position with gradients.
 
 ```{note}
 API: {func}`~pypulseqpp.make_slr_pulse`, {func}`~pypulseqpp.make_recursive_slr_pulses`, {func}`~pypulseqpp.make_sms_pulse`, {func}`~pypulseqpp.make_spsp_pulse`, {func}`~pypulseqpp.make_2d_selective_pulse`, {func}`~pypulseqpp.make_adiabatic_pulse`, {func}`~pypulseqpp.make_half_passages`, {func}`~pypulseqpp.make_bloch_siegert_pulse`, {func}`~pypulseqpp.sim_bloch`, {func}`~pypulseqpp.sim_rf`, {func}`~pypulseqpp.traj_to_grad`, {doc}`../api/rf`. Rules and formulas: {doc}`../developer-guide/internals/rf-and-gradient-design`.
