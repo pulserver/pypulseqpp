@@ -47,7 +47,8 @@ P = {
     "fov_y": 0.20,
     "fov_z": 0.12,
     "etl": 64,
-    "te": 100e-3,
+    "te": None,
+    "busse_effective_te": 100e-3,
     "tr": 1.4,
     "ry": 2,
     "rz": 2,
@@ -55,7 +56,7 @@ P = {
     "n_acs_z": 6,
     "n_dummy": 0,
     "ordering": "shuffling",
-    "flip_modulation": "optimized",
+    "flip_modulation": "busse",
     "wave_amplitude": 0.0,
 }
 seq = sequences.fse3D_sequence(**P)
