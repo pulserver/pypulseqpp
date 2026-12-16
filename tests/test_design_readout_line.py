@@ -373,6 +373,43 @@ def test_a_single_echo_has_no_spacing(system, slab):
     assert readout3d(system, slab, echo_spacing=6e-3).echo_spacing == 0.0
 
 
+def test_an_echo_blip_steps_its_partitions_within_the_flyback(system, slab):
+    readout = readout3d(system, slab, n_echoes=3, echo_blip=2)
+    assert readout.gz_blip.area == pytest.approx(2 / FOV[2])
+    assert pp.calc_duration(readout.gz_blip) <= pp.calc_duration(readout.gx_flyback)
+    assert readout.check_timing()[0]
+
+
+def test_an_echo_blip_too_large_for_the_flyback_takes_its_shortest_shape(system, slab):
+    readout = readout3d(system, slab, n_echoes=2, echo_blip=400)
+    assert readout.gz_blip.area == pytest.approx(400 / FOV[2])
+    assert pp.calc_duration(readout.gz_blip) > pp.calc_duration(readout.gx_flyback)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"n_echoes": 1}, {"n_echoes": 3, "flyback": False}],
+    ids=["single echo", "bipolar"],
+)
+def test_an_echo_blip_needs_a_monopolar_train_of_several_echoes(system, slab, kwargs):
+    with pytest.raises(ValueError, match="echo_blip steps the partition"):
+        readout3d(system, slab, echo_blip=1, **kwargs)
+
+
+def test_a_2d_readout_has_no_partition_to_blip(system):
+    excitation = design.SpatialSelectiveExcitation(system, 15.0, 5e-3)
+    with pytest.raises(ValueError, match="echo_blip steps the partition"):
+        design.LineReadout2D(
+            system,
+            excitation.rf,
+            excitation.gz,
+            fov=0.22,
+            matrix=128,
+            n_echoes=3,
+            echo_blip=1,
+        )
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [{"partial_echo": 0.8}, {"matrix": (65, 128, 64)}],
@@ -467,6 +504,7 @@ def test_oversampling_densifies_without_changing_resolution(system, slab):
         ({"spoiling_cycles": -1.0}, "spoiling_cycles must be >= 0"),
         ({"partial_echo": 0.4}, r"partial_echo must be in \(0.5, 1\]"),
         ({"oversampling": 0.5}, "oversampling must be >= 1"),
+        ({"n_echoes": 3, "echo_blip": -1}, "echo_blip must be >= 0"),
     ],
 )
 def test_an_impossible_readout_is_refused(system, slab, kwargs, message):

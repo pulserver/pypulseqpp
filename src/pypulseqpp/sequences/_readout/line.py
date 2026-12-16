@@ -89,6 +89,9 @@ class _LineReadout(SequenceModule):
     echo_spacing : float, default=None
         Echo spacing (s); ``None`` is as short as possible. Ignored with one
         echo.
+    echo_blip : int, default=0
+        Largest partition step a monopolar train takes between echoes, played as
+        ``gz_blip`` under each flyback. 3D only.
     wave : {'phase', 'partition', 'both'}, default=None
         Wave-CAIPI encoding under the readout flat top: a sine on y, a cosine on z, or
         both.
@@ -125,6 +128,9 @@ class _LineReadout(SequenceModule):
         The negated encodes that unwind them.
     gx_flyback : TrapEvent
         Rewinder played after every echo but the last of a monopolar train.
+    gz_blip : TrapEvent
+        Step of ``echo_blip`` partitions within the flyback, scaled per echo;
+        only with ``echo_blip``.
     gx_rev : GradEvent
         Negated lobe that reads the even echoes of a bipolar train.
     gy_wave, gz_wave : GradEvent
@@ -167,7 +173,8 @@ class _LineReadout(SequenceModule):
     ------
     ValueError
         If a count or a fraction is out of range, ``wave`` is not a wave mode
-        or would build wave gradients on a 2D readout, ``gz_reph`` shares a
+        or would build wave gradients on a 2D readout, ``echo_blip`` is given
+        to a 2D readout or a bipolar or single-echo train, ``gz_reph`` shares a
         channel with an encoded axis, or ``te``, ``tr`` or ``echo_spacing`` is
         shorter than the module can achieve.
 
@@ -227,6 +234,7 @@ class _LineReadout(SequenceModule):
         n_echoes: int = 1,
         flyback: bool = True,
         echo_spacing: float | None = None,
+        echo_blip: int = 0,
         wave: str | None = None,
         wave_cycles: int = 8,
         wave_amplitude: float = 8e-3,
@@ -410,6 +418,30 @@ class _LineReadout(SequenceModule):
             gx_flyback = pp.make_trapezoid(channel="x", area=-_area(gx), system=system)
         if n_echoes > 1 and not flyback:
             gx_rev = pp.scale_grad(gx, -1.0)
+        echo_blip = int(echo_blip)
+        if echo_blip < 0:
+            raise ValueError("echo_blip must be >= 0")
+        _blip = []
+        if echo_blip:
+            if ndim != 3 or n_echoes < 2 or not flyback:
+                raise ValueError(
+                    "echo_blip steps the partition under the flyback between "
+                    "echoes, so it needs a 3D monopolar train of several echoes"
+                )
+            blip_area = echo_blip / fov[2]
+            try:
+                gz_blip = pp.make_trapezoid(
+                    channel="z",
+                    area=blip_area,
+                    duration=pp.calc_duration(gx_flyback),
+                    system=system,
+                )
+            except ValueError:
+                gz_blip = pp.make_trapezoid(channel="z", area=blip_area, system=system)
+            # The module's own train reads one partition throughout; a caller
+            # scales the blip per echo.
+            _blip = [pp.scale_grad(gz_blip, 0.0)]
+            self.register(gz_blip=gz_blip)
 
         # Echoes are spaced by whole blocks, so the spacing is counted on the
         # block raster that `add_block` rounds each of them up to.
@@ -419,7 +451,9 @@ class _LineReadout(SequenceModule):
         if n_echoes > 1:
             spacing = pp.ceil_to_raster(pp.calc_duration(gx, adc, *_waves), raster)
             if flyback:
-                spacing += pp.ceil_to_raster(pp.calc_duration(gx_flyback), raster)
+                spacing += pp.ceil_to_raster(
+                    pp.calc_duration(gx_flyback, *_blip), raster
+                )
             spacing_delay = solve_delay(echo_spacing, spacing, "echo spacing", system)
             if spacing_delay:
                 wait_esp = pp.make_delay(spacing_delay)
@@ -498,7 +532,7 @@ class _LineReadout(SequenceModule):
 
         for i_echo in range(n_echoes):
             if i_echo and flyback:
-                self.seq.add_block(gx_flyback)
+                self.seq.add_block(gx_flyback, *_blip)
             if i_echo and spacing_delay:
                 self.seq.add_block(wait_esp)
             lobe = gx if (flyback or i_echo % 2 == 0) else gx_rev

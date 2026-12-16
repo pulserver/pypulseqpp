@@ -68,6 +68,7 @@ def gre_multiecho3d(
     wave_amplitude: float = 0.0,
     echo_spacing: float | None = None,
     flyback: bool = True,
+    echo_shift: int = 0,
 ) -> pp.Sequence:
     """RF-spoiled multi-echo 3D Cartesian gradient echo.
 
@@ -159,6 +160,9 @@ def gre_multiecho3d(
     flyback : bool, default=True
         Monopolar echo train, rewound after every echo but the last so every echo is
         read the same way; off, a bipolar train.
+    echo_shift : int, default=0
+        Partitions in ``[0, rz)`` each echo's CAIPI lattice moves from the previous
+        echo's, so the echoes fill each other's holes; monopolar trains only.
 
     Returns
     -------
@@ -170,7 +174,8 @@ def gre_multiecho3d(
     ValueError
         If ``excitation`` is unknown, a partial Fourier fraction is outside
         ``[0.75, 1]``, an undersampling factor is below one,
-        ``caipi_shift`` is outside ``[0, rz)``, ``sampling`` or ``wave``
+        ``caipi_shift`` or ``echo_shift`` is outside ``[0, rz)``, ``echo_shift``
+        is given a bipolar train, ``sampling`` or ``wave``
         names no scheme, the TE, TR or echo spacing is shorter than the
         readout takes, or a bipolar train is given a partial echo or an odd
         sample count.
@@ -221,6 +226,15 @@ def gre_multiecho3d(
         raise ValueError(f"ry and rz must be at least 1, got {ry} and {rz}")
     if not 0 <= caipi_shift < rz:
         raise ValueError(f"caipi_shift must lie in [0, {rz}), got {caipi_shift}")
+    if not 0 <= echo_shift < rz:
+        raise ValueError(f"echo_shift must lie in [0, {rz}), got {echo_shift}")
+    # Echoes that would all read one partition need no blip.
+    shifting = bool(echo_shift) and n_echoes > 1
+    if shifting and not flyback:
+        raise ValueError(
+            "echo_shift steps the partition under the flyback between echoes; "
+            "a bipolar train has no flyback to carry it"
+        )
     if sampling not in tuple(Sampling):
         raise ValueError(
             f"sampling must be one of {[member.value for member in Sampling]}, got {sampling!r}"
@@ -257,6 +271,9 @@ def gre_multiecho3d(
         n_echoes=n_echoes,
         flyback=flyback,
         echo_spacing=echo_spacing,
+        # Successive echoes step by echo_shift, or by echo_shift - rz where
+        # the later one wraps back below the last partition.
+        echo_blip=max(echo_shift, rz - echo_shift) if shifting else 0,
     )
     echo_times = [ro.echo_time + i * ro.echo_spacing for i in range(n_echoes)]
     calibrating, imaging = pp.make_cartesian_plane_sampling(
@@ -288,6 +305,17 @@ def gre_multiecho3d(
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
+    def echo_partitions(view: tuple[int, int]) -> list[int]:
+        """Partition each echo of an imaging view reads."""
+        partition = view[1]
+        if not shifting or view in calibration:
+            return [partition] * n_echoes
+        out = []
+        for echo in range(n_echoes):
+            shifted = partition + (echo * echo_shift) % rz
+            out.append(shifted - rz if shifted >= n_z else shifted)
+        return out
+
     def kernel(
         view: tuple[int, int] | None, phase: float, reference: bool = False
     ) -> None:
@@ -302,6 +330,7 @@ def gre_multiecho3d(
         if view is None:
             ky = kz = 0.0
             label_events = labels(ONCE=1)
+            partitions = None
         else:
             line, partition = view
             ky = (line - n_y // 2) / (n_y / 2)
@@ -312,6 +341,7 @@ def gre_multiecho3d(
                 is_calibration = view in calibration
                 flags = {"IMA": is_calibration, "SEG": not is_calibration}
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
+            partitions = [partition] * n_echoes if reference else echo_partitions(view)
         played_waves = no_waves if reference else waves
 
         events = [rf]
@@ -325,7 +355,17 @@ def gre_multiecho3d(
             ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), pp.scale_grad(ro.gz_pre, kz)
         )
         for echo in range(n_echoes):
-            if echo and flyback:
+            step = (
+                0
+                if partitions is None or not echo
+                else (partitions[echo] - partitions[echo - 1])
+            )
+            if echo and flyback and shifting:
+                blip = pp.scale_grad(
+                    ro.gz_blip, step / max(echo_shift, rz - echo_shift)
+                )
+                seq.add_block(ro.gx_flyback, blip)
+            elif echo and flyback:
                 seq.add_block(ro.gx_flyback)
             if echo and hasattr(ro, "wait_esp"):
                 seq.add_block(ro.wait_esp)
@@ -337,8 +377,10 @@ def gre_multiecho3d(
                     lobe,
                     *played_waves,
                     ro.adc,
-                    *labels(ECO=echo, NOPRESCAN=int(echo > 0)),
+                    *labels(PAR=partitions[echo], ECO=echo, NOPRESCAN=int(echo > 0)),
                 )
+        if partitions is not None:
+            kz = (partitions[-1] - n_z // 2) / (n_z / 2)
         seq.add_block(
             ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), pp.scale_grad(ro.gz_rew, kz)
         )
