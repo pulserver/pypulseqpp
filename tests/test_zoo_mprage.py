@@ -65,15 +65,14 @@ def shots_of(seq):
     return int(definition(seq, "EchoTrainLength"))
 
 
-def support(ry=1, rz=1, n_acs_y=24, n_acs_z=16, ordering="radial", **_):
+def support(ry=1, rz=1, n_acs_y=24, n_acs_z=16, **_):
     """The views of a Cartesian prescription: all, and the calibration region, from the sampling helper the sequence calls."""
     calibrating, imaging = pp.make_cartesian_plane_sampling(
         (SMALL[CARTESIAN]["n_y"], SMALL[CARTESIAN]["n_z"]),
         (ry, rz),
         (n_acs_y, n_acs_z),
         elliptical=True,
-        sampling="poisson" if ordering == "shuffling" else "lattice",
-        seed=module(CARTESIAN).SHUFFLE_SEED,
+        sampling="lattice",
         train_length=train_length(ry),
     )
     return sorted({*calibrating, *imaging}), set(calibrating)
@@ -130,13 +129,6 @@ def test_a_train_read_into_one_image_leaves_the_echo_counter_alone(name):
     (eco,) = labels(built(name), "ECO")
 
     assert set(eco) == {0}
-
-
-def test_a_shuffled_train_counts_its_place_as_the_time_it_resolves():
-    seq = built(CARTESIAN, ordering="shuffling")
-    (eco,) = labels(seq, "ECO")
-
-    assert list(eco) == list(np.tile(np.arange(train_length()), shot_count(CARTESIAN)))
 
 
 @pytest.mark.parametrize("name", SMALL)
@@ -236,15 +228,8 @@ def test_an_mprage_that_cannot_be_played_is_refused(name, prescription, match):
 # -- Cartesian ----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("ordering", ["radial", "shuffling"])
-def test_every_sampled_view_is_read_once_inside_the_ellipse(ordering):
-    prescription = {
-        "ordering": ordering,
-        "ry": 2,
-        "rz": 2,
-        "n_acs_y": 4,
-        "n_acs_z": 2,
-    }
+def test_every_sampled_view_is_read_once_inside_the_ellipse():
+    prescription = {"ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2}
     lin, par = labels(built(CARTESIAN, **prescription), "LIN", "PAR")
     sampled, calibration = support(**prescription)
     views = list(zip(lin, par, strict=True))
@@ -271,10 +256,9 @@ def cartesian_trains(seq):
     "prescription",
     [
         {},
-        {"ordering": "shuffling", "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2},
         {"ry": 3, "n_acs_y": 4, "n_acs_z": 2},
     ],
-    ids=["radial", "shuffling", "ry=3"],
+    ids=["radial", "ry=3"],
 )
 def test_every_shot_acquires_a_full_train_of_views(prescription):
     seq = built(CARTESIAN, **prescription)
@@ -298,15 +282,6 @@ def test_a_radial_shot_reads_its_views_centre_out():
     for train in trains:
         distance = [radius(view) for view in train]
         assert distance == sorted(distance)
-
-
-def test_a_shuffled_shot_reads_the_sampled_views_in_another_order():
-    radial = cartesian_trains(built(CARTESIAN))
-    shuffled = cartesian_trains(built(CARTESIAN, ordering="shuffling", ry=1, rz=1))
-    views = [view for train in shuffled for view in train]
-
-    assert sorted(views) == support(ordering="shuffling")[0]
-    assert shuffled != radial
 
 
 def test_an_elliptical_calibration_region_is_the_inscribed_ellipse():
@@ -336,32 +311,6 @@ def test_the_wave_free_reference_shots_lead_and_are_marked_ref():
     assert set(ima) == {0}
     assert all(block.gy.amplitude == 0 for block in reads[:n_reference])
     assert all(block.gy.amplitude != 0 for block in reads[n_reference:])
-
-
-def test_shuffled_wave_free_reference_shots_read_the_calibration_centre_late_in_the_train_too():
-    def late_centre(ordering):
-        seq = built(
-            CARTESIAN,
-            wave_amplitude=8e-3,
-            wave_cycles=2,
-            ry=2,
-            n_acs_y=8,
-            n_acs_z=6,
-            ordering=ordering,
-        )
-        ref, lin, par = labels(seq, "REF", "LIN", "PAR")
-        length, n_y, n_z = (
-            shots_of(seq),
-            SMALL[CARTESIAN]["n_y"],
-            SMALL[CARTESIAN]["n_z"],
-        )
-        radius = np.hypot(lin - n_y // 2, par - n_z // 2)[ref == 1]
-        position = np.arange(radius.size) % length
-        centre = radius <= np.quantile(radius, 0.25)
-        return bool((position[centre] >= length // 2).any())
-
-    assert late_centre("shuffling")
-    assert not late_centre("radial")
 
 
 # -- stacks ---------------------------------------------------------------------
@@ -421,7 +370,6 @@ def test_a_partition_shift_turns_every_angle_by_the_partition(name, shift):
 @pytest.mark.parametrize(
     ("name", "flag", "help_text"),
     [
-        (CARTESIAN, "--ordering", "Train order, and the support"),
         (STARS, "--ti", "Inversion time (s), from the inversion pulse's centre"),
         (SPIRALS, "--n-shots", "Interleaves that sample the centre of each plane"),
     ],

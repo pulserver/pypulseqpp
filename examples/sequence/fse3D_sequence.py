@@ -18,7 +18,6 @@ class Ordering(str, Enum):
     """The view orders ``ordering`` selects from."""
 
     RADIAL = "radial"
-    SHUFFLING = "shuffling"
     BUSSE_RADIAL = "busse_radial"
 
 
@@ -41,8 +40,6 @@ HARD_PULSE_DURATION = 0.5e-3
 #: Dephasing each crusher beside a refocusing pulse winds on the readout
 #: axis, in cycles across one voxel.
 CRUSHER_CYCLES = 1.0
-#: Seed of the shuffled order and of its Poisson-disc views.
-SHUFFLE_SEED = 0
 #: Pacing of one three-plane navigator (s), and the most one TR wait
 #: carries: each takes a little longitudinal magnetisation from the volume
 #: the wait is restoring.
@@ -105,16 +102,8 @@ def fse3d(
 
     Only views inside the inscribed ky-kz ellipse are sampled. ``radial``
     reads the views in PCLO order, the centre of k-space at the TE echo.
-    ``shuffling`` selects a variable-density Poisson-disc support and
-    assigns its views to echoes with
-    :func:`~pypulseqpp.make_complementary_order`, so that each echo is a
-    Poisson-disc pattern of its own and neighbouring echoes complement each
-    other (T2 Shuffling, Tamir et al., Magn Reson Med 2017;77:180-195, with
-    complementary Poisson-disc sampling, Levine et al., Magn Reson Med
-    2017;77:1774-1785), for an echo-resolved reconstruction. Every
-    acquisition carries its line and partition as ``LIN`` and ``PAR``, and,
-    shuffled, its echo, the contrast an echo-resolved reconstruction
-    resolves, as ``ECO``; calibration views are marked ``IMA``; under
+    Every acquisition carries its line and partition as ``LIN`` and ``PAR``;
+    calibration views are marked ``IMA``; under
     wave-CAIPI the calibration region is first acquired wave-free in trains
     of its own, marked ``REF``.
 
@@ -182,8 +171,8 @@ def fse3d(
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
-    ordering : {'radial', 'shuffling', 'busse_radial'}, default='radial'
-        View order: PCLO radial, T2-shuffling Poisson disc, or Busse radius-then-angle.
+    ordering : {'radial', 'busse_radial'}, default='radial'
+        View order: PCLO radial, or Busse radius-then-angle.
     flip_modulation : {'constant', 'busse'}, default='constant'
         Constant refocusing angles, or the prescribed-PSS Busse train.
     busse_minimum_angle_deg : float, default=25.0
@@ -233,11 +222,8 @@ def fse3d(
 
     Notes
     -----
-    ``te``: ``None`` is the first echo. Meaningless under ``shuffling``. Under
-    ``busse``, pass ``None`` and prescribe the centre with ``busse_centre_echo``
-    instead.
-
-    ``caipi_shift``: unused by ``shuffling``.
+    ``te``: ``None`` is the first echo. Under ``busse``, pass ``None`` and
+    prescribe the centre with ``busse_centre_echo`` instead.
 
     ``n_dummy``: ``None`` is as many as bring the longitudinal magnetisation to its
     steady state (:func:`~pypulseqpp.sequences.steady_state_dummies`): the radial order
@@ -269,8 +255,7 @@ def fse3d(
 
     ``ordering``: ``'radial'`` follows Ryden, with the centre of k-space at the TE echo;
     ``'busse_radial'`` has centre echo 0, so under ``busse`` set
-    ``busse_centre_echo=0``; ``'shuffling'`` uses complementary Poisson-disc echo
-    assignment.
+    ``busse_centre_echo=0``.
 
     ``busse_optimize``: the minimum, centre and maximum angle are fitted for low RF
     energy and a narrow point-spread function of the actual view order, over
@@ -477,18 +462,13 @@ def fse3d(
         partial_fourier=(partial_fourier_y, partial_fourier_z),
         elliptical=True,
         elliptical_acs=elliptical_acs,
-        sampling="poisson" if ordering == "shuffling" else "lattice",
-        seed=SHUFFLE_SEED,
         train_length=etl,
     )
     calibration = set(calibrating)
     sampled = sorted({*calibrating, *imaging})
     view_ordering = "pclo"
     centre_echo = te_echo
-    if ordering == "shuffling":
-        view_ordering = "complementary"
-        centre_echo = None
-    elif ordering == "busse_radial":
+    if ordering == "busse_radial":
         view_ordering = "centric"
         centre_echo = None
     trains = pp.make_view_trains(
@@ -497,7 +477,6 @@ def fse3d(
         etl,
         view_ordering,
         center_echo=centre_echo,
-        seed=SHUFFLE_SEED,
         pad=True,
     )
 
@@ -616,8 +595,6 @@ def fse3d(
             if kind != "dummy" and view is not None:
                 is_calibration = not waves and view in calibration
                 counters = {"LIN": line, "PAR": partition, "IMA": is_calibration}
-                if ordering == "shuffling":
-                    counters["ECO"] = echo - startup
                 label_events = labels(**counters)
                 seq.add_block(fse.gx, *wave_events, fse.adc, *label_events)
             else:

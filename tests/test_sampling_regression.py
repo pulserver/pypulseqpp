@@ -92,24 +92,9 @@ CONFIGURATIONS = {
         "mprage3D_sequence",
         {**MPRAGE, "ry": 2, "rz": 2, "caipi_shift": 1, "n_acs_y": 4, "n_acs_z": 2},
     ),
-    "mprage3D-shuffling": (
-        "mprage3D_sequence",
-        {
-            **MPRAGE,
-            "ry": 2,
-            "rz": 2,
-            "n_acs_y": 4,
-            "n_acs_z": 2,
-            "ordering": "shuffling",
-        },
-    ),
     "fse3D-radial": (
         "fse3D_sequence",
         {**FSE, "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2},
-    ),
-    "fse3D-shuffling": (
-        "fse3D_sequence",
-        {**FSE, "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2, "ordering": "shuffling"},
     ),
     "gre_stack_of_stars3D": (
         "gre_stack_of_stars3D_sequence",

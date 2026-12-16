@@ -4,20 +4,11 @@ from __future__ import annotations
 
 import math
 import sys
-from enum import Enum
 
 import numpy as np
 
 import pypulseqpp as pp
 from pypulseqpp import cli, sequences
-
-
-class Ordering(str, Enum):
-    """The line orders ``ordering`` selects from."""
-
-    RADIAL = "radial"
-    SHUFFLING = "shuffling"
-
 
 NAME = "mprage_3d"
 MAX_GRAD = 80.0
@@ -35,8 +26,6 @@ RF_SPOILING_INCREMENT_DEG = 117.0
 #: Dephasing left on the readout axis at the end of each repetition, in
 #: cycles across one voxel.
 SPOILING_CYCLES = 4.0
-#: Seed of the shuffled line order and of its Poisson-disc views.
-SHUFFLE_SEED = 0
 #: Pacing of one three-plane navigator (s), and the most one recovery
 #: carries: each takes a little longitudinal magnetisation from the volume
 #: the recovery is restoring.
@@ -76,7 +65,6 @@ def mprage3d(
     n_acs_y: int = 24,
     n_acs_z: int = 16,
     elliptical_acs: bool = False,
-    ordering: str = "radial",
     wave: str = "both",
     wave_cycles: int = 8,
     wave_amplitude: float = 0.0,
@@ -90,14 +78,11 @@ def mprage3d(
     Every train holds ``ceil(n_y / ry)`` ky-kz views: only views inside the
     inscribed ky-kz ellipse are sampled, and the unsampled views nearest the
     k-space centre are added until the views fill a whole number of trains, so
-    every shot acquires the same number of views. ``ordering`` deals the trains
-    as angular wedges of the ky-kz plane, each played centre-out, so that the
-    centre view's excitation occurs at TI and its ADC echo at TI + TE, or with
-    every train position a complementary Poisson-disc pattern, for a
-    time-resolved reconstruction. Each acquisition
-    carries its view as ``LIN`` and ``PAR``, and, shuffled, its place in the
-    train, the time a time-resolved reconstruction resolves, as ``ECO``;
-    calibration views are marked ``IMA``, and under wave-CAIPI the calibration
+    every shot acquires the same number of views. The trains are angular
+    wedges of the CAIPIRINHA lattice support in the ky-kz plane
+    (:func:`~pypulseqpp.make_radial_order`), each played centre-out, so that
+    the centre view's excitation occurs at TI and its ADC echo at TI + TE.
+    Each acquisition carries its view as ``LIN`` and ``PAR``; calibration views are marked ``IMA``, and under wave-CAIPI the calibration
     region is first acquired wave-free in trains of its own, marked ``REF``.
 
     Parameters
@@ -161,8 +146,6 @@ def mprage3d(
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
-    ordering : {'radial', 'shuffling'}, default='radial'
-        Train order, and the support it is drawn from.
     wave : {'phase', 'partition', 'both'}, default='both'
         Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
@@ -182,7 +165,7 @@ def mprage3d(
     Raises
     ------
     ValueError
-        If ``excitation`` or ``ordering`` is unknown, a partial Fourier
+        If ``excitation`` is unknown, a partial Fourier
         fraction is outside ``[0.75, 1]``, an undersampling factor is below
         one, ``caipi_shift`` is outside ``[0, rz)``, ``wave`` names no wave
         mode, or the TE, the spacing, the TI or the TR is shorter than the
@@ -191,15 +174,6 @@ def mprage3d(
     Notes
     -----
     ``ti``: ``None`` is as short as the inversion module admits.
-
-    ``caipi_shift``: unused by ``shuffling``.
-
-    ``ordering``: ``'radial'``: CAIPIRINHA lattice support, each train an angular wedge
-    of the ky-kz plane acquired centre-out (:func:`~pypulseqpp.make_radial_order`).
-    ``'shuffling'``: variable-density Poisson-disc support (``sampling='poisson'`` of
-    :func:`~pypulseqpp.make_cartesian_plane_sampling`), views assigned to train
-    positions as complementary Poisson-disc patterns
-    (:func:`~pypulseqpp.make_complementary_order`).
 
     ``wave``: with wave-encoding gradients the calibration region is acquired again
     first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
@@ -222,10 +196,6 @@ def mprage3d(
     if excitation not in tuple(sequences.Excitation):
         raise ValueError(
             f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
-        )
-    if ordering not in tuple(Ordering):
-        raise ValueError(
-            f"ordering must be one of {[member.value for member in Ordering]}, got {ordering!r}"
         )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
@@ -290,24 +260,15 @@ def mprage3d(
         partial_fourier=(partial_fourier_y, partial_fourier_z),
         elliptical=True,
         elliptical_acs=elliptical_acs,
-        sampling="poisson" if ordering == "shuffling" else "lattice",
-        seed=SHUFFLE_SEED,
         train_length=n_readouts,
     )
     calibration = set(calibrating)
     views = sorted({*calibrating, *imaging})
-    view_ordering = "radial"
-    if ordering == "shuffling":
-        view_ordering = "complementary"
-    shots = pp.make_view_trains(
-        views, (n_y, n_z), n_readouts, view_ordering, seed=SHUFFLE_SEED
-    )
+    shots = pp.make_view_trains(views, (n_y, n_z), n_readouts, "radial")
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free, in shots of its own,
     # the last filled with the views nearest the centre. They are ordered as
-    # the imaging shots: shuffled, the centre is read across the whole
-    # train, also after the tissues' inversion nulls, where the coil maps
-    # are fitted.
+    # the imaging shots.
     reference = []
     if waves:
 
@@ -318,9 +279,7 @@ def mprage3d(
         region = [v for v in nearest if v in calibration]
         extra = [v for v in nearest if v not in calibration]
         region += extra[: -len(region) % n_readouts]
-        reference = pp.make_view_trains(
-            region, (n_y, n_z), n_readouts, view_ordering, seed=SHUFFLE_SEED
-        )
+        reference = pp.make_view_trains(region, (n_y, n_z), n_readouts, "radial")
 
     # From the inversion centre to the first excitation centre: the rest
     # of the inversion module, the TI wait and the pulse's place in its
@@ -398,7 +357,7 @@ def mprage3d(
         seq.add_block(inv.rf_prep, *labels(**flags))
         seq.add_block(inv.gz_spoil)
         seq.add_block(wait_ti)
-        for echo, (view, phase) in enumerate(zip(views, phases, strict=True)):
+        for view, phase in zip(views, phases, strict=True):
             # The slab sits at isocentre, so the excitation has no frequency
             # offset and its phase is the spoiling phase alone.
             ro.rf.phase_offset = phase
@@ -418,8 +377,6 @@ def mprage3d(
             if kind != "dummy" and view is not None:
                 is_calibration = not waves and view in calibration
                 counters = {"LIN": line, "PAR": partition, "IMA": is_calibration}
-                if ordering == "shuffling":
-                    counters["ECO"] = echo
                 label_events = labels(**counters)
                 seq.add_block(ro.gx, *wave_events, ro.adc, *label_events)
             else:
@@ -455,7 +412,7 @@ def mprage3d(
         "EchoSpacing": spacing,
         "EchoTrainLength": n_readouts,
         "Excitation": excitation,
-        "ViewOrdering": ordering,
+        "ViewOrdering": "radial",
         "kSpaceCenterLine": n_y // 2,
         "kSpaceCenterPartition": n_z // 2,
         "kSpaceCenterSample": ro.center_sample,

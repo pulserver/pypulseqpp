@@ -107,15 +107,14 @@ def refocusing_flips(seq):
     return 180.0 * np.reshape(played, (-1, ETL)) / full
 
 
-def sampling(ry=1, rz=1, n_acs_y=24, n_acs_z=16, ordering="radial", **_):
+def sampling(ry=1, rz=1, n_acs_y=24, n_acs_z=16, **_):
     """The calibration and imaging views the prescription samples, from the helper the sequence calls."""
     return pp.make_cartesian_plane_sampling(
         (N_Y, N_Z),
         (ry, rz),
         (n_acs_y, n_acs_z),
         elliptical=True,
-        sampling="poisson" if ordering == "shuffling" else "lattice",
-        seed=fse3d.SHUFFLE_SEED,
+        sampling="lattice",
         train_length=ETL,
     )
 
@@ -150,17 +149,9 @@ def test_none_uses_the_shortest_fse_repetition_time():
     assert built(tr=shortest).duration()[0] == pytest.approx(seq.duration()[0])
 
 
-@pytest.mark.parametrize(
-    "prescription",
-    [
-        {},
-        {"ordering": "shuffling", "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2},
-    ],
-    ids=["radial", "shuffling"],
-)
-def test_every_view_is_read_once_at_its_place_in_its_train(prescription):
-    seq = built(**prescription)
-    calibrating, imaging = sampling(**prescription)
+def test_every_view_is_read_once_at_its_place_in_its_train():
+    seq = built()
+    calibrating, imaging = sampling()
     acquisitions = [a for train in trains(seq) for a in train]
     views = [(line, partition) for line, partition, _ in acquisitions]
 
@@ -171,28 +162,14 @@ def test_every_view_is_read_once_at_its_place_in_its_train(prescription):
         assert places == sorted(set(places))
 
 
-@pytest.mark.parametrize(
-    "prescription",
-    [{}, {"ordering": "shuffling", "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2}],
-    ids=["radial", "shuffling"],
-)
-def test_every_identical_train_acquires_one_view_per_echo(prescription):
-    assert {len(train) for train in trains(built(**prescription))} == {ETL}
+def test_every_identical_train_acquires_one_view_per_echo():
+    assert {len(train) for train in trains(built())} == {ETL}
 
 
 def test_a_radial_train_leaves_the_echo_counter_alone_as_one_image_fills_it():
     (eco,) = labels(built(), "ECO")
 
     assert set(eco) == {0}
-
-
-def test_a_shuffled_train_counts_its_echoes_as_the_contrasts_it_resolves():
-    seq = built(ordering="shuffling")
-    _, _, place = places(seq)
-    (eco,) = labels(seq, "ECO")
-
-    assert list(eco) == list(place)
-    assert len(set(eco)) > 1
 
 
 def test_views_outside_the_inscribed_ellipse_only_fill_the_last_train():

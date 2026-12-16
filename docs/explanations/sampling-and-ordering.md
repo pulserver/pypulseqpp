@@ -16,7 +16,7 @@ The gradient echo acquires one line per repetition, so its duration is the numbe
 
 ## Support and order
 
-Two decisions define an acquisition. The support is the set of views acquired; the order is the repetition, shot and echo at which each view is played. A different support changes the image that can be reconstructed from the data. A different order with the same support changes the contrast and the artefacts of the same image. The two are independent: Poisson-disc sampling changes the first, T2 Shuffling the second, and either is used without the other. The shipped fast-spin-echo sequence combines them under `ordering='shuffling'`.
+Two decisions define an acquisition. The support is the set of views acquired; the order is the repetition, shot and echo at which each view is played. A different support changes the image that can be reconstructed from the data. A different order with the same support changes the contrast and the artefacts of the same image. The two are independent: Poisson-disc sampling changes the first, T2 Shuffling the second, and either is used without the other.
 
 None of the routines of the package creates events. Each returns an array, such as views, angles or phases, computed once before the scan loop, and the sequence function applies it: a view scales the phase-encoding gradient and sets `LIN` and `PAR`, an angle rotates the readout gradients, and a phase offsets the RF and ADC events ({doc}`sequence-modules`).
 

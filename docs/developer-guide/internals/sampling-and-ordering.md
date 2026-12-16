@@ -161,9 +161,9 @@ trains follow Tamir et al.[^tamir]
 
 Poisson-disc sampling selects **which** views are acquired; T2 Shuffling
 decides **when** the selected views are played along the echo train. The
-shipped fast-spin-echo sequence combines them under `ordering='shuffling'`;
-the MPRAGE sequence's `ordering='shuffling'` pairs the same Poisson-disc
-support with a random line order within each partition.
+shipped fast-spin-echo and MPRAGE sequences play a lattice support in radial
+order; combining Poisson-disc support with `make_shuffling_order` is left to
+the caller.
 
 Which calibration views are played first, whether the support is reordered
 before acquisition, and which labels each repetition writes are decided by the
