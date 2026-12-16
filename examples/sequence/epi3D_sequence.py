@@ -391,8 +391,8 @@ def epi3d(
         Centre lines read without blips at the start of every shot, for odd/even phase
         correction.
     field_pair : bool, default=True
-        Play forward and reversed phase-encode volumes (``SET`` 2 and 3) for the field
-        map.
+        Play forward and reversed phase-encode volumes for the field map, as
+        ``SET`` 2 and 3.
     field_pair_tr : float or None, default=None
         Volume repetition time (s) of the field pair; ``None`` plays it at
         its shortest.
@@ -415,7 +415,8 @@ def epi3d(
     Returns
     -------
     list of pypulseqpp.Sequence
-        Sequences in play order (calibration, reference, field pair), the scan last.
+        The designed sequences in play order: calibration, reference, field pair,
+        then the scan.
 
     Raises
     ------

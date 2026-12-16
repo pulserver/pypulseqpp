@@ -587,7 +587,7 @@ def epi2d(
     fat_saturation_bandwidth_ppm : float, default=2.0
         Passband of the fat saturation (ppm).
     fat_inversion : bool, default=False
-        Invert fat (SPAIR) before every shot and wait for its null; not with
+        Invert fat with SPAIR before every shot and wait for its null; not with
         ``fat_saturation``.
     fat_inversion_shots : int, default=2
         Consecutive shots of a packet that share one fat inversion, their excitations
@@ -624,25 +624,25 @@ def epi2d(
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
     field_pair : bool, default=True
-        Play forward and reversed phase-encode volumes (``SET`` 2 and 3) for the field
-        map.
+        Play forward and reversed phase-encode volumes for the field map, as
+        ``SET`` 2 and 3.
     field_pair_tr : float or None, default=None
         Repetition time (s) of the field pair; ``None`` plays it at its shortest.
     field_pair_n_x, field_pair_n_y : int or None, default=None
         Matrix of the field pair over the scan's field of view; ``None`` is the even
         size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the scan's.
     field_pair_spin_echo : bool, default=True
-        Refocus the field pair with a slice-selective 180 degree pulse
-        (``FieldPairSpinEcho``).
+        Refocus the field pair with a slice-selective 180 degree pulse, stated
+        as ``FieldPairSpinEcho``.
     sbref : bool, default=True
-        Under ``multiband``, play a single-band reference volume (``SET = 4``) for coil
-        maps.
+        Under ``multiband``, play a single-band reference volume for coil maps, as
+        ``SET = 4``.
 
     Returns
     -------
     list of pypulseqpp.Sequence
-        Sequences in play order (calibration, reference, field pair, SBRef), the scan
-        last.
+        The designed sequences in play order: calibration, reference, field pair,
+        SBRef, then the scan.
 
     Raises
     ------
