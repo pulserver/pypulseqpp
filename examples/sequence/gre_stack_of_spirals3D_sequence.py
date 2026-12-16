@@ -112,16 +112,14 @@ def gre_stack_of_spirals3d(
     partial_fourier_z : float, default=1.0
         Fraction of the partition extent acquired, in ``[0.75, 1]``.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first interleaf's angle and the
-        centre partition, before the scan.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first interleaf's angle and the centre
+        partition, before the scan.
     excitation : {'slab', 'nonselective', 'spsp'}, default='slab'
         A slab-selective SLR pulse, a hard pulse, or a slab- and
         water-selective spectral-spatial pulse.
     partition_angle_shift : {'none', 'golden', 'tiny_golden'}, default='none'
-        How far each partition turns the interleaves past the previous
-        one, as :data:`PARTITION_SHIFTS` names the fractions of a full
-        turn.
+        How far each partition turns the interleaves past the previous one, as
+        :data:`PARTITION_SHIFTS` names the fractions of a full turn.
     n_acs_z : int, default=16
         Fully sampled calibration partitions at the centre, acquired at
         every tilt ahead of the rest when ``rz > 1``.
@@ -149,6 +147,11 @@ def gre_stack_of_spirals3d(
         below one, ``partial_fourier_z`` is outside ``[0.75, 1]``, or the
         TE or TR is shorter than the readout takes.
 
+    Notes
+    -----
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -156,14 +159,12 @@ def gre_stack_of_spirals3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
-    if excitation not in sequences.EXCITATIONS:
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     if partition_angle_shift not in PARTITION_SHIFTS:
         raise ValueError(
@@ -230,12 +231,11 @@ def gre_stack_of_spirals3d(
     )
     calibration = set(calibrating)
     # The calibration partitions lead, at every tilt, then the rest.
-    views = [
-        (arm, z)
-        for partitions in (calibrating, imaging)
-        for arm in range(len(angles))
-        for z in partitions
-    ]
+    views = []
+    for partitions in (calibrating, imaging):
+        for arm in range(len(angles)):
+            for z in partitions:
+                views.append((arm, z))
     rotations: dict[float, object] = {}
 
     raster = system.block_duration_raster
@@ -290,13 +290,15 @@ def gre_stack_of_spirals3d(
         encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, kz)}
         rotation = rotation_at(arm, partition)
 
-        seq.add_block(exc.rf, *([] if gz is None else [gz]), *label_events)
+        events = [exc.rf]
+        if gz is not None:
+            events.append(gz)
+        seq.add_block(*events, *label_events)
         for block in ro.blocks[1:]:
-            events = [
-                encoded.get(id(event), event)
-                for event in block
-                if view is not None or event is not ro.adc
-            ]
+            events = []
+            for event in block:
+                if view is not None or event is not ro.adc:
+                    events.append(encoded.get(id(event), event))
             if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)

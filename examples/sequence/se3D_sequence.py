@@ -110,17 +110,13 @@ def se3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_sampling : bool, default=True
-        Acquire only the views inside the ellipse inscribed in the
-        ``n_y x n_z`` grid; off, the whole grid. The calibration region is
-        acquired whole either way.
+        Acquire only the views inside the ellipse inscribed in the ``n_y x n_z`` grid;
+        off, the whole grid.
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
@@ -141,6 +137,13 @@ def se3d(
         mode, or the TE or TR is shorter than the pulses and the readout
         take.
 
+    Notes
+    -----
+    ``elliptical_sampling``: the calibration region is acquired whole either way.
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -148,14 +151,12 @@ def se3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
-    if excitation not in sequences.EXCITATIONS:
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
@@ -267,14 +268,11 @@ def se3d(
     calibration = set(calibrating)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free ahead of the scan.
-    waves = [
-        gradient
-        for gradient in (
-            getattr(ro, "gy_wave", None),
-            getattr(ro, "gz_wave", None),
-        )
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
     reference_views = views[: len(calibration)] if waves else []
 
@@ -300,7 +298,10 @@ def se3d(
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
         played_waves = no_waves if reference else waves
 
-        seq.add_block(exc.rf, *([] if gz is None else [gz]), *label_events)
+        events = [exc.rf]
+        if gz is not None:
+            events.append(gz)
+        seq.add_block(*events, *label_events)
         if wait_half_te is not None:
             seq.add_block(wait_half_te)
         for block in ref.blocks:
@@ -311,7 +312,10 @@ def se3d(
         seq.add_block(
             ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), pp.scale_grad(ro.gz_pre, kz)
         )
-        seq.add_block(ro.gx, *played_waves, *([] if view is None else [ro.adc]))
+        readout_events = [ro.gx, *played_waves]
+        if view is not None:
+            readout_events.append(ro.adc)
+        seq.add_block(*readout_events)
         seq.add_block(
             ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), pp.scale_grad(ro.gz_rew, kz)
         )

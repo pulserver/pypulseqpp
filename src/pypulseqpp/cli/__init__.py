@@ -62,9 +62,7 @@ def run(
     Parameters
     ----------
     main : callable
-        A sequence function ``main(system, **protocol)``, or the script's
-        entry point. Returns the sequence, or for a sequence function a list
-        of sequences.
+        A sequence function ``main(system, **protocol)``, or the script's entry point.
     argv : list of str, default=None
         The arguments, without the program name. ``sys.argv[1:]`` when
         omitted.
@@ -84,12 +82,15 @@ def run(
     A sequence function takes ``system`` as its first parameter. It is called
     with the limit options built into a :class:`~pypulseqpp.Opts`, the
     default limits when none is given, and its result is written to
-    ``--output`` with :func:`pypulseqpp.sequences.write`, in binary form under
+    ``--output`` with :func:`pypulseqpp.io.write`, in binary form under
     ``--binary``: one file for a sequence, linked files for a list of them.
     ``--report`` prints each sequence's test report.
 
     The sequence a script's ``main`` returns is written to ``--output`` with
     :func:`pypulseqpp.io.write`, in binary form under ``--binary``.
+
+    ``main``: returns the sequence, or for a sequence function a list of sequences.
+
 
     Examples
     --------
@@ -194,7 +195,7 @@ def run(
         if args.report:
             for seq in [result] if isinstance(result, _pp.Sequence) else result:
                 print(seq.test_report())
-        for path in _pp.sequences.write(args.output, result, offline=not args.binary):
+        for path in _pp.io.write(result, args.output, binary=args.binary):
             print(f"Wrote sequence: {path}")
         return 0
 

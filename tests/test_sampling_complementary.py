@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 import pypulseqpp as pp
+from pypulseqpp import _masks
 
 SHAPE = (96, 72)
 ETL = 24
@@ -18,7 +19,7 @@ ETL = 24
 
 @pytest.fixture(scope="module")
 def views():
-    mask = pp.make_poisson_disc_mask(SHAPE, 5.0, calib=(12, 12), seed=3)
+    mask = _masks._poisson_disc_mask(SHAPE, 5.0, calib=(12, 12), seed=3)
     return np.argwhere(mask) - np.array(SHAPE) // 2
 
 

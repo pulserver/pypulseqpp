@@ -23,10 +23,9 @@ from ._resonance import (
     read_forbidden_bands,
 )
 from ._sar import VopModel, check_sar, example_vops, read_vops
-from ._shaping import BAND_MARGIN_HZ, allowed_frequency, pns_limited_slew
+from ._shaping import allowed_frequency, pns_limited_slew
 
 __all__ = [
-    "BAND_MARGIN_HZ",
     "AcousticResponse",
     "ChronaxieModel",
     "ForbiddenBand",
@@ -81,10 +80,8 @@ def check_max_grad(seq, system=None) -> tuple[bool, SimpleNamespace]:
         True when the largest per-axis amplitude does not exceed ``max_grad``.
         Always True when ``max_grad`` is not positive.
     report : SimpleNamespace
-        ``limit``; the ``per_axis`` and ``vector`` peaks; and ``axes``, the
-        peak of each of x, y and z on its own. Each peak carries ``value`` in
-        Hz/m, the 1-based ``block`` containing it, and its ``axis``
-        (``'x'``, ``'y'`` or ``'z'``).
+        ``limit``; the ``per_axis`` and ``vector`` peaks; and ``axes``, the peak of each
+        of x, y and z on its own.
 
     Raises
     ------
@@ -98,6 +95,21 @@ def check_max_grad(seq, system=None) -> tuple[bool, SimpleNamespace]:
     disables the check. The vector peak is the largest simultaneous Euclidean
     magnitude over the three axes; it is reported but not compared
     with a limit, and it is not the norm of independently attained axis peaks.
+
+    ``report``: each peak carries ``value`` in Hz/m, the 1-based ``block`` containing
+    it, and its ``axis`` (``'x'``, ``'y'`` or ``'z'``).
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_max_grad(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_grad")
@@ -129,9 +141,8 @@ def check_max_slew(seq, system=None) -> tuple[bool, SimpleNamespace]:
         True when the largest per-axis slew rate does not exceed ``max_slew``.
         Always True when ``max_slew`` is not positive.
     report : SimpleNamespace
-        ``limit``; the ``per_axis`` and ``vector`` slew-rate peaks in Hz/m/s;
-        and ``axes``, the peak of each of x, y and z on its own. Peaks carry
-        the same fields as in :func:`check_max_grad`.
+        ``limit``; the ``per_axis`` and ``vector`` slew-rate peaks in Hz/m/s; and
+        ``axes``, the peak of each of x, y and z on its own.
 
     Raises
     ------
@@ -146,6 +157,20 @@ def check_max_slew(seq, system=None) -> tuple[bool, SimpleNamespace]:
     vector slew rate is the largest simultaneous Euclidean magnitude, reported
     but not compared with a limit. Use :func:`check_grad_continuity` for
     transitions between blocks.
+
+    ``report``: peaks carry the same fields as in :func:`check_max_grad`.
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_max_slew(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_slew")
@@ -178,9 +203,7 @@ def check_grad_continuity(seq, system=None) -> tuple[bool, SimpleNamespace]:
         True when no discontinuity is found and every gradient waveform ends
         at zero amplitude.
     report : SimpleNamespace
-        ``limit``; the ``discontinuities`` found, each naming the ``block``,
-        the ``axis``, the amplitudes ``before`` and ``after`` the boundary and
-        the ``slew`` rate the step implies; and ``ends_at_zero``.
+        ``limit``, ``discontinuities`` and ``ends_at_zero``.
 
     Raises
     ------
@@ -194,6 +217,21 @@ def check_grad_continuity(seq, system=None) -> tuple[bool, SimpleNamespace]:
     evaluated over one gradient raster period, and the final amplitude on
     every axis must be zero. Block indices are 1-based, axes are zero-based
     integers, amplitudes are in Hz/m and slew rates in Hz/m/s.
+
+    ``report``: each discontinuity names the ``block``, the ``axis``, the amplitudes
+    ``before`` and ``after`` the boundary and the ``slew`` rate the step implies.
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> ok, report = pp.safety.check_grad_continuity(seq)
+    >>> bool(ok)
+    True
     """
     limits = _limits(seq, system)
     limit = _of(limits, "max_slew")

@@ -81,6 +81,46 @@ class Opts(_pp.Opts):
     Constructing Opts alone does not change the shared default; use
     set_as_default or reset_default.
 
+    Parameters
+    ----------
+    adc_dead_time, rf_dead_time, rf_ringdown_time : float, default=0.0
+        Dead and ringdown times the blocks leave (s).
+    adc_raster_time, rf_raster_time : float, default=2e-6
+        ADC and RF rasters (s).
+    block_duration_raster, grad_raster_time : float, default=2e-5
+        Block-duration and gradient rasters (s).
+    max_grad, max_slew : float, default=None
+        Gradient amplitude and slew-rate limits, in ``grad_unit`` and
+        ``slew_unit``.
+    grad_unit : str, default='Hz/m'
+        Unit of ``max_grad``.
+    slew_unit : str, default='Hz/m/s'
+        Unit of ``max_slew``.
+    rise_time : float, default=None
+        Gradient rise time (s), in place of ``max_slew``.
+    gamma : float, default=None
+        Gyromagnetic ratio (Hz/T).
+    B0 : float, default=None
+        Main field (T).
+    max_b1 : float, default=None
+        Peak B1 the transmit chain allows, in ``b1_unit``.
+    b1_unit : str, default='uT'
+        Unit of ``max_b1``.
+    adc_samples_limit, adc_samples_divisor : int, default=None
+        Most samples one ADC event may hold, and the divisor its count must
+        be a multiple of.
+    segment_dead_time, segment_ringdown_time : float, default=0.0
+        Dead time at the start and ringdown at the end of a stored segment (s).
+    rf_ssp_clearance, adc_ssp_clearance : float, default=0.0
+        Shortest distance (s) the RF pulses and readout samples keep from an
+        SSP-bearing event.
+    pns_model : ChronaxieModel or SAFE description, default=None
+        Nerve model of the scanner.
+    pns_limit : float, default=1.0
+        Largest nerve response, as a fraction of threshold.
+    forbidden_bands : iterable of ForbiddenBand, default=()
+        Mechanical resonances of the gradient coil.
+
     Raises
     ------
     ValueError
@@ -192,15 +232,6 @@ def default_system(system: _pp.Opts | None) -> _pp.Opts:
     -------
     Opts
         ``system`` itself, or `Opts.default`.
-
-    Examples
-    --------
-    >>> import pypulseqpp as pp
-    >>> pp.default_system(None) is pp.Opts.default
-    True
-    >>> system = pp.Opts()
-    >>> pp.default_system(system) is system
-    True
     """
     return _pp.Opts.default if system is None else system
 
@@ -436,9 +467,8 @@ def with_module_caps(
     opts : Opts
         System limits. Not modified.
     caps : mapping of str to mapping
-        Per role, keyword arguments of :func:`cap_system`: ``max_grad``,
-        ``max_slew``, ``max_b1`` and their units. A role ``opts`` already
-        holds ceilings for has them replaced; the others are kept.
+        Per role, keyword arguments of :func:`cap_system`: ``max_grad``, ``max_slew``,
+        ``max_b1`` and their units.
 
     Returns
     -------
@@ -449,6 +479,11 @@ def with_module_caps(
     ------
     ValueError
         If a ceiling names a keyword :func:`cap_system` does not take.
+
+    Notes
+    -----
+    ``caps``: a role ``opts`` already holds ceilings for has them replaced; the others
+    are kept.
 
     Examples
     --------
@@ -489,9 +524,8 @@ def module_system(opts: _pp.Opts, role: str) -> _pp.Opts:
     Returns
     -------
     Opts
-        ``opts`` itself where it holds no ceilings for ``role``; otherwise a
-        copy capped by them (:func:`cap_system`), which keeps the ceilings of
-        every role.
+        ``opts`` itself where it holds no ceilings for ``role``; otherwise a copy capped
+        by them (:func:`cap_system`), which keeps the ceilings of every role.
     """
     ceiling = (getattr(opts, "module_caps", None) or {}).get(role)
     return opts if ceiling is None else cap_system(opts, **ceiling)

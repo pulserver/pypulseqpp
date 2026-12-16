@@ -19,8 +19,6 @@ def calc_absolute_offsets(event, *, system=None) -> tuple[float, float]:
     ----------
     event : RF or ADC event
         Any object carrying ``freq_offset`` (Hz) and ``phase_offset`` (rad).
-        ``freq_ppm`` (ppm) and ``phase_ppm`` (rad/MHz) count as zero where
-        absent.
     system : Opts, default=None
         The gamma (Hz/T) and B0 (T) the ppm offsets are resolved at; the
         default system when None.
@@ -37,6 +35,11 @@ def calc_absolute_offsets(event, *, system=None) -> tuple[float, float]:
     --------
     pypulseqpp.io.SequenceLibraries.absolute_offsets : the same for every RF
         and ADC row of a sequence.
+
+    Notes
+    -----
+    ``event``: ``freq_ppm`` (ppm) and ``phase_ppm`` (rad/MHz) count as zero where
+    absent.
 
     Examples
     --------

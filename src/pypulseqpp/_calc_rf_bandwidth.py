@@ -199,10 +199,7 @@ def calc_rf_bandwidth(
         Sampling step, in seconds. The default system's RF raster when
         omitted.
     compat : bool, default=True
-        Return upstream's values, which a drop-in caller unpacks. False
-        returns an `RfBandwidth` carrying the bandwidth, the spectrum, its
-        axis and the bands, whatever ``return_axis`` and ``return_spectrum``
-        say.
+        Return upstream's values; False returns an `RfBandwidth`.
     band_cutoff : float, default=0.3
         Fraction of the peak above which a run of spectral bins is a band.
         Read only when ``compat`` is False.
@@ -219,6 +216,11 @@ def calc_rf_bandwidth(
         spectrum. Centred on where the pulse is tuned.
     RfBandwidth
         In place of the above when ``compat`` is False.
+
+    Notes
+    -----
+    ``compat``: false returns an `RfBandwidth` carrying the bandwidth, the spectrum, its
+    axis and the bands, whatever ``return_axis`` and ``return_spectrum`` say.
 
     Examples
     --------

@@ -9,8 +9,6 @@ California; BSD 3-Clause, see ``LICENSES/SigPy-BSD-3-Clause.txt``).
 from __future__ import annotations
 
 __all__ = [
-    "make_b1_gslider_pulse",
-    "make_b1_hadamard_pulse",
     "make_b1_selective_pulse",
     "make_bloch_siegert_pulse",
 ]
@@ -134,9 +132,7 @@ def make_b1_selective_pulse(
     passband_center : float, default=1.0
         Centre of the selected B1 band, relative to ``amplitude``.
     passband_width : float, default=0.2
-        Width of the selected B1 band, relative to ``amplitude``. The pulse
-        lasts about ``2 * time_bw_product`` over this width in Hz, that is
-        over ``passband_width * amplitude * gamma``.
+        Width of the selected B1 band, relative to ``amplitude``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
         Only maps the ripples onto the filter, as in :func:`make_slr_pulse`;
         the flip is ``flip_angle``.
@@ -153,6 +149,11 @@ def make_b1_selective_pulse(
     ------
     ValueError
         If ``passband_width`` is not positive or the passband reaches zero B1.
+
+    Notes
+    -----
+    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in
+    Hz, that is over ``passband_width * amplitude * gamma``.
     """
     return _b1_selective(
         lambda n, d1, d2: _least_squares(n, time_bw_product, d1, d2),
@@ -172,7 +173,7 @@ def make_b1_selective_pulse(
     )
 
 
-def make_b1_gslider_pulse(
+def _b1_gslider_pulse(
     flip_angle: float,
     amplitude: float,
     num_subslices: int,
@@ -193,7 +194,7 @@ def make_b1_gslider_pulse(
 ):
     """Design a B1-selective gSlider pulse with one B1 sub-band at ``subslice_phase``.
 
-    The B1 counterpart of :func:`make_gslider_pulse`: the passband is split
+    The ``selection='b1'`` form of :func:`make_gslider_pulse`: the passband is split
     into ``num_subslices`` sub-bands of B1, counted from the lowest, and
     ``subslice`` is excited at ``subslice_phase`` relative to the rest.
 
@@ -208,9 +209,7 @@ def make_b1_gslider_pulse(
     passband_center : float, default=1.0
         Centre of the selected B1 band, relative to ``amplitude``.
     passband_width : float, default=0.5
-        Width of the selected B1 band, relative to ``amplitude``. The pulse
-        lasts about ``2 * time_bw_product`` over this width in Hz, that is
-        over ``passband_width * amplitude * gamma``.
+        Width of the selected B1 band, relative to ``amplitude``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
         Only maps the ripples onto the filter, as in :func:`make_slr_pulse`;
         the flip is ``flip_angle``.
@@ -228,6 +227,11 @@ def make_b1_gslider_pulse(
     ValueError
         If ``subslice`` is out of range, the passband reaches zero B1, or the
         sub-bands are no wider than their transitions.
+
+    Notes
+    -----
+    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in
+    Hz, that is over ``passband_width * amplitude * gamma``.
     """
     g = int(num_subslices)
     if g < 1 or not 0 <= subslice < g:
@@ -258,7 +262,7 @@ def make_b1_gslider_pulse(
     )
 
 
-def make_b1_hadamard_pulse(
+def _b1_hadamard_pulse(
     flip_angle: float,
     amplitude: float,
     order: int,
@@ -278,7 +282,7 @@ def make_b1_hadamard_pulse(
 ):
     """Design a B1-selective pulse whose B1 sub-bands are signed by a Hadamard row.
 
-    The B1 counterpart of :func:`make_hadamard_pulse`: rows are those of
+    The ``selection='b1'`` form of :func:`make_hadamard_pulse`: rows are those of
     ``scipy.linalg.hadamard(order)``, sub-bands are counted from the lowest
     B1, and row 0 is the plain band.
 
@@ -292,8 +296,6 @@ def make_b1_hadamard_pulse(
         RF amplitude the pulse plays at (T): the nominal B1.
     passband_center, passband_width : float, default=1.0
         Centre and width of the selected B1 band, relative to ``amplitude``.
-        The pulse lasts about ``2 * time_bw_product`` over the width in Hz,
-        that is over ``passband_width * amplitude * gamma``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
         Only maps the ripples onto the filter, as in :func:`make_slr_pulse`;
         the flip is ``flip_angle``.
@@ -312,6 +314,11 @@ def make_b1_hadamard_pulse(
         If ``order`` is not a power of two, ``row`` is out of range, the
         passband reaches zero B1, or the sub-bands are no wider than their
         transitions.
+
+    Notes
+    -----
+    ``passband_center``: the pulse lasts about ``2 * time_bw_product`` over the width in
+    Hz, that is over ``passband_width * amplitude * gamma``.
     """
     if order < 1 or order & (order - 1):
         raise ValueError(f"order must be a power of two, got {order}")
@@ -367,9 +374,7 @@ def make_bloch_siegert_pulse(
     duration : float
         Pulse duration, in s.
     k : float, default=42.0
-        Sweep shape: ``gamma B1 t / k``, with ``gamma B1`` in rad/s, must stay
-        below one over half the pulse; a larger ``k`` keeps the sweep further
-        from resonance.
+        Sweep shape; larger keeps the sweep further from resonance.
     frequency_sign : {1, -1}, default=1
         Which side of resonance the sweep runs on; the phase changes sign
         with it.
@@ -383,6 +388,11 @@ def make_bloch_siegert_pulse(
     ------
     ValueError
         If the sweep would reach resonance within the pulse.
+
+    Notes
+    -----
+    ``k``: ``gamma B1 t / k``, with ``gamma B1`` in rad/s, must stay below one over half
+    the pulse.
     """
     system = default_system(system)
     dwell = dwell or system.rf_raster_time

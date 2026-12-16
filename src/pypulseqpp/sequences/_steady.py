@@ -63,26 +63,32 @@ def steady_state_dummies(
     flip_angle_deg : float
         Excitation flip angle (degrees).
     t1_s : float | None, default=None
-        T1 the steady state is reached for (s); :data:`STEADY_STATE_T1_S`
-        for a spoiled one and :data:`STEADY_STATE_BALANCED_T1_S` for a
-        balanced one without one.
+        T1 the steady state is reached for (s); ``STEADY_STATE_T1_S`` for a spoiled one
+        and ``STEADY_STATE_BALANCED_T1_S`` for a balanced one without one.
     t2_s : float | None, default=None
         T2 a balanced steady state is reached for (s), as
-        :data:`STEADY_STATE_T2_S`; ``None`` counts for a spoiled one.
+        ``STEADY_STATE_T2_S``; ``None`` counts for a spoiled one.
     tolerance : float, default=0.01
-        Distance to the steady state left: a fraction of the steady-state
-        magnetisation for a spoiled one, of the distance from the catalyst
-        for a balanced one.
+        Distance to the steady state left: a fraction of the steady-state magnetisation
+        for a spoiled one, of the distance from the catalyst for a balanced one.
     b1 : float | None, default=None
-        Transmit field, as a fraction of the nominal flip, a spoiled steady
-        state is counted at; :data:`STEADY_STATE_B1` without one. Not used
-        for a balanced one.
+        Transmit field, as a fraction of the nominal flip, a spoiled steady state is
+        counted at; ``STEADY_STATE_B1`` without one.
+
+    Returns
+    -------
+    int
+        Number of dummy repetitions.
 
     Raises
     ------
     ValueError
         If a time, ``b1`` or the tolerance is not positive, or the tolerance
         is not below one.
+
+    Notes
+    -----
+    ``b1``: not used for a balanced one.
 
     Examples
     --------

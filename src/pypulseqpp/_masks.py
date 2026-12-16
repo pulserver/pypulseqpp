@@ -15,19 +15,19 @@ Poisson-disc sampling derives from SigPy (BSD 3-Clause).
 from __future__ import annotations
 
 __all__ = [
-    "make_caipirinha_mask",
+    "calc_caipi_shift",
     "make_cartesian_axis_sampling",
     "make_cartesian_plane_sampling",
-    "make_poisson_disc_mask",
-    "make_random_mask",
 ]
+
+import math
 
 import numpy as np
 
 #: The support schemes :func:`make_cartesian_plane_sampling` draws from.
 _PLANE_SCHEMES = ("lattice", "poisson")
 # Density of a Poisson-disc draw at its tightest spacing, and its density times
-# the area of its exclusion ellipse in views, fitted to make_poisson_disc_mask.
+# the area of its exclusion ellipse in views, fitted to _poisson_disc_mask.
 _DENSITY_CAP = 0.74
 _DENSITY_SCALE = 0.8
 _BINS = 1024
@@ -77,10 +77,7 @@ def make_cartesian_axis_sampling(
         Calibration views, ascending. Empty when ``acceleration`` is 1 or
         ``n_acs`` is 0.
     imaging : list of int
-        Lattice views not in ``calibration``, ascending. The two lists are
-        disjoint; the acquired support is their union. Neither list is an
-        acquisition order: the sequence function decides when each view is
-        acquired, and creates its labels.
+        Lattice views not in ``calibration``, ascending.
 
     Raises
     ------
@@ -91,7 +88,7 @@ def make_cartesian_axis_sampling(
     See Also
     --------
     make_cartesian_plane_sampling : the same selection over two encoding axes.
-    make_traversal_order : a loop order over the selected views.
+    make_loop_order : a loop order over the selected views.
 
     Notes
     -----
@@ -100,6 +97,11 @@ def make_cartesian_axis_sampling(
     views first or marking them with the ``IMA`` label. Both lists are in
     ascending order; ``sorted(calibration + imaging)`` is the whole support in
     ascending order.
+
+    ``imaging``: the two lists are disjoint; the acquired support is their union.
+    Neither list is an acquisition order: the sequence function decides when each view
+    is acquired, and creates its labels.
+
 
     Examples
     --------
@@ -165,7 +167,7 @@ def make_cartesian_plane_sampling(
 
     With ``sampling='poisson'`` the support is a variable-density Poisson-disc
     draw at nominal acceleration ``R_y * R_z`` from
-    :func:`make_poisson_disc_mask`. A rectangular calibration region is
+    ``_poisson_disc_mask``. A rectangular calibration region is
     seeded into the draw as a fully sampled block; an elliptical one
     (``elliptical_acs=True``) is not, so the corners of its bounding
     rectangle follow the draw and only the ellipse is acquired in full.
@@ -200,22 +202,15 @@ def make_cartesian_plane_sampling(
         Restrict the views outside the calibration region to the ellipse
         inscribed in the grid, for both support schemes.
     elliptical_acs : bool, default=False
-        Make the fully sampled calibration region the ellipse inscribed in
-        its ``n_acs`` rectangle. The rectangle's corners are then acquired
-        only where the support scheme selects them.
+        Make the fully sampled calibration region the ellipse inscribed in its ``n_acs``
+        rectangle.
     sampling : {'lattice', 'poisson'}, default='lattice'
         Support scheme: the deterministic CAIPIRINHA lattice, or a
         variable-density Poisson-disc draw.
     seed : int, default=0
         Random seed of the Poisson-disc draw. ``sampling='poisson'`` only.
     train_length : int, default=1
-        Number of views per echo train. The unsampled views nearest the
-        centre, by distance normalised to the grid and within partial
-        Fourier, are added to ``imaging`` until the number of views is a
-        multiple of it, so that every train is full. They lie inside the
-        ``elliptical`` crop while any view there is unsampled. When fewer
-        views than that remain unsampled, all of them are added and the last
-        train stays short.
+        Number of views per echo train.
 
     Returns
     -------
@@ -224,9 +219,6 @@ def make_cartesian_plane_sampling(
         Empty when there is no calibration region.
     imaging : list of tuple of int
         Acquired views ``(y, z)`` not in ``calibration``, in the same order.
-        The two lists are disjoint; the acquired support is their union.
-        Neither list is an acquisition order: the sequence function
-        decides when each view is acquired, and creates its labels.
 
     Raises
     ------
@@ -238,8 +230,8 @@ def make_cartesian_plane_sampling(
     See Also
     --------
     make_cartesian_axis_sampling : the same selection over one encoding axis.
-    make_caipirinha_mask : the lattice as a boolean mask, without calibration.
-    make_poisson_disc_mask : the Poisson-disc support as a boolean mask.
+    _caipirinha_mask : the lattice as a boolean mask, without calibration.
+    _poisson_disc_mask : the Poisson-disc support as a boolean mask.
     make_radial_order : assignment of the selected views to echo trains.
 
     Notes
@@ -251,6 +243,20 @@ def make_cartesian_plane_sampling(
     coordinate lists separated by role. With ``sampling='poisson'`` the
     realised acceleration can differ from ``R_y * R_z``: partial Fourier and
     an elliptical calibration region are applied after the draw.
+
+    ``elliptical_acs``: the rectangle's corners are then acquired only where the support
+    scheme selects them.
+
+    ``train_length``: the unsampled views nearest the centre, by distance normalised to
+    the grid and within partial Fourier, are added to ``imaging`` until the number of
+    views is a multiple of it, so that every train is full. They lie inside the
+    ``elliptical`` crop while any view there is unsampled. When fewer views than that
+    remain unsampled, all of them are added and the last train stays short.
+
+    ``imaging``: the two lists are disjoint; the acquired support is their union.
+    Neither list is an acquisition order: the sequence function decides when each view
+    is acquired, and creates its labels.
+
 
     Examples
     --------
@@ -362,7 +368,7 @@ def _plane_masks(
         support = (
             density
             if expected
-            else make_poisson_disc_mask(
+            else _poisson_disc_mask(
                 (n_y, n_z),
                 float(r_y * r_z),
                 calib=calib,
@@ -424,7 +430,10 @@ def count_cartesian_plane_sampling(
 ) -> tuple[int, int]:
     """Count the views :func:`make_cartesian_plane_sampling` returns, without listing them.
 
-    The arguments are those of :func:`make_cartesian_plane_sampling`.
+    Parameters
+    ----------
+    shape, acceleration, n_acs, caipi_shift, partial_fourier, elliptical, elliptical_acs, sampling, seed, train_length
+        As for :func:`make_cartesian_plane_sampling`.
 
     Returns
     -------
@@ -474,11 +483,16 @@ def calc_cartesian_plane_sampling_probability(
     draw is replaced by its expected density, at a fraction of the cost of a
     draw: the density of views at minimum distances ``r_y`` and ``r_z``, in
     views, is approximated as ``min(0.74, 0.8 / (r_y r_z))``, constants
-    fitted to draws of :func:`make_poisson_disc_mask`, with the slope of the
+    fitted to draws of ``_poisson_disc_mask``, with the slope of the
     distances set by bisection so that the expected count reaches the
     acceleration. The fullest partition of the density holds the lines of the
     fullest partition of a mean over draws to within a few per cent; a single
     draw departs from it by its own fluctuation.
+
+    Parameters
+    ----------
+    shape, acceleration, n_acs, caipi_shift, partial_fourier, elliptical, elliptical_acs, sampling
+        As for :func:`make_cartesian_plane_sampling`.
 
     Returns
     -------
@@ -514,7 +528,7 @@ def calc_cartesian_plane_sampling_probability(
 def _poisson_disc_density(
     shape: tuple[int, int], accel: float, calib: tuple[int, int], crop_corner: bool
 ) -> np.ndarray:
-    """Return the expected density of :func:`make_poisson_disc_mask` on the same arguments."""
+    """Return the expected density of ``_poisson_disc_mask`` on the same arguments."""
     (n_y, n_z), (c_y, c_z) = shape, calib
 
     def distance(n: int, c: int) -> np.ndarray:
@@ -567,7 +581,7 @@ def _checked_partial_fourier(partial_fourier: float) -> float:
     return partial_fourier
 
 
-def make_random_mask(
+def _random_mask(
     shape: tuple[int, int],
     accel: float,
     *,
@@ -607,25 +621,10 @@ def make_random_mask(
 
     See Also
     --------
-    make_poisson_disc_mask : variable-density draw with a minimum distance.
-    make_caipirinha_mask : deterministic lattice for parallel imaging.
+    _poisson_disc_mask : variable-density draw with a minimum distance.
+    _caipirinha_mask : deterministic lattice for parallel imaging.
     make_linear_order : echo-train ordering of views taken from a mask with
         ``np.argwhere`` and centred.
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_random_mask((6, 6), 3.0, calib=(2, 2), seed=0)
-    >>> mask.dtype, mask.shape, int(mask.sum())
-    (dtype('bool'), (6, 6), 12)
-    >>> bool(mask[2:4, 2:4].all())
-    True
-
-    ``np.argwhere`` lists the acquired views as ``(y, z)`` coordinates:
-
-    >>> np.argwhere(mask)[:4].tolist()
-    [[0, 0], [0, 1], [0, 2], [1, 1]]
     """
     if accel <= 1:
         raise ValueError(f"accel must be greater than 1, got {accel}")
@@ -645,7 +644,7 @@ def make_random_mask(
     return flat.reshape(shape)
 
 
-def make_caipirinha_mask(
+def _caipirinha_mask(
     shape: tuple[int, int],
     ry: int,
     rz: int,
@@ -675,9 +674,8 @@ def make_caipirinha_mask(
     Returns
     -------
     numpy.ndarray
-        Boolean support mask of shape ``shape``, with nominal acceleration
-        ``ry * rz``; the finite grid can change the realised factor. It
-        encodes no acquisition order.
+        Boolean support mask of shape ``shape``, with nominal acceleration ``ry * rz``;
+        the finite grid can change the realised factor.
 
     Raises
     ------
@@ -691,24 +689,15 @@ def make_caipirinha_mask(
     make_epi_shot_offsets : segmented blipped-CAIPI shot offsets that tile
         this lattice.
 
+    Notes
+    -----
+    Return value: it encodes no acquisition order.
+
     References
     ----------
     .. [1] Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
        volumetric parallel imaging (2D CAIPIRINHA). *Magnetic Resonance in
        Medicine*. 2006;55(3):549-556. https://doi.org/10.1002/mrm.20787
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_caipirinha_mask((4, 4), 2, 2, delta=1)
-    >>> mask.astype(int)
-    array([[1, 0, 1, 0],
-           [0, 0, 0, 0],
-           [0, 1, 0, 1],
-           [0, 0, 0, 0]])
-    >>> np.argwhere(mask).tolist()
-    [[0, 0], [0, 2], [2, 1], [2, 3]]
     """
     if ry < 1 or rz < 1:
         raise ValueError("ry and rz must be >= 1")
@@ -719,7 +708,7 @@ def make_caipirinha_mask(
     return (ky % ry == 0) & ((kz - shift) % rz == 0)
 
 
-def make_poisson_disc_mask(
+def _poisson_disc_mask(
     shape: tuple[int, int],
     accel: float,
     *,
@@ -745,10 +734,8 @@ def make_poisson_disc_mask(
     accel : float
         Target acceleration factor, greater than one.
     calib : tuple of int, default=(0, 0)
-        Extent ``(c_y, c_z)`` of the fully sampled calibration block: rows
-        ``n_y // 2 - c_y // 2`` to ``n_y // 2 + (c_y + 1) // 2 - 1``, and
-        likewise for columns. It is seeded into the draw, so no other view is
-        placed within the minimum distance of it.
+        Extent ``(c_y, c_z)`` of the fully sampled calibration block: rows ``n_y // 2 -
+        c_y // 2`` to ``n_y // 2 + (c_y + 1) // 2 - 1``, and likewise for columns.
     seed : int, default=0
         Seed of the random draw. Equal seeds give equal masks.
     max_attempts : int, default=30
@@ -763,9 +750,7 @@ def make_poisson_disc_mask(
     Returns
     -------
     numpy.ndarray
-        Boolean support mask of shape ``shape``. It encodes no acquisition
-        order; :func:`make_shuffling_order` is an echo ordering, not a
-        support.
+        Boolean support mask of shape ``shape``.
 
     Raises
     ------
@@ -779,23 +764,19 @@ def make_poisson_disc_mask(
     make_cartesian_plane_sampling : Poisson-disc support with calibration and
         partial Fourier, as coordinate lists (``sampling='poisson'``).
 
+    Notes
+    -----
+    ``calib``: it is seeded into the draw, so no other view is placed within the minimum
+    distance of it.
+
+    Return value: it encodes no acquisition order;
+    :func:`make_shuffling_order` is an echo ordering, not a support.
+
     References
     ----------
     .. [1] Bridson R. Fast Poisson disk sampling in arbitrary dimensions.
        *ACM SIGGRAPH 2007 Sketches*. 2007:22.
        https://doi.org/10.1145/1278780.1278807
-
-    Examples
-    --------
-    >>> import pypulseqpp as pp
-    >>> mask = pp.make_poisson_disc_mask((24, 24), 3.0, calib=(6, 6), seed=1)
-    >>> mask.dtype, mask.shape
-    (dtype('bool'), (24, 24))
-    >>> bool(mask[9:15, 9:15].all())
-    True
-    >>> again = pp.make_poisson_disc_mask((24, 24), 3.0, calib=(6, 6), seed=1)
-    >>> bool((again == mask).all())
-    True
     """
     if accel <= 1:
         raise ValueError(f"accel must be greater than 1, got {accel}")
@@ -804,3 +785,52 @@ def make_poisson_disc_mask(
     return sampling.poisson_disc_mask(
         shape, accel, calib, seed, max_attempts, tol, crop_corner
     )
+
+
+def calc_caipi_shift(ry: int, rz: int) -> int:
+    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
+
+    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
+    lines and partitions. Its aliases form the dual lattice, which in two
+    dimensions is the same lattice turned and scaled, so the shift that
+    lengthens the sampling vectors also spreads the aliases most. Shifts are
+    compared on the lengths of their two shortest primitive vectors; a tie on
+    the shortest is settled by the next, and then by the smaller shift. The
+    rule reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
+    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
+
+    Parameters
+    ----------
+    ry : int
+        Acceleration along the phase-encode axis.
+    rz : int
+        Acceleration along the partition (or, in simultaneous multislice, the
+        slice) axis; the shift is chosen among ``0 .. rz - 1``.
+
+    Returns
+    -------
+    int
+        The shift, in partitions per ``ry`` lines, to pass as
+        ``caipi_shift`` to :func:`make_cartesian_plane_sampling`.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> pp.calc_caipi_shift(2, 2), pp.calc_caipi_shift(2, 4), pp.calc_caipi_shift(1, 6)
+    (1, 2, 2)
+    """
+
+    def shortest(shift: int) -> list[int]:
+        # One of each pair of opposite vectors, b > 0 or b == 0 < a, and no
+        # multiple of a shorter one.
+        lengths = []
+        for a in range(-rz, rz + 1):
+            for b in range(rz + 1):
+                if (b or a > 0) and math.gcd(a, b) == 1:
+                    lengths.append((b * ry) ** 2 + (a * rz + b * shift) ** 2)
+        return sorted(lengths)[:2]
+
+    def spread(shift: int):
+        return shortest(shift), -shift
+
+    return max(range(rz), key=spread)

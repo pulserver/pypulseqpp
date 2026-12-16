@@ -30,6 +30,13 @@ class ChronaxieModel(NamedTuple):
         Rheobase (T/m/s), one value or one per physical axis.
     alpha : float or tuple of float
         Dimensionless response scale, one value or one per physical axis.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0)
+    >>> model.alpha
+    1.0
     """
 
     chronaxie: float
@@ -41,7 +48,7 @@ _SAFE_FIELDS = ("a1", "a2", "a3", "tau1", "tau2", "tau3", "stim_limit", "g_scale
 
 
 def read_safe_model(path: str | os.PathLike) -> SimpleNamespace:
-    """Read a SAFE nerve model from a Siemens ``.asc`` hardware description.
+    r"""Read a SAFE nerve model from a Siemens ``.asc`` hardware description.
 
     Reading is upstream PyPulseq's ``readasc`` and ``asc_to_hw``. The result
     is shaped like ``pypulseq.utils.safe_pns_prediction.safe_example_hw()``:
@@ -58,6 +65,22 @@ def read_safe_model(path: str | os.PathLike) -> SimpleNamespace:
     types.SimpleNamespace
         The SAFE model, accepted as ``model`` by
         :func:`~pypulseqpp.safety.check_pns`.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"
+    >>> lines = []
+    >>> for axis in "XYZ":
+    ...     for i in range(3):
+    ...         lines += [f"flGSWDTau{axis}[{i}] = {0.2 + i}", f"flGSWDA{axis}[{i}] = {0.3}"]
+    ...     lines += [f"flGSWDStimulationLimit{axis} = 30.0", f"flGSWDStimulationThreshold{axis} = 20.0",
+    ...               f"asGPAParameters[0].sGCParameters.flGScaleFactor{axis} = 1.0"]
+    >>> _ = path.write_text("\n".join(lines) + "\n")
+    >>> hardware = pp.safety.read_safe_model(path)
+    >>> hardware.x.stim_limit
+    30.0
     """
     from pypulseq.utils.siemens.asc_to_hw import asc_to_hw
     from pypulseq.utils.siemens.readasc import readasc
@@ -149,9 +172,8 @@ def check_pns(
     seq : Sequence
         Sequence to check.
     model : ChronaxieModel, mapping, SAFE description, or path
-        A :class:`ChronaxieModel` or a mapping of its fields; a SAFE
-        description shaped like upstream's ``safe_example_hw()``; or a ``.asc``
-        file for :func:`read_safe_model`.
+        A :class:`ChronaxieModel` or mapping of its fields, a SAFE description, or a
+        ``.asc`` file.
     rotation : array_like, default=None
         3x3 prescription rotation from logical to physical axes, composed
         after each block's own rotation; identity (axial) when ``None``.
@@ -160,9 +182,6 @@ def check_pns(
         ``None``, then the default :class:`~pypulseqpp.Opts`.
     trace : bool, default=False
         Also return the response over time, which a diagnostic plot draws.
-        The trace has one value per gradient raster interval over the whole
-        sequence: at its end under a chronaxie model, at its centre under
-        SAFE.
 
     Returns
     -------
@@ -170,13 +189,8 @@ def check_pns(
         True when the axis-combined response, as a fraction of the model's
         threshold, stays below 1 at every sample.
     report : SimpleNamespace
-        ``model`` (``"safe"`` or ``"chronaxie"``), ``raster`` (s),
-        ``samples``, ``peak``, the largest root-sum-square response, and
-        ``axes``, the largest response of each of x, y and z. A peak carries
-        ``value`` as a fraction of threshold, the sample ``time`` (s) and the
-        1-based ``block`` that plays it. Under ``trace``, ``time`` (s),
-        ``response`` -- the root-sum-square, as a fraction of threshold -- and
-        each axis's own ``response``, all of length ``samples``.
+        ``model``, ``raster``, ``samples``, ``peak`` and per-axis ``axes`` peaks; with
+        ``trace``, the response.
 
     Raises
     ------
@@ -197,6 +211,33 @@ def check_pns(
     SAFE they are the interval centres; this and the SAFE model are upstream
     PyPulseq's ``calc_pns``. The response is evaluated over the whole
     sequence in one pass, carrying each model's memory, in bounded storage.
+
+    ``trace``: the trace has one value per gradient raster interval over the whole
+    sequence: at its end under a chronaxie model, at its centre under SAFE.
+
+    ``model``: a SAFE description is shaped like upstream's ``safe_example_hw()``; a
+    file is read by :func:`read_safe_model`.
+
+    ``report``: ``model`` is ``"safe"`` or ``"chronaxie"``; ``raster`` is in s; ``peak``
+    is the largest root-sum-square response and ``axes`` the largest of each of x, y and
+    z. A peak carries ``value`` as a fraction of threshold, the sample ``time`` (s) and
+    the 1-based ``block`` that plays it. Under ``trace``, ``time`` (s), ``response``
+    (root-sum-square, fraction of threshold) and each axis's own ``response``, all of
+    length ``samples``.
+
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=60.0)
+    >>> ok, report = pp.safety.check_pns(seq, model)
+    >>> bool(ok), report.model
+    (True, 'chronaxie')
     """
     kind, found = _pns(seq, model, rotation, system, keep_trace=trace)
     report = SimpleNamespace(

@@ -23,21 +23,20 @@ signature.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.sequences.parameters` | Sequence function | `dict` of `ProtocolParameter`, in signature order | Protocol of a sequence function. |
+| {obj}`~pypulseqpp.sequences.protocol_parameters` | Sequence function | `dict` of `ProtocolParameter`, in signature order | Protocol of a sequence function. |
 | {obj}`~pypulseqpp.sequences.ProtocolParameter` | Returned by `parameters` | Frozen record | One protocol parameter: its type, default, unit, choices and description. |
 | {obj}`~pypulseqpp.sequences.Labels` | The new value of each label, by Pulseq name | Label events to add to the block | Writer of the label events a block changes. |
-| {obj}`~pypulseqpp.sequences.write` | Path, a sequence or a list of sequences | Written paths, in play order | Write a sequence, or a chain of linked sequences, as Pulseq files. |
-| {obj}`~pypulseqpp.sequences.duration` | A sequence or a list of sequences | Duration (s) | Return the time a sequence, or a chain, plays. |
+| {obj}`~pypulseqpp.sequences.chain_duration` | A sequence or a list of sequences | Duration (s) | Return the time a sequence, or a chain, plays. |
 
 ## Excitation choice
 
 A volumetric sequence function offers its excitation as one protocol parameter,
-whose choices are `EXCITATIONS`, and builds the module with `make_excitation`
+whose choices are the members of `Excitation`, and builds the module with `make_excitation`
 from one slab prescription.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.sequences.EXCITATIONS` | — | `("nonselective", "slab", "spsp")` | The excitation kinds `make_excitation` builds. |
+| {obj}`~pypulseqpp.sequences.Excitation` | — | `"nonselective"`, `"slab"`, `"spsp"` | The excitation kinds `make_excitation` builds. |
 | {obj}`~pypulseqpp.sequences.make_excitation` | System, kind, flip angle (deg), slab thickness (m) | Excitation module | Non-selective, slab-selective or water-selective spectral-spatial excitation of one slab. |
 
 ## Spatial saturation bands
@@ -56,17 +55,12 @@ excitation.
 ## Dummy repetitions
 
 A sequence function whose `n_dummy` is `None` plays as many dummy repetitions
-as bring its spoiled steady-state signal within 1 % for a T1 of
-`STEADY_STATE_T1_S` at `STEADY_STATE_B1` of its flip angle, from its
-repetition time; a balanced
-one counts for `STEADY_STATE_BALANCED_T1_S` and `STEADY_STATE_T2_S`.
+as bring its steady-state signal within 1 % of the steady state, from its
+repetition time and flip angle.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.steady_state_dummies` | Repetition time (s), flip angle (deg), T1 (s), T2 (s) for a balanced steady state, tolerance | Repetitions | The repetitions to play before acquiring. |
-| {obj}`~pypulseqpp.sequences.STEADY_STATE_T1_S` | — | 4.4 s | T1 a spoiled steady state's dummies are counted for: CSF at 7 T. |
-| {obj}`~pypulseqpp.sequences.STEADY_STATE_B1` | — | 0.5 | Fraction of the flip a spoiled steady state is counted at: the 7 T transmit field in the temporal lobes and cerebellum. |
-| {obj}`~pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S` | — | 1.5 s | T1 a balanced steady state's dummies are counted for: grey matter at 3 T. |
 
 ## Receive-gain prescan
 
@@ -80,6 +74,13 @@ on the signal the scan acquires.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.gain_calibration_readouts` | Sequence, imaging repetitions | Readouts | The `NumGainCalibrationReadouts` of whole repetitions. |
 
+## Noise scan
+
+| Object | Input | Returns | Purpose |
+| --- | --- | --- | --- |
+| {obj}`~pypulseqpp.sequences.noise_scan` | System, dwell (s), samples, readouts | Sequence | `NOISE` readouts with RF and gradients off, at the imaging readout's dwell and sample count. |
+| {obj}`~pypulseqpp.sequences.NOISE_READOUTS` | | | Default readouts of a noise scan. |
+
 ## Diffusion weighting
 
 | Object | Input | Returns | Purpose |
@@ -92,7 +93,3 @@ on the signal the scan acquires.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.fat_null_flip_deg` | Delay to the excitation (s), period (s), fat T1 (s) | Flip angle (deg) | The fat-saturation flip that leaves fat at zero at the excitation, in the steady state. |
 | {obj}`~pypulseqpp.sequences.fat_null_inversion_time` | Period (s), fat T1 (s) | Inversion time (s) | The time after a fat inversion at which fat crosses zero, in the steady state. |
-| {obj}`~pypulseqpp.sequences.FAT_T1_S` | — | 0.37 s | T1 of fat at 3 T. |
-| {obj}`~pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM` | — | 2 ppm | Default passband of the fat saturation, as a span of the field. |
-| {obj}`~pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM` | — | 1.5 ppm | Narrowest passband a peak-B1 limit lengthens the fat saturation to, as a span of the field. |
-| {obj}`~pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM` | — | 2.2 ppm | Default inverted band of the fat inversion, as a span of the field. |

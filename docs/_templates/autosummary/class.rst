@@ -5,7 +5,7 @@
 .. autoclass:: {{ objname }}
    :show-inheritance:
 
-{% set public = methods | reject("eq", "__init__") | list %}
+{% set public = methods | reject("eq", "__init__") | reject("in", str_methods) | list %}
 {% if public %}
 .. rubric:: {{ _("Methods") }}
 
@@ -17,6 +17,7 @@
 {%- endfor %}
 {% endif %}
 
+{% set attributes = attributes | reject("in", str_methods) | list %}
 {% if attributes %}
 .. rubric:: {{ _("Attributes") }}
 

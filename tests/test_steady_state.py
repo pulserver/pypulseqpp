@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from pypulseqpp import sequences
+from pypulseqpp.sequences import _steady
 
 blochsim = pytest.importorskip("blochsim")
 
@@ -46,8 +47,8 @@ def test_spoiled_dummies_bring_the_signal_within_the_tolerance_of_its_steady_sta
     tr, flip_deg
 ):
     n = sequences.steady_state_dummies(tr, flip_deg)
-    flip = sequences.STEADY_STATE_B1 * flip_deg
-    mz = spoiled_transient(flip, tr, sequences.STEADY_STATE_T1_S, 20 * n + 20)
+    flip = _steady.STEADY_STATE_B1 * flip_deg
+    mz = spoiled_transient(flip, tr, _steady.STEADY_STATE_T1_S, 20 * n + 20)
     distance = np.abs(mz - mz[-1]) / mz[-1]
 
     assert distance[n] <= 0.01 + 1e-9
@@ -55,11 +56,11 @@ def test_spoiled_dummies_bring_the_signal_within_the_tolerance_of_its_steady_sta
 
 
 def test_the_default_spoiled_count_is_for_csf_at_7t_and_the_balanced_one_unchanged():
-    assert pytest.approx(4.4) == sequences.STEADY_STATE_T1_S
+    assert pytest.approx(4.4) == _steady.STEADY_STATE_T1_S
     assert sequences.steady_state_dummies(
         3.5e-3, 60.0, t2_s=0.1
     ) == sequences.steady_state_dummies(
-        3.5e-3, 60.0, t1_s=sequences.STEADY_STATE_BALANCED_T1_S, t2_s=0.1
+        3.5e-3, 60.0, t1_s=_steady.STEADY_STATE_BALANCED_T1_S, t2_s=0.1
     )
 
 

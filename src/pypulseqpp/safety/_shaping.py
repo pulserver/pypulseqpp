@@ -68,15 +68,25 @@ def allowed_frequency(
     Returns
     -------
     float
-        ``frequency`` itself when it clears every band, otherwise the
-        frequency that puts the lowest offending harmonic ``margin`` below the
-        band it falls in, lowered again until no harmonic falls in any band.
+        ``frequency`` if it clears every band, else the next lower frequency that does.
 
     Raises
     ------
     ValueError
         If ``frequency`` is not positive, or no positive frequency below it
         clears the bands.
+
+    Notes
+    -----
+    Return value: the lowest offending harmonic is put ``margin`` below the band it
+    falls in, and the frequency lowered again until no harmonic falls in any band.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> band = pp.safety.ForbiddenBand(axis=None, f_min=900.0, f_max=1100.0, tolerance=0.0)
+    >>> pp.safety.allowed_frequency(1000.0, [band]) < 900.0
+    True
     """
     if not frequency > 0.0:
         raise ValueError("frequency must be positive")
@@ -178,12 +188,26 @@ def pns_limited_slew(
     Returns
     -------
     float
-        ``system.max_slew`` when the train designed under it stays under
-        target or the system carries no nerve model; otherwise the highest
-        slew rate found under target, within 2 % of the target or 3 % of
-        ``max_slew`` where the steps allow,
-        and never below ``slew_min``; a train that exceeds the target even
-        there is left to the whole-sequence check.
+        Highest slew rate keeping the train under target, at least ``slew_min``.
+
+    Notes
+    -----
+    Return value: ``system.max_slew`` is returned when the train designed under it
+    stays under target or the system carries no nerve model; otherwise the search stops
+    within 2 % of the target or 3 % of ``max_slew`` where the steps allow. A train that
+    exceeds the target even at ``slew_min`` is left to the whole-sequence check.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0)
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s", pns_model=model)
+    >>> def build(slew):
+    ...     lobe = pp.make_trapezoid("x", amplitude=0.5 * system.max_grad, rise_time=0.5 * system.max_grad / slew,
+    ...                              flat_time=1e-3, system=system)
+    ...     return [[lobe]] * 20
+    >>> pp.safety.pns_limited_slew(build, system) <= system.max_slew
+    True
     """
     from .. import _opts
     from .._sequence import Sequence as _Sequence

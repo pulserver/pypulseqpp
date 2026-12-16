@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -15,18 +16,6 @@ from pypulseqpp import cli, sequences
 #: axes at once: designed at the sequence's slew they would set its nerve
 #: stimulation, and the slew search would slow every gradient for them.
 PREPARATION_MAX_SLEW = 40.0
-
-
-def _received_at(adc, phase: float, system: pp.Opts):
-    """Return ``adc`` with its receiver phase advanced by ``phase`` rad."""
-    return pp.make_adc(
-        num_samples=adc.num_samples,
-        system=system,
-        dwell=adc.dwell,
-        delay=adc.delay,
-        freq_offset=adc.freq_offset,
-        phase_offset=adc.phase_offset + phase,
-    )
 
 
 def _spoiling_phase(count: int) -> float:
@@ -45,45 +34,6 @@ def _add_received(seq, events, phase: float) -> None:
     finally:
         for adc, offset in zip(adcs, offsets, strict=True):
             adc.phase_offset = offset
-
-
-def caipi_shift(ry: int, rz: int) -> int:
-    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
-
-    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
-    lines and partitions. Its aliases form the dual lattice, which in two
-    dimensions is the same lattice turned and scaled, so the shift that
-    lengthens the sampling vectors also spreads the aliases most. Shifts are
-    compared on the lengths of their two shortest primitive vectors, so a tie
-    on the shortest is settled by the next, and then by the smaller shift. The rule
-    reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
-    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
-
-    Parameters
-    ----------
-    ry : int
-        Acceleration along the phase-encode axis.
-    rz : int
-        Acceleration along the partition axis, which is also the shifts to
-        choose among.
-
-    Returns
-    -------
-    int
-        The shift, in partitions per ``ry`` lines.
-    """
-
-    def shortest(shift: int) -> list[int]:
-        # One of each pair of opposite vectors, b > 0 or b == 0 < a, and no
-        # multiple of a shorter one.
-        return sorted(
-            (b * ry) ** 2 + (a * rz + b * shift) ** 2
-            for a in range(-rz, rz + 1)
-            for b in range(rz + 1)
-            if (b or a > 0) and math.gcd(a, b) == 1
-        )[:2]
-
-    return max(range(rz), key=lambda shift: (shortest(shift), -shift))
 
 
 def train_lines(
@@ -124,7 +74,7 @@ def train_lines(
     first = n - round(partial_fourier * n)
     lattice = [i for i in range(n) if (i - n // 2) % ry == 0]
     count = sum(1 for i in lattice if i >= first)
-    etl = -(-count // n_shots)
+    etl = math.ceil(count / n_shots)
     if lattice[-1] - (etl * n_shots - 1) * ry < 0:
         etl = count // n_shots
     if etl < 1:
@@ -134,33 +84,14 @@ def train_lines(
     return lattice[-1] - (etl * n_shots - 1) * ry, etl
 
 
-def packets_of(n: int, per_packet: int) -> list[list[int]]:
-    """Deal ``n`` slices round-robin into packets, even slices first in each.
-
-    Parameters
-    ----------
-    n : int
-        Slices to deal.
-    per_packet : int
-        Most slices one packet may hold.
-
-    Returns
-    -------
-    list of list of int
-        The slices of each packet, in excitation order.
-    """
-    n_packets = -(-n // per_packet)
-    packets = [range(start, n, n_packets) for start in range(n_packets)]
-    return [[*packet[::2], *packet[1::2]] for packet in packets]
-
-
 def packet_span(n: int, preparation: float, body: float, share: int = 1) -> float:
     """Return the time (s) ``n`` consecutive shots of a packet take.
 
     Each shot is ``body`` (s), and the first of every ``share`` shots is
     preceded by a fat preparation of ``preparation`` (s).
     """
-    return -(-n // share) * preparation + n * body
+    n_preparations = math.ceil(n / share)
+    return n_preparations * preparation + n * body
 
 
 def prepared_packets(
@@ -176,7 +107,7 @@ def prepared_packets(
     """Return the wait after a fat inversion, the fat preparation's duration with it, and the packets of a volume.
 
     A packet holds the band groups one ``cycle`` (s) holds, at least one,
-    dealt round-robin (:func:`packet_span`, :func:`packets_of`); without a
+    dealt round-robin (:func:`packet_span`, :func:`~pypulseqpp.make_slice_packets`); without a
     cycle one packet holds every group. With ``inversion_to_excitation`` (s,
     from the inversion's centre to the excitation centre of the shot that
     follows it) the preparation is a fat inversion followed by a wait, on the
@@ -221,7 +152,7 @@ def prepared_packets(
                 and packet_span(per_packet + 1, prepared, body, share) <= cycle + 1e-9
             ):
                 per_packet += 1
-        return prepared, packets_of(n_groups, per_packet)
+        return prepared, pp.make_slice_packets(n_groups, per_packet)
 
     wait = 0.0
     prepared, packets = layout(wait)
@@ -232,7 +163,7 @@ def prepared_packets(
         sharing = min(share, largest)
         period = max(
             prepared + sharing * body,
-            (cycle or 0.0) / -(-largest // share),
+            (cycle or 0.0) / math.ceil(largest / share),
         )
         settled = pp.round_to_raster(
             max(
@@ -271,7 +202,7 @@ def fleet_lines(n: int, extent: int, shots: int) -> range:
         Consecutive lines, as many as ``shots`` share evenly, at least two
         each, and ``n`` holds.
     """
-    count = min(max(-(-extent // shots), 2) * shots, n - n % shots)
+    count = min(max(math.ceil(extent / shots), 2) * shots, n - n % shots)
     low = min(max(n // 2 - count // 2, 0), n - count)
     return range(low, low + count)
 
@@ -418,13 +349,14 @@ def spin_echo_timing(system, exc, refocus, make_train, te, b_value):
     echo_time = (
         exc_tail + duration + wait + refocus_centre + float(train.echo_time) + duration
     )
+    lobes = None
+    if b_value is not None:
+        lobes = tuple(lobe(duration, channel) for channel in "xyz")
     return types.SimpleNamespace(
         train=train,
         echo_time=echo_time,
         wait_half=pp.make_delay(wait) if wait > 0 else None,
-        lobes=None
-        if b_value is None
-        else tuple(lobe(duration, channel) for channel in "xyz"),
+        lobes=lobes,
         lobe_duration=duration,
         b_value=reached,
         excitation_half=float(exc.seq.duration()[0]) + duration + wait,
@@ -474,8 +406,15 @@ OUTPUT_DURATION = 1e-3
 #: plays a fiftieth of a 70 degree pulse's RF power. The calibration measures
 #: coil sensitivities, which do not depend on the contrast.
 CALIBRATION_FLIP_DEG = 10.0
-#: Calibrations the scan opens with.
-CALIBRATIONS = ("fleet", "gre")
+
+
+class Calibration(str, Enum):
+    """Calibrations the scan opens with."""
+
+    FLEET = "fleet"
+    GRE = "gre"
+
+
 #: Non-acquiring shots that open the FLEET calibration of each slice, so its
 #: first acquiring shot does not read relaxed magnetization.
 FLEET_DUMMY_SHOTS = 1
@@ -483,10 +422,13 @@ FLEET_DUMMY_SHOTS = 1
 #: calibration shot too short for a null at this flip waits until it allows one.
 CALIBRATION_FAT_NULL_FLIP_DEG = 120.0
 
-#: Time-bandwidth product of the fat saturation at
-#: ``sequences.FAT_SAT_BANDWIDTH_PPM``, ``sequences.FatSaturation``'s default;
-#: another band scales it, which keeps the pulse's length.
+#: Passband (ppm) of the fat saturation at which its time-bandwidth product is
+#: ``FAT_SAT_TIME_BW_PRODUCT``; another band scales the product, which keeps
+#: the pulse's length.
+FAT_SAT_BANDWIDTH_PPM = 2.0
 FAT_SAT_TIME_BW_PRODUCT = 2.0
+#: T1 of fat (s), for the wait that nulls it after the calibration's saturation.
+FAT_T1_S = 0.37
 
 #: Passes of the search for the wait after a fat inversion, whose null time
 #: depends on the shot duration the wait lengthens.
@@ -635,36 +577,24 @@ def epi2d(
         centre line among them.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent read, in ``[0.5, 1]``.
-        Truncates the lines before the centre, which shortens the minimum
-        TE.
     n_shots : int, default=1
         Interleaved shots each volume's phase encode is split into.
     multiband : int, default=1
         Slices excited at once. It must divide ``n_slices``.
     fat_saturation : bool, default=False
-        Saturate fat before every shot, at the flip
-        :func:`~pypulseqpp.sequences.fat_null_flip_deg` gives, which leaves it
-        at zero when the shot's excitation comes.
+        Saturate fat before every shot at
+        :func:`~pypulseqpp.sequences.fat_null_flip_deg`.
     fat_saturation_bandwidth_ppm : float, default=2.0
-        Passband of the fat saturation (ppm). The pulse keeps the length of
-        the default band, so a wider band raises the time-bandwidth product
-        with it and saturates fully over more of the band: 3 ppm saturates
-        fat moved 1 ppm either way by the head's field, and partly saturates
-        water more than about 1.5 ppm below its peak.
+        Passband of the fat saturation (ppm).
     fat_inversion : bool, default=False
-        Invert fat before every shot with a spectrally selective adiabatic
-        pulse, SPAIR, and wait until fat crosses zero: the suppression holds
-        where B1+ falls to about half its nominal value, at the cost of the
-        wait and of the pulse's RF energy. Not with ``fat_saturation``.
+        Invert fat with SPAIR before every shot and wait for its null; not with
+        ``fat_saturation``.
     fat_inversion_shots : int, default=2
-        Consecutive shots of a packet that share one fat inversion, their
-        excitations centred on the time fat crosses zero. One inversion a
-        shot nulls fat at every excitation; two halve the inversions and the
-        wait, and leave fat a few percent from zero.
+        Consecutive shots of a packet that share one fat inversion, their excitations
+        centred on the time fat crosses zero.
     n_dummy : int | None, default=None
-        Non-acquiring volumes before a time series; with one frame,
-        non-acquiring shots per slice before each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring volumes before a time series; with one frame, non-acquiring shots
+        per slice before each packet.
     readout_oversampling : float, default=1.0
         Minimum EPI readout oversampling factor, at least one. Additional
         samples preserve the requested dwell under the gradient limits.
@@ -672,9 +602,8 @@ def epi2d(
         Phase-encode lines of the calibration; FLEET rounds them up to a
         whole number of lines per shot.
     calibration : {'fleet', 'gre'}, default='fleet'
-        The calibration: FLEET,
-        segmented EPI at the imaging train's echo spacing, or a gradient echo
-        per line.
+        The calibration: FLEET, segmented EPI at the imaging train's echo spacing, or a
+        gradient echo per line.
     volume_output : bool, default=False
         Play a digital output on ``OUTPUT_CHANNEL`` at the first
         excitation of every volume, dummy volumes included.
@@ -682,9 +611,8 @@ def epi2d(
         Acquire a blip-free reference train in a dummy shot of each slice, for
         odd/even phase correction.
     navigator_lines : int | None, default=None
-        Centre lines read without blips at the start of every shot, for
-        odd/even phase correction. ``None`` is ``NAVIGATOR_LINES`` without
-        ``phase_reference`` and none with it.
+        Centre lines read without blips at the start of every shot, for odd/even phase
+        correction.
     spin_echo : bool, default=False
         Refocus the echo with a slice-selective 180 degree pulse; the
         excitation is then 90 degrees, whatever ``flip_angle_deg``.
@@ -696,49 +624,25 @@ def epi2d(
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
     field_pair : bool, default=True
-        Play a pair of single-band volumes before the scan, fully sampled at
-        ``FIELD_PAIR_VOXEL`` in plane and at their shortest echo time: one
-        with the phase encode forward, labelled ``SET = 2``, and one
-        reversed, labelled ``SET = 3``. The two are displaced in opposite
-        directions by the susceptibility field, and the reconstruction
-        estimates the displacement field of the scan from them. Their
-        ``ry * n_shots`` interleaved shots step as many lines per echo as an
-        imaging shot. Each volume states its geometry to the reconstruction
-        (``FieldPairMatrix``, ``FieldPairFOV``, ``FieldPairEchoTime``,
-        ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between
-        successive echoes), and the scan states its own
-        (``TrainEchoSpacing`` and ``TrainLineStep``), to which the
-        reconstruction rescales the pair's displacement field.
+        Play forward and reversed phase-encode volumes for the field map, as
+        ``SET`` 2 and 3.
     field_pair_tr : float or None, default=None
-        Repetition time (s) of the field pair; ``None`` plays it at its
-        shortest. A TR longer than the scan's lets its refocusing pulses fit
-        a SAR limit the scan meets.
+        Repetition time (s) of the field pair; ``None`` plays it at its shortest.
     field_pair_n_x, field_pair_n_y : int or None, default=None
-        Matrix of the field pair over the scan's field of view; ``None`` is
-        the even size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the
-        scan's.
+        Matrix of the field pair over the scan's field of view; ``None`` is the even
+        size nearest a ``FIELD_PAIR_VOXEL`` voxel, at most the scan's.
     field_pair_spin_echo : bool, default=True
-        Refocus the field pair's echo with a slice-selective 180 degree
-        pulse, as the HCP reversed-phase-encode pair of Glasser et al.,
-        NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is
-        not lost to intravoxel dephasing near air cavities, where a gradient
-        echo's is, so the displacement field is fitted there too. The pair
-        states it (``FieldPairSpinEcho``). A spin-echo scan plays a
-        spin-echo pair whatever this says.
+        Refocus the field pair with a slice-selective 180 degree pulse, stated
+        as ``FieldPairSpinEcho``.
     sbref : bool, default=True
-        Under ``multiband``, play a single-band reference, SBRef: one
-        single-band volume of every slice with the scan's train, read lobe,
-        sampling and echo time, labelled ``SET = 4``, from which the
-        reconstruction draws each band's coil sensitivities.
+        Under ``multiband``, play a single-band reference volume for coil maps, as
+        ``SET = 4``.
 
     Returns
     -------
     list of pypulseqpp.Sequence
-        The designed sequences in play order: the ``calibration``, the
-        ``reference`` after a gradient-echo calibration, the forward and the
-        reversed volume of the ``field_pair``, the ``sbref``, then the scan,
-        which is the main sequence. ``sequences.write`` writes them as files
-        linked through ``NextSequence``.
+        The designed sequences in play order: calibration, reference, field pair,
+        SBRef, then the scan.
 
     Raises
     ------
@@ -749,6 +653,57 @@ def epi2d(
         share the lines, the TE is shorter than the train admits, or the TR
         cannot hold one slice, or every slice when ``n_frames`` is above
         one.
+
+    Notes
+    -----
+    ``partial_fourier_y``: truncates the lines before the centre, which shortens the
+    minimum TE.
+
+    ``fat_saturation_bandwidth_ppm``: the pulse keeps the length of the default band, so
+    a wider band raises the time-bandwidth product with it and saturates fully over more
+    of the band: 3 ppm saturates fat moved 1 ppm either way by the head's field, and
+    partly saturates water more than about 1.5 ppm below its peak.
+
+    ``fat_inversion_shots``: one inversion a shot nulls fat at every excitation; two
+    halve the inversions and the wait, and leave fat a few percent from zero.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
+    ``navigator_lines``: ``None`` is ``NAVIGATOR_LINES`` without ``phase_reference`` and
+    none with it.
+
+    ``field_pair_tr``: a TR longer than the scan's lets its refocusing pulses fit a SAR
+    limit the scan meets.
+
+    ``fat_saturation``: that flip leaves fat at zero when the shot's excitation comes.
+
+    ``fat_inversion``: the spectrally selective adiabatic pulse holds the suppression
+    where B1+ falls to about half its nominal value, at the cost of the wait and of the
+    pulse's RF energy.
+
+    ``field_pair``: the pair is single-band, fully sampled at ``FIELD_PAIR_VOXEL`` in
+    plane and at its shortest echo time. The two volumes are displaced in opposite
+    directions by the susceptibility field, and the reconstruction estimates the
+    displacement field of the scan from them. Their ``ry * n_shots`` interleaved shots
+    step as many lines per echo as an imaging shot. Each volume states its geometry to
+    the reconstruction (``FieldPairMatrix``, ``FieldPairFOV``, ``FieldPairEchoTime``,
+    ``FieldPairEchoSpacing`` and ``FieldPairLineStep``, the lines between successive
+    echoes), and the scan states its own (``TrainEchoSpacing`` and ``TrainLineStep``),
+    to which the reconstruction rescales the pair's displacement field.
+
+    ``field_pair_spin_echo``: as the HCP reversed-phase-encode pair of Glasser et al.,
+    NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127: its signal is not lost to
+    intravoxel dephasing near air cavities, so the displacement field is fitted there
+    too. A spin-echo scan plays a spin-echo pair whatever this says.
+
+    ``sbref``: the SBRef covers every slice with the scan's train, read lobe, sampling
+    and echo time; the reconstruction draws each band's coil sensitivities from it.
+
+    Return value: the ``reference`` follows a gradient-echo
+    calibration. ``io.write`` writes them as files linked through ``NextSequence``; the
+    scan is the main sequence.
+
 
     Examples
     --------
@@ -804,26 +759,26 @@ def epi2d(
         pair_n_x = _pair_matrix(n_x, fov_x, field_pair_n_x)
         pair_n_y = _pair_matrix(n_y, fov_y, field_pair_n_y)
         pair_shots = ry * n_shots
+        pair_spin_echo = spin_echo or field_pair_spin_echo
+        pair_protocol = dict(protocol)
+        pair_protocol.update(
+            n_x=pair_n_x,
+            n_y=pair_n_y,
+            ry=1,
+            partial_fourier_y=1.0,
+            n_shots=pair_shots,
+            multiband=1,
+            n_acs_y=min(n_acs_y, pair_n_y),
+            calibration="gre",
+            te=None,
+            tr=field_pair_tr,
+            spin_echo=pair_spin_echo,
+            n_frames=1,
+            diffusion_directions=0,
+            volume_output=False,
+        )
         *_, reversed_volume, forward_volume = _designed(
-            system,
-            **{
-                **protocol,
-                "n_x": pair_n_x,
-                "n_y": pair_n_y,
-                "ry": 1,
-                "partial_fourier_y": 1.0,
-                "n_shots": pair_shots,
-                "multiband": 1,
-                "n_acs_y": min(n_acs_y, pair_n_y),
-                "calibration": "gre",
-                "te": None,
-                "tr": field_pair_tr,
-                "spin_echo": spin_echo or field_pair_spin_echo,
-                "n_frames": 1,
-                "diffusion_directions": 0,
-                "volume_output": False,
-            },
-            encode_sets=FIELD_PAIR_SETS,
+            system, **pair_protocol, encode_sets=FIELD_PAIR_SETS
         )
         forward_volume.set_definition(key="Name", value=f"{NAME}_field_forward")
         reversed_volume.set_definition(key="Name", value=f"{NAME}_field_reversed")
@@ -839,7 +794,7 @@ def epi2d(
                     np.atleast_1d(definitions["EchoSpacing"])[0]
                 ),
                 FieldPairLineStep=pair_shots,
-                FieldPairSpinEcho=int(spin_echo or field_pair_spin_echo),
+                FieldPairSpinEcho=int(pair_spin_echo),
                 **navigator,
             )
         chain += [forward_volume, reversed_volume]
@@ -849,16 +804,17 @@ def epi2d(
             TrainLineStep=ry * n_shots,
         )
     if sbref and multiband > 1:
+        sbref_protocol = dict(protocol)
+        sbref_protocol.update(
+            te=epi_te,
+            multiband=1,
+            n_frames=1,
+            diffusion_directions=0,
+            volume_output=False,
+        )
         *_, reference = _designed(
             system,
-            **{
-                **protocol,
-                "te": epi_te,
-                "multiband": 1,
-                "n_frames": 1,
-                "diffusion_directions": 0,
-                "volume_output": False,
-            },
+            **sbref_protocol,
             encode_sets=SBREF_SETS,
             blip_span=scan_train["blip_span"],
         )
@@ -937,20 +893,18 @@ def _designed(
     another train's. ``scan_train``, when given, receives the imaging train's
     ``blip_span``.
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if navigator_lines is None:
         navigator_lines = 0 if phase_reference else NAVIGATOR_LINES
     if not 0.5 <= partial_fourier_y <= 1.0:
         raise ValueError(
             f"partial_fourier_y must lie in [0.5, 1], got {partial_fourier_y}"
         )
-    if calibration not in CALIBRATIONS:
+    if calibration not in tuple(Calibration):
         raise ValueError(
-            f"calibration must be one of {CALIBRATIONS}, got {calibration!r}"
+            f"calibration must be one of {[member.value for member in Calibration]}, got {calibration!r}"
         )
     for name, count in (
         ("ry", ry),
@@ -1034,7 +988,7 @@ def _designed(
         gz = pp.concatenate_gradients(exc.gz, exc.gz_reph, system=system)
         # The band axis is a partition axis of multiband partitions, with
         # its lattice anchored on the centre band like the lines are.
-        shift = caipi_shift(ry, multiband)
+        shift = pp.calc_caipi_shift(ry, multiband)
         trains = {}
         shot_trains = []
         for s in range(n_shots):
@@ -1080,23 +1034,23 @@ def _designed(
             time_bw_product=TIME_BW_PRODUCT,
             spoiling_cycles=CRUSHER_CYCLES,
         )
-        echo = spin_echo_timing(
-            system,
-            exc,
-            refocus,
-            lambda half: sequences.EpiReadout2D(
+
+        def make_train(half):
+            arguments = dict(train_arguments)
+            arguments["te"] = half
+            return sequences.EpiReadout2D(
                 system,
                 refocus.rf_ref,
                 refocus.gz,
-                **{**train_arguments, "te": half},
+                **arguments,
                 order=steps,
                 fov=fov,
                 matrix=(n_x, n_y),
                 labels=("LIN",),
-            ),
-            te,
-            None if b_table is None else b_value * 1e-6,
-        )
+            )
+
+        diffusion_b_value = None if b_table is None else b_value * 1e-6
+        echo = spin_echo_timing(system, exc, refocus, make_train, te, diffusion_b_value)
         shot_trains = [echo.train] * n_shots
         selection_amplitude = refocus.selection_amplitude
         centers = list(positions)
@@ -1132,51 +1086,49 @@ def _designed(
         "bandwidth_hz": 1e-6 * system.gamma * system.B0 * fat_saturation_bandwidth_ppm,
         "time_bw_product": FAT_SAT_TIME_BW_PRODUCT
         * fat_saturation_bandwidth_ppm
-        / sequences.FAT_SAT_BANDWIDTH_PPM,
+        / FAT_SAT_BANDWIDTH_PPM,
     }
-    fatsat = (
-        sequences.FatSaturation(
+    voxel_size = min(fov_x / n_x, fov_y / n_y, slice_thickness)
+    fatsat = None
+    if fat_saturation:
+        fatsat = sequences.FatSaturation(
             pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
-            voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+            voxel_size_m=voxel_size,
             **fat_band,
         )
-        if fat_saturation
-        else None
-    )
 
     if fat_saturation and fat_inversion:
         raise ValueError("fat is either saturated or inverted, not both")
     if fat_inversion_shots < 1:
         raise ValueError("fat_inversion_shots must be at least one")
-    spair = (
-        sequences.FatInversion(
+    spair = None
+    if fat_inversion:
+        spair = sequences.FatInversion(
             pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
-            voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+            voxel_size_m=voxel_size,
         )
-        if fat_inversion
-        else None
-    )
     share = fat_inversion_shots if spair is not None else 1
 
     # A shot is the train and a closing delay of at least one raster, the
     # first of every ``share`` shots of a packet preceded by the fat
     # preparation; the last shot of a packet waits out the cycle. A cycle is
     # one shot of every slice of a packet, and a volume is n_shots cycles.
-    prep = [fatsat] if fatsat is not None else [spair] if spair is not None else []
+    prep = []
+    if fatsat is not None:
+        prep = [fatsat]
+    elif spair is not None:
+        prep = [spair]
     body = echo_extra + epi.duration + raster
     cycle = None if tr is None else tr / n_shots
 
     def span(n: int, prepared: float) -> float:
         return packet_span(n, prepared, body, share)
 
-    inversion_to_excitation = (
-        None
-        if spair is None
-        else spair.duration
-        - spair.center
-        + float(excited.delay)
-        + float(excited.center)
-    )
+    inversion_to_excitation = None
+    if spair is not None:
+        inversion_to_excitation = (
+            spair.duration - spair.center + float(excited.delay) + float(excited.center)
+        )
     inversion_wait, prep_duration, packets = prepared_packets(
         n_groups,
         cycle,
@@ -1189,11 +1141,11 @@ def _designed(
     if spair is not None and inversion_wait > 0:
         prep = [spair, _Wait(inversion_wait)]
     # What prepared_packets needs to lay out a volume of any slice count.
-    inversion_definition = (
-        {}
-        if spair is None
-        else {"FatInversion": [spair.duration, inversion_to_excitation, share, body]}
-    )
+    inversion_definition = {}
+    if spair is not None:
+        inversion_definition = {
+            "FatInversion": [spair.duration, inversion_to_excitation, share, body]
+        }
     shot_duration = prep_duration + body
     if volumes > 1 and len(packets) > 1:
         raise ValueError(
@@ -1216,14 +1168,18 @@ def _designed(
         fatsat = sequences.FatSaturation(
             pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
             flip_angle_deg=sequences.fat_null_flip_deg(to_excitation, shot_duration),
-            voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+            voxel_size_m=voxel_size,
             **fat_band,
         )
         prep = [fatsat]
-    pads = {
-        size: pp.round_to_raster(cycle - span(size, prep_duration), raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    pads = {}
+    packet_sizes = set()
+    for packet in packets:
+        packet_sizes.add(len(packet))
+    for size in packet_sizes:
+        pads[size] = (
+            pp.round_to_raster(cycle - span(size, prep_duration), raster) + raster
+        )
     if min(pads.values()) < raster:
         raise ValueError(
             f"the requested TR of {tr * 1e3:.3f} ms is shorter than the "
@@ -1236,7 +1192,7 @@ def _designed(
         excitations = sequences.steady_state_dummies(
             cycle, 90.0 if spin_echo else flip_angle_deg
         )
-        n_dummy = -(-excitations // n_shots) if volumes > 1 else excitations
+        n_dummy = math.ceil(excitations / n_shots) if volumes > 1 else excitations
     dummy_cycles = n_dummy * (n_shots if volumes > 1 else 1)
     if phase_reference:
         # The reference plays in the last dummy cycle, so there is one.
@@ -1284,6 +1240,10 @@ def _designed(
             labels=("LIN",),
         )
     elif weak is not None:
+        fleet_arguments = {}
+        for key, value in train_arguments.items():
+            if key not in ("te", "te_line", "echo_shifts"):
+                fleet_arguments[key] = value
         acs = fleet_train(
             system,
             weak,
@@ -1292,11 +1252,7 @@ def _designed(
             epi,
             acs_lines,
             acs_shots,
-            **{
-                key: value
-                for key, value in train_arguments.items()
-                if key not in ("te", "te_line", "echo_shifts")
-            },
+            **fleet_arguments,
             fov=fov,
             matrix=(n_x, n_y),
             labels=("LIN",),
@@ -1353,8 +1309,8 @@ def _designed(
         delay = fatsat.duration - fatsat.center + float(weak.delay) + float(weak.center)
         period = fatsat.duration + float(shot.duration()[0])
         cosine = np.cos(np.deg2rad(CALIBRATION_FAT_NULL_FLIP_DEG))
-        shortest = delay - sequences.FAT_T1_S * np.log(
-            1.0 - (1.0 - np.exp(delay / sequences.FAT_T1_S)) / cosine
+        shortest = delay - FAT_T1_S * np.log(
+            1.0 - (1.0 - np.exp(delay / FAT_T1_S)) / cosine
         )
         wait = pp.round_to_raster(max(shortest - period, 0.0), raster)
         flip = sequences.fat_null_flip_deg(delay, period + wait)
@@ -1362,7 +1318,7 @@ def _designed(
             sequences.FatSaturation(
                 pp.cap_system(system, max_slew=PREPARATION_MAX_SLEW),
                 flip_angle_deg=flip,
-                voxel_size_m=min(fov_x / n_x, fov_y / n_y, slice_thickness),
+                voxel_size_m=voxel_size,
                 **fat_band,
             )
         ]
@@ -1421,10 +1377,12 @@ def _designed(
     def calibrate() -> pp.Sequence:
         """Design the gradient-echo calibration: every line of every slice."""
         seq, labels = pp.Sequence(system), sequences.Labels()
-        order = [s for packet in packets_of(n_slices, n_slices) for s in packet]
-        prep, wait = calibration_prep(
-            lambda probe: calibration_kernel(probe, sequences.Labels(), 0, acs_lines[0])
-        )
+        order = pp.make_slice_packets(n_slices, n_slices)[0]
+
+        def probe_calibration(probe):
+            calibration_kernel(probe, sequences.Labels(), 0, acs_lines[0])
+
+        prep, wait = calibration_prep(probe_calibration)
         for s in order:
             for count, line in enumerate(acs_lines):
                 calibration_kernel(
@@ -1440,16 +1398,16 @@ def _designed(
     def fleet() -> pp.Sequence:
         """Design the FLEET calibration: every shot of a slice, then the next slice."""
         seq, labels = pp.Sequence(system), sequences.Labels()
-        order = [s for packet in packets_of(n_slices, n_slices) for s in packet]
+        order = pp.make_slice_packets(n_slices, n_slices)[0]
         starts = [acs_lines[0] + s for s in range(acs_shots)]
-        prep, wait = calibration_prep(
-            lambda probe: shot_blocks(
-                probe, sequences.Labels(), acs, starts[0], 0, 0.0, [], raster
-            )
-        )
+
+        def probe_fleet(probe):
+            shot_blocks(probe, sequences.Labels(), acs, starts[0], 0, 0.0, [], raster)
+
+        prep, wait = calibration_prep(probe_fleet)
         for s in order:
             offset = single.selection_amplitude * positions[s]
-            phases = map(_spoiling_phase, itertools.count())
+            n_played = 0
             for dummy in range(FLEET_DUMMY_SHOTS):
                 reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
                 shot_blocks(
@@ -1463,16 +1421,14 @@ def _designed(
                     raster + wait,
                     reference=reference,
                     prep=prep,
-                    phase=next(phases),
+                    phase=_spoiling_phase(n_played),
                 )
+                n_played += 1
             for shot, origin in enumerate(starts):
-                flags = labels(
-                    REF=1,
-                    SLC=s,
-                    SEG=shot,
-                    SET=0,
-                    **({"PHASECORR": 0} if phase_reference else {}),
-                )
+                corrections = {}
+                if phase_reference:
+                    corrections["PHASECORR"] = 0
+                flags = labels(REF=1, SLC=s, SEG=shot, SET=0, **corrections)
                 shot_blocks(
                     seq,
                     labels,
@@ -1484,8 +1440,9 @@ def _designed(
                     raster + wait,
                     acquire=True,
                     prep=prep,
-                    phase=next(phases),
+                    phase=_spoiling_phase(n_played),
                 )
+                n_played += 1
         define(
             seq,
             Name=f"{NAME}_calibration",
@@ -1543,6 +1500,9 @@ def _designed(
                 half.append(lobe)
             if echo.wait_half is not None:
                 half.append((echo.wait_half,))
+        shot_labels = list(labels(**flags))
+        if output:
+            shot_labels.append(output_pulse)
         shot_blocks(
             seq,
             labels,
@@ -1550,7 +1510,7 @@ def _designed(
             origins[shot],
             shot,
             selection_amplitude * centers[g],
-            [*labels(**flags), *([output_pulse] if output else [])],
+            shot_labels,
             pad,
             group_centre=group_centres[g],
             acquire=acquire,
@@ -1571,11 +1531,13 @@ def _designed(
                 made_lobes[row] = (pp.make_delay(echo.lobe_duration),)
             else:
                 scale = math.sqrt(b_table[row] / echo.b_value)
-                made_lobes[row] = tuple(
-                    pp.scale_grad(event, scale * float(component))
-                    for event, component in zip(echo.lobes, g_table[row], strict=True)
-                    if component != 0.0
-                ) or (pp.make_delay(echo.lobe_duration),)
+                encoded = []
+                for event, component in zip(echo.lobes, g_table[row], strict=True):
+                    if component != 0.0:
+                        encoded.append(pp.scale_grad(event, scale * float(component)))
+                if not encoded:
+                    encoded = [pp.make_delay(echo.lobe_duration)]
+                made_lobes[row] = tuple(encoded)
         return made_lobes[row]
 
     def shot_blocks(
@@ -1636,30 +1598,23 @@ def _designed(
             swap[id(train.gz_pre)] = pp.scale_grad(train.gz_pre, kz)
             swap[id(train.gz_rew)] = pp.scale_grad(train.gz_rew, kz)
         if reversed_encode:
-            swap.update(
-                (id(blip), pp.scale_grad(blip, -1.0))
-                for blip in train.gy_blips
-                if blip is not None
-            )
-            swap.update(
-                (
-                    id(step[0]),
-                    pp.make_label(type="INC", label="LIN", value=-step[0].value),
-                )
-                for step in train.line_labels
-                if step
-            )
+            for blip in train.gy_blips:
+                if blip is not None:
+                    swap[id(blip)] = pp.scale_grad(blip, -1.0)
+            for line_step in train.line_labels:
+                if line_step:
+                    swap[id(line_step[0])] = pp.make_label(
+                        type="INC", label="LIN", value=-line_step[0].value
+                    )
         if reference:
             # The same events at zero amplitude, so the reference plays the
             # imaging shot's blocks.
             encodes = [train.gy_pre, train.gy_rew, *train.gy_blips]
             if len(train.shot_labels) > 1:
                 encodes += [train.gz_pre, train.gz_rew, *train.gz_blips]
-            swap.update(
-                (id(event), pp.scale_grad(event, 0.0))
-                for event in encodes
-                if event is not None
-            )
+            for event in encodes:
+                if event is not None:
+                    swap[id(event)] = pp.scale_grad(event, 0.0)
         lines = origin + np.asarray(train.order).reshape(train.etl, -1)[:, 0]
         step = shot * train.echo_shift_step
         wait_shift = getattr(train, "wait_shift", None)
@@ -1686,23 +1641,18 @@ def _designed(
                 continue
             reading = id(head) in readouts and id(head) not in navigator
             echo = line
-            sampled = (acquire or (reference and reading)) and not (
-                reversed_encode and reading and lines[line] == 0
-            )
+            sampled = acquire or (reference and reading)
+            if reversed_encode and reading and lines[line] == 0:
+                sampled = False
             line += reading
-            events = [
-                swap.get(id(event), event)
-                for event in block
-                if sampled or event.type != "adc"
-            ]
+            events = []
+            for event in block:
+                if sampled or event.type != "adc":
+                    events.append(swap.get(id(event), event))
+            received = phase
             if reading and sampled and not reference and len(train.shot_labels) > 1:
                 kz = (int(train.order[echo, 1]) - multiband // 2) / partition_fov
-                events = [
-                    _received_at(event, 2 * np.pi * kz * group_centre, system)
-                    if event.type == "adc"
-                    else event
-                    for event in events
-                ]
+                received += 2 * np.pi * kz * group_centre
             if index == 0:
                 events += label_events
             elif id(head) in navigator or id(head) in readouts:
@@ -1712,7 +1662,7 @@ def _designed(
                         flags[ECHO_COUNTER] = echo
                     events += labels(**flags)
                 polarity ^= 1
-            _add_received(seq, events, phase)
+            _add_received(seq, events, received)
             if index == 0 and lobe is not None:
                 seq.add_block(*lobe)
         seq.add_block(pp.make_delay(closing))
@@ -1728,7 +1678,9 @@ def _designed(
         excitations = dict.fromkeys(range(n_groups), 0)
         for packet in packets:
             cycles = [(None, c % n_shots) for c in range(dummy_cycles)]
-            cycles += [(frame, shot) for frame in frames for shot in range(n_shots)]
+            for frame in frames:
+                for shot in range(n_shots):
+                    cycles.append((frame, shot))
             pad = pads[len(packet)]
             for c, (frame, shot) in enumerate(cycles):
                 # The last dummy cycle plays the reference of every slice.
@@ -1738,6 +1690,9 @@ def _designed(
                     before = seq.num_blocks
                     phase = _spoiling_phase(excitations[g])
                     excitations[g] += 1
+                    marks_volume = (
+                        volume_output and not reversed_encode and i == 0 and shot == 0
+                    )
                     kernel(
                         seq,
                         labels,
@@ -1745,10 +1700,7 @@ def _designed(
                         shot,
                         frame,
                         pad if last else raster,
-                        output=volume_output
-                        and not reversed_encode
-                        and i == 0
-                        and shot == 0,
+                        output=marks_volume,
                         reversed_encode=reversed_encode,
                         reference=reference,
                         phase=phase,
@@ -1761,6 +1713,10 @@ def _designed(
     def reference() -> pp.Sequence:
         """Design one volume with the phase encode reversed, after its dummies."""
         seq, _ = play(frames=[0], reversed_encode=True)
+        extra = {}
+        if multiband > 1:
+            extra["MultibandFactor"] = multiband
+        extra.update(inversion_definition)
         define(
             seq,
             Name=f"{NAME}_reference",
@@ -1768,8 +1724,7 @@ def _designed(
             TR=repetition_time,
             EchoSpacing=epi.esp,
             kSpaceCenterLine=n_y // 2,
-            **({"MultibandFactor": multiband} if multiband > 1 else {}),
-            **inversion_definition,
+            **extra,
         )
         return seq
 

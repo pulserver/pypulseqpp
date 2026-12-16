@@ -157,24 +157,11 @@
   "label:REV": "3a6fbf8f0e7dbe4d",
   "label:SEG": "67cc21b999aefce1"
  },
- "fse3D-individual": {
-  "label:IMA": "9395f0c2d19beb20",
-  "label:LIN": "e1111e6cd5d740f2",
-  "label:ONCE": "9395f0c2d19beb20",
-  "label:PAR": "aaf24dd1509c563f"
- },
  "fse3D-radial": {
   "label:IMA": "c575cda36fc98d97",
   "label:LIN": "c7c51529a200b98d",
   "label:ONCE": "3aee9865bc33686f",
   "label:PAR": "2e9bcd5b1169017d"
- },
- "fse3D-shuffling": {
-  "label:ECO": "990d6fa9261195d5",
-  "label:IMA": "741f833ccc53e80a",
-  "label:LIN": "8775e1650ab7a667",
-  "label:ONCE": "3aee9865bc33686f",
-  "label:PAR": "c1dd848ec031ce42"
  },
  "gre2D": {
   "label:IMA": "90b44c0fdcab6576",
@@ -259,13 +246,6 @@
   "label:LIN": "e663c52eb40a52e2",
   "label:ONCE": "26b36a37f554a2a3",
   "label:PAR": "929b3315ea6736ce"
- },
- "mprage3D-shuffling": {
-  "label:ECO": "990d6fa9261195d5",
-  "label:IMA": "741f833ccc53e80a",
-  "label:LIN": "8775e1650ab7a667",
-  "label:ONCE": "3aee9865bc33686f",
-  "label:PAR": "c1dd848ec031ce42"
  },
  "mprage_stack_of_spirals3D": {
   "label:IMA": "1e93268a1e1c81f3",

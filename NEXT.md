@@ -70,7 +70,7 @@ The sampling routines were renamed; the former names are removed.
 | --- | --- | --- |
 | `calc_sampled_lines` | `make_cartesian_axis_sampling` | `r` is `acceleration`. |
 | `calc_sampled_pairs` | `make_cartesian_plane_sampling` | `shuffling=True` is `sampling='poisson'`. |
-| `calc_traversal_order` | `make_traversal_order` | None. |
+| `calc_traversal_order` | `make_loop_order` | None. |
 | `calc_epi_order` | `make_epi_shot_offsets` | None. |
 
 The echo-train orderings (`make_linear_order`, `make_centric_order`,

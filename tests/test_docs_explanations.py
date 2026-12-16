@@ -1,4 +1,4 @@
-"""Explanation pages with sections open with a TL;DR, and gallery pages open in Colab."""
+"""Explanation pages follow the explanations layout, and gallery pages open in Colab."""
 
 import importlib.util
 import json
@@ -48,20 +48,28 @@ def test_the_explanations_are_one_flat_list():
 @pytest.mark.parametrize(
     "page", EXPLANATIONS, ids=lambda path: str(path.relative_to(DOCS / "explanations"))
 )
-def test_an_explanation_page_with_sections_opens_with_a_tldr(page):
-    """The page's title, then a TL;DR block before anything else.
-
-    A page with a single section may omit it; one that has it places it there.
-    """
-    text = page.read_text(encoding="utf-8")
-    lines = text.splitlines()
+def test_an_explanation_page_opens_with_a_tldr_under_its_title(page):
+    lines = page.read_text(encoding="utf-8").splitlines()
     assert lines[0].startswith("# "), page
     following = [line for line in lines[1:] if line.strip()]
-    opens = following[:2] == [TLDR, ":class: tldr"]
-    if _sections(text) > 1:
-        assert opens, page
-    else:
-        assert opens or TLDR not in text, page
+    assert following[:2] == [TLDR, ":class: tldr"], page
+
+
+@pytest.mark.parametrize(
+    "page", EXPLANATIONS, ids=lambda path: str(path.relative_to(DOCS / "explanations"))
+)
+def test_an_explanation_page_never_addresses_the_reader(page):
+    prose = re.sub(
+        r"^```.*?^```", "", page.read_text(encoding="utf-8"), flags=re.M | re.S
+    )
+    assert not re.search(r"\b[Yy]ou(r|rs)?\b", prose), page
+
+
+def test_the_explanations_index_is_a_table_of_every_page():
+    text = (DOCS / "explanations" / "index.md").read_text(encoding="utf-8")
+    for page in EXPLANATIONS:
+        assert f"{{doc}}`{page.stem}`" in text, page
+        assert page.stem in text.split("```{toctree}")[1], page
 
 
 @pytest.mark.parametrize(

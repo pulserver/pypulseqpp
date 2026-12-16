@@ -1,30 +1,27 @@
 r"""
-=======================================
-5. Radial sampling and gradient surgery
-=======================================
+==================
+5. Radial sampling
+==================
 
 So far each repetition of your gradient echo acquired a horizontal line of
 k-space, moved up or down by the phase encoding. A radial acquisition
 acquires *spokes* instead: lines through the centre of k-space, each rotated
 by its own angle. Every spoke samples the centre, which makes radial imaging
-robust to motion, and the spokes can be ordered so that any subset of them
-covers k-space evenly.
+robust to motion, and undersampling it leaves streaks rather than fold-over.
 
-In this lesson you turn the Cartesian readout into a radial one, work out how
-many spokes you need, and order them by the golden angle. Then you make the
-repetition shorter with *gradient surgery*: you merge gradients that follow
-each other into a single waveform, so they no longer have to ramp down to zero
-and up again in between.
+In this lesson you turn the spoiled gradient echo into the shipped
+:func:`~pypulseqpp.sequences.gre_radial2D_sequence`: one balanced spoke,
+designed once and turned by a rotation extension, the number of spokes the
+matrix needs, and the spoiler on the axis the rotation leaves alone.
 
 **Learning objectives**
 
-- Rotate the readout, its prewinder and its rewinder with
-  :func:`~pypulseqpp.rotate`, and keep the spoiler on z.
-- Relate the number of spokes to the matrix, and order the spokes by the
-  golden angle.
-- Merge the prewinder, the readout and the rewinder into one balanced
-  gradient with :func:`~pypulseqpp.make_extended_trapezoid_area`, and centre
-  the ADC on the plateau.
+- Design a balanced spoke as one extended trapezoid, with its prephaser and
+  rewinder sharing the plateau's ramps, and the ADC on the plateau.
+- Turn the spoke to each angle with a rotation extension from
+  :func:`~pypulseqpp.make_rotation`, made once per angle.
+- Relate the number of spokes to the matrix.
+- Keep the spoiler on z, and know why RF spoiling needs it there.
 
 Previous: :doc:`04_labels_and_metadata`. Next: :doc:`06_radial_mprage`, where
 the radial gradient echo becomes the readout of an MPRAGE.
@@ -34,9 +31,6 @@ the radial gradient echo becomes the readout of an MPRAGE.
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
-from pypulseqpp.plot._style import MUTED
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # sphinx_gallery_end_ignore
@@ -45,64 +39,163 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Events
 # ------
 #
-# The scanner, the slice and the spoiler of the previous lessons. The readout
-# is shorter, at a 10 µs dwell, so the TR shrinks to a few milliseconds.
+# The scanner and the excitation of the previous lessons, and a readout
+# sampled at the same rate, twice as finely as the matrix needs.
+import math
+
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp import sequences
 
-system = pp.Opts(
-    max_grad=32.0,
-    grad_unit="mT/m",
-    max_slew=130.0,
-    slew_unit="T/m/s",
-    rf_dead_time=100e-6,
-    rf_ringdown_time=20e-6,
-    adc_dead_time=10e-6,
-)
+system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+raster = system.block_duration_raster
 
 FOV = 220e-3
 MATRIX = 128
-delta_k = 1 / FOV
+THICKNESS = 5e-3
+FLIP_ANGLE_DEG = 12.0
+TR = 20e-3
+OVERSAMPLING = 2
+READOUT_BANDWIDTH = 250e3
+PULSE_DURATION = 3e-3
+TIME_BW_PRODUCT = 4.0
+SPOILING_CYCLES = 4.0
+RF_SPOILING_INCREMENT_DEG = 117.0
 
-rf, gz, gz_reph = pp.make_sinc_pulse(
-    flip_angle=np.deg2rad(8.0),
-    duration=1e-3,
-    slice_thickness=5e-3,
-    apodization=0.5,
-    time_bw_product=4.0,
-    delay=system.rf_dead_time,
-    system=system,
-    use="excitation",
-    return_gz=True,
-)
-dwell, readout_time = pp.calc_adc_timing(
-    MATRIX,
-    10e-6,
-    grad_raster_time=system.grad_raster_time,
-    adc_raster_time=system.adc_raster_time,
-)
-gx = pp.make_trapezoid(
-    "x", flat_area=MATRIX * delta_k, flat_time=readout_time, system=system
-)
-adc = pp.make_adc(MATRIX, dwell=dwell, delay=gx.rise_time, system=system)
-gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, system=system)
-gx_rew = pp.make_trapezoid("x", area=-gx.area / 2, system=system)
-gz_spoil = pp.make_crusher(4.0, FOV / MATRIX, channel="z", system=system)[0]
+
+def slr_excitation(thickness):
+    """SLR pulse, selection gradient and rephaser for ``thickness`` (m)."""
+    return pp.make_slr_pulse(
+        np.deg2rad(FLIP_ANGLE_DEG),
+        duration=PULSE_DURATION,
+        time_bw_product=TIME_BW_PRODUCT,
+        slice_thickness=thickness,
+        delay=system.rf_dead_time,
+        use="excitation",
+        return_gz=True,
+        system=system,
+    )
+
+
+rf, gz, _ = slr_excitation(THICKNESS)
+nominal = abs(gz.amplitude) * THICKNESS
+rf, gz, gz_reph = slr_excitation(THICKNESS * nominal / pp.calc_rf_bandwidth(rf))
 
 # %%
-# The prewinder and the rewinder have no duration this time: the factory makes
-# each one as short as the scanner allows. The rewinder has the prewinder's
-# area, so the readout ends where it started, at the centre of k-space.
+# Balanced spoke
+# --------------
 #
-# Radial spokes
-# -------------
+# A spoke runs from :math:`-k_\mathrm{max}` to :math:`+k_\mathrm{max}`, the
+# same extent as a Cartesian line, an area :math:`N/\mathrm{FOV}` under the
+# plateau. Its prewinder winds back half of it, and after the readout a
+# rewinder winds forward the other half, so every spoke ends at the centre of
+# k-space whatever its angle.
 #
-# A spoke is the Cartesian line with no phase encoding, rotated about z by its
-# angle :math:`\varphi`. :func:`~pypulseqpp.rotate` does the rotation: it
-# takes a gradient on x and returns its projections on x and y, which you add
-# to the block together. Rotate everything that moves along the line, the
-# prewinder, the readout and the rewinder, by the same angle.
+# As in lesson 3, you skip the ramps between them: the prewinder climbs
+# straight to the plateau, and the rewinder leaves from it.
+# :func:`~pypulseqpp.make_extended_trapezoid_area` designs each, from zero to
+# the plateau amplitude and back, with half the plateau's area of the
+# opposite sign, and the three join into one extended trapezoid.
+n_samples = OVERSAMPLING * MATRIX
+readout_area = MATRIX / FOV
+dwell, readout_time = pp.calc_adc_timing(
+    n_samples,
+    1 / READOUT_BANDWIDTH,
+    grad_raster_time=system.grad_raster_time,
+    adc_raster_time=system.adc_raster_time,
+    min_readout_duration=readout_area / (0.8 * system.max_grad),
+)
+amplitude = readout_area / readout_time
+
+_, pre_times, pre_amplitudes = pp.make_extended_trapezoid_area(
+    area=-0.5 * readout_area,
+    channel="x",
+    grad_start=0.0,
+    grad_end=amplitude,
+    system=system,
+)
+_, rew_times, rew_amplitudes = pp.make_extended_trapezoid_area(
+    area=-0.5 * readout_area,
+    channel="x",
+    grad_start=amplitude,
+    grad_end=0.0,
+    system=system,
+)
+pre_span = pre_times[-1]
+plateau_end = pre_span + readout_time
+gx = pp.make_extended_trapezoid(
+    "x",
+    times=np.concatenate([pre_times, [plateau_end], plateau_end + rew_times[1:]]),
+    amplitudes=np.concatenate([pre_amplitudes, [amplitude], rew_amplitudes[1:]]),
+    system=system,
+)
+
+# %%
+# The slice rephaser plays on z, which no in-plane rotation touches, so it
+# can share the spoke's block, under the prewinder. It has to be over before
+# the prewinder climbs from zero to the plateau, so the slice is rephased
+# before the first sample. The ADC starts on the plateau, ``lead`` after the
+# block opens, and the spoke is delayed to begin its plateau there.
+grad = system.grad_raster_time
+ramp_in = pp.ceil_to_raster(
+    pre_span - np.interp(0.0, pre_amplitudes[-2:], pre_times[-2:]), grad
+)
+lead = max(pre_span, pp.calc_duration(gz_reph) + ramp_in)
+gx.delay = lead - pre_span
+adc = pp.make_adc(n_samples, dwell=dwell, delay=lead, system=system)
+
+# %%
+# The echo, the centre of k-space, is the middle of the plateau.
+rf_block = pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+echo_time = rf_block - (rf.delay + rf.center) + lead + 0.5 * readout_time
+print(f"TE {1e3 * echo_time:.2f} ms")
+
+# %%
+# Rotation
+# --------
+#
+# A spoke at angle :math:`\varphi` is the same waveform played on x scaled by
+# :math:`\cos\varphi` and on y by :math:`\sin\varphi`. Rather than design
+# both for every spoke, you add a *rotation extension* to the block:
+# :func:`~pypulseqpp.make_rotation` makes an event that turns the block's
+# gradients about z, and the interpreter applies it while playing. The block
+# keeps its single spoke waveform, so the file stores one spoke whatever the
+# number of angles.
+#
+# The rotation needs an event on y to turn into, so the block also carries
+# the spoke at zero amplitude on y.
+gy = pp.scale_grad(gx, 0.0)
+gy.channel = "y"
+print(pp.make_rotation(np.pi / 4))
+
+# %%
+# Number of spokes
+# ----------------
+#
+# Along a spoke, the image needs samples :math:`\Delta k = 1/\mathrm{FOV}`
+# apart, as on a Cartesian line. Between two neighbouring spokes the distance
+# grows from zero at the centre to an arc of :math:`\pi k_\mathrm{max} / P` at
+# the edge, for :math:`P` spokes over half a turn; each spoke covers both
+# halves of its line, so half a turn covers the plane. For that arc to be no
+# larger than :math:`\Delta k`, you need
+#
+# .. math::
+#
+#     P \ge \frac{\pi}{2} N
+#
+# spokes: 202 for a matrix of 128, more than the 128 lines of the Cartesian
+# scan. Undersampling by ``RY`` keeps one spoke in every ``RY`` of that set.
+# The rotations are made once, one per angle, before the loop.
+RY = 1
+n_nyquist = math.ceil(np.pi / 2 * MATRIX)
+angles = np.pi * np.arange(0, n_nyquist, RY) / n_nyquist
+rotations = [pp.make_rotation(float(angle)) for angle in angles]
+print(f"{len(angles)} spokes for a {MATRIX} matrix")
+
+# %%
+# Spoiler
+# -------
 #
 # The spoiler is *not* rotated. RF spoiling, from lesson 3, works only if
 # every repetition leaves the same gradient moment behind: then each echo
@@ -110,183 +203,91 @@ gz_spoil = pp.make_crusher(4.0, FOV / MATRIX, channel="z", system=system)[0]
 # cycle cancels it. A spoiler along the spoke would leave a moment of the
 # same size but a different direction after every spoke, so the pathways
 # would gather a phase that depends on the spoke order instead. The spoke is
-# balanced, with no net moment in the plane, and the spoiler plays on z, the
-# axis the rotation leaves alone, identical in every repetition.
+# balanced, with no net moment in the plane, and the spoiler plays on z,
+# identical in every repetition. :func:`~pypulseqpp.make_crusher` returns the
+# shortest gradient that winds 4 cycles across the in-plane pixel.
+gz_spoil = pp.make_crusher(SPOILING_CYCLES, FOV / MATRIX, "z", system=system)[0]
+
+# %%
+# Scan loop
+# ---------
 #
-# The figure shows 64 spokes spread evenly over half a turn: each spoke covers both
-# halves of its line, so half a turn covers the whole plane.
+# One repetition is the excitation, the spoke with its ADC, the rephaser and
+# the rotation of its angle, the spoiler and the TR delay; dummies play spoke
+# 0 without the ADC. The spokes are labelled ``LIN``, which a radial
+# reconstruction reads as the spoke index.
+played = (
+    rf_block
+    + pp.ceil_to_raster(pp.calc_duration(gx, gy, adc, gz_reph), raster)
+    + pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
+)
+wait_tr = pp.make_delay(pp.round_to_raster(TR - played, raster))
+n_dummy = sequences.steady_state_dummies(TR, FLIP_ANGLE_DEG)
+spokes = [None] * n_dummy + list(range(len(angles)))
+phases = pp.make_rf_spoiling_schedule(
+    len(spokes), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
+)
 
+seq = pp.Sequence(system)
+labels = sequences.Labels()
+for spoke, phase in zip(spokes, phases, strict=True):
+    rf.phase_offset = phase
+    adc.phase_offset = phase
+    if spoke is None:
+        seq.add_block(rf, gz, *labels(SLC=0, ONCE=1))
+        seq.add_block(gx, gy, gz_reph, rotations[0])
+    else:
+        seq.add_block(rf, gz, *labels(SLC=0, LIN=spoke, ONCE=0))
+        seq.add_block(gx, gy, gz_reph, adc, rotations[spoke])
+    seq.add_block(gz_spoil)
+    seq.add_block(wait_tr)
 
-def radial(angles):
-    """One repetition per spoke angle, in radians."""
-    seq = pp.Sequence(system)
-    for angle in angles:
-        seq.add_block(rf, gz)
-        seq.add_block(*pp.rotate(gx_pre, angle=angle, axis="z"), gz_reph)
-        seq.add_block(*pp.rotate(gx, angle=angle, axis="z"), adc)
-        seq.add_block(*pp.rotate(gx_rew, angle=angle, axis="z"))
-        seq.add_block(gz_spoil)
-    return seq
-
-
-seq = radial(np.arange(64) * np.pi / 64)
 ok, errors = seq.check_timing()
-print(f"timing ok: {ok}, TR {1e3 * seq.duration()[0] / 64:.2f} ms")
+print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
+seq.paper_plot(tr=n_dummy + 1)
+
+# %%
+# The diagram is the spoke as the file stores it, on x. The k-space plot
+# applies the rotations, as the scanner does:
 pp.plot.plot_kspace(seq, plane="xy", color_by="shot", show_trajectory=False)
 
 # %%
-# Number of spokes
+# Shipped sequence
 # ----------------
 #
-# Along a spoke, the samples are :math:`\Delta k = 1/\mathrm{FOV}` apart, as
-# on a Cartesian line. Between two neighbouring spokes the distance grows from
-# zero at the centre to an arc of :math:`\pi k_\mathrm{max} / P` at the edge,
-# for :math:`P` spokes over half a turn. For that arc to be no larger than
-# :math:`\Delta k`, you need
-#
-# .. math::
-#
-#     P \ge \frac{\pi}{2} N
-#
-# spokes: 202 for a matrix of 128, more than the 128 lines of the
-# Cartesian scan. Fewer spokes undersample the edge of k-space but never the
-# centre, which is why an undersampled radial image shows streaks rather than
-# the fold-over of an undersampled Cartesian one.
-SPOKES = int(np.ceil(np.pi / 2 * MATRIX))
-print(f"spokes for a {MATRIX} matrix: {SPOKES}")
-
-# %%
-# Golden angle
-# ------------
-#
-# With even spacing, you have to acquire all :math:`P` spokes before the
-# coverage is even: stop halfway and half of the plane is missing. Advance
-# each spoke by the *golden angle* instead,
-# :math:`\pi(3 - \sqrt{5})/2 \approx 111.25^\circ`, and every run of
-# consecutive spokes covers the plane nearly evenly. You can stop the
-# acquisition anywhere, or cut it into frames afterwards.
-GOLDEN_ANGLE = np.pi * (3 - np.sqrt(5)) / 2
-golden = (np.arange(SPOKES) * GOLDEN_ANGLE) % np.pi
-uniform = np.arange(SPOKES) * np.pi / SPOKES
-
-# sphinx_gallery_start_ignore
-figure, axes = plt.subplots(
-    1, 2, figsize=(PAGE_WIDTH * 0.85, 3.2), subplot_kw={"projection": "polar"}
+# :class:`~pypulseqpp.sequences.RadialReadout2D` designs this spoke, with the
+# rephaser and the ADC placed the same way, and
+# :func:`~pypulseqpp.sequences.gre_radial2D_sequence` plays the same loop.
+# Built for your protocol, they agree with what you wrote:
+readout = sequences.RadialReadout2D(
+    system,
+    rf,
+    gz,
+    gz_reph,
+    fov=FOV,
+    matrix=MATRIX,
+    oversampling=OVERSAMPLING,
+    readout_bandwidth_hz=READOUT_BANDWIDTH,
+    spoiling_cycles=SPOILING_CYCLES,
 )
-for axis, angles, title in zip(
-    axes, (uniform, golden), ("evenly spaced", "golden angle"), strict=True
-):
-    first = angles[:34]
-    for angle in first:
-        axis.plot([angle, angle + np.pi], [1, 1], lw=1.0)
-    axis.set_title(title, pad=12)
-    axis.set_yticks([])
-    axis.set_xticks([])
-    axis.set_ylim(0, 1)
-    axis.spines["polar"].set_color(MUTED)
-figure.suptitle(f"first 34 of {SPOKES} spokes")
-plt.show()
-# sphinx_gallery_end_ignore
+print(
+    "spoke    ",
+    np.allclose(gx.waveform, readout.gx.waveform),
+    gx.delay == readout.gx.delay,
+)
+print("adc      ", adc.delay == readout.adc.delay, adc.dwell == readout.adc.dwell)
+print(
+    f"TE       yours {1e3 * echo_time:.2f} ms, shipped {1e3 * readout.echo_time:.2f} ms"
+)
 
-# %%
-# Stopping after the first sixth of the spokes leaves one sixth of the plane
-# covered with even spacing, and the whole plane, less densely, with the
-# golden angle.
-#
-# Gradient surgery
-# ----------------
-#
-# In the diagram of one repetition, the prewinder ramps down to zero,
-# and the readout immediately ramps up again from zero. The readout then ramps
-# down, and the rewinder ramps up. Each of those ramps costs time and adds
-# nothing.
-seq = radial(golden)
-seq.paper_plot(tr=1)
-
-# %%
-# You can merge them. Instead of a prewinder that starts and ends at zero, you
-# want a gradient that starts at zero, has the prewinder's area, and *ends at
-# the readout amplitude*, so that the readout plateau follows without a ramp.
-# :func:`~pypulseqpp.make_extended_trapezoid_area` designs exactly that: the
-# shortest waveform between two amplitudes with a given area. It returns the
-# gradient and the times and amplitudes of its corners.
-#
-# The ADC needs its dead time after the last sample, and the block must not
-# end before it, so the plateau is a little longer than the ADC: by twice the
-# dead time, on the gradient raster, with the ADC in its middle. The
-# prewinder's area is
-# minus half the plateau's, so the readout crosses the centre of k-space in
-# the middle of the plateau, and of the ADC.
-raster = system.grad_raster_time
-plateau = readout_time + raster * np.ceil(2 * system.adc_dead_time / raster)
-G = gx.amplitude
-_, times, amplitudes = pp.make_extended_trapezoid_area(
-    channel="x", grad_start=0.0, grad_end=G, area=-G * plateau / 2, system=system
+shipped = sequences.gre_radial2D_sequence(system, n=MATRIX, tr=TR)
+print(
+    f"scan time: yours {seq.duration()[0]:.3f} s, shipped {shipped.duration()[0]:.3f} s"
 )
 
 # %%
-# The plateau begins at the last corner of the prewinder. The ADC starts
-# there, plus half of the spare time.
-plateau_start = times[-1]
-adc_read = pp.make_adc(
-    MATRIX,
-    dwell=dwell,
-    delay=plateau_start + (plateau - readout_time) / 2,
-    system=system,
-)
-
-# %%
-# The same at the other end: the rewinder starts at the readout amplitude
-# and ends at zero, with the prewinder's area, so the readout's ramp-down
-# becomes part of it. Put its corners after the plateau's, and
-# :func:`~pypulseqpp.make_extended_trapezoid` joins the prewinder, the
-# readout and the rewinder into one gradient that starts and ends at zero and
-# has no net area.
-_, rew_times, rew_amplitudes = pp.make_extended_trapezoid_area(
-    channel="x", grad_start=G, grad_end=0.0, area=-G * plateau / 2, system=system
-)
-plateau_end = plateau_start + plateau
-g_read = pp.make_extended_trapezoid(
-    "x",
-    times=np.concatenate([times, plateau_end + rew_times]),
-    amplitudes=np.concatenate([amplitudes, rew_amplitudes]),
-    system=system,
-)
-print(f"net area of the spoke: {g_read.area:.1e} 1/m")
-
-# %%
-# The repetition is now three blocks: the excitation, the balanced spoke with
-# the ADC (and the slice rephaser beside it), and the spoiler on z.
-
-
-def radial_surgery(angles):
-    """One repetition per spoke, with the merged gradients."""
-    seq = pp.Sequence(system)
-    for angle in angles:
-        seq.add_block(rf, gz)
-        seq.add_block(*pp.rotate(g_read, angle=angle, axis="z"), adc_read, gz_reph)
-        seq.add_block(gz_spoil)
-    return seq
-
-
-merged = radial_surgery(golden)
-ok, errors = merged.check_timing()
-before, after = seq.duration()[0] / SPOKES, merged.duration()[0] / SPOKES
-print(f"timing ok: {ok}")
-print(f"TR {1e3 * before:.2f} ms before surgery, {1e3 * after:.2f} ms after")
-merged.paper_plot(tr=1)
-
-# %%
-# The echo must remain at the centre of the readout: the sample closest to
-# the centre of k-space is one of the two middle samples, 63 or 64.
-k_adc = merged.calculate_kspace()[0]
-radius = np.hypot(k_adc[0, :MATRIX], k_adc[1, :MATRIX])
-print(f"closest samples to the centre: {sorted(np.argsort(radius)[:2].tolist())}")
-
-# %%
-# The scan is 202 repetitions, so every fraction of a millisecond you remove
-# from the TR is saved 202 times, and in a 3D radial scan tens of thousands of
-# times. A shorter TR also means a shorter echo train in the next lesson.
+# The shipped function also takes several slices, in packets, as the
+# Cartesian one does in lesson 4.
 #
 # Specification
 # -------------
@@ -295,12 +296,13 @@ print(f"closest samples to the centre: {sorted(np.argsort(radius)[:2].tolist())}
 #
 # .. code-block:: text
 #
-#    Turn the gradient echo into a 2D radial one: no phase encoding, the
-#    prewinder, readout and rewinder (minus half the readout area each)
-#    rotated about z by each spoke's angle with pp.rotate, and a 4-cycle
-#    spoiler on z that is never rotated. 202 spokes for a 128 matrix ordered
-#    by the golden angle pi(3 - sqrt(5))/2, 10 us dwell. Then merge the
-#    prewinder, readout and rewinder into one balanced gradient
-#    (make_extended_trapezoid_area from 0 to the readout amplitude and back,
-#    each with minus half the plateau's area), start the ADC on the plateau,
-#    check the timing and report the TR saved.
+#    Turn the lesson-4 gradient echo into gre_radial2D_sequence for one
+#    slice: a balanced spoke (plateau area N/FOV over 2N samples from
+#    calc_adc_timing, prephaser and rewinder from
+#    make_extended_trapezoid_area joined into one extended trapezoid), the
+#    slice rephaser in the spoke block ending before the climb to the
+#    plateau, the ADC on the plateau. A zero copy of the spoke on y and one
+#    make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
+#    4-cycle z spoiler from make_crusher in its own block, RF spoiling at
+#    117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
+#    Compare with RadialReadout2D and gre_radial2D_sequence.

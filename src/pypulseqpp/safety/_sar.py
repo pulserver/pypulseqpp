@@ -29,10 +29,20 @@ class VopModel(NamedTuple):
         Global SAR matrix, shape ``(Nc, Nc)``, or ``(B, Nc, Nc)`` with one
         matrix per body model, in the same unit.
     metadata : dict or None
-        What the file records about itself, such as the coil, the drive unit,
-        the channel order, the ``safety_factor`` every local SAR is
-        multiplied by and the ``global_safety_factor`` every global SAR is
-        multiplied by.
+        File metadata: coil, drive unit, channel order and safety factors.
+
+    Notes
+    -----
+    ``metadata``: ``safety_factor`` multiplies every local SAR and
+    ``global_safety_factor`` every global SAR.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.VopModel(vops=np.eye(2, dtype=complex)[None] * 0.1)
+    >>> model.vops.shape
+    (1, 2, 2)
     """
 
     vops: np.ndarray
@@ -132,9 +142,8 @@ def read_vops(path: str | os.PathLike) -> VopModel:
     Returns
     -------
     VopModel
-        The VOPs and, where the file carries them, the global SAR matrices and
-        the metadata, for :func:`~pypulseqpp.safety.check_sar` to take as its
-        ``model``.
+        The VOPs and, where the file carries them, the global SAR matrices and the
+        metadata, for :func:`~pypulseqpp.safety.check_sar` to take as its ``model``.
 
     Raises
     ------
@@ -144,6 +153,17 @@ def read_vops(path: str | os.PathLike) -> VopModel:
         MATLAB v7.3 (HDF5).
     OSError
         If the file cannot be read.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> model = pp.safety.example_vops(num_channels=4).model
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "vops.npz"
+    >>> np.savez(path, VOP=model.vops, Sglobal=model.global_matrix)
+    >>> pp.safety.read_vops(path).vops.shape == model.vops.shape
+    True
     """
     path = Path(path)
     if path.suffix.lower() == ".npz":
@@ -204,10 +224,21 @@ def example_vops(num_channels: int = 8) -> SimpleNamespace:
     Returns
     -------
     SimpleNamespace
-        ``model``, a :class:`VopModel` in W/kg per V^2; ``drive_per_hz``, the
-        drive in volts per channel that gives 1 Hz of B1+ at the centre in
-        circular polarisation; and ``cp_shim``, that polarisation's weights,
-        of magnitude ``1 / sqrt(num_channels)`` so that their squares sum to 1.
+        ``model`` (:class:`VopModel`, W/kg per V^2), ``drive_per_hz`` (V per Hz) and
+        ``cp_shim``.
+
+    Notes
+    -----
+    Return value: ``drive_per_hz`` is the drive per channel giving 1 Hz of
+    B1+ at the centre in circular polarisation; ``cp_shim`` holds that polarisation's
+    weights, of magnitude ``1 / sqrt(num_channels)`` so that their squares sum to 1.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> vops = pp.safety.example_vops(num_channels=4)
+    >>> vops.model.vops.shape[1:]
+    (4, 4)
     """
     mu0, gamma = 4e-7 * np.pi, 42.576e6
     omega = 2 * np.pi * 128e6
@@ -361,8 +392,7 @@ def check_sar(
         Sequence to check.
     model : VopModel
         VOPs and optional global matrices, in W/kg per unit drive squared; see
-        :func:`read_vops` and :func:`example_vops`. With one global matrix per
-        body model, a window's global SAR is the largest over the models.
+        :func:`read_vops` and :func:`example_vops`.
     drive_per_hz : float or array_like
         Channel drive per Hz of RF amplitude, in the VOPs' drive unit; a
         scalar or one value per channel.
@@ -373,22 +403,17 @@ def check_sar(
         Global SAR limit (W/kg); the default is the IEC 60601-2-33 normal-mode
         head limit.
     default_shim : array_like, default=None
-        Complex channel weights applied to a single-channel pulse in a block
-        without an RF shim; when ``None``, equal weights of magnitude
-        ``1 / sqrt(channels)``, whose squares sum to 1 as an RF shim's do.
+        Channel weights for a single-channel pulse in an unshimmed block; ``None`` is
+        CP-like equal weights.
     reference : Sequence or report, default=None
-        What to compare with, in the same model and calibration: a sequence,
-        such as a CP-mode FID, evaluated here with the same drive and default
-        shim; or the report of an earlier call. Its window of largest global
-        SAR gives the reference's global SAR in each body model and its
-        duration. The model needs its global matrices.
+        Sequence (e.g. a CP-mode FID) or earlier report to compare with, same model and
+        calibration.
     safety_factor : float, default=None
         Factor, at least 1, every local SAR is multiplied by; when ``None``,
         the model's ``metadata["safety_factor"]``, else 1.
     global_safety_factor : float, default=None
-        Factor, at least 1, every global SAR and global SAR ratio is
-        multiplied by; when ``None``, the model's
-        ``metadata["global_safety_factor"]``, else 1.
+        Factor, at least 1, every global SAR and global SAR ratio is multiplied by; when
+        ``None``, the model's ``metadata["global_safety_factor"]``, else 1.
 
     Returns
     -------
@@ -396,26 +421,7 @@ def check_sar(
         True when every window's largest VOP SAR is within ``local_limit`` and,
         with a global matrix, its global SAR within ``global_limit``.
     report : SimpleNamespace
-        The limits, ``safety_factor`` and ``global_safety_factor``; ``tr_size`` and ``tr_start``
-        (blocks); ``windows``, arrays ``first``, ``last`` (1-based blocks),
-        ``duration`` (s), ``local_sar``, ``vop``, ``global_sar`` (W/kg) and
-        ``global_body``, and with a reference ``local_to_head`` and
-        ``global_ratio``, each window's terms of the two ratios below;
-        ``worst_local`` and ``worst_global``, each the ``sar``, ``window`` and
-        its ``first`` and ``last`` block, or None (``worst_local`` also its
-        ``vop`` and ``per_vop``, the SAR of every VOP in that window, and
-        ``worst_global`` its ``body`` and ``per_body``, every body model's
-        global SAR in that window); and ``reference``, or None without one.
-
-        ``reference`` carries ``head`` and ``duration``, the reference's
-        global SAR in each body model and the duration of its window;
-        ``local_to_head``, the largest over windows of the window's local SAR
-        over the smallest of ``head``, with its ``vop`` and ``window``;
-        ``local_to_head_energy``, the largest of that ratio times the window's
-        duration over the reference's, with its ``energy_window``; and
-        ``global_sar_ratio`` and ``global_energy_ratio`` alike for global SAR,
-        each body model's over the reference's in the same body model. Every
-        window counts, a shortened last window included.
+        Limits, per-window SAR and the worst local and global windows; fields in Notes.
 
     Raises
     ------
@@ -447,6 +453,40 @@ def check_sar(
     ``global_safety_factor``, never as a scale on the global matrices. With a reference lasting its minimum TR, the energy ratios scale
     that minimum TR to this sequence's repetition, at the energy each
     repetition deposits.
+
+    ``model``: with one global matrix per body model, a window's global SAR is the
+    largest over the models.
+
+    ``default_shim``: the equal weights have magnitude ``1 / sqrt(channels)``, whose
+    squares sum to 1 as an RF shim's do.
+
+    ``reference``: a sequence is evaluated with the same drive and default shim. Its
+    window of largest global SAR gives the reference's global SAR in each body model and
+    its duration. The model needs its global matrices.
+
+    ``report``: ``report`` fields: the limits, ``safety_factor`` and
+    ``global_safety_factor``; ``tr_size`` and ``tr_start`` (blocks); ``windows``, arrays
+    ``first``, ``last`` (1-based blocks), ``duration`` (s), ``local_sar``, ``vop``,
+    ``global_sar`` (W/kg) and ``global_body``, and with a reference ``local_to_head``
+    and ``global_ratio``; ``worst_local`` and ``worst_global``, each the ``sar``,
+    ``window`` and its ``first`` and ``last`` block, or None (``worst_local`` also its
+    ``vop`` and ``per_vop``, the SAR of every VOP in that window; ``worst_global`` its
+    ``body`` and ``per_body``, every body model's global SAR in that window); and
+    ``reference``, or None without one.
+
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> vops = pp.safety.example_vops()
+    >>> ok, report = pp.safety.check_sar(seq, vops.model, drive_per_hz=vops.drive_per_hz)
+    >>> bool(ok)
+    True
     """
     model = _validated(model)
     factor = _safety_factor(model.metadata, safety_factor)

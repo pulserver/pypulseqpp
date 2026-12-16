@@ -50,10 +50,8 @@ def gradient_sound(
     Parameters
     ----------
     waveforms : sequence of array_like
-        Three ``(2, n)`` arrays of time (s) over gradient amplitude (Hz/m), for
-        the x, y and z axes, as :meth:`Sequence.waveforms` returns them. The
-        amplitude is linear between an axis's corners and zero outside them;
-        an axis may be empty.
+        Three ``(2, n)`` arrays of time (s) over gradient amplitude (Hz/m), for the x, y
+        and z axes, as :meth:`Sequence.waveforms` returns them.
     num_samples : int
         Number of audio samples.
     first_sample : int, default=0
@@ -70,12 +68,7 @@ def gradient_sound(
     Returns
     -------
     numpy.ndarray
-        ``(2, num_samples)``. The first channel carries the x axis and the
-        second the y axis, each weighted, and both carry half the weighted z
-        axis. Both are smoothed with MATLAB's ``gausswin`` window of
-        ``2 * round(sample_rate / 6000) + 1`` samples, normalised to unit sum,
-        and scaled by ``0.95 / peak``. Samples beyond ``peak`` are not clipped,
-        and a signal that is zero throughout is returned as zeros.
+        ``(2, num_samples)``.
 
     Raises
     ------
@@ -91,6 +84,16 @@ def gradient_sound(
     sample ranges with one ``peak`` therefore return the samples of one call
     over their union, provided each call's waveforms cover its range widened
     by that margin.
+
+    ``waveforms``: the amplitude is linear between an axis's corners and zero outside
+    them; an axis may be empty.
+
+    Return value: the first channel carries the x axis and the second the y
+    axis, each weighted, and both carry half the weighted z axis. Both are smoothed with
+    MATLAB's ``gausswin`` window of ``2 * round(sample_rate / 6000) + 1`` samples,
+    normalised to unit sum, and scaled by ``0.95 / peak``. Samples beyond ``peak`` are
+    not clipped, and a signal that is zero throughout is returned as zeros.
+
 
     Examples
     --------

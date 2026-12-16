@@ -122,16 +122,13 @@ def calc_spiral_trajectory(
         Interleaf count the pitch is designed for. One is a single-shot
         spiral of ``matrix / 2`` turns.
     density : {"constant", "variable", "dual"}, default='constant'
-        How the local pitch changes with radius: not at all, as
-        ``radius ** variable_density_power``, or between two plateaus joined
-        by a logistic transition.
+        Radial pitch profile: constant, ``radius ** variable_density_power``, or two
+        plateaus.
     inner_design_interleaves : float, default=None
         Local interleaf count at the centre; defaults to ``design_interleaves``.
     outer_design_interleaves : float, default=None
-        Local interleaf count at the edge; defaults to twice the inner count
-        for variable density, and is required for dual density.
-        A larger count is a coarser pitch, so a variable-density spiral
-        undersamples the edge.
+        Local interleaf count at the edge; defaults to twice the inner count for
+        variable density, and is required for dual density.
     variable_density_power : float, default=2.0
         Exponent of the variable-density ramp.
     transition_radius : float, default=0.5
@@ -155,6 +152,14 @@ def calc_spiral_trajectory(
         If ``density`` is not one of the three, a dual-density spiral has no
         outer interleaf count, or any count or shape parameter is out of
         range.
+
+    Notes
+    -----
+    ``outer_design_interleaves``: a larger count is a coarser pitch, so a
+    variable-density spiral undersamples the edge.
+
+    ``density``: ``'dual'`` joins its two plateaus by a logistic transition.
+
 
     Examples
     --------

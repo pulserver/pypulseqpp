@@ -777,9 +777,8 @@ def design_recursive_slr(
     Returns
     -------
     pulses : numpy.ndarray
-        One column per segment, in radians per sample: an ``n``-sample core
-        plus ``round((window - 1) * n)`` samples of Blackman taper split
-        either side.
+        One column per segment, in radians per sample: an ``n``-sample core plus
+        ``round((window - 1) * n)`` samples of Blackman taper split either side.
     refocusing : numpy.ndarray or None
         The spin-echo refocusing pulse over the same samples, or None.
     """

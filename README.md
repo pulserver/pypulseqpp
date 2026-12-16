@@ -4,33 +4,38 @@
 [![Docs: stable](https://img.shields.io/badge/docs-stable-2b76ad)](https://pulserver.github.io/pypulseqpp/stable/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffbd28.svg)](https://github.com/pulserver/pypulseqpp/blob/main/LICENSE)
 
+<!-- docs-start -->
+
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo-dark.svg">
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo.svg" alt="pypulseqpp" width="620">
 </picture></p>
 
-pypulseqpp is a fast drop-in replacement for PyPulseq, written in Python with
-a C++ backend. You write MR pulse sequences exactly as you write them in
-PyPulseq, and get back a sequence that is fast to build, check and write,
-however long it is. Change one line of your script,
+**pypulseqpp is a Python library for designing, checking and writing MR pulse sequences as** [**PyPulseq**](https://pypulseq.readthedocs.io/) **scripts, with a C++ core.**
 
-```python
-import pypulseqpp as pp  # in place of: import pypulseq as pp
-```
+A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypulseqpp as pp`.
 
-and it runs: the event factories, `Opts` and the `Sequence` methods keep
-PyPulseq's names, arguments and units. The default rasters differ (20 µs for
-gradients and blocks, 2 µs for RF and ADC), and importing pypulseqpp makes
-them PyPulseq's defaults too, so set them in `Opts` to match a script that
-relies on PyPulseq's. Underneath, the sequence is stored by a
-C++ core, so a scan of a million blocks is built, deduplicated and written in
-seconds.
+- **Documentation:** <https://pulserver.github.io/pypulseqpp/stable/>
+- **Source code:** <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/github-mark.svg" alt="" width="16" height="16"> [pulserver/pypulseqpp](https://github.com/pulserver/pypulseqpp)
+- **Bug reports:** <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/github-mark.svg" alt="" width="16" height="16"> [pulserver/pypulseqpp#issues](https://github.com/pulserver/pypulseqpp/issues)
+- **Try it out:** [Course, lesson 1](https://pulserver.github.io/pypulseqpp/stable/generated/gallery/01-course/01_first_gradient_echo.html)
 
-You write the sequence; pypulseqpp does the rest. It stores and deduplicates
-your events, writes Pulseq text and binary files that any Pulseq interpreter
-plays, and checks the result against your scanner: timing, gradient amplitude
-and slew rate, peripheral nerve stimulation, mechanical resonances, acoustic
-noise and SAR.
+## Main features
+
+- **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
+  methods keep the names, arguments and units of
+  [PyPulseq](https://pypulseq.readthedocs.io/).
+- **Pulseq files.** Text and binary, Pulseq 1.5.1 and 1.4.1.
+- **Checks.** Timing, gradient amplitude and slew rate, peripheral nerve
+  stimulation, mechanical resonances, acoustic noise and SAR. A passing check
+  is an estimate and does not establish scanner or patient safety.
+- **Sequence functions and modules.** Shipped gradient-echo, spin-echo, 3D FSE,
+  MPRAGE, bSSFP and EPI sequences with Cartesian, radial, spiral and
+  stack-of-stars readouts, built from reusable excitations, preparations and
+  readouts.
+- **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/latest/)
+  simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/stable/)
+  plays them on clinical scanners.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture-dark.svg">
@@ -39,26 +44,20 @@ noise and SAR.
 
 ## How it works
 
-A Pulseq sequence is a list of blocks played back to back, and each block
-holds at most one event per channel: an RF pulse, a gradient on each axis, an
-ADC window, a delay. You build it in five steps:
+1. The script describes the scanner limits and rasters in `pp.Opts`.
+2. The pypulseqpp factories design the events, each solved against those limits.
+3. The script adds the events to a `pp.Sequence` block by block.
+4. pypulseqpp checks timing and the safety models, then writes the `.seq` file.
 
-1. Describe your scanner: field strength, gradient amplitude and slew-rate
-   limits, raster times and dead times. This is the `system` object, a
-   `pp.Opts`.
-2. Design the events with the factories (`pp.make_sinc_pulse`,
-   `pp.make_trapezoid`, `pp.make_adc`...). Each one is solved against
-   `system`, so a gradient you ask for by its area comes back as the shortest
-   trapezoid your hardware plays.
-3. Add the events to the sequence block by block, in a loop over the lines of
-   k-space.
-4. Check it. `seq.check_timing()` checks every block against the rasters and
-   dead times; the gradient, PNS, mechanical-resonance and SAR checks look at
-   the whole scan.
-5. Write the `.seq` file, and play it on the scanner through your vendor's
-   Pulseq interpreter.
+## Installation
 
-Here is a 2D gradient echo, written the PyPulseq way:
+```bash
+pip install pypulseqpp
+```
+
+Requires Python 3.10 to 3.14; wheels for Linux x86-64, macOS and Windows AMD64.
+
+## Usage
 
 ```python
 import numpy as np
@@ -94,70 +93,17 @@ ok, errors = seq.check_timing()
 seq.write("gre.seq")
 ```
 
-## Sequences as functions
+## Documentation
 
-A script designs one protocol. Put the same code in a function of `system`
-and keyword arguments, and it designs any protocol you ask for:
+- [User guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/index.html): installation, platforms, PyPulseq compatibility.
+- [Explanations](https://pulserver.github.io/pypulseqpp/stable/explanations/index.html): background and concepts.
+- [Course](https://pulserver.github.io/pypulseqpp/stable/examples/course.html): ten lessons from a gradient echo to a custom sequence module.
+- [API reference](https://pulserver.github.io/pypulseqpp/stable/api/index.html)
+- [Developer guide](https://pulserver.github.io/pypulseqpp/stable/developer-guide/index.html)
 
-```python
-def gre(system, *, fov=256e-3, n=64, flip_angle_deg=15.0) -> pp.Sequence:
-    ...
-    return seq
-```
+## Citation
 
-- The keyword arguments are your protocol. Document each in a NumPy-style
-  `Parameters` section, with its unit, and `pp.cli.run(gre)` turns them into a
-  command line.
-- Return the sequence, or a list of sequences when the scan has prescans; the
-  main sequence goes last.
-- This is the shape [pulserver](https://github.com/pulserver/pulserver)
-  expects, so the same function becomes a sequence the operator edits in the
-  scanner UI.
-
-pypulseqpp ships 28 sequences written this way (gradient echo, spin echo, FSE,
-MPRAGE, bSSFP, EPI, ZTE, with Cartesian, radial, spiral and PROPELLER
-readouts), each one a module you can call or run from the command line:
-
-```python
-from pypulseqpp import sequences
-
-seq = sequences.gre2D_sequence(n_x=64, n_y=64)
-```
-
-```bash
-python -m pypulseqpp.sequences.sequence.gre2D_sequence --help
-```
-
-They are built from sequence modules, ready-made excitations, preparations
-and readouts that you can reuse in your own functions.
-
-The checks compute estimates. Passing them does not establish scanner or
-patient safety.
-
-## Installation
-
-```bash
-pip install pypulseqpp
-```
-
-Wheels are published for Linux x86-64, macOS (Apple silicon and x86-64) and
-Windows AMD64, Python 3.10 to 3.14.
-
-## Learn more
-
-- [Course](https://pulserver.github.io/pypulseqpp/stable/examples/index.html):
-  ten lessons from a pulse-acquire experiment to your own sequence module.
-- [Sequence catalogue](https://pulserver.github.io/pypulseqpp/stable/sequences.html):
-  every shipped sequence, with its protocol and diagram.
-- [From a PyPulseq script](https://pulserver.github.io/pypulseqpp/stable/user-guide/from-pypulseq.html):
-  your script, and the same script as a sequence function.
-- [Documentation](https://pulserver.github.io/pypulseqpp/stable/), for every
-  option and API detail.
-
-## How to cite
-
-pypulseqpp has no publication of its own. If you use it, please cite Pulseq
-and PyPulseq:
+pypulseqpp has no publication of its own; cite Pulseq and PyPulseq:
 
 ```bibtex
 @article{layton2017pulseq,
@@ -184,6 +130,10 @@ and PyPulseq:
   doi     = {10.21105/joss.01725}
 }
 ```
+
+## Contributing
+
+Contributions follow the [developer guide](https://pulserver.github.io/pypulseqpp/stable/developer-guide/index.html).
 
 ## License
 

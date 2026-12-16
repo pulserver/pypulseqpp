@@ -2,7 +2,7 @@
 
 The block events other than RF and gradients, and the operations on blocks and
 events. Every factory returns a compiled event that
-{meth}`Sequence.add_block` accepts; the RF and gradient factories are on
+{meth}`pypulseqpp.Sequence.add_block` accepts; the RF and gradient factories are on
 {doc}`rf` and {doc}`gradients`. Times are in s, frequency offsets in Hz and
 phase offsets in rad; {doc}`../explanations/pulseq-file`
 describes the block and extension structure.
@@ -46,6 +46,3 @@ describes the block and extension structure.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.interoperating` | Callable taking or returning PyPulseq events | Wrapped callable with event conversion | Compiled events through upstream functions. |
-| {obj}`~pypulseqpp.convert` | PyPulseq namespace event | Compiled event; other objects unchanged | Namespace to compiled event. |
-| {obj}`~pypulseqpp.as_namespace` | Compiled event | `SimpleNamespace`; other objects unchanged | Compiled event to namespace. |

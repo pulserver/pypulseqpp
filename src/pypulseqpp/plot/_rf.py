@@ -238,33 +238,26 @@ def plot_rf(
         simulated unless a range is given; a module is simulated in full.
     pulse : RF event or str, default=None
         Which pulse of ``source``: an event, or the ``use`` it is tagged with
-        (``"refocusing"`` finds a spin echo's refocusing pulse). The first
-        pulse by default.
+        (``"refocusing"`` finds a spin echo's refocusing pulse).
     time_range, block_range : sequence, default=None
         Range to simulate over, for a sequence source: two times (s), or the
         first and last block (1-based, inclusive). At most one.
     plane : str, default=None
-        One of ``x``, ``y``, ``z`` and ``f`` (off-resonance) for a profile, or
-        two for a plane drawn as ``|Mxy|`` and ``Mz`` heatmaps. When ``None``,
-        the axis the pulse is selective along, or ``f`` without a gradient.
+        One of ``x``, ``y``, ``z`` and ``f`` (off-resonance) for a profile, or two for a
+        plane drawn as ``|Mxy|`` and ``Mz`` heatmaps.
     kind : str, default=None
-        Response a profile draws: ``'refocusing'`` draws refocusing
-        efficiency, ``'inversion'``, ``'saturation'`` and ``'preparation'``
-        draw ``Mz``, and any other value ``|Mxy|``. The pulse's ``use`` when
-        ``None``.
+        Profile response; the pulse's ``use`` when ``None``.
     extent, span : float or pair of float, default=None
-        Limits of the first and second axis of ``plane``: a half-width about
-        zero or a ``(low, high)`` pair, in mm for a position and Hz for
-        off-resonance. Derived from the pulse when ``None``.
+        Limits of the first and second axis of ``plane``: a half-width about zero or a
+        ``(low, high)`` pair, in mm for a position and Hz for off-resonance.
     samples : int, default=401
         Points per axis; a plane caps at 91 a side.
     dt : float, default=8e-06
         Integration step (s) where the window is integrated rather than the
         pulse alone.
     whole : bool, default=False
-        Integrate everything in the window -- every pulse, gradient and the
-        precession between them -- rather than the pulse alone. A plane is
-        always integrated this way.
+        Integrate everything in the window -- every pulse, gradient and the precession
+        between them -- rather than the pulse alone.
     title : str, default=None
         Figure title.
     plot_now : bool, default=True
@@ -291,14 +284,53 @@ def plot_rf(
     ignores the gradient: a position axis is its frequency axis over the
     selection gradient at the pulse centre. Everything else integrates
     :func:`pypulseqpp.sim_bloch` over the window without relaxation.
+
+    ``pulse``: the first pulse by default.
+
+    ``plane``: when ``None``, the axis the pulse is selective along, or ``f`` without a
+    gradient.
+
+    ``extent``: derived from the pulse when ``None``.
+
+    ``whole``: a plane is always integrated this way.
+
+    ``kind``: ``'refocusing'`` draws refocusing efficiency; ``'inversion'``,
+    ``'saturation'`` and ``'preparation'`` draw ``Mz``; any other value ``|Mxy|``.
+
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> rf, gz, _ = pp.make_sinc_pulse(flip_angle=np.pi / 6, duration=1e-3, slice_thickness=5e-3,
+    ...                                apodization=0.5, time_bw_product=4, system=system, return_gz=True)
+    >>> seq.add_block(rf, gz)
+    1
+    >>> seq.add_block(pp.make_adc(64, duration=2e-3, system=system),
+    ...               pp.make_trapezoid("x", area=64 / 0.2, duration=2e-3, system=system))
+    2
+    >>> figure = pp.plot.plot_rf(seq, plot_now=False)
+    >>> len(figure.axes) >= 2
+    True
     """
     from matplotlib import pyplot as plt
 
-    from .. import calc_rf_bandwidth, sim_rf
+    from .. import calc_absolute_offsets, calc_rf_bandwidth, sim_rf
+    from .._events import as_namespace
 
     window, wanted = _window(source, pulse, time_range, block_range)
     blocks = _blocks_of(window)
     pulse = _first_rf(blocks, wanted)
+    if getattr(pulse, "freq_ppm", 0.0) or getattr(pulse, "phase_ppm", 0.0):
+        # Resolve ppm offsets at the field the source was designed for.
+        pulse = as_namespace(pulse)
+        pulse.freq_offset, pulse.phase_offset = calc_absolute_offsets(
+            pulse, system=window.system
+        )
+        pulse.freq_ppm = pulse.phase_ppm = 0.0
     channel, amplitude = _selection(blocks, pulse)
     if plane is None:
         plane = "xyz"[channel] if channel is not None else "f"

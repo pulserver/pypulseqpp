@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -25,9 +26,13 @@ RF_SPOILING_INCREMENT_DEG = 117.0
 #: Dephasing left on the readout axis at the end of each repetition, in
 #: cycles across one voxel.
 SPOILING_CYCLES = 4.0
-#: The view supports ``sampling`` selects from
-#: (:func:`~pypulseqpp.make_cartesian_plane_sampling`).
-SAMPLINGS = ("lattice", "poisson")
+
+
+class Sampling(str, Enum):
+    """The view supports ``sampling`` selects from (:func:`~pypulseqpp.make_cartesian_plane_sampling`)."""
+
+    LATTICE = "lattice"
+    POISSON = "poisson"
 
 
 def gre3d(
@@ -123,23 +128,16 @@ def gre3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_sampling : bool, default=True
-        Acquire only the views inside the ellipse inscribed in the
-        ``n_y x n_z`` grid; off, the whole grid. The calibration region is
-        acquired whole either way.
+        Acquire only the views inside the ellipse inscribed in the ``n_y x n_z`` grid;
+        off, the whole grid.
     elliptical_acs : bool, default=False
         Make the calibration region the ellipse inscribed in the
         ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
     sampling : {'lattice', 'poisson'}, default='lattice'
-        Views outside the calibration region: the CAIPIRINHA lattice, or a
-        variable-density Poisson-disc draw at the undersampling ``ry * rz``,
-        for a compressed-sensing reconstruction. The draw is seeded with 0, so
-        a protocol always plays the same views. ``caipi_shift`` applies to the
-        lattice only.
+        Views outside the calibration region: CAIPIRINHA lattice or Poisson disc at ``ry
+        * rz``.
     wave : {'phase', 'partition', 'both'}, default='both'
-        Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-        wave-encoding gradients the calibration region is acquired again
-        first without them, marked ``REF``, and no wave-encoded view is
-        marked ``IMA``.
+        Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
         Wave periods across the sampling window; zero plays no wave.
     wave_amplitude : float, default=0.0
@@ -159,6 +157,18 @@ def gre3d(
         ``caipi_shift`` is outside ``[0, rz)``, ``sampling`` or ``wave``
         names no scheme, or the TE or TR is shorter than the readout takes.
 
+    Notes
+    -----
+    ``elliptical_sampling``: the calibration region is acquired whole either way.
+
+    ``wave``: with wave-encoding gradients the calibration region is acquired again
+    first without them, marked ``REF``, and no wave-encoded view is marked ``IMA``.
+
+    ``sampling``: the variable-density Poisson-disc draw serves compressed sensing and
+    is seeded with 0, so a protocol always plays the same views. ``caipi_shift`` applies
+    to the lattice only.
+
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -168,14 +178,12 @@ def gre3d(
     >>> seq.definitions["Matrix"], seq.definitions["Name"]
     ([32.0, 16.0, 4.0], 'gre_3d')
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
-    if excitation not in sequences.EXCITATIONS:
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
@@ -188,8 +196,10 @@ def gre3d(
         raise ValueError(f"ry and rz must be at least 1, got {ry} and {rz}")
     if not 0 <= caipi_shift < rz:
         raise ValueError(f"caipi_shift must lie in [0, {rz}), got {caipi_shift}")
-    if sampling not in SAMPLINGS:
-        raise ValueError(f"sampling must be one of {SAMPLINGS}, got {sampling!r}")
+    if sampling not in tuple(Sampling):
+        raise ValueError(
+            f"sampling must be one of {[member.value for member in Sampling]}, got {sampling!r}"
+        )
 
     fov = (fov_x, fov_y, fov_z)
     matrix = (n_x, n_y, n_z)
@@ -236,14 +246,11 @@ def gre3d(
     calibration = set(calibrating)
     # A wave-encoded view calibrates nothing, so with the wave on the
     # calibration region is acquired again wave-free ahead of the scan.
-    waves = [
-        gradient
-        for gradient in (
-            getattr(ro, "gy_wave", None),
-            getattr(ro, "gz_wave", None),
-        )
-        if gradient is not None
-    ]
+    waves = []
+    for name in ("gy_wave", "gz_wave"):
+        gradient = getattr(ro, name, None)
+        if gradient is not None:
+            waves.append(gradient)
     no_waves = [pp.scale_grad(g, 0.0) for g in waves]
     reference_views = views[: len(calibration)] if waves else []
     repetition_time = ro.duration
@@ -278,14 +285,20 @@ def gre3d(
             label_events = labels(LIN=line, PAR=partition, **flags, ONCE=0)
         played_waves = no_waves if reference else waves
 
-        seq.add_block(rf, *([] if gz is None else [gz]), *label_events)
+        excitation_events = [rf]
+        if gz is not None:
+            excitation_events.append(gz)
+        seq.add_block(*excitation_events, *label_events)
         wait_te = getattr(ro, "wait_te", None)
         if wait_te is not None:
             seq.add_block(wait_te)
         seq.add_block(
             ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), pp.scale_grad(ro.gz_pre, kz)
         )
-        seq.add_block(ro.gx, *played_waves, *([] if view is None else [ro.adc]))
+        readout_events = [ro.gx, *played_waves]
+        if view is not None:
+            readout_events.append(ro.adc)
+        seq.add_block(*readout_events)
         seq.add_block(
             ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky), pp.scale_grad(ro.gz_rew, kz)
         )
@@ -295,9 +308,8 @@ def gre3d(
 
     played = [None] * n_dummy + reference_views + list(views)
     is_reference = [False] * len(played)
-    is_reference[n_dummy : n_dummy + len(reference_views)] = [True] * len(
-        reference_views
-    )
+    for i in range(n_dummy, n_dummy + len(reference_views)):
+        is_reference[i] = True
     phases = pp.make_rf_spoiling_schedule(
         len(played), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
     )

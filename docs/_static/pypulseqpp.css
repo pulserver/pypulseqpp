@@ -46,11 +46,16 @@ div.highlight-text .copybtn {
   opacity: 1;
 }
 
-/* Body text is justified, on every page and in the gallery's text cells. */
-.bd-article p,
-.bd-article li {
+/* Body paragraphs are justified, on every page and in the gallery's text
+   cells; list items stay left-aligned so a short bullet does not stretch. */
+.bd-article p {
   text-align: justify;
   hyphens: auto;
+}
+.bd-article li,
+.bd-article li p {
+  text-align: left;
+  hyphens: manual;
 }
 
 /* Table cells are too narrow to justify. */
@@ -73,4 +78,14 @@ div.highlight-text .copybtn {
 }
 .bd-article .capabilities li > p {
   text-align: left;
+}
+
+.bd-article table p,
+.bd-article figcaption p,
+.bd-article .caption-text,
+.bd-article .math,
+.bd-article .admonition-title,
+.bd-article dt {
+  text-align: left;
+  hyphens: manual;
 }

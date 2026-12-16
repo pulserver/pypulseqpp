@@ -9,6 +9,13 @@ spoiling and quadratic RF/receiver phase cycling suppress coherent residual
 transverse magnetisation. TR, flip angle, and TE determine the T1 and T2*
 weighting. This sequence is used for high-resolution T1-weighted structural
 imaging.
+
+**Learning objectives**
+
+- Design a fully sampled 3D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
 """
 
 # sphinx_gallery_start_ignore

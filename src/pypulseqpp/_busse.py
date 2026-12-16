@@ -205,3 +205,90 @@ def _make_busse_schedules(lengths, controls_deg, centre, decay):
             "The prescribed Busse controls do not give a feasible refocusing train"
         ) from error
     return np.deg2rad(angles)
+
+
+def select_busse_centre_echo(
+    length: int,
+    effective_te: float,
+    echo_spacing: float,
+    first_echo_time: float,
+    *,
+    minimum_flip_angle: float = np.deg2rad(25.0),
+    centre_flip_angle: float = np.deg2rad(70.0),
+    maximum_flip_angle: float = np.deg2rad(120.0),
+    startup_echoes: int = 6,
+    initial_decay: float = 1.3,
+) -> int:
+    """Return the acquired echo whose contrast-equivalent TE is nearest ``effective_te``.
+
+    Each candidate centre gets its own prescribed train, designed with
+    ``blochsim.trains.busse_centre_echo``, so the centre-angle control follows
+    the echo chosen. The contrast-equivalent TE is that of relaxation-free
+    CPMG EPG at T1/T2 of 1.0/0.1 s, as :func:`calc_fse_effective_te` reports.
+    Of two echoes equally near, the earlier is returned.
+
+    Parameters
+    ----------
+    length : int
+        Total number of refocusing pulses, including startup pulses.
+    effective_te : float
+        Requested contrast-equivalent TE (s).
+    echo_spacing : float
+        Echo spacing (s).
+    first_echo_time : float
+        Time of the first echo (s).
+    minimum_flip_angle : float, default=np.deg2rad(25.0)
+        Minimum actual refocusing angle (rad).
+    centre_flip_angle : float, default=np.deg2rad(70.0)
+        Actual refocusing angle at the chosen echo (rad).
+    maximum_flip_angle : float, default=np.deg2rad(120.0)
+        Actual first and final refocusing angle (rad).
+    startup_echoes : int, default=6
+        Leading unacquired pulses.
+    initial_decay : float, default=1.3
+        Initial exponential time constant (echoes).
+
+    Returns
+    -------
+    int
+        Zero-based acquired echo index, counted after the startup pulses.
+
+    Raises
+    ------
+    ValueError
+        If ``effective_te`` is not positive and finite, or no echo gives a
+        feasible train.
+    ImportError
+        If blochsim is not installed.
+
+    See Also
+    --------
+    make_busse_schedule : the train designed with the echo returned here.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> centre = pp.select_busse_centre_echo(
+    ...     26, 0.056, 5e-3, 5e-3, startup_echoes=6
+    ... )
+    >>> 0 <= centre < 20
+    True
+    """
+    from ._fse_contrast import _select_busse_centre
+
+    startup = _integer(startup_echoes, "startup_echoes")
+    controls = np.rad2deg([minimum_flip_angle, centre_flip_angle, maximum_flip_angle])
+    acquired = _integer(length, "length") - startup
+    return int(
+        _select_busse_centre(
+            acquired,
+            acquired,
+            startup,
+            controls,
+            controls,
+            float(initial_decay),
+            echo_spacing,
+            first_echo_time,
+            effective_te,
+        )
+    )

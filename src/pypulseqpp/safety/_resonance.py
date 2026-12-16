@@ -29,6 +29,13 @@ class ForbiddenBand(NamedTuple):
     tolerance : float
         Largest amplitude allowed inside the band (mT/m); 0 where the table
         states none.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> band = pp.safety.ForbiddenBand(axis="y", f_min=1000.0, f_max=1200.0, tolerance=5.0)
+    >>> band.f_max - band.f_min
+    200.0
     """
 
     axis: str | None
@@ -41,7 +48,7 @@ _AXES = {"x": 0, "y": 1, "z": 2, "gx": 0, "gy": 1, "gz": 2}
 
 
 def read_forbidden_bands(path: str | os.PathLike) -> list[ForbiddenBand]:
-    """Read forbidden bands from a Siemens ``.asc`` hardware description.
+    r"""Read forbidden bands from a Siemens ``.asc`` hardware description.
 
     The file is read with upstream PyPulseq's ``readasc``. Its acoustic
     resonances are a centre and a bandwidth, with no axis and no tolerance, so
@@ -64,6 +71,15 @@ def read_forbidden_bands(path: str | os.PathLike) -> list[ForbiddenBand]:
     ------
     ValueError
         If the file is not a ``.asc`` file.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"
+    >>> _ = path.write_text("aflGCAcousticResonanceFrequency[0] = 590.0\naflGCAcousticResonanceBandwidth[0] = 100.0\n")
+    >>> [(band.f_min, band.f_max) for band in pp.safety.read_forbidden_bands(path)]
+    [(540.0, 640.0)]
     """
     path = Path(path)
     if path.suffix.lower() != ".asc":
@@ -164,9 +180,8 @@ def mech_resonance_spectrum(
     Returns
     -------
     SimpleNamespace
-        ``frequency`` (Hz), one per bin; ``amplitude``, ``(3, bins)`` in mT/m
-        for x, y and z; ``axes``, the names in that order; ``window``,
-        ``window_start`` (s), ``window_width`` (s) and ``frequency_step`` (Hz).
+        ``frequency`` (Hz), ``amplitude`` ``(3, bins)`` (mT/m), ``axes`` and the window
+        settings.
 
     Raises
     ------
@@ -174,6 +189,23 @@ def mech_resonance_spectrum(
         If ``window_width`` or ``stride`` is not positive,
         ``frequency_oversampling`` is below 1, ``window`` is negative, or the
         sequence has no window of that index.
+
+    Notes
+    -----
+    Return value: ``axes`` names x, y and z in order; the window settings
+    are ``window``, ``window_start`` (s), ``window_width`` (s) and ``frequency_step``
+    (Hz).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> spectrum = pp.safety.mech_resonance_spectrum(seq, window_width=0.01)
+    >>> sorted(vars(spectrum))[:3]
+    ['amplitude', 'axes', 'frequency']
     """
     if window_width <= 0.0:
         raise ValueError("window_width must be positive")
@@ -245,19 +277,13 @@ def check_mech_resonance(
     min_threshold : float, default=10.0
         Threshold (mT/m) for a band whose tolerance is 0.
     tolerance_limits : {"line", "gradient"}, default="line"
-        What a positive tolerance limits. ``"line"``: the amplitude of any
-        line inside the band. ``"gradient"``: the gradient amplitude on the
-        guarded axis, as echo-spacing lockout tables state it; a window then
-        violates the band when the band holds a line above ``min_line`` and
-        the axis's gradient over the window exceeds the tolerance.
+        What a positive tolerance limits.
     min_line : float, default=6.0
         Line amplitude (mT/m) a band with ``tolerance_limits="gradient"``
         must hold before its tolerance is compared with the gradient.
     reread : bool, default=True
-        Read each window that exceeds a band again over a window four times
-        longer, centred on it. The excess is leakage, and no violation, when
-        the strongest line there lies outside the band and keeps 80 % of the
-        amplitude it read at.
+        Read each window that exceeds a band again over a window four times longer,
+        centred on it.
     rotation : array_like, default=None
         3x3 prescription rotation from logical to physical axes, applied after
         each block's own rotation; identity (axial) by default.
@@ -269,20 +295,7 @@ def check_mech_resonance(
     is_ok : bool
         True when no window exceeds any band's threshold.
     report : SimpleNamespace
-        ``window_width``, ``stride`` (as sampled, s), ``frequency_step`` (Hz),
-        ``windows``, the FFT ``backend`` :func:`mech_resonance_spectrum`
-        transforms with, and ``bands``: one entry per band, in
-        the order given, with the band's ``axis`` (None for every axis),
-        ``f_min``, ``f_max``, ``tolerance`` and applied ``threshold`` (mT/m);
-        the band's worst window, its strongest violating one when any violates
-        and its strongest reading otherwise: its ``peak`` amplitude (mT/m), on
-        ``peak_axis`` at ``frequency``, in the
-        0-based ``window`` starting at ``window_start`` (s), with that axis's
-        largest ``gradient`` magnitude over the window (mT/m); ``violations``,
-        the windows violating the band on any guarded axis; ``leakage``, the
-        exceeding windows the longer read put down to a line outside the
-        band, counted per axis; and ``axes``, the same reading for each
-        guarded axis on its own.
+        Spectrogram settings and one reading per band; fields in Notes.
 
     Raises
     ------
@@ -314,6 +327,41 @@ def check_mech_resonance(
 
     The FFT is MKL's when the ``mkl`` package is installed, and pocketfft
     otherwise.
+
+    ``tolerance_limits``: ``"line"``: the amplitude of any line inside the band.
+    ``"gradient"``: the gradient amplitude on the guarded axis, as echo-spacing lockout
+    tables state it; a window then violates the band when the band holds a line above
+    ``min_line`` and the axis's gradient over the window exceeds the tolerance.
+
+    ``reread``: the excess is leakage, and no violation, when the strongest line there
+    lies outside the band and keeps 80 % of the amplitude it read at.
+
+    ``report``: ``report`` fields: ``window_width``, ``stride`` (as sampled, s),
+    ``frequency_step`` (Hz), ``windows``, the FFT ``backend``
+    :func:`mech_resonance_spectrum` transforms with, and ``bands``, one entry per band
+    in the order given. A band entry holds ``axis`` (None for every axis), ``f_min``,
+    ``f_max``, ``tolerance`` and applied ``threshold`` (mT/m); the reading of its worst
+    window (its strongest violating one when any violates, its strongest otherwise):
+    ``peak`` amplitude (mT/m) on ``peak_axis`` at ``frequency``, in the 0-based
+    ``window`` starting at ``window_start`` (s), with that axis's largest ``gradient``
+    magnitude over the window (mT/m); ``violations``, the windows violating the band on
+    any guarded axis; ``leakage``, the exceeding windows the longer read put down to a
+    line outside the band, per axis; and ``axes``, the same reading for each guarded
+    axis on its own.
+
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))
+    >>> bands = [pp.safety.ForbiddenBand(axis="x", f_min=1000.0, f_max=1200.0, tolerance=0.0)]
+    >>> ok, report = pp.safety.check_mech_resonance(seq, bands, window_width=0.01)
+    >>> bool(ok)
+    True
     """
     if isinstance(bands, (str, os.PathLike)):
         bands = read_forbidden_bands(bands)

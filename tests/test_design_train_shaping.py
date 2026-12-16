@@ -11,6 +11,7 @@ import pytest
 import pypulseqpp as pp
 from pypulseqpp import safety
 from pypulseqpp import sequences as design
+from pypulseqpp.safety import _shaping
 
 MODEL = safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0, alpha=0.333)
 PNS_LIMIT = 0.8
@@ -99,7 +100,7 @@ def test_an_echo_spacing_in_a_band_lengthens_until_the_read_gradient_clears_it(
         with_safety(system, forbidden_bands=(band(f - 100.0, f + 100.0),)), flyback
     )
     assert shaped.esp > plain.esp
-    assert 1.0 / (cycle * shaped.esp) <= f - 100.0 - safety.BAND_MARGIN_HZ + 1e-6
+    assert 1.0 / (cycle * shaped.esp) <= f - 100.0 - _shaping.BAND_MARGIN_HZ + 1e-6
 
 
 def test_the_read_train_is_held_under_the_nerve_target_while_the_prewinder_keeps_full_slew(
@@ -172,7 +173,7 @@ def test_an_spsp_design_whose_train_lies_in_a_band_is_passed_over_for_the_next(
 
 
 def test_a_wave_under_a_nerve_model_lowers_its_amplitude_and_keeps_its_cycles(system):
-    from pypulseqpp.sequences.readout._common import make_wave
+    from pypulseqpp.sequences._readout._common import make_wave
 
     def wave(limits):
         return make_wave(limits, 10e-3, 8, 0.03, sine="y", cosine="z", delay=0.0)

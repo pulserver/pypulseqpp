@@ -54,9 +54,17 @@ def band_centres(count, centre, width):
 @pytest.mark.parametrize("subslice", [0, 2])
 def test_the_b1_gslider_pulse_puts_its_phase_on_one_sub_band(subslice):
     arguments = {"passband_center": 1.0, "passband_width": 0.8, "system": SYSTEM}
-    encoded = pp.make_b1_gslider_pulse(np.pi / 2, AMPLITUDE, 4, subslice, **arguments)
-    plain = pp.make_b1_gslider_pulse(
-        np.pi / 2, AMPLITUDE, 4, subslice, subslice_phase=0.0, **arguments
+    encoded = pp.make_gslider_pulse(
+        np.pi / 2, 4, subslice, selection="b1", amplitude=AMPLITUDE, **arguments
+    )
+    plain = pp.make_gslider_pulse(
+        np.pi / 2,
+        4,
+        subslice,
+        selection="b1",
+        amplitude=AMPLITUDE,
+        subslice_phase=0.0,
+        **arguments,
     )
     centres = band_centres(4, 1.0, 0.8)
     turned = np.angle(transverse_at(encoded, centres) / transverse_at(plain, centres))
@@ -67,8 +75,12 @@ def test_the_b1_gslider_pulse_puts_its_phase_on_one_sub_band(subslice):
 @pytest.mark.parametrize("row", [1, 2, 3])
 def test_the_b1_hadamard_pulse_signs_its_sub_bands_by_its_row(row):
     arguments = {"passband_center": 1.0, "passband_width": 1.0, "system": SYSTEM}
-    encoded = pp.make_b1_hadamard_pulse(np.pi / 2, AMPLITUDE, 4, row, **arguments)
-    plain = pp.make_b1_hadamard_pulse(np.pi / 2, AMPLITUDE, 4, 0, **arguments)
+    encoded = pp.make_hadamard_pulse(
+        np.pi / 2, 4, row, selection="b1", amplitude=AMPLITUDE, **arguments
+    )
+    plain = pp.make_hadamard_pulse(
+        np.pi / 2, 4, 0, selection="b1", amplitude=AMPLITUDE, **arguments
+    )
     centres = band_centres(4, 1.0, 1.0)
     ratio = transverse_at(encoded, centres) / transverse_at(plain, centres)
     # Each sub-band carries its row's sign, to within the transitions' leakage.

@@ -15,20 +15,8 @@ import inspect as _inspect
 from types import ModuleType as _ModuleType
 from typing import Any
 
-from ._labels import Labels
-from ._module import SequenceModule, record_modules
-from ._parameters import ProtocolParameter, parameters
-from ._prescan import GAIN_CALIBRATION_DURATION, gain_calibration_readouts
-from ._steady import (
-    STEADY_STATE_B1,
-    STEADY_STATE_BALANCED_T1_S,
-    STEADY_STATE_T1_S,
-    STEADY_STATE_T2_S,
-    steady_state_dummies,
-)
-from ._write import duration, write
-from .excitation import (
-    EXCITATIONS,
+from ._excitation import (
+    Excitation,
     FrequencySelectiveExcitation,
     MultibandExcitation,
     NonSelectiveExcitation,
@@ -41,11 +29,11 @@ from .excitation import (
     SpspExcitation,
     make_excitation,
 )
-from .preparation import (
-    FAT_INVERSION_BANDWIDTH_PPM,
-    FAT_SAT_BANDWIDTH_PPM,
-    FAT_SAT_MIN_BANDWIDTH_PPM,
-    FAT_T1_S,
+from ._labels import Labels
+from ._module import SequenceModule, record_modules
+from ._parameters import ProtocolParameter, protocol_parameters
+from ._preparation import (
+    FAT_SHIFT_PPM,
     BlochSiegertPreparation,
     DiffusionPreparation,
     FatInversion,
@@ -62,7 +50,8 @@ from .preparation import (
     fat_null_inversion_time,
     spatial_saturations,
 )
-from .readout import (
+from ._prescan import NOISE_READOUTS, gain_calibration_readouts, noise_scan
+from ._readout import (
     Arbitrary,
     BssfpReadout2D,
     BssfpReadout3D,
@@ -90,6 +79,8 @@ from .readout import (
     SpiralStackReadout,
     ZteReadout,
 )
+from ._steady import steady_state_dummies
+from ._write import chain_duration
 
 #: Modules built around one RF pulse and its selection gradients, if any.
 EXCITATION = (
@@ -101,7 +92,7 @@ EXCITATION = (
     "SpatialSelective2DExcitation",
     "SpatialSelectiveExcitation",
     "SpatialSelectiveRefocusing",
-    "EXCITATIONS",
+    "Excitation",
     "SpspExcitation",
 )
 
@@ -109,10 +100,7 @@ EXCITATION = (
 PREPARATION = (
     "BlochSiegertPreparation",
     "DiffusionPreparation",
-    "FAT_INVERSION_BANDWIDTH_PPM",
-    "FAT_SAT_BANDWIDTH_PPM",
-    "FAT_SAT_MIN_BANDWIDTH_PPM",
-    "FAT_T1_S",
+    "FAT_SHIFT_PPM",
     "FatInversion",
     "FatSaturation",
     "diffusion_pair_b_value",
@@ -122,10 +110,6 @@ PREPARATION = (
     "InversionPreparation",
     "MtPreparation",
     "OffResonanceSaturation",
-    "STEADY_STATE_B1",
-    "STEADY_STATE_BALANCED_T1_S",
-    "STEADY_STATE_T1_S",
-    "STEADY_STATE_T2_S",
     "SpatialSaturation",
     "spatial_saturations",
     "steady_state_dummies",
@@ -168,7 +152,7 @@ TRAJECTORIES = ("Arbitrary", "NonCartesianGradient", "Rosette", "Spiral")
 #: Base classes, for a family this package does not ship, and the chooser a
 #: volumetric prescription selects its excitation with.
 BASES = (
-    "EXCITATIONS",
+    "Excitation",
     "RfModule",
     "SequenceModule",
     "make_excitation",
@@ -189,12 +173,12 @@ __all__ = sorted(
         *BASES,
         *ZOO,
         "Labels",
+        "NOISE_READOUTS",
         "ProtocolParameter",
-        "duration",
-        "GAIN_CALIBRATION_DURATION",
+        "chain_duration",
         "gain_calibration_readouts",
-        "parameters",
-        "write",
+        "noise_scan",
+        "protocol_parameters",
     }
 )
 

@@ -12,12 +12,25 @@ from typing import Any
 
 from pypulseqpp._prescription import accepts_none, documented, scalar
 
-__all__ = ["ProtocolParameter", "parameters"]
+__all__ = ["ProtocolParameter", "protocol_parameters"]
 
 
 @dataclass(frozen=True)
 class ProtocolParameter:
-    """One protocol parameter, as a sequence function declares and documents it."""
+    """One protocol parameter, as a sequence function declares and documents it.
+
+    Parameters
+    ----------
+    name, type, default, optional, unit, choices, description
+        The fields described below, as :func:`protocol_parameters` fills them.
+
+    Examples
+    --------
+    >>> from pypulseqpp import sequences
+    >>> parameters = sequences.protocol_parameters(sequences.gre2D_sequence)
+    >>> parameters["n_x"].name
+    'n_x'
+    """
 
     #: The keyword the sequence function takes.
     name: str
@@ -62,7 +75,7 @@ def _prescribed(function: Callable[..., Any]) -> dict[str, inspect.Parameter]:
     }
 
 
-def parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
+def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
     """Return the protocol parameters of a sequence function.
 
     The protocol is every parameter after the first, which is ``system``. Its
@@ -93,7 +106,7 @@ def parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
     ...     n : int, default=64
     ...         Matrix size.
     ...     '''
-    >>> protocol = sequences.parameters(gre)
+    >>> protocol = sequences.protocol_parameters(gre)
     >>> list(protocol), protocol["te"].unit, protocol["te"].optional
     (['te', 'n'], 's', True)
     """

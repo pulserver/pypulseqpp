@@ -164,7 +164,7 @@ its unit, choices and description from the NumPy-style Parameters section. The
 unit is the parenthesised group in the first sentence of a description,
 `Echo time (s).`, and the choices of a string parameter are the values its
 documented type lists in braces. An annotation that admits `None` leaves the
-value to the design. {func}`~pypulseqpp.sequences.parameters` returns one
+value to the design. {func}`~pypulseqpp.sequences.protocol_parameters` returns one
 {class}`~pypulseqpp.sequences.ProtocolParameter` per keyword parameter, in
 signature order, which is what a protocol editor presents.
 
@@ -172,7 +172,7 @@ signature order, which is what a protocol editor presents.
 keyword parameter and takes its help text from the first sentence of the
 parameter's description. The limit options `--max-grad-mtm` (mT/m) and
 `--max-slew-tm-s` (T/m/s) build the `Opts` passed as `system`, and the result
-is written with {func}`~pypulseqpp.sequences.write`.
+is written with {func}`~pypulseqpp.io.write`.
 
 (encoding-labels)=
 
@@ -192,7 +192,7 @@ order rather than reconstructing it from the prescription.
 ### Prescans and chains
 
 A prescan is a sequence played before the main sequence, such as a calibration
-acquisition. {func}`~pypulseqpp.sequences.write` writes the list as separate
+acquisition. {func}`~pypulseqpp.io.write` writes the list as separate
 files: the first at the given path, and each later one beside it as
 `<stem>_<Name>.seq`, where `Name` is the sequence's `Name` definition, or its
 position in the list, counted from 0 at the first, when it has none. A later
@@ -201,7 +201,7 @@ file whose name an earlier file has taken is written as
 file but the last names the next with `NextSequence`. The chain represents one
 acquisition while each file keeps one period for
 {meth}`~pypulseqpp.Sequence.repetition` and the analyses that use it.
-{func}`~pypulseqpp.sequences.duration` is the sum of the durations of the
+{func}`~pypulseqpp.sequences.chain_duration` is the sum of the durations of the
 sequences in the chain.
 
 ### Prescription checks

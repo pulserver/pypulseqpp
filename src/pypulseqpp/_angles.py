@@ -53,9 +53,8 @@ def calc_golden_angles(n: int, *, full_circle: bool = False) -> np.ndarray:
     n : int
         Number of angles.
     full_circle : bool, default=False
-        ``False`` selects the ``pi``-periodic radial/blade increment
-        ``pi / phi``; ``True`` selects the full-turn spiral increment
-        ``2 * pi / phi**2``.
+        ``False`` selects the ``pi``-periodic radial/blade increment ``pi / phi``;
+        ``True`` selects the full-turn spiral increment ``2 * pi / phi**2``.
 
     Returns
     -------
@@ -306,27 +305,10 @@ def calc_projection_shell(
     n_shots : int, default=1
         Number of rotated replays of the base shell, at least one.
     scheme : {'spiral', 'quiet', 'meridian'}, default='spiral'
-        ``'spiral'`` winds pole to pole across equal-area rings, so the shell
-        alone is already near-uniform. ``'quiet'`` keeps the spiral's rings and
-        the directions the shots sample on them, but moves each ring's spoke by
-        whole shot turns to the one nearest its predecessor: the shell becomes
-        a near-meridian whose steps are about one ring gap, instead of a
-        stride across many rings' worth of azimuth. ``'meridian'`` is a half
-        great circle in the x-z plane at equal polar steps, which is simpler
-        and oversamples the poles.
+        ``'spiral'`` winds pole to pole across equal-area rings, so the shell alone is
+        already near-uniform.
     ordering : {'sequential', 'golden', 'raga'}, default='sequential'
-        Order of the shots. ``'sequential'`` turns each shot ``2*pi/n_shots``
-        past the one before. ``'golden'`` plays the same set of turns with
-        shot ``j`` on the grid turn ranked as ``frac(j / (phi + tiny_index -
-        1))``, so the first shots, or any run of consecutive ones, spread
-        near-uniformly in azimuth. ``'raga'`` is the rational approximation
-        of the same golden step, as in :func:`calc_raga_angles`: ``n_shots``
-        must be a generalized Fibonacci number of ``tiny_index`` (see
-        :func:`calc_raga_size`), the grid is visited in steps of the preceding
-        Fibonacci number, and the order is cyclic, so a run of consecutive
-        shots that wraps past the last one into a repetition of the set is as
-        uniform as any other. On such an ``n_shots`` the first pass is the
-        ``'golden'`` order.
+        Order of the shots.
     tiny_index : int, default=1
         Tiny-golden index ``N`` of the golden step: 1 is the golden ratio,
         larger indices turn consecutive shots by less.
@@ -336,10 +318,8 @@ def calc_projection_shell(
     directions : numpy.ndarray
         Unit spoke directions of the base shell, shape ``(n_views, 3)``.
     rotations : numpy.ndarray
-        Rotation matrices, shape ``(n_shots, 3, 3)``, in play order:
-        rotations about the z axis by ``2*pi*k/n_shots``, each ``k`` in
-        ``0..n_shots-1`` once. Each maps the whole base shell to the
-        directions that shot samples.
+        Rotation matrices, shape ``(n_shots, 3, 3)``, in play order: rotations about the
+        z axis by ``2*pi*k/n_shots``, each ``k`` in ``0..n_shots-1`` once.
 
     Raises
     ------
@@ -347,6 +327,28 @@ def calc_projection_shell(
         If ``n_views`` is below 3, ``n_shots`` is below 1, ``scheme`` or
         ``ordering`` is unknown, or ``ordering`` is ``'raga'`` and ``n_shots``
         is not a generalized Fibonacci number of ``tiny_index``.
+
+    Notes
+    -----
+    ``scheme``: ``'quiet'`` keeps the spiral's rings and the directions the shots sample
+    on them, but moves each ring's spoke by whole shot turns to the one nearest its
+    predecessor: the shell becomes a near-meridian whose steps are about one ring gap,
+    instead of a stride across many rings' worth of azimuth. ``'meridian'`` is a half
+    great circle in the x-z plane at equal polar steps, which is simpler and oversamples
+    the poles.
+
+    ``ordering``: ``'sequential'`` turns each shot ``2*pi/n_shots`` past the one before.
+    ``'golden'`` plays the same set of turns with shot ``j`` on the grid turn ranked as
+    ``frac(j / (phi + tiny_index - 1))``, so the first shots, or any run of consecutive
+    ones, spread near-uniformly in azimuth. ``'raga'`` is the rational approximation of
+    the same golden step, as in :func:`calc_raga_angles`: ``n_shots`` must be a
+    generalized Fibonacci number of ``tiny_index`` (see :func:`calc_raga_size`), the
+    grid is visited in steps of the preceding Fibonacci number, and the order is cyclic,
+    so a run of consecutive shots that wraps past the last one into a repetition of the
+    set is as uniform as any other. On such an ``n_shots`` the first pass is the
+    ``'golden'`` order.
+
+    ``rotations``: each maps the whole base shell to the directions that shot samples.
 
     Examples
     --------

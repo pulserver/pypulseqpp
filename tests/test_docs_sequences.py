@@ -64,13 +64,11 @@ def test_built_in_sequence_galleries_defer_constraint_checks_to_safety_example()
         assert "safety_table(" not in source, script
 
 
-def test_fast_spin_echo_modes_have_separate_scientific_examples():
-    """Fixed, adaptive, and shuffled FSE acquisitions have focused pages."""
+def test_fast_spin_echo_has_one_scientific_example():
+    """The FSE acquisition has a focused page."""
     directory = GALLERY / "13-fast-spin-echo"
     assert {path.name for path in directory.glob("*.py")} == {
         "fse3D_sequence.py",
-        "fse3D_adaptive.py",
-        "fse3D_shuffling.py",
     }
 
 

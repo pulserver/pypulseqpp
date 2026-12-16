@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sys
+from enum import Enum
 
 import numpy as np
 
@@ -12,11 +13,15 @@ from pypulseqpp import cli, sequences
 
 #: The cardiac gating modes ``gating`` selects from.
 GATINGS = ("none", "retrospective", "prospective")
-#: The phase-encode orders of a free-running series ``ordering`` selects from.
-ORDERINGS = ("sequential", "golden", "interleaved")
-#: The golden ratio, whose fractional multiples order the lines of a
-#: ``golden`` free-running series.
-GOLDEN_RATIO = (1.0 + 5.0**0.5) / 2.0
+
+
+class Ordering(str, Enum):
+    """The phase-encode orders of a free-running series ``ordering`` selects from."""
+
+    SEQUENTIAL = "sequential"
+    GOLDEN = "golden"
+    INTERLEAVED = "interleaved"
+
 
 NAME = "bssfp_2d"
 MAX_GRAD = 80.0
@@ -36,6 +41,8 @@ TIME_BW_PRODUCT = 2.0
 CATALYST_RAMP = 20
 #: Distance from the balanced steady state the default dummies leave.
 STEADY_STATE_TOLERANCE = 0.05
+#: T2 (s) of the tissue whose balanced steady state the default dummies reach.
+BALANCED_T2_S = 0.1
 #: Physiological signal a prospective heartbeat waits for unless
 #: ``trigger_channel`` names another.
 TRIGGER_CHANNEL = "physio1"
@@ -94,36 +101,6 @@ def prospective_starts(
         starts.append(start)
         taken = start + n_phases * views
     return starts
-
-
-def golden_order(n_lines: int) -> list[int]:
-    """Return the order in which a ``golden`` free-running frame visits its ``n_lines`` lines.
-
-    Readout ``k`` of a frame acquires the line whose rank among the
-    fractional parts of ``k / GOLDEN_RATIO``, ``k = 0 .. n_lines - 1``, is
-    the fractional part of its own. Every line is acquired once a frame, and
-    any run of consecutive readouts, across frames as well, covers the
-    phase-encode extent close to uniformly, so a real-time reconstruction may
-    take a window of any length from anywhere in the series.
-
-    Parameters
-    ----------
-    n_lines : int
-        Lines of a frame.
-
-    Returns
-    -------
-    list of int
-        For each readout of a frame, the index of its line among the
-        frame's lines in k-space order.
-
-    Examples
-    --------
-    >>> golden_order(8)
-    [0, 5, 2, 7, 4, 1, 6, 3]
-    """
-    positions = (np.arange(n_lines) / GOLDEN_RATIO) % 1.0
-    return np.argsort(np.argsort(positions, kind="stable"), kind="stable").tolist()
 
 
 def triggered_starts(
@@ -231,7 +208,7 @@ def bssfp2d(
     respiratory trigger is used this way, one segment per breath. A slice
     held in one heartbeat is a triggered single shot. Under ``golden``
     ordering, a free-running series visits every line of the full grid once
-    a frame in the order of :func:`golden_order`, so any window of
+    a frame in the order of :func:`~pypulseqpp.make_loop_order`, ``'golden'``, so any window of
     consecutive readouts is an undersampled frame with no calibration lines,
     for a real-time reconstruction or a binning by a recorded physiological
     signal. Under ``interleaved`` ordering, the real-time cine of the
@@ -284,53 +261,36 @@ def bssfp2d(
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
     n_phases : int, default=25
-        Frames. Without gating, the times each slice's k-space is acquired
-        back to back, a free-running dynamic series; under ``prospective``
-        gating, the cardiac phases each heartbeat acquires. Unused under
-        ``retrospective`` gating, where the heartbeat sets the cycles.
+        Frames.
     n_dummy : int | None, default=None
-        Repetitions played without acquiring at the start of each slice, the
-        first ``CATALYST_RAMP`` of them its catalyst ramp. ``None`` is as many
-        as bring the balanced steady state within ``STEADY_STATE_TOLERANCE``
-        (:func:`~pypulseqpp.sequences.steady_state_dummies` at
-        :data:`~pypulseqpp.sequences.STEADY_STATE_T2_S`), at most one
-        heartbeat under ``retrospective`` gating, or
-        :data:`PROSPECTIVE_DUMMIES` under ``prospective`` gating.
+        Repetitions played without acquiring at the start of each slice, the first
+        ``CATALYST_RAMP`` of them its catalyst ramp.
     readout_oversampling : float, default=1.0
         Readout oversampling factor, at least one.
     n_acs_y : int, default=24
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     gating : {'none', 'retrospective', 'prospective'}, default='none'
-        No gating; each segment cycled over one heartbeat; or each slice
-        triggered once and every nominal heartbeat acquired once per cardiac
-        phase.
+        No gating; each segment cycled over one heartbeat; or each slice triggered once
+        and every nominal heartbeat acquired once per cardiac phase.
     heart_rate_bpm : float, default=60.0
         Nominal heart rate (beats per minute) the segments are timed to.
     views_per_segment : int, default=12
         Phase-encode lines per segment, one segment per heartbeat. Unused
         without gating.
     trigger_delay : float, default=0.0
-        Time from a slice's prospective trigger to its first excitation's
-        place in its first heartbeat, played as repetitions that do not
-        acquire, to the nearest repetition (s).
+        Delay (s) from a slice's trigger to its first excitation, rounded to whole
+        repetitions.
     trigger_window : float, default=0.0
-        Time at the end of each nominal heartbeat left free for the next
-        trigger under ``prospective`` gating (s). Zero triggers each slice
-        once; more triggers every heartbeat.
+        Time at the end of each nominal heartbeat left free for the next trigger under
+        ``prospective`` gating (s).
     trigger_channel : {'physio1', 'physio2'}, default='physio1'
         Physiological signal a prospective trigger waits for.
     ordering : {'sequential', 'golden'}, default='sequential'
-        Phase-encode order of a free-running series: the lines in k-space
-        order, calibration first, once a frame; or every line of the grid in
-        the order of :func:`golden_order`, ``ry`` and ``n_acs_y`` then
-        unused; or the central ``phase_resolution`` of the lines, every
-        ``ry``-th of them a frame, interleaved across ``ry`` frames,
-        ``n_acs_y`` then unused. Unused with gating.
+        Phase-encode order of a free-running series; unused with gating.
     phase_resolution : float, default=1.0
-        Fraction of the phase-encode lines, about the centre, an
-        ``interleaved`` series acquires; the rest of k-space is left
-        empty. Unused with other orderings.
+        Fraction of the phase-encode lines, about the centre, an ``interleaved`` series
+        acquires; the rest of k-space is left empty.
 
     Returns
     -------
@@ -346,6 +306,32 @@ def bssfp2d(
         ``[0.75, 1]``, a count is below one, a prospective heartbeat cannot
         hold its phases, or the TR is shorter than the balanced repetition.
 
+    Notes
+    -----
+    ``n_phases``: without gating, the times each slice's k-space is acquired back to
+    back, a free-running dynamic series; under ``prospective`` gating, the cardiac
+    phases each heartbeat acquires. Unused under ``retrospective`` gating, where the
+    heartbeat sets the cycles.
+
+    ``n_dummy``: ``None`` is as many as bring the balanced steady state within
+    ``STEADY_STATE_TOLERANCE`` (:func:`~pypulseqpp.sequences.steady_state_dummies` at
+    ``BALANCED_T2_S``), at most one heartbeat under ``retrospective`` gating, or
+    :data:`PROSPECTIVE_DUMMIES` under ``prospective`` gating.
+
+    ``trigger_window``: zero triggers each slice once; more triggers every heartbeat.
+
+    ``phase_resolution``: unused with other orderings.
+
+    ``trigger_delay``: it is played as repetitions that do not acquire, in the slice's
+    first heartbeat.
+
+    ``ordering``: ``'sequential'`` reads the lines in k-space order, calibration first,
+    once a frame. ``'golden'`` reads every line of the grid in the order of
+    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused. Otherwise
+    the central ``phase_resolution`` of the lines, every ``ry``-th of them a frame,
+    interleaved across ``ry`` frames, ``n_acs_y`` then unused.
+
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -355,15 +341,15 @@ def bssfp2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if gating not in GATINGS:
         raise ValueError(f"gating must be one of {GATINGS}, got {gating!r}")
-    if ordering not in ORDERINGS:
-        raise ValueError(f"ordering must be one of {ORDERINGS}, got {ordering!r}")
+    if ordering not in tuple(Ordering):
+        raise ValueError(
+            f"ordering must be one of {[member.value for member in Ordering]}, got {ordering!r}"
+        )
     rr = 60.0 / heart_rate_bpm
     if not 0.0 <= trigger_window < rr:
         raise ValueError(
@@ -421,16 +407,15 @@ def bssfp2d(
     # set off a transient in the steady state there.
     nominal = ro.rf.amplitude
     if n_dummy is None:
-        n_dummy = (
-            PROSPECTIVE_DUMMIES
-            if gating == "prospective"
-            else sequences.steady_state_dummies(
+        if gating == "prospective":
+            n_dummy = PROSPECTIVE_DUMMIES
+        else:
+            n_dummy = sequences.steady_state_dummies(
                 ro.tr,
                 flip_angle_deg,
-                t2_s=sequences.STEADY_STATE_T2_S,
+                t2_s=BALANCED_T2_S,
                 tolerance=STEADY_STATE_TOLERANCE,
             )
-        )
         if gating == "retrospective":
             # One heartbeat: the residual approach spreads over every
             # segment and cardiac phase, as in product cine.
@@ -449,21 +434,18 @@ def bssfp2d(
     calibration = set(calibrating)
     if golden:
         lines = sorted(lines)
-        lines = [lines[rank] for rank in golden_order(len(lines))]
+        lines = [lines[rank] for rank in pp.make_loop_order(len(lines), "golden")]
     if interleaved:
         kept = max(ry, round(n_y * phase_resolution))
         first = n_y // 2 - kept // 2
         lines = [line for line in sorted(lines) if first <= line < first + kept]
     # A train is a list of (line, segment, phase) repetitions, line None for
     # one that does not acquire.
-    segments = (
-        [lines]
-        if gating == "none"
-        else [
-            lines[i : i + views_per_segment]
-            for i in range(0, len(lines), views_per_segment)
-        ]
-    )
+    segments = [lines]
+    if gating != "none":
+        segments = []
+        for i in range(0, len(lines), views_per_segment):
+            segments.append(lines[i : i + views_per_segment])
     train = [(None, 0, 0)] * n_dummy
     cycles = max(1, round(rr / (views_per_segment * ro.tr)))
     if gating == "retrospective":
@@ -483,25 +465,27 @@ def bssfp2d(
         openings = {start - lead for start in starts[1:]}
     for s, segment in enumerate(segments):
         if interleaved:
-            train += [
-                (line, 0, f) for f in range(n_phases) for line in segment[f % ry :: ry]
-            ]
+            for f in range(n_phases):
+                for line in segment[f % ry :: ry]:
+                    train.append((line, 0, f))
         elif gating == "none":
             # A free-running series: the frames follow one another with the
             # steady state kept, so no dummies between them.
-            train += [(line, 0, f) for f in range(n_phases) for line in segment]
+            for f in range(n_phases):
+                for line in segment:
+                    train.append((line, 0, f))
         elif gating == "retrospective":
-            train += [(line, s, c) for c in range(cycles) for line in segment]
+            for c in range(cycles):
+                for line in segment:
+                    train.append((line, s, c))
         else:
             acquired = n_phases * len(segment) * ro.tr + trigger_delay
             if s == 0 or retriggered:
                 acquired += n_dummy * ro.tr
             if acquired > rr - trigger_window + 1e-9:
-                window = (
-                    f" less its {trigger_window * 1e3:.0f} ms trigger window"
-                    if retriggered
-                    else ""
-                )
+                window = ""
+                if retriggered:
+                    window = f" less its {trigger_window * 1e3:.0f} ms trigger window"
                 raise ValueError(
                     f"{n_phases} cardiac phases of {len(segment)} lines take "
                     f"{acquired * 1e3:.0f} ms, longer than the "
@@ -511,8 +495,13 @@ def bssfp2d(
             # one to the trigger delay, with repetitions that do not acquire:
             # the slice has one trigger, at its first excitation.
             fill = starts[s] - len(train)
-            train += [(None, s if retriggered else 0, 0)] * fill
-            train += [(line, s, f) for f in range(n_phases) for line in segment]
+            filler_segment = 0
+            if retriggered:
+                filler_segment = s
+            train += [(None, filler_segment, 0)] * fill
+            for f in range(n_phases):
+                for line in segment:
+                    train.append((line, s, f))
     n_segments = len(segments)
     # A free-running series with dummies is a chain of two files per slice:
     # the catalyst and dummies, then the frames.
@@ -530,12 +519,13 @@ def bssfp2d(
 
     def rewind(target: pp.Sequence, ky: float, closes: bool, ends: bool) -> None:
         """Rewind the encode ``ky``; ``closes`` brings the slice axis to rest, ``ends`` marks the train's end."""
-        target.add_block(
-            ro.gx_rew,
-            pp.scale_grad(ro.gy_rew, ky),
-            ro.gz_close if closes and ro.bridged else ro.gz_rew,
-            *(ro.end_labels if ends else []),
-        )
+        gz_rewind = ro.gz_rew
+        if closes and ro.bridged:
+            gz_rewind = ro.gz_close
+        events = [ro.gx_rew, pp.scale_grad(ro.gy_rew, ky), gz_rewind]
+        if ends:
+            events.extend(ro.end_labels)
+        target.add_block(*events)
 
     def repetition(
         target: pp.Sequence,
@@ -562,11 +552,15 @@ def bssfp2d(
         rf.amplitude = nominal * (ramp + 1) / n_ramp if ramp < n_ramp else nominal
         first = shot == 0
         triggered = gating == "prospective" and (first or shot in openings)
-        opening = [
-            *(ro.prep_labels if first else []),
-            *([trigger_event] if triggered else []),
-        ]
-        target.add_block(rf, ro.gz_open if opens and ro.bridged else ro.gz, *opening)
+        opening = []
+        if first:
+            opening.extend(ro.prep_labels)
+        if triggered:
+            opening.append(trigger_event)
+        gz_excite = ro.gz
+        if opens and ro.bridged:
+            gz_excite = ro.gz_open
+        target.add_block(rf, gz_excite, *opening)
         rf.amplitude = nominal
         ky = ky_of(line)
         once = ro.train_labels if first else []
@@ -602,11 +596,9 @@ def bssfp2d(
         for shot, (line, segment, phase) in enumerate(train):
             # The slice opens from rest, chained it rests ahead of every
             # frame as well, and retriggered ahead of every heartbeat.
-            opens = (
-                shot == 0
-                or shot in openings
-                or (chained and shot >= n_dummy and (shot - n_dummy) % len(lines) == 0)
-            )
+            opens = shot == 0 or shot in openings
+            if chained and shot >= n_dummy and (shot - n_dummy) % len(lines) == 0:
+                opens = True
             if shot in openings:
                 opened = shot
             if previous is not None:

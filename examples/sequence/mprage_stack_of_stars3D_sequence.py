@@ -42,28 +42,6 @@ NAVIGATOR_TR = 100e-3
 NAVIGATOR_COUNT = 5
 
 
-def golden_order(n: int) -> list[int]:
-    """Return a play order of ``n`` evenly spread angles whose every prefix is spread too.
-
-    The ``t``-th angle played is the rank of ``t / phi`` (mod 1) among the
-    first ``n`` such values, so the angles played by any time lie close to a
-    golden-angle set and a train binned in time still covers the half turn.
-
-    Parameters
-    ----------
-    n : int
-        Angles to order.
-
-    Returns
-    -------
-    list of int
-        The angle played at each time, as an index into the evenly spread
-        set.
-    """
-    positions = (np.arange(n) * (math.sqrt(5) - 1) / 2) % 1.0
-    return np.argsort(np.argsort(positions, kind="stable"), kind="stable").tolist()
-
-
 def mprage_stack_of_stars3d(
     system: pp.Opts | None = None,
     *,
@@ -94,7 +72,7 @@ def mprage_stack_of_stars3d(
     partition, and a recovery that makes every inversion-to-inversion interval
     the TR. Partitions are played in order. The Nyquist set is ``ceil(pi / 2 *
     n)`` spokes spread evenly over half a turn, and every ``ry``-th of them is
-    played in a golden order (:func:`golden_order`), so a train binned in time
+    played in a golden order (:func:`~pypulseqpp.make_loop_order`, ``'golden'``), so a train binned in time
     still covers the half turn; one spoke waveform serves every repetition,
     turned by a rotation extension. Acquisitions carry the spoke as ``LIN`` and
     the partition as ``PAR``; under partition undersampling the central
@@ -123,9 +101,8 @@ def mprage_stack_of_stars3d(
         Spacing of successive spoke excitations (s). ``None`` is as short
         as the readout admits.
     ti : float | None, default=0.9
-        Inversion time (s), from the inversion pulse's centre to the first
-        spoke's excitation. ``None`` is as short as the inversion module
-        admits.
+        Inversion time (s), from the inversion pulse's centre to the first spoke's
+        excitation.
     tr : float | None, default=8.0
         Inversion-to-inversion interval (s). ``None`` leaves one raster of
         recovery after the train.
@@ -153,9 +130,8 @@ def mprage_stack_of_stars3d(
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     navigator : bool, default=False
-        Play three-plane spiral navigators in the recovery after each
-        shot, as many as it holds up to ``NAVIGATOR_COUNT`` and at least
-        one, which the shortest TR holds.
+        Play three-plane spiral navigators in each shot's recovery, up to
+        ``NAVIGATOR_COUNT``.
 
     Returns
     -------
@@ -170,6 +146,13 @@ def mprage_stack_of_stars3d(
         ``[0.75, 1]``, or the TE, the spacing, the TI or the TR is shorter
         than the shot takes.
 
+    Notes
+    -----
+    ``ti``: ``None`` is as short as the inversion module admits.
+
+    ``navigator``: at least one is played, which the shortest TR holds.
+
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -179,14 +162,12 @@ def mprage_stack_of_stars3d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
-    if excitation not in sequences.EXCITATIONS:
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
+    if excitation not in tuple(sequences.Excitation):
         raise ValueError(
-            f"excitation must be one of {sequences.EXCITATIONS}, got {excitation!r}"
+            f"excitation must be one of {[member.value for member in sequences.Excitation]}, got {excitation!r}"
         )
     if partition_angle_shift not in PARTITION_SHIFTS:
         raise ValueError(
@@ -232,7 +213,7 @@ def mprage_stack_of_stars3d(
     n_nyquist = math.ceil(np.pi / 2 * n)
     span = np.pi
     angles = span * np.arange(0, n_nyquist, ry) / n_nyquist
-    spokes = golden_order(len(angles))
+    spokes = pp.make_loop_order(len(angles), "golden").tolist()
     shift = PARTITION_SHIFTS[partition_angle_shift] * span
     calibrating, imaging = pp.make_cartesian_axis_sampling(
         n_z, rz, n_acs_z, partial_fourier=partial_fourier_z
@@ -254,11 +235,9 @@ def mprage_stack_of_stars3d(
     wait_ti = pp.make_delay(pp.round_to_raster(ti - ti_floor, raster))
     inversion_time = ti_floor + wait_ti.delay
     body = inv.duration + wait_ti.delay + len(spokes) * spacing
-    spiral_navigator = (
-        sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
-        if navigator
-        else None
-    )
+    spiral_navigator = None
+    if navigator:
+        spiral_navigator = sequences.SpiralNavigator(system, navigator_tr=NAVIGATOR_TR)
     if tr is None:
         # The shortest TR holds the shot and, where asked, one navigator.
         tr = body + (spiral_navigator.duration if navigator else 0.0) + raster
@@ -285,11 +264,9 @@ def mprage_stack_of_stars3d(
     repetition_time = body + navigating + wait_recovery.delay
     # After the navigators, the recovery lengthens the delay that ends them,
     # so a shot ends on one pure delay.
-    ending = (
-        spiral_navigator.train(n_navigators, wait_recovery.delay)
-        if n_navigators
-        else [(wait_recovery,)]
-    )
+    ending = [(wait_recovery,)]
+    if n_navigators:
+        ending = spiral_navigator.train(n_navigators, wait_recovery.delay)
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
@@ -330,13 +307,15 @@ def mprage_stack_of_stars3d(
             exc.rf.phase_offset = phase
             ro.adc.phase_offset = phase
             turn = rotation(spoke, z)
-            seq.add_block(exc.rf, *([] if gz is None else [gz]))
+            events = [exc.rf]
+            if gz is not None:
+                events.append(gz)
+            seq.add_block(*events)
             for block in ro.blocks[1:]:
-                events = [
-                    encoded.get(id(event), event)
-                    for event in block
-                    if acquire or event is not ro.adc
-                ]
+                events = []
+                for event in block:
+                    if acquire or event is not ro.adc:
+                        events.append(encoded.get(id(event), event))
                 if acquire and any(event is ro.adc for event in block):
                     events += labels(LIN=spoke)
                 if any(getattr(e, "channel", None) in ("x", "y") for e in events):

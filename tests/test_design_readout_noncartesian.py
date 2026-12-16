@@ -9,7 +9,7 @@ from scipy.spatial.transform import Rotation
 import pypulseqpp as pp
 from pypulseqpp import calc_golden_angles, make_rf_spoiling_schedule
 from pypulseqpp import sequences as design
-from pypulseqpp.sequences.readout import _trajectories as trajectories
+from pypulseqpp.sequences._readout import _trajectories as trajectories
 
 FOV = 0.22
 MATRIX = 128
@@ -717,7 +717,7 @@ def test_the_generic_readout_plays_any_public_planar_interleave(system, family):
 
 
 def test_a_bandwidth_limited_spiral_slows_only_the_stretch_that_would_outrun_its_dwell():
-    from pypulseqpp.sequences.readout._trajectories import Spiral
+    from pypulseqpp.sequences._readout._trajectories import Spiral
 
     system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
     fov, bandwidth = 0.22, 125e3

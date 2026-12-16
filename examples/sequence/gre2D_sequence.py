@@ -122,8 +122,6 @@ def gre2d(
         Echo time (s). ``None`` is as short as the readout admits.
     tr : float | None, default=0.25
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz). What was achieved is the
         readout module's ``bandwidth_hz``.
@@ -145,9 +143,7 @@ def gre2d(
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     sat1_normal_x, sat1_normal_y, sat1_normal_z : float, default=0.0
-        Normal of the first spatial saturation band along the physical
-        gradient axes. Normalised; not the zero vector for a band with a
-        thickness.
+        Normal of the first spatial saturation band along the physical gradient axes.
     sat1_position : float, default=0.0
         Centre of the first band along its normal, from the isocentre (m).
     sat1_thickness : float, default=0.0
@@ -172,6 +168,12 @@ def gre2d(
         below one, a saturation band has a thickness and a zero normal or a
         negative thickness, or the TR cannot hold one slice.
 
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``sat1_normal_x``: normalised; not the zero vector for a band with a thickness.
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -181,11 +183,9 @@ def gre2d(
     >>> seq.definitions["Matrix"], seq.definitions["Name"]
     ([32.0, 16.0, 1.0], 'gre_2d')
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
         ("partial_fourier_y", partial_fourier_y),
@@ -267,19 +267,17 @@ def gre2d(
     raster = system.block_duration_raster
     shot = band_duration + ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
+    packets = pp.make_slice_packets(n_slices, per_packet)
 
     # Every shot closes with a pure delay: one raster, and on the last slice
     # of a packet whatever is left of the TR. Packets of different sizes
     # then differ in a duration, not a definition, so the scan is one
     # repeating shot whatever the slices divide into.
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = tr if tr is not None else max(packet_sizes) * shot
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"the requested TR of {cycle * 1e3:.3f} ms is shorter than the "
@@ -333,7 +331,10 @@ def gre2d(
             seq.add_block(ro.gx_pre, pp.scale_grad(ro.gy_pre, ky))
         else:
             seq.add_block(ro.gx_pre, pp.scale_grad(ro.gy_pre, ky), ro.gz_reph)
-        seq.add_block(ro.gx, *([] if line is None else [ro.adc]))
+        readout_events = [ro.gx]
+        if line is not None:
+            readout_events.append(ro.adc)
+        seq.add_block(*readout_events)
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky))
         seq.add_block(pp.make_delay(quiet + pad))
 

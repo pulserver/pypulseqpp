@@ -114,8 +114,6 @@ def se2d(
         pulse at its midpoint. ``None`` is as short as possible.
     tr : float | None, default=0.5
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
@@ -135,9 +133,7 @@ def se2d(
         Fully sampled calibration lines at the centre of k-space, acquired
         ahead of the rest when ``ry > 1``.
     sat1_normal_x, sat1_normal_y, sat1_normal_z : float, default=0.0
-        Normal of the first spatial saturation band along the physical
-        gradient axes. Normalised; not the zero vector for a band with a
-        thickness.
+        Normal of the first spatial saturation band along the physical gradient axes.
     sat1_position : float, default=0.0
         Centre of the first band along its normal, from the isocentre (m).
     sat1_thickness : float, default=0.0
@@ -163,6 +159,12 @@ def se2d(
         negative thickness, or the TE or TR is shorter than the pulses and
         the readout take.
 
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``sat1_normal_x``: normalised; not the zero vector for a band with a thickness.
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -170,11 +172,9 @@ def se2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     for name, fraction in (
         ("partial_fourier_x", partial_fourier_x),
         ("partial_fourier_y", partial_fourier_y),
@@ -286,14 +286,12 @@ def se2d(
     quiet = pp.calc_duration(ro.wait_tr) if hasattr(ro, "wait_tr") else 0.0
     shot = band_duration + exc.duration + wait + ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packets = pp.make_slice_packets(n_slices, per_packet)
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = tr if tr is not None else max(packet_sizes) * shot
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"TR {cycle * 1e3:.1f} ms is shorter than one repetition takes "
@@ -354,7 +352,10 @@ def se2d(
         if wait_te is not None:
             seq.add_block(wait_te)
         seq.add_block(ro.gx_pre, pp.scale_grad(ro.gy_pre, ky))
-        seq.add_block(ro.gx, *([] if line is None else [ro.adc]))
+        events = [ro.gx]
+        if line is not None:
+            events.append(ro.adc)
+        seq.add_block(*events)
         seq.add_block(ro.gx_spoil, pp.scale_grad(ro.gy_rew, ky))
         seq.add_block(pp.make_delay(quiet + pad))
 

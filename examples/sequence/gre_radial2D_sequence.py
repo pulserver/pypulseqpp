@@ -69,17 +69,13 @@ def gre_radial2d(
         as possible.
     tr : float | None, default=0.02
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one spoke in every ``ry`` of the Nyquist set
         is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first spoke's angle, before each
-        packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first spoke's angle, before each packet.
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
 
@@ -93,6 +89,13 @@ def gre_radial2d(
     ValueError
         If ``ry`` is below one, or the TR cannot hold one slice.
 
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -100,11 +103,9 @@ def gre_radial2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if ry < 1:
         raise ValueError(f"ry must be at least 1, got {ry}")
 
@@ -138,14 +139,12 @@ def gre_radial2d(
     raster = system.block_duration_raster
     shot = ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packets = pp.make_slice_packets(n_slices, per_packet)
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = tr if tr is not None else max(packet_sizes) * shot
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"the requested TR of {cycle * 1e3:.3f} ms is shorter than the "
@@ -183,8 +182,15 @@ def gre_radial2d(
 
         seq.add_block(exc.rf, exc.gz, *label_events)
         for block in ro.blocks[1:]:
-            events = [event for event in block if acquire or event is not ro.adc]
-            if any(getattr(event, "channel", None) in ("x", "y") for event in events):
+            events = []
+            for event in block:
+                if acquire or event is not ro.adc:
+                    events.append(event)
+            in_plane = False
+            for event in events:
+                if getattr(event, "channel", None) in ("x", "y"):
+                    in_plane = True
+            if in_plane:
                 events.append(rotation)
             seq.add_block(*events)
         seq.add_block(pp.make_delay(pad))

@@ -43,7 +43,9 @@ the event records and the point the slice-select rephaser refocuses from. It
 defaults to the magnitude peak of the designed waveform, as
 {func}`~pypulseqpp.calc_rf_center` finds it. A minimum-phase pulse is used at
 `center_pos=1.0`, its own end. The rephaser area follows from the centre, and
-so does the echo time a readout module measures from it.
+so does the echo time a readout module measures from it. The rephaser rule is
+small-tip: at a 90 degree flip a residual phase curvature remains across the
+slice (see the rephasing section of the RF and gradient design explanation).
 
 **Root flipping.** With `root_flip=True` the roots of the SLR beta polynomial
 are flipped to minimise the peak B1 for the same profile magnitude (Sharma,
@@ -110,10 +112,9 @@ magnetisation gains a phase proportional to $B_1^2$ (Khalighi, Rutt and Kerr,
 Magn Reson Med 70:829, 2013); playing the sweep on either side of resonance
 and differencing the phases maps B1. `duration` is rounded to an even number
 of RF samples. The sweep $\gamma B_1 t/k$ must stay below one over half the
-pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. {func}`~pypulseqpp.make_b1_selective_pulse`,
-{func}`~pypulseqpp.make_b1_gslider_pulse` and
-{func}`~pypulseqpp.make_b1_hadamard_pulse` take the amplitude in T and a
-relative passband.
+pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. {func}`~pypulseqpp.make_b1_selective_pulse` and the `selection="b1"` form of
+{func}`~pypulseqpp.make_gslider_pulse` and {func}`~pypulseqpp.make_hadamard_pulse`
+take the amplitude in T and a relative passband.
 
 ## Parallel transmit
 

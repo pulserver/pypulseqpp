@@ -42,17 +42,8 @@ def traj_to_grad(
     time_optimal : bool, default=True
         Re-parameterise the path within the limits rather than differentiate it.
     system : pypulseqpp.Opts, default=None
-        System limits; supplies ``max_grad``, ``max_slew`` and, when
-        ``raster_time`` is omitted, the raster. Not limiting when
-        ``time_optimal`` is false. With a ``pns_model``, the slew rate is
-        lowered locally, over the three chronaxies before any sample whose
-        nerve response passes ``MAX_PNS_DERATE * pns_limit``, which holds
-        under any rotation of the waveform. With ``forbidden_bands``, the
-        waveform's spectrum is read over 20 ms windows on every axis; a band
-        it fails then caps the amplitude where the gradient vector's rotation
-        frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in the band, and the
-        band is widened on both sides until the spectrum passes. A band the
-        waveform already passes leaves it unchanged.
+        System limits; supplies ``max_grad``, ``max_slew`` and, when ``raster_time`` is
+        omitted, the raster.
     oversampling : int, default=8
         Path-resampling factor the solver works at; read only when
         ``time_optimal``.
@@ -66,6 +57,17 @@ def traj_to_grad(
         Gradient waveform (Hz/m), time last like ``k``.
     slew : numpy.ndarray
         Slew rate (Hz/m/s), one value per gradient sample, shaped like ``g``.
+
+    Notes
+    -----
+    ``system``: not limiting when ``time_optimal`` is false. With a ``pns_model``, the
+    slew rate is lowered locally, over the three chronaxies before any sample whose
+    nerve response passes ``MAX_PNS_DERATE * pns_limit``, which holds under any rotation
+    of the waveform. With ``forbidden_bands``, the waveform's spectrum is read over 20
+    ms windows on every axis; a band it fails then caps the amplitude where the gradient
+    vector's rotation frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in the band, and
+    the band is widened on both sides until the spectrum passes. A band the waveform
+    already passes leaves it unchanged.
 
     Examples
     --------

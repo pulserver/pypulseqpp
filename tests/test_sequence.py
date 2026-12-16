@@ -71,6 +71,21 @@ def test_collapsing_duplicates_renumbers_the_blocks_that_referenced_them(sequenc
     assert referenced == [1, 1, 2]
 
 
+def test_collapsing_duplicates_leaves_an_earlier_view_and_counts_as_an_edit(sequence):
+    sequence.register_trap(TRAPEZOID)
+    sequence.register_trap(TRAPEZOID)
+    for identifier in (1, 2):
+        sequence.add_block(0, identifier, 0, 0, 0, 0, BLOCK_DURATION)
+    taken_before = sequence.block_events()
+    edits_before = sequence.edits()
+
+    sequence.remove_duplicates()
+
+    np.testing.assert_array_equal(taken_before[:, 1], [1, 2])
+    np.testing.assert_array_equal(sequence.block_events()[:, 1], [1, 1])
+    assert sequence.edits() > edits_before
+
+
 def test_collapsing_duplicates_leaves_the_blocks_alone(sequence):
     sequence.register_trap(TRAPEZOID)
     sequence.register_trap(TRAPEZOID)

@@ -75,7 +75,7 @@ def read_diffusion_table(
     b_value: float | None = None,
     directions: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Read a diffusion table: one b-value and one direction per volume.
+    r"""Read a diffusion table: one b-value and one direction per volume.
 
     Three layouts are read, told apart by the file:
 
@@ -104,15 +104,29 @@ def read_diffusion_table(
     b : numpy.ndarray
         ``(volumes,)``, s/mm².
     g : numpy.ndarray
-        ``(volumes, 3)``, unit directions along the sequence's gradient
-        channels x, y and z, and zero where ``b`` is zero. Those channels turn
-        with the prescription, so the directions are in its logical frame.
+        ``(volumes, 3)``, unit directions along the sequence's gradient channels x, y
+        and z, and zero where ``b`` is zero.
 
     Raises
     ------
     ValueError
         If the file matches none of the layouts, a block direction table is
         read without ``b_value``, or no block has ``directions`` rows.
+
+    Notes
+    -----
+    ``g``: those channels turn with the prescription, so the directions are in its
+    logical frame.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "table.txt"
+    >>> _ = path.write_text("0 0 0 0\n1 0 0 1000\n0 1 0 1000\n")
+    >>> b, g = pp.io.read_diffusion_table(path)
+    >>> b.tolist()
+    [0.0, 1000.0, 1000.0]
     """
     path = Path(path)
     if path.suffix in (".bvec", ".bvecs"):
@@ -164,6 +178,13 @@ def uniform_directions(count: int) -> np.ndarray:
     ------
     ValueError
         If ``count`` is below 1.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> directions = pp.io.uniform_directions(6)
+    >>> directions.shape
+    (6, 3)
     """
     if count < 1:
         raise ValueError(f"count must be at least 1, got {count}")
@@ -203,6 +224,15 @@ def record_diffusion_table(seq, b: np.ndarray, g: np.ndarray) -> None:
     g : numpy.ndarray
         ``(volumes, 3)``, unit directions in the logical frame, zero where
         ``b`` is zero.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> seq = pp.Sequence(pp.Opts())
+    >>> pp.io.record_diffusion_table(seq, np.array([0.0, 1000.0]), np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]]))
+    >>> pp.io.get_diffusion_table(seq)[0].tolist()
+    [0.0, 1000.0]
     """
     seq.set_definition(B_VALUES, [float(value) for value in np.ravel(b)])
     seq.set_definition(VECTORS, [round(float(value), 6) for value in np.ravel(g)])
@@ -214,7 +244,7 @@ def set_diffusion_table(
     b_value: float | None = None,
     directions: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Read a diffusion table and record where it is in a sequence's definitions.
+    r"""Read a diffusion table and record where it is in a sequence's definitions.
 
     The table is not copied: ``DiffusionTable`` records the path,
     ``DiffusionBValue`` and ``DiffusionDirections`` the arguments given, so
@@ -231,6 +261,17 @@ def set_diffusion_table(
     -------
     b, g : numpy.ndarray
         The table, as :func:`read_diffusion_table` returns it.
+
+    Examples
+    --------
+    >>> import tempfile, pathlib
+    >>> import pypulseqpp as pp
+    >>> path = pathlib.Path(tempfile.mkdtemp()) / "table.txt"
+    >>> _ = path.write_text("0 0 0 0\n1 0 0 1000\n")
+    >>> seq = pp.Sequence(pp.Opts())
+    >>> b, g = pp.io.set_diffusion_table(seq, path)
+    >>> pp.io.get_diffusion_table(seq)[0].tolist()
+    [0.0, 1000.0]
     """
     b, g = read_diffusion_table(path, b_value, directions)
     seq.set_definition(TABLE, os.fspath(Path(path).resolve()))
@@ -248,11 +289,22 @@ def get_diffusion_table(seq) -> tuple[np.ndarray, np.ndarray] | None:
     read from the definitions; one recorded by path with
     :func:`set_diffusion_table` is read from its file.
 
+    Parameters
+    ----------
+    seq : Sequence
+        The sequence whose definitions are read.
+
     Returns
     -------
     (b, g) or None
         As :func:`read_diffusion_table` returns them; None when the sequence
         records no table.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> pp.io.get_diffusion_table(pp.Sequence(pp.Opts())) is None
+    True
     """
     values = seq.get_definition(B_VALUES)
     if values not in ("", None):

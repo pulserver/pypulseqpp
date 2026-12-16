@@ -129,7 +129,7 @@ not both.
 
 Translation moves RF and ADC by a phase from the unbroken gradient area: a
 steady gradient under a pulse or readout costs two numbers, a moving one a
-phase shape, and a readout is referenced to its window centre. Repeated
+phase shape, and a readout is referenced to its window start. Repeated
 readouts share one reference and register one modulation shape. A rotation
 given with a translation does not turn it. RF phase shapes store cycles; ADC
 modulation and phase offsets are in radians.

@@ -8,6 +8,13 @@ one Cartesian ``(line, partition)`` view. Gradient and RF spoiling suppress
 residual transverse coherence between repetitions. The multiple echo times
 sample T2* decay; TR and flip angle determine the T1 weighting. Applications
 include high-resolution structural imaging, R2* mapping, and QSM.
+
+**Learning objectives**
+
+- Design a fully sampled 3D multi-echo gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
 """
 
 # sphinx_gallery_start_ignore

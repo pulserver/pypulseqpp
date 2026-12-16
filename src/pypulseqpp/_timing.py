@@ -13,7 +13,6 @@ from __future__ import annotations
 __all__ = [
     "calc_adc_timing",
     "ceil_to_raster",
-    "quantize_readout_timing",
     "round_to_raster",
 ]
 
@@ -29,8 +28,9 @@ MAX_RASTER_SEARCH_STEPS = 50_000
 
 def calc_adc_timing(
     num_samples: int,
-    target_dwell: float,
+    target_dwell: float | None = None,
     *,
+    bandwidth: float | None = None,
     grad_raster_time: float,
     adc_raster_time: float,
     min_readout_duration: float = 0.0,
@@ -50,9 +50,11 @@ def calc_adc_timing(
     ----------
     num_samples : int
         Number of ADC samples (>= 1).
-    target_dwell : float
-        Requested dwell time (s), the reciprocal of the requested receiver
-        bandwidth.
+    target_dwell : float, default=None
+        Requested dwell time (s). Give this or ``bandwidth``.
+    bandwidth : float, default=None
+        Requested receiver bandwidth ``1 / dwell`` (Hz), the full sampling bandwidth
+        rather than the bandwidth per pixel.
     grad_raster_time : float
         Gradient raster (s), e.g. ``system.grad_raster_time``.
     adc_raster_time : float
@@ -70,13 +72,18 @@ def calc_adc_timing(
     Raises
     ------
     ValueError
-        If the sample count, dwell or rasters are not positive, or the
-        duration floor is negative.
+        If the sample count, dwell, bandwidth or rasters are not positive,
+        if both or neither of ``target_dwell`` and ``bandwidth`` are given,
+        or if the duration floor is negative.
 
     See Also
     --------
     make_adc : build the ADC event from the returned dwell.
     calc_adc_segments : split a long ADC into equal segments.
+
+    Notes
+    -----
+    ``bandwidth``: give this or ``target_dwell``.
 
     Examples
     --------
@@ -88,96 +95,44 @@ def calc_adc_timing(
     (5.0, 480.0)
     >>> round(duration / 10e-6, 6)
     48.0
+    >>> dwell, duration = pp.calc_adc_timing(
+    ...     96, bandwidth=270e3, grad_raster_time=10e-6, adc_raster_time=100e-9
+    ... )
+    >>> round(dwell * 1e6, 4)
+    5.0
     """
     if num_samples < 1:
         raise ValueError("num_samples must be >= 1")
+    if (target_dwell is None) == (bandwidth is None):
+        raise ValueError("give exactly one of target_dwell and bandwidth")
+    if target_dwell is None:
+        target_dwell = 1.0 / bandwidth if bandwidth > 0 else -1.0
     if target_dwell <= 0 or grad_raster_time <= 0 or adc_raster_time <= 0:
-        raise ValueError("target_dwell and raster times must be > 0")
+        raise ValueError("target_dwell, bandwidth and raster times must be > 0")
     if min_readout_duration < 0:
         raise ValueError("min_readout_duration must be >= 0")
-    return quantize_readout_timing(
-        num_samples,
-        1.0 / target_dwell,
-        grad_raster_time,
-        adc_raster_time,
-        min_readout_duration,
+    first = max(
+        max(1, round(target_dwell / adc_raster_time)),
+        int(np.ceil(min_readout_duration / (num_samples * adc_raster_time))),
     )
-
-
-def quantize_readout_timing(
-    nx_ro: int,
-    target_bw_hz_px: float,
-    grad_raster_s: float,
-    adc_raster_s: float,
-    min_flat_time_s: float,
-) -> tuple[float, float]:
-    """Choose an ADC dwell from a requested receiver bandwidth.
-
-    Search upward from the nearest ADC-raster dwell satisfying the duration
-    floor, for at most ``MAX_RASTER_SEARCH_STEPS`` candidates, for the first
-    whose readout duration is a whole number of gradient rasters. If none is,
-    return that starting dwell. Inputs must be positive.
-
-    Parameters
-    ----------
-    nx_ro : int
-        Number of readout samples.
-    target_bw_hz_px : float
-        Requested receiver bandwidth ``1 / dwell`` (Hz); this is not the
-        bandwidth per pixel, ``1 / (nx_ro * dwell)``.
-    grad_raster_s, adc_raster_s : float
-        Gradient and ADC rasters (s).
-    min_flat_time_s : float
-        Lower bound on the flat time (s), e.g. from the max-gradient limit.
-
-    Returns
-    -------
-    dwell_s : float
-        ADC dwell time (s), a multiple of ``adc_raster_s``.
-    flat_time_s : float
-        ``nx_ro * dwell_s`` (s); gradient-raster alignment is not guaranteed
-        if the search is exhausted.
-
-    Examples
-    --------
-    >>> import pypulseqpp as pp
-    >>> dwell, flat = pp.quantize_readout_timing(256, 62_500.0, 1e-5, 1e-7, 0.0)
-    >>> abs(flat / 1e-5 - round(flat / 1e-5)) < 1e-9
-    True
-    """
-    target_dwell = 1.0 / target_bw_hz_px
-    m_target = max(1, round(target_dwell / adc_raster_s))
-
-    m_min = max(m_target, int(np.ceil(min_flat_time_s / (nx_ro * adc_raster_s))))
-
-    # The walk starts at or above the multiple nearest the requested dwell, so
-    # every further step moves away from it: the first candidate that lands on
-    # the gradient raster is the closest one there is, and nothing after it can
-    # win.
-    best_m = None
-
-    for step in range(MAX_RASTER_SEARCH_STEPS):
-        m = m_min + step
-        flat = nx_ro * m * adc_raster_s
-        ratio = flat / grad_raster_s
-        if abs(ratio - round(ratio)) > 1e-9:
-            continue
-        best_m = m
-        break
-
-    if best_m is None:
-        best_m = m_min
-
-    dwell = best_m * adc_raster_s
-    return dwell, nx_ro * dwell
+    # Every step moves the dwell away from the requested one, so the first
+    # duration on the gradient raster is the closest one there is.
+    for multiple in range(first, first + MAX_RASTER_SEARCH_STEPS):
+        ratio = num_samples * multiple * adc_raster_time / grad_raster_time
+        if abs(ratio - round(ratio)) <= 1e-9:
+            break
+    else:
+        multiple = first
+    dwell = multiple * adc_raster_time
+    return dwell, num_samples * dwell
 
 
 def round_to_raster(value_s: float, raster_s: float) -> float:
     """Round seconds to the nearest multiple of ``raster_s``, with ties to even.
 
     ``raster_s`` is a raster period in seconds, such as
-    :attr:`pypulseqpp.Opts.grad_raster_time` or
-    :attr:`pypulseqpp.Opts.block_duration_raster`.
+    ``Opts.grad_raster_time`` or
+    ``Opts.block_duration_raster``.
 
     Parameters
     ----------

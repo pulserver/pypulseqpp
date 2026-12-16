@@ -343,11 +343,7 @@ def make_wave_gradients(
     cycles : int
         Sinusoid periods across the flat top.
     amplitude : float
-        Requested sinusoid amplitude, in **T/m** rather than the Hz/m used
-        elsewhere in this module. An upper bound: the amplitude built is
-        lowered as needed to keep the played waveforms within
-        ``system.max_slew`` and ``system.max_grad``. The balancing offset can
-        lift a played peak a few percent above the amplitude.
+        Upper bound on the sinusoid amplitude, in **T/m** (not Hz/m).
     sine_channel : {"x", "y", "z"} or None, default='y'
         Channel of the sine; ``None`` omits it.
     cosine_channel : {"x", "y", "z"} or None, default='z'
@@ -373,6 +369,12 @@ def make_wave_gradients(
         If neither channel is given or both name the same one, if ``cycles``
         or ``amplitude`` is not positive, or if the flat top holds fewer than
         ``4 * cycles`` gradient raster periods.
+
+    Notes
+    -----
+    ``amplitude``: the amplitude built is lowered as needed to keep the played waveforms
+    within ``system.max_slew`` and ``system.max_grad``. The balancing offset can lift a
+    played peak a few percent above it.
 
     Examples
     --------

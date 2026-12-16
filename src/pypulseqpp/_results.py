@@ -96,9 +96,8 @@ class RfTimes:
     freq_offset : numpy.ndarray
         Frequency offset (Hz), ppm offset included.
     phase_offset : numpy.ndarray
-        Phase offset (rad), ppm offset included, plus
-        ``2*pi*freq_offset*centre`` where ``centre`` is the pulse centre
-        relative to the start of the RF event.
+        Phase offset (rad), ppm offset included, plus ``2*pi*freq_offset*centre`` where
+        ``centre`` is the pulse centre relative to the start of the RF event.
     use : tuple[str, ...]
         RF use of each pulse, one of `RF_USES`.
     block : numpy.ndarray
@@ -169,8 +168,9 @@ class AdcTimes:
     phase_modulation : numpy.ndarray
         Per sample: phase modulation (rad).
     sample_phase : numpy.ndarray
-        Per sample: phase (rad), including ppm terms, phase modulation and
-        ``2*pi*frequency*time`` accumulated within the ADC event.
+        Per sample: phase offset (rad), ppm terms and phase modulation, plus
+        ``frequency*time`` within the ADC event without the factor 2*pi, as
+        the MATLAB toolbox's ``fp_adc`` computes it.
     sample_frequency : numpy.ndarray
         Per sample: frequency (Hz).
     block : numpy.ndarray
@@ -320,9 +320,8 @@ class RfGradients:
     block : NDArray[np.int32]
         ``(n,)``: the 1-based block.
     steady : NDArray[np.bool_]
-        ``(n, 3)``: whether the gradient along x, y and z holds one value from
-        the pulse's first sample to its last; an axis without a gradient is
-        steady at zero.
+        ``(n, 3)``: whether the gradient along x, y and z holds one value from the
+        pulse's first sample to its last; an axis without a gradient is steady at zero.
     gradient : NDArray[np.float64]
         ``(n, 3)``: the gradient along x, y and z at the pulse's centre, in
         Hz/m.
@@ -347,19 +346,24 @@ class EventDefinitions:
     Attributes
     ----------
     rf : NDArray[np.int32]
-        ``(r,)``: by RF id. Magnitude, phase and time shapes, delay, centre
-        and use make the definition; the amplitude and the frequency and
-        phase offsets, ppm offsets included, do not.
+        ``(r,)``: by RF id.
     gradient : NDArray[np.int32]
         ``(g,)``: by gradient id, trapezoids and arbitrary gradients under one
-        numbering. A trapezoid's rise, flat and fall times and delay make the
-        definition, an arbitrary gradient's time shape and delay do; neither
-        amplitude does, and an arbitrary gradient's waveform belongs to the
-        playout.
+        numbering.
     adc : NDArray[np.int32]
-        ``(a,)``: by ADC id. Sample count, dwell and delay make the
-        definition; the frequency and phase offsets and the phase
-        modulation do not.
+        ``(a,)``: by ADC id.
+
+    Notes
+    -----
+    ``rf``: magnitude, phase and time shapes, delay, centre and use make the definition;
+    the amplitude and the frequency and phase offsets, ppm offsets included, do not.
+
+    ``gradient``: a trapezoid's rise, flat and fall times and delay make the definition,
+    an arbitrary gradient's time shape and delay do; neither amplitude does, and an
+    arbitrary gradient's waveform belongs to the playout.
+
+    ``adc``: sample count, dwell and delay make the definition; the frequency and phase
+    offsets and the phase modulation do not.
     """
 
     rf: np.ndarray
@@ -378,12 +382,8 @@ class RfDefinition:
     Attributes
     ----------
     waveform : NDArray[np.complex128]
-        ``(channels, samples)``: the complex RF waveform of each transmit
-        channel, scaled to unit peak magnitude over all channels and samples,
-        with the block's RF shim applied. A single-transmit pulse has one
-        row, a dynamic pTx pulse one per channel, and a single-transmit pulse
-        under an RF shim one per shim weight. The RF event's frequency and
-        phase offsets are playout parameters and are not applied.
+        ``(channels, samples)`` complex RF waveform per transmit channel, unit peak
+        magnitude, block RF shim applied.
     peak_hz : float
         The peak magnitude, over all channels and samples, of the RF
         amplitude of the base instance, in Hz.
@@ -400,8 +400,26 @@ class RfDefinition:
         ``'saturation'``, ``'preparation'``, ``'other'`` or ``'undefined'``.
     flip_deg : float
         The flip angle of the base instance's RF event in degrees, as
-        :meth:`pypulseqpp.Sequence.rf_flip_angles` gives it, so without the
-        RF shim.
+        :meth:`pypulseqpp.Sequence.rf_flip_angles` gives it, so without the RF shim.
+
+    Notes
+    -----
+    ``waveform``: a single-transmit pulse has one row, a dynamic pTx pulse one per
+    channel, and a single-transmit pulse under an RF shim one per shim weight. The RF
+    event's frequency and phase offsets are playout parameters and are not applied.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> definition = seq.rf_instances().definitions[0]
+    >>> definition.use, round(definition.flip_deg)
+    ('undefined', 30)
     """
 
     waveform: np.ndarray
@@ -428,11 +446,27 @@ class RfInstances:
         ``(n,)``: the index into ``definitions`` of the pulse each instance
         plays.
     amplitude : NDArray[np.float64]
-        ``(n,)``: the RF amplitude of each instance over that of the base
-        instance of its definition, which is the first instance with a
-        nonzero RF amplitude and so has amplitude 1. A definition played only
-        at amplitude zero has amplitude 1 for every instance and a zero
-        ``peak_hz``.
+        ``(n,)`` RF amplitude of each instance over that of its definition's base
+        instance.
+
+    Notes
+    -----
+    ``amplitude``: the base instance is the first with a nonzero RF amplitude, so its
+    amplitude is 1. A definition played only at amplitude zero has amplitude 1 for every
+    instance and a zero ``peak_hz``.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts()
+    >>> seq = pp.Sequence(system)
+    >>> rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)
+    >>> _ = seq.add_block(rf)
+    >>> _ = seq.add_block(rf)
+    >>> instances = seq.rf_instances()
+    >>> instances.definition.tolist(), instances.amplitude.tolist()
+    ([0, 0], [1.0, 1.0])
     """
 
     definitions: tuple[RfDefinition, ...]

@@ -38,9 +38,8 @@ def sim_bloch(b1_hz, bz_hz, dt: float, *, initial=None) -> _np.ndarray:
     Parameters
     ----------
     b1_hz : array_like
-        Complex transverse field per step, in Hz: ``(T,)`` shared by every
-        position, or ``(P, T)`` per position (e.g. pTx channels summed
-        through their B1 maps).
+        Complex transverse field per step, in Hz: ``(T,)`` shared by every position, or
+        ``(P, T)`` per position (e.g. pTx channels summed through their B1 maps).
     bz_hz : array_like
         Longitudinal field, in Hz: ``(P, T)``, or ``(P, 1)`` held throughout.
         Its rows define the positions.
@@ -116,21 +115,14 @@ def sim_rf(
         The RF event. Its ``freq_ppm`` and ``phase_ppm`` are converted with
         the default system's gamma and B0, with a warning.
     rephase_factor : float, default=None
-        Free precession after the pulse, as a signed fraction of its
-        duration. Defaults to zero when ``rf.use == "refocusing"`` and to
-        ``-(shape_dur - center) / shape_dur``, the slice-select rephaser,
-        otherwise.
+        Free precession after the pulse, as a signed fraction of its duration.
     prephase_factor : float, default=0.0
         Free precession before the pulse, as a signed fraction of its
         duration.
     df : float, default=1.0
-        Frequency resolution (Hz) of the unwidened axis: the axis holds
-        ``round(bandwidth / df)`` points, so their spacing is about
-        ``bandwidth_multiplier * df``.
+        Frequency resolution (Hz) of the unwidened axis.
     bandwidth_multiplier : float, default=4.0
-        Width of the frequency axis, in bandwidths. The bandwidth is
-        :func:`calc_rf_bandwidth` at half maximum plus ``|freq_offset|``;
-        the axis is centred on ``freq_offset``.
+        Width of the frequency axis, in bandwidths.
     dt : float, default=None
         Simulation raster, in s. Chosen from the bandwidth when omitted.
 
@@ -153,6 +145,18 @@ def sim_rf(
     UserWarning
         If the pulse carries a ppm offset, which is read against the gamma
         and B0 of the default system.
+
+    Notes
+    -----
+    ``rephase_factor``: defaults to zero when ``rf.use == "refocusing"`` and to
+    ``-(shape_dur - center) / shape_dur``, the slice-select rephaser, otherwise.
+
+    ``bandwidth_multiplier``: the bandwidth is :func:`calc_rf_bandwidth` at half maximum
+    plus ``|freq_offset|``; the axis is centred on ``freq_offset``.
+
+    ``df``: the axis holds ``round(bandwidth / df)`` points, so their spacing is about
+    ``bandwidth_multiplier * df``.
+
 
     Examples
     --------

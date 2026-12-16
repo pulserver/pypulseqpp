@@ -9,11 +9,17 @@ follows the readout gradient with further readout gradients of alternating
 polarity, each forming an echo, and then adds a phase-encode blip between the
 echoes so that each echo acquires a different line.
 
-You then measure the two effects that limit such an acquisition: the signal
+The Tour then measures the two effects that limit such an acquisition: the signal
 decay over an echo train tens of milliseconds long, which blurs the image along
 the phase-encode direction, and the sensitivity of a train of alternating
 readouts to a delay between the gradient waveform and the acquisition, which
 produces the half-field-of-view ghost.
+
+**Learning objectives**
+
+- Build an echo train of alternating readout gradients, then add phase-encode blips.
+- Measure the blurring that signal decay along the train causes.
+- Reproduce the half-field-of-view ghost from a gradient-acquisition delay.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 """
@@ -336,7 +342,7 @@ figure.legend(loc="outside upper left")
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

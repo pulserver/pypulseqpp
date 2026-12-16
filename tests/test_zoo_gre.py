@@ -345,3 +345,78 @@ def test_every_slice_is_excited_at_the_repetition_time_written():
         spacing = np.diff(excited[at : at + len(packet) * lines][:: len(packet)])
         assert spacing == pytest.approx(tr, abs=1e-9)
         at += len(packet) * lines
+
+
+# -- multi-echo 3D: echoes shifted along the CAIPI lattice ---------------------
+
+SHIFTED = {"n_dummy": 0, "n_echoes": 3, "ry": 2, "rz": 3, "n_acs_y": 4, "n_acs_z": 3}
+
+
+def test_each_echo_of_a_shifted_view_reads_its_lattice_displaced_by_the_echo_shift():
+    name = "gre_multiecho3D_sequence"
+    seq = built(name, echo_shift=1, **SHIFTED)
+    lin, par, eco = adc_labels(seq, "LIN", "PAR", "ECO")
+    shape = (SMALL[name]["n_y"], SMALL[name]["n_z"])
+    calibration, imaging = pp.make_cartesian_plane_sampling(
+        shape, (2, 3), (4, 3), elliptical=True
+    )
+    n_z = shape[1]
+
+    expected = []
+    for view in [*calibration, *imaging]:
+        for echo in range(3):
+            shifted = view[1] if view in calibration else view[1] + echo % 3
+            expected.append((view[0], shifted - 3 if shifted >= n_z else shifted, echo))
+    assert list(zip(lin, par, eco, strict=True)) == expected
+
+
+def test_the_echoes_of_a_shifted_lattice_together_read_partitions_no_echo_reads_alone():
+    name = "gre_multiecho3D_sequence"
+    seq = built(name, echo_shift=1, **SHIFTED)
+    lin, par, eco = adc_labels(seq, "LIN", "PAR", "ECO")
+    read = [set(zip(lin[eco == e], par[eco == e], strict=True)) for e in range(3)]
+
+    assert all(read[0] != read[e] for e in (1, 2))
+    assert len(read[0] | read[1] | read[2]) > max(len(r) for r in read)
+
+
+def test_every_echo_is_encoded_at_the_partition_its_label_names():
+    name, fov_z = "gre_multiecho3D_sequence", 0.1
+    seq = built(name, echo_shift=2, fov_z=fov_z, **SHIFTED)
+    (par,) = adc_labels(seq, "PAR")
+    adc = acquisitions(seq)[0].adc
+    k, *_ = seq.calculate_kspace()
+    n = int(adc.num_samples)
+    kz = k[2].reshape(-1, n)[:, 0]
+
+    assert kz == pytest.approx((par - SMALL[name]["n_z"] // 2) / fov_z, abs=1e-6)
+
+
+def test_a_shifted_train_passes_its_timing_check():
+    seq = built("gre_multiecho3D_sequence", echo_shift=1, **SHIFTED)
+
+    assert seq.check_timing()[0]
+
+
+def test_a_wave_free_reference_view_reads_one_partition_at_every_echo():
+    seq = built(
+        "gre_multiecho3D_sequence", echo_shift=1, wave_amplitude=4e-3, **SHIFTED
+    )
+    par, eco, ref = adc_labels(seq, "PAR", "ECO", "REF")
+    reference = par[ref == 1].reshape(-1, 3)
+
+    assert len(reference)
+    assert (reference == reference[:, :1]).all()
+    assert (eco[ref == 1].reshape(-1, 3) == np.arange(3)).all()
+
+
+@pytest.mark.parametrize(
+    "prescription",
+    [{"echo_shift": 3}, {"echo_shift": -1}, {"echo_shift": 1, "flyback": False}],
+    ids=["past-the-lattice", "negative", "bipolar"],
+)
+def test_an_echo_shift_outside_the_lattice_or_on_a_bipolar_train_is_refused(
+    prescription,
+):
+    with pytest.raises(ValueError, match="echo_shift"):
+        built("gre_multiecho3D_sequence", **{**SHIFTED, **prescription})

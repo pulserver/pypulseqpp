@@ -41,15 +41,12 @@ def make_ptx_pulse(
     Parameters
     ----------
     signal : array_like
-        Complex waveforms, ``(num_channels, num_samples)``, in Hz. Played as
-        given: nothing is scaled to a flip angle, since with several channels
-        the flip depends on each channel's B1 map.
+        Complex waveforms, ``(num_channels, num_samples)``, in Hz, played unscaled.
     dwell : float, default=0.0
         Sample spacing, in s; ``system.rf_raster_time`` when zero.
     center : float, default=None
-        Centre of the pulse from its start, in s. Defaults to the peak of the
-        root-sum-square of the channels' magnitudes, as
-        :func:`calc_rf_center` finds a peak.
+        Pulse centre from its start (s); default is the peak of the channels'
+        root-sum-square magnitude.
 
     Returns
     -------
@@ -60,6 +57,13 @@ def make_ptx_pulse(
     ------
     ValueError
         If ``signal`` is not two-dimensional or holds no samples.
+
+    Notes
+    -----
+    ``signal``: nothing is scaled to a flip angle, since with several channels the flip
+    depends on each channel's B1 map.
+
+    ``center``: the peak is found as :func:`calc_rf_center` finds one.
 
     Examples
     --------
@@ -297,9 +301,8 @@ def make_spokes_pulse(
     mask : array_like of bool, default=None
         Where the flip is fitted, ``(nx, ny)``; everywhere by default.
     resolution : float, default=None
-        Finest in-plane scale the spokes may encode, in m: candidate positions
-        span ``1 / resolution`` at a pitch of ``1 / fov``. An eighth of the
-        smaller field of view by default.
+        Finest in-plane scale the spokes may encode (m); an eighth of the smaller FOV by
+        default.
     time_bw_product : float, default=4.0
         Time-bandwidth product of each spoke's slice profile.
     regularization : float, default=0.0
@@ -324,6 +327,11 @@ def make_spokes_pulse(
     ------
     ValueError
         If the maps, mask or spoke count do not fit the grid.
+
+    Notes
+    -----
+    ``resolution``: candidate positions span ``1 / resolution`` at a pitch of ``1 /
+    fov``.
     """
     from ._ext import ptx
 

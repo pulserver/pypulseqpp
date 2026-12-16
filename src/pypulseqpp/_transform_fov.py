@@ -93,11 +93,6 @@ class TransformFOV:
     ----------
     rotation : ArrayLike | Rotation, default=None
         Prescription orientation as a 3-by-3 matrix or SciPy rotation.
-        Composed after the rotation already attached to each block. A matrix
-        with determinant -1 is played as the rotation
-        ``rotation @ diag(1, 1, -1)`` after negating the gradient on channel
-        axis z, with each block's own rotation conjugated by that reflection;
-        see ``reflected_axis``.
     translation : Sequence[float], default=None
         Three offsets in metres, along the channel axes, or along the logical
         axes with ``through_rotation``.
@@ -106,17 +101,12 @@ class TransformFOV:
         A factor of zero disables encoding on that axis.
     transform : ArrayLike, default=None
         4-by-4 homogeneous matrix, mutually exclusive with ``rotation`` and
-        ``translation``. Its translation is in the output frame and is
-        converted into the frame of ``translation`` using the transpose of its
-        rotation.
+        ``translation``.
     use_rotation_extension : bool, default=True
         Must be True; waveform-baked rotation is not implemented.
     through_rotation : bool, default=False
-        Translate along the logical axes: a block carrying rotation ``R`` is
-        translated by the rotated gradients ``R g`` instead of its channel-axis
-        gradients ``g``. Suited to designs whose rotations are part of the
-        encoding, such as radial spokes; leave False for a sequence whose
-        rotations are a prescription composed onto it.
+        Translate along the logical axes: a block carrying rotation ``R`` is translated
+        by the rotated gradients ``R g`` instead of its channel-axis gradients ``g``.
     system : Opts, default=None
         Stored for compatibility; not used to validate transformed events.
 
@@ -128,9 +118,8 @@ class TransformFOV:
         Channel axis whose gradient is negated to play an improper
         ``rotation``: 2, for z. None for a proper one.
     block_k_origin : tuple[float, float, float]
-        k-space position entering the next processed range, in 1/m, in the
-        frame of the translation. Reset at excitation and inverted at
-        refocusing, at the RF centre.
+        k-space position entering the next processed range, in 1/m, in the frame of the
+        translation.
     swept_k : tuple[float, float, float]
         Cumulative gradient area, in 1/m, in the frame of the translation,
         without RF resets. RF and ADC shift phases share this reference.
@@ -141,6 +130,22 @@ class TransformFOV:
     application. A block range does not integrate the blocks before it, so
     ranges must be applied consecutively with the same object, or the two
     attributes set to the state entering the first block of the range.
+
+    ``rotation``: composed after the rotation already attached to each block. A matrix
+    with determinant -1 is played as the rotation ``rotation @ diag(1, 1, -1)`` after
+    negating the gradient on channel axis z, with each block's own rotation conjugated
+    by that reflection; see ``reflected_axis``.
+
+    ``transform``: its translation is in the output frame and is converted into the
+    frame of ``translation`` using the transpose of its rotation.
+
+    ``through_rotation``: suited to designs whose rotations are part of the encoding,
+    such as radial spokes; leave False for a sequence whose rotations are a prescription
+    composed onto it.
+
+    ``block_k_origin``: reset at excitation and inverted at refocusing, at the RF
+    centre.
+
 
     Examples
     --------
@@ -230,8 +235,6 @@ class TransformFOV:
             Start and end times in seconds; selects all blocks they touch.
         block_range : Sequence[int], default=None
             Inclusive, 1-based block range; mutually exclusive with ``time_range``.
-            Translation starts from this object's stored state, not from a scan
-            of preceding blocks.
         in_place : bool, default=False
             Modify ``seq`` rather than a copy. Nonzero translation updates this object's
             state in either case.
@@ -240,6 +243,11 @@ class TransformFOV:
         -------
         Sequence
             Transformed sequence; ``seq`` itself when ``in_place=True``.
+
+        Notes
+        -----
+        ``block_range``: translation starts from this object's stored state, not from a
+        scan of preceding blocks.
 
         Examples
         --------

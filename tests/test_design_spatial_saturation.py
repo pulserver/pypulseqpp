@@ -8,7 +8,7 @@ from scipy.spatial.transform import Rotation
 
 import pypulseqpp as pp
 from pypulseqpp import sequences as design
-from pypulseqpp.sequences.preparation.spatialsat import RF_TAIL_S
+from pypulseqpp.sequences._preparation.spatialsat import RF_TAIL_S
 
 DURATION = 3e-3
 TBW = 4.0

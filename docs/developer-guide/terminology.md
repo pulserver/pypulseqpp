@@ -26,29 +26,11 @@ to varying the wording.
 
 Use the established term. Do not explain around it.
 
-| Do not write | Write |
-|---|---|
-| the RF moments | RF pulse centre times |
-| when the pulses act | RF pulse centre times, with frequency and phase offsets |
-| where each ADC sample sits in k-space | the k-space location of each ADC sample |
-| making an event land on the raster | rounding an event's timing to the raster |
-| turning a k-space path into a gradient | converting a k-space trajectory to a gradient waveform |
-| a block as the events it plays | the events a block contains |
-| whether each gradient carries on from the block before it | gradient waveform continuity across block boundaries |
-| the scanner to weigh it against | the system limits used for the check |
-| nothing slews too fast | no axis exceeds `max_slew` |
-| the sequence leaves its gradients at zero | all gradient waveforms end at zero amplitude |
-| what the sequence is, as named statistics | sequence timing, encoding and gradient statistics |
-| everything `[DEFINITIONS]` will carry | the definitions written to the `[DEFINITIONS]` section |
-| what `key` says | the value recorded for `key` |
-| the name `extension_id` stands for | the name `extension_id` maps to |
-| what each soft delay stands for if nobody sets it | each soft delay's default value |
-| the wave corkscrew | the wave-encoding gradients (the *trajectory* is the corkscrew) |
-| a moment bridge | a prewinder / prephasing gradient, or a rewinder / rephasing gradient |
-| the zoo | the example sequences, the sequence library |
-| a wait that turns `minimum` into `requested` | the delay (s) that extends `minimum` to `requested` |
-| size the two blocks | compute the durations of the two blocks |
-| closes the TR on the read axis | rewinds and spoils the readout axis at the end of the TR |
+Examples: "RF pulse centre times", not "the RF moments"; "the k-space location
+of each ADC sample", not "where each ADC sample sits in k-space"; "converting a
+k-space trajectory to a gradient waveform", not "turning a k-space path into a
+gradient"; "no axis exceeds `max_slew`", not "nothing slews too fast"; "the
+system limits used for the check", not "the scanner to weigh it against".
 
 `moment` is reserved for a gradient moment, the integral of a gradient
 waveform over time. Never use it for a point in time.
@@ -133,63 +115,20 @@ another.
 
 ## 2. Register
 
-Write dry, declarative technical prose in the API reference, the body of the
-explanations and the developer guide. The README, the user guide, the Course,
-the Tours and the opening paragraph of each explanation page talk to the
-reader as "you" and give the mental model before the code; the rules below
-other than the one on tutorial voice apply to them too.
+The prose rules of {doc}`documentation` apply to every docstring, page, comment
+and diagnostic string. The API reference, the explanations and the developer
+guide are dry and declarative; only the instructions of Course lessons address
+the reader as "you". Specific to this repository:
 
-**No personification.** A shot does not walk, a gradient does not ask for
-anything, a limit does not judge, a window is not still there, an encode does
-not ride alongside another. Objects have properties and functions have
-behavior.
+- No history. The code is described as it is: no "used to", "previously",
+  "this replaces", no fixed bugs, no comparison with removed designs.
+- No hedging about the code's own naming. A misleading parameter name is
+  documented by what the parameter means, without "despite the suffix".
+- The same term is used for the same concept every time.
+- Examples of objects that do not act: a shot does not walk, a limit does not
+  judge, an encode does not ride alongside another.
 
-**No literary compression.** Do not describe an object by a relative clause
-where a noun exists: not "the container a sequence is written into" but "the
-sequence container"; not "every figure is a function that takes what it draws"
-but "each figure is a function of the object it draws"; not "what a complete
-sequence asks of the scanner and of the subject" but the names of the checks.
-
-**No taglines.** An API summary classifies its object. Write "Construct a
-trapezoidal gradient event", not "the workhorse gradient builder".
-
-**No metaphor for mechanism.** Describe the mechanism.
-
-**No conversational or tutorial voice** outside the README, the user guide,
-the Course, the Tours and the explanation openings. Nowhere "simply", "just", "note that", "under the hood", "powerful", "handy", "seamless". No rhetorical
-questions, no scene-setting.
-
-**No history.** Describe the code as it is. No "used to", "previously", "this
-replaces", no named fixed bugs, no comparison with removed designs.
-
-**No hedging about the code's own naming.** If a parameter's name is
-misleading, document what the parameter means. Do not write "despite the
-parameter suffix" or otherwise apologise in the reference.
-
-**Variation is not a virtue.** Use the same term for the same concept every
-time it appears.
-
-## 3. Summary lines
-
-The first line is one sentence, on one line, ending in a period.
-
-- **Functions and methods** take an imperative or third-person declarative
-  verb that classifies the operation: "Construct…", "Return…", "Check…",
-  "Convert…", "Design…", "Plot…". State what the operation means, not how it
-  is implemented.
-- **Classes** take a noun phrase naming what the class represents:
-  "Rheobase-chronaxie nerve model, one coefficient set per physical axis."
-  This is the numpydoc convention and is correct — do not convert existing
-  noun-phrase class summaries into verb phrases.
-- **Properties and attributes** take a noun phrase with its unit:
-  "Gradient raster time in seconds."
-- **Modules and packages** take one line naming the responsibility. A module
-  docstring is not the place for a design essay, a tutorial or a rationale;
-  those belong in `docs/` or in a local comment.
-
-Do not restate the signature, the annotations or the parameter names in prose.
-
-## 4. Units, frames and rasters
+## 3. Units, frames and rasters
 
 Every documented quantity carries its unit. The package conventions are:
 
@@ -226,7 +165,7 @@ or block duration. A function that rounds must say which direction it rounds
 and how ties are broken. Do not present a raster value as a default that
 tracks `Opts` unless it actually does.
 
-## 5. Safety language
+## 4. Safety language
 
 This package computes timing, gradient amplitude, slew rate, gradient
 continuity, mechanical-resonance, PNS and SAR **checks and estimates**. It
@@ -256,7 +195,7 @@ transcribed from the reference toolbox (`pypulseq-matlab-like`) are a
 compatibility surface: do not reword them. Messages this package adds are
 ours, and must be as precise as the reference's.
 
-## 6. Source of truth
+## 5. Source of truth
 
 Existing documentation is not evidence. Before writing or changing a
 substantive statement, verify it against, in order of authority:
@@ -284,29 +223,7 @@ section whose doctest runs under `pytest tests/test_docstrings.py`. Write
 examples that demonstrate the contract — a unit, a shape, an invariant — not
 that a call succeeds.
 
-## 7. Documentation scope
-
-Document, when it is not obvious from the name, signature or annotation:
-externally visible behavior; units; coordinate frames; composition and
-transformation order; invariants and state transitions; side effects;
-preconditions; non-obvious return conventions; behavior at boundaries and
-special values; compatibility constraints; and intentional surprises that must
-be preserved.
-
-Do not document a symbol merely because it exists. Do not restate names,
-annotations or obvious attributes. Do not mechanically enumerate every
-attribute of a class. Private helpers need a docstring only when they carry a
-non-obvious contract, invariant, assumption, side effect or return convention.
-
-Use docstrings for the contract of an abstraction. Use local comments for
-implementation detail, algorithmic tricks, performance-sensitive choices and
-the reason a piece of code is written in a non-obvious way. Do not move local
-implementation commentary into a docstring to preserve it.
-
-Conciseness is a means. Preserve enough detail to state a non-obvious contract
-precisely.
-
-## 8. Format
+## 6. Format
 
 - NumPy-style docstrings throughout, rendered by `sphinx.ext.napoleon`.
 - Parameter, return and attribute types are Python 3.10 type expressions, not
@@ -318,26 +235,3 @@ precisely.
   terminology and register rules in full.
 - Use equations only after verifying the convention they express, and define
   every symbol.
-
-## 9. Revision discipline
-
-Much of this repository's documentation is already correct. Rewriting correct
-technical prose for stylistic preference wastes review effort and risks
-introducing errors.
-
-Leave alone:
-
-- Documentation that already uses the conventional term, states its units and
-  frame, and classifies its object.
-- Noun-phrase class summaries and noun-phrase property docstrings.
-- `Parameters`, `Attributes`, `Returns`, `Raises` and `Notes` sections that
-  carry real contracts.
-- Citation and third-party attribution blocks.
-- The safety disclaimers of §5.
-- `NEXT.md`, `docs/conf.py`, `scripts/`, and the release and documentation-site
-  sections of `CONTRIBUTING.md`.
-- Error message templates transcribed from the reference toolbox.
-
-When modifying existing code, clean up nearby documentation that clearly
-violates this guide. Do not broaden a focused change into a repository-wide
-documentation rewrite unless that is the task.

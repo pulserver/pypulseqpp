@@ -79,17 +79,13 @@ def gre_spiral2d(
         short as possible.
     tr : float | None, default=0.02
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one interleaf in every ``ry`` of the
         ``n_shots`` is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first interleaf's angle, before
-        each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first interleaf's angle, before each packet.
     n_shots : int, default=16
         Interleaves that sample the centre of k-space at Nyquist.
     density : {'constant', 'variable', 'dual'}, default='constant'
@@ -112,6 +108,13 @@ def gre_spiral2d(
         If ``density`` is unknown, ``ry`` or ``periphery_undersampling`` is
         below one, or the TR cannot hold one slice.
 
+    Notes
+    -----
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -119,11 +122,9 @@ def gre_spiral2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if density not in DENSITIES:
         raise ValueError(f"density must be one of {DENSITIES}, got {density!r}")
     if ry < 1:
@@ -175,14 +176,12 @@ def gre_spiral2d(
     raster = system.block_duration_raster
     shot = ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packets = pp.make_slice_packets(n_slices, per_packet)
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = tr if tr is not None else max(packet_sizes) * shot
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"the requested TR of {cycle * 1e3:.3f} ms is shorter than the "

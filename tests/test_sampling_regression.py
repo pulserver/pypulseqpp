@@ -7,8 +7,8 @@ lattice calls were first recorded from the sampling routines before their
 rename and are unchanged by it. The Poisson calls were recorded again after
 two support fixes: ``elliptical=False`` no longer crops the draw to the
 inscribed ellipse, and an elliptical calibration region no longer fills its
-bounding rectangle. The ``fse3D-radial`` and ``fse3D-individual`` fingerprints
-were recorded again when the PCLO ring order stopped mirroring a centre echo
+bounding rectangle. The ``fse3D-radial`` fingerprint
+was recorded again when the PCLO ring order stopped mirroring a centre echo
 in the second half of the train; their TE falls on echo 5 of 8. The
 ``bssfp2D-accelerated`` configuration acquires one frame since an ungated 2D
 bSSFP plays ``n_phases`` frames, which ``bssfp2D-frames`` records. Both
@@ -92,28 +92,9 @@ CONFIGURATIONS = {
         "mprage3D_sequence",
         {**MPRAGE, "ry": 2, "rz": 2, "caipi_shift": 1, "n_acs_y": 4, "n_acs_z": 2},
     ),
-    "mprage3D-shuffling": (
-        "mprage3D_sequence",
-        {
-            **MPRAGE,
-            "ry": 2,
-            "rz": 2,
-            "n_acs_y": 4,
-            "n_acs_z": 2,
-            "ordering": "shuffling",
-        },
-    ),
     "fse3D-radial": (
         "fse3D_sequence",
         {**FSE, "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2},
-    ),
-    "fse3D-shuffling": (
-        "fse3D_sequence",
-        {**FSE, "ry": 2, "rz": 2, "n_acs_y": 4, "n_acs_z": 2, "ordering": "shuffling"},
-    ),
-    "fse3D-individual": (
-        "fse3D_sequence",
-        {**FSE, "tr_periphery": 150e-3, "etl_periphery": 5},
     ),
     "gre_stack_of_stars3D": (
         "gre_stack_of_stars3D_sequence",
@@ -218,7 +199,7 @@ CALLS = {
     },
     **{
         f"traversal-{order}-{n}": (
-            "make_traversal_order",
+            "make_loop_order",
             {"n": n, "order": order, "seed": 2},
         )
         for n in (0, 1, 6, 7)

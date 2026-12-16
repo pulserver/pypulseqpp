@@ -70,22 +70,17 @@ def se_spiral2d(
     slice_spacing : float, default=0.0
         Gap between adjacent slices (m); zero is contiguous.
     te : float | None, default=None
-        Echo time (s), excitation centre to the start of the outward path,
-        with the refocusing pulse at its midpoint. ``None`` is as short as
-        possible.
+        Echo time (s), excitation centre to the start of the outward path, with the
+        refocusing pulse at its midpoint.
     tr : float | None, default=0.5
         Repetition time between successive excitations of one slice (s).
-        ``None`` is as short as possible, and puts every slice in one
-        packet.
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
         Angular undersampling: one interleaf in every ``ry`` of the
         ``n_shots`` is played.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions, at the first interleaf's angle, before
-        each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Non-acquiring repetitions, at the first interleaf's angle, before each packet.
     n_shots : int, default=16
         Interleaves that sample the centre of k-space at Nyquist.
     density : {'constant', 'variable', 'dual'}, default='constant'
@@ -109,6 +104,15 @@ def se_spiral2d(
         below one, or the TE or TR is shorter than the pulses and the
         readout take.
 
+    Notes
+    -----
+    ``te``: ``None`` is as short as possible.
+
+    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+
+    ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
+    (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+
     Examples
     --------
     >>> from pypulseqpp import sequences
@@ -116,11 +120,9 @@ def se_spiral2d(
     >>> seq.check_timing()[0]
     True
     """
-    system = pp.cap_system(
-        pp.Opts() if system is None else system,
-        max_grad=MAX_GRAD,
-        max_slew=MAX_SLEW,
-    )
+    if system is None:
+        system = pp.Opts()
+    system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
     if density not in DENSITIES:
         raise ValueError(f"density must be one of {DENSITIES}, got {density!r}")
     if ry < 1:
@@ -204,14 +206,12 @@ def se_spiral2d(
     # raster, and on the last slice of a packet whatever is left of the TR.
     shot = exc.duration + wait + ro.duration + raster
     per_packet = n_slices if tr is None else max(1, int(tr / shot + 1e-9))
-    n_packets = -(-n_slices // per_packet)
-    dealt = [range(start, n_slices, n_packets) for start in range(n_packets)]
-    packets = [[*packet[::2], *packet[1::2]] for packet in dealt]
-    cycle = tr if tr is not None else max(map(len, packets)) * shot
-    pads = {
-        size: pp.round_to_raster(cycle - size * shot, raster) + raster
-        for size in {len(packet) for packet in packets}
-    }
+    packets = pp.make_slice_packets(n_slices, per_packet)
+    packet_sizes = [len(packet) for packet in packets]
+    cycle = tr if tr is not None else max(packet_sizes) * shot
+    pads = {}
+    for size in set(packet_sizes):
+        pads[size] = pp.round_to_raster(cycle - size * shot, raster) + raster
     if min(pads.values()) < raster:
         raise ValueError(
             f"TR {cycle * 1e3:.1f} ms is shorter than one repetition takes "

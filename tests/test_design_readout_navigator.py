@@ -7,7 +7,7 @@ import pytest
 
 import pypulseqpp as pp
 from pypulseqpp import sequences as design
-from pypulseqpp.sequences.readout.navigator import PLANES
+from pypulseqpp.sequences._readout.navigator import PLANES
 
 needs_host = pytest.mark.skip(
     reason="drives a host sequence from the console package, which is not here"

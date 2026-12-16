@@ -79,42 +79,43 @@ autodoc_preserve_defaults = True
 # Object headings remain compact; the NumPy-style Parameters section is the
 # authoritative readable signature.
 
-# Minigalleries are reserved for objects that are the subject of an example,
-# rather than objects used incidentally throughout the gallery.
-GALLERY_BACKREFERENCES = {
-    "pypulseqpp.sequences.Labels",
-    "pypulseqpp.sequences.parameters",
-    "pypulseqpp.sequences.write",
-    "pypulseqpp.sequences.SequenceModule",
-    "pypulseqpp.sequences.SpatialSelectiveExcitation",
-    "pypulseqpp.sequences.LineReadout2D",
-    "pypulseqpp.sequences.SpiralReadout2D",
+# Every public object links the gallery scripts that use it, except objects
+# most scripts use (a sequence, its system), whose lists would repeat the
+# whole gallery.
+GALLERY_TRIVIAL_SHARE = 0.4
+
+
+def _gallery_backreferences() -> set[str]:
+    """Public objects a gallery script names, short of the trivial ones."""
+    import importlib
+
+    scripts = [
+        path.read_text(encoding="utf-8")
+        for path in Path(__file__).resolve().parent.parent.glob("gallery/*/*.py")
+    ]
+    found = set()
+    for module in (
+        "pypulseqpp",
+        "pypulseqpp.io",
+        "pypulseqpp.plot",
+        "pypulseqpp.safety",
+        "pypulseqpp.sequences",
+        "pypulseqpp.cli",
+    ):
+        for name in importlib.import_module(module).__all__:
+            pattern = re.compile(rf"\b{re.escape(name)}\b")
+            users = sum(bool(pattern.search(text)) for text in scripts)
+            if 0 < users <= GALLERY_TRIVIAL_SHARE * len(scripts):
+                found.add(f"{module}.{name}")
+    return found
+
+
+GALLERY_BACKREFERENCES = _gallery_backreferences()
+autosummary_context = {
+    "gallery_backreferences": GALLERY_BACKREFERENCES,
+    # The methods a str-valued enum inherits from str are not its own.
+    "str_methods": sorted(set(dir(str)) | set(dir(tuple))),
 }
-GALLERY_BACKREFERENCES.update(
-    f"pypulseqpp.sequences.{name}"
-    for name in (
-        "gre2D_sequence",
-        "gre3D_sequence",
-        "gre_multiecho2D_sequence",
-        "gre_multiecho3D_sequence",
-        "gre_radial2D_sequence",
-        "gre_spiral2D_sequence",
-        "gre_stack_of_spirals3D_sequence",
-        "gre_stack_of_stars3D_sequence",
-        "se2D_sequence",
-        "se3D_sequence",
-        "se_radial2D_sequence",
-        "se_spiral2D_sequence",
-        "mprage3D_sequence",
-        "mprage_stack_of_spirals3D_sequence",
-        "mprage_stack_of_stars3D_sequence",
-        "fse3D_sequence",
-        "bssfp2D_sequence",
-        "epi2D_sequence",
-        "epi3D_sequence",
-    )
-)
-autosummary_context = {"gallery_backreferences": GALLERY_BACKREFERENCES}
 
 napoleon_numpy_docstring = True
 napoleon_use_admonition_for_references = True
@@ -126,6 +127,35 @@ pygments_style = "sphinx"
 highlight_language = "python"
 
 intersphinx_timeout = 10
+
+#: Words a Parameters field uses for a type, which name no object: defaults,
+#: quoted choices, generic descriptions and the event namespaces.
+nitpick_ignore_regex = [
+    (r"py:(class|obj)", r"default=.*"),
+    (r"py:(class|obj)", r"['\"{}\-].*"),
+    (r"py:(class|obj)", r".*['\"}]"),
+    (
+        r"py:class",
+        r"(sequence|array_like|array-like|iterable|callable|mapping|pair|path|"
+        r"report|SimpleNamespace|RfEvent|RF event|GradEvent|TrapEvent|"
+        r"TriggerEvent|DigitalOutputEvent|NDArray|ArrayLike|np\..*|Viewer|"
+        r"mrsd\.Diagram|SAFE description|sequence module|str to mapping|"
+        r"[0-9.]+|dict\{str|golden_order|PARTITION_SHIFTS|gre2D_sequence|"
+        r"triggered_starts|prospective_starts|_caipirinha_mask|"
+        r"pypulseq\.opts\.Opts|AdcEvent|LabelEvent|Rotation|RF|ADC event|"
+        r"WaveformsAndTimes|RfTimes|RfGradients|GradientStatistics|"
+        r"EventDefinitions|AdcEchoes|g|b|pypulseqpp\._ext\.LabelWriter)",
+    ),
+    (
+        r"py:(mod|func|data|attr|obj)",
+        r"(gre2D_sequence|gre3D_sequence|gre_radial2D_sequence|"
+        r"gre_spiral2D_sequence|golden_order|PARTITION_SHIFTS|"
+        r"PROSPECTIVE_DUMMIES|triggered_starts|prospective_starts|"
+        r"minimum_slab_oversampling|caipi_shift|directions|_caipirinha_mask|"
+        r"_poisson_disc_mask)",
+    ),
+    (r"py:(func|obj|meth|attr)", r"pypulseq\..*"),
+]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
@@ -230,6 +260,12 @@ README_REWRITES = (
             r"https://raw\.githubusercontent\.com/pulserver/pypulseqpp/main/docs/_static/"
         ),
         "_static/",
+    ),
+    (
+        re.compile(
+            r"https://pulserver\.github\.io/pypulseqpp/[^/\s]+/(generated/gallery/[^\s)\"'<>#]+)\.html"
+        ),
+        r"\1.rst",
     ),
     (
         re.compile(

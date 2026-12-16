@@ -142,3 +142,16 @@ def test_the_pins_rephaser_takes_back_the_blips_after_the_centre():
 def test_pins_needs_enough_subpulses():
     with pytest.raises(ValueError, match="at least 8 subpulses"):
         pp.make_pins_pulse(np.pi / 2, 5e-3, 6e-3, system=SYSTEM)
+
+
+@pytest.mark.parametrize("make", ["make_gslider_pulse", "make_hadamard_pulse"])
+def test_an_argument_of_the_other_selection_is_refused(make):
+    function = getattr(pp, make)
+    with pytest.raises(ValueError, match="slice_thickness not used"):
+        function(np.pi / 2, 2, 0, selection="b1", amplitude=20e-6, slice_thickness=5e-3)
+    with pytest.raises(ValueError, match="passband_center not used"):
+        function(np.pi / 2, 2, 0, passband_center=0.8)
+    with pytest.raises(ValueError, match="needs the nominal B1"):
+        function(np.pi / 2, 2, 0, selection="b1")
+    with pytest.raises(ValueError, match="selection must be one of"):
+        function(np.pi / 2, 2, 0, selection="phase")

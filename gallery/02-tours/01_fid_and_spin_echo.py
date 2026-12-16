@@ -3,16 +3,22 @@ r"""
 FID and spin echo
 =================
 
-The simplest signal you can acquire is the free induction decay (FID): a
+The simplest acquirable signal is the free induction decay (FID): a
 pulse tips the magnetisation into the transverse plane and the receiver records
 what the precessing magnetisation emits. This Tour builds that sequence, checks
 the flip angle of its pulses with a Bloch simulation, and then adds a
 refocusing pulse and a pair of crusher gradients so that the acquisition is
-centred on a spin echo at the echo time you prescribe.
+centred on a spin echo at the prescribed echo time.
 
-You will see how the flip angle sets the FID amplitude, how the echo time is
+The Tour shows how the flip angle sets the FID amplitude, how the echo time is
 timed from pulse centres rather than block edges, and how the crusher
 dephasing sets the shortest echo time.
+
+**Learning objectives**
+
+- Build an FID acquisition and check its flip angle with a Bloch simulation.
+- Time a spin echo from pulse centres, not block edges.
+- Find how the crushers set the shortest echo time.
 
 **Prerequisites:** lesson 1 of the :doc:`course </examples/course>`.
 
@@ -53,9 +59,9 @@ system = pp.Opts(
 
 # %%
 # The pulse is a *block pulse*, a rectangle of constant amplitude, 200 µs long.
-# You ask for a flip angle and pypulseqpp works out the amplitude. You make
-# four of them, at 10, 30, 60 and 90 degrees, to see how the signal follows the
-# flip angle. The ``delay`` starts each pulse after the RF dead time, and
+# The flip angle is prescribed and pypulseqpp computes the amplitude. Four
+# pulses are made, at 10, 30, 60 and 90 degrees, to show how the signal
+# follows the flip angle. The ``delay`` starts each pulse after the RF dead time, and
 # ``use="excitation"`` tells an interpreter and the k-space analysis what the
 # pulse is for.
 FLIP_ANGLES_DEG = (10.0, 30.0, 60.0, 90.0)
@@ -73,9 +79,9 @@ pulses = [
 
 # %%
 # The ADC window records 8192 samples. The time between two samples is the
-# *dwell time*, and its inverse is the receiver bandwidth. You ask for a dwell
-# of 32 µs; :func:`~pypulseqpp.calc_adc_timing` moves it onto the ADC raster and
-# makes the window end on the gradient raster.
+# *dwell time*, and its inverse is the receiver bandwidth. A dwell of 32 µs is
+# prescribed; :func:`~pypulseqpp.calc_adc_timing` moves it onto the ADC raster
+# and makes the window end on the gradient raster.
 dwell, acquisition = pp.calc_adc_timing(
     8192,
     32e-6,
@@ -188,7 +194,7 @@ print(
 # wound through ``CRUSHER_CYCLES`` cycles across a voxel, which integrates to
 # nothing over it.
 #
-# So you prescribe a crusher by the phase it winds across a voxel: an area
+# So a crusher is prescribed by the phase it winds across a voxel: an area
 # :math:`A` turns the magnetisation through :math:`A\,\Delta x` cycles across an
 # extent :math:`\Delta x`. :func:`~pypulseqpp.make_crusher` takes the dephasing
 # and the voxel and solves the shortest gradient that delivers it within the
@@ -208,7 +214,7 @@ print(
 # longer than the events in it is a delay, and the two delays below absorb
 # whatever the pulses, their dead and ringdown times and the crushers do not
 # occupy: the refocusing pulse centre goes at :math:`\mathrm{TE}/2` and the
-# acquisition centre at :math:`\mathrm{TE}`. You put each delay on the
+# acquisition centre at :math:`\mathrm{TE}`. Each delay is put on the
 # block-duration raster with :func:`~pypulseqpp.round_to_raster`; a duration off
 # the raster is rounded up when the block is added, which moves the echo by up
 # to one raster period. The rasters are described in
@@ -312,10 +318,10 @@ seq.paper_plot()
 #
 # Both delays shrink as the echo time is shortened, and the first of them to
 # reach zero sets the shortest echo time. The crusher pair is the term in that
-# budget you control: more dephasing is a longer gradient at the same amplitude
-# limit, on both sides of the refocusing pulse. You find the shortest echo time
-# for each dephasing, and check that the sequence built at that echo time passes
-# the timing check.
+# budget that is adjustable: more dephasing is a longer gradient at the same amplitude
+# limit, on both sides of the refocusing pulse. The shortest echo time is found
+# for each dephasing, and the sequence built at that echo time is checked to
+# pass the timing check.
 CYCLES = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0)
 
 
@@ -385,7 +391,7 @@ plt.show()
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

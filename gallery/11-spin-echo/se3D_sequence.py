@@ -7,6 +7,13 @@ A slab-selective excitation and 180-degree refocusing pulse form one spin echo,
 followed by a Cartesian ``(line, partition)`` readout. Spoilers suppress
 unwanted coherence before the next TR. TE and TR determine T2 and longitudinal
 recovery weighting. 3D spin echo supports high-resolution structural imaging.
+
+**Learning objectives**
+
+- Design a fully sampled 3D spin echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
 """
 
 # sphinx_gallery_start_ignore

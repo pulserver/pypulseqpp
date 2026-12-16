@@ -6,17 +6,14 @@ from zoo import SMALL, chain
 
 import pypulseqpp as pp
 from pypulseqpp import sequences
+from pypulseqpp.sequences._prescan import GAIN_CALIBRATION_DURATION
 
 #: Prescriptions whose repetitions differ from the small one's: navigators
-#: after each shot, trains of two lengths, slices packed into packets.
+#: after each shot, slices packed into packets.
 VARIANTS = {
     "epi2D_reference_frames": ("epi2D_sequence", {"n_frames": 3, "n_dummy": 2}),
     "mprage3D_navigator": ("mprage3D_sequence", {"navigator": True}),
     "fse3D_navigator": ("fse3D_sequence", {"navigator": True}),
-    "fse3D_dual_region": (
-        "fse3D_sequence",
-        {"tr_periphery": None, "etl_periphery": 4},
-    ),
     "epi2D_frames": ("epi2D_sequence", {"n_frames": 3}),
 }
 
@@ -61,7 +58,7 @@ def expected_count(ends, images, lasts):
             continue
         total += lasting
         last = end
-        if total >= sequences.GAIN_CALIBRATION_DURATION * (1 - 1e-9):
+        if total >= GAIN_CALIBRATION_DURATION * (1 - 1e-9):
             break
     return last
 
@@ -96,7 +93,7 @@ def test_a_prescan_counts_the_dummies_before_the_first_imaging_repetition():
 def test_a_prescan_plays_as_many_repetitions_as_last_the_calibration_duration():
     seq = sequences.gre2D_sequence(**{**SMALL["gre2D_sequence"], "n_dummy": 3})
     tr = float(np.atleast_1d(seq.definitions["TR"])[0])
-    needed = int(np.ceil(sequences.GAIN_CALIBRATION_DURATION / tr - 1e-9))
+    needed = int(np.ceil(GAIN_CALIBRATION_DURATION / tr - 1e-9))
 
     assert sequences.gain_calibration_readouts(seq) == needed
     assert sequences.gain_calibration_readouts(seq, duration=3.5 * tr) == 4

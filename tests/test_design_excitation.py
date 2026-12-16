@@ -336,7 +336,7 @@ def test_a_water_selective_slab_at_7t_is_designed_down_to_a_32_mm_slab(thickness
     assert module.gz is not None
 
 
-@pytest.mark.parametrize("design_", design.excitation._choose.SPSP_DESIGNS)
+@pytest.mark.parametrize("design_", design._excitation._choose.SPSP_DESIGNS)
 def test_every_water_selective_design_excites_fat_at_7t_below_a_twentieth_of_water(
     design_,
 ):
@@ -376,7 +376,7 @@ def test_water_selective_slab_at_7t_keeps_methylene_in_the_stopband_300_hz_above
 
 
 def test_water_selective_designs_below_7t_are_tried_shortest_envelope_first():
-    from pypulseqpp.sequences.excitation._choose import (
+    from pypulseqpp.sequences._excitation._choose import (
         SPSP_MAX_ENVELOPE_S,
         spsp_designs,
     )

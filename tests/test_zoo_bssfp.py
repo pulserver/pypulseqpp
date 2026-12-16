@@ -392,12 +392,12 @@ def test_the_triggered_starts_follow_each_heartbeat_lead():
 
 def test_a_golden_frame_reads_every_line_once():
     for n in (7, 16, 33, 192):
-        assert sorted(bssfp2d.golden_order(n)) == list(range(n))
+        assert sorted(pp.make_loop_order(n, "golden").tolist()) == list(range(n))
 
 
 def test_any_golden_window_covers_the_phase_encodes_close_to_uniformly():
     """The widest gap a window of a quarter of the lines leaves is a small multiple of four lines."""
-    order = np.array(bssfp2d.golden_order(128) * 2)
+    order = np.array(pp.make_loop_order(128, "golden").tolist() * 2)
     for start in range(0, 128, 7):
         window = np.sort(order[start : start + 32])
         assert np.diff(window).max() <= 3 * 4
@@ -406,7 +406,7 @@ def test_any_golden_window_covers_the_phase_encodes_close_to_uniformly():
 def test_a_golden_free_running_series_reads_every_line_once_per_frame():
     seq = built_2d(ordering="golden", ry=2, n_phases=3)
     lin, phs, ima = labels(seq, "LIN", "PHS", "IMA")
-    order = bssfp2d.golden_order(16)
+    order = pp.make_loop_order(16, "golden").tolist()
 
     assert lin.tolist() == order * 3
     assert phs.tolist() == [f for f in range(3) for _ in range(16)]
@@ -483,7 +483,7 @@ def test_default_bssfp2d_dummies_reach_the_balanced_steady_state_unless_triggere
         else sequences.steady_state_dummies(
             recorded(seq, "TR"),
             45.0,
-            t2_s=sequences.STEADY_STATE_T2_S,
+            t2_s=bssfp2d.BALANCED_T2_S,
             tolerance=bssfp2d.STEADY_STATE_TOLERANCE,
         )
     )
@@ -497,7 +497,7 @@ def test_default_retrospective_dummies_last_at_most_one_heartbeat():
     full = sequences.steady_state_dummies(
         tr,
         45.0,
-        t2_s=sequences.STEADY_STATE_T2_S,
+        t2_s=bssfp2d.BALANCED_T2_S,
         tolerance=bssfp2d.STEADY_STATE_TOLERANCE,
     )
 

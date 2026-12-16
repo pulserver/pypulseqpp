@@ -154,23 +154,15 @@ def plot_kspace(
     seq : Sequence
         The sequence to draw.
     time_range, block_range, tr_range : sequence, default=None
-        The part of the sequence to draw; at most one. A time range is two
-        times (s), a block range the first and last block and a repetition
-        range the first and last repetition, both 1-based and inclusive. The
-        whole sequence when none is given.
+        The part of the sequence to draw; at most one.
     plane : str, default=None
-        Two of ``x``, ``y``, ``z`` and ``f`` (for example ``"xy"``) to project
-        onto, where ``f`` is the transmit frequency offset (Hz) of each
-        sample's slice. When ``None``, a trajectory confined to a plane is
-        drawn in it and any other in 3D.
+        Two of ``x``, ``y``, ``z`` and ``f`` (for example ``"xy"``) to project onto,
+        where ``f`` is the transmit frequency offset (Hz) of each sample's slice.
     show_trajectory : bool, default=True
-        Also draw the trajectory between samples. The axis limits are set
-        from the sampling locations either way, so a prewinder or spoiler is
-        clipped rather than setting the scale.
+        Also draw the trajectory between samples.
     color_by : {"echo", "shot", "order"}, default=None
-        Colour samples by echo index within the shot, by shot index, or by
-        both in two panels (``"order"``). A panel whose index never varies is
-        dropped.
+        Colour samples by echo index within the shot, by shot index, or by both in two
+        panels (``"order"``).
     plot_now : bool, default=True
         Show the figure before returning.
 
@@ -189,6 +181,36 @@ def plot_kspace(
     Notes
     -----
     Coordinates are k-space in 1/m, after each block's rotation.
+
+    ``time_range``: a time range is two times (s), a block range the first and last
+    block and a repetition range the first and last repetition, both 1-based and
+    inclusive. The whole sequence when none is given.
+
+    ``plane``: when ``None``, a trajectory confined to a plane is drawn in it and any
+    other in 3D.
+
+    ``show_trajectory``: the axis limits are set from the sampling locations either way,
+    so a prewinder or spoiler is clipped rather than setting the scale.
+
+    ``color_by``: a panel whose index never varies is dropped.
+
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pypulseqpp as pp
+    >>> system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")
+    >>> seq = pp.Sequence(system)
+    >>> rf, gz, _ = pp.make_sinc_pulse(flip_angle=np.pi / 6, duration=1e-3, slice_thickness=5e-3,
+    ...                                apodization=0.5, time_bw_product=4, system=system, return_gz=True)
+    >>> seq.add_block(rf, gz)
+    1
+    >>> seq.add_block(pp.make_adc(64, duration=2e-3, system=system),
+    ...               pp.make_trapezoid("x", area=64 / 0.2, duration=2e-3, system=system))
+    2
+    >>> figure = pp.plot.plot_kspace(seq, plot_now=False)
+    >>> figure.axes[0].get_xlabel() != ""
+    True
     """
     from matplotlib import pyplot as plt
 
