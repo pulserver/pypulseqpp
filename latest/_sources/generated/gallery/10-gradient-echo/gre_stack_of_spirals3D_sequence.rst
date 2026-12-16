@@ -28,7 +28,14 @@ transverse coherence between repetitions. TR, flip angle, and TE determine
 contrast. Stack-of-spirals SPGR supports rapid 3D structural and dynamic
 imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a stack of spirals with sixteen interleaves.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Reduce the number of interleaves.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,14 +44,14 @@ imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-25
+.. GENERATED FROM PYTHON SOURCE LINES 28-32
 
 Sixteen interleaves
 -------------------
 
 Sixteen interleaves at every partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-33
+.. GENERATED FROM PYTHON SOURCE LINES 32-40
 
 .. code-block:: Python
 
@@ -69,12 +76,12 @@ Sixteen interleaves at every partition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-36
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-39
+.. GENERATED FROM PYTHON SOURCE LINES 43-46
 
 .. code-block:: Python
 
@@ -93,14 +100,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-44
+.. GENERATED FROM PYTHON SOURCE LINES 47-51
 
 Sampling order
 --------------
 
 The interleaves of every partition, over the three k-space axes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-47
+.. GENERATED FROM PYTHON SOURCE LINES 51-54
 
 .. code-block:: Python
 
@@ -119,7 +126,7 @@ The interleaves of every partition, over the three k-space axes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-53
+.. GENERATED FROM PYTHON SOURCE LINES 55-60
 
 Fewer interleaves
 -----------------
@@ -127,7 +134,7 @@ Fewer interleaves
 Halving the interleaf count halves the number of repetitions and doubles
 the spiral pitch. The resulting peripheral sampling is below the Nyquist rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-67
+.. GENERATED FROM PYTHON SOURCE LINES 60-74
 
 .. code-block:: Python
 
@@ -147,12 +154,12 @@ the spiral pitch. The resulting peripheral sampling is below the Nyquist rate.
 
                        blocks  duration (s)  acquisitions
     16 interleaves        384          0.98           128
-    8 interleaves         192          0.64            64
+    8 interleaves         192          0.63            64
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-70
+.. GENERATED FROM PYTHON SOURCE LINES 75-77
 
 .. code-block:: Python
 
@@ -173,7 +180,7 @@ the spiral pitch. The resulting peripheral sampling is below the Nyquist rate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.806 seconds)
+   **Total running time of the script:** (0 minutes 2.382 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_stack_of_spirals3D_sequence.py:

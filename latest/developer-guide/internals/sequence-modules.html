@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Internals</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -620,7 +623,7 @@ raises <code class="docutils literal notranslate"><span class="pre">AttributeErr
 <h3>Representation boundary<a class="headerlink" href="#representation-boundary" title="Link to this heading">#</a></h3>
 <p>Module construction separates the fixed waveform and timing design from the
 per-view encoding. This mirrors the Pulseq distinction between event
-definitions and playout instances, described in <a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file format</span></a>.
+definitions and playout instances, described in <a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.
 Sampling order and repetition structure belong to the sequence function.</p>
 </section>
 </section>
@@ -729,14 +732,14 @@ its unit, choices and description from the NumPy-style Parameters section. The
 unit is the parenthesised group in the first sentence of a description,
 <code class="docutils literal notranslate"><span class="pre">Echo</span> <span class="pre">time</span> <span class="pre">(s).</span></code>, and the choices of a string parameter are the values its
 documented type lists in braces. An annotation that admits <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves the
-value to the design. <a class="reference internal" href="../../generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters" title="pypulseqpp.sequences.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a> returns one
+value to the design. <a class="reference internal" href="../../generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters" title="pypulseqpp.sequences.protocol_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">protocol_parameters()</span></code></a> returns one
 <a class="reference internal" href="../../generated/pypulseqpp.sequences.ProtocolParameter.html#pypulseqpp.sequences.ProtocolParameter" title="pypulseqpp.sequences.ProtocolParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProtocolParameter</span></code></a> per keyword parameter, in
 signature order, which is what a protocol editor presents.</p>
 <p><a class="reference internal" href="../../generated/pypulseqpp.cli.run.html#pypulseqpp.cli.run" title="pypulseqpp.cli.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.cli.run()</span></code></a> derives one command-line option from each scalar
 keyword parameter and takes its help text from the first sentence of the
 parameter’s description. The limit options <code class="docutils literal notranslate"><span class="pre">--max-grad-mtm</span></code> (mT/m) and
 <code class="docutils literal notranslate"><span class="pre">--max-slew-tm-s</span></code> (T/m/s) build the <code class="docutils literal notranslate"><span class="pre">Opts</span></code> passed as <code class="docutils literal notranslate"><span class="pre">system</span></code>, and the result
-is written with <a class="reference internal" href="../../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a>.</p>
+is written with <a class="reference internal" href="../../generated/pypulseqpp.io.write.html#pypulseqpp.io.write" title="pypulseqpp.io.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a>.</p>
 </section>
 <section id="encoding-labels">
 <span id="id1"></span><h3>Encoding labels<a class="headerlink" href="#encoding-labels" title="Link to this heading">#</a></h3>
@@ -754,7 +757,7 @@ order rather than reconstructing it from the prescription.</p>
 <section id="prescans-and-chains">
 <h3>Prescans and chains<a class="headerlink" href="#prescans-and-chains" title="Link to this heading">#</a></h3>
 <p>A prescan is a sequence played before the main sequence, such as a calibration
-acquisition. <a class="reference internal" href="../../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a> writes the list as separate
+acquisition. <a class="reference internal" href="../../generated/pypulseqpp.io.write.html#pypulseqpp.io.write" title="pypulseqpp.io.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a> writes the list as separate
 files: the first at the given path, and each later one beside it as
 <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;.seq</span></code>, where <code class="docutils literal notranslate"><span class="pre">Name</span></code> is the sequence’s <code class="docutils literal notranslate"><span class="pre">Name</span></code> definition, or its
 position in the list, counted from 0 at the first, when it has none. A later
@@ -763,7 +766,7 @@ file whose name an earlier file has taken is written as
 file but the last names the next with <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>. The chain represents one
 acquisition while each file keeps one period for
 <a class="reference internal" href="../../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> and the analyses that use it.
-<a class="reference internal" href="../../generated/pypulseqpp.sequences.duration.html#pypulseqpp.sequences.duration" title="pypulseqpp.sequences.duration"><code class="xref py py-func docutils literal notranslate"><span class="pre">duration()</span></code></a> is the sum of the durations of the
+<a class="reference internal" href="../../generated/pypulseqpp.sequences.chain_duration.html#pypulseqpp.sequences.chain_duration" title="pypulseqpp.sequences.chain_duration"><code class="xref py py-func docutils literal notranslate"><span class="pre">chain_duration()</span></code></a> is the sum of the durations of the
 sequences in the chain.</p>
 </section>
 <section id="prescription-checks">

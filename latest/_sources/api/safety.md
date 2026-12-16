@@ -7,6 +7,8 @@ patient-safety assessment. {doc}`../explanations/safety-checks` covers what each
 one computes and the criterion it applies.
 
 ```{eval-rst}
+.. py:module:: pypulseqpp.safety
+
 .. currentmodule:: pypulseqpp.safety
 ```
 
@@ -63,7 +65,6 @@ verdict on the sequence the modules make.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.safety.allowed_frequency` | Fundamental (Hz), bands, harmonics, amplitude (mT/m), margin (Hz) | Frequency (Hz) | Highest fundamental at or below the one given whose harmonics clear every band. |
 | {obj}`~pypulseqpp.safety.pns_limited_slew` | Train builder, `Opts` | Slew rate (Hz/m/s) | Highest slew rate at which a train's nerve response stays under target. |
-| {obj}`~pypulseqpp.safety.BAND_MARGIN_HZ` | — | `float` | Default margin `allowed_frequency` keeps from a band's edges. |
 
 ## Acoustic noise
 

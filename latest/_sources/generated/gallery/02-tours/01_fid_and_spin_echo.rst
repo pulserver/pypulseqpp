@@ -22,23 +22,29 @@
 FID and spin echo
 =================
 
-The simplest signal you can acquire is the free induction decay (FID): a
+The simplest acquirable signal is the free induction decay (FID): a
 pulse tips the magnetisation into the transverse plane and the receiver records
 what the precessing magnetisation emits. This Tour builds that sequence, checks
 the flip angle of its pulses with a Bloch simulation, and then adds a
 refocusing pulse and a pair of crusher gradients so that the acquisition is
-centred on a spin echo at the echo time you prescribe.
+centred on a spin echo at the prescribed echo time.
 
-You will see how the flip angle sets the FID amplitude, how the echo time is
+The Tour shows how the flip angle sets the FID amplitude, how the echo time is
 timed from pulse centres rather than block edges, and how the crusher
 dephasing sets the shortest echo time.
+
+**Learning objectives**
+
+- Build an FID acquisition and check its flip angle with a Bloch simulation.
+- Time a spin echo from pulse centres, not block edges.
+- Find how the crushers set the shortest echo time.
 
 **Prerequisites:** lesson 1 of the :doc:`course </examples/course>`.
 
 The representation these objects belong to is described in
 :doc:`/explanations/pulseq-file`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-32
+.. GENERATED FROM PYTHON SOURCE LINES 28-38
 
 
 
@@ -47,7 +53,7 @@ The representation these objects belong to is described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-40
+.. GENERATED FROM PYTHON SOURCE LINES 39-46
 
 Free induction decay
 --------------------
@@ -57,7 +63,7 @@ window. The scanner limits, the dead times and the rasters the events are
 designed against are in the ``system`` object, as in
 :doc:`lesson 1 </generated/gallery/01-course/01_first_gradient_echo>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-54
+.. GENERATED FROM PYTHON SOURCE LINES 46-60
 
 .. code-block:: Python
 
@@ -82,16 +88,16 @@ designed against are in the ``system`` object, as in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-61
+.. GENERATED FROM PYTHON SOURCE LINES 61-67
 
 The pulse is a *block pulse*, a rectangle of constant amplitude, 200 µs long.
-You ask for a flip angle and pypulseqpp works out the amplitude. You make
-four of them, at 10, 30, 60 and 90 degrees, to see how the signal follows the
-flip angle. The ``delay`` starts each pulse after the RF dead time, and
+The flip angle is prescribed and pypulseqpp computes the amplitude. Four
+pulses are made, at 10, 30, 60 and 90 degrees, to show how the signal
+follows the flip angle. The ``delay`` starts each pulse after the RF dead time, and
 ``use="excitation"`` tells an interpreter and the k-space analysis what the
 pulse is for.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-74
+.. GENERATED FROM PYTHON SOURCE LINES 67-80
 
 .. code-block:: Python
 
@@ -115,14 +121,14 @@ pulse is for.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-79
+.. GENERATED FROM PYTHON SOURCE LINES 81-85
 
 The ADC window records 8192 samples. The time between two samples is the
-*dwell time*, and its inverse is the receiver bandwidth. You ask for a dwell
-of 32 µs; :func:`~pypulseqpp.calc_adc_timing` moves it onto the ADC raster and
-makes the window end on the gradient raster.
+*dwell time*, and its inverse is the receiver bandwidth. A dwell of 32 µs is
+prescribed; :func:`~pypulseqpp.calc_adc_timing` moves it onto the ADC raster
+and makes the window end on the gradient raster.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-94
+.. GENERATED FROM PYTHON SOURCE LINES 85-100
 
 .. code-block:: Python
 
@@ -154,13 +160,13 @@ makes the window end on the gradient raster.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-98
+.. GENERATED FROM PYTHON SOURCE LINES 101-104
 
 One repetition is two blocks: the pulse, then the acquisition. The 500 ms
 delay in the acquisition block is longer than the ADC window, so it sets the
 block duration and with it the repetition time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-106
+.. GENERATED FROM PYTHON SOURCE LINES 104-112
 
 .. code-block:: Python
 
@@ -185,12 +191,12 @@ block duration and with it the repetition time.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-109
+.. GENERATED FROM PYTHON SOURCE LINES 113-115
 
 The solid trace of the diagram is the first repetition; the shaded traces are
 the other three, which differ only in the pulse amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-111
+.. GENERATED FROM PYTHON SOURCE LINES 115-117
 
 .. code-block:: Python
 
@@ -208,7 +214,7 @@ the other three, which differ only in the pulse amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-119
+.. GENERATED FROM PYTHON SOURCE LINES 118-125
 
 Flip angle
 ----------
@@ -218,7 +224,7 @@ stored in the sequence. On resonance, a block pulse rotates the magnetisation
 by its flip angle :math:`\alpha`, so the transverse magnetisation is
 :math:`|M_{xy}| = \sin\alpha`:
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-135
+.. GENERATED FROM PYTHON SOURCE LINES 125-141
 
 .. code-block:: Python
 
@@ -240,13 +246,13 @@ by its flip angle :math:`\alpha`, so the transverse magnetisation is
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-139
+.. GENERATED FROM PYTHON SOURCE LINES 142-145
 
 The four simulated pulses sit on the curve: the 90 degree pulse puts all the
 magnetisation in the transverse plane, and the others a fraction
 :math:`\sin\alpha` of it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-154
+.. GENERATED FROM PYTHON SOURCE LINES 147-160
 
 Spin echo
 ---------
@@ -262,7 +268,7 @@ duration, so twice the flip angle is twice the amplitude. The ``use`` tag
 lets the k-space analysis invert the accumulated gradient integral at the
 pulse centre, and lets an interpreter identify the pulse.
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-178
+.. GENERATED FROM PYTHON SOURCE LINES 160-184
 
 .. code-block:: Python
 
@@ -303,7 +309,7 @@ pulse centre, and lets an interpreter identify the pulse.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 179-196
+.. GENERATED FROM PYTHON SOURCE LINES 185-202
 
 Crusher gradients
 -----------------
@@ -317,13 +323,13 @@ without being inverted, such as that FID, sees the two areas add, and is left
 wound through ``CRUSHER_CYCLES`` cycles across a voxel, which integrates to
 nothing over it.
 
-So you prescribe a crusher by the phase it winds across a voxel: an area
+So a crusher is prescribed by the phase it winds across a voxel: an area
 :math:`A` turns the magnetisation through :math:`A\,\Delta x` cycles across an
 extent :math:`\Delta x`. :func:`~pypulseqpp.make_crusher` takes the dephasing
 and the voxel and solves the shortest gradient that delivers it within the
 amplitude and slew limits.
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-203
+.. GENERATED FROM PYTHON SOURCE LINES 202-209
 
 .. code-block:: Python
 
@@ -347,7 +353,7 @@ amplitude and slew limits.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 204-216
+.. GENERATED FROM PYTHON SOURCE LINES 210-222
 
 Echo timing
 -----------
@@ -356,13 +362,13 @@ The echo time is measured between pulse centres, not block edges. A block
 longer than the events in it is a delay, and the two delays below absorb
 whatever the pulses, their dead and ringdown times and the crushers do not
 occupy: the refocusing pulse centre goes at :math:`\mathrm{TE}/2` and the
-acquisition centre at :math:`\mathrm{TE}`. You put each delay on the
+acquisition centre at :math:`\mathrm{TE}`. Each delay is put on the
 block-duration raster with :func:`~pypulseqpp.round_to_raster`; a duration off
 the raster is rounded up when the block is added, which moves the echo by up
 to one raster period. The rasters are described in
 :doc:`/explanations/pulseq-file`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 216-283
+.. GENERATED FROM PYTHON SOURCE LINES 222-289
 
 .. code-block:: Python
 
@@ -447,7 +453,7 @@ to one raster period. The rasters are described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 284-289
+.. GENERATED FROM PYTHON SOURCE LINES 290-295
 
 To check the timing, read the pulse centres back from the k-space analysis:
 the refocusing pulse should be at half the echo time after the excitation, and
@@ -455,7 +461,7 @@ the midpoint of the acquisition window at the echo time. The analysis returns
 the time of each ADC sample, so the midpoint of the window is the mean of the
 first and the last of them.
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-299
+.. GENERATED FROM PYTHON SOURCE LINES 295-305
 
 .. code-block:: Python
 
@@ -483,7 +489,7 @@ first and the last of them.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 300-307
+.. GENERATED FROM PYTHON SOURCE LINES 306-313
 
 The refocusing pulse lands on the prescription and the acquisition midpoint
 lands half a block-raster period from it. Rounding a delay to the raster moves
@@ -493,7 +499,7 @@ to that resolution.
 The sequence diagram shows the crushers on the slice axis, which carries no
 other gradient in this non-selective experiment:
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-309
+.. GENERATED FROM PYTHON SOURCE LINES 313-315
 
 .. code-block:: Python
 
@@ -511,19 +517,19 @@ other gradient in this non-selective experiment:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-319
+.. GENERATED FROM PYTHON SOURCE LINES 316-325
 
 Minimum echo time
 -----------------
 
 Both delays shrink as the echo time is shortened, and the first of them to
 reach zero sets the shortest echo time. The crusher pair is the term in that
-budget you control: more dephasing is a longer gradient at the same amplitude
-limit, on both sides of the refocusing pulse. You find the shortest echo time
-for each dephasing, and check that the sequence built at that echo time passes
-the timing check.
+budget that is adjustable: more dephasing is a longer gradient at the same amplitude
+limit, on both sides of the refocusing pulse. The shortest echo time is found
+for each dephasing, and the sequence built at that echo time is checked to
+pass the timing check.
 
-.. GENERATED FROM PYTHON SOURCE LINES 319-377
+.. GENERATED FROM PYTHON SOURCE LINES 325-383
 
 .. code-block:: Python
 
@@ -570,14 +576,14 @@ the timing check.
           1      0.40 ms       11.28 ms     True
           2      0.56 ms       11.60 ms     True
           4      0.86 ms       12.20 ms     True
-          8      1.46 ms       13.40 ms     True
-         16      2.64 ms       15.76 ms     True
-         32      5.02 ms       20.52 ms     True
+          8      1.44 ms       13.36 ms     True
+         16      2.62 ms       15.72 ms     True
+         32      4.96 ms       20.40 ms     True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 378-404
+.. GENERATED FROM PYTHON SOURCE LINES 384-410
 
 Half of the acquisition window sits between the refocusing pulse and the echo,
 so the shortest echo time is bounded below by the acquisition duration
@@ -589,7 +595,7 @@ the last doublings add the most to the echo time.
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -609,7 +615,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.182 seconds)
+   **Total running time of the script:** (0 minutes 0.258 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_01_fid_and_spin_echo.py:

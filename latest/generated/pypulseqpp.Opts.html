@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -558,8 +561,43 @@ with neither, every module designs to the gradient and slew limits alone.</p>
 Constructing Opts alone does not change the shared default; use
 set_as_default or reset_default.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> is not positive or <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code> is not one listed, or a
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>adc_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
+<li><p><strong>rf_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
+<li><p><strong>rf_ringdown_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
+<li><p><strong>adc_raster_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-6</em>) – ADC and RF rasters (s).</p></li>
+<li><p><strong>rf_raster_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-6</em>) – ADC and RF rasters (s).</p></li>
+<li><p><strong>block_duration_raster</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-5</em>) – Block-duration and gradient rasters (s).</p></li>
+<li><p><strong>grad_raster_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-5</em>) – Block-duration and gradient rasters (s).</p></li>
+<li><p><strong>max_grad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Gradient amplitude and slew-rate limits, in <code class="docutils literal notranslate"><span class="pre">grad_unit</span></code> and
+<code class="docutils literal notranslate"><span class="pre">slew_unit</span></code>.</p></li>
+<li><p><strong>max_slew</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Gradient amplitude and slew-rate limits, in <code class="docutils literal notranslate"><span class="pre">grad_unit</span></code> and
+<code class="docutils literal notranslate"><span class="pre">slew_unit</span></code>.</p></li>
+<li><p><strong>grad_unit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='Hz/m'</em>) – Unit of <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>.</p></li>
+<li><p><strong>slew_unit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='Hz/m/s'</em>) – Unit of <code class="docutils literal notranslate"><span class="pre">max_slew</span></code>.</p></li>
+<li><p><strong>rise_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Gradient rise time (s), in place of <code class="docutils literal notranslate"><span class="pre">max_slew</span></code>.</p></li>
+<li><p><strong>gamma</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Gyromagnetic ratio (Hz/T).</p></li>
+<li><p><strong>B0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Main field (T).</p></li>
+<li><p><strong>max_b1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Peak B1 the transmit chain allows, in <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code>.</p></li>
+<li><p><strong>b1_unit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='uT'</em>) – Unit of <code class="docutils literal notranslate"><span class="pre">max_b1</span></code>.</p></li>
+<li><p><strong>adc_samples_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Most samples one ADC event may hold, and the divisor its count must
+be a multiple of.</p></li>
+<li><p><strong>adc_samples_divisor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Most samples one ADC event may hold, and the divisor its count must
+be a multiple of.</p></li>
+<li><p><strong>segment_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead time at the start and ringdown at the end of a stored segment (s).</p></li>
+<li><p><strong>segment_ringdown_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead time at the start and ringdown at the end of a stored segment (s).</p></li>
+<li><p><strong>rf_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Shortest distance (s) the RF pulses and readout samples keep from an
+SSP-bearing event.</p></li>
+<li><p><strong>adc_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Shortest distance (s) the RF pulses and readout samples keep from an
+SSP-bearing event.</p></li>
+<li><p><strong>pns_model</strong> (<a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><em>ChronaxieModel</em></a><em> or </em><em>SAFE description</em><em>, </em><em>default=None</em>) – Nerve model of the scanner.</p></li>
+<li><p><strong>pns_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Largest nerve response, as a fraction of threshold.</p></li>
+<li><p><strong>forbidden_bands</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><em>ForbiddenBand</em></a><em>, </em><em>default=</em><em>(</em><em>)</em>) – Mechanical resonances of the gradient coil.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> is not positive or <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code> is not one listed, or a
     segment time or SSP clearance is negative, or <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> is not positive.</p>
 </dd>
 </dl>

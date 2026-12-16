@@ -1,8 +1,8 @@
 # Sequence catalogue
 
 Shipped sequences by family, each a sequence function with a reference page.
-Executed designs are under {doc}`examples/built-in-sequences/index`; the module
-contract is in {doc}`api/sequence-functions`.
+See also: {doc}`examples/built-in-sequences/index` (executed designs),
+{doc}`api/sequence-functions` (the function contract).
 
 ## Gradient echo
 

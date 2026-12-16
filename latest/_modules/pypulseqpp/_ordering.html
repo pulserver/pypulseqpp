@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -443,7 +446,7 @@
   <h1>Source code for pypulseqpp._ordering</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Temporal ordering of an already selected set of views.</span>
 
-<span class="sd">Two kinds of ordering are defined here. :func:`make_traversal_order` returns</span>
+<span class="sd">Two kinds of ordering are defined here. :func:`make_loop_order` returns</span>
 <span class="sd">a permutation of the positions of one loop axis. The echo-train orderings</span>
 <span class="sd">(``make_*_order``) take centred view coordinates, with the k-space centre at</span>
 <span class="sd">the origin, assign their rows to shots and echoes, and return indices into</span>
@@ -460,15 +463,19 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"make_centric_order"</span><span class="p">,</span>
     <span class="s2">"make_complementary_order"</span><span class="p">,</span>
     <span class="s2">"make_linear_order"</span><span class="p">,</span>
+    <span class="s2">"make_loop_order"</span><span class="p">,</span>
     <span class="s2">"make_pclo_order"</span><span class="p">,</span>
     <span class="s2">"make_radial_adaptive_order"</span><span class="p">,</span>
     <span class="s2">"make_radial_order"</span><span class="p">,</span>
     <span class="s2">"make_shuffling_order"</span><span class="p">,</span>
-    <span class="s2">"make_traversal_order"</span><span class="p">,</span>
+    <span class="s2">"make_slice_packets"</span><span class="p">,</span>
+    <span class="s2">"make_view_trains"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -507,6 +514,13 @@
     <span class="k">return</span> <span class="n">_center_out</span><span class="p">(</span><span class="n">n</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_golden</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Rank of ``k / phi`` (mod 1) among the first ``n`` such values, for each ``k``."""</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="p">(</span><span class="n">_sequential</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mf">1.0</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ranks</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_random_order</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">_count</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 
@@ -517,14 +531,13 @@
     <span class="s2">"interleaved"</span><span class="p">:</span> <span class="n">_interleaved</span><span class="p">,</span>
     <span class="s2">"center_out"</span><span class="p">:</span> <span class="n">_center_out</span><span class="p">,</span>
     <span class="s2">"outside_in"</span><span class="p">:</span> <span class="n">_outside_in</span><span class="p">,</span>
+    <span class="s2">"golden"</span><span class="p">:</span> <span class="n">_golden</span><span class="p">,</span>
 <span class="p">}</span>
 
 
-<div class="viewcode-block" id="make_traversal_order">
-<a class="viewcode-back" href="../../generated/pypulseqpp.make_traversal_order.html#pypulseqpp.make_traversal_order">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">make_traversal_order</span><span class="p">(</span>
-    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sequential"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<div class="viewcode-block" id="make_loop_order">
+<a class="viewcode-back" href="../../generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_loop_order</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sequential"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the order in which a loop visits ``n`` positions.</span>
 
 <span class="sd">    The result is a permutation ``p`` of ``range(n)``: the loop visits</span>
@@ -536,12 +549,8 @@
 <span class="sd">    ----------</span>
 <span class="sd">    n : int</span>
 <span class="sd">        Number of positions.</span>
-<span class="sd">    order : {'sequential', 'reverse', 'interleaved', 'center_out', 'outside_in', 'random'}, default='sequential'</span>
-<span class="sd">        Traversal scheme. ``'interleaved'`` visits the even positions and</span>
-<span class="sd">        then the odd ones, the conventional multi-slice order.</span>
-<span class="sd">        ``'center_out'`` starts at the middle position and alternates</span>
-<span class="sd">        outward, the lower position first on a tie; ``'outside_in'`` is its</span>
-<span class="sd">        reverse. ``'random'`` is a seeded random permutation.</span>
+<span class="sd">    order : {'sequential', 'reverse', 'interleaved', 'center_out', 'outside_in', 'golden', 'random'}, default='sequential'</span>
+<span class="sd">        Traversal scheme.</span>
 <span class="sd">    seed : int, default=0</span>
 <span class="sd">        Seed for ``order='random'``.</span>
 
@@ -560,17 +569,30 @@
 <span class="sd">    make_cartesian_axis_sampling : selection of the views on one axis.</span>
 <span class="sd">    make_centric_order : assignment of views to echo trains.</span>
 
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``order``: ``'interleaved'`` visits the even positions and then the odd ones, the</span>
+<span class="sd">    conventional multi-slice order. ``'center_out'`` starts at the middle position and</span>
+<span class="sd">    alternates outward, the lower position first on a tie; ``'outside_in'`` is its</span>
+<span class="sd">    reverse. ``'golden'`` visits at step ``k`` the rank of ``k / phi`` (mod 1) among the</span>
+<span class="sd">    first ``n`` such values, ``phi`` the golden ratio: every run of consecutive steps</span>
+<span class="sd">    covers the positions close to uniformly, so a window of any length binned in time</span>
+<span class="sd">    still spans the axis (golden-angle spokes or golden-step lines from an evenly spaced</span>
+<span class="sd">    set). ``'random'`` is a seeded random permutation.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
-<span class="sd">    &gt;&gt;&gt; pp.make_traversal_order(6, "interleaved").tolist()</span>
+<span class="sd">    &gt;&gt;&gt; pp.make_loop_order(6, "interleaved").tolist()</span>
 <span class="sd">    [0, 2, 4, 1, 3, 5]</span>
+<span class="sd">    &gt;&gt;&gt; pp.make_loop_order(8, "golden").tolist()</span>
+<span class="sd">    [0, 5, 2, 7, 4, 1, 6, 3]</span>
 
 <span class="sd">    The permutation reorders an existing list, here the partitions of a</span>
 <span class="sd">    stack-of-stars acquisition:</span>
 
 <span class="sd">    &gt;&gt;&gt; partitions = [10, 11, 12, 13, 14]</span>
-<span class="sd">    &gt;&gt;&gt; order = pp.make_traversal_order(len(partitions), "center_out")</span>
+<span class="sd">    &gt;&gt;&gt; order = pp.make_loop_order(len(partitions), "center_out")</span>
 <span class="sd">    &gt;&gt;&gt; order.tolist()</span>
 <span class="sd">    [2, 1, 3, 0, 4]</span>
 <span class="sd">    &gt;&gt;&gt; [partitions[i] for i in order]</span>
@@ -704,32 +726,22 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred coordinates of the selected views: an ``(N, 2)`` array of</span>
-<span class="sd">        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space</span>
-<span class="sd">        centre, which is the origin. Encoded view indices ``(y, z)`` on an</span>
-<span class="sd">        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.</span>
-<span class="sd">        Boolean masks are not accepted.</span>
+<span class="sd">        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean</span>
+<span class="sd">        masks.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
 <span class="sd">    center_echo : int or None, default=None</span>
-<span class="sd">        Echo at which the view nearest the origin is acquired, in</span>
-<span class="sd">        ``[0, train_length)``. ``None`` keeps the bands in raster order; an</span>
-<span class="sd">        integer rotates the band order so that the band containing that view</span>
-<span class="sd">        is acquired at ``center_echo``.</span>
+<span class="sd">        Echo at which the view nearest the origin is acquired, in ``[0, train_length)``.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view</span>
-<span class="sd">        acquired at echo ``e`` of shot ``s``. The values are indices, not</span>
-<span class="sd">        coordinates; every row of ``coords`` appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -744,6 +756,21 @@
 <span class="sd">    --------</span>
 <span class="sd">    make_centric_order, make_radial_order, make_radial_adaptive_order,</span>
 <span class="sd">    make_shuffling_order</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``center_echo``: ``None`` keeps the bands in raster order; an integer rotates the</span>
+<span class="sd">    band order so that the band containing that view is acquired at ``center_echo``.</span>
+
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears</span>
+<span class="sd">    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -801,33 +828,22 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred coordinates of the selected views: an ``(N, 2)`` array of</span>
-<span class="sd">        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space</span>
-<span class="sd">        centre, which is the origin. Encoded view indices ``(y, z)`` on an</span>
-<span class="sd">        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.</span>
-<span class="sd">        Distances and angles are evaluated in the units supplied. Boolean</span>
-<span class="sd">        masks are not accepted.</span>
+<span class="sd">        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean</span>
+<span class="sd">        masks.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
 <span class="sd">    center_echo : int or None, default=None</span>
-<span class="sd">        Echo at which the innermost band is acquired, in</span>
-<span class="sd">        ``[0, train_length)``. ``None`` acquires it at echo 0; an integer</span>
-<span class="sd">        rotates the band order, which moves the effective echo time without</span>
-<span class="sd">        changing the train membership.</span>
+<span class="sd">        Echo at which the innermost band is acquired, in ``[0, train_length)``.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view</span>
-<span class="sd">        acquired at echo ``e`` of shot ``s``. The values are indices, not</span>
-<span class="sd">        coordinates; every row of ``coords`` appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -842,6 +858,22 @@
 <span class="sd">    --------</span>
 <span class="sd">    make_radial_order : centre-out order within angular wedges.</span>
 <span class="sd">    make_radial_adaptive_order : distance order folded about a target echo.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``center_echo``: ``None`` acquires it at echo 0; an integer rotates the band order,</span>
+<span class="sd">    which moves the effective echo time without changing the train membership.</span>
+
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears</span>
+<span class="sd">    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units</span>
+<span class="sd">    supplied.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -901,28 +933,20 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred coordinates of the selected views: an ``(N, 2)`` array of</span>
-<span class="sd">        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space</span>
-<span class="sd">        centre, which is the origin. Encoded view indices ``(y, z)`` on an</span>
-<span class="sd">        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.</span>
-<span class="sd">        Distances and angles are evaluated in the units supplied. Boolean</span>
-<span class="sd">        masks are not accepted.</span>
+<span class="sd">        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean</span>
+<span class="sd">        masks.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view</span>
-<span class="sd">        acquired at echo ``e`` of shot ``s``. The values are indices, not</span>
-<span class="sd">        coordinates; every row of ``coords`` appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -935,6 +959,19 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    make_radial_adaptive_order : a target echo other than the first.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears</span>
+<span class="sd">    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units</span>
+<span class="sd">    supplied.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -994,12 +1031,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred coordinates of the selected views: an ``(N, 2)`` array of</span>
-<span class="sd">        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space</span>
-<span class="sd">        centre, which is the origin. Encoded view indices ``(y, z)`` on an</span>
-<span class="sd">        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.</span>
-<span class="sd">        Distances and angles are evaluated in the units supplied. Boolean</span>
-<span class="sd">        masks are not accepted.</span>
+<span class="sd">        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean</span>
+<span class="sd">        masks.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
@@ -1007,18 +1040,14 @@
 <span class="sd">        Echo at which the innermost band, and so the view nearest the</span>
 <span class="sd">        origin, is acquired, in ``[0, train_length)``. ``None`` is echo 0.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view</span>
-<span class="sd">        acquired at echo ``e`` of shot ``s``. The values are indices, not</span>
-<span class="sd">        coordinates; every row of ``coords`` appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1033,6 +1062,19 @@
 <span class="sd">    --------</span>
 <span class="sd">    make_radial_order : centre-out order within angular wedges.</span>
 <span class="sd">    make_centric_order : distance order rotated rather than folded.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears</span>
+<span class="sd">    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``. Distances and angles are evaluated in the units</span>
+<span class="sd">    supplied.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1101,11 +1143,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred coordinates of the selected views: an ``(N, 2)`` array of</span>
-<span class="sd">        ``(ky, kz)`` or an ``(N,)`` array of ``ky``, relative to the k-space</span>
-<span class="sd">        centre, which is the origin. Encoded view indices ``(y, z)`` on an</span>
-<span class="sd">        ``(n_y, n_z)`` grid convert as ``views - (n_y // 2, n_z // 2)``.</span>
-<span class="sd">        Boolean masks are not accepted.</span>
+<span class="sd">        Centred view coordinates: ``(N, 2)`` ``(ky, kz)`` or ``(N,)`` ``ky``; no boolean</span>
+<span class="sd">        masks.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
@@ -1115,18 +1154,14 @@
 <span class="sd">        Form each train from contiguous views in raster order; when</span>
 <span class="sd">        ``False``, assign views to trains at random.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view</span>
-<span class="sd">        acquired at echo ``e`` of shot ``s``. The values are indices, not</span>
-<span class="sd">        coordinates; every row of ``coords`` appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1140,6 +1175,18 @@
 <span class="sd">    --------</span>
 <span class="sd">    make_linear_order : raster order dealt echo-major, so a train spans</span>
 <span class="sd">        bands rather than contiguous views.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: the values are indices, not coordinates; every row of ``coords`` appears</span>
+<span class="sd">    exactly once. With ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``.</span>
+
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -1222,30 +1269,23 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred integer coordinates of the selected views: an ``(N, 2)`` array</span>
-<span class="sd">        of ``(ky, kz)`` or an ``(N,)`` array of ``ky``. Encoded view indices</span>
-<span class="sd">        ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
-<span class="sd">        ``views - (n_y // 2, n_z // 2)``. Views must not repeat.</span>
+<span class="sd">        Centred integer coordinates of the selected views: an ``(N, 2)`` array of ``(ky,</span>
+<span class="sd">        kz)`` or an ``(N,)`` array of ``ky``.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Echo-train length, at least 1: the number of frames.</span>
 <span class="sd">    seed : int, default=0</span>
 <span class="sd">        Seed of the random draw. Equal seeds give equal orders.</span>
 <span class="sd">    temporal_width : float or None, default=None</span>
 <span class="sd">        Half-width, in echoes, of the exclusion between neighbouring echoes.</span>
-<span class="sd">        ``0`` makes every echo a Poisson-disc pattern on its own with no</span>
-<span class="sd">        coupling between echoes. ``None`` is ``train_length / 8``.</span>
 <span class="sd">    pad : bool, default=False</span>
-<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the</span>
-<span class="sd">        position in a train is the echo index. With ``False`` the ``None``</span>
-<span class="sd">        entries are removed.</span>
+<span class="sd">        Pad every train to ``train_length`` with ``None``, so that the position in a</span>
+<span class="sd">        train is the echo index.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    trains : list of list of int</span>
-<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired</span>
-<span class="sd">        at echo ``e`` of shot ``s``; every row appears exactly once. With</span>
-<span class="sd">        ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
-<span class="sd">        ``coords`` give ``[]``.</span>
+<span class="sd">        ``trains[s][e]`` is the row index into ``coords`` of the view acquired at echo</span>
+<span class="sd">        ``e`` of shot ``s``; every row appears exactly once.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1263,6 +1303,19 @@
 <span class="sd">    make_cartesian_plane_sampling : the Poisson-disc support itself</span>
 <span class="sd">        (``sampling='poisson'``).</span>
 
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as</span>
+<span class="sd">    ``views - (n_y // 2, n_z // 2)``. Views must not repeat.</span>
+
+<span class="sd">    ``temporal_width``: ``0`` makes every echo a Poisson-disc pattern on its own with no</span>
+<span class="sd">    coupling between echoes. ``None`` is ``train_length / 8``.</span>
+
+<span class="sd">    ``pad``: with ``False`` the ``None`` entries are removed.</span>
+
+<span class="sd">    ``trains``: with ``pad=True``, ``None`` marks an echo that acquires no view. Empty</span>
+<span class="sd">    ``coords`` give ``[]``.</span>
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    .. [1] Levine E, Daniel B, Vasanawala S, Hargreaves B, Saranathan M. 3D</span>
@@ -1274,8 +1327,8 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
 <span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
-<span class="sd">    &gt;&gt;&gt; mask = pp.make_poisson_disc_mask((32, 32), 4.0, calib=(8, 8), seed=0)</span>
-<span class="sd">    &gt;&gt;&gt; views = np.argwhere(mask) - (16, 16)</span>
+<span class="sd">    &gt;&gt;&gt; rows, columns = np.mgrid[-16:16, -16:16]</span>
+<span class="sd">    &gt;&gt;&gt; views = np.column_stack([rows[rows**2 + columns**2 &lt; 144], columns[rows**2 + columns**2 &lt; 144]])</span>
 <span class="sd">    &gt;&gt;&gt; trains = pp.make_complementary_order(views, 8, seed=0, pad=True)</span>
 <span class="sd">    &gt;&gt;&gt; len(trains) == -(-len(views) // 8), {len(train) for train in trains}</span>
 <span class="sd">    (True, {8})</span>
@@ -1376,9 +1429,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    coords : array_like</span>
-<span class="sd">        Centred view coordinates, shape ``(N, 2)`` or ``(N,)``. Indices in</span>
-<span class="sd">        the result refer to these rows. Distances use the supplied units;</span>
-<span class="sd">        boolean masks are refused.</span>
+<span class="sd">        Centred view coordinates, shape ``(N, 2)`` or ``(N,)``.</span>
 <span class="sd">    train_length : int</span>
 <span class="sd">        Number of echoes per shot, at least 1. The number of shots is</span>
 <span class="sd">        ``ceil(N / train_length)``.</span>
@@ -1413,6 +1464,10 @@
 <span class="sd">    permutation from the end of the train for such a centre, which puts the</span>
 <span class="sd">    earliest echoes at the edge of k-space; this function does not.</span>
 
+<span class="sd">    ``coords``: indices in the result refer to these rows. Distances use the supplied</span>
+<span class="sd">    units; boolean masks are refused.</span>
+
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
@@ -1441,6 +1496,156 @@
         <span class="k">for</span> <span class="n">ring</span><span class="p">,</span> <span class="n">view</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">train</span><span class="p">):</span>
             <span class="n">result</span><span class="p">[</span><span class="n">row</span><span class="p">][</span><span class="n">echo_of_ring</span><span class="p">[</span><span class="n">ring</span><span class="p">]]</span> <span class="o">=</span> <span class="n">view</span>
     <span class="k">return</span> <span class="n">_finish_trains</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">train_length</span><span class="p">,</span> <span class="n">pad</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="make_slice_packets">
+<a class="viewcode-back" href="../../generated/pypulseqpp.make_slice_packets.html#pypulseqpp.make_slice_packets">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_slice_packets</span><span class="p">(</span><span class="n">n_slices</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">per_packet</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Deal slices round-robin into packets, even slices of each packet first.</span>
+
+<span class="sd">    The ``ceil(n_slices / per_packet)`` packets take slices ``p, p + P,</span>
+<span class="sd">    p + 2P, ...`` for packet ``p`` of ``P``, so the slices of one packet sit</span>
+<span class="sd">    ``P`` apart, and each packet plays the first, third, fifth ... of its</span>
+<span class="sd">    slices before the second, fourth ... (interleaved). Packet sizes differ</span>
+<span class="sd">    by one at most.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    n_slices : int</span>
+<span class="sd">        Slices of the prescription, indexed ``0 .. n_slices - 1`` in position</span>
+<span class="sd">        order.</span>
+<span class="sd">    per_packet : int</span>
+<span class="sd">        Most slices one packet holds: the shots one TR fits.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of list of int</span>
+<span class="sd">        The slices of each packet, in excitation order.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``per_packet`` is less than 1.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; pp.make_slice_packets(7, 4)</span>
+<span class="sd">    [[0, 4, 2, 6], [1, 5, 3]]</span>
+<span class="sd">    &gt;&gt;&gt; pp.make_slice_packets(5, 5)</span>
+<span class="sd">    [[0, 2, 4, 1, 3]]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">per_packet</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"per_packet must be at least 1, got </span><span class="si">{</span><span class="n">per_packet</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">n_packets</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">_count</span><span class="p">(</span><span class="n">n_slices</span><span class="p">)</span> <span class="o">/</span> <span class="n">per_packet</span><span class="p">)</span>
+    <span class="n">packets</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_packets</span><span class="p">):</span>
+        <span class="n">dealt</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">n_slices</span><span class="p">,</span> <span class="n">n_packets</span><span class="p">))</span>
+        <span class="n">packets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dealt</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">dealt</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">packets</span></div>
+
+
+
+<span class="c1">#: The echo-train orderings :func:`make_view_trains` deals views with.</span>
+<span class="n">_VIEW_ORDERINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"radial"</span><span class="p">,</span> <span class="s2">"centric"</span><span class="p">,</span> <span class="s2">"pclo"</span><span class="p">,</span> <span class="s2">"complementary"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="make_view_trains">
+<a class="viewcode-back" href="../../generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_view_trains</span><span class="p">(</span>
+    <span class="n">views</span><span class="p">,</span>
+    <span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">train_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"radial"</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">center_echo</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">pad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Deal Cartesian views ``(y, z)`` into echo or inversion trains.</span>
+
+<span class="sd">    The views are grid indices on a ``shape`` grid whose k-space centre is</span>
+<span class="sd">    ``(n_y // 2, n_z // 2)``. ``ordering`` names the echo-train ordering</span>
+<span class="sd">    applied: :func:`make_radial_order`, :func:`make_centric_order` and</span>
+<span class="sd">    :func:`make_pclo_order` on the views centred and scaled by ``shape``</span>
+<span class="sd">    (cycles of the FOV), and :func:`make_complementary_order` on the centred</span>
+<span class="sd">    integer views. The trains hold the views themselves, not indices.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    views : sequence of (int, int)</span>
+<span class="sd">        Sampled views ``(y, z)``, as :func:`make_cartesian_plane_sampling`</span>
+<span class="sd">        returns them.</span>
+<span class="sd">    shape : tuple of int</span>
+<span class="sd">        Grid ``(n_y, n_z)``.</span>
+<span class="sd">    train_length : int</span>
+<span class="sd">        Views per train.</span>
+<span class="sd">    ordering : {'radial', 'centric', 'pclo', 'complementary'}, default='radial'</span>
+<span class="sd">        Echo-train ordering.</span>
+<span class="sd">    center_echo : int or None, default=None</span>
+<span class="sd">        Echo that acquires the k-space centre, for ``'centric'`` and</span>
+<span class="sd">        ``'pclo'``.</span>
+<span class="sd">    seed : int, default=0</span>
+<span class="sd">        Seed of ``'complementary'``.</span>
+<span class="sd">    pad : bool, default=False</span>
+<span class="sd">        Fill every train to ``train_length`` with ``None``, the ordering's own</span>
+<span class="sd">        padding.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of list</span>
+<span class="sd">        The views ``(y, z)`` of each train, in echo order; ``None`` at a</span>
+<span class="sd">        padded echo. An empty ``views`` gives no train.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``ordering`` is unknown.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; views = [(y, z) for y in range(4) for z in range(4)]</span>
+<span class="sd">    &gt;&gt;&gt; trains = pp.make_view_trains(views, (4, 4), 4, "radial")</span>
+<span class="sd">    &gt;&gt;&gt; len(trains), [len(t) for t in trains]</span>
+<span class="sd">    (4, [4, 4, 4, 4])</span>
+<span class="sd">    &gt;&gt;&gt; [t[0] for t in trains]</span>
+<span class="sd">    [(1, 1), (2, 1), (2, 2), (1, 2)]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">ordering</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VIEW_ORDERINGS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"unknown ordering </span><span class="si">{</span><span class="n">ordering</span><span class="si">!r}</span><span class="s2">; expected one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_VIEW_ORDERINGS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">views</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">views</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">views</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">n_y</span><span class="p">,</span> <span class="n">n_z</span> <span class="o">=</span> <span class="n">shape</span>
+    <span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">views</span><span class="p">)</span> <span class="o">-</span> <span class="p">[</span><span class="n">n_y</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n_z</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"complementary"</span><span class="p">:</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">make_complementary_order</span><span class="p">(</span><span class="n">offsets</span><span class="p">,</span> <span class="n">train_length</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="n">pad</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">coords</span> <span class="o">=</span> <span class="n">offsets</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">n_y</span><span class="p">,</span> <span class="n">n_z</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"radial"</span><span class="p">:</span>
+            <span class="n">order</span> <span class="o">=</span> <span class="n">make_radial_order</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">train_length</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="n">pad</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">ordering</span> <span class="o">==</span> <span class="s2">"centric"</span><span class="p">:</span>
+            <span class="n">order</span> <span class="o">=</span> <span class="n">make_centric_order</span><span class="p">(</span>
+                <span class="n">coords</span><span class="p">,</span> <span class="n">train_length</span><span class="p">,</span> <span class="n">center_echo</span><span class="o">=</span><span class="n">center_echo</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="n">pad</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">order</span> <span class="o">=</span> <span class="n">make_pclo_order</span><span class="p">(</span>
+                <span class="n">coords</span><span class="p">,</span> <span class="n">train_length</span><span class="p">,</span> <span class="n">center_echo</span><span class="o">=</span><span class="n">center_echo</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="n">pad</span>
+            <span class="p">)</span>
+    <span class="n">trains</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">train</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="n">dealt</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">train</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">dealt</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dealt</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">views</span><span class="p">[</span><span class="n">index</span><span class="p">])</span>
+        <span class="n">trains</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dealt</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">trains</span></div>
 
 </pre></div>
 

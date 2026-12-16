@@ -28,7 +28,14 @@ residual transverse coherence between repetitions. The multiple echo times
 sample T2* decay; TR and flip angle determine the T1 weighting. Applications
 include high-resolution structural imaging, R2* mapping, and QSM.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a fully sampled 3D multi-echo gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ include high-resolution structural imaging, R2* mapping, and QSM.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Fully sampled acquisition
 -------------------------
@@ -45,7 +52,7 @@ Fully sampled acquisition
 Four echoes per excitation, over every ``(line, partition)`` view inside
 the ellipse inscribed in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 33-43
 
 .. code-block:: Python
 
@@ -72,12 +79,12 @@ the ellipse inscribed in the phase-encode plane.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 44-46
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 46-49
 
 .. code-block:: Python
 
@@ -96,14 +103,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-47
+.. GENERATED FROM PYTHON SOURCE LINES 50-54
 
 Sampling order
 --------------
 
 Colour encodes acquisition order in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-50
+.. GENERATED FROM PYTHON SOURCE LINES 54-57
 
 .. code-block:: Python
 
@@ -122,7 +129,7 @@ Colour encodes acquisition order in the phase-encode plane.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-56
+.. GENERATED FROM PYTHON SOURCE LINES 58-63
 
 Acceleration on both encoded axes
 ---------------------------------
@@ -130,7 +137,7 @@ Acceleration on both encoded axes
 Subsampling both phase-encode axes reduces the number of repetitions. The
 complete echo train remains within each retained repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-70
+.. GENERATED FROM PYTHON SOURCE LINES 63-77
 
 .. code-block:: Python
 
@@ -155,7 +162,7 @@ complete echo train remains within each retained repetition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-73
+.. GENERATED FROM PYTHON SOURCE LINES 78-80
 
 .. code-block:: Python
 
@@ -176,7 +183,7 @@ complete echo train remains within each retained repetition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 49.622 seconds)
+   **Total running time of the script:** (2 minutes 18.331 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho3D_sequence.py:

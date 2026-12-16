@@ -8,14 +8,6 @@
 
 
 
-.. rubric:: Methods
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~ChronaxieModel.count
-   ~ChronaxieModel.index
 
 
 
@@ -30,3 +22,6 @@
    ~ChronaxieModel.rheobase
 
 
+
+.. minigallery:: pypulseqpp.safety.ChronaxieModel
+   :add-heading: Examples using ``ChronaxieModel``

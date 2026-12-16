@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -53,8 +53,6 @@
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'developer-guide/internals/pulseq-file';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
@@ -199,13 +197,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Internals</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -221,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -539,7 +540,7 @@
 <h1>Pulseq file format internals<a class="headerlink" href="#pulseq-file-format-internals" title="Link to this heading">#</a></h1>
 <p>What a <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file holds, how pypulseqpp stores, deduplicates and writes it,
 and how event times are quantized. The concepts are in
-<a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file format</span></a>.</p>
+<a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
 <p><a class="reference external" href="https://pulseq.github.io">Pulseq</a> is an open file format for MR pulse
 sequences. A <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file specifies event timing and channel assignment for a
 complete, portable acquisition. The authoritative definition is the <a class="reference external" href="https://pulseq.github.io/specification.pdf">Pulseq
@@ -797,7 +798,7 @@ repetition times, the index of the k-space centre line and sample, and the
 slice positions.</p>
 <p><code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> links files into a chain. A calibration prescan and the imaging
 scan it belongs to are two files played in order rather than one file with a
-mode flag, which <a class="reference internal" href="../../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a> produces from a list of
+mode flag, which <a class="reference internal" href="../../generated/pypulseqpp.io.write.html#pypulseqpp.io.write" title="pypulseqpp.io.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a> produces from a list of
 sequences, the prescans first, and which keeps each file a single repeating
 unit.</p>
 <p><code class="docutils literal notranslate"><span class="pre">[SIGNATURE]</span></code> closes the file with an MD5 digest of everything above it, so a
@@ -890,25 +891,8 @@ the ADC raster, and the readout gradient’s flat top is quantized to the
 gradient raster. Whenever the samples must be taken at constant gradient
 amplitude the window has to coincide with the flat top, and both conditions
 apply at once.</p>
-<p>Write <span class="math notranslate nohighlight">\(a\)</span> for the ADC raster, <span class="math notranslate nohighlight">\(g\)</span> for the gradient raster and <span class="math notranslate nohighlight">\(r = g / a\)</span>, an
-integer for any realistic pair. Admissible dwell times are the multiples
-<span class="math notranslate nohighlight">\(d = k a\)</span> for which <span class="math notranslate nohighlight">\(N d\)</span> is a multiple of <span class="math notranslate nohighlight">\(g\)</span>, and the smallest is</p>
-<div class="math notranslate nohighlight">
-\[d_{\min} = \frac{a\,r}{\gcd(N, r)} .\]</div>
-<p>At the default rasters (<span class="math notranslate nohighlight">\(a = 2\ \mu\mathrm{s}\)</span>, <span class="math notranslate nohighlight">\(g = 20\ \mu\mathrm{s}\)</span>,
-<span class="math notranslate nohighlight">\(r = 10\)</span>), a readout of 128 samples has <span class="math notranslate nohighlight">\(\gcd(128, 10) = 2\)</span> and admits no dwell
-shorter than 10 µs, a receiver bandwidth of 100 kHz; a readout of 100 samples
-has <span class="math notranslate nohighlight">\(\gcd(100, 10) = 10\)</span> and admits 2 µs, a bandwidth of 500 kHz. A request for
-250 kHz is met in the second case and not in the first.</p>
-<figure class="align-default" id="id3">
-<img alt="../../_images/bandwidth_against_sample_count.png" src="../../_images/bandwidth_against_sample_count.png" />
-<figcaption>
-<p><span class="caption-text">The highest receiver bandwidth each sample count admits at the default
-rasters, over one range of readout lengths. The four levels are the four
-values <span class="math notranslate nohighlight">\(\gcd(N, r)\)</span> takes for <span class="math notranslate nohighlight">\(r = 10\)</span>, and a request is met only where the
-ceiling reaches it.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
+<p>The admissible dwell times and the receiver bandwidth a sample count admits
+are derived in <a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
 <p><a class="reference internal" href="../../generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> performs this search and returns the dwell
 together with the acquisition duration, so the achieved bandwidth is
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> and may be lower than the one requested. The readout modules report

@@ -29,7 +29,14 @@ transverse magnetisation. TR, flip angle, and TE determine the T1 and T2*
 weighting. This sequence is used for high-resolution T1-weighted structural
 imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+**Learning objectives**
+
+- Design a fully sampled 3D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
+
+.. GENERATED FROM PYTHON SOURCE LINES 20-28
 
 
 
@@ -38,7 +45,7 @@ imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-27
+.. GENERATED FROM PYTHON SOURCE LINES 29-34
 
 Fully sampled acquisition
 -------------------------
@@ -46,7 +53,7 @@ Fully sampled acquisition
 Every ``(line, partition)`` view inside the ellipse inscribed in the
 phase-encode plane is acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-35
+.. GENERATED FROM PYTHON SOURCE LINES 34-42
 
 .. code-block:: Python
 
@@ -66,18 +73,18 @@ phase-encode plane is acquired.
 
  .. code-block:: none
 
-    15980 blocks, 26.77 s
-    TR 6.70 ms
+    15980 blocks, 26.69 s
+    TR 6.68 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-38
+.. GENERATED FROM PYTHON SOURCE LINES 43-45
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-41
+.. GENERATED FROM PYTHON SOURCE LINES 45-48
 
 .. code-block:: Python
 
@@ -96,7 +103,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-47
+.. GENERATED FROM PYTHON SOURCE LINES 49-54
 
 Sampling order
 --------------
@@ -104,7 +111,7 @@ Sampling order
 Colour encodes acquisition order in the phase-encode plane. All lines of
 one partition are acquired before the next partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-50
+.. GENERATED FROM PYTHON SOURCE LINES 54-57
 
 .. code-block:: Python
 
@@ -123,7 +130,7 @@ one partition are acquired before the next partition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-58
+.. GENERATED FROM PYTHON SOURCE LINES 58-65
 
 Acceleration on both encoded axes
 ---------------------------------
@@ -133,7 +140,7 @@ With ``ry=rz=2``, the phase-encode plane outside the central calibration
 region is acquired in approximately one quarter of the repetitions; the
 calibration region remains fully sampled.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-72
+.. GENERATED FROM PYTHON SOURCE LINES 65-79
 
 .. code-block:: Python
 
@@ -152,13 +159,13 @@ calibration region remains fully sampled.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                15980         26.77          3995
-    2 x 2                5116          8.57          1279
+    full                15980         26.69          3995
+    2 x 2                5116          8.54          1279
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-75
+.. GENERATED FROM PYTHON SOURCE LINES 80-82
 
 .. code-block:: Python
 
@@ -179,7 +186,7 @@ calibration region remains fully sampled.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.033 seconds)
+   **Total running time of the script:** (0 minutes 18.185 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre3D_sequence.py:

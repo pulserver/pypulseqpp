@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -573,7 +576,7 @@ trigger and the phases stay locked to the trigger at any heart rate; a
 respiratory trigger is used this way, one segment per breath. A slice
 held in one heartbeat is a triggered single shot. Under <code class="docutils literal notranslate"><span class="pre">golden</span></code>
 ordering, a free-running series visits every line of the full grid once
-a frame in the order of <code class="xref py py-func docutils literal notranslate"><span class="pre">golden_order()</span></code>, so any window of
+a frame in the order of <a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">'golden'</span></code>, so any window of
 consecutive readouts is an undersampled frame with no calibration lines,
 for a real-time reconstruction or a binning by a recorded physiological
 signal. Under <code class="docutils literal notranslate"><span class="pre">interleaved</span></code> ordering, the real-time cine of the
@@ -612,42 +615,25 @@ squarer slice profile at more RF energy.</p></li>
 <li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Phase-encode undersampling: one line in every <code class="docutils literal notranslate"><span class="pre">ry</span></code> is acquired,
 the centre line among them.</p></li>
 <li><p><strong>partial_fourier_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode extent acquired, in <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>.</p></li>
-<li><p><strong>n_phases</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=25</em>) – Frames. Without gating, the times each slice’s k-space is acquired
-back to back, a free-running dynamic series; under <code class="docutils literal notranslate"><span class="pre">prospective</span></code>
-gating, the cardiac phases each heartbeat acquires. Unused under
-<code class="docutils literal notranslate"><span class="pre">retrospective</span></code> gating, where the heartbeat sets the cycles.</p></li>
-<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Repetitions played without acquiring at the start of each slice, the
-first <code class="docutils literal notranslate"><span class="pre">CATALYST_RAMP</span></code> of them its catalyst ramp. <code class="docutils literal notranslate"><span class="pre">None</span></code> is as many
-as bring the balanced steady state within <code class="docutils literal notranslate"><span class="pre">STEADY_STATE_TOLERANCE</span></code>
-(<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a> at
-<code class="xref py py-data docutils literal notranslate"><span class="pre">STEADY_STATE_T2_S</span></code>), at most one
-heartbeat under <code class="docutils literal notranslate"><span class="pre">retrospective</span></code> gating, or
-<code class="xref py py-data docutils literal notranslate"><span class="pre">PROSPECTIVE_DUMMIES</span></code> under <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating.</p></li>
+<li><p><strong>n_phases</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=25</em>) – Frames.</p></li>
+<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Repetitions played without acquiring at the start of each slice, the first
+<code class="docutils literal notranslate"><span class="pre">CATALYST_RAMP</span></code> of them its catalyst ramp.</p></li>
 <li><p><strong>readout_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Readout oversampling factor, at least one.</p></li>
 <li><p><strong>n_acs_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=24</em>) – Fully sampled calibration lines at the centre of k-space, acquired
 ahead of the rest when <code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>.</p></li>
-<li><p><strong>gating</strong> (<em>{'none'</em><em>, </em><em>'retrospective'</em><em>, </em><em>'prospective'}</em><em>, </em><em>default='none'</em>) – No gating; each segment cycled over one heartbeat; or each slice
-triggered once and every nominal heartbeat acquired once per cardiac
-phase.</p></li>
+<li><p><strong>gating</strong> (<em>{'none'</em><em>, </em><em>'retrospective'</em><em>, </em><em>'prospective'}</em><em>, </em><em>default='none'</em>) – No gating; each segment cycled over one heartbeat; or each slice triggered once
+and every nominal heartbeat acquired once per cardiac phase.</p></li>
 <li><p><strong>heart_rate_bpm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=60.0</em>) – Nominal heart rate (beats per minute) the segments are timed to.</p></li>
 <li><p><strong>views_per_segment</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=12</em>) – Phase-encode lines per segment, one segment per heartbeat. Unused
 without gating.</p></li>
-<li><p><strong>trigger_delay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Time from a slice’s prospective trigger to its first excitation’s
-place in its first heartbeat, played as repetitions that do not
-acquire, to the nearest repetition (s).</p></li>
-<li><p><strong>trigger_window</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Time at the end of each nominal heartbeat left free for the next
-trigger under <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating (s). Zero triggers each slice
-once; more triggers every heartbeat.</p></li>
+<li><p><strong>trigger_delay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Delay (s) from a slice’s trigger to its first excitation, rounded to whole
+repetitions.</p></li>
+<li><p><strong>trigger_window</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Time at the end of each nominal heartbeat left free for the next trigger under
+<code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating (s).</p></li>
 <li><p><strong>trigger_channel</strong> (<em>{'physio1'</em><em>, </em><em>'physio2'}</em><em>, </em><em>default='physio1'</em>) – Physiological signal a prospective trigger waits for.</p></li>
-<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'}</em><em>, </em><em>default='sequential'</em>) – Phase-encode order of a free-running series: the lines in k-space
-order, calibration first, once a frame; or every line of the grid in
-the order of <code class="xref py py-func docutils literal notranslate"><span class="pre">golden_order()</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then
-unused; or the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code> of the lines, every
-<code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them a frame, interleaved across <code class="docutils literal notranslate"><span class="pre">ry</span></code> frames,
-<code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused. Unused with gating.</p></li>
-<li><p><strong>phase_resolution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode lines, about the centre, an
-<code class="docutils literal notranslate"><span class="pre">interleaved</span></code> series acquires; the rest of k-space is left
-empty. Unused with other orderings.</p></li>
+<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'}</em><em>, </em><em>default='sequential'</em>) – Phase-encode order of a free-running series; unused with gating.</p></li>
+<li><p><strong>phase_resolution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode lines, about the centre, an <code class="docutils literal notranslate"><span class="pre">interleaved</span></code> series
+acquires; the rest of k-space is left empty.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -664,6 +650,24 @@ each slice’s dummies and frames, in play order, slice by slice.</p>
     hold its phases, or the TR is shorter than the balanced repetition.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_phases</span></code>: without gating, the times each slice’s k-space is acquired back to
+back, a free-running dynamic series; under <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating, the cardiac
+phases each heartbeat acquires. Unused under <code class="docutils literal notranslate"><span class="pre">retrospective</span></code> gating, where the
+heartbeat sets the cycles.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_dummy</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> is as many as bring the balanced steady state within
+<code class="docutils literal notranslate"><span class="pre">STEADY_STATE_TOLERANCE</span></code> (<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a> at
+<code class="docutils literal notranslate"><span class="pre">BALANCED_T2_S</span></code>), at most one heartbeat under <code class="docutils literal notranslate"><span class="pre">retrospective</span></code> gating, or
+<code class="xref py py-data docutils literal notranslate"><span class="pre">PROSPECTIVE_DUMMIES</span></code> under <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating.</p>
+<p><code class="docutils literal notranslate"><span class="pre">trigger_window</span></code>: zero triggers each slice once; more triggers every heartbeat.</p>
+<p><code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code>: unused with other orderings.</p>
+<p><code class="docutils literal notranslate"><span class="pre">trigger_delay</span></code>: it is played as repetitions that do not acquire, in the slice’s
+first heartbeat.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ordering</span></code>: <code class="docutils literal notranslate"><span class="pre">'sequential'</span></code> reads the lines in k-space order, calibration first,
+once a frame. <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> reads every line of the grid in the order of
+<a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused. Otherwise
+the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code> of the lines, every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them a frame,
+interleaved across <code class="docutils literal notranslate"><span class="pre">ry</span></code> frames, <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">bssfp2D_sequence</span><span class="p">(</span>

@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -475,6 +478,13 @@
 <span class="sd">        Rheobase (T/m/s), one value or one per physical axis.</span>
 <span class="sd">    alpha : float or tuple of float</span>
 <span class="sd">        Dimensionless response scale, one value or one per physical axis.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=20.0)</span>
+<span class="sd">    &gt;&gt;&gt; model.alpha</span>
+<span class="sd">    1.0</span>
 <span class="sd">    """</span>
 
     <span class="n">chronaxie</span><span class="p">:</span> <span class="nb">float</span>
@@ -489,7 +499,7 @@
 <div class="viewcode-block" id="read_safe_model">
 <a class="viewcode-back" href="../../../generated/pypulseqpp.safety.read_safe_model.html#pypulseqpp.safety.read_safe_model">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_safe_model</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Read a SAFE nerve model from a Siemens ``.asc`` hardware description.</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Read a SAFE nerve model from a Siemens ``.asc`` hardware description.</span>
 
 <span class="sd">    Reading is upstream PyPulseq's ``readasc`` and ``asc_to_hw``. The result</span>
 <span class="sd">    is shaped like ``pypulseq.utils.safe_pns_prediction.safe_example_hw()``:</span>
@@ -506,6 +516,22 @@
 <span class="sd">    types.SimpleNamespace</span>
 <span class="sd">        The SAFE model, accepted as ``model`` by</span>
 <span class="sd">        :func:`~pypulseqpp.safety.check_pns`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import tempfile, pathlib</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"</span>
+<span class="sd">    &gt;&gt;&gt; lines = []</span>
+<span class="sd">    &gt;&gt;&gt; for axis in "XYZ":</span>
+<span class="sd">    ...     for i in range(3):</span>
+<span class="sd">    ...         lines += [f"flGSWDTau{axis}[{i}] = {0.2 + i}", f"flGSWDA{axis}[{i}] = {0.3}"]</span>
+<span class="sd">    ...     lines += [f"flGSWDStimulationLimit{axis} = 30.0", f"flGSWDStimulationThreshold{axis} = 20.0",</span>
+<span class="sd">    ...               f"asGPAParameters[0].sGCParameters.flGScaleFactor{axis} = 1.0"]</span>
+<span class="sd">    &gt;&gt;&gt; _ = path.write_text("\n".join(lines) + "\n")</span>
+<span class="sd">    &gt;&gt;&gt; hardware = pp.safety.read_safe_model(path)</span>
+<span class="sd">    &gt;&gt;&gt; hardware.x.stim_limit</span>
+<span class="sd">    30.0</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq.utils.siemens.asc_to_hw</span><span class="w"> </span><span class="kn">import</span> <span class="n">asc_to_hw</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pypulseq.utils.siemens.readasc</span><span class="w"> </span><span class="kn">import</span> <span class="n">readasc</span>
@@ -600,9 +626,8 @@
 <span class="sd">    seq : Sequence</span>
 <span class="sd">        Sequence to check.</span>
 <span class="sd">    model : ChronaxieModel, mapping, SAFE description, or path</span>
-<span class="sd">        A :class:`ChronaxieModel` or a mapping of its fields; a SAFE</span>
-<span class="sd">        description shaped like upstream's ``safe_example_hw()``; or a ``.asc``</span>
-<span class="sd">        file for :func:`read_safe_model`.</span>
+<span class="sd">        A :class:`ChronaxieModel` or mapping of its fields, a SAFE description, or a</span>
+<span class="sd">        ``.asc`` file.</span>
 <span class="sd">    rotation : array_like, default=None</span>
 <span class="sd">        3x3 prescription rotation from logical to physical axes, composed</span>
 <span class="sd">        after each block's own rotation; identity (axial) when ``None``.</span>
@@ -611,9 +636,6 @@
 <span class="sd">        ``None``, then the default :class:`~pypulseqpp.Opts`.</span>
 <span class="sd">    trace : bool, default=False</span>
 <span class="sd">        Also return the response over time, which a diagnostic plot draws.</span>
-<span class="sd">        The trace has one value per gradient raster interval over the whole</span>
-<span class="sd">        sequence: at its end under a chronaxie model, at its centre under</span>
-<span class="sd">        SAFE.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -621,13 +643,8 @@
 <span class="sd">        True when the axis-combined response, as a fraction of the model's</span>
 <span class="sd">        threshold, stays below 1 at every sample.</span>
 <span class="sd">    report : SimpleNamespace</span>
-<span class="sd">        ``model`` (``"safe"`` or ``"chronaxie"``), ``raster`` (s),</span>
-<span class="sd">        ``samples``, ``peak``, the largest root-sum-square response, and</span>
-<span class="sd">        ``axes``, the largest response of each of x, y and z. A peak carries</span>
-<span class="sd">        ``value`` as a fraction of threshold, the sample ``time`` (s) and the</span>
-<span class="sd">        1-based ``block`` that plays it. Under ``trace``, ``time`` (s),</span>
-<span class="sd">        ``response`` -- the root-sum-square, as a fraction of threshold -- and</span>
-<span class="sd">        each axis's own ``response``, all of length ``samples``.</span>
+<span class="sd">        ``model``, ``raster``, ``samples``, ``peak`` and per-axis ``axes`` peaks; with</span>
+<span class="sd">        ``trace``, the response.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -648,6 +665,33 @@
 <span class="sd">    SAFE they are the interval centres; this and the SAFE model are upstream</span>
 <span class="sd">    PyPulseq's ``calc_pns``. The response is evaluated over the whole</span>
 <span class="sd">    sequence in one pass, carrying each model's memory, in bounded storage.</span>
+
+<span class="sd">    ``trace``: the trace has one value per gradient raster interval over the whole</span>
+<span class="sd">    sequence: at its end under a chronaxie model, at its centre under SAFE.</span>
+
+<span class="sd">    ``model``: a SAFE description is shaped like upstream's ``safe_example_hw()``; a</span>
+<span class="sd">    file is read by :func:`read_safe_model`.</span>
+
+<span class="sd">    ``report``: ``model`` is ``"safe"`` or ``"chronaxie"``; ``raster`` is in s; ``peak``</span>
+<span class="sd">    is the largest root-sum-square response and ``axes`` the largest of each of x, y and</span>
+<span class="sd">    z. A peak carries ``value`` as a fraction of threshold, the sample ``time`` (s) and</span>
+<span class="sd">    the 1-based ``block`` that plays it. Under ``trace``, ``time`` (s), ``response``</span>
+<span class="sd">    (root-sum-square, fraction of threshold) and each axis's own ``response``, all of</span>
+<span class="sd">    length ``samples``.</span>
+
+
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")</span>
+<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(system)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))</span>
+<span class="sd">    &gt;&gt;&gt; model = pp.safety.ChronaxieModel(chronaxie=360e-6, rheobase=60.0)</span>
+<span class="sd">    &gt;&gt;&gt; ok, report = pp.safety.check_pns(seq, model)</span>
+<span class="sd">    &gt;&gt;&gt; bool(ok), report.model</span>
+<span class="sd">    (True, 'chronaxie')</span>
 <span class="sd">    """</span>
     <span class="n">kind</span><span class="p">,</span> <span class="n">found</span> <span class="o">=</span> <span class="n">_pns</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">keep_trace</span><span class="o">=</span><span class="n">trace</span><span class="p">)</span>
     <span class="n">report</span> <span class="o">=</span> <span class="n">SimpleNamespace</span><span class="p">(</span>

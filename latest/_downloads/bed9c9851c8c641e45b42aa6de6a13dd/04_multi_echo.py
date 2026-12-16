@@ -8,13 +8,19 @@ readout gradients of alternating polarity, each with its own ADC event. Each
 gradient traverses the same k-space line, in the opposite direction to the
 one before it, so the train forms one echo per gradient and needs no
 rewinder between them. The echoes sample the line at increasing echo times,
-which is what lets you map :math:`T_2^*` from a single repetition.
+which is what allows :math:`T_2^*` to be mapped from a single repetition.
 
-In this Tour you build the repetition and then ask how many echoes fit in it.
+The Tour builds the repetition and then asks how many echoes fit in it.
 The echo spacing is the duration of one readout gradient, and it depends on
-the receiver bandwidth through the ramps. You sweep the bandwidth, read the
-echo spacing and the number of echoes that fit in the repetition time, and
-see where the gradient amplitude limit stops the sweep.
+the receiver bandwidth through the ramps. The bandwidth is swept, the echo
+spacing and the number of echoes that fit in the repetition time are read, and
+the sweep is followed to where the gradient amplitude limit stops it.
+
+**Learning objectives**
+
+- Build a multi-echo readout of alternating gradients, one ADC per echo.
+- Relate echo spacing to receiver bandwidth.
+- Find how many echoes fit in a repetition, and where the amplitude limit stops the sweep.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 """
@@ -32,12 +38,11 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Readout train
 # -------------
 #
-# A readout gradient traverses one k-space line from one end to the other. A
-# second gradient of the opposite polarity traverses it back, so a train of
-# them needs no rewinder between the echoes and forms one echo per gradient.
-# The even echoes are therefore acquired in reverse order along the line.
-# The readout is designed as in lesson 1, with the amplitude set so that one
-# sample advances k-space by :math:`1/\mathrm{FOV}`.
+# Each echo comes from one readout gradient of alternating polarity, so the
+# even echoes are acquired in reverse order along the line (the construction of
+# the :doc:`EPI Tour <03_epi>`, here with a phase-encoding step only per
+# repetition). The readout is designed as in lesson 1, with the amplitude set so
+# that one sample advances k-space by :math:`1/\mathrm{FOV}`.
 import numpy as np
 
 import pypulseqpp as pp
@@ -270,7 +275,7 @@ figure.legend(loc="outside right upper")
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# What this Tour built, stated as a request to an agent:
 #
 # .. code-block:: text
 #

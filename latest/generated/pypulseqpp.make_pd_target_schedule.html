@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -503,6 +506,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.make_pd_target_schedule"><code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-make-pd-target-schedule">Examples using <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -518,7 +522,7 @@
 <h1>make_pd_target_schedule<a class="headerlink" href="#make-pd-target-schedule" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_pd_target_schedule">
-<span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_pd_target_schedule</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_pd.html#make_pd_target_schedule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_pd_target_schedule" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_pd_target_schedule</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_pd_target.html#make_pd_target_schedule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_pd_target_schedule" title="Link to this definition">#</a></dt>
 <dd><p>Design a PD refocusing train by relaxation-aware inverse EPG of a target signal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -526,8 +530,8 @@
 <li><p><strong>length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – RF count, startup pulses included; at least 2.</p></li>
 <li><p><strong>echo_spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Echo spacing (s), positive.</p></li>
 <li><p><strong>first_echo_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Excitation-to-first-echo time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">echo_spacing</span></code>.</p></li>
-<li><p><strong>first_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><em>PD_CENTRE</em><em>[</em><em>0</em><em>]</em><em>)</em>) – First refocusing angle (rad), at most <code class="docutils literal notranslate"><span class="pre">maximum_flip_angle</span></code>.</p></li>
-<li><p><strong>maximum_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><em>PD_MAXIMUM_ANGLE_DEG</em><em>)</em>) – Upper bound on every angle (rad), below pi. A pulse the target would
+<li><p><strong>first_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><a class="reference internal" href="pypulseqpp.PD_CENTRE.html#pypulseqpp.PD_CENTRE" title="pypulseqpp.PD_CENTRE"><em>PD_CENTRE</em></a><em>[</em><em>0</em><em>]</em><em>)</em>) – First refocusing angle (rad), at most <code class="docutils literal notranslate"><span class="pre">maximum_flip_angle</span></code>.</p></li>
+<li><p><strong>maximum_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><a class="reference internal" href="pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG" title="pypulseqpp.PD_MAXIMUM_ANGLE_DEG"><em>PD_MAXIMUM_ANGLE_DEG</em></a><em>)</em>) – Upper bound on every angle (rad), below pi. A pulse the target would
 push past it plays it, and its echo falls below the target.</p></li>
 <li><p><strong>plateau_signal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=PD_CENTRE</em><em>[</em><em>1</em><em>]</em>) – Plateau of the target signal, over the equilibrium magnetization, in
 (0, 1].</p></li>
@@ -562,13 +566,11 @@ the plateau.</p></li>
 declines over a late tail, after the prescribed-signal design of
 Mugler et al. <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Each angle is the one in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">maximum_flip_angle]</span></code>
 whose echo comes nearest the target, given the train so far
-(<code class="xref py py-func docutils literal notranslate"><span class="pre">blochsim.trains.prescribed_flips()</span></code>). The default parameters are
+(<code class="docutils literal notranslate"><span class="pre">blochsim.trains.prescribed_flips</span></code>). The default parameters are
 fitted to the central train of Fig. 1 of Buonincontri et al. <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, read
 off the published figure; <code class="docutils literal notranslate"><span class="pre">PD_PERIPHERY</span></code> holds those of its peripheral
 train. They are the only reference the defaults were fitted to, and this
 is not a numerical reconstruction of the trains of that figure.</p>
-<p><a class="reference internal" href="pypulseqpp.make_pd_schedule.html#pypulseqpp.make_pd_schedule" title="pypulseqpp.make_pd_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_pd_schedule()</span></code></a> designs a PD train from its first, maximum and
-final angles instead, solving the signal levels that reach them.</p>
 <p>EPG assumes a fully relaxed ideal 90-degree excitation and instantaneous
 CPMG pulses with longitudinal recovery. Finite RF profiles, actual B1 and
 inter-shot steady state require separate forward evaluation.</p>
@@ -602,6 +604,12 @@ trains. Proceedings ISMRM. 2025; abstract 566-05-007.</p>
 </div>
 </dd></dl>
 
+<section id="examples-using-make-pd-target-schedule">
+<h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code><a class="headerlink" href="#examples-using-make-pd-target-schedule" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D fast spin echo acquires a hundred or more echoes per excitation. With 180° refocusing pulses the signal decays with T2 over the train and the RF energy grows with its length; with lower, varying angles the stimulated echoes sustain the signal and the energy falls, at the price of a contrast that no longer follows the echo time. pypulseqpp designs four such trains. This Tour compares their angles, their RF energy, the signal of two tissues along the train, and the contrast-equivalent echo time of each echo."><img alt="" src="../_images/sphx_glr_12_refocusing_trains_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html"><span class="doc">Refocusing flip-angle trains</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Refocusing flip-angle trains</div>
+</div></div></section>
 </section>
 
 
@@ -634,6 +642,7 @@ trains. Proceedings ISMRM. 2025; abstract 566-05-007.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.make_pd_target_schedule"><code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-make-pd-target-schedule">Examples using <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code></a></li>
 </ul>
   </nav></div>
 

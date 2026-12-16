@@ -28,7 +28,14 @@ before the next TR. TR and flip angle primarily determine T1 weighting, with
 T2* decay during TE. Radial SPGR is used for motion-robust dynamic and
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a radial gradient echo with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Nyquist angular sampling
 ------------------------
@@ -45,7 +52,7 @@ Nyquist angular sampling
 ``ceil(pi / 2 * n)`` spokes over half a turn, which sample the outer
 radius at the Nyquist spacing.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 33-41
 
 .. code-block:: Python
 
@@ -70,12 +77,12 @@ radius at the Nyquist spacing.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 42-44
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 44-47
 
 .. code-block:: Python
 
@@ -94,7 +101,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-46
+.. GENERATED FROM PYTHON SOURCE LINES 48-53
 
 Sampling order
 --------------
@@ -102,7 +109,7 @@ Sampling order
 Colour encodes spoke acquisition order. Consecutive spokes use a
 distributed angular ordering rather than adjacent angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-49
+.. GENERATED FROM PYTHON SOURCE LINES 53-56
 
 .. code-block:: Python
 
@@ -121,7 +128,7 @@ distributed angular ordering rather than adjacent angles.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-55
+.. GENERATED FROM PYTHON SOURCE LINES 57-62
 
 Angular undersampling
 ---------------------
@@ -129,7 +136,7 @@ Angular undersampling
 ``ry=3`` retains one third of the spoke angles. Every spoke crosses the
 origin, whereas angular sampling density decreases with k-space radius.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-69
+.. GENERATED FROM PYTHON SOURCE LINES 62-76
 
 .. code-block:: Python
 
@@ -154,7 +161,7 @@ origin, whereas angular sampling density decreases with k-space radius.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-72
+.. GENERATED FROM PYTHON SOURCE LINES 77-79
 
 .. code-block:: Python
 
@@ -175,7 +182,7 @@ origin, whereas angular sampling density decreases with k-space radius.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.540 seconds)
+   **Total running time of the script:** (0 minutes 2.069 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_radial2D_sequence.py:

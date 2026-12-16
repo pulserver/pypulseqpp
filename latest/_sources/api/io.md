@@ -16,7 +16,7 @@ records, including which system limits, and the two forms.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.io.read` | File path; optional gradient and slew limits | `Sequence` on a system built from the file | Read with file-derived rasters and limits. |
 | {obj}`~pypulseqpp.io.read_chain` | First file path; `detect_rf_use`, `verify` | `(Path, Sequence)` pairs in play order | Read a file and the `NextSequence` files it names, each on a system built from it. |
-| {obj}`~pypulseqpp.io.write` | `Sequence`, file path, `binary` | Text signature, or `None` for binary | Write Pulseq text or binary. |
+| {obj}`~pypulseqpp.io.write` | Sequence or list of sequences, file path, `binary` | Written paths, in play order | Write a sequence, or a chain of linked sequences, as Pulseq text or binary files. |
 
 ## Library export
 

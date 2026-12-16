@@ -10,6 +10,7 @@
 
 
 
+
 .. rubric:: Attributes
 
 .. autosummary::
@@ -20,7 +21,6 @@
    ~RfDefinition.peak_hz
    ~RfDefinition.time
    ~RfDefinition.delay
-   ~RfDefinition.center
    ~RfDefinition.use
    ~RfDefinition.flip_deg
 

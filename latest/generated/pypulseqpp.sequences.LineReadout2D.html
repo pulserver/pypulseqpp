@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -519,7 +522,7 @@
 <h1>LineReadout2D<a class="headerlink" href="#linereadout2d" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.LineReadout2D">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">LineReadout2D</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/readout/line.html#LineReadout2D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.LineReadout2D" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">LineReadout2D</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/line.html#LineReadout2D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.LineReadout2D" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>One Cartesian line, frequency-encoded along x and phase-encoded along y.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fov</span></code> and <code class="docutils literal notranslate"><span class="pre">matrix</span></code> take two values, readout first.</p>
@@ -536,9 +539,8 @@ the timing interval.</p>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits.</p></li>
 <li><p><strong>rf</strong> (<em>RfEvent</em>) – Pulse that opens the repetition.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient played with <code class="docutils literal notranslate"><span class="pre">rf</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a hard pulse.</p></li>
-<li><p><strong>gz_reph</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Rephaser of <code class="docutils literal notranslate"><span class="pre">gz</span></code>, left-aligned in the first block after the pulse
-(the TE wait if there is one, else the prewinder block). <code class="docutils literal notranslate"><span class="pre">None</span></code> for
-a slab excitation (<code class="docutils literal notranslate"><span class="pre">is_slab=True</span></code>), which carries it in <code class="docutils literal notranslate"><span class="pre">gz</span></code>.</p></li>
+<li><p><strong>gz_reph</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Rephaser of <code class="docutils literal notranslate"><span class="pre">gz</span></code>, left-aligned in the first block after the pulse (the TE wait
+if there is one, else the prewinder block).</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Field of view per encoded axis, readout first (m).</p></li>
 <li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size per encoded axis, readout first. The caller sets the number
 and order of acquired lines.</p></li>
@@ -558,21 +560,17 @@ Zero balances the TR.</p></li>
 resolution <code class="docutils literal notranslate"><span class="pre">fov[0]</span> <span class="pre">/</span> <span class="pre">matrix[0]</span></code>.</p></li>
 <li><p><strong>spoiling_position</strong> (<em>{'post'</em><em>, </em><em>'pre'}</em><em>, </em><em>default='post'</em>) – Side of the acquisition on which the spoiler is played.</p></li>
 <li><p><strong>n_echoes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Echoes per repetition.</p></li>
-<li><p><strong>flyback</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – With several echoes, rewind between them so that all are read in the
-same direction (monopolar), or alternate the readout sign (bipolar).
-A bipolar train reads even echoes backwards, so a gradient delay error
-becomes a phase difference between echoes, and it needs as many
-samples before the echo as after it: <code class="docutils literal notranslate"><span class="pre">partial_echo</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> and an odd
-sample count are rejected.</p></li>
+<li><p><strong>flyback</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – With several echoes, rewind between them so that all are read in the same
+direction (monopolar), or alternate the readout sign (bipolar).</p></li>
 <li><p><strong>echo_spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Echo spacing (s); <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as possible. Ignored with one
 echo.</p></li>
-<li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default=None</em>) – Wave-CAIPI encoding under the readout flat top: a sine on y, a cosine
-on z, or both. 3D only, unless <code class="docutils literal notranslate"><span class="pre">wave_cycles</span></code> or <code class="docutils literal notranslate"><span class="pre">wave_amplitude</span></code> is
-zero, which builds no wave gradients.</p></li>
+<li><p><strong>echo_blip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Largest partition step a monopolar train takes between echoes, played as
+<code class="docutils literal notranslate"><span class="pre">gz_blip</span></code> under each flyback. 3D only.</p></li>
+<li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default=None</em>) – Wave-CAIPI encoding under the readout flat top: a sine on y, a cosine on z, or
+both.</p></li>
 <li><p><strong>wave_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Wave periods across the sampling window.</p></li>
-<li><p><strong>wave_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.008</em>) – Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew
-rate may lower it. The module’s <code class="docutils literal notranslate"><span class="pre">wave_amplitude</span></code> attribute is the
-amplitude built.</p></li>
+<li><p><strong>wave_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.008</em>) – Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may
+lower it.</p></li>
 <li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
 caller.</p></li>
 <li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the prewinder block.</p></li>
@@ -585,33 +583,25 @@ caller.</p></li>
 <li><p><strong>gz_reph</strong> (<em>GradEvent</em>) – Its rephaser, if one was given.</p></li>
 <li><p><strong>gx_pre</strong> (<em>GradEvent</em>) – Readout prephaser, right-aligned in the prewinder block; includes the
 spoiler area under <code class="docutils literal notranslate"><span class="pre">spoiling_position='pre'</span></code>.</p></li>
-<li><p><strong>gx</strong> (<em>GradEvent</em>) – Readout lobe. With a single echo and a spoiler, the spoiler is joined
-to the lobe, which then lacks the ramp on that side. A spoiler joined
-at the end leaves from a plateau held to the end of the acquisition
-block, past the last sample by the ADC dead time, and <code class="docutils literal notranslate"><span class="pre">gx_spoil</span></code> has
-correspondingly less area.</p></li>
-<li><p><strong>gx_spoil</strong> (<em>GradEvent</em>) – Last read-axis gradient of the TR, left-aligned with <code class="docutils literal notranslate"><span class="pre">gy_rew</span></code>:
-rewinds the part of the line after the echo and, under
-<code class="docutils literal notranslate"><span class="pre">spoiling_position='post'</span></code>, adds the spoiler.</p></li>
-<li><p><strong>gy_pre, gz_pre</strong> (<em>TrapEvent</em>) – Phase encodes at their largest step, to be scaled per shot. <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code>
-is 3D only. Right-aligned in the prewinder block, except under
-<code class="docutils literal notranslate"><span class="pre">spoiling_position='pre'</span></code>, where they start it.</p></li>
+<li><p><strong>gx</strong> (<em>GradEvent</em>) – Readout lobe.</p></li>
+<li><p><strong>gx_spoil</strong> (<em>GradEvent</em>) – Read-axis rewinder after the echo (plus spoiler with <code class="docutils literal notranslate"><span class="pre">'post'</span></code>), left-aligned
+with <code class="docutils literal notranslate"><span class="pre">gy_rew</span></code>.</p></li>
+<li><p><strong>gy_pre, gz_pre</strong> (<em>TrapEvent</em>) – Phase encodes at their largest step, to be scaled per shot.</p></li>
 <li><p><strong>gy_rew, gz_rew</strong> (<em>TrapEvent</em>) – The negated encodes that unwind them.</p></li>
 <li><p><strong>gx_flyback</strong> (<em>TrapEvent</em>) – Rewinder played after every echo but the last of a monopolar train.</p></li>
+<li><p><strong>gz_blip</strong> (<em>TrapEvent</em>) – Step of <code class="docutils literal notranslate"><span class="pre">echo_blip</span></code> partitions within the flyback, scaled per echo;
+only with <code class="docutils literal notranslate"><span class="pre">echo_blip</span></code>.</p></li>
 <li><p><strong>gx_rev</strong> (<em>GradEvent</em>) – Negated lobe that reads the even echoes of a bipolar train.</p></li>
-<li><p><strong>gy_wave, gz_wave</strong> (<em>GradEvent</em>) – Wave gradients under the readout flat top, each self-balanced so that
-scaling one to zero changes nothing else. Only the channels driven by
-<code class="docutils literal notranslate"><span class="pre">wave</span></code>.</p></li>
+<li><p><strong>gy_wave, gz_wave</strong> (<em>GradEvent</em>) – Wave gradients under the readout flat top, each self-balanced so that scaling
+one to zero changes nothing else.</p></li>
 <li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition window, shared by every echo.</p></li>
 <li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>; absent when <code class="docutils literal notranslate"><span class="pre">labels</span></code> is empty.</p></li>
 <li><p><strong>wait_te</strong> (<em>DelayEvent</em>) – Present only when <code class="docutils literal notranslate"><span class="pre">te</span></code> exceeds the minimum and the wait can hold
 <code class="docutils literal notranslate"><span class="pre">gz_reph</span></code>; otherwise the prewinder block starts later.</p></li>
-<li><p><strong>wait_esp</strong> (<em>DelayEvent</em>) – Present only when <code class="docutils literal notranslate"><span class="pre">echo_spacing</span></code> exceeds the minimum; played after
-every echo but the last (after the readout lobe of a bipolar train,
-after the rewinder of a monopolar one).</p></li>
-<li><p><strong>wait_tr</strong> (<em>DelayEvent</em>) – Present when <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceeds the duration of the blocks: above the
-minimum, or at it where the system’s quiet time
-(<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>) asks for silence the blocks do not end on.</p></li>
+<li><p><strong>wait_esp</strong> (<em>DelayEvent</em>) – Echo-spacing fill, after every echo but the last; present when <code class="docutils literal notranslate"><span class="pre">echo_spacing</span></code>
+exceeds the minimum.</p></li>
+<li><p><strong>wait_tr</strong> (<em>DelayEvent</em>) – TR fill; present when <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceeds the blocks’ duration or the system asks for
+quiet time.</p></li>
 <li><p><strong>echo_time</strong> (<em>float</em>) – Time from the RF centre to the first echo (s), on the block raster.</p></li>
 <li><p><strong>echo_spacing</strong> (<em>float</em>) – Time between successive echoes (s), on the block raster; zero with one
 echo.</p></li>
@@ -627,7 +617,8 @@ the slew rate binds; zero without <code class="docutils literal notranslate"><sp
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a count or a fraction is out of range, <code class="docutils literal notranslate"><span class="pre">wave</span></code> is not a wave mode
-    or would build wave gradients on a 2D readout, <code class="docutils literal notranslate"><span class="pre">gz_reph</span></code> shares a
+    or would build wave gradients on a 2D readout, <code class="docutils literal notranslate"><span class="pre">echo_blip</span></code> is given
+    to a 2D readout or a bipolar or single-echo train, <code class="docutils literal notranslate"><span class="pre">gz_reph</span></code> shares a
     channel with an encoded axis, or <code class="docutils literal notranslate"><span class="pre">te</span></code>, <code class="docutils literal notranslate"><span class="pre">tr</span></code> or <code class="docutils literal notranslate"><span class="pre">echo_spacing</span></code> is
     shorter than the module can achieve.</p>
 </dd>
@@ -695,7 +686,16 @@ the slew rate binds; zero without <code class="docutils literal notranslate"><sp
 </div>
 <section id="examples-using-linereadout2d">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">LineReadout2D</span></code><a class="headerlink" href="#examples-using-linereadout2d" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A slice-selective pulse is played together with a selection gradient, so that only the spins within a slab of the chosen thickness are on resonance. Three numbers specify it: the flip angle, the slice thickness and the time-bandwidth product. This Tour designs excitations with the excitation module, simulates their slice profiles, and measures how the time-bandwidth product and the duration affect the profile, the selection gradient and the peak B_1, and which combinations the gradient system admits."><img alt="" src="../_images/sphx_glr_02_slice_selective_excitation_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
+  <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo."><img alt="" src="../_images/sphx_glr_02_echo_and_repetition_time_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Echo and repetition time</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes."><img alt="" src="../_images/sphx_glr_03_spoiling_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a></p>
+  <div class="sphx-glr-thumbnail-title">3. Spoiling</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A slice-selective pulse is played together with a selection gradient, so that only the spins within a slab of the chosen thickness are on resonance. Three numbers specify it: the flip angle, the slice thickness and the time-bandwidth product. This Tour designs excitations with the excitation module, simulates their slice profiles, and measures how the time-bandwidth product and the duration affect the profile, the selection gradient and the peak B_1, and which combinations the gradient system admits."><img alt="" src="../_images/sphx_glr_02_slice_selective_excitation_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/02_slice_selective_excitation.html"><span class="doc">Slice-selective excitation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Slice-selective excitation</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="The shipped excitation modules design linear-phase SLR pulses, whose energy is symmetric about the middle of the pulse. A minimum-phase design concentrates RF energy near the end of the waveform, so that at a fixed duration and time-bandwidth product the interval from the pulse to the echo is shorter. The peak B_1 is larger, and the phase of the slice profile is not linear."><img alt="" src="../_images/sphx_glr_09_minimum_phase_excitation_thumb.png" />

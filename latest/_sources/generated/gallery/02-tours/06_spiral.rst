@@ -25,7 +25,7 @@ Spiral readout
 A spiral readout acquires k-space along a spiral arm instead of along
 straight lines or spokes. The waveform of an arm is not a trapezoid: it is
 solved numerically against the system limits by
-:class:`~pypulseqpp.sequences.SpiralReadout2D`, and in this Tour you use the
+:class:`~pypulseqpp.sequences.SpiralReadout2D`, and this Tour uses the
 module only for the arms it designs.
 
 Three limits bound the traversal of an arm. Two belong to the gradient
@@ -40,14 +40,20 @@ gradient amplitude at
 
 whatever the gradient system could deliver. The solver applies the lowest of
 the three, so the readout duration depends on the slew rate over part of the
-design space and not over the rest. You read the binding limit of each design
+design space and not over the rest. The binding limit of each design is read
 from the waveform it produces, over a range of slew limits and sampling
-rates, and then relate the interleaf count to the duration of an arm and to
+rates, and the interleaf count is then related to the duration of an arm and to
 the duration of a full set of interleaves.
+
+**Learning objectives**
+
+- Design spiral arms with the spiral readout module.
+- Identify the three limits on the traversal: amplitude, slew rate and sampling.
+- Read which limit binds along an arm.
 
 **Prerequisites:** lessons 5 and 9 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-151
+.. GENERATED FROM PYTHON SOURCE LINES 37-157
 
 .. code-block:: Python
 
@@ -67,7 +73,7 @@ the duration of a full set of interleaves.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-160
+.. GENERATED FROM PYTHON SOURCE LINES 158-166
 
 Arm design
 ----------
@@ -78,7 +84,7 @@ an attribute. ``design_interleaves`` sets the pitch of the
 spiral, against which the readout duration is measured. It is not the number
 of arms a scan plays.
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-191
+.. GENERATED FROM PYTHON SOURCE LINES 166-197
 
 .. code-block:: Python
 
@@ -120,13 +126,13 @@ of arms a scan plays.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-195
+.. GENERATED FROM PYTHON SOURCE LINES 198-201
 
 The amplitude and slew the design reached are measured on the waveform it
 wrote, on its own raster and along the vector rather than per axis, because
 the two in-plane axes play at once.
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-231
+.. GENERATED FROM PYTHON SOURCE LINES 201-237
 
 .. code-block:: Python
 
@@ -173,7 +179,7 @@ the two in-plane axes play at once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 232-238
+.. GENERATED FROM PYTHON SOURCE LINES 238-244
 
 Design space
 ------------
@@ -182,7 +188,7 @@ The slew limit is swept over the range a body gradient system covers, and the
 sampling rate over a range whose receiver cap runs from well below the
 gradient amplitude limit to above it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 238-257
+.. GENERATED FROM PYTHON SOURCE LINES 244-263
 
 .. code-block:: Python
 
@@ -227,7 +233,7 @@ gradient amplitude limit to above it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-273
+.. GENERATED FROM PYTHON SOURCE LINES 264-279
 
 The three rates behave differently. At the lowest, the receiver's cap is so
 far below the gradient amplitude limit that the arm reaches it within the
@@ -245,14 +251,14 @@ direction rotates requires slew rate of its own, and the tighter the turn the
 more of it, so the slew limit continues to govern the first turns of an arm
 whose amplitude has already stopped growing.
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-279
+.. GENERATED FROM PYTHON SOURCE LINES 281-285
 
 Waveform regimes
 ----------------
 
 One design from each regime, with the ceilings drawn on the axes they bound.
 
-.. GENERATED FROM PYTHON SOURCE LINES 279-290
+.. GENERATED FROM PYTHON SOURCE LINES 285-296
 
 
 
@@ -266,7 +272,7 @@ One design from each regime, with the ceilings drawn on the axes they bound.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-302
+.. GENERATED FROM PYTHON SOURCE LINES 297-308
 
 In the slew-limited design the amplitude is still climbing when the arm ends.
 In the other two it reaches a ceiling part way out and stays there, and the
@@ -280,7 +286,7 @@ numbers passed in. A design whose two in-plane axes play together is solved
 against a per-axis limit reduced by :math:`\sqrt{2}`, so that the vector
 magnitude drawn here respects the scalar limit.
 
-.. GENERATED FROM PYTHON SOURCE LINES 304-310
+.. GENERATED FROM PYTHON SOURCE LINES 310-316
 
 Interleaves against arm duration
 --------------------------------
@@ -289,7 +295,7 @@ Within one regime the pitch is the remaining free parameter: more interleaves
 cover k-space with shorter arms, and the set of them takes correspondingly
 longer to play.
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-333
+.. GENERATED FROM PYTHON SOURCE LINES 316-339
 
 .. code-block:: Python
 
@@ -321,16 +327,16 @@ longer to play.
 
 
       arms      readout      per arm     full set
-         4     15.46 ms     19.32 ms     0.077 s
-         8      7.78 ms     11.66 ms     0.093 s
+         4     15.46 ms     19.30 ms     0.077 s
+         8      7.78 ms     11.64 ms     0.093 s
         16      3.95 ms      7.82 ms     0.125 s
-        32      2.05 ms      5.92 ms     0.189 s
-        48      1.44 ms      5.44 ms     0.261 s
+        32      2.05 ms      5.90 ms     0.189 s
+        48      1.44 ms      5.42 ms     0.260 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 334-357
+.. GENERATED FROM PYTHON SOURCE LINES 340-363
 
 The arm duration falls almost as the reciprocal of the interleaf count while
 the time for a full set rises less than proportionally, because each
@@ -342,7 +348,7 @@ no longer does.
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -359,7 +365,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.428 seconds)
+   **Total running time of the script:** (0 minutes 0.608 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_06_spiral.py:

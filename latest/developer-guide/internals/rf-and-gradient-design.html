@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Internals</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -527,7 +530,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="rf-and-gradient-design-internals">
 <h1>RF and gradient design internals<a class="headerlink" href="#rf-and-gradient-design-internals" title="Link to this heading">#</a></h1>
 <p>The rules, units and algorithms behind the designers. The concepts are in
-<a class="reference internal" href="../../explanations/rf-and-gradient-design.html"><span class="doc">RF and gradient design</span></a>.</p>
+<a class="reference internal" href="../../explanations/rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a>.</p>
 <figure class="align-default" id="id1">
 <img alt="../../_images/designed_pulse_and_gradient.png" src="../../_images/designed_pulse_and_gradient.png" />
 <figcaption>
@@ -579,7 +582,9 @@ the event records and the point the slice-select rephaser refocuses from. It
 defaults to the magnitude peak of the designed waveform, as
 <a class="reference internal" href="../../generated/pypulseqpp.calc_rf_center.html#pypulseqpp.calc_rf_center" title="pypulseqpp.calc_rf_center"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rf_center()</span></code></a> finds it. A minimum-phase pulse is used at
 <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>, its own end. The rephaser area follows from the centre, and
-so does the echo time a readout module measures from it.</p>
+so does the echo time a readout module measures from it. The rephaser rule is
+small-tip: at a 90 degree flip a residual phase curvature remains across the
+slice (see the rephasing section of the RF and gradient design explanation).</p>
 <p><strong>Root flipping.</strong> With <code class="docutils literal notranslate"><span class="pre">root_flip=True</span></code> the roots of the SLR beta polynomial
 are flipped to minimise the peak B1 for the same profile magnitude (Sharma,
 Lustig and Grissom, 2016); the profile phase is then no longer linear.</p>
@@ -659,10 +664,9 @@ magnetisation gains a phase proportional to <span class="math notranslate nohigh
 Magn Reson Med 70:829, 2013); playing the sweep on either side of resonance
 and differencing the phases maps B1. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is rounded to an even number
 of RF samples. The sweep <span class="math notranslate nohighlight">\(\gamma B_1 t/k\)</span> must stay below one over half the
-pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. <a class="reference internal" href="../../generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse" title="pypulseqpp.make_b1_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_selective_pulse()</span></code></a>,
-<a class="reference internal" href="../../generated/pypulseqpp.make_b1_gslider_pulse.html#pypulseqpp.make_b1_gslider_pulse" title="pypulseqpp.make_b1_gslider_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_gslider_pulse()</span></code></a> and
-<a class="reference internal" href="../../generated/pypulseqpp.make_b1_hadamard_pulse.html#pypulseqpp.make_b1_hadamard_pulse" title="pypulseqpp.make_b1_hadamard_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_hadamard_pulse()</span></code></a> take the amplitude in T and a
-relative passband.</p>
+pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. <a class="reference internal" href="../../generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse" title="pypulseqpp.make_b1_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_selective_pulse()</span></code></a> and the <code class="docutils literal notranslate"><span class="pre">selection=&quot;b1&quot;</span></code> form of
+<a class="reference internal" href="../../generated/pypulseqpp.make_gslider_pulse.html#pypulseqpp.make_gslider_pulse" title="pypulseqpp.make_gslider_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_gslider_pulse()</span></code></a> and <a class="reference internal" href="../../generated/pypulseqpp.make_hadamard_pulse.html#pypulseqpp.make_hadamard_pulse" title="pypulseqpp.make_hadamard_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_hadamard_pulse()</span></code></a>
+take the amplitude in T and a relative passband.</p>
 </section>
 <section id="parallel-transmit">
 <h2>Parallel transmit<a class="headerlink" href="#parallel-transmit" title="Link to this heading">#</a></h2>

@@ -22,20 +22,26 @@
 Ramp-sampled readout
 ====================
 
-The Cartesian readouts you have used so far sample on the flat top of the
+The Cartesian readouts used so far sample on the flat top of the
 readout lobe, so the area under the ramps is not sampled. Sampling through the
 ramps as well covers the same extent of k-space in a shorter lobe, at the cost
-of sample positions that are not evenly spaced. In this Tour you write a
-Cartesian readout module that samples through the ramps, compare its duration
-with the flat-top design at the same resolution, and measure the sample
+of sample positions that are not evenly spaced. This Tour writes a
+Cartesian readout module that samples through the ramps, compares its duration
+with the flat-top design at the same resolution, and measures the sample
 spacing along the line from the k-space analysis.
+
+**Learning objectives**
+
+- Write a Cartesian readout module that samples through the ramps.
+- Compare its duration with the flat-top design.
+- Measure the uneven sample spacing from the k-space analysis.
 
 **Prerequisites:** lessons 9 and 10 of the :doc:`course </examples/course>`.
 
 The module interface, and the events a module publishes, are described in
 :doc:`/explanations/sequence-modules`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-49
+.. GENERATED FROM PYTHON SOURCE LINES 25-55
 
 
 
@@ -44,7 +50,7 @@ The module interface, and the events a module publishes, are described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-78
+.. GENERATED FROM PYTHON SOURCE LINES 56-84
 
 Ramp sampling
 -------------
@@ -63,9 +69,9 @@ ramps and the data need regridding before a Fourier transform.
 Readout module
 --------------
 
-This is the same kind of class you wrote in lesson 10. ``init_module``
+This is the same kind of class written in lesson 10. ``init_module``
 assigns ``self.seq``, adds the blocks of the layout to it and sets
-:attr:`~pypulseqpp.sequences.SequenceModule.center`, which for a readout is
+``self.center``, which for a readout is
 the interval from the start of the module to the echo. Events bound to local
 variables are published under those names, so a scan loop reaches the phase
 encode as ``readout.gy_pre`` without the module returning anything.
@@ -75,7 +81,7 @@ echo lands at the middle of the lobe rather than the middle of its flat top.
 The acquisition window is centred on the lobe, clears the ADC dead time at
 both ends, and is sampled at the requested rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-191
+.. GENERATED FROM PYTHON SOURCE LINES 84-197
 
 .. code-block:: Python
 
@@ -199,7 +205,7 @@ both ends, and is sampled at the requested rate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-200
+.. GENERATED FROM PYTHON SOURCE LINES 198-206
 
 Readout duration
 ----------------
@@ -210,7 +216,7 @@ on its plateau alone, and its ramps add duration without adding samples.
 Here is a 192-point line over 220 mm, at the same gradient amplitude in both
 lobes:
 
-.. GENERATED FROM PYTHON SOURCE LINES 200-230
+.. GENERATED FROM PYTHON SOURCE LINES 206-236
 
 .. code-block:: Python
 
@@ -258,7 +264,7 @@ lobes:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 231-237
+.. GENERATED FROM PYTHON SOURCE LINES 237-243
 
 Repetition
 ----------
@@ -267,7 +273,7 @@ The module follows a slice-selective excitation, from which it takes the
 pulse, the selection gradient and the rephaser. The printout lists the
 events it publishes, its sample count and bandwidth, and its timing:
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-260
+.. GENERATED FROM PYTHON SOURCE LINES 243-266
 
 .. code-block:: Python
 
@@ -309,7 +315,7 @@ events it publishes, its sample count and bandwidth, and its timing:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 261-272
+.. GENERATED FROM PYTHON SOURCE LINES 267-278
 
 Sample spacing along the line
 -----------------------------
@@ -323,7 +329,7 @@ at the end of the window, taken while the gradient is near zero, are almost
 coincident in k, so these edge samples are redundant. The nonuniform sample
 positions require regridding during reconstruction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 272-285
+.. GENERATED FROM PYTHON SOURCE LINES 278-291
 
 .. code-block:: Python
 
@@ -355,7 +361,7 @@ positions require regridding during reconstruction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 286-291
+.. GENERATED FROM PYTHON SOURCE LINES 292-297
 
 Scan loop
 ---------
@@ -363,7 +369,7 @@ Scan loop
 The loop scales the published phase encode per line and labels the
 acquisition; the rest of the layout is played as the module laid it out.
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-304
+.. GENERATED FROM PYTHON SOURCE LINES 297-310
 
 .. code-block:: Python
 
@@ -393,11 +399,11 @@ acquisition; the rest of the layout is played as the module laid it out.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 305-306
+.. GENERATED FROM PYTHON SOURCE LINES 311-312
 
 The diagram shows one repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-309
+.. GENERATED FROM PYTHON SOURCE LINES 312-315
 
 .. code-block:: Python
 
@@ -416,12 +422,12 @@ The diagram shows one repetition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-328
+.. GENERATED FROM PYTHON SOURCE LINES 316-334
 
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -440,7 +446,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.138 seconds)
+   **Total running time of the script:** (0 minutes 0.196 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_07_ramp_sampled_readout.py:

@@ -28,7 +28,14 @@ the next TR. TE controls T2 weighting and TR controls longitudinal recovery.
 Spin echo is used for conventional T1-, T2-, and proton-density-weighted
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a fully sampled 2D spin echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Shorten it with partial Fourier.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Fully sampled acquisition
 -------------------------
@@ -45,7 +52,7 @@ Fully sampled acquisition
 Every phase-encode line of one slice is acquired, at the minimum echo time
 permitted by the RF pulse and readout durations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-37
+.. GENERATED FROM PYTHON SOURCE LINES 33-44
 
 .. code-block:: Python
 
@@ -68,18 +75,18 @@ permitted by the RF pulse and readout durations.
 
  .. code-block:: none
 
-    1536 blocks, 3.30 s
-    TE 13.16 ms, TR 17.20 ms
+    1536 blocks, 3.29 s
+    TE 13.12 ms, TR 17.16 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 45-47
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-43
+.. GENERATED FROM PYTHON SOURCE LINES 47-50
 
 .. code-block:: Python
 
@@ -98,14 +105,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-48
+.. GENERATED FROM PYTHON SOURCE LINES 51-55
 
 Sampling order
 --------------
 
 Colour encodes phase-encode line acquisition order.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 55-58
 
 .. code-block:: Python
 
@@ -124,7 +131,7 @@ Colour encodes phase-encode line acquisition order.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 59-65
 
 Partial Fourier
 ---------------
@@ -133,7 +140,7 @@ Partial Fourier
 k-space. Partial-Fourier reconstruction uses conjugate symmetry and requires
 a phase estimate; the reduced acquisition time is accompanied by an SNR penalty.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-72
+.. GENERATED FROM PYTHON SOURCE LINES 65-79
 
 .. code-block:: Python
 
@@ -152,13 +159,13 @@ a phase estimate; the reduced acquisition time is accompanied by an SNR penalty.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                 1536          3.30           192
-    6/8 along y          1152          2.48           144
+    full                 1536          3.29           192
+    6/8 along y          1152          2.47           144
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-75
+.. GENERATED FROM PYTHON SOURCE LINES 80-82
 
 .. code-block:: Python
 
@@ -179,7 +186,7 @@ a phase estimate; the reduced acquisition time is accompanied by an SNR penalty.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.303 seconds)
+   **Total running time of the script:** (0 minutes 1.737 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se2D_sequence.py:

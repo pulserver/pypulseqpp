@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -589,9 +592,8 @@
 <span class="sd">        Duration of each block in seconds, keyed by 1-based block index.</span>
 <span class="sd">        Assigning an entry changes the stored block duration.</span>
 <span class="sd">    block_events : dict[int, NDArray[np.int32]]</span>
-<span class="sd">        Event IDs of each block, keyed by 1-based block index: delay, RF,</span>
-<span class="sd">        gx, gy, gz, ADC and extension. The delay column is zero for Pulseq</span>
-<span class="sd">        1.5. Reading it allocates a dictionary for all blocks.</span>
+<span class="sd">        Event IDs of each block, keyed by 1-based block index: delay, RF, gx, gy, gz,</span>
+<span class="sd">        ADC and extension.</span>
 <span class="sd">    definitions : dict[str, Any]</span>
 <span class="sd">        The definitions written to the `[DEFINITIONS]` section.</span>
 <span class="sd">    grad_raster_time : float</span>
@@ -604,9 +606,7 @@
 <span class="sd">        Block duration raster in seconds; every block duration is a whole</span>
 <span class="sd">        number of these.</span>
 <span class="sd">    version_major : int</span>
-<span class="sd">        Major version of the Pulseq format the sequence is held as. A file</span>
-<span class="sd">        older than 1.5 is converted as it is read, so this is the format of</span>
-<span class="sd">        the sequence in memory, not the version its file declared.</span>
+<span class="sd">        Major version of the Pulseq format the sequence is held as.</span>
 <span class="sd">    version_minor : int</span>
 <span class="sd">        Minor version of the format the sequence is held as.</span>
 <span class="sd">    version_revision : int</span>
@@ -618,6 +618,14 @@
 <span class="sd">        Format that file was written in, ``'text'`` or ``'bin'``.</span>
 <span class="sd">    signature_value : str | None</span>
 <span class="sd">        The signature itself.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``block_events``: the delay column is zero for Pulseq 1.5. Reading it allocates a</span>
+<span class="sd">    dictionary for all blocks.</span>
+
+<span class="sd">    ``version_major``: a file older than 1.5 is converted as it is read, so this is the</span>
+<span class="sd">    format of the sequence in memory, not the version its file declared.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -755,9 +763,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        *events</span>
-<span class="sd">            Any mixture of RF, gradient, ADC, delay, label, trigger,</span>
-<span class="sd">            rotation, RF shim and soft delay events. A bare delay sets a</span>
-<span class="sd">            floor on the block's duration.</span>
+<span class="sd">            Any mixture of RF, gradient, ADC, delay, label, trigger, rotation, RF shim</span>
+<span class="sd">            and soft delay events.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -768,6 +775,9 @@
 <span class="sd">        -----</span>
 <span class="sd">        The block lasts as long as its longest event, rounded up onto the</span>
 <span class="sd">        block duration raster.</span>
+
+<span class="sd">        ``*events``: a bare delay sets a floor on the block's duration.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -889,9 +899,8 @@
 <span class="sd">        num_blocks : int</span>
 <span class="sd">            How many blocks there are.</span>
 <span class="sd">        event_count : NDArray[np.float64]</span>
-<span class="sd">            How many blocks carry an event in each column of the block</span>
-<span class="sd">            table, in upstream's column order: delay, RF, the three</span>
-<span class="sd">            gradient axes, ADC, extension.</span>
+<span class="sd">            How many blocks carry an event in each column of the block table, in</span>
+<span class="sd">            upstream's column order: delay, RF, the three gradient axes, ADC, extension.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1299,9 +1308,8 @@
 <span class="sd">            Value of each label before the first block evaluated. A label</span>
 <span class="sd">            named here is reported whether or not the blocks touch it.</span>
 <span class="sd">        evolution : {'none', 'blocks', 'adc', 'label'}, default='none'</span>
-<span class="sd">            Where to record a value: at the end, at every block, at every</span>
-<span class="sd">            block that acquires, or at every block that sets or increments</span>
-<span class="sd">            one.</span>
+<span class="sd">            Where to record a value: at the end, at every block, at every block that</span>
+<span class="sd">            acquires, or at every block that sets or increments one.</span>
 <span class="sd">        time_range : Sequence[float], default=None</span>
 <span class="sd">            Two times in seconds; only the blocks they touch are walked.</span>
 <span class="sd">        block_range : Sequence[int], default=None</span>
@@ -1310,14 +1318,16 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, int | np.int32 | NDArray[np.int32]]</span>
-<span class="sd">            Label names mapped to their recorded values. Values are arrays if</span>
-<span class="sd">            any label has more than one recorded value; otherwise they are</span>
-<span class="sd">            scalars, with zero for an empty record.</span>
+<span class="sd">            Label names mapped to their recorded values.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Labels retain their values until set or incremented. For a partial range,</span>
 <span class="sd">        ``init`` supplies the incoming state; preceding blocks are not evaluated.</span>
+
+<span class="sd">        Return value: values are arrays if any label has more than one recorded</span>
+<span class="sd">        value; otherwise they are scalars, with zero for an empty record.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1420,9 +1430,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        NDArray[np.int32]</span>
-<span class="sd">            ``(n, 2)``: the first and last 1-based block of each section,</span>
-<span class="sd">            both included, in block order; empty when no block sets either</span>
-<span class="sd">            label to 1.</span>
+<span class="sd">            ``(n, 2)``: the first and last 1-based block of each section, both included,</span>
+<span class="sd">            in block order; empty when no block sets either label to 1.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1499,16 +1508,12 @@
 <span class="sd">            Two 1-based block indices. Not with ``time_range``.</span>
 <span class="sd">        compat : bool, default=True</span>
 <span class="sd">            Return upstream's five values, which a drop-in caller unpacks.</span>
-<span class="sd">            False returns a named result covering all seven Pulseq RF uses,</span>
-<span class="sd">            which those five values cannot carry.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple | WaveformsAndTimes</span>
-<span class="sd">            With ``compat``: ``(wave_data, tfp_excitation, tfp_refocusing,</span>
-<span class="sd">            t_adc, fp_adc)``. Otherwise a named result whose ``waveforms``,</span>
-<span class="sd">            ``rf`` and ``adc`` carry every RF use tag, per-sample ADC phases</span>
-<span class="sd">            and the 1-based block each pulse and sample belongs to.</span>
+<span class="sd">            With ``compat``: ``(wave_data, tfp_excitation, tfp_refocusing, t_adc,</span>
+<span class="sd">            fp_adc)``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -1516,6 +1521,14 @@
 <span class="sd">        (Hz/m); the optional RF channel is complex with amplitude in Hz. Block</span>
 <span class="sd">        rotations are applied. A time range keeps times measured from the</span>
 <span class="sd">        start of the scan; a block range restarts them at its first block.</span>
+
+<span class="sd">        ``compat``: false returns a named result covering all seven Pulseq RF uses,</span>
+<span class="sd">        which those five values cannot carry.</span>
+
+<span class="sd">        Return value: otherwise a named result whose</span>
+<span class="sd">        ``waveforms``, ``rf`` and ``adc`` carry every RF use tag, per-sample ADC phases</span>
+<span class="sd">        and the 1-based block each pulse and sample belongs to.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1554,9 +1567,13 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        list[NDArray]</span>
-<span class="sd">            One ``(2, n)`` array of time over amplitude per axis, empty where</span>
-<span class="sd">            an axis plays nothing, then the RF channel when asked for; the</span>
-<span class="sd">            first value `waveforms_and_times` returns.</span>
+<span class="sd">            One ``(2, n)`` time-amplitude array per axis, then the RF channel when asked</span>
+<span class="sd">            for.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Return value: an axis that plays nothing gives an empty array. This is</span>
+<span class="sd">        the first value `waveforms_and_times` returns.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1597,10 +1614,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        NDArray[np.float64]</span>
-<span class="sd">            ``(2, n)`` samples, from the start of the first block played, with</span>
-<span class="sd">            ``n = floor(duration * sample_rate) + 1`` for the duration of the</span>
-<span class="sd">            blocks played, scaled so that the largest magnitude is 0.95.</span>
-<span class="sd">            :func:`~pypulseqpp.gradient_sound` states the channels and the filter.</span>
+<span class="sd">            ``(2, n)`` stereo samples from the start of the first block played, peak</span>
+<span class="sd">            magnitude 0.95.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1614,6 +1629,11 @@
 <span class="sd">        rotation. With ``block_range``, the audio lasts as long as the blocks</span>
 <span class="sd">        in the range; MATLAB Pulseq's lasts as long as the whole sequence,</span>
 <span class="sd">        with silence after the range.</span>
+
+<span class="sd">        Return value: ``n = floor(duration * sample_rate) + 1`` for the</span>
+<span class="sd">        duration of the blocks played. :func:`~pypulseqpp.gradient_sound` states the</span>
+<span class="sd">        channels and the filter.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1695,10 +1715,13 @@
 <span class="sd">        -------</span>
 <span class="sd">        tuple | RfTimes</span>
 <span class="sd">            With ``compat``: ``(t_excitation, fp_excitation, t_refocusing,</span>
-<span class="sd">            fp_refocusing)``. A pulse whose row records no use is counted as</span>
-<span class="sd">            an excitation, as upstream counts it. Otherwise a named result</span>
-<span class="sd">            carrying ``t``, ``freq_offset``, ``phase_offset``, ``use`` and</span>
-<span class="sd">            ``block`` for every pulse.</span>
+<span class="sd">            fp_refocusing)``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Return value: a pulse whose row records no use is counted as an</span>
+<span class="sd">        excitation, as upstream counts it. Otherwise a named result carrying ``t``,</span>
+<span class="sd">        ``freq_offset``, ``phase_offset``, ``use`` and ``block`` for every pulse.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1789,10 +1812,8 @@
 <span class="sd">        block_range : Sequence[int], default=None</span>
 <span class="sd">            Two 1-based block indices; only those blocks are followed.</span>
 <span class="sd">        readouts : Sequence[int], default=None</span>
-<span class="sd">            Half-open range ``(first, stop)`` of 0-based readout indices, in</span>
-<span class="sd">            the order of :meth:`adc_echoes`. Only those readouts' samples are</span>
-<span class="sd">            returned, at the positions the whole sequence gives them. Not with</span>
-<span class="sd">            ``block_range``; see Notes.</span>
+<span class="sd">            Half-open range ``(first, stop)`` of 0-based readout indices, in the order</span>
+<span class="sd">            of :meth:`adc_echoes`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1812,6 +1833,10 @@
 <span class="sd">        recorded) and does not acquire. A trajectory delay that moves an</span>
 <span class="sd">        earlier block's gradient past that pulse's centre is therefore not</span>
 <span class="sd">        seen.</span>
+
+<span class="sd">        ``readouts``: only those readouts' samples are returned, at the positions the</span>
+<span class="sd">        whole sequence gives them. Not with ``block_range``; see Notes.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1845,12 +1870,15 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        AdcEchoes</span>
-<span class="sd">            ``moving`` is true along an axis where the readout's k-space spans</span>
-<span class="sd">            more than 1e-6 of its widest span. The fields ``start``, ``path``,</span>
-<span class="sd">            ``paths``, ``rotation`` and ``rotations`` are None when an RF pulse</span>
-<span class="sd">            that excites or refocuses, or has no use recorded, plays in a block</span>
-<span class="sd">            that acquires, or when more than one readout in 16 has a path of</span>
-<span class="sd">            its own.</span>
+<span class="sd">            ``moving`` is true along an axis where the readout's k-space spans more than</span>
+<span class="sd">            1e-6 of its widest span.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Return value: the fields ``start``, ``path``, ``paths``, ``rotation`` and</span>
+<span class="sd">        ``rotations`` are None when an RF pulse that excites or refocuses, or has no use</span>
+<span class="sd">        recorded, plays in a block that acquires, or when more than one readout in 16</span>
+<span class="sd">        has a path of its own.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1966,9 +1994,7 @@
 <span class="sd">        block_range : Sequence[int], default=None</span>
 <span class="sd">            First and last block, 1-based and inclusive; all by default.</span>
 <span class="sd">        window_duration : float, default=None</span>
-<span class="sd">            Seconds. Energy, mean power and rms are then the largest over</span>
-<span class="sd">            windows this long, each starting at a block and rounded up to the</span>
-<span class="sd">            whole blocks it overlaps, and are divided by it.</span>
+<span class="sd">            Seconds.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1993,6 +2019,11 @@
 <span class="sd">        summed in whole picoseconds for that comparison. MATLAB Pulseq counts</span>
 <span class="sd">        that block too whenever its floating-point sum of the durations does</span>
 <span class="sd">        not exceed the window.</span>
+
+<span class="sd">        ``window_duration``: energy, mean power and rms are then the largest over</span>
+<span class="sd">        windows this long, each starting at a block and rounded up to the whole blocks</span>
+<span class="sd">        it overlaps, and are divided by it.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2069,19 +2100,21 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, Any]</span>
-<span class="sd">            ``num_blocks``, ``event_count`` and ``libraries``; ``duration``,</span>
-<span class="sd">            ``TE`` and ``TR`` in seconds; ``flip_angles_deg``;</span>
-<span class="sd">            ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and</span>
-<span class="sd">            ``max_slew_rate`` (Hz/m/s and T/m/s), each per axis and as a</span>
-<span class="sd">            vector magnitude, after each block's rotation; and ``timing_ok``</span>
-<span class="sd">            with ``timing_error_report``.</span>
-<span class="sd">            A sequence whose encoding visits more than one position also</span>
-<span class="sd">            carries ``dimensions``, ``spatial_resolution_mm``,</span>
-<span class="sd">            ``repetitions`` and ``is_cartesian``.</span>
+<span class="sd">            Counts, timing, flip angles, k-space coverage and gradient peaks; keys in</span>
+<span class="sd">            Notes.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Runs `check_timing`, which may record TotalDuration.</span>
+
+<span class="sd">        Return value: keys ``num_blocks``, ``event_count`` and ``libraries``;</span>
+<span class="sd">        ``duration``, ``TE`` and ``TR`` in seconds; ``flip_angles_deg``;</span>
+<span class="sd">        ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and ``max_slew_rate``</span>
+<span class="sd">        (Hz/m/s and T/m/s), each per axis and as a vector magnitude, after each block's</span>
+<span class="sd">        rotation; and ``timing_ok`` with ``timing_error_report``. A sequence whose</span>
+<span class="sd">        encoding visits more than one position also carries ``dimensions``,</span>
+<span class="sd">        ``spatial_resolution_mm``, ``repetitions`` and ``is_cartesian``.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2276,9 +2309,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        RfInstances</span>
-<span class="sd">            ``definitions``, numbered in order of first play; ``definition``,</span>
-<span class="sd">            the one each instance plays; and ``amplitude``, each instance's</span>
-<span class="sd">            RF amplitude over that of its definition's base instance.</span>
+<span class="sd">            Distinct RF definitions, the definition each instance plays and its relative</span>
+<span class="sd">            amplitude.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -2304,6 +2336,11 @@
 <span class="sd">        channel as :func:`split_ptx_pulse` splits it. An RF shim multiplies</span>
 <span class="sd">        channel ``c`` by its complex weight ``s_c``, and a single-transmit</span>
 <span class="sd">        pulse is played on every channel of its shim.</span>
+
+<span class="sd">        Return value: ``definitions`` are numbered in order of first play;</span>
+<span class="sd">        ``definition`` is the one each instance plays; ``amplitude`` is each instance's</span>
+<span class="sd">        RF amplitude over that of its definition's base instance.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2348,10 +2385,13 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        GradientStatistics</span>
-<span class="sd">            ``peak_slew``, the steepest slew rate in Hz/m/s; ``energy``, the</span>
-<span class="sd">            integral of the squared gradient in (Hz/m)^2 s; and</span>
-<span class="sd">            ``slew_energy``, the integral of the squared slew rate in</span>
-<span class="sd">            (Hz/m/s)^2 s; each ``(g,)``.</span>
+<span class="sd">            Per-gradient ``(g,)`` arrays ``peak_slew``, ``energy`` and ``slew_energy``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Return value: ``peak_slew`` is the steepest slew rate (Hz/m/s);</span>
+<span class="sd">        ``energy`` the integral of the squared gradient ((Hz/m)^2 s); ``slew_energy``</span>
+<span class="sd">        the integral of the squared slew rate ((Hz/m/s)^2 s).</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2481,10 +2521,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        list</span>
-<span class="sd">            The scan in play order. Each item is a block definition id, as</span>
-<span class="sd">            :meth:`block_definitions` numbers it, or a loop: a pair</span>
-<span class="sd">            ``(body, count)`` whose ``body`` is a list of the same form,</span>
-<span class="sd">            played ``count`` times. Empty when the sequence has no blocks.</span>
+<span class="sd">            The scan in play order.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -2501,6 +2538,11 @@
 <span class="sd">        length of a pure delay vary from one iteration to the next. The loops</span>
 <span class="sd">        are checked to play the block definitions back. Nothing is written</span>
 <span class="sd">        into the sequence.</span>
+
+<span class="sd">        Return value: each item is a block definition id, as :meth:`block_definitions`</span>
+<span class="sd">        numbers it, or a loop: a pair ``(body, count)`` whose ``body`` is a list of the</span>
+<span class="sd">        same form, played ``count`` times. Empty when the sequence has no blocks.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2638,10 +2680,8 @@
 <span class="sd">        error_report : list[str]</span>
 <span class="sd">            One line per inconsistency found; empty when there is none.</span>
 <span class="sd">        limits : list[dict | None]</span>
-<span class="sd">            Per numeric id, None if unused, else a dict with the default</span>
-<span class="sd">            (``'def'``), the hint (``'hint'``), the first block it was derived</span>
-<span class="sd">            from (``'blk'``) and the range of values that keep the block</span>
-<span class="sd">            duration non-negative (``'min'``, ``'max'``).</span>
+<span class="sd">            Per numeric id, None if unused, else a dict with keys ``'def'``, ``'hint'``,</span>
+<span class="sd">            ``'blk'``, ``'min'``, ``'max'``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -2652,6 +2692,11 @@
 <span class="sd">        -----</span>
 <span class="sd">        UserWarning</span>
 <span class="sd">            If the numeric ids are not contiguous.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        ``limits``: the keys hold the default, the hint, the first block the value was</span>
+<span class="sd">        derived from, and the range of values that keep the block duration non-negative.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -2782,9 +2827,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int | tuple[int, list[int]]</span>
-<span class="sd">            A trapezoid's row id on its own; an arbitrary waveform's row id</span>
-<span class="sd">            with its waveform and time shape ids, the way the toolboxes</span>
-<span class="sd">            report them.</span>
+<span class="sd">            A trapezoid's row id on its own; an arbitrary waveform's row id with its</span>
+<span class="sd">            waveform and time shape ids, the way the toolboxes report them.</span>
 <span class="sd">        """</span>
         <span class="n">stored</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_register</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="p">(</span><span class="s2">"grad"</span><span class="p">,),</span> <span class="s2">"register_grad_event"</span><span class="p">,</span> <span class="s2">"a gradient"</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">stored</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"shapes"</span><span class="p">])</span> <span class="k">if</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"shapes"</span><span class="p">]</span> <span class="k">else</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
@@ -3046,9 +3090,7 @@
 <span class="sd">        gamma : float, default=None</span>
 <span class="sd">            Gyromagnetic ratio in Hz/T; the sequence's system's when None.</span>
 <span class="sd">        field : float, default=None</span>
-<span class="sd">            Main field strength in T; the sequence's system's ``B0`` when</span>
-<span class="sd">            None. With ``gamma``, resolves ppm offsets as</span>
-<span class="sd">            :func:`pypulseqpp.calc_absolute_offsets` does.</span>
+<span class="sd">            Main field strength in T; the sequence's system's ``B0`` when None.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -3064,6 +3106,11 @@
 <span class="sd">        -----</span>
 <span class="sd">        UserWarning</span>
 <span class="sd">            When soft delays are omitted.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        ``field``: with ``gamma``, resolves ppm offsets as</span>
+<span class="sd">        :func:`pypulseqpp.calc_absolute_offsets` does.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -3125,13 +3172,10 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        file_path : str | os.PathLike[str] | typing.BinaryIO</span>
-<span class="sd">            The file to read, or a binary file object whose ``read()``</span>
-<span class="sd">            returns its contents, such as :class:`io.BytesIO` over bytes</span>
-<span class="sd">            received without a file.</span>
+<span class="sd">            The file to read, or a binary file object whose ``read()`` returns its</span>
+<span class="sd">            contents, such as :class:`io.BytesIO` over bytes received without a file.</span>
 <span class="sd">        detect_rf_use : bool, default=False</span>
-<span class="sd">            Assign a use to each RF event without one, as</span>
-<span class="sd">            :meth:`detect_rf_use` does. Files before revision 1.5.0 record no</span>
-<span class="sd">            use.</span>
+<span class="sd">            Assign a use to each RF event without one, as :meth:`detect_rf_use` does.</span>
 <span class="sd">        remove_duplicates : bool, default=True</span>
 <span class="sd">            Collapse identical library rows after reading.</span>
 <span class="sd">        verify : bool, default=False</span>
@@ -3151,6 +3195,10 @@
 <span class="sd">        UserWarning</span>
 <span class="sd">            If ``detect_rf_use`` is set and every pulse in the file already</span>
 <span class="sd">            records what it is for.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        ``detect_rf_use``: files before revision 1.5.0 record no use.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -3292,8 +3340,6 @@
 <span class="sd">            The first and last block to draw, 1-based and inclusive.</span>
 <span class="sd">        tr_range : Sequence[int], default=None</span>
 <span class="sd">            The first and last repetition to draw, 1-based and inclusive.</span>
-<span class="sd">            A repetition is the period of the block definition stream from</span>
-<span class="sd">            the first block; a sequence that does not repeat is one.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -3319,6 +3365,10 @@
 <span class="sd">        The ignored parameters are upstream's, accepted so a script written</span>
 <span class="sd">        for it runs: SeqEyes draws units, labels and block edges its own way,</span>
 <span class="sd">        from its own settings.</span>
+
+<span class="sd">        ``tr_range``: a repetition is the period of the block definition stream from the</span>
+<span class="sd">        first block; a sequence that does not repeat is one.</span>
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -3396,13 +3446,9 @@
 <span class="sd">        rf_plot : {'abs', 'real', 'imag'}, default='abs'</span>
 <span class="sd">            Which part of the RF waveform to draw.</span>
 <span class="sd">        tr : int, default=None</span>
-<span class="sd">            1-based repetition to draw solid. By default, the one that</span>
-<span class="sd">            acquires the most ADC blocks, ties broken by the largest gradient</span>
-<span class="sd">            excursion on the axes that differ between repetitions.</span>
+<span class="sd">            1-based repetition to draw solid.</span>
 <span class="sd">        max_underlays : int, default=16</span>
-<span class="sd">            At most this many repetitions, evenly spaced, are drawn underneath,</span>
-<span class="sd">            together with those in which each axis reaches its most negative and</span>
-<span class="sd">            most positive value; 0 draws none.</span>
+<span class="sd">            Most repetitions drawn underneath, evenly spaced; 0 draws none.</span>
 <span class="sd">        underlay_color : str | tuple[float, ...], default=None</span>
 <span class="sd">            A Matplotlib colour. The package's muted ink by default.</span>
 <span class="sd">        ax : matplotlib.axes.Axes, default=None</span>
@@ -3411,16 +3457,25 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SimpleNamespace</span>
-<span class="sd">            ``diagram``, the :class:`mrsd.Diagram`, whose ``annotate`` and</span>
-<span class="sd">            ``interval`` add labels; ``tr``, the repetition drawn solid, and</span>
-<span class="sd">            ``underlays``, those drawn underneath, 1-based (``None`` and</span>
-<span class="sd">            empty for a ``time_range``).</span>
+<span class="sd">            ``diagram`` (:class:`mrsd.Diagram`), ``tr`` (repetition drawn solid) and</span>
+<span class="sd">            ``underlays`` (1-based).</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Repetitions are those of :meth:`repetition`, or the range declared by</span>
 <span class="sd">        the ``PlotTRsize`` and ``PlotTRstart`` definitions when present; a</span>
 <span class="sd">        sequence that does not repeat is one repetition, drawn whole.</span>
+
+<span class="sd">        ``tr``: by default, the one that acquires the most ADC blocks, ties broken by</span>
+<span class="sd">        the largest gradient excursion on the axes that differ between repetitions.</span>
+
+<span class="sd">        ``max_underlays``: the repetitions in which each axis reaches its most negative</span>
+<span class="sd">        and most positive value are drawn as well.</span>
+
+<span class="sd">        Return value: ``annotate`` and ``interval`` of the diagram add</span>
+<span class="sd">        labels. With a ``time_range``, ``tr`` is ``None`` and ``underlays`` empty.</span>
+
+
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -3554,9 +3609,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, int]</span>
-<span class="sd">            ``repeats``, ``blocks_before`` and ``blocks_after``, and the number</span>
-<span class="sd">            of blocks of one pass whose ``ONCE`` is 1, 0 and 2:</span>
-<span class="sd">            ``prep_blocks``, ``body_blocks`` and ``cooldown_blocks``.</span>
+<span class="sd">            ``repeats``, ``blocks_before``, ``blocks_after``, ``prep_blocks``,</span>
+<span class="sd">            ``body_blocks``, ``cooldown_blocks``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -3566,6 +3620,11 @@
 <span class="sd">            If a block's ``ONCE`` is outside 0, 1 and 2, if ``repeats`` exceeds</span>
 <span class="sd">            1 and no block plays on every repetition, or if the scan already</span>
 <span class="sd">            writes ``label``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Return value: the last three count the blocks of one pass whose ``ONCE`` is</span>
+<span class="sd">        1, 0 and 2.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>

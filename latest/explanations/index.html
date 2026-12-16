@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -65,7 +65,7 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/latest/explanations/index.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Pulseq file format" href="pulseq-file.html" />
+    <link rel="next" title="Slice excitation" href="rf-and-gradient-design.html" />
     <link rel="prev" title="Safety-check computations" href="../developer-guide/internals/safety-checks.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -197,13 +197,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -219,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -508,40 +511,38 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="explanations">
 <h1>Explanations<a class="headerlink" href="#explanations" title="Link to this heading">#</a></h1>
-<p>The concepts behind pypulseqpp, one topic per page.</p>
+<p>These pages explain how a pulse sequence is designed and checked before it reaches a scanner. They start from the physics of slice excitation and k-space encoding, follow the sequence through sampling, the Pulseq file and the sequence functions that write it, and end with the safety checks and the C++ core that keeps them fast. Each page builds on the previous one.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Page</p></th>
-<th class="head"><p>Contents</p></th>
+<th class="head"><p>Question it answers</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="pulseq-file.html"><span class="doc">Pulseq file format</span></a></p></td>
-<td><p>The <code class="docutils literal notranslate"><span class="pre">.seq</span></code> format: storage, deduplication, signatures and rasters</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a></p></td>
+<td><p>How do an RF pulse and a gradient tip the magnetisation of one slice only?</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cpp-core.html"><span class="doc">C++ core</span></a></p></td>
-<td><p>The PyPulseq-compatible facade over the C++ core</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a></p></td>
+<td><p>The slice gives one signal: how do gradients encode position within it, and when does the echo form?</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rf-and-gradient-design.html"><span class="doc">RF and gradient design</span></a></p></td>
-<td><p>SLR, adiabatic, Bloch-Siegert and pTx pulses; Bloch simulation; gradients from a k-space path</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="sampling-and-ordering.html"><span class="doc">Sampling and view order</span></a></p></td>
+<td><p>One line per repetition is slow: which lines can be left out, in what order are the rest played, and with which RF phase?</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="sequence-modules.html"><span class="doc">Sequence modules and functions</span></a></p></td>
-<td><p>Sequence modules, sequence functions and protocols</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pulseq-file.html"><span class="doc">Pulseq file</span></a></p></td>
+<td><p>How does a file store the resulting loop of 512 blocks for the scanner?</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="sampling-and-ordering.html"><span class="doc">Sampling and ordering</span></a></p></td>
-<td><p>Undersampling masks, view ordering, golden angles and RF spoiling schedules</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="sequence-modules.html"><span class="doc">Sequence modules and functions</span></a></p></td>
+<td><p>How is that file produced from a protocol rather than by hand arithmetic?</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="sequence-analysis.html"><span class="doc">Sequence analysis</span></a></p></td>
-<td><p>Waveforms, k-space, repetition detection, RF power and FOV transforms</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="safety-checks.html"><span class="doc">Safety checks</span></a></p></td>
+<td><p>A valid file may still exceed limits: may it be played?</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="safety-checks.html"><span class="doc">Safety checks</span></a></p></td>
-<td><p>Gradient, PNS, mechanical-resonance, acoustic and SAR checks</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cpp-core.html"><span class="doc">C++ core</span></a></p></td>
+<td><p>How do these analyses stay fast enough to run on every protocol edit?</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The rules, formulas and derivations behind each page are in the
-<a class="reference internal" href="../developer-guide/internals/index.html"><span class="doc">internals</span></a> of the developer guide.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -567,11 +568,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="pulseq-file.html"
+       href="rf-and-gradient-design.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Pulseq file format</p>
+        <p class="prev-next-title">Slice excitation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

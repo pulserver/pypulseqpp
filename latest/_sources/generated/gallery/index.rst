@@ -46,7 +46,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson. This lesson starts with the gradient echo.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence.">
 
 .. only:: html
 
@@ -63,7 +63,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo.">
+    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo.">
 
 .. only:: html
 
@@ -80,7 +80,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: after a few hundred repetitions the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes.">
+    <div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes.">
 
 .. only:: html
 
@@ -97,7 +97,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, which average, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header.">
 
 .. only:: html
 
@@ -114,7 +114,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and the spokes can be ordered so that any subset of them covers k-space evenly.">
+    <div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over.">
 
 .. only:: html
 
@@ -125,7 +125,7 @@ Course
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">5. Radial sampling and gradient surgery</div>
+      <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
     </div>
 
 
@@ -182,7 +182,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the merged readout, the partition encodings. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the balanced spoke, the partition encoding. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours.">
 
 .. only:: html
 
@@ -241,7 +241,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The simplest signal you can acquire is the free induction decay (FID): a pulse tips the magnetisation into the transverse plane and the receiver records what the precessing magnetisation emits. This Tour builds that sequence, checks the flip angle of its pulses with a Bloch simulation, and then adds a refocusing pulse and a pair of crusher gradients so that the acquisition is centred on a spin echo at the echo time you prescribe.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The simplest acquirable signal is the free induction decay (FID): a pulse tips the magnetisation into the transverse plane and the receiver records what the precessing magnetisation emits. This Tour builds that sequence, checks the flip angle of its pulses with a Bloch simulation, and then adds a refocusing pulse and a pair of crusher gradients so that the acquisition is centred on a spin echo at the prescribed echo time.">
 
 .. only:: html
 
@@ -292,7 +292,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A multi-echo gradient echo follows the first readout gradient with further readout gradients of alternating polarity, each with its own ADC event. Each gradient traverses the same k-space line, in the opposite direction to the one before it, so the train forms one echo per gradient and needs no rewinder between them. The echoes sample the line at increasing echo times, which is what lets you map T_2^* from a single repetition.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A multi-echo gradient echo follows the first readout gradient with further readout gradients of alternating polarity, each with its own ADC event. Each gradient traverses the same k-space line, in the opposite direction to the one before it, so the train forms one echo per gradient and needs no rewinder between them. The echoes sample the line at increasing echo times, which is what allows T_2^* to be mapped from a single repetition.">
 
 .. only:: html
 
@@ -326,7 +326,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and in this Tour you use the module only for the arms it designs.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and this Tour uses the module only for the arms it designs.">
 
 .. only:: html
 
@@ -343,7 +343,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts you have used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. In this Tour you write a Cartesian readout module that samples through the ramps, compare its duration with the flat-top design at the same resolution, and measure the sample spacing along the line from the k-space analysis.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. This Tour writes a Cartesian readout module that samples through the ramps, compares its duration with the flat-top design at the same resolution, and measures the sample spacing along the line from the k-space analysis.">
 
 .. only:: html
 
@@ -389,6 +389,91 @@ Tours
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Minimum-phase excitation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_10_rf_pulses_and_preparations_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/10_rf_pulses_and_preparations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_11_sampling_and_view_order_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/11_sampling_and_view_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A 3D fast spin echo acquires a hundred or more echoes per excitation. With 180° refocusing pulses the signal decays with T2 over the train and the RF energy grows with its length; with lower, varying angles the stimulated echoes sustain the signal and the energy falls, at the price of a contrast that no longer follows the echo time. pypulseqpp designs four such trains. This Tour compares their angles, their RF energy, the signal of two tissues along the train, and the contrast-equivalent echo time of each echo.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_12_refocusing_trains_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/12_refocusing_trains`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Refocusing flip-angle trains</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="At 7 T the RF wavelength in tissue is comparable to the head, and a single transmit mode leaves a bright centre and dark periphery. A parallel-transmit (pTx) array drives each channel with its own weight (static RF shimming) or its own waveform (dynamic pTx). This Tour shims an illustrative eight-channel array, designs a spokes pulse, and then designs two gradient shapes that the trapezoid of the course cannot: the shortest lobe that starts from a non-zero amplitude, and the wave-CAIPI corkscrew.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_13_ptx_and_gradient_tools_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/13_ptx_and_gradient_tools`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Parallel transmit and gradient tools</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An EPI readout switches its gradient at a few hundred hertz to a few kilohertz, where the gradient coil has mechanical resonances and where its sound is loudest. A shipped sequence is also often more than one file: a calibration or noise scan played before the main scan. This Tour checks a 2D EPI against a forbidden gradient band and an acoustic response, moves the switching frequency out of the band through the receiver bandwidth, and writes and reads the EPI&#x27;s chain of files.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_14_acoustics_and_chains_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/14_acoustics_and_chains`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
     </div>
 
 
@@ -673,23 +758,6 @@ Fast spin echo
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Individually parameterized 3D FSE assigns different echo-train lengths and repetition times to the shots that acquire central and peripheral k-space [BUO25]_. From the central to the peripheral shots, TR and the minimum and centre angles of a prescribed-PSS refocusing schedule [BUS08b]_ follow a cubic smooth-step transition between their two limits; the echo-train length follows the same transition, rounded to integer values. The views are assigned by an adaptive radial order. Longer trains and a different TR at the periphery can reduce scan time, while the contrast at the centre of k-space is set by the parameters of the central shots.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/13-fast-spin-echo/images/thumb/sphx_glr_fse3D_adaptive_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/13-fast-spin-echo/fse3D_adaptive`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">Individually optimized 3D fast spin echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation is followed by a CPMG fast-spin-echo train of hard refocusing pulses, with one Cartesian (line, partition) view acquired at each echo. Refocusing angles below 180 degrees add stimulated-echo pathways to the echo signal [HEN88]_, and variable refocusing angles modulate the T2-dependent signal evolution along the train [BUS08a]_. Radial view ordering maps this evolution onto the (k_y, k_z) plane and therefore determines the modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for T2- and proton-density-weighted structural imaging.">
 
 .. only:: html
@@ -702,23 +770,6 @@ Fast spin echo
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Conventional 3D fast spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="Shuffled 3D FSE uses the same refocusing-train design as conventional FSE and differs in two separate choices. The support is a variable-density Poisson-disc draw, which determines which views are acquired. The ordering determines when each view is acquired: as in T2 Shuffling [TAM17]_, every echo time samples views over the whole sampled extent, and the echo of each view is drawn as a complementary Poisson-disc split of the support [LEV17]_, so the views of each echo are themselves a variable-density Poisson-disc pattern and neighbouring echoes do not repeat each other&#x27;s neighbourhoods. This is the sampling condition of echo-resolved subspace reconstruction [TAM17]_, with the aliasing of each echo kept away from the point-spread function&#x27;s main lobe; no reconstruction is performed here.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/13-fast-spin-echo/images/thumb/sphx_glr_fse3D_shuffling_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/13-fast-spin-echo/fse3D_shuffling`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">Shuffled echo-resolved 3D FSE</div>
     </div>
 
 

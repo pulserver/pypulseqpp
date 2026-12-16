@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Internals</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -510,7 +513,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#support">Support</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-axis">One axis</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-ky-kz-plane">A ky-kz plane</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#masks">Masks</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#poisson-disc-draw">Poisson-disc draw</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ordering">Ordering</a></li>
@@ -531,8 +534,8 @@
   <section class="tex2jax_ignore mathjax_ignore" id="sampling-and-ordering-internals">
 <h1>Sampling and ordering internals<a class="headerlink" href="#sampling-and-ordering-internals" title="Link to this heading">#</a></h1>
 <p>The definitions, index conventions and algorithms behind the routines that
-select views, order them and schedule orientations and RF values. The concepts
-are in <a class="reference internal" href="../../explanations/sampling-and-ordering.html"><span class="doc">Sampling and ordering</span></a>.</p>
+select views, order them and schedule orientations and RF values. Concepts:
+<a class="reference internal" href="../../explanations/sampling-and-ordering.html"><span class="doc">Sampling and view order</span></a>.</p>
 <p>The routines live in the private modules <code class="docutils literal notranslate"><span class="pre">_masks</span></code>, <code class="docutils literal notranslate"><span class="pre">_ordering</span></code>, <code class="docutils literal notranslate"><span class="pre">_epi</span></code>,
 <code class="docutils literal notranslate"><span class="pre">_angles</span></code> and <code class="docutils literal notranslate"><span class="pre">_schedules</span></code>, re-exported by name from the package namespace
 (<code class="docutils literal notranslate"><span class="pre">_SAMPLING</span></code> in <code class="docutils literal notranslate"><span class="pre">pypulseqpp/__init__.py</span></code>). They return plain Python and NumPy
@@ -576,27 +579,22 @@ their interface.</p>
 <td><p>the caller</p></td>
 <td><p>Offsets from the k-space centre in encoding steps. The echo-train orderings measure distance and angle in this frame.</p></td>
 </tr>
-<tr class="row-even"><td><p>C. Boolean support mask</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mask[y,</span> <span class="pre">z]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">make_*_mask</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> where the view <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> is acquired. No order and no role.</p></td>
-</tr>
-<tr class="row-odd"><td><p>D. Ordering indices</p></td>
+<tr class="row-even"><td><p>C. Ordering indices</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">trains[s][e]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">make_*_order</span></code></p></td>
 <td><p>Row numbers into the array the caller passed, grouped by shot <code class="docutils literal notranslate"><span class="pre">s</span></code> and echo <code class="docutils literal notranslate"><span class="pre">e</span></code>. Not coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p>E. EPI relative offsets</p></td>
+<tr class="row-odd"><td><p>D. EPI relative offsets</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(Δky,</span> <span class="pre">Δkz)</span></code> per echo</p></td>
 <td><p><a class="reference internal" href="../../generated/pypulseqpp.make_epi_shot_offsets.html#pypulseqpp.make_epi_shot_offsets" title="pypulseqpp.make_epi_shot_offsets"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_epi_shot_offsets()</span></code></a></p></td>
 <td><p>Offsets from echo 0 of one shot. The scan loop chooses each shot’s origin.</p></td>
 </tr>
-<tr class="row-odd"><td><p>F. Orientation schedules</p></td>
+<tr class="row-even"><td><p>E. Orientation schedules</p></td>
 <td><p>angle per shot, or 3D directions</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">calc_*_angles</span></code>, <a class="reference internal" href="../../generated/pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_projection_shell()</span></code></a></p></td>
 <td><p>Rotations applied to a non-Cartesian readout, in radians.</p></td>
 </tr>
-<tr class="row-even"><td><p>G. RF schedules</p></td>
+<tr class="row-odd"><td><p>F. RF schedules</p></td>
 <td><p>phase or flip angle per repetition</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">make_*_schedule</span></code></p></td>
 <td><p>Values applied to the RF (and ADC) events of each repetition.</p></td>
@@ -622,8 +620,7 @@ at the target echo. The conversion is explicit:</p>
 </pre></div>
 </div>
 <p>The same indices <code class="docutils literal notranslate"><span class="pre">i</span></code> select the encoded view <code class="docutils literal notranslate"><span class="pre">views[i]</span></code>, from which the scan
-loop scales the phase-encoding gradient and writes the <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> labels.
-A boolean mask enters the same way, through <code class="docutils literal notranslate"><span class="pre">np.argwhere(mask)</span></code>.</p>
+loop scales the phase-encoding gradient and writes the <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> labels.</p>
 </section>
 <section id="support">
 <h2>Support<a class="headerlink" href="#support" title="Link to this heading">#</a></h2>
@@ -647,13 +644,13 @@ or the partitions of a stack-of-stars or stack-of-spirals one.</p>
 <section id="a-ky-kz-plane">
 <h3>A ky-kz plane<a class="headerlink" href="#a-ky-kz-plane" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="../../generated/pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">sampling='lattice'</span></code> or
-<code class="docutils literal notranslate"><span class="pre">'poisson'</span></code>. For the lattice, with <span class="math notranslate nohighlight">\(R_y, R_z\)</span> = <code class="docutils literal notranslate"><span class="pre">acceleration</span></code> and
+<code class="docutils literal notranslate"><span class="pre">'poisson'</span></code>. For the CAIPIRINHA lattice <a class="footnote-reference brackets" href="#caipi" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, with <span class="math notranslate nohighlight">\(R_y, R_z\)</span> = <code class="docutils literal notranslate"><span class="pre">acceleration</span></code> and
 <span class="math notranslate nohighlight">\(\Delta\)</span> = <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code>, line <span class="math notranslate nohighlight">\(y\)</span> is acquired when
 <span class="math notranslate nohighlight">\((y - n_y // 2) \bmod R_y = 0\)</span>; on the <span class="math notranslate nohighlight">\(j\)</span>-th acquired line from the centre
 line, <span class="math notranslate nohighlight">\(j = (y - n_y // 2) // R_y\)</span>, partition <span class="math notranslate nohighlight">\(z\)</span> is acquired when
 <span class="math notranslate nohighlight">\((z - n_z // 2 - \Delta j) \bmod R_z = 0\)</span>. The centre view is always
 acquired and <span class="math notranslate nohighlight">\(\Delta = 0\)</span> gives a rectangular lattice.</p>
-<p>For <code class="docutils literal notranslate"><span class="pre">'poisson'</span></code> the support is a draw of <a class="reference internal" href="../../generated/pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_poisson_disc_mask()</span></code></a>
+<p>For <code class="docutils literal notranslate"><span class="pre">'poisson'</span></code> the support is a Poisson-disc draw (below)
 at nominal acceleration <span class="math notranslate nohighlight">\(R_y R_z\)</span>, and <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code> is ignored. A rectangular
 calibration region is seeded into the draw as a fully sampled block; an
 elliptical one (<code class="docutils literal notranslate"><span class="pre">elliptical_acs=True</span></code>) is not, so the corners of its bounding
@@ -663,34 +660,24 @@ views outside the calibration region, and the calibration region is acquired in
 full within partial Fourier. <code class="docutils literal notranslate"><span class="pre">elliptical=False</span></code> removes no view for lying
 outside the inscribed ellipse.</p>
 </section>
-<section id="masks">
-<h3>Masks<a class="headerlink" href="#masks" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">mask[y,</span> <span class="pre">z]</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> where the view is acquired. A mask encodes no order.</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="../../generated/pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask" title="pypulseqpp.make_caipirinha_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_caipirinha_mask()</span></code></a> is anchored at <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>: line <code class="docutils literal notranslate"><span class="pre">y</span></code>
-is acquired when <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">mod</span> <span class="pre">ry</span> <span class="pre">=</span> <span class="pre">0</span></code>, and on it partition <code class="docutils literal notranslate"><span class="pre">z</span></code> when
-<code class="docutils literal notranslate"><span class="pre">(z</span> <span class="pre">-</span> <span class="pre">delta</span> <span class="pre">*</span> <span class="pre">(y</span> <span class="pre">//</span> <span class="pre">ry))</span> <span class="pre">mod</span> <span class="pre">rz</span> <span class="pre">=</span> <span class="pre">0</span></code> <a class="footnote-reference brackets" href="#caipi" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The nominal acceleration is
-<code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">*</span> <span class="pre">rz</span></code>; the finite grid can change the realised factor.</p></li>
-<li><p><a class="reference internal" href="../../generated/pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_poisson_disc_mask()</span></code></a> places views by Bridson’s dart
-throwing, adapted from <code class="docutils literal notranslate"><span class="pre">sigpy.mri.samp.poisson</span></code>. The minimum distance
-between acquired views grows with the distance <span class="math notranslate nohighlight">\(r\)</span> from the centre as
-<span class="math notranslate nohighlight">\(1 + s r\)</span>, and the slope <span class="math notranslate nohighlight">\(s\)</span> is found by bisection so that the realised
-acceleration matches <code class="docutils literal notranslate"><span class="pre">accel</span></code> within <code class="docutils literal notranslate"><span class="pre">tol</span></code>. The calibration block, rows
-<code class="docutils literal notranslate"><span class="pre">n_y</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">c_y</span> <span class="pre">//</span> <span class="pre">2</span></code> to <code class="docutils literal notranslate"><span class="pre">n_y</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">(c_y</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">1</span></code> and likewise for
-columns, is seeded into the draw, so no other view is placed within the minimum
-distance of it. <code class="docutils literal notranslate"><span class="pre">crop_corner</span></code> removes the views whose normalised distance
-outside the calibration block is at least 1: with no calibration block, the
-views outside the ellipse inscribed in the grid. Equal seeds give equal masks.
-A request the grid cannot meet raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
-<li><p><a class="reference internal" href="../../generated/pypulseqpp.make_random_mask.html#pypulseqpp.make_random_mask" title="pypulseqpp.make_random_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_random_mask()</span></code></a> holds <code class="docutils literal notranslate"><span class="pre">round(n_y</span> <span class="pre">*</span> <span class="pre">n_z</span> <span class="pre">/</span> <span class="pre">accel)</span></code> views:
-the centred calibration block, and the remainder drawn uniformly without
-replacement. When the block alone exceeds that number, the mask is the block.</p></li>
-</ul>
+<section id="poisson-disc-draw">
+<h3>Poisson-disc draw<a class="headerlink" href="#poisson-disc-draw" title="Link to this heading">#</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">'poisson'</span></code> support places views by Bridson’s dart throwing, adapted from
+<code class="docutils literal notranslate"><span class="pre">sigpy.mri.samp.poisson</span></code>. The minimum distance between acquired views grows
+with the distance <span class="math notranslate nohighlight">\(r\)</span> from the centre as <span class="math notranslate nohighlight">\(1 + s r\)</span>, and the slope <span class="math notranslate nohighlight">\(s\)</span> is found
+by bisection so that the realised acceleration matches the nominal one. The
+calibration block, rows <code class="docutils literal notranslate"><span class="pre">n_y</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">c_y</span> <span class="pre">//</span> <span class="pre">2</span></code> to <code class="docutils literal notranslate"><span class="pre">n_y</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">(c_y</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">1</span></code>
+and likewise for columns, is seeded into the draw, so no other view is placed
+within the minimum distance of it. With <code class="docutils literal notranslate"><span class="pre">elliptical=True</span></code>, views whose
+normalised distance outside the calibration block is at least 1 are removed:
+with no calibration block, the views outside the ellipse inscribed in the grid.
+Equal seeds give equal supports. A request the grid cannot meet raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </section>
 </section>
 <section id="ordering">
 <h2>Ordering<a class="headerlink" href="#ordering" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../generated/pypulseqpp.make_traversal_order.html#pypulseqpp.make_traversal_order" title="pypulseqpp.make_traversal_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_traversal_order()</span></code></a> returns a permutation <code class="docutils literal notranslate"><span class="pre">p</span></code> of
+<p><a class="reference internal" href="../../generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a> returns a permutation <code class="docutils literal notranslate"><span class="pre">p</span></code> of
 <code class="docutils literal notranslate"><span class="pre">range(n)</span></code>; the loop visits position <code class="docutils literal notranslate"><span class="pre">p[0]</span></code> first. The positions are abstract
 indices, such as slices or the entries of a list of selected lines, and
 <code class="docutils literal notranslate"><span class="pre">[items[i]</span> <span class="pre">for</span> <span class="pre">i</span> <span class="pre">in</span> <span class="pre">p]</span></code> reorders such a list. <code class="docutils literal notranslate"><span class="pre">'interleaved'</span></code> visits the even
@@ -736,9 +723,9 @@ Buonincontri et al. (ISMRM abstract 566-05-007, Fig. 2); the shuffled echo
 trains follow Tamir et al.<a class="footnote-reference brackets" href="#tamir" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p>
 <p>Poisson-disc sampling selects <strong>which</strong> views are acquired; T2 Shuffling
 decides <strong>when</strong> the selected views are played along the echo train. The
-shipped fast-spin-echo sequence combines them under <code class="docutils literal notranslate"><span class="pre">ordering='shuffling'</span></code>;
-the MPRAGE sequence’s <code class="docutils literal notranslate"><span class="pre">ordering='shuffling'</span></code> pairs the same Poisson-disc
-support with a random line order within each partition.</p>
+shipped fast-spin-echo and MPRAGE sequences play a lattice support in radial
+order; combining Poisson-disc support with <code class="docutils literal notranslate"><span class="pre">make_shuffling_order</span></code> is left to
+the caller.</p>
 <p>Which calibration views are played first, whether the support is reordered
 before acquisition, and which labels each repetition writes are decided by the
 sequence function: <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> from the encoded view, <code class="docutils literal notranslate"><span class="pre">ECO</span></code> from the echo
@@ -759,7 +746,7 @@ the routine selects no support and creates no labels.</p>
 y_0 + (S - 1) R_y\)</span> interleave to acquire every <span class="math notranslate nohighlight">\(R_y\)</span>-th line. <code class="docutils literal notranslate"><span class="pre">'caipi'</span></code> adds
 the partition offset of the CAIPIRINHA lattice with <span class="math notranslate nohighlight">\(R_z\)</span> =
 <code class="docutils literal notranslate"><span class="pre">partition_acceleration</span></code> and shift <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code>, reduced modulo <span class="math notranslate nohighlight">\(R_z\)</span>, read
-from <a class="reference internal" href="../../generated/pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask" title="pypulseqpp.make_caipirinha_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_caipirinha_mask()</span></code></a> so that the offsets tile it
+from <a class="reference internal" href="../../generated/pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a> so that the offsets tile it
 exactly. <code class="docutils literal notranslate"><span class="pre">'zigzag'</span></code> alternates an outward and a return pass across <code class="docutils literal notranslate"><span class="pre">extent</span></code>
 lines, the return pass displaced by half a blip, which acquires the same lines
 at several echo times; <code class="docutils literal notranslate"><span class="pre">extent</span></code> is required for it and rejected by the others,
@@ -950,7 +937,7 @@ transitions between pseudo steady states (TRAPS). <em>Magn Reson Med</em>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#support">Support</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-axis">One axis</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-ky-kz-plane">A ky-kz plane</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#masks">Masks</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#poisson-disc-draw">Poisson-disc draw</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ordering">Ordering</a></li>

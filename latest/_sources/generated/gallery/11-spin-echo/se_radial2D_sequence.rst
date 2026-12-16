@@ -28,7 +28,14 @@ coherence before the next TR. TE controls T2 weighting and TR controls
 longitudinal recovery. Radial spin echo supports motion-robust structural
 imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a radial spin echo with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Nyquist angular sampling
 ------------------------
@@ -45,7 +52,7 @@ Nyquist angular sampling
 ``ceil(pi / 2 * n)`` spokes over half a turn, which sample the outer
 radius at the Nyquist spacing.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 33-41
 
 .. code-block:: Python
 
@@ -65,17 +72,17 @@ radius at the Nyquist spacing.
 
  .. code-block:: none
 
-    1812 blocks, 5.18 s
+    1812 blocks, 5.16 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 42-44
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 44-47
 
 .. code-block:: Python
 
@@ -94,14 +101,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 Sampling order
 --------------
 
 Colour encodes spoke acquisition order.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-48
+.. GENERATED FROM PYTHON SOURCE LINES 52-55
 
 .. code-block:: Python
 
@@ -120,7 +127,7 @@ Colour encodes spoke acquisition order.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-54
+.. GENERATED FROM PYTHON SOURCE LINES 56-61
 
 Angular undersampling
 ---------------------
@@ -128,7 +135,7 @@ Angular undersampling
 Retaining one spoke angle in three reduces peripheral angular sampling;
 every acquired spoke still crosses the k-space origin.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-66
+.. GENERATED FROM PYTHON SOURCE LINES 61-73
 
 .. code-block:: Python
 
@@ -145,13 +152,13 @@ every acquired spoke still crosses the k-space origin.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    Nyquist              1812          5.18           302
+    Nyquist              1812          5.16           302
     ry = 3                606          1.73           101
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-69
+.. GENERATED FROM PYTHON SOURCE LINES 74-76
 
 .. code-block:: Python
 
@@ -172,7 +179,7 @@ every acquired spoke still crosses the k-space origin.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.574 seconds)
+   **Total running time of the script:** (0 minutes 2.093 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se_radial2D_sequence.py:

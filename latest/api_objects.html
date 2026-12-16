@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -197,13 +197,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -219,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -529,7 +532,7 @@ from.</p>
 <td><p>Creates a delay event.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_digital_output_pulse.html#pypulseqpp.make_digital_output_pulse" title="pypulseqpp.make_digital_output_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_digital_output_pulse</span></code></a></p></td>
-<td><p>Create a digital output pulse event a.k.a.</p></td>
+<td><p>Create a digital output pulse event.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_label.html#pypulseqpp.make_label" title="pypulseqpp.make_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_label</span></code></a></p></td>
 <td><p>Construct a label event.</p></td>
@@ -544,7 +547,7 @@ from.</p>
 <td><p>Create a soft delay extension event for dynamic timing adjustment.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_trigger.html#pypulseqpp.make_trigger" title="pypulseqpp.make_trigger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_trigger</span></code></a></p></td>
-<td><p>Create a trigger halt event for a synchronization with an external signal from a given channel with an optional</p></td>
+<td><p>Create a trigger halt event for a synchronization with an external signal from a given channel with an optional given delay prior to the sync and duration after the sync.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.align.html#pypulseqpp.align" title="pypulseqpp.align"><code class="xref py py-obj docutils literal notranslate"><span class="pre">align</span></code></a></p></td>
 <td><p>Sets delays of the objects within the block to achieve the desired alignment of the objects in the block.</p></td>
@@ -556,7 +559,7 @@ from.</p>
 <td><p>Return an RF or ADC event's frequency and phase offsets with its ppm offsets resolved.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.calc_duration.html#pypulseqpp.calc_duration" title="pypulseqpp.calc_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_duration</span></code></a></p></td>
-<td><p>Calculate the duration of an event or block.</p></td>
+<td><p>Calculate the duration of one or more events (or an event block).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.rotate.html#pypulseqpp.rotate" title="pypulseqpp.rotate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotate</span></code></a></p></td>
 <td><p>Rotates the corresponding gradient(s) about the given axis by the specified amount.</p></td>
@@ -569,15 +572,6 @@ from.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.disable_trace.html#pypulseqpp.disable_trace" title="pypulseqpp.disable_trace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">disable_trace</span></code></a></p></td>
 <td><p>Disabling tracing where sequence events and blocks were created.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.interoperating.html#pypulseqpp.interoperating" title="pypulseqpp.interoperating"><code class="xref py py-obj docutils literal notranslate"><span class="pre">interoperating</span></code></a></p></td>
-<td><p>Wrap a callable with recursive event conversion.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.convert.html#pypulseqpp.convert" title="pypulseqpp.convert"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert</span></code></a></p></td>
-<td><p>Convert a PyPulseq event to a compiled event; return other objects unchanged.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.as_namespace.html#pypulseqpp.as_namespace" title="pypulseqpp.as_namespace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_namespace</span></code></a></p></td>
-<td><p>Convert a compiled event to a PyPulseq-compatible SimpleNamespace.</p></td>
 </tr>
 </tbody>
 </table>
@@ -594,7 +588,7 @@ from.</p>
 <td><p>Create a gradient by specifying a set of points (amplitudes) at specified time points(times) at a given channel with given system limits.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_extended_trapezoid_area.html#pypulseqpp.make_extended_trapezoid_area" title="pypulseqpp.make_extended_trapezoid_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_extended_trapezoid_area</span></code></a></p></td>
-<td><p>Make the shortest possible extended trapezoid for given area and gradient start and end point.</p></td>
+<td><p>Make an extended trapezoid for given area and gradient start and end point.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_hexagon_gradient_area.html#pypulseqpp.make_hexagon_gradient_area" title="pypulseqpp.make_hexagon_gradient_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_hexagon_gradient_area</span></code></a></p></td>
 <td><p>Design a minimum-duration gradient with specified area and endpoint amplitudes.</p></td>
@@ -615,7 +609,7 @@ from.</p>
 <td><p>Returns the superposition of several gradients.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.calc_ramp.html#pypulseqpp.calc_ramp" title="pypulseqpp.calc_ramp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_ramp</span></code></a></p></td>
-<td><p>Join the points <cite>k0</cite> and <cite>k_end</cite> in three-dimensional  k-space in minimal time, observing the gradient and slew limits (<cite>max_grad</cite> and <cite>max_slew</cite> respectively), and the gradient strength <cite>G0</cite> before <cite>k0[:, 1]</cite> and <cite>Gend</cite> after <cite>k_end[:, 1]</cite>.</p></td>
+<td><p>Join the points <cite>k0</cite> and <cite>k_end</cite> in three-dimensional  k-space in minimal time, observing the gradient and slew limits (<cite>max_grad</cite> and <cite>max_slew</cite> respectively), and the gradient strength <cite>g0</cite> before <cite>k0[:, 1]</cite> and <cite>Gend</cite> after <cite>k_end[:, 1]</cite>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.concatenate_gradients.html#pypulseqpp.concatenate_gradients" title="pypulseqpp.concatenate_gradients"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concatenate_gradients</span></code></a></p></td>
 <td><p>Concatenate gradients on one channel without modifying the inputs.</p></td>
@@ -624,7 +618,7 @@ from.</p>
 <td><p>1D interpolate amplitude values <cite>amplitudes</cite> at time indices <cite>times</cite> as per the gradient raster time <cite>grad_raster_time</cite> to generate a gradient waveform.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.rotate_3d.html#pypulseqpp.rotate_3d" title="pypulseqpp.rotate_3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotate_3d</span></code></a></p></td>
-<td><p>Rotate a block's gradient events by explicit projection onto the rotated axes.</p></td>
+<td><p>Rotates the corresponding gradient(s) by the provided 3D rotation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.scale_grad.html#pypulseqpp.scale_grad" title="pypulseqpp.scale_grad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_grad</span></code></a></p></td>
 <td><p>Scales the gradient with the scalar.</p></td>
@@ -650,7 +644,7 @@ from.</p>
 <td><p>Read a sequence file and every file its <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> definitions name, in play order.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.io.write.html#pypulseqpp.io.write" title="pypulseqpp.io.write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write</span></code></a></p></td>
-<td><p>Write a sequence as a Pulseq text or binary file.</p></td>
+<td><p>Write a sequence, or a chain of sequences, as Pulseq files.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries" title="pypulseqpp.io.SequenceLibraries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceLibraries</span></code></a></p></td>
 <td><p>A sequence's block table and every library it holds, as read-only arrays.</p></td>
@@ -836,19 +830,10 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.paper_plot.html#pypulseqpp.plot.paper_plot" title="pypulseqpp.plot.paper_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">paper_plot</span></code></a></p></td>
 <td><p>Draw a publication diagram of <code class="docutils literal notranslate"><span class="pre">seq</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.SAMPLING.html#pypulseqpp.plot.SAMPLING" title="pypulseqpp.plot.SAMPLING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SAMPLING</span></code></a></p></td>
-<td><p>Colormap objects based on lookup tables using linear segments.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.MAGNITUDE.html#pypulseqpp.plot.MAGNITUDE" title="pypulseqpp.plot.MAGNITUDE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAGNITUDE</span></code></a></p></td>
-<td><p>Colormap objects based on lookup tables using linear segments.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.SIGNED.html#pypulseqpp.plot.SIGNED" title="pypulseqpp.plot.SIGNED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SIGNED</span></code></a></p></td>
-<td><p>Colormap objects based on lookup tables using linear segments.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.plot_kspace.html#pypulseqpp.plot.plot_kspace" title="pypulseqpp.plot.plot_kspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_kspace</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.plot_kspace.html#pypulseqpp.plot.plot_kspace" title="pypulseqpp.plot.plot_kspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_kspace</span></code></a></p></td>
 <td><p>Plot the ADC sampling locations in k-space.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_rf</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_rf</span></code></a></p></td>
 <td><p>Draw an RF pulse's <code class="docutils literal notranslate"><span class="pre">|B1|</span></code> envelope beside the profile it produces.</p></td>
 </tr>
 </tbody>
@@ -890,22 +875,16 @@ from.</p>
 <td><p>Design a small-tip 2D-selective pulse on a spiral excitation trajectory.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_gslider_pulse.html#pypulseqpp.make_gslider_pulse" title="pypulseqpp.make_gslider_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_gslider_pulse</span></code></a></p></td>
-<td><p>Design a gSlider slab pulse with <code class="docutils literal notranslate"><span class="pre">subslice</span></code> at <code class="docutils literal notranslate"><span class="pre">subslice_phase</span></code>.</p></td>
+<td><p>Design a gSlider pulse with <code class="docutils literal notranslate"><span class="pre">subslice</span></code> at <code class="docutils literal notranslate"><span class="pre">subslice_phase</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_hadamard_pulse.html#pypulseqpp.make_hadamard_pulse" title="pypulseqpp.make_hadamard_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_hadamard_pulse</span></code></a></p></td>
-<td><p>Design a slab pulse whose sub-bands are signed by row <code class="docutils literal notranslate"><span class="pre">row</span></code> of a Hadamard matrix.</p></td>
+<td><p>Design a pulse whose sub-bands are signed by row <code class="docutils literal notranslate"><span class="pre">row</span></code> of a Hadamard matrix.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_pins_pulse.html#pypulseqpp.make_pins_pulse" title="pypulseqpp.make_pins_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pins_pulse</span></code></a></p></td>
 <td><p>Design a PINS pulse exciting a slice every <code class="docutils literal notranslate"><span class="pre">slice_separation</span></code> along z.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse" title="pypulseqpp.make_b1_selective_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_b1_selective_pulse</span></code></a></p></td>
 <td><p>Design a B1-selective RF pulse, excited only where the transmit amplitude lies in a band.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_b1_gslider_pulse.html#pypulseqpp.make_b1_gslider_pulse" title="pypulseqpp.make_b1_gslider_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_b1_gslider_pulse</span></code></a></p></td>
-<td><p>Design a B1-selective gSlider pulse with one B1 sub-band at <code class="docutils literal notranslate"><span class="pre">subslice_phase</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_b1_hadamard_pulse.html#pypulseqpp.make_b1_hadamard_pulse" title="pypulseqpp.make_b1_hadamard_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_b1_hadamard_pulse</span></code></a></p></td>
-<td><p>Design a B1-selective pulse whose B1 sub-bands are signed by a Hadamard row.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_bloch_siegert_pulse.html#pypulseqpp.make_bloch_siegert_pulse" title="pypulseqpp.make_bloch_siegert_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_bloch_siegert_pulse</span></code></a></p></td>
 <td><p>Design an adiabatic Bloch-Siegert encoding pulse.</p></td>
@@ -981,31 +960,28 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.pns_limited_slew.html#pypulseqpp.safety.pns_limited_slew" title="pypulseqpp.safety.pns_limited_slew"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pns_limited_slew</span></code></a></p></td>
 <td><p>Return the highest slew rate at which a periodic train's nerve response stays under target.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.BAND_MARGIN_HZ.html#pypulseqpp.safety.BAND_MARGIN_HZ" title="pypulseqpp.safety.BAND_MARGIN_HZ"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BAND_MARGIN_HZ</span></code></a></p></td>
-<td><p>Half-width (Hz) added to either side of a band: the main lobe of a 40 ms Hann window, over which a line outside the band still reads inside it.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_spl</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_spl</span></code></a></p></td>
 <td><p>Check the sound pressure level of the sequence's loudest repetition, played without end.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.read_acoustic_response.html#pypulseqpp.safety.read_acoustic_response" title="pypulseqpp.safety.read_acoustic_response"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_acoustic_response</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.read_acoustic_response.html#pypulseqpp.safety.read_acoustic_response" title="pypulseqpp.safety.read_acoustic_response"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_acoustic_response</span></code></a></p></td>
 <td><p>Read a gradient coil's acoustic transfer function from an HDF5 file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse" title="pypulseqpp.safety.AcousticResponse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse" title="pypulseqpp.safety.AcousticResponse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></p></td>
 <td><p>A gradient coil's acoustic transfer function, per physical axis.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.a_weighting.html#pypulseqpp.safety.a_weighting" title="pypulseqpp.safety.a_weighting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_weighting</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.a_weighting.html#pypulseqpp.safety.a_weighting" title="pypulseqpp.safety.a_weighting"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_weighting</span></code></a></p></td>
 <td><p>Return the IEC 61672 A-weighting gain at <code class="docutils literal notranslate"><span class="pre">frequency</span></code> Hz, 1 at 1 kHz.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_sar</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_sar</span></code></a></p></td>
 <td><p>Check window-averaged local and global SAR against their limits.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.read_vops.html#pypulseqpp.safety.read_vops" title="pypulseqpp.safety.read_vops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_vops</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.read_vops.html#pypulseqpp.safety.read_vops" title="pypulseqpp.safety.read_vops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_vops</span></code></a></p></td>
 <td><p>Read VOPs and the global SAR matrices from a <code class="docutils literal notranslate"><span class="pre">.mat</span></code> or <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.example_vops.html#pypulseqpp.safety.example_vops" title="pypulseqpp.safety.example_vops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">example_vops</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.example_vops.html#pypulseqpp.safety.example_vops" title="pypulseqpp.safety.example_vops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">example_vops</span></code></a></p></td>
 <td><p>Build a synthetic VOP model, for demonstrations and tests only.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VopModel</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VopModel</span></code></a></p></td>
 <td><p>Virtual observation points, and optional global SAR matrices.</p></td>
 </tr>
 </tbody>
@@ -1025,38 +1001,38 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.calc_cartesian_plane_sampling_probability.html#pypulseqpp.calc_cartesian_plane_sampling_probability" title="pypulseqpp.calc_cartesian_plane_sampling_probability"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_cartesian_plane_sampling_probability</span></code></a></p></td>
 <td><p>Return the probability that <a class="reference internal" href="generated/pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a> acquires each view.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask" title="pypulseqpp.make_caipirinha_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_caipirinha_mask</span></code></a></p></td>
-<td><p>Generate a CAIPIRINHA lattice sampling mask.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_caipi_shift</span></code></a></p></td>
+<td><p>Return the CAIPI shift whose lattice keeps its aliases furthest apart.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_poisson_disc_mask</span></code></a></p></td>
-<td><p>Generate a variable-density Poisson-disc Cartesian sampling mask.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_random_mask.html#pypulseqpp.make_random_mask" title="pypulseqpp.make_random_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_random_mask</span></code></a></p></td>
-<td><p>Generate a uniform-random Cartesian sampling mask with a calibration region.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_traversal_order.html#pypulseqpp.make_traversal_order" title="pypulseqpp.make_traversal_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_traversal_order</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_loop_order</span></code></a></p></td>
 <td><p>Return the order in which a loop visits <code class="docutils literal notranslate"><span class="pre">n</span></code> positions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_linear_order.html#pypulseqpp.make_linear_order" title="pypulseqpp.make_linear_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_linear_order</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_slice_packets.html#pypulseqpp.make_slice_packets" title="pypulseqpp.make_slice_packets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_slice_packets</span></code></a></p></td>
+<td><p>Deal slices round-robin into packets, even slices of each packet first.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_linear_order.html#pypulseqpp.make_linear_order" title="pypulseqpp.make_linear_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_linear_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views in linear (raster) order.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_centric_order.html#pypulseqpp.make_centric_order" title="pypulseqpp.make_centric_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_centric_order</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_centric_order.html#pypulseqpp.make_centric_order" title="pypulseqpp.make_centric_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_centric_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views in centric order.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_pclo_order.html#pypulseqpp.make_pclo_order" title="pypulseqpp.make_pclo_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pclo_order</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_pclo_order.html#pypulseqpp.make_pclo_order" title="pypulseqpp.make_pclo_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pclo_order</span></code></a></p></td>
 <td><p>Assign radius-ranked bands to identical echo trains in PCLO order.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_radial_order</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_radial_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views in centre-out radial order.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_radial_adaptive_order.html#pypulseqpp.make_radial_adaptive_order" title="pypulseqpp.make_radial_adaptive_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_radial_adaptive_order</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_radial_adaptive_order.html#pypulseqpp.make_radial_adaptive_order" title="pypulseqpp.make_radial_adaptive_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_radial_adaptive_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views in radial order about a target echo.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_shuffling_order</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_shuffling_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views with random echo positions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_complementary_order.html#pypulseqpp.make_complementary_order" title="pypulseqpp.make_complementary_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_complementary_order</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_complementary_order.html#pypulseqpp.make_complementary_order" title="pypulseqpp.make_complementary_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_complementary_order</span></code></a></p></td>
 <td><p>Echo-train ordering of Cartesian views with complementary Poisson-disc echoes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_view_trains</span></code></a></p></td>
+<td><p>Deal Cartesian views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> into echo or inversion trains.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_epi_shot_offsets.html#pypulseqpp.make_epi_shot_offsets" title="pypulseqpp.make_epi_shot_offsets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_epi_shot_offsets</span></code></a></p></td>
 <td><p>Return the phase-encoding offsets of one EPI shot, relative to its first echo.</p></td>
@@ -1085,14 +1061,26 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_phase_cycling_schedule.html#pypulseqpp.make_phase_cycling_schedule" title="pypulseqpp.make_phase_cycling_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_phase_cycling_schedule</span></code></a></p></td>
 <td><p>Repeat a phase cycle, reducing each entry modulo 2*pi.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_pd_schedule.html#pypulseqpp.make_pd_schedule" title="pypulseqpp.make_pd_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pd_schedule</span></code></a></p></td>
-<td><p>Design a PD refocusing train by relaxation-aware inverse EPG.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_busse_schedule</span></code></a></p></td>
+<td><p>Construct a prescribed-PSS refocusing train with inverse EPG.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.select_busse_centre_echo.html#pypulseqpp.select_busse_centre_echo" title="pypulseqpp.select_busse_centre_echo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_busse_centre_echo</span></code></a></p></td>
+<td><p>Return the acquired echo whose contrast-equivalent TE is nearest <code class="docutils literal notranslate"><span class="pre">effective_te</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.fit_busse_schedule.html#pypulseqpp.fit_busse_schedule" title="pypulseqpp.fit_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_busse_schedule</span></code></a></p></td>
+<td><p>Fit a Busse train's angle controls for low RF energy and a narrow point-spread function.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_pd_target_schedule.html#pypulseqpp.make_pd_target_schedule" title="pypulseqpp.make_pd_target_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code></a></p></td>
 <td><p>Design a PD refocusing train by relaxation-aware inverse EPG of a target signal.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_busse_schedule</span></code></a></p></td>
-<td><p>Construct a prescribed-PSS refocusing train with inverse EPG.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.PD_CENTRE.html#pypulseqpp.PD_CENTRE" title="pypulseqpp.PD_CENTRE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_CENTRE</span></code></a></p></td>
+<td><p>Target-signal parameters of the central and the peripheral train, in the order <code class="docutils literal notranslate"><span class="pre">first_flip_angle</span></code> (deg), <code class="docutils literal notranslate"><span class="pre">plateau_signal</span></code>, <code class="docutils literal notranslate"><span class="pre">plateau_slope</span></code>, <code class="docutils literal notranslate"><span class="pre">plateau_fraction</span></code>, <code class="docutils literal notranslate"><span class="pre">tail_signal</span></code>, <code class="docutils literal notranslate"><span class="pre">tail_exponent</span></code>, <code class="docutils literal notranslate"><span class="pre">initial_signal</span></code>, <code class="docutils literal notranslate"><span class="pre">initial_decay</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.PD_PERIPHERY.html#pypulseqpp.PD_PERIPHERY" title="pypulseqpp.PD_PERIPHERY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_PERIPHERY</span></code></a></p></td>
+<td><p>Built-in immutable sequence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG" title="pypulseqpp.PD_MAXIMUM_ANGLE_DEG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_MAXIMUM_ANGLE_DEG</span></code></a></p></td>
+<td><p>Default upper bound on every refocusing angle of a target-signal train (degrees).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.make_traps_schedule.html#pypulseqpp.make_traps_schedule" title="pypulseqpp.make_traps_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_traps_schedule</span></code></a></p></td>
 <td><p>Return a variable refocusing flip-angle schedule in radians.</p></td>
@@ -1102,7 +1090,7 @@ from.</p>
 </div>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters" title="pypulseqpp.sequences.parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parameters</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters" title="pypulseqpp.sequences.protocol_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">protocol_parameters</span></code></a></p></td>
 <td><p>Return the protocol parameters of a sequence function.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.ProtocolParameter.html#pypulseqpp.sequences.ProtocolParameter" title="pypulseqpp.sequences.ProtocolParameter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProtocolParameter</span></code></a></p></td>
@@ -1111,35 +1099,29 @@ from.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Labels</span></code></a></p></td>
 <td><p>Writer of label events for the sticky label state of a Pulseq sequence.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write</span></code></a></p></td>
-<td><p>Write a sequence, or a chain of sequences, as Pulseq files.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.duration.html#pypulseqpp.sequences.duration" title="pypulseqpp.sequences.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.chain_duration.html#pypulseqpp.sequences.chain_duration" title="pypulseqpp.sequences.chain_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chain_duration</span></code></a></p></td>
 <td><p>Return the play time (s) of a sequence or a chain of sequences.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.EXCITATIONS.html#pypulseqpp.sequences.EXCITATIONS" title="pypulseqpp.sequences.EXCITATIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EXCITATIONS</span></code></a></p></td>
-<td><p>The excitations <a class="reference internal" href="generated/pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_excitation()</span></code></a> builds, in the order a prescription usually offers them.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.Excitation.html#pypulseqpp.sequences.Excitation" title="pypulseqpp.sequences.Excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Excitation</span></code></a></p></td>
+<td><p>The excitations <a class="reference internal" href="generated/pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_excitation()</span></code></a> builds.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_excitation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_excitation</span></code></a></p></td>
 <td><p>Build the excitation module named by <code class="docutils literal notranslate"><span class="pre">kind</span></code> for a slab prescription.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.spatial_saturations.html#pypulseqpp.sequences.spatial_saturations" title="pypulseqpp.sequences.spatial_saturations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spatial_saturations</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.spatial_saturations.html#pypulseqpp.sequences.spatial_saturations" title="pypulseqpp.sequences.spatial_saturations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spatial_saturations</span></code></a></p></td>
 <td><p>Return a <a class="reference internal" href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation" title="pypulseqpp.sequences.SpatialSaturation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpatialSaturation</span></code></a> for each band of nonzero thickness.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-obj docutils literal notranslate"><span class="pre">steady_state_dummies</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-obj docutils literal notranslate"><span class="pre">steady_state_dummies</span></code></a></p></td>
 <td><p>Return the dummy repetitions that bring a spoiled or balanced steady state within <code class="docutils literal notranslate"><span class="pre">tolerance</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.STEADY_STATE_T1_S.html#pypulseqpp.sequences.STEADY_STATE_T1_S" title="pypulseqpp.sequences.STEADY_STATE_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_T1_S</span></code></a></p></td>
-<td><p>T1 a spoiled steady state's dummies are counted for (s): CSF at 7 T (Rooney et al., Magn Reson Med 57:308, 2007), the longest of the head's tissues at the highest field the sequences target.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.STEADY_STATE_B1.html#pypulseqpp.sequences.STEADY_STATE_B1" title="pypulseqpp.sequences.STEADY_STATE_B1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_B1</span></code></a></p></td>
-<td><p>Fraction of the nominal flip a spoiled steady state's dummies are counted at: the transmit field of a CP-mode head coil at 7 T in the temporal lobes and cerebellum, where a lower flip approaches the steady state more slowly.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S.html#pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S" title="pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_BALANCED_T1_S</span></code></a></p></td>
-<td><p>T1 a balanced steady state's dummies are counted for (s): grey matter at 3 T.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.gain_calibration_readouts.html#pypulseqpp.sequences.gain_calibration_readouts" title="pypulseqpp.sequences.gain_calibration_readouts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gain_calibration_readouts</span></code></a></p></td>
 <td><p>Return the readouts from the first block to the end of the prescan's last imaging repetition.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.noise_scan.html#pypulseqpp.sequences.noise_scan" title="pypulseqpp.sequences.noise_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">noise_scan</span></code></a></p></td>
+<td><p>Design a noise scan: readouts with the RF and gradients off.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.NOISE_READOUTS.html#pypulseqpp.sequences.NOISE_READOUTS" title="pypulseqpp.sequences.NOISE_READOUTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOISE_READOUTS</span></code></a></p></td>
+<td><p>Readouts of a noise scan: enough samples per channel pair for a coil noise covariance at the main readout's sample count.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.diffusion_pair_b_value.html#pypulseqpp.sequences.diffusion_pair_b_value" title="pypulseqpp.sequences.diffusion_pair_b_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diffusion_pair_b_value</span></code></a></p></td>
 <td><p>Return the b-value of two identical trapezoidal lobes around a refocusing pulse.</p></td>
@@ -1149,18 +1131,6 @@ from.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.fat_null_inversion_time.html#pypulseqpp.sequences.fat_null_inversion_time" title="pypulseqpp.sequences.fat_null_inversion_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fat_null_inversion_time</span></code></a></p></td>
 <td><p>Return the time (s) from a fat inversion's centre at which fat crosses zero.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.FAT_T1_S.html#pypulseqpp.sequences.FAT_T1_S" title="pypulseqpp.sequences.FAT_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_T1_S</span></code></a></p></td>
-<td><p>T1 of fat (s): subcutaneous fat at 3 T, 371 ms (Gold et al., AJR Am J Roentgenol 183:343, 2004).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_SAT_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>Spectral passband of the saturation (ppm of the field): wide enough to hold fat that the head's own field moves by a few hundred hertz at 7 T, and still clear of water.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_SAT_MIN_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>Narrowest passband (ppm of the field) a peak-B1 limit lengthens the saturation to: 1.5 ppm still holds the main fat peak where the head's own field moves it by up to 0.75 ppm, a few hundred hertz at 7 T.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_INVERSION_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>Inverted band of the fat inversion (ppm of the field): the methylene peaks from -3.8 to -2.6 ppm with the head's field spread on either side.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1187,37 +1157,34 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Opts</span></code></a></p></td>
 <td><p>PyPulseq system limits with shared raster defaults.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.default_system.html#pypulseqpp.default_system" title="pypulseqpp.default_system"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_system</span></code></a></p></td>
-<td><p>Return <code class="docutils literal notranslate"><span class="pre">system</span></code>, or the shared default system when it is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_system_derates</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_system_derates</span></code></a></p></td>
 <td><p>Return a copy with gradient, slew and peak-B1 limits scaled from their base values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cap_system</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cap_system</span></code></a></p></td>
 <td><p>Return a copy with gradient, slew and RF limits lowered to the specified ceilings.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">with_module_caps</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">with_module_caps</span></code></a></p></td>
 <td><p>Return a copy holding ceilings for the sequence modules of the named roles.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.module_system.html#pypulseqpp.module_system" title="pypulseqpp.module_system"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_system</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.module_system.html#pypulseqpp.module_system" title="pypulseqpp.module_system"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_system</span></code></a></p></td>
 <td><p>Return the limits the sequence modules of <code class="docutils literal notranslate"><span class="pre">role</span></code> are designed under.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.module_costs.html#pypulseqpp.module_costs" title="pypulseqpp.module_costs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_costs</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.module_costs.html#pypulseqpp.module_costs" title="pypulseqpp.module_costs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_costs</span></code></a></p></td>
 <td><p>Return the RF and gradient load of <code class="docutils literal notranslate"><span class="pre">sequence</span></code>, split by module role.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost" title="pypulseqpp.ModuleCost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModuleCost</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost" title="pypulseqpp.ModuleCost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModuleCost</span></code></a></p></td>
 <td><p>The load the events of one module role put on the RF and gradient chains.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_GRAD_DERATE.html#pypulseqpp.MAX_GRAD_DERATE" title="pypulseqpp.MAX_GRAD_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_GRAD_DERATE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_GRAD_DERATE.html#pypulseqpp.MAX_GRAD_DERATE" title="pypulseqpp.MAX_GRAD_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_GRAD_DERATE</span></code></a></p></td>
 <td><p>Fraction of the gradient amplitude limit a designed waveform may reach.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_SLEW_DERATE.html#pypulseqpp.MAX_SLEW_DERATE" title="pypulseqpp.MAX_SLEW_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_SLEW_DERATE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_SLEW_DERATE.html#pypulseqpp.MAX_SLEW_DERATE" title="pypulseqpp.MAX_SLEW_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_SLEW_DERATE</span></code></a></p></td>
 <td><p>Fraction of the slew-rate limit a designed waveform may reach.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_PNS_DERATE.html#pypulseqpp.MAX_PNS_DERATE" title="pypulseqpp.MAX_PNS_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_PNS_DERATE.html#pypulseqpp.MAX_PNS_DERATE" title="pypulseqpp.MAX_PNS_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span></code></a></p></td>
 <td><p>Fraction of the PNS limit a module's own periodic train may reach, leaving room for the response the blocks around it add.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a></p></td>
 <td><p>Fraction of the peak-B1 limit a designed pulse may reach.</p></td>
 </tr>
 </tbody>
@@ -1231,13 +1198,10 @@ from.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_adc_timing</span></code></a></p></td>
 <td><p>Choose an ADC dwell whose acquisition duration is a multiple of the gradient raster.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.quantize_readout_timing.html#pypulseqpp.quantize_readout_timing" title="pypulseqpp.quantize_readout_timing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quantize_readout_timing</span></code></a></p></td>
-<td><p>Choose an ADC dwell from a requested receiver bandwidth.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster" title="pypulseqpp.round_to_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_to_raster</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster" title="pypulseqpp.round_to_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_to_raster</span></code></a></p></td>
 <td><p>Round seconds to the nearest multiple of <code class="docutils literal notranslate"><span class="pre">raster_s</span></code>, with ties to even.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pypulseqpp.ceil_to_raster.html#pypulseqpp.ceil_to_raster" title="pypulseqpp.ceil_to_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ceil_to_raster</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pypulseqpp.ceil_to_raster.html#pypulseqpp.ceil_to_raster" title="pypulseqpp.ceil_to_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ceil_to_raster</span></code></a></p></td>
 <td><p>Round seconds up to the next raster multiple, within a 1e-10 relative tolerance.</p></td>
 </tr>
 </tbody>

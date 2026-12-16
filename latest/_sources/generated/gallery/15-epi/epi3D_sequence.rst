@@ -29,7 +29,14 @@ distributes the lattice among shots. Spoilers suppress residual
 transverse coherence between repetitions; off-resonance accumulates during
 each echo train. 3D EPI supports rapid structural and functional imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-134
+**Learning objectives**
+
+- Design an accelerated 3D EPI with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the skipped-CAIPI traversal.
+- Compare it with a single-shot acquisition and with in-plane acceleration.
+
+.. GENERATED FROM PYTHON SOURCE LINES 20-139
 
 
 
@@ -38,7 +45,7 @@ each echo train. 3D EPI supports rapid structural and functional imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-145
+.. GENERATED FROM PYTHON SOURCE LINES 140-150
 
 Accelerated acquisition
 -----------------------
@@ -51,7 +58,7 @@ the partition jump.
 ``epi3D_sequence`` returns the prescans in play order and then the scan, so
 each design below is the last element of the returned list.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-164
+.. GENERATED FROM PYTHON SOURCE LINES 150-169
 
 .. code-block:: Python
 
@@ -88,12 +95,12 @@ each design below is the last element of the returned list.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 165-167
+.. GENERATED FROM PYTHON SOURCE LINES 170-172
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-170
+.. GENERATED FROM PYTHON SOURCE LINES 172-175
 
 .. code-block:: Python
 
@@ -112,7 +119,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-186
+.. GENERATED FROM PYTHON SOURCE LINES 176-191
 
 Skipped-CAIPI traversal
 -----------------------
@@ -130,7 +137,7 @@ repeats every :math:`n` echoes. Equivalent shells are folded onto one lattice
 cell. The shots start on successive sampled lines, so together they visit
 every shaded cell once.
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-193
+.. GENERATED FROM PYTHON SOURCE LINES 191-198
 
 
 
@@ -144,7 +151,7 @@ every shaded cell once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 194-202
+.. GENERATED FROM PYTHON SOURCE LINES 199-207
 
 Single-shot comparison
 ----------------------
@@ -155,7 +162,7 @@ distortion along the phase-encode axis. The phase-encode step between
 consecutive echoes of a segmented train spans three sampled lattice lines,
 so its blips are larger than those of the single-shot train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 202-239
+.. GENERATED FROM PYTHON SOURCE LINES 207-244
 
 .. code-block:: Python
 
@@ -192,7 +199,7 @@ so its blips are larger than those of the single-shot train.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 240-247
+.. GENERATED FROM PYTHON SOURCE LINES 245-252
 
 In-plane acceleration
 ---------------------
@@ -202,7 +209,7 @@ increasing lattice spacing along :math:`k_y`. The sampled views remain on a
 single CAIPIRINHA lattice, whose CAIPI shift determines the positions of the
 aliases [BRE06]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-268
+.. GENERATED FROM PYTHON SOURCE LINES 252-273
 
 .. code-block:: Python
 
@@ -240,7 +247,7 @@ aliases [BRE06]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 269-281
+.. GENERATED FROM PYTHON SOURCE LINES 274-286
 
 References
 ----------
@@ -258,7 +265,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.551 seconds)
+   **Total running time of the script:** (0 minutes 0.715 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_15-epi_epi3D_sequence.py:

@@ -27,17 +27,23 @@ readout gradients of alternating polarity, each with its own ADC event. Each
 gradient traverses the same k-space line, in the opposite direction to the
 one before it, so the train forms one echo per gradient and needs no
 rewinder between them. The echoes sample the line at increasing echo times,
-which is what lets you map :math:`T_2^*` from a single repetition.
+which is what allows :math:`T_2^*` to be mapped from a single repetition.
 
-In this Tour you build the repetition and then ask how many echoes fit in it.
+The Tour builds the repetition and then asks how many echoes fit in it.
 The echo spacing is the duration of one readout gradient, and it depends on
-the receiver bandwidth through the ramps. You sweep the bandwidth, read the
-echo spacing and the number of echoes that fit in the repetition time, and
-see where the gradient amplitude limit stops the sweep.
+the receiver bandwidth through the ramps. The bandwidth is swept, the echo
+spacing and the number of echoes that fit in the repetition time are read, and
+the sweep is followed to where the gradient amplitude limit stops it.
+
+**Learning objectives**
+
+- Build a multi-echo readout of alternating gradients, one ADC per echo.
+- Relate echo spacing to receiver bandwidth.
+- Find how many echoes fit in a repetition, and where the amplitude limit stops the sweep.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-31
+.. GENERATED FROM PYTHON SOURCE LINES 27-37
 
 
 
@@ -46,19 +52,18 @@ see where the gradient amplitude limit stops the sweep.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-41
+.. GENERATED FROM PYTHON SOURCE LINES 38-46
 
 Readout train
 -------------
 
-A readout gradient traverses one k-space line from one end to the other. A
-second gradient of the opposite polarity traverses it back, so a train of
-them needs no rewinder between the echoes and forms one echo per gradient.
-The even echoes are therefore acquired in reverse order along the line.
-The readout is designed as in lesson 1, with the amplitude set so that one
-sample advances k-space by :math:`1/\mathrm{FOV}`.
+Each echo comes from one readout gradient of alternating polarity, so the
+even echoes are acquired in reverse order along the line (the construction of
+the :doc:`EPI Tour <03_epi>`, here with a phase-encoding step only per
+repetition). The readout is designed as in lesson 1, with the amplitude set so
+that one sample advances k-space by :math:`1/\mathrm{FOV}`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-119
+.. GENERATED FROM PYTHON SOURCE LINES 46-124
 
 .. code-block:: Python
 
@@ -153,7 +158,7 @@ sample advances k-space by :math:`1/\mathrm{FOV}`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-126
+.. GENERATED FROM PYTHON SOURCE LINES 125-131
 
 Repetition
 ----------
@@ -162,7 +167,7 @@ The train replaces the single readout block. The gradients of the train are
 played back to back, so the echo spacing is the duration of one readout
 gradient, ramps included.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-165
+.. GENERATED FROM PYTHON SOURCE LINES 131-170
 
 .. code-block:: Python
 
@@ -223,7 +228,7 @@ gradient, ramps included.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 166-174
+.. GENERATED FROM PYTHON SOURCE LINES 171-179
 
 Echo spacing against receiver bandwidth
 ---------------------------------------
@@ -234,7 +239,7 @@ limit is reached and the flat top can shorten no further. The echo spacing
 follows the flat top, and the train that fits in a repetition follows the
 echo spacing.
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-255
+.. GENERATED FROM PYTHON SOURCE LINES 179-260
 
 .. code-block:: Python
 
@@ -299,7 +304,7 @@ echo spacing.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 256-286
+.. GENERATED FROM PYTHON SOURCE LINES 261-291
 
 The acquisition window falls as the reciprocal of the bandwidth; the echo
 spacing does not. A shorter window at the same k-space extent is a stronger
@@ -318,7 +323,7 @@ number of echoes and a shorter shortest echo time.
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -335,7 +340,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.110 seconds)
+   **Total running time of the script:** (0 minutes 0.156 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_04_multi_echo.py:

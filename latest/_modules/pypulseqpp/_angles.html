@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -498,9 +501,8 @@
 <span class="sd">    n : int</span>
 <span class="sd">        Number of angles.</span>
 <span class="sd">    full_circle : bool, default=False</span>
-<span class="sd">        ``False`` selects the ``pi``-periodic radial/blade increment</span>
-<span class="sd">        ``pi / phi``; ``True`` selects the full-turn spiral increment</span>
-<span class="sd">        ``2 * pi / phi**2``.</span>
+<span class="sd">        ``False`` selects the ``pi``-periodic radial/blade increment ``pi / phi``;</span>
+<span class="sd">        ``True`` selects the full-turn spiral increment ``2 * pi / phi**2``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -766,27 +768,10 @@
 <span class="sd">    n_shots : int, default=1</span>
 <span class="sd">        Number of rotated replays of the base shell, at least one.</span>
 <span class="sd">    scheme : {'spiral', 'quiet', 'meridian'}, default='spiral'</span>
-<span class="sd">        ``'spiral'`` winds pole to pole across equal-area rings, so the shell</span>
-<span class="sd">        alone is already near-uniform. ``'quiet'`` keeps the spiral's rings and</span>
-<span class="sd">        the directions the shots sample on them, but moves each ring's spoke by</span>
-<span class="sd">        whole shot turns to the one nearest its predecessor: the shell becomes</span>
-<span class="sd">        a near-meridian whose steps are about one ring gap, instead of a</span>
-<span class="sd">        stride across many rings' worth of azimuth. ``'meridian'`` is a half</span>
-<span class="sd">        great circle in the x-z plane at equal polar steps, which is simpler</span>
-<span class="sd">        and oversamples the poles.</span>
+<span class="sd">        ``'spiral'`` winds pole to pole across equal-area rings, so the shell alone is</span>
+<span class="sd">        already near-uniform.</span>
 <span class="sd">    ordering : {'sequential', 'golden', 'raga'}, default='sequential'</span>
-<span class="sd">        Order of the shots. ``'sequential'`` turns each shot ``2*pi/n_shots``</span>
-<span class="sd">        past the one before. ``'golden'`` plays the same set of turns with</span>
-<span class="sd">        shot ``j`` on the grid turn ranked as ``frac(j / (phi + tiny_index -</span>
-<span class="sd">        1))``, so the first shots, or any run of consecutive ones, spread</span>
-<span class="sd">        near-uniformly in azimuth. ``'raga'`` is the rational approximation</span>
-<span class="sd">        of the same golden step, as in :func:`calc_raga_angles`: ``n_shots``</span>
-<span class="sd">        must be a generalized Fibonacci number of ``tiny_index`` (see</span>
-<span class="sd">        :func:`calc_raga_size`), the grid is visited in steps of the preceding</span>
-<span class="sd">        Fibonacci number, and the order is cyclic, so a run of consecutive</span>
-<span class="sd">        shots that wraps past the last one into a repetition of the set is as</span>
-<span class="sd">        uniform as any other. On such an ``n_shots`` the first pass is the</span>
-<span class="sd">        ``'golden'`` order.</span>
+<span class="sd">        Order of the shots.</span>
 <span class="sd">    tiny_index : int, default=1</span>
 <span class="sd">        Tiny-golden index ``N`` of the golden step: 1 is the golden ratio,</span>
 <span class="sd">        larger indices turn consecutive shots by less.</span>
@@ -796,10 +781,8 @@
 <span class="sd">    directions : numpy.ndarray</span>
 <span class="sd">        Unit spoke directions of the base shell, shape ``(n_views, 3)``.</span>
 <span class="sd">    rotations : numpy.ndarray</span>
-<span class="sd">        Rotation matrices, shape ``(n_shots, 3, 3)``, in play order:</span>
-<span class="sd">        rotations about the z axis by ``2*pi*k/n_shots``, each ``k`` in</span>
-<span class="sd">        ``0..n_shots-1`` once. Each maps the whole base shell to the</span>
-<span class="sd">        directions that shot samples.</span>
+<span class="sd">        Rotation matrices, shape ``(n_shots, 3, 3)``, in play order: rotations about the</span>
+<span class="sd">        z axis by ``2*pi*k/n_shots``, each ``k`` in ``0..n_shots-1`` once.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -807,6 +790,28 @@
 <span class="sd">        If ``n_views`` is below 3, ``n_shots`` is below 1, ``scheme`` or</span>
 <span class="sd">        ``ordering`` is unknown, or ``ordering`` is ``'raga'`` and ``n_shots``</span>
 <span class="sd">        is not a generalized Fibonacci number of ``tiny_index``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``scheme``: ``'quiet'`` keeps the spiral's rings and the directions the shots sample</span>
+<span class="sd">    on them, but moves each ring's spoke by whole shot turns to the one nearest its</span>
+<span class="sd">    predecessor: the shell becomes a near-meridian whose steps are about one ring gap,</span>
+<span class="sd">    instead of a stride across many rings' worth of azimuth. ``'meridian'`` is a half</span>
+<span class="sd">    great circle in the x-z plane at equal polar steps, which is simpler and oversamples</span>
+<span class="sd">    the poles.</span>
+
+<span class="sd">    ``ordering``: ``'sequential'`` turns each shot ``2*pi/n_shots`` past the one before.</span>
+<span class="sd">    ``'golden'`` plays the same set of turns with shot ``j`` on the grid turn ranked as</span>
+<span class="sd">    ``frac(j / (phi + tiny_index - 1))``, so the first shots, or any run of consecutive</span>
+<span class="sd">    ones, spread near-uniformly in azimuth. ``'raga'`` is the rational approximation of</span>
+<span class="sd">    the same golden step, as in :func:`calc_raga_angles`: ``n_shots`` must be a</span>
+<span class="sd">    generalized Fibonacci number of ``tiny_index`` (see :func:`calc_raga_size`), the</span>
+<span class="sd">    grid is visited in steps of the preceding Fibonacci number, and the order is cyclic,</span>
+<span class="sd">    so a run of consecutive shots that wraps past the last one into a repetition of the</span>
+<span class="sd">    set is as uniform as any other. On such an ``n_shots`` the first pass is the</span>
+<span class="sd">    ``'golden'`` order.</span>
+
+<span class="sd">    ``rotations``: each maps the whole base shell to the directions that shot samples.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

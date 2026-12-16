@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -534,7 +537,7 @@ to download the full example code.</p>
 <p>A spiral readout acquires k-space along a spiral arm instead of along
 straight lines or spokes. The waveform of an arm is not a trapezoid: it is
 solved numerically against the system limits by
-<a class="reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></a>, and in this Tour you use the
+<a class="reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></a>, and this Tour uses the
 module only for the arms it designs.</p>
 <p>Three limits bound the traversal of an arm. Two belong to the gradient
 system, the maximum amplitude and the maximum slew rate. The third follows
@@ -545,10 +548,16 @@ gradient amplitude at</p>
 \[G_\mathrm{bw} = \frac{1}{\gamma\, \Delta t\, \mathrm{FOV}}\]</div>
 <p>whatever the gradient system could deliver. The solver applies the lowest of
 the three, so the readout duration depends on the slew rate over part of the
-design space and not over the rest. You read the binding limit of each design
+design space and not over the rest. The binding limit of each design is read
 from the waveform it produces, over a range of slew limits and sampling
-rates, and then relate the interleaf count to the duration of an arm and to
+rates, and the interleaf count is then related to the duration of an arm and to
 the duration of a full set of interleaves.</p>
+<p><strong>Learning objectives</strong></p>
+<ul class="simple">
+<li><p>Design spiral arms with the spiral readout module.</p></li>
+<li><p>Identify the three limits on the traversal: amplitude, slew rate and sampling.</p></li>
+<li><p>Read which limit binds along an arm.</p></li>
+</ul>
 <p><strong>Prerequisites:</strong> lessons 5 and 9 of the <a class="reference internal" href="../../../examples/course.html"><span class="doc">course</span></a>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1">#: Gyromagnetic ratio of the proton (Hz/T).</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">GAMMA</span></a> <span class="o">=</span> <span class="mf">42.576e6</span><span class="w">
@@ -706,11 +715,11 @@ longer to play.</p>
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_06_spiral_003.png" srcset="../../../_images/sphx_glr_06_spiral_003.png" alt="06 spiral" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>arms      readout      per arm     full set
-   4     15.46 ms     19.32 ms     0.077 s
-   8      7.78 ms     11.66 ms     0.093 s
+   4     15.46 ms     19.30 ms     0.077 s
+   8      7.78 ms     11.64 ms     0.093 s
   16      3.95 ms      7.82 ms     0.125 s
-  32      2.05 ms      5.92 ms     0.189 s
-  48      1.44 ms      5.44 ms     0.261 s
+  32      2.05 ms      5.90 ms     0.189 s
+  48      1.44 ms      5.42 ms     0.260 s
 </pre></div>
 </div>
 <p>The arm duration falls almost as the reciprocal of the interleaf count while
@@ -722,7 +731,7 @@ no longer does.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated the way you would ask an agent for it:</p>
+<p>What this Tour built, stated as a request to an agent:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128
 matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation
 of 5 ms followed by SpiralReadout2D with design_interleaves=16.
@@ -734,7 +743,7 @@ design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report
 the readout duration and the time of a full set of arms.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.428 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.608 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-06-spiral-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/167e20c7e3d389d0fb20d8e12e79b61a/06_spiral.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">06_spiral.ipynb</span></code></a></p>

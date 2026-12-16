@@ -18,6 +18,7 @@
 
 
 
+
 .. rubric:: Attributes
 
 .. autosummary::
@@ -32,3 +33,6 @@
    ~Spiral.has_rewinder
 
 
+
+.. minigallery:: pypulseqpp.sequences.Spiral
+   :add-heading: Examples using ``Spiral``

@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -461,6 +464,7 @@
 <li><a href="pypulseq/opts.html">pypulseq.opts</a></li>
 <li><a href="pypulseq/points_to_waveform.html">pypulseq.points_to_waveform</a></li>
 <li><a href="pypulseq/rotate.html">pypulseq.rotate</a></li>
+<li><a href="pypulseq/rotate_3d.html">pypulseq.rotate_3d</a></li>
 <li><a href="pypulseq/scale_grad.html">pypulseq.scale_grad</a></li>
 <li><a href="pypulseq/split_gradient.html">pypulseq.split_gradient</a></li>
 <li><a href="pypulseq/split_gradient_at.html">pypulseq.split_gradient_at</a></li>
@@ -471,6 +475,7 @@
 <li><a href="pypulseqpp/_b1_pulses.html">pypulseqpp._b1_pulses</a></li>
 <li><a href="pypulseqpp/_block_to_events.html">pypulseqpp._block_to_events</a></li>
 <li><a href="pypulseqpp/_busse.html">pypulseqpp._busse</a></li>
+<li><a href="pypulseqpp/_busse_opt.html">pypulseqpp._busse_opt</a></li>
 <li><a href="pypulseqpp/_calc_rf_bandwidth.html">pypulseqpp._calc_rf_bandwidth</a></li>
 <li><a href="pypulseqpp/_calc_rf_power.html">pypulseqpp._calc_rf_power</a></li>
 <li><a href="pypulseqpp/_diffusion.html">pypulseqpp._diffusion</a></li>
@@ -488,11 +493,10 @@
 <li><a href="pypulseqpp/_offsets.html">pypulseqpp._offsets</a></li>
 <li><a href="pypulseqpp/_opts.html">pypulseqpp._opts</a></li>
 <li><a href="pypulseqpp/_ordering.html">pypulseqpp._ordering</a></li>
-<li><a href="pypulseqpp/_pd.html">pypulseqpp._pd</a></li>
+<li><a href="pypulseqpp/_pd_target.html">pypulseqpp._pd_target</a></li>
 <li><a href="pypulseqpp/_ptx.html">pypulseqpp._ptx</a></li>
 <li><a href="pypulseqpp/_results.html">pypulseqpp._results</a></li>
 <li><a href="pypulseqpp/_rf_pulses.html">pypulseqpp._rf_pulses</a></li>
-<li><a href="pypulseqpp/_rotate_3d.html">pypulseqpp._rotate_3d</a></li>
 <li><a href="pypulseqpp/_schedules.html">pypulseqpp._schedules</a></li>
 <li><a href="pypulseqpp/_sequence.html">pypulseqpp._sequence</a></li>
 <li><a href="pypulseqpp/_sim_rf.html">pypulseqpp._sim_rf</a></li>
@@ -513,34 +517,34 @@
 <li><a href="pypulseqpp/safety/_resonance.html">pypulseqpp.safety._resonance</a></li>
 <li><a href="pypulseqpp/safety/_sar.html">pypulseqpp.safety._sar</a></li>
 <li><a href="pypulseqpp/safety/_shaping.html">pypulseqpp.safety._shaping</a></li>
-</ul><li><a href="pypulseqpp/sequences/_labels.html">pypulseqpp.sequences._labels</a></li>
+</ul><li><a href="pypulseqpp/sequences/_excitation/_base.html">pypulseqpp.sequences._excitation._base</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/_choose.html">pypulseqpp.sequences._excitation._choose</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/multiband.html">pypulseqpp.sequences._excitation.multiband</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/nonselective.html">pypulseqpp.sequences._excitation.nonselective</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/selective.html">pypulseqpp.sequences._excitation.selective</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/spatial2d.html">pypulseqpp.sequences._excitation.spatial2d</a></li>
+<li><a href="pypulseqpp/sequences/_excitation/spectral.html">pypulseqpp.sequences._excitation.spectral</a></li>
+<li><a href="pypulseqpp/sequences/_labels.html">pypulseqpp.sequences._labels</a></li>
 <li><a href="pypulseqpp/sequences/_module.html">pypulseqpp.sequences._module</a></li>
 <li><a href="pypulseqpp/sequences/_parameters.html">pypulseqpp.sequences._parameters</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/diffusion.html">pypulseqpp.sequences._preparation.diffusion</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/fatsat.html">pypulseqpp.sequences._preparation.fatsat</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/inversion.html">pypulseqpp.sequences._preparation.inversion</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/saturation.html">pypulseqpp.sequences._preparation.saturation</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/spatialsat.html">pypulseqpp.sequences._preparation.spatialsat</a></li>
+<li><a href="pypulseqpp/sequences/_preparation/t2prep.html">pypulseqpp.sequences._preparation.t2prep</a></li>
 <li><a href="pypulseqpp/sequences/_prescan.html">pypulseqpp.sequences._prescan</a></li>
+<li><a href="pypulseqpp/sequences/_readout/_trajectories.html">pypulseqpp.sequences._readout._trajectories</a></li>
+<li><a href="pypulseqpp/sequences/_readout/bssfp.html">pypulseqpp.sequences._readout.bssfp</a></li>
+<li><a href="pypulseqpp/sequences/_readout/epi.html">pypulseqpp.sequences._readout.epi</a></li>
+<li><a href="pypulseqpp/sequences/_readout/fse.html">pypulseqpp.sequences._readout.fse</a></li>
+<li><a href="pypulseqpp/sequences/_readout/line.html">pypulseqpp.sequences._readout.line</a></li>
+<li><a href="pypulseqpp/sequences/_readout/navigator.html">pypulseqpp.sequences._readout.navigator</a></li>
+<li><a href="pypulseqpp/sequences/_readout/noncartesian.html">pypulseqpp.sequences._readout.noncartesian</a></li>
+<li><a href="pypulseqpp/sequences/_readout/propeller.html">pypulseqpp.sequences._readout.propeller</a></li>
+<li><a href="pypulseqpp/sequences/_readout/zte.html">pypulseqpp.sequences._readout.zte</a></li>
 <li><a href="pypulseqpp/sequences/_steady.html">pypulseqpp.sequences._steady</a></li>
 <li><a href="pypulseqpp/sequences/_write.html">pypulseqpp.sequences._write</a></li>
-<li><a href="pypulseqpp/sequences/excitation/_base.html">pypulseqpp.sequences.excitation._base</a></li>
-<li><a href="pypulseqpp/sequences/excitation/_choose.html">pypulseqpp.sequences.excitation._choose</a></li>
-<li><a href="pypulseqpp/sequences/excitation/multiband.html">pypulseqpp.sequences.excitation.multiband</a></li>
-<li><a href="pypulseqpp/sequences/excitation/nonselective.html">pypulseqpp.sequences.excitation.nonselective</a></li>
-<li><a href="pypulseqpp/sequences/excitation/selective.html">pypulseqpp.sequences.excitation.selective</a></li>
-<li><a href="pypulseqpp/sequences/excitation/spatial2d.html">pypulseqpp.sequences.excitation.spatial2d</a></li>
-<li><a href="pypulseqpp/sequences/excitation/spectral.html">pypulseqpp.sequences.excitation.spectral</a></li>
-<li><a href="pypulseqpp/sequences/preparation/diffusion.html">pypulseqpp.sequences.preparation.diffusion</a></li>
-<li><a href="pypulseqpp/sequences/preparation/fatsat.html">pypulseqpp.sequences.preparation.fatsat</a></li>
-<li><a href="pypulseqpp/sequences/preparation/inversion.html">pypulseqpp.sequences.preparation.inversion</a></li>
-<li><a href="pypulseqpp/sequences/preparation/saturation.html">pypulseqpp.sequences.preparation.saturation</a></li>
-<li><a href="pypulseqpp/sequences/preparation/spatialsat.html">pypulseqpp.sequences.preparation.spatialsat</a></li>
-<li><a href="pypulseqpp/sequences/preparation/t2prep.html">pypulseqpp.sequences.preparation.t2prep</a></li>
-<li><a href="pypulseqpp/sequences/readout/_trajectories.html">pypulseqpp.sequences.readout._trajectories</a></li>
-<li><a href="pypulseqpp/sequences/readout/bssfp.html">pypulseqpp.sequences.readout.bssfp</a></li>
-<li><a href="pypulseqpp/sequences/readout/epi.html">pypulseqpp.sequences.readout.epi</a></li>
-<li><a href="pypulseqpp/sequences/readout/fse.html">pypulseqpp.sequences.readout.fse</a></li>
-<li><a href="pypulseqpp/sequences/readout/line.html">pypulseqpp.sequences.readout.line</a></li>
-<li><a href="pypulseqpp/sequences/readout/navigator.html">pypulseqpp.sequences.readout.navigator</a></li>
-<li><a href="pypulseqpp/sequences/readout/noncartesian.html">pypulseqpp.sequences.readout.noncartesian</a></li>
-<li><a href="pypulseqpp/sequences/readout/propeller.html">pypulseqpp.sequences.readout.propeller</a></li>
-<li><a href="pypulseqpp/sequences/readout/zte.html">pypulseqpp.sequences.readout.zte</a></li>
 </ul>
 
                 </article>

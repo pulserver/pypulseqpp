@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -503,6 +506,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.make_cartesian_plane_sampling"><code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-make-cartesian-plane-sampling">Examples using <code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -530,7 +534,7 @@ counted from the centre line, <code class="docutils literal notranslate"><span c
 view is always acquired; <code class="docutils literal notranslate"><span class="pre">Δ</span> <span class="pre">=</span> <span class="pre">0</span></code> gives a rectangular lattice.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">sampling='poisson'</span></code> the support is a variable-density Poisson-disc
 draw at nominal acceleration <code class="docutils literal notranslate"><span class="pre">R_y</span> <span class="pre">*</span> <span class="pre">R_z</span></code> from
-<a class="reference internal" href="pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_poisson_disc_mask()</span></code></a>. A rectangular calibration region is
+<code class="docutils literal notranslate"><span class="pre">_poisson_disc_mask</span></code>. A rectangular calibration region is
 seeded into the draw as a fully sampled block; an elliptical one
 (<code class="docutils literal notranslate"><span class="pre">elliptical_acs=True</span></code>) is not, so the corners of its bounding
 rectangle follow the draw and only the ellipse is acquired in full.
@@ -557,29 +561,19 @@ acquired line. <code class="docutils literal notranslate"><span class="pre">samp
 lowest indices are removed.</p></li>
 <li><p><strong>elliptical</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Restrict the views outside the calibration region to the ellipse
 inscribed in the grid, for both support schemes.</p></li>
-<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Make the fully sampled calibration region the ellipse inscribed in
-its <code class="docutils literal notranslate"><span class="pre">n_acs</span></code> rectangle. The rectangle’s corners are then acquired
-only where the support scheme selects them.</p></li>
+<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Make the fully sampled calibration region the ellipse inscribed in its <code class="docutils literal notranslate"><span class="pre">n_acs</span></code>
+rectangle.</p></li>
 <li><p><strong>sampling</strong> (<em>{'lattice'</em><em>, </em><em>'poisson'}</em><em>, </em><em>default='lattice'</em>) – Support scheme: the deterministic CAIPIRINHA lattice, or a
 variable-density Poisson-disc draw.</p></li>
 <li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Random seed of the Poisson-disc draw. <code class="docutils literal notranslate"><span class="pre">sampling='poisson'</span></code> only.</p></li>
-<li><p><strong>train_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of views per echo train. The unsampled views nearest the
-centre, by distance normalised to the grid and within partial
-Fourier, are added to <code class="docutils literal notranslate"><span class="pre">imaging</span></code> until the number of views is a
-multiple of it, so that every train is full. They lie inside the
-<code class="docutils literal notranslate"><span class="pre">elliptical</span></code> crop while any view there is unsampled. When fewer
-views than that remain unsampled, all of them are added and the last
-train stays short.</p></li>
+<li><p><strong>train_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of views per echo train.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>calibration</strong> (<em>list of tuple of int</em>) – Calibration views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code>, ordered by line and then by partition.
 Empty when there is no calibration region.</p></li>
-<li><p><strong>imaging</strong> (<em>list of tuple of int</em>) – Acquired views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> not in <code class="docutils literal notranslate"><span class="pre">calibration</span></code>, in the same order.
-The two lists are disjoint; the acquired support is their union.
-Neither list is an acquisition order: the sequence function
-decides when each view is acquired, and creates its labels.</p></li>
+<li><p><strong>imaging</strong> (<em>list of tuple of int</em>) – Acquired views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> not in <code class="docutils literal notranslate"><span class="pre">calibration</span></code>, in the same order.</p></li>
 </ul>
 </p>
 </dd>
@@ -594,9 +588,9 @@ decides when each view is acquired, and creates its labels.</p></li>
 <dl class="simple">
 <dt><a class="reference internal" href="pypulseqpp.make_cartesian_axis_sampling.html#pypulseqpp.make_cartesian_axis_sampling" title="pypulseqpp.make_cartesian_axis_sampling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_cartesian_axis_sampling</span></code></a></dt><dd><p>the same selection over one encoding axis.</p>
 </dd>
-<dt><a class="reference internal" href="pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask" title="pypulseqpp.make_caipirinha_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_caipirinha_mask</span></code></a></dt><dd><p>the lattice as a boolean mask, without calibration.</p>
+<dt><code class="xref py py-obj docutils literal notranslate"><span class="pre">_caipirinha_mask</span></code></dt><dd><p>the lattice as a boolean mask, without calibration.</p>
 </dd>
-<dt><a class="reference internal" href="pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_poisson_disc_mask</span></code></a></dt><dd><p>the Poisson-disc support as a boolean mask.</p>
+<dt><code class="xref py py-obj docutils literal notranslate"><span class="pre">_poisson_disc_mask</span></code></dt><dd><p>the Poisson-disc support as a boolean mask.</p>
 </dd>
 <dt><a class="reference internal" href="pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_radial_order</span></code></a></dt><dd><p>assignment of the selected views to echo trains.</p>
 </dd>
@@ -610,6 +604,16 @@ partial Fourier and elliptical cropping, and returns the result as
 coordinate lists separated by role. With <code class="docutils literal notranslate"><span class="pre">sampling='poisson'</span></code> the
 realised acceleration can differ from <code class="docutils literal notranslate"><span class="pre">R_y</span> <span class="pre">*</span> <span class="pre">R_z</span></code>: partial Fourier and
 an elliptical calibration region are applied after the draw.</p>
+<p><code class="docutils literal notranslate"><span class="pre">elliptical_acs</span></code>: the rectangle’s corners are then acquired only where the support
+scheme selects them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">train_length</span></code>: the unsampled views nearest the centre, by distance normalised to
+the grid and within partial Fourier, are added to <code class="docutils literal notranslate"><span class="pre">imaging</span></code> until the number of
+views is a multiple of it, so that every train is full. They lie inside the
+<code class="docutils literal notranslate"><span class="pre">elliptical</span></code> crop while any view there is unsampled. When fewer views than that
+remain unsampled, all of them are added and the last train stays short.</p>
+<p><code class="docutils literal notranslate"><span class="pre">imaging</span></code>: the two lists are disjoint; the acquired support is their union.
+Neither list is an acquisition order: the sequence function decides when each view
+is acquired, and creates its labels.</p>
 <p class="rubric">Examples</p>
 <p>Twofold undersampling on both axes of a 4 x 4 grid, with a 2 x 2
 calibration region at the centre view <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">2)</span></code>:</p>
@@ -643,6 +647,12 @@ acquired line displaces the partitions of line 0 relative to line 2:</p>
 </div>
 </dd></dl>
 
+<section id="examples-using-make-cartesian-plane-sampling">
+<h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling</span></code><a class="headerlink" href="#examples-using-make-cartesian-plane-sampling" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html"><span class="doc">Sampling, view order and non-Cartesian paths</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
+</div></div></section>
 </section>
 
 
@@ -675,6 +685,7 @@ acquired line displaces the partitions of line 0 relative to line 2:</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.make_cartesian_plane_sampling"><code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-make-cartesian-plane-sampling">Examples using <code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling</span></code></a></li>
 </ul>
   </nav></div>
 

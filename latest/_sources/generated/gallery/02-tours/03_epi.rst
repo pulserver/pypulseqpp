@@ -28,15 +28,21 @@ follows the readout gradient with further readout gradients of alternating
 polarity, each forming an echo, and then adds a phase-encode blip between the
 echoes so that each echo acquires a different line.
 
-You then measure the two effects that limit such an acquisition: the signal
+The Tour then measures the two effects that limit such an acquisition: the signal
 decay over an echo train tens of milliseconds long, which blurs the image along
 the phase-encode direction, and the sensitivity of a train of alternating
 readouts to a delay between the gradient waveform and the acquisition, which
 produces the half-field-of-view ghost.
 
+**Learning objectives**
+
+- Build an echo train of alternating readout gradients, then add phase-encode blips.
+- Measure the blurring that signal decay along the train causes.
+- Reproduce the half-field-of-view ghost from a gradient-acquisition delay.
+
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-30
+.. GENERATED FROM PYTHON SOURCE LINES 26-36
 
 
 
@@ -45,7 +51,7 @@ produces the half-field-of-view ghost.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-41
+.. GENERATED FROM PYTHON SOURCE LINES 37-47
 
 Readout train
 -------------
@@ -58,7 +64,7 @@ one readout gradient, ramps included. Every second echo is acquired in the
 opposite direction, and its samples are in the reverse order of the odd
 echoes'.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-98
+.. GENERATED FROM PYTHON SOURCE LINES 47-104
 
 .. code-block:: Python
 
@@ -126,13 +132,13 @@ echoes'.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-102
+.. GENERATED FROM PYTHON SOURCE LINES 105-108
 
 The analysis gives the k-space location of every sample of every acquisition
 window. Along the readout axis the train is a triangle wave between the two
 ends of the line, and an echo is where it crosses zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-139
+.. GENERATED FROM PYTHON SOURCE LINES 108-145
 
 .. code-block:: Python
 
@@ -175,7 +181,7 @@ ends of the line, and an echo is where it crosses zero.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-145
+.. GENERATED FROM PYTHON SOURCE LINES 146-151
 
 The samples the analysis reports are not one line acquired six times: the
 even echoes run from :math:`+k_\mathrm{max}` to :math:`-k_\mathrm{max}`, so
@@ -183,7 +189,7 @@ a reconstruction has to reverse them before they are lines of the same
 matrix. The last section measures what a delay between the
 gradient and the acquisition does to such a train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-153
+.. GENERATED FROM PYTHON SOURCE LINES 153-159
 
 Single-shot acquisition
 -----------------------
@@ -192,7 +198,7 @@ A phase-encode blip between the echoes advances the acquisition by one line,
 and the train runs the length of the matrix. The prewinder on the
 phase-encode axis starts the train at one edge of k-space.
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-180
+.. GENERATED FROM PYTHON SOURCE LINES 159-186
 
 .. code-block:: Python
 
@@ -241,7 +247,7 @@ phase-encode axis starts the train at one edge of k-space.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-187
+.. GENERATED FROM PYTHON SOURCE LINES 187-193
 
 k-space trajectory
 ------------------
@@ -250,7 +256,7 @@ One shot, coloured by the rank of each echo in the train: the acquisition
 starts at one corner of k-space and works across it, reversing direction at
 every line.
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-190
+.. GENERATED FROM PYTHON SOURCE LINES 193-196
 
 .. code-block:: Python
 
@@ -269,7 +275,7 @@ every line.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-201
+.. GENERATED FROM PYTHON SOURCE LINES 197-207
 
 Signal decay along the train
 ----------------------------
@@ -282,7 +288,7 @@ decaying envelope, and the image is convolved with that envelope's transform.
 The echo times come from the analysis, and the line each echo lands on from
 the k-space it reports, so the envelope follows the sequence's own ordering.
 
-.. GENERATED FROM PYTHON SOURCE LINES 201-260
+.. GENERATED FROM PYTHON SOURCE LINES 207-266
 
 .. code-block:: Python
 
@@ -337,7 +343,7 @@ the k-space it reports, so the envelope follows the sequence's own ordering.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 261-273
+.. GENERATED FROM PYTHON SOURCE LINES 267-279
 
 The envelope is not centred on the middle of k-space: the train runs from one
 edge to the other, so the decay is monotonic across the lines rather than
@@ -352,7 +358,7 @@ The remedies are a shorter echo spacing, fewer lines per shot (a segmented
 acquisition), and acquiring fewer lines outright, by partial Fourier or by
 parallel imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-287
+.. GENERATED FROM PYTHON SOURCE LINES 281-293
 
 Gradient delay and odd-echo shift
 ---------------------------------
@@ -367,7 +373,7 @@ directions.
 parameter, so the displacement is measured from the trajectory the analysis
 reports rather than computed beside it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 287-322
+.. GENERATED FROM PYTHON SOURCE LINES 293-328
 
 .. code-block:: Python
 
@@ -412,7 +418,7 @@ reports rather than computed beside it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-354
+.. GENERATED FROM PYTHON SOURCE LINES 329-360
 
 The displacement is the delay divided by the dwell time, and it is the same
 for every line, so the odd and the even lines differ only in its sign. A quantity
@@ -430,7 +436,7 @@ place in the train.
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -449,7 +455,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.354 seconds)
+   **Total running time of the script:** (0 minutes 0.521 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_03_epi.py:

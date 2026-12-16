@@ -8,14 +8,6 @@
 
 
 
-.. rubric:: Methods
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~ForbiddenBand.count
-   ~ForbiddenBand.index
 
 
 
@@ -31,3 +23,6 @@
    ~ForbiddenBand.tolerance
 
 
+
+.. minigallery:: pypulseqpp.safety.ForbiddenBand
+   :add-heading: Examples using ``ForbiddenBand``

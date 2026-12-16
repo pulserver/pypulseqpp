@@ -27,7 +27,14 @@ followed by a Cartesian ``(line, partition)`` readout. Spoilers suppress
 unwanted coherence before the next TR. TE and TR determine T2 and longitudinal
 recovery weighting. 3D spin echo supports high-resolution structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-19
+**Learning objectives**
+
+- Design a fully sampled 3D spin echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
+
+.. GENERATED FROM PYTHON SOURCE LINES 18-26
 
 
 
@@ -36,7 +43,7 @@ recovery weighting. 3D spin echo supports high-resolution structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-25
+.. GENERATED FROM PYTHON SOURCE LINES 27-32
 
 Fully sampled acquisition
 -------------------------
@@ -44,7 +51,7 @@ Fully sampled acquisition
 Every ``(line, partition)`` view inside the ellipse inscribed in the
 phase-encode plane is acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-33
+.. GENERATED FROM PYTHON SOURCE LINES 32-40
 
 .. code-block:: Python
 
@@ -64,17 +71,17 @@ phase-encode plane is acquired.
 
  .. code-block:: none
 
-    31960 blocks, 48.90 s
+    31960 blocks, 48.74 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-36
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-39
+.. GENERATED FROM PYTHON SOURCE LINES 43-46
 
 .. code-block:: Python
 
@@ -93,14 +100,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-44
+.. GENERATED FROM PYTHON SOURCE LINES 47-51
 
 Sampling order
 --------------
 
 Colour encodes acquisition order in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-47
+.. GENERATED FROM PYTHON SOURCE LINES 51-54
 
 .. code-block:: Python
 
@@ -119,7 +126,7 @@ Colour encodes acquisition order in the phase-encode plane.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-54
+.. GENERATED FROM PYTHON SOURCE LINES 55-61
 
 Acceleration on both encoded axes
 ---------------------------------
@@ -128,7 +135,7 @@ Subsampling lines and partitions by two each reduces the number of
 repetitions approximately fourfold outside the calibration region. Each
 acquired view has the prescribed echo time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-68
+.. GENERATED FROM PYTHON SOURCE LINES 61-75
 
 .. code-block:: Python
 
@@ -147,13 +154,13 @@ acquired view has the prescribed echo time.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                31960         48.90          3995
-    2 x 2               10232         15.65          1279
+    full                31960         48.74          3995
+    2 x 2               10232         15.60          1279
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-71
+.. GENERATED FROM PYTHON SOURCE LINES 76-78
 
 .. code-block:: Python
 
@@ -174,7 +181,7 @@ acquired view has the prescribed echo time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.056 seconds)
+   **Total running time of the script:** (0 minutes 18.836 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se3D_sequence.py:

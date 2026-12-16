@@ -7,6 +7,13 @@ A slice-selective excitation and 180-degree refocusing pulse form one spin echo,
 followed by a spiral interleaf. Spoilers suppress unwanted coherence before
 the next TR. TE controls T2 weighting; off-resonance affects the spiral
 readout. Spiral spin echo supports rapid T2-weighted structural imaging.
+
+**Learning objectives**
+
+- Design a constant-density spiral spin echo.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Switch to a variable-density spiral.
 """
 
 # sphinx_gallery_start_ignore

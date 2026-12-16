@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -441,20 +444,31 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.sequences._prescan</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""How many readouts a receive-gain prescan acquires to play whole repetitions."""</span>
+<span></span><span class="sd">"""Receive-gain prescan readout counts and the noise scan."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"GAIN_CALIBRATION_DURATION"</span><span class="p">,</span> <span class="s2">"gain_calibration_readouts"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"GAIN_CALIBRATION_DURATION"</span><span class="p">,</span>
+    <span class="s2">"NOISE_READOUTS"</span><span class="p">,</span>
+    <span class="s2">"gain_calibration_readouts"</span><span class="p">,</span>
+    <span class="s2">"noise_scan"</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._readout._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">quiet_delay</span>
+
 <span class="c1">#: Shortest receive-gain calibration (s): the imaging repetitions a prescan</span>
 <span class="c1">#: plays last at least this long, so a short repetition is played many times</span>
 <span class="c1">#: and a long one once.</span>
 <span class="n">GAIN_CALIBRATION_DURATION</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+<span class="c1">#: Readouts of a noise scan: enough samples per channel pair for a coil</span>
+<span class="c1">#: noise covariance at the main readout's sample count.</span>
+<span class="n">NOISE_READOUTS</span> <span class="o">=</span> <span class="mi">32</span>
 
 
 <div class="viewcode-block" id="gain_calibration_readouts">
@@ -541,6 +555,76 @@
     <span class="n">exempt</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">evaluate_labels</span><span class="p">(</span><span class="n">evolution</span><span class="o">=</span><span class="s2">"blocks"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"NOPRESCAN"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="n">exempt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exempt</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">acquires</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">acquires</span><span class="p">[:</span><span class="n">end</span><span class="p">]</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">exempt</span><span class="p">[:</span><span class="n">end</span><span class="p">]))</span></div>
+
+
+
+<div class="viewcode-block" id="noise_scan">
+<a class="viewcode-back" href="../../../generated/pypulseqpp.sequences.noise_scan.html#pypulseqpp.sequences.noise_scan">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">noise_scan</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">dwell</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">n_readouts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">NOISE_READOUTS</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Design a noise scan: readouts with the RF and gradients off.</span>
+
+<span class="sd">    Every readout is flagged ``NOISE`` (set once, on the first readout) and</span>
+<span class="sd">    played at ``dwell`` and ``n_samples``, so a reconstruction whitens the</span>
+<span class="sd">    imaging readouts with a noise covariance measured at their own bandwidth.</span>
+<span class="sd">    One ADC event is created and played in every block; a block lasts the</span>
+<span class="sd">    readout and ``Opts.adc_dead_time``, then the segment silence the readout</span>
+<span class="sd">    modules end a repetition on (``adc_ssp_clearance``, ``segment_dead_time``</span>
+<span class="sd">    and ``segment_ringdown_time``), on the block raster.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    system : pypulseqpp.Opts, default=None</span>
+<span class="sd">        Scanner limits and rasters; ``None`` takes the default system.</span>
+<span class="sd">    dwell : float</span>
+<span class="sd">        Sample spacing (s), on the ADC raster.</span>
+<span class="sd">    n_samples : int</span>
+<span class="sd">        Samples per readout.</span>
+<span class="sd">    n_readouts : int, default=NOISE_READOUTS</span>
+<span class="sd">        Readouts acquired, at least one.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pypulseqpp.Sequence</span>
+<span class="sd">        The noise scan, with the ``Name`` definition ``"noise"``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``n_readouts`` or ``n_samples`` is below one.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from pypulseqpp import sequences</span>
+<span class="sd">    &gt;&gt;&gt; seq = sequences.noise_scan(dwell=4e-6, n_samples=256, n_readouts=4)</span>
+<span class="sd">    &gt;&gt;&gt; len(seq.block_events)</span>
+<span class="sd">    4</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">n_readouts</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">n_samples</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"a noise scan acquires at least one readout of one sample, "</span>
+            <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="n">n_readouts</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">()</span> <span class="k">if</span> <span class="n">system</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">system</span>
+    <span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span><span class="n">num_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">readout</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
+        <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">adc</span><span class="p">)</span> <span class="o">+</span> <span class="n">system</span><span class="o">.</span><span class="n">adc_dead_time</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">block_duration_raster</span>
+    <span class="p">)</span>
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+    <span class="n">probe</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">readout</span><span class="p">))</span>
+    <span class="n">wait</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">readout</span> <span class="o">+</span> <span class="n">quiet_delay</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="n">system</span><span class="p">))</span>
+    <span class="n">noise</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_label</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s2">"NOISE"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">"SET"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <span class="n">wait</span><span class="p">,</span> <span class="n">noise</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_readouts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <span class="n">wait</span><span class="p">)</span>
+    <span class="n">seq</span><span class="o">.</span><span class="n">set_definition</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">,</span> <span class="s2">"noise"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">seq</span></div>
 
 </pre></div>
 

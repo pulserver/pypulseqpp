@@ -29,7 +29,14 @@ off-resonance. A catalyst that ramps the flip angle over the first dummy
 repetitions damps the transient oscillation. 2D bSSFP
 is widely used for cardiac cine and dynamic cardiac imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+**Learning objectives**
+
+- Design a fully sampled balanced SSFP with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Acquire it as a cine.
+
+.. GENERATED FROM PYTHON SOURCE LINES 20-28
 
 
 
@@ -38,14 +45,14 @@ is widely used for cardiac cine and dynamic cardiac imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
+.. GENERATED FROM PYTHON SOURCE LINES 29-33
 
 Fully sampled acquisition
 -------------------------
 
 One cardiac phase, with every phase-encode line acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-45
+.. GENERATED FROM PYTHON SOURCE LINES 33-52
 
 .. code-block:: Python
 
@@ -82,12 +89,12 @@ One cardiac phase, with every phase-encode line acquired.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-48
+.. GENERATED FROM PYTHON SOURCE LINES 53-55
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 55-58
 
 .. code-block:: Python
 
@@ -106,7 +113,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-57
+.. GENERATED FROM PYTHON SOURCE LINES 59-64
 
 Sampling order
 --------------
@@ -114,7 +121,7 @@ Sampling order
 Colour encodes phase-encode line acquisition order; lines are acquired in
 segments of ``views_per_segment``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-60
+.. GENERATED FROM PYTHON SOURCE LINES 64-67
 
 .. code-block:: Python
 
@@ -133,7 +140,7 @@ segments of ``views_per_segment``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-68
+.. GENERATED FROM PYTHON SOURCE LINES 68-75
 
 Cine
 ----
@@ -143,7 +150,7 @@ after a trigger. Retrospective gating cycles the segment throughout one
 heartbeat and records the cycle index in ``PHS`` for later cardiac binning.
 Segment length sets the temporal footprint of each cardiac phase.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-103
+.. GENERATED FROM PYTHON SOURCE LINES 75-110
 
 .. code-block:: Python
 
@@ -186,7 +193,7 @@ Segment length sets the temporal footprint of each cardiac phase.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-106
+.. GENERATED FROM PYTHON SOURCE LINES 111-113
 
 .. code-block:: Python
 
@@ -207,7 +214,7 @@ Segment length sets the temporal footprint of each cardiac phase.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.782 seconds)
+   **Total running time of the script:** (0 minutes 1.040 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_14-bssfp_bssfp2D_sequence.py:

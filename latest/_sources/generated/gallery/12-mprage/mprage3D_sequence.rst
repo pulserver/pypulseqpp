@@ -29,7 +29,13 @@ sample occurs one TE later. The ordering assigns recovery times within each
 inversion cycle to ``(line, partition)`` views. MPRAGE is used for
 high-resolution 3D T1-weighted structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-73
+**Learning objectives**
+
+- Read the timing of one inversion of a Cartesian MPRAGE.
+- Read the order in which k-space is sampled.
+- Accelerate the sampling.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-78
 
 
 
@@ -38,7 +44,7 @@ high-resolution 3D T1-weighted structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-83
+.. GENERATED FROM PYTHON SOURCE LINES 79-88
 
 Timing structure
 ----------------
@@ -50,7 +56,7 @@ views provide a compact timing diagram. Clinical matrices typically
 require inversion times of several hundred milliseconds and much
 longer readout trains.
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-93
+.. GENERATED FROM PYTHON SOURCE LINES 88-98
 
 .. code-block:: Python
 
@@ -77,7 +83,7 @@ longer readout trains.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-96
+.. GENERATED FROM PYTHON SOURCE LINES 99-101
 
 .. code-block:: Python
 
@@ -95,7 +101,7 @@ longer readout trains.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-109
+.. GENERATED FROM PYTHON SOURCE LINES 102-114
 
 Sampling order
 --------------
@@ -110,7 +116,7 @@ at ``TI + TE``. Peripheral views are acquired later in the recovery. The
 sampled views are filled to a whole number of trains with the unsampled
 views nearest the centre, so every train has the same length.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-122
+.. GENERATED FROM PYTHON SOURCE LINES 114-127
 
 .. code-block:: Python
 
@@ -142,7 +148,7 @@ views nearest the centre, so every train has the same length.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-132
+.. GENERATED FROM PYTHON SOURCE LINES 128-137
 
 Accelerated sampling
 --------------------
@@ -154,7 +160,7 @@ the range of inversion-recovery weighting; ``rz`` reduces the number of
 trains. Scan duration equals the number of inversion cycles multiplied by TR;
 the fully sampled calibration region adds views at every undersampling.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-148
+.. GENERATED FROM PYTHON SOURCE LINES 137-153
 
 .. code-block:: Python
 
@@ -187,7 +193,7 @@ the fully sampled calibration region adds views at every undersampling.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.489 seconds)
+   **Total running time of the script:** (0 minutes 0.683 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_12-mprage_mprage3D_sequence.py:

@@ -32,7 +32,13 @@ evolution onto the ``(k_y, k_z)`` plane and therefore determines the
 modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for
 T2- and proton-density-weighted structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 16-120
+**Learning objectives**
+
+- Read one repetition on the sequence diagram.
+- Read the refocusing schedule and the echo signal it gives.
+- Read the echo and shot order, and the k-space weighting it produces.
+
+.. GENERATED FROM PYTHON SOURCE LINES 22-126
 
 .. code-block:: Python
 
@@ -52,7 +58,7 @@ T2- and proton-density-weighted structural imaging.
         "tr": None,
         "n_dummy": 0,
         "ordering": "radial",
-        "flip_modulation": "optimized",
+        "flip_modulation": "busse",
         "wave_amplitude": 0.0,
     }
     diagram = sequences.fse3D_sequence(**DIAGRAM)
@@ -65,18 +71,19 @@ T2- and proton-density-weighted structural imaging.
         "fov_y": 0.20,
         "fov_z": 0.12,
         "etl": 48,
-        "te": 120e-3,
+        "te": None,
+        "busse_effective_te": 120e-3,
         "tr": 1.2,
         "n_dummy": 0,
         "ordering": "radial",
-        "flip_modulation": "optimized",
+        "flip_modulation": "busse",
         "wave_amplitude": 0.0,
     }
     seq = sequences.fse3D_sequence(**ANALYSIS)
     esp = seq.get_definition("EchoSpacing")[0]
     print(
         f"{int(seq.get_definition('NumShots')[0])} shots; {esp * 1e3:.2f} ms echo "
-        f"spacing; {seq.get_definition('TE')[0] * 1e3:.1f} ms effective TE"
+        f"spacing; {seq.get_definition('TE')[0] * 1e3:.1f} ms TE at the k-space centre echo"
     )
 
 
@@ -87,12 +94,12 @@ T2- and proton-density-weighted structural imaging.
 
  .. code-block:: none
 
-    21 shots; 3.48 ms echo spacing; 118.3 ms effective TE
+    21 shots; 3.44 ms echo spacing; 182.3 ms TE at the k-space centre echo
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-130
+.. GENERATED FROM PYTHON SOURCE LINES 127-136
 
 Sequence diagram
 ----------------
@@ -104,7 +111,7 @@ excitation block; where it and the excitation take more than half an echo
 spacing, the first interval alone is longer, and its refocusing pulse is
 180 degrees. The effective TE is the echo assigned to k-space centre.
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-132
+.. GENERATED FROM PYTHON SOURCE LINES 136-138
 
 .. code-block:: Python
 
@@ -122,33 +129,30 @@ spacing, the first interval alone is longer, and its refocusing pulse is
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-147
+.. GENERATED FROM PYTHON SOURCE LINES 139-151
 
 Refocusing schedule and echo signal
 -----------------------------------
 
 The refocusing schedule has the form of [BUS08a]_ after a first pulse of 180
 degrees: the angle decreases from the prescribed angle to a minimum over the
-first five echoes, increases to
-the prescribed angle at the effective-TE echo and holds it to the end of the
-train. The prescribed angle is the peak of the schedule. The minimum angle,
-bounded by the prescribed angle, is optimized with the extended phase graph
-(EPG) FSE simulator of ``blochsim`` [HEN88]_ [WEI15]_.
-The cost combines an echo-to-echo signal-variation measure of blurring, the
-contrast between two of the sequence's design tissues at the effective-TE
-echo, and a penalty on RF power above that of the initial schedule. The same
-simulator evaluates the resulting T2-dependent echo envelope.
+first echoes, rises to a centre angle at the echo that sets the
+contrast-equivalent TE, ``busse_effective_te``, and rises to the maximum
+angle by the end of the train. ``busse_optimize=True`` fits the
+minimum, centre and maximum angles with
+:func:`~pypulseqpp.fit_busse_schedule`. The echo envelope of the schedule is
+simulated with the extended phase graph (EPG) FSE simulator of ``blochsim``
+[HEN88]_ [WEI15]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-163
+.. GENERATED FROM PYTHON SOURCE LINES 151-166
 
 .. code-block:: Python
 
-    import blochsim
+    from blochsim.simulators import FSESimulator
 
     angles = np.asarray(seq.get_definition("RefocusingFlipAngles"))
-    signal = np.abs(
-        np.asarray(blochsim.fse_sim(flip=angles, ESP=esp * 1e3, T1=1200.0, T2=60.0))
-    )
+    train = FSESimulator(flip=angles, ESP=esp * 1e3)
+    signal = np.abs(np.asarray(train.simulate(T1=1200.0, T2=60.0))).ravel()
 
 
 
@@ -162,7 +166,7 @@ simulator evaluates the resulting T2-dependent echo envelope.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 164-171
+.. GENERATED FROM PYTHON SOURCE LINES 167-174
 
 Echo and shot order
 -------------------
@@ -172,7 +176,7 @@ effective-TE echo and progressively larger radii to echoes farther from it. Echo
 position within a train; shot index identifies views acquired after the same
 excitation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-176
+.. GENERATED FROM PYTHON SOURCE LINES 174-179
 
 
 
@@ -186,7 +190,7 @@ excitation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-184
+.. GENERATED FROM PYTHON SOURCE LINES 180-187
 
 K-space weighting
 -----------------
@@ -196,7 +200,7 @@ Radial assignment converts temporal signal evolution into a predominantly
 radial modulation transfer function; its Fourier transform contributes to
 image blurring along both phase-encode axes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 184-194
+.. GENERATED FROM PYTHON SOURCE LINES 187-197
 
 
 
@@ -210,7 +214,7 @@ image blurring along both phase-encode axes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-210
+.. GENERATED FROM PYTHON SOURCE LINES 198-213
 
 References
 ----------
@@ -231,7 +235,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.452 seconds)
+   **Total running time of the script:** (0 minutes 0.542 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_13-fast-spin-echo_fse3D_sequence.py:

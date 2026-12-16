@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -503,6 +506,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.check_spl"><code class="docutils literal notranslate"><span class="pre">check_spl()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-check-spl">Examples using <code class="docutils literal notranslate"><span class="pre">check_spl</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -542,11 +546,8 @@ after each block’s own rotation; identity (axial) when <code class="docutils l
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>is_ok</strong> (<em>bool</em>) – True when neither level exceeds its limit.</p></li>
-<li><p><strong>report</strong> (<em>SimpleNamespace</em>) – <code class="docutils literal notranslate"><span class="pre">peak</span></code>, the largest sound pressure in dB; <code class="docutils literal notranslate"><span class="pre">average</span></code>, the A-weighted
-RMS sound pressure in dB(A); <code class="docutils literal notranslate"><span class="pre">average_unweighted</span></code>, the RMS sound
-pressure in dB; <code class="docutils literal notranslate"><span class="pre">peak_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">average_limit</span></code>; <code class="docutils literal notranslate"><span class="pre">repetition</span></code>,
-the 1-based first and last block of the repetition evaluated; and its
-<code class="docutils literal notranslate"><span class="pre">duration</span></code> (s). A sequence without gradients reads <code class="docutils literal notranslate"><span class="pre">-inf</span></code>.</p></li>
+<li><p><strong>report</strong> (<em>SimpleNamespace</em>) – <code class="docutils literal notranslate"><span class="pre">peak</span></code> (dB), <code class="docutils literal notranslate"><span class="pre">average</span></code> (dB(A)), <code class="docutils literal notranslate"><span class="pre">average_unweighted</span></code> (dB), limits and the
+repetition.</p></li>
 </ul>
 </p>
 </dd>
@@ -562,6 +563,10 @@ the highest frequency <code class="docutils literal notranslate"><span class="pr
 interpolated between bins and zero above them, and summed over the axes;
 the averages are taken over the harmonics (Parseval), the A-weighted one
 with <a class="reference internal" href="pypulseqpp.safety.a_weighting.html#pypulseqpp.safety.a_weighting" title="pypulseqpp.safety.a_weighting"><code class="xref py py-func docutils literal notranslate"><span class="pre">a_weighting()</span></code></a>. Levels are referred to 20 uPa.</p>
+<p><code class="docutils literal notranslate"><span class="pre">report</span></code>: <code class="docutils literal notranslate"><span class="pre">peak</span></code> is the largest sound pressure, <code class="docutils literal notranslate"><span class="pre">average</span></code> the A-weighted RMS
+and <code class="docutils literal notranslate"><span class="pre">average_unweighted</span></code> the RMS; <code class="docutils literal notranslate"><span class="pre">peak_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">average_limit</span></code>;
+<code class="docutils literal notranslate"><span class="pre">repetition</span></code>, the 1-based first and last block evaluated, and its <code class="docutils literal notranslate"><span class="pre">duration</span></code>
+(s). A sequence without gradients reads <code class="docutils literal notranslate"><span class="pre">-inf</span></code>.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
@@ -577,6 +582,12 @@ with <a class="reference internal" href="pypulseqpp.safety.a_weighting.html#pypu
 </div>
 </dd></dl>
 
+<section id="examples-using-check-spl">
+<h2>Examples using <code class="docutils literal notranslate"><span class="pre">check_spl</span></code><a class="headerlink" href="#examples-using-check-spl" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="An EPI readout switches its gradient at a few hundred hertz to a few kilohertz, where the gradient coil has mechanical resonances and where its sound is loudest. A shipped sequence is also often more than one file: a calibration or noise scan played before the main scan. This Tour checks a 2D EPI against a forbidden gradient band and an acoustic response, moves the switching frequency out of the band through the receiver bandwidth, and writes and reads the EPI&#x27;s chain of files."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html"><span class="doc">Acoustic checks and chains of sequences</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
+</div></div></section>
 </section>
 
 
@@ -609,6 +620,7 @@ with <a class="reference internal" href="pypulseqpp.safety.a_weighting.html#pypu
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.check_spl"><code class="docutils literal notranslate"><span class="pre">check_spl()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-check-spl">Examples using <code class="docutils literal notranslate"><span class="pre">check_spl</span></code></a></li>
 </ul>
   </nav></div>
 

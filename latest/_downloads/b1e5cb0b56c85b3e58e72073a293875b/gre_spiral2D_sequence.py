@@ -8,6 +8,13 @@ Gradient and RF spoiling suppress residual transverse coherence between
 repetitions. TR and flip angle primarily determine T1 weighting; off-resonance
 and T2* decay affect the spiral readout. Spiral SPGR supports rapid dynamic and
 structural imaging.
+
+**Learning objectives**
+
+- Design a constant-density spiral gradient echo.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Switch to a variable-density spiral.
 """
 
 # sphinx_gallery_start_ignore

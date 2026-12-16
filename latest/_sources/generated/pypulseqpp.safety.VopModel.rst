@@ -8,14 +8,6 @@
 
 
 
-.. rubric:: Methods
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~VopModel.count
-   ~VopModel.index
 
 
 

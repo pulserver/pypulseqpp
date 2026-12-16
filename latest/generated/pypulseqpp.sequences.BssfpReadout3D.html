@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -518,7 +521,7 @@
 <h1>BssfpReadout3D<a class="headerlink" href="#bssfpreadout3d" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">BssfpReadout3D</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/readout/bssfp.html#BssfpReadout3D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">BssfpReadout3D</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/bssfp.html#BssfpReadout3D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>Slab-selective balanced SSFP, encoded along y and z.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fov</span></code> and <code class="docutils literal notranslate"><span class="pre">matrix</span></code> take three values, readout first. Add each scaled
@@ -544,15 +547,8 @@ down.</p>
 block; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a hard pulse.</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Field of view per encoded axis, readout first (m).</p></li>
 <li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size per encoded axis, readout first.</p></li>
-<li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Repetition time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as possible; a longer TR is
-added evenly either side of the echo, so TE stays at TR/2. Unbridged,
-the rewinders end the system’s quiet time (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>)
-before the next excitation, and the shortest TR holds it on both
-sides of the echo.</p></li>
-<li><p><strong>half_flip_prep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Build <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code> for the half-flip preparation. Requires the
-acquisition block after the echo to be at least as long as the
-excitation block after the pulse centre. False when the caller ramps
-the signal in with dummy repetitions.</p></li>
+<li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Repetition time (s).</p></li>
+<li><p><strong>half_flip_prep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Build <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code> for the half-flip preparation.</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Readout oversampling: the sample spacing in k-space is
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>.</p></li>
 <li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate (Hz); <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is the rate achieved
@@ -560,22 +556,8 @@ on the ADC and gradient rasters.</p></li>
 <li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
 caller.</p></li>
 <li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the rewind block.</p></li>
-<li><p><strong>bridge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Join the blocks of a slice on the slice axis, 2D with a trapezoidal
-<code class="docutils literal notranslate"><span class="pre">gz</span></code> only: the ramps of the selection plateau run through zero to
-a fraction of its amplitude where the excitation block meets the
-rewind before it and the acquisition after it, and the rephasers end
-and start there. No join between two repetitions then has every
-gradient at rest, so a scanner that prepares a segment between blocks
-at rest plays the slice as one, at every repetition time: a longer
-<code class="docutils literal notranslate"><span class="pre">tr</span></code> lengthens the acquisition and rewind blocks, which carry the
-read and phase lobes from one end to the other. The windows either
-side of the excitation hold the bridged rephasers and <code class="docutils literal notranslate"><span class="pre">gz_close</span></code>, so
-the shortest repetition can differ by a few rasters from that of a
-slice axis that rests. The caller opens a bridged slice with
-<code class="docutils literal notranslate"><span class="pre">gz_open</span></code> in place of <code class="docutils literal notranslate"><span class="pre">gz</span></code> and closes it with <code class="docutils literal notranslate"><span class="pre">gz_close</span></code> in
-place of <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>; a rewind with <code class="docutils literal notranslate"><span class="pre">gz_close</span></code> followed by an
-excitation with <code class="docutils literal notranslate"><span class="pre">gz_open</span></code> rests the slice between two repetitions,
-each of the same duration.</p></li>
+<li><p><strong>bridge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – 2D, trapezoidal <code class="docutils literal notranslate"><span class="pre">gz</span></code> only: keep the slice gradient off rest across block
+joins.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -583,32 +565,25 @@ each of the same duration.</p></li>
 <li><p><strong>rf</strong> (<em>RfEvent</em>) – The excitation, replayed every repetition with the phase and amplitude
 the loop sets.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em>) – Its selection gradient, if one was given.</p></li>
-<li><p><strong>gx, gx_rew</strong> (<em>GradEvent</em>) – <code class="docutils literal notranslate"><span class="pre">gx</span></code> ramps up from zero, prephases and holds the readout plateau to
-the end of the acquisition block; <code class="docutils literal notranslate"><span class="pre">gx_rew</span></code> ramps down from the
-plateau and rewinds the read axis.</p></li>
+<li><p><strong>gx, gx_rew</strong> (<em>GradEvent</em>) – <code class="docutils literal notranslate"><span class="pre">gx</span></code>: ramp-up, prephaser and readout plateau; <code class="docutils literal notranslate"><span class="pre">gx_rew</span></code>: ramp-down and read
+rewinder.</p></li>
 <li><p><strong>gy_pre, gy_rew</strong> (<em>TrapEvent</em>) – In-plane encode at its largest step, and the same negated, to be scaled
 per shot.</p></li>
-<li><p><strong>gz_pre, gz_rew</strong> (<em>TrapEvent</em>) – Slice rephasers: <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> in the acquisition block after the pulse,
-<code class="docutils literal notranslate"><span class="pre">gz_rew</span></code> in the rewind block before the next pulse. Absent for a
-hard pulse.</p></li>
+<li><p><strong>gz_pre, gz_rew</strong> (<em>TrapEvent</em>) – Slice rephasers: <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> in the acquisition block after the pulse, <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>
+in the rewind block before the next pulse.</p></li>
 <li><p><strong>bridged</strong> (<em>bool</em>) – Whether the blocks of a slice join on the slice axis.</p></li>
-<li><p><strong>gz_open, gz_close</strong> (<em>GradEvent</em>) – Bridged only: the selection gradient of an excitation block that
-opens from rest, and the rephaser of a rewind that starts and ends at
-rest and rephases <code class="docutils literal notranslate"><span class="pre">gz_open</span></code>. They open and close a slice, and rest
-it between two of its repetitions.</p></li>
+<li><p><strong>gz_open, gz_close</strong> (<em>GradEvent</em>) – Bridged only: selection gradient opening from rest, and the rephaser closing to
+rest.</p></li>
 <li><p><strong>gz_partition, gz_partition_rew</strong> (<em>TrapEvent</em>) – Partition encode at its largest step, and the same negated, sharing
 the window of <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> and <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code> respectively. 3D only.</p></li>
 <li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition window, spanning the readout plateau.</p></li>
 <li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
 <li><p><strong>prep_labels, train_labels, end_labels</strong> (<em>list of LabelSetEvent</em>) – <code class="docutils literal notranslate"><span class="pre">ONCE</span></code> set to 1, 0 and 2, for the half-flip block, the block after
 it and the final rewind.</p></li>
-<li><p><strong>wait_prep</strong> (<em>DelayEvent</em>) – Delay after the half-flip block, which places the half-flip pulse
-half a repetition before the first excitation. Absent with
-<code class="docutils literal notranslate"><span class="pre">half_flip_prep=False</span></code>.</p></li>
-<li><p><strong>gz_prep</strong> (<em>TrapEvent</em>) – Slice rephaser played with <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code>: the two rephasers of a
-repetition in one lobe, so that the slice axis is balanced from the
-half-flip pulse to the first excitation. None without a selection
-gradient; absent with <code class="docutils literal notranslate"><span class="pre">half_flip_prep=False</span></code>.</p></li>
+<li><p><strong>wait_prep</strong> (<em>DelayEvent</em>) – Delay after the half-flip block, which places the half-flip pulse half a
+repetition before the first excitation.</p></li>
+<li><p><strong>gz_prep</strong> (<em>TrapEvent</em>) – Both slice rephasers in one lobe, played with <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code>; balances the
+half-flip prep.</p></li>
 <li><p><strong>tr, te</strong> (<em>float</em>) – Repetition and echo time (s); <code class="docutils literal notranslate"><span class="pre">te</span></code> is always half of <code class="docutils literal notranslate"><span class="pre">tr</span></code>.</p></li>
 <li><p><strong>bandwidth_hz</strong> (<em>float</em>) – Achieved ADC sampling rate (Hz).</p></li>
 <li><p><strong>n_samples</strong> (<em>int</em>) – ADC samples per repetition.</p></li>

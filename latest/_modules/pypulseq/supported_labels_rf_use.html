@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -441,46 +444,83 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseq.supported_labels_rf_use</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
+
+<span class="c1"># List of supported labels. Order is significant: label events are stored with a 1-based numeric ID equal to the</span>
+<span class="c1"># index in this list, and .seq files map label IDs to label names by position. Custom labels can be registered with</span>
+<span class="c1"># add_supported_label(); they are always appended at the end to keep the IDs of existing labels stable.</span>
+<span class="n">_SUPPORTED_LABELS</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'SLC'</span><span class="p">,</span>
+    <span class="s1">'SEG'</span><span class="p">,</span>
+    <span class="s1">'REP'</span><span class="p">,</span>
+    <span class="s1">'AVG'</span><span class="p">,</span>
+    <span class="s1">'SET'</span><span class="p">,</span>
+    <span class="s1">'ECO'</span><span class="p">,</span>
+    <span class="s1">'PHS'</span><span class="p">,</span>
+    <span class="s1">'LIN'</span><span class="p">,</span>
+    <span class="s1">'PAR'</span><span class="p">,</span>
+    <span class="s1">'ACQ'</span><span class="p">,</span>
+    <span class="s1">'NAV'</span><span class="p">,</span>
+    <span class="s1">'REV'</span><span class="p">,</span>
+    <span class="s1">'SMS'</span><span class="p">,</span>
+    <span class="s1">'REF'</span><span class="p">,</span>
+    <span class="s1">'IMA'</span><span class="p">,</span>  <span class="c1"># For parallel imaging</span>
+    <span class="s1">'NOISE'</span><span class="p">,</span>  <span class="c1"># noise adjust scan, for iPAT acceleration</span>
+    <span class="s1">'PMC'</span><span class="p">,</span>  <span class="c1"># for MoCo/PMC Pulseq version to recognize blocks that can be prospectively corrected for motion</span>
+    <span class="s1">'NOROT'</span><span class="p">,</span>
+    <span class="s1">'NOPOS'</span><span class="p">,</span>
+    <span class="s1">'NOSCL'</span><span class="p">,</span>  <span class="c1"># instruct the interpreter to ignore the position, rotation or scaling of the FOV specified on the UI</span>
+    <span class="s1">'ONCE'</span><span class="p">,</span>  <span class="c1"># a 3-state flag that instructs the interpreter to alter the sequence when executing multiple repeats as follows: blocks with ONCE==0 are executed on every repetition; ONCE==1: only the first repetition; ONCE==2: only the last repetition</span>
+    <span class="s1">'TRID'</span><span class="p">,</span>  <span class="c1"># an integer ID of the TR (sequence segment) used by the GE interpreter to optimize the execution on the scanner</span>
+<span class="p">]</span>
+
+<span class="c1"># Labels that represent flags. Per the Pulseq specification, 'INC' label events are not applicable to them.</span>
+<span class="n">LABEL_FLAGS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">((</span><span class="s1">'NAV'</span><span class="p">,</span> <span class="s1">'REV'</span><span class="p">,</span> <span class="s1">'SMS'</span><span class="p">,</span> <span class="s1">'REF'</span><span class="p">,</span> <span class="s1">'IMA'</span><span class="p">,</span> <span class="s1">'NOISE'</span><span class="p">,</span> <span class="s1">'PMC'</span><span class="p">,</span> <span class="s1">'NOROT'</span><span class="p">,</span> <span class="s1">'NOPOS'</span><span class="p">,</span> <span class="s1">'NOSCL'</span><span class="p">,</span> <span class="s1">'ONCE'</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="get_supported_labels">
 <a class="viewcode-back" href="../../generated/pypulseqpp.get_supported_labels.html#pypulseqpp.get_supported_labels">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_supported_labels</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_supported_labels</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    tuple</span>
 <span class="sd">        Supported labels.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="s1">'SLC'</span><span class="p">,</span>
-        <span class="s1">'SEG'</span><span class="p">,</span>
-        <span class="s1">'REP'</span><span class="p">,</span>
-        <span class="s1">'AVG'</span><span class="p">,</span>
-        <span class="s1">'SET'</span><span class="p">,</span>
-        <span class="s1">'ECO'</span><span class="p">,</span>
-        <span class="s1">'PHS'</span><span class="p">,</span>
-        <span class="s1">'LIN'</span><span class="p">,</span>
-        <span class="s1">'PAR'</span><span class="p">,</span>
-        <span class="s1">'ACQ'</span><span class="p">,</span>
-        <span class="s1">'NAV'</span><span class="p">,</span>
-        <span class="s1">'REV'</span><span class="p">,</span>
-        <span class="s1">'SMS'</span><span class="p">,</span>
-        <span class="s1">'REF'</span><span class="p">,</span>
-        <span class="s1">'IMA'</span><span class="p">,</span>  <span class="c1"># For parallel imaging</span>
-        <span class="s1">'NOISE'</span><span class="p">,</span>  <span class="c1"># noise adjust scan, for iPAT acceleration</span>
-        <span class="s1">'PMC'</span><span class="p">,</span>  <span class="c1"># for MoCo/PMC Pulseq version to recognize blocks that can be prospectively corrected for motion</span>
-        <span class="s1">'NOROT'</span><span class="p">,</span>
-        <span class="s1">'NOPOS'</span><span class="p">,</span>
-        <span class="s1">'NOSCL'</span><span class="p">,</span>  <span class="c1"># instruct the interpreter to ignore the position, rotation or scaling of the FOV specified on the UI</span>
-        <span class="s1">'ONCE'</span><span class="p">,</span>  <span class="c1"># a 3-state flag that instructs the interpreter to alter the sequence when executing multiple repeats as follows: blocks with ONCE==0 are executed on every repetition; ONCE==1: only the first repetition; ONCE==2: only the last repetition</span>
-        <span class="s1">'TRID'</span><span class="p">,</span>  <span class="c1"># an integer ID of the TR (sequence segment) used by the GE interpreter to optimize the execution on the scanner</span>
-    <span class="p">)</span></div>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_SUPPORTED_LABELS</span><span class="p">)</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">get_supported_rf_uses</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_supported_label</span><span class="p">(</span><span class="n">new_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Register a custom label, equivalent to `mr.addCustomLabel` in MATLAB Pulseq.</span>
+
+<span class="sd">    The label is appended to the list returned by `get_supported_labels()`, which makes it usable in</span>
+<span class="sd">    `pypulseq.make_label` and when reading .seq files that contain it. Custom labels are not flag labels,</span>
+<span class="sd">    so both 'SET' and 'INC' label events are allowed for them.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    new_label : str</span>
+<span class="sd">        Name of the label to register. Must be a non-empty string without whitespace.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        The updated list of supported labels.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">new_label</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">new_label</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isspace</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">new_label</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'New label must be a non-empty string without whitespace.'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">new_label</span> <span class="ow">in</span> <span class="n">_SUPPORTED_LABELS</span><span class="p">:</span>
+        <span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Label </span><span class="si">{</span><span class="n">new_label</span><span class="si">}</span><span class="s1"> is already known.'</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_SUPPORTED_LABELS</span><span class="p">)</span>
+
+    <span class="n">_SUPPORTED_LABELS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_label</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_SUPPORTED_LABELS</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_supported_rf_uses</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

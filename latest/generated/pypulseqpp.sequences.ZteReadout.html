@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -518,7 +521,7 @@
 <h1>ZteReadout<a class="headerlink" href="#ztereadout" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.ZteReadout">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">ZteReadout</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/readout/zte.html#ZteReadout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.ZteReadout" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">ZteReadout</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/zte.html#ZteReadout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.ZteReadout" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>Continuous-gradient ZTE shell, including its initial and final ramps.</p>
 <p>Each view excites on a held gradient, then acquires while the gradient
@@ -536,61 +539,42 @@ longer TR lengthens the slew between views instead of adding a delay.</p>
 <li><p><strong>rf</strong> (<em>RfEvent</em>) – A non-selective pulse, short enough that its bandwidth spans the spoke.</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Isotropic field of view (m).</p></li>
 <li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Isotropic matrix size.</p></li>
-<li><p><strong>directions</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – Unit spoke directions <code class="docutils literal notranslate"><span class="pre">(n_views,</span> <span class="pre">3)</span></code>, in the order the shell visits
-them. When given, <code class="docutils literal notranslate"><span class="pre">n_views</span></code>, <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> and <code class="docutils literal notranslate"><span class="pre">scheme</span></code> are ignored
-and the shell is not replayed. Every turn is allotted the duration of
-the widest step, so the TR is set by the largest step.</p></li>
-<li><p><strong>n_views</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Spokes in one shell. <code class="docutils literal notranslate"><span class="pre">None</span></code> splits a Nyquist-matched sphere of
-<code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">matrix</span> <span class="pre">**</span> <span class="pre">2)</span></code> spokes evenly between the shots, so a
-larger <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> shortens the shell.</p></li>
-<li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Shells the sphere is split into, each the shell turned about z by
-<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">/</span> <span class="pre">n_shots</span></code> relative to the previous one. Playing only some of
-the shots undersamples in angle. <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">(matrix</span> <span class="pre">-</span> <span class="pre">1))</span></code>,
-or under <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> the support size nearest it
-(<a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_raga_size()</span></code></a>).</p></li>
+<li><p><strong>directions</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – Unit spoke directions <code class="docutils literal notranslate"><span class="pre">(n_views,</span> <span class="pre">3)</span></code>, in the order the shell visits them.</p></li>
+<li><p><strong>n_views</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Spokes in one shell.</p></li>
+<li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Shells the sphere is split into, each the shell turned about z by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">pi</span> <span class="pre">/</span>
+<span class="pre">n_shots</span></code> relative to the previous one.</p></li>
 <li><p><strong>scheme</strong> (<em>{'spiral'</em><em>, </em><em>'quiet'</em><em>, </em><em>'meridian'}</em><em>, </em><em>default='spiral'</em>) – Shape of the shell, as in <a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>.</p></li>
-<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'raga'}</em><em>, </em><em>default='sequential'</em>) – Order of <code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>, as in
-<a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>. Under <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> the first
-shots, or any run of consecutive ones, spread evenly in azimuth.</p></li>
+<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'raga'}</em><em>, </em><em>default='sequential'</em>) – Order of <code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>, as in <a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>.</p></li>
 <li><p><strong>tiny_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Tiny-golden index of the golden step, as in
 <a class="reference internal" href="pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_projection_shell()</span></code></a>.</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Radial oversampling: the k-space sample spacing along the spoke is
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>.</p></li>
-<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=62500.0</em>) – Requested ADC sampling rate (Hz); <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is the rate achieved
-on the ADC raster. It also sets the gradient amplitude, one sample
-per <code class="docutils literal notranslate"><span class="pre">delta_k</span></code>.</p></li>
+<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=62500.0</em>) – Requested ADC sampling rate (Hz); <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is the rate achieved on the
+ADC raster.</p></li>
 <li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Pulse centre to pulse centre (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as the widest
 turn allows; a longer TR slows the turns.</p></li>
 <li><p><strong>dead_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Receiver dead time after the pulse (s), at least <code class="docutils literal notranslate"><span class="pre">system.adc_dead_time</span></code>
 (the default); the transmit ringdown is added to it.</p></li>
 <li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
 caller.</p></li>
-<li><p><strong>turn_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0078125</em>) – Relative step of the geometric grid a view’s gradient lies on, on each
-axis: <code class="docutils literal notranslate"><span class="pre">+-(1</span> <span class="pre">+</span> <span class="pre">turn_step)</span> <span class="pre">**</span> <span class="pre">k</span></code> times the spoke amplitude, or zero
-below <code class="docutils literal notranslate"><span class="pre">turn_step</span></code> of it. A turn between two grid values is one shape
-per pair of signs and difference of powers, scaled by its larger end,
-so the turns on an axis share a few shapes and meet without a step.</p></li>
+<li><p><strong>turn_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0078125</em>) – Relative step of the geometric amplitude grid view gradients lie on, per axis.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – The pulse, delayed by the transmit dead time. It is non-selective and
-short, because it plays on a gradient and its bandwidth has to cover
-the spoke.</p></li>
+<li><p><strong>rf</strong> (<em>RfEvent</em>) – The pulse, delayed by the transmit dead time.</p></li>
 <li><p><strong>g_ramp</strong> (<em>list of GradEvent</em>) – Ramp from zero to the first view’s gradient, played once at the head
 of a shell; one event per axis.</p></li>
 <li><p><strong>g_hold</strong> (<em>list of list of GradEvent</em>) – Per view, the gradient plateau under the pulse, held through the
 dead-time gap.</p></li>
 <li><p><strong>g_read</strong> (<em>list of list of GradEvent</em>) – Per view, the plateau under the acquisition followed by the turn onto
 the next view; the last entry slews to zero instead.</p></li>
-<li><p><strong>wait_close</strong> (<em>DelayEvent</em>) – Delay after the last view that ends the shell on the system’s quiet
-time (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>), counted from the last sample and the
-ramp to zero. Absent where the shell already ends on it.</p></li>
+<li><p><strong>wait_close</strong> (<em>DelayEvent</em>) – Delay after the last view that ends the shell on the system’s quiet time
+(<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>), counted from the last sample and the ramp to zero.</p></li>
 <li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition, delayed past the gap.</p></li>
 <li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
 <li><p><strong>shot_rotations</strong> (<em>numpy.ndarray</em>) – Rotations about z <code class="docutils literal notranslate"><span class="pre">(n_shots,</span> <span class="pre">3,</span> <span class="pre">3)</span></code> that map the shell onto the spoke
-directions of each shot. Present only when the module generated the
-shell, not when <code class="docutils literal notranslate"><span class="pre">directions</span></code> is supplied.</p></li>
+directions of each shot.</p></li>
 <li><p><strong>directions</strong> (<em>numpy.ndarray</em>) – Unit spoke directions of one shell <code class="docutils literal notranslate"><span class="pre">(n_views,</span> <span class="pre">3)</span></code>, in play order.</p></li>
 <li><p><strong>step_rad</strong> (<em>float</em>) – Widest angle between consecutive views (rad). Every turn is allotted
 the duration of this step.</p></li>
@@ -612,6 +596,28 @@ half-spoke.</p></li>
     than the turn needs.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">directions</span></code>: when given, <code class="docutils literal notranslate"><span class="pre">n_views</span></code>, <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> and <code class="docutils literal notranslate"><span class="pre">scheme</span></code> are ignored and
+the shell is not replayed. Every turn is allotted the duration of the widest step,
+so the TR is set by the largest step.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_views</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> splits a Nyquist-matched sphere of <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">matrix</span> <span class="pre">**</span> <span class="pre">2)</span></code>
+spokes evenly between the shots, so a larger <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> shortens the shell.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_shots</span></code>: playing only some of the shots undersamples in angle. <code class="docutils literal notranslate"><span class="pre">None</span></code> is
+<code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">(matrix</span> <span class="pre">-</span> <span class="pre">1))</span></code>, or under <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> the support size nearest it
+(<a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_raga_size()</span></code></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">ordering</span></code>: under <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> the first shots, or any run of consecutive ones,
+spread evenly in azimuth.</p>
+<p><code class="docutils literal notranslate"><span class="pre">readout_bandwidth_hz</span></code>: it also sets the gradient amplitude, one sample per
+<code class="docutils literal notranslate"><span class="pre">delta_k</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rf</span></code>: it is non-selective and short, because it plays on a gradient and its
+bandwidth has to cover the spoke.</p>
+<p><code class="docutils literal notranslate"><span class="pre">wait_close</span></code>: absent where the shell already ends on it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">shot_rotations</span></code>: present only when the module generated the shell, not when
+<code class="docutils literal notranslate"><span class="pre">directions</span></code> is supplied.</p>
+<p><code class="docutils literal notranslate"><span class="pre">turn_step</span></code>: grid values are <code class="docutils literal notranslate"><span class="pre">+-(1</span> <span class="pre">+</span> <span class="pre">turn_step)</span> <span class="pre">**</span> <span class="pre">k</span></code> times the spoke amplitude,
+or zero below <code class="docutils literal notranslate"><span class="pre">turn_step</span></code> of it. A turn between two grid values is one shape per
+pair of signs and difference of powers, scaled by its larger end, so the turns on an
+axis share a few shapes and meet without a step.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp.sequences</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">design</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

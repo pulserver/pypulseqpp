@@ -9,6 +9,13 @@ a CAIPIRINHA lattice [BRE06]_, and segmented skipped-CAIPI traversal [STI21]_
 distributes the lattice among shots. Spoilers suppress residual
 transverse coherence between repetitions; off-resonance accumulates during
 each echo train. 3D EPI supports rapid structural and functional imaging.
+
+**Learning objectives**
+
+- Design an accelerated 3D EPI with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the skipped-CAIPI traversal.
+- Compare it with a single-shot acquisition and with in-plane acceleration.
 """
 
 # sphinx_gallery_start_ignore
@@ -17,10 +24,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from figure_style import FAINT, MUTED, SAMPLING
 from matplotlib.colors import ListedColormap, to_rgba
-
-from pypulseqpp.plot import SAMPLING
-from pypulseqpp.plot._style import FAINT, MUTED
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 

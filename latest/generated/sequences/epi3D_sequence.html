@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -545,7 +548,7 @@
 <p>The views sampled form a CAIPIRINHA lattice holding the centre of
 k-space: line <code class="docutils literal notranslate"><span class="pre">y</span></code> is read when <code class="docutils literal notranslate"><span class="pre">(y</span> <span class="pre">-</span> <span class="pre">n_y</span> <span class="pre">//</span> <span class="pre">2)</span> <span class="pre">%</span> <span class="pre">ry</span> <span class="pre">==</span> <span class="pre">0</span></code>, at the
 partitions <code class="docutils literal notranslate"><span class="pre">z</span></code> with <code class="docutils literal notranslate"><span class="pre">(z</span> <span class="pre">-</span> <span class="pre">n_z</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">d</span> <span class="pre">*</span> <span class="pre">j)</span> <span class="pre">%</span> <span class="pre">rz</span> <span class="pre">==</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">j</span></code> being the
-line’s lattice index and <code class="docutils literal notranslate"><span class="pre">d</span></code> the shift <code class="xref py py-func docutils literal notranslate"><span class="pre">caipi_shift()</span></code> picks. A
+line’s lattice index and <code class="docutils literal notranslate"><span class="pre">d</span></code> the shift <a class="reference internal" href="../pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_caipi_shift()</span></code></a> picks. A
 shell is <code class="docutils literal notranslate"><span class="pre">rz</span></code> consecutive partitions, and each of its lines holds one
 lattice partition. Shot <code class="docutils literal notranslate"><span class="pre">s</span></code> of a shell reads every <code class="docutils literal notranslate"><span class="pre">n_shots</span></code>-th
 lattice line from the <code class="docutils literal notranslate"><span class="pre">s</span></code>-th, blipping to that line’s partition
@@ -585,9 +588,8 @@ after it, a <code class="docutils literal notranslate"><span class="pre">referen
 <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout (m).</p></li>
 <li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the phase encode (m).</p></li>
-<li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.096</em>) – Field of view along the partition encode (m), and the thickness of
-the excited slab. <code class="docutils literal notranslate"><span class="pre">slab_oversampling</span></code> encodes partitions beyond it;
-<code class="docutils literal notranslate"><span class="pre">Matrix</span></code> and <code class="docutils literal notranslate"><span class="pre">FOV</span></code> state the prescription without them.</p></li>
+<li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.096</em>) – Field of view along the partition encode (m), and the thickness of the excited
+slab.</p></li>
 <li><p><strong>n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Matrix size along the readout.</p></li>
 <li><p><strong>n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Matrix size along the phase encode.</p></li>
 <li><p><strong>n_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=32</em>) – Matrix size along the partition encode.</p></li>
@@ -608,18 +610,11 @@ also the shell height.</p></li>
 <li><p><strong>partial_fourier_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase- and partition-encode extent read, in
 <code class="docutils literal notranslate"><span class="pre">[0.5,</span> <span class="pre">1]</span></code>. Truncates the lines and the shells before the centre.</p></li>
 <li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Interleaved shots each shell’s lines are split into.</p></li>
-<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Non-acquiring volumes before a time series; with one frame,
-non-acquiring shots.
-<code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many as bring the steady state within 1 % (<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p></li>
+<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Non-acquiring volumes before a time series; with one frame, non-acquiring shots.</p></li>
 <li><p><strong>excitation</strong> (<em>{'slab'</em><em>, </em><em>'nonselective'</em><em>, </em><em>'spsp'}</em><em>, </em><em>default='slab'</em>) – A slab-selective SLR pulse, a hard pulse, or a slab- and
 water-selective spectral-spatial pulse.</p></li>
-<li><p><strong>slab_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Encoded partition extent over <code class="docutils literal notranslate"><span class="pre">fov_z</span></code>, at least one: the partitions
-beyond <code class="docutils literal notranslate"><span class="pre">n_z</span></code>, half on each side and rounded up to whole partitions,
-which the reconstruction crops. Tissue the slab profile excites past
-the encoded extent wraps onto the opposite edge, and under <code class="docutils literal notranslate"><span class="pre">rz</span></code> its
-aliases fall on the centre partitions. <code class="docutils literal notranslate"><span class="pre">None</span></code> encodes up to the
-profile’s stopband (<code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_slab_oversampling()</span></code>); 1.0 encodes
-the slab alone.</p></li>
+<li><p><strong>slab_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Encoded partition extent over <code class="docutils literal notranslate"><span class="pre">fov_z</span></code>, at least 1; <code class="docutils literal notranslate"><span class="pre">None</span></code> encodes to the
+profile’s stopband.</p></li>
 <li><p><strong>readout_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Minimum EPI readout oversampling factor, at least one. Additional
 samples preserve the requested dwell under the gradient limits.</p></li>
 <li><p><strong>n_acs_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=32</em>) – Extent of the calibration rectangle along the phase encode; FLEET
@@ -631,28 +626,18 @@ the imaging train’s echo spacing, or a gradient echo per view.</p></li>
 excitation of every volume, dummy volumes included.</p></li>
 <li><p><strong>phase_reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Acquire a blip-free reference train in a dummy shot, for odd/even
 phase correction.</p></li>
-<li><p><strong>navigator_lines</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Centre lines read without blips at the start of every shot, for
-odd/even phase correction. <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">NAVIGATOR_LINES</span></code> without
-<code class="docutils literal notranslate"><span class="pre">phase_reference</span></code> and none with it.</p></li>
-<li><p><strong>field_pair</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play a pair of volumes before the scan, fully sampled at
-<code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> over the scan’s field of view and at their
-shortest echo time: one with the phase encode forward, labelled
-<code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">2</span></code>, and one reversed, labelled <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">3</span></code>. The two are
-displaced in opposite directions by the susceptibility field along
-the phase encode, and the reconstruction estimates the displacement
-field of the scan from them. Their <code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">*</span> <span class="pre">n_shots</span></code> interleaved shots
-step as many lines per echo as an imaging shot.</p></li>
+<li><p><strong>navigator_lines</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Centre lines read without blips at the start of every shot, for odd/even phase
+correction.</p></li>
+<li><p><strong>field_pair</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play forward and reversed phase-encode volumes for the field map, as
+<code class="docutils literal notranslate"><span class="pre">SET</span></code> 2 and 3.</p></li>
 <li><p><strong>field_pair_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Volume repetition time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays it at
 its shortest.</p></li>
-<li><p><strong>field_pair_n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
-the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
-scan’s.</p></li>
-<li><p><strong>field_pair_n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
-the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
-scan’s.</p></li>
-<li><p><strong>field_pair_n_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
-the even size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the
-scan’s.</p></li>
+<li><p><strong>field_pair_n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the even
+size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the scan’s.</p></li>
+<li><p><strong>field_pair_n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the even
+size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the scan’s.</p></li>
+<li><p><strong>field_pair_n_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Matrix of the field pair over the scan’s field of view; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the even
+size nearest a <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> voxel, at most the scan’s.</p></li>
 <li><p><strong>field_pair_ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Acceleration of the field pair along each phase encode; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
 one.</p></li>
 <li><p><strong>field_pair_rz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Acceleration of the field pair along each phase encode; <code class="docutils literal notranslate"><span class="pre">None</span></code> is
@@ -661,27 +646,12 @@ one.</p></li>
 <li><p><strong>field_pair_te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Echo time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> is its shortest.</p></li>
 <li><p><strong>field_pair_dummies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Dummy shots of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> counts them as the scan’s
 <code class="docutils literal notranslate"><span class="pre">n_dummy</span></code> does.</p></li>
-<li><p><strong>field_pair_spin_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play the field pair as multi-slice 2D spin-echo EPI over the slab,
-contiguous slices of <code class="docutils literal notranslate"><span class="pre">fov_z</span> <span class="pre">/</span> <span class="pre">field_pair_n_z</span></code>, which carry no
-intravoxel dephasing at their echo, as the HCP pair of Glasser et al.,
-NeuroImage 2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is then designed by
-<code class="docutils literal notranslate"><span class="pre">epi2D_sequence</span></code>’s spin-echo field pair, its shots
-<code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> and its echo time its shortest:
-<code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> and <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code> apply to
-the gradient-echo pair only.</p></li>
+<li><p><strong>field_pair_spin_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play the field pair as multi-slice 2D spin-echo EPI over the slab.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The designed sequences in play order: the <code class="docutils literal notranslate"><span class="pre">calibration</span></code>, the
-<code class="docutils literal notranslate"><span class="pre">reference</span></code> after a gradient-echo calibration, the forward and the
-reversed volume of the <code class="docutils literal notranslate"><span class="pre">field_pair</span></code>, then the scan, which is the
-main sequence. <code class="docutils literal notranslate"><span class="pre">sequences.write</span></code> writes them
-as files linked through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>. Each volume of the pair
-states its geometry to the reconstruction (<code class="docutils literal notranslate"><span class="pre">FieldPairMatrix</span></code>,
-<code class="docutils literal notranslate"><span class="pre">FieldPairFOV</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoTime</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoSpacing</span></code> and
-<code class="docutils literal notranslate"><span class="pre">FieldPairLineStep</span></code>, the lines between successive echoes), and the
-scan states its own (<code class="docutils literal notranslate"><span class="pre">TrainEchoSpacing</span></code> and <code class="docutils literal notranslate"><span class="pre">TrainLineStep</span></code>), to
-which the reconstruction rescales the pair’s displacement field.</p>
+<dd class="field-even"><p>The designed sequences in play order: calibration, reference, field pair,
+then the scan.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence">pypulseqpp.Sequence</a></p>
@@ -694,6 +664,36 @@ which the reconstruction rescales the pair’s displacement field.</p>
     the shots take.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">fov_z</span></code>: <code class="docutils literal notranslate"><span class="pre">slab_oversampling</span></code> encodes partitions beyond it; <code class="docutils literal notranslate"><span class="pre">Matrix</span></code> and
+<code class="docutils literal notranslate"><span class="pre">FOV</span></code> state the prescription without them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_dummy</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many as bring the steady state within 1 %
+(<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">navigator_lines</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">NAVIGATOR_LINES</span></code> without <code class="docutils literal notranslate"><span class="pre">phase_reference</span></code> and
+none with it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">slab_oversampling</span></code>: the partitions beyond <code class="docutils literal notranslate"><span class="pre">n_z</span></code>, half on each side and rounded
+up to whole partitions, are cropped by the reconstruction. Tissue the slab profile
+excites past the encoded extent wraps onto the opposite edge, and under <code class="docutils literal notranslate"><span class="pre">rz</span></code> its
+aliases fall on the centre partitions. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses
+<code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_slab_oversampling()</span></code>; 1.0 encodes the slab alone.</p>
+<p><code class="docutils literal notranslate"><span class="pre">field_pair</span></code>: the pair is fully sampled at <code class="docutils literal notranslate"><span class="pre">FIELD_PAIR_VOXEL</span></code> over the scan’s
+field of view, at its shortest echo time. The two volumes are displaced in opposite
+directions by the susceptibility field along the phase encode, and the
+reconstruction estimates the displacement field of the scan from them. Their <code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">*</span>
+<span class="pre">n_shots</span></code> interleaved shots step as many lines per echo as an imaging shot. Each
+volume states its geometry (<code class="docutils literal notranslate"><span class="pre">FieldPairMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairFOV</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FieldPairEchoTime</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairEchoSpacing</span></code>, <code class="docutils literal notranslate"><span class="pre">FieldPairLineStep</span></code>), and the
+scan states its own (<code class="docutils literal notranslate"><span class="pre">TrainEchoSpacing</span></code>, <code class="docutils literal notranslate"><span class="pre">TrainLineStep</span></code>), to which the
+reconstruction rescales the pair’s displacement field.</p>
+<p><code class="docutils literal notranslate"><span class="pre">field_pair_spin_echo</span></code>: contiguous slices of <code class="docutils literal notranslate"><span class="pre">fov_z</span> <span class="pre">/</span> <span class="pre">field_pair_n_z</span></code> carry no
+intravoxel dephasing at their echo, as the HCP pair of Glasser et al., NeuroImage
+2013, doi:10.1016/j.neuroimage.2013.04.127. The pair is designed by
+<code class="docutils literal notranslate"><span class="pre">epi2D_sequence</span></code>’s spin-echo field pair, its shots <code class="docutils literal notranslate"><span class="pre">field_pair_shots</span></code> and its
+echo time its shortest; <code class="docutils literal notranslate"><span class="pre">field_pair_ry</span></code>, <code class="docutils literal notranslate"><span class="pre">field_pair_rz</span></code> and <code class="docutils literal notranslate"><span class="pre">field_pair_te</span></code>
+apply to the gradient-echo pair only.</p>
+<p>Return value: the <code class="docutils literal notranslate"><span class="pre">reference</span></code> follows a gradient-echo
+calibration. <code class="docutils literal notranslate"><span class="pre">io.write</span></code> writes them as files linked through <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>; the
+scan is the main sequence.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="o">*</span><span class="n">prescans</span><span class="p">,</span> <span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">epi3D_sequence</span><span class="p">(</span><span class="n">n_x</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">n_y</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">n_z</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">n_dummy</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>

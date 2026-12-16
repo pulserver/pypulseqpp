@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -539,9 +542,8 @@
 <span class="sd">    freq_offset : numpy.ndarray</span>
 <span class="sd">        Frequency offset (Hz), ppm offset included.</span>
 <span class="sd">    phase_offset : numpy.ndarray</span>
-<span class="sd">        Phase offset (rad), ppm offset included, plus</span>
-<span class="sd">        ``2*pi*freq_offset*centre`` where ``centre`` is the pulse centre</span>
-<span class="sd">        relative to the start of the RF event.</span>
+<span class="sd">        Phase offset (rad), ppm offset included, plus ``2*pi*freq_offset*centre`` where</span>
+<span class="sd">        ``centre`` is the pulse centre relative to the start of the RF event.</span>
 <span class="sd">    use : tuple[str, ...]</span>
 <span class="sd">        RF use of each pulse, one of `RF_USES`.</span>
 <span class="sd">    block : numpy.ndarray</span>
@@ -612,8 +614,9 @@
 <span class="sd">    phase_modulation : numpy.ndarray</span>
 <span class="sd">        Per sample: phase modulation (rad).</span>
 <span class="sd">    sample_phase : numpy.ndarray</span>
-<span class="sd">        Per sample: phase (rad), including ppm terms, phase modulation and</span>
-<span class="sd">        ``2*pi*frequency*time`` accumulated within the ADC event.</span>
+<span class="sd">        Per sample: phase offset (rad), ppm terms and phase modulation, plus</span>
+<span class="sd">        ``frequency*time`` within the ADC event without the factor 2*pi, as</span>
+<span class="sd">        the MATLAB toolbox's ``fp_adc`` computes it.</span>
 <span class="sd">    sample_frequency : numpy.ndarray</span>
 <span class="sd">        Per sample: frequency (Hz).</span>
 <span class="sd">    block : numpy.ndarray</span>
@@ -763,9 +766,8 @@
 <span class="sd">    block : NDArray[np.int32]</span>
 <span class="sd">        ``(n,)``: the 1-based block.</span>
 <span class="sd">    steady : NDArray[np.bool_]</span>
-<span class="sd">        ``(n, 3)``: whether the gradient along x, y and z holds one value from</span>
-<span class="sd">        the pulse's first sample to its last; an axis without a gradient is</span>
-<span class="sd">        steady at zero.</span>
+<span class="sd">        ``(n, 3)``: whether the gradient along x, y and z holds one value from the</span>
+<span class="sd">        pulse's first sample to its last; an axis without a gradient is steady at zero.</span>
 <span class="sd">    gradient : NDArray[np.float64]</span>
 <span class="sd">        ``(n, 3)``: the gradient along x, y and z at the pulse's centre, in</span>
 <span class="sd">        Hz/m.</span>
@@ -790,19 +792,24 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf : NDArray[np.int32]</span>
-<span class="sd">        ``(r,)``: by RF id. Magnitude, phase and time shapes, delay, centre</span>
-<span class="sd">        and use make the definition; the amplitude and the frequency and</span>
-<span class="sd">        phase offsets, ppm offsets included, do not.</span>
+<span class="sd">        ``(r,)``: by RF id.</span>
 <span class="sd">    gradient : NDArray[np.int32]</span>
 <span class="sd">        ``(g,)``: by gradient id, trapezoids and arbitrary gradients under one</span>
-<span class="sd">        numbering. A trapezoid's rise, flat and fall times and delay make the</span>
-<span class="sd">        definition, an arbitrary gradient's time shape and delay do; neither</span>
-<span class="sd">        amplitude does, and an arbitrary gradient's waveform belongs to the</span>
-<span class="sd">        playout.</span>
+<span class="sd">        numbering.</span>
 <span class="sd">    adc : NDArray[np.int32]</span>
-<span class="sd">        ``(a,)``: by ADC id. Sample count, dwell and delay make the</span>
-<span class="sd">        definition; the frequency and phase offsets and the phase</span>
-<span class="sd">        modulation do not.</span>
+<span class="sd">        ``(a,)``: by ADC id.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``rf``: magnitude, phase and time shapes, delay, centre and use make the definition;</span>
+<span class="sd">    the amplitude and the frequency and phase offsets, ppm offsets included, do not.</span>
+
+<span class="sd">    ``gradient``: a trapezoid's rise, flat and fall times and delay make the definition,</span>
+<span class="sd">    an arbitrary gradient's time shape and delay do; neither amplitude does, and an</span>
+<span class="sd">    arbitrary gradient's waveform belongs to the playout.</span>
+
+<span class="sd">    ``adc``: sample count, dwell and delay make the definition; the frequency and phase</span>
+<span class="sd">    offsets and the phase modulation do not.</span>
 <span class="sd">    """</span>
 
     <span class="n">rf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -823,12 +830,8 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    waveform : NDArray[np.complex128]</span>
-<span class="sd">        ``(channels, samples)``: the complex RF waveform of each transmit</span>
-<span class="sd">        channel, scaled to unit peak magnitude over all channels and samples,</span>
-<span class="sd">        with the block's RF shim applied. A single-transmit pulse has one</span>
-<span class="sd">        row, a dynamic pTx pulse one per channel, and a single-transmit pulse</span>
-<span class="sd">        under an RF shim one per shim weight. The RF event's frequency and</span>
-<span class="sd">        phase offsets are playout parameters and are not applied.</span>
+<span class="sd">        ``(channels, samples)`` complex RF waveform per transmit channel, unit peak</span>
+<span class="sd">        magnitude, block RF shim applied.</span>
 <span class="sd">    peak_hz : float</span>
 <span class="sd">        The peak magnitude, over all channels and samples, of the RF</span>
 <span class="sd">        amplitude of the base instance, in Hz.</span>
@@ -845,8 +848,26 @@
 <span class="sd">        ``'saturation'``, ``'preparation'``, ``'other'`` or ``'undefined'``.</span>
 <span class="sd">    flip_deg : float</span>
 <span class="sd">        The flip angle of the base instance's RF event in degrees, as</span>
-<span class="sd">        :meth:`pypulseqpp.Sequence.rf_flip_angles` gives it, so without the</span>
-<span class="sd">        RF shim.</span>
+<span class="sd">        :meth:`pypulseqpp.Sequence.rf_flip_angles` gives it, so without the RF shim.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``waveform``: a single-transmit pulse has one row, a dynamic pTx pulse one per</span>
+<span class="sd">    channel, and a single-transmit pulse under an RF shim one per shim weight. The RF</span>
+<span class="sd">    event's frequency and phase offsets are playout parameters and are not applied.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts()</span>
+<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(system)</span>
+<span class="sd">    &gt;&gt;&gt; rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(rf)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(rf)</span>
+<span class="sd">    &gt;&gt;&gt; definition = seq.rf_instances().definitions[0]</span>
+<span class="sd">    &gt;&gt;&gt; definition.use, round(definition.flip_deg)</span>
+<span class="sd">    ('undefined', 30)</span>
 <span class="sd">    """</span>
 
     <span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -876,11 +897,27 @@
 <span class="sd">        ``(n,)``: the index into ``definitions`` of the pulse each instance</span>
 <span class="sd">        plays.</span>
 <span class="sd">    amplitude : NDArray[np.float64]</span>
-<span class="sd">        ``(n,)``: the RF amplitude of each instance over that of the base</span>
-<span class="sd">        instance of its definition, which is the first instance with a</span>
-<span class="sd">        nonzero RF amplitude and so has amplitude 1. A definition played only</span>
-<span class="sd">        at amplitude zero has amplitude 1 for every instance and a zero</span>
-<span class="sd">        ``peak_hz``.</span>
+<span class="sd">        ``(n,)`` RF amplitude of each instance over that of its definition's base</span>
+<span class="sd">        instance.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``amplitude``: the base instance is the first with a nonzero RF amplitude, so its</span>
+<span class="sd">    amplitude is 1. A definition played only at amplitude zero has amplitude 1 for every</span>
+<span class="sd">    instance and a zero ``peak_hz``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts()</span>
+<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(system)</span>
+<span class="sd">    &gt;&gt;&gt; rf = pp.make_block_pulse(np.pi / 6, duration=1e-3, system=system)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(rf)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(rf)</span>
+<span class="sd">    &gt;&gt;&gt; instances = seq.rf_instances()</span>
+<span class="sd">    &gt;&gt;&gt; instances.definition.tolist(), instances.amplitude.tolist()</span>
+<span class="sd">    ([0, 0], [1.0, 1.0])</span>
 <span class="sd">    """</span>
 
     <span class="n">definitions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">RfDefinition</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>

@@ -28,7 +28,14 @@ repetitions. TR and flip angle primarily determine T1 weighting; off-resonance
 and T2* decay affect the spiral readout. Spiral SPGR supports rapid dynamic and
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a constant-density spiral gradient echo.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Switch to a variable-density spiral.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Constant-density spiral
 -----------------------
@@ -45,7 +52,7 @@ Constant-density spiral
 Sixteen interleaves at a constant pitch, which sample the disc at the
 Nyquist spacing.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 33-43
 
 .. code-block:: Python
 
@@ -72,12 +79,12 @@ Nyquist spacing.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 44-46
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 46-49
 
 .. code-block:: Python
 
@@ -96,7 +103,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-48
+.. GENERATED FROM PYTHON SOURCE LINES 50-55
 
 Sampling order
 --------------
@@ -104,7 +111,7 @@ Sampling order
 Each interleaf is the same spiral gradient waveform, rotated to its own
 angle by a rotation extension.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 55-58
 
 .. code-block:: Python
 
@@ -123,7 +130,7 @@ angle by a rotation extension.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 59-65
 
 Variable density
 ----------------
@@ -132,7 +139,7 @@ Variable density
 increases the pitch at larger radii. The shorter readout requires a
 reconstruction that accounts for peripheral undersampling.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-79
+.. GENERATED FROM PYTHON SOURCE LINES 65-86
 
 .. code-block:: Python
 
@@ -164,7 +171,7 @@ reconstruction that accounts for peripheral undersampling.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-82
+.. GENERATED FROM PYTHON SOURCE LINES 87-89
 
 .. code-block:: Python
 
@@ -185,7 +192,7 @@ reconstruction that accounts for peripheral undersampling.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.694 seconds)
+   **Total running time of the script:** (0 minutes 0.951 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_spiral2D_sequence.py:

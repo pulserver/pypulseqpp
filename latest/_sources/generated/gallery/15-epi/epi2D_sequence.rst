@@ -29,7 +29,15 @@ Off-resonance phase accumulates during the train and produces geometric
 distortion along the phase-encode axis. EPI supports rapid structural imaging
 and functional MRI.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-87
+**Learning objectives**
+
+- Design a single-shot 2D EPI with the shipped function.
+- Read one repetition on the sequence diagram.
+- Segment it and accelerate it in-plane.
+- Read the echo traversal and which lines are acquired.
+- Build a functional MRI time series.
+
+.. GENERATED FROM PYTHON SOURCE LINES 21-94
 
 
 
@@ -38,7 +46,7 @@ and functional MRI.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-97
+.. GENERATED FROM PYTHON SOURCE LINES 95-104
 
 Single-shot acquisition
 -----------------------
@@ -50,7 +58,7 @@ off-resonance phase across k-space.
 ``epi2D_sequence`` returns the prescans in play order and then the scan, so
 each design below is the last element of the returned list.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-115
+.. GENERATED FROM PYTHON SOURCE LINES 104-122
 
 .. code-block:: Python
 
@@ -85,12 +93,12 @@ each design below is the last element of the returned list.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-118
+.. GENERATED FROM PYTHON SOURCE LINES 123-125
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-121
+.. GENERATED FROM PYTHON SOURCE LINES 125-128
 
 .. code-block:: Python
 
@@ -109,7 +117,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-135
+.. GENERATED FROM PYTHON SOURCE LINES 129-142
 
 Segmentation and in-plane acceleration
 --------------------------------------
@@ -125,7 +133,7 @@ and displaces the image along the phase-encode axis by
 :math:`N_\mathrm{etl}` is the echo-train length. Both segmentation and
 acceleration reduce :math:`N_\mathrm{etl}` and therefore the displacement.
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-160
+.. GENERATED FROM PYTHON SOURCE LINES 142-167
 
 .. code-block:: Python
 
@@ -152,7 +160,7 @@ acceleration reduce :math:`N_\mathrm{etl}` and therefore the displacement.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-168
+.. GENERATED FROM PYTHON SOURCE LINES 168-175
 
 Echo traversal
 --------------
@@ -162,7 +170,7 @@ echoes. A single shot traverses the axis one line at a time. A segmented
 acquisition traverses it in steps of ``n_shots``, each shot starting one line
 further on. An accelerated acquisition traverses it once in steps of ``ry``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-173
+.. GENERATED FROM PYTHON SOURCE LINES 175-180
 
 
 
@@ -176,7 +184,7 @@ further on. An accelerated acquisition traverses it once in steps of ``ry``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-180
+.. GENERATED FROM PYTHON SOURCE LINES 181-187
 
 Which lines are acquired
 ------------------------
@@ -185,7 +193,7 @@ Segmentation and acceleration produce the same train length from different
 sets of lines: the shots of the segmented acquisition interleave to acquire
 every line, the accelerated acquisition one line in three.
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-185
+.. GENERATED FROM PYTHON SOURCE LINES 187-192
 
 
 
@@ -199,7 +207,7 @@ every line, the accelerated acquisition one line in three.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-193
+.. GENERATED FROM PYTHON SOURCE LINES 193-200
 
 Functional MRI time series
 ---------------------------
@@ -209,7 +217,7 @@ slices in four multiband groups. ``REP`` identifies the volume and ``SLC``
 identifies the group; acquisition times are the start times of the ADC
 blocks in the sequence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-225
+.. GENERATED FROM PYTHON SOURCE LINES 200-232
 
 .. code-block:: Python
 
@@ -241,7 +249,7 @@ blocks in the sequence.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.884 seconds)
+   **Total running time of the script:** (0 minutes 1.263 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_15-epi_epi2D_sequence.py:

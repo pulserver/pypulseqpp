@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -531,15 +534,9 @@ including one-element lists.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>*args</strong> – Forwarded to <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.init_module.html#pypulseqpp.sequences.SequenceModule.init_module" title="pypulseqpp.sequences.SequenceModule.init_module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_module()</span></code></a>. The system limits, the first
-argument or <code class="docutils literal notranslate"><span class="pre">system</span></code>, are first replaced by
-<a class="reference internal" href="pypulseqpp.module_system.html#pypulseqpp.module_system" title="pypulseqpp.module_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.module_system()</span></code></a> of the module’s role.</p></li>
-<li><p><strong>**kwargs</strong> – Forwarded to <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.init_module.html#pypulseqpp.sequences.SequenceModule.init_module" title="pypulseqpp.sequences.SequenceModule.init_module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_module()</span></code></a>. The system limits, the first
-argument or <code class="docutils literal notranslate"><span class="pre">system</span></code>, are first replaced by
-<a class="reference internal" href="pypulseqpp.module_system.html#pypulseqpp.module_system" title="pypulseqpp.module_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.module_system()</span></code></a> of the module’s role.</p></li>
-<li><p><strong>role</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Keyword only. The name the module’s ceilings are looked up by
-(<a class="reference internal" href="pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.with_module_caps()</span></code></a>); its class name when None. Two
-modules of one class share their ceilings unless one is given a role.</p></li>
+<li><p><strong>*args</strong> – Forwarded to <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.init_module.html#pypulseqpp.sequences.SequenceModule.init_module" title="pypulseqpp.sequences.SequenceModule.init_module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_module()</span></code></a>.</p></li>
+<li><p><strong>**kwargs</strong> – Forwarded to <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.init_module.html#pypulseqpp.sequences.SequenceModule.init_module" title="pypulseqpp.sequences.SequenceModule.init_module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_module()</span></code></a>.</p></li>
+<li><p><strong>role</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Keyword only.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -558,6 +555,11 @@ those objects does not rewrite the stored sequence used for analysis.
 Of the sequence’s methods, only <code class="docutils literal notranslate"><span class="pre">calculate_kspace</span></code>, <code class="docutils literal notranslate"><span class="pre">check_timing</span></code>,
 <code class="docutils literal notranslate"><span class="pre">paper_plot</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code> and <code class="docutils literal notranslate"><span class="pre">waveforms_and_times</span></code> are forwarded
 to <code class="docutils literal notranslate"><span class="pre">seq</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">*args</span></code>: the system limits, the first argument or <code class="docutils literal notranslate"><span class="pre">system</span></code>, are first replaced
+by <a class="reference internal" href="pypulseqpp.module_system.html#pypulseqpp.module_system" title="pypulseqpp.module_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.module_system()</span></code></a> of the module’s role.</p>
+<p><code class="docutils literal notranslate"><span class="pre">role</span></code>: the name the module’s ceilings are looked up by
+(<a class="reference internal" href="pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.with_module_caps()</span></code></a>); its class name when None. Two modules of one
+class share their ceilings unless one is given a role.</p>
 <p class="rubric">Examples</p>
 <p>A subclass assigns <code class="docutils literal notranslate"><span class="pre">seq</span></code> and adds its blocks; the constructor’s locals
 are published under their own names and on <code class="docutils literal notranslate"><span class="pre">events</span></code>:</p>
@@ -610,7 +612,19 @@ are published under their own names and on <code class="docutils literal notrans
 </div>
 <section id="examples-using-sequencemodule">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">SequenceModule</span></code><a class="headerlink" href="#examples-using-sequencemodule" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the merged readout, the partition encodings. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours."><img alt="" src="../_images/sphx_glr_09_sequence_modules_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
+  <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo."><img alt="" src="../_images/sphx_glr_02_echo_and_repetition_time_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Echo and repetition time</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes."><img alt="" src="../_images/sphx_glr_03_spoiling_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a></p>
+  <div class="sphx-glr-thumbnail-title">3. Spoiling</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the balanced spoke, the partition encoding. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours."><img alt="" src="../_images/sphx_glr_09_sequence_modules_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/09_sequence_modules.html"><span class="doc">9. Sequence modules</span></a></p>
   <div class="sphx-glr-thumbnail-title">9. Sequence modules</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
@@ -619,10 +633,10 @@ are published under their own names and on <code class="docutils literal notrans
 </div><div class="sphx-glr-thumbcontainer" tooltip="A slice-selective pulse is played together with a selection gradient, so that only the spins within a slab of the chosen thickness are on resonance. Three numbers specify it: the flip angle, the slice thickness and the time-bandwidth product. This Tour designs excitations with the excitation module, simulates their slice profiles, and measures how the time-bandwidth product and the duration affect the profile, the selection gradient and the peak B_1, and which combinations the gradient system admits."><img alt="" src="../_images/sphx_glr_02_slice_selective_excitation_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/02_slice_selective_excitation.html"><span class="doc">Slice-selective excitation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Slice-selective excitation</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and in this Tour you use the module only for the arms it designs."><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and this Tour uses the module only for the arms it designs."><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/06_spiral.html"><span class="doc">Spiral readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Spiral readout</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts you have used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. In this Tour you write a Cartesian readout module that samples through the ramps, compare its duration with the flat-top design at the same resolution, and measure the sample spacing along the line from the k-space analysis."><img alt="" src="../_images/sphx_glr_07_ramp_sampled_readout_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. This Tour writes a Cartesian readout module that samples through the ramps, compares its duration with the flat-top design at the same resolution, and measures the sample spacing along the line from the k-space analysis."><img alt="" src="../_images/sphx_glr_07_ramp_sampled_readout_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html"><span class="doc">Ramp-sampled readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Ramp-sampled readout</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="A radial spoke samples the centre of k-space far more densely than the periphery: at radius k, adjacent spokes of an N-interleaf set are 2\pi k / N apart, which exceeds the Nyquist spacing 1/\mathrm{FOV} beyond a transition radius"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
@@ -631,6 +645,9 @@ are published under their own names and on <code class="docutils literal notrans
 </div><div class="sphx-glr-thumbcontainer" tooltip="The shipped excitation modules design linear-phase SLR pulses, whose energy is symmetric about the middle of the pulse. A minimum-phase design concentrates RF energy near the end of the waveform, so that at a fixed duration and time-bandwidth product the interval from the pulse to the echo is shorter. The peak B_1 is larger, and the phase of the slice profile is not linear."><img alt="" src="../_images/sphx_glr_09_minimum_phase_excitation_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html"><span class="doc">Minimum-phase excitation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Minimum-phase excitation</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a></p>
+  <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
 </div></div></section>
 </section>
 

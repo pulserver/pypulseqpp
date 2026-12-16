@@ -41,11 +41,17 @@ so a shorter pulse at the same thickness and the same time-bandwidth product
 needs a proportionally stronger selection gradient and a proportionally larger
 :math:`B_1`. The gradient amplitude limit therefore bounds the two together.
 
+**Learning objectives**
+
+- Design a slice-selective excitation from flip angle, thickness and time-bandwidth product.
+- Simulate its slice profile.
+- Measure how duration and time-bandwidth product change the profile, the selection gradient and the peak :math:`B_1`.
+
 **Prerequisites:** lessons 1 and 9 of the :doc:`course </examples/course>`.
 
 The module concept is described in :doc:`/explanations/sequence-modules`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-127
+.. GENERATED FROM PYTHON SOURCE LINES 35-133
 
 .. code-block:: Python
 
@@ -76,7 +82,7 @@ The module concept is described in :doc:`/explanations/sequence-modules`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-137
+.. GENERATED FROM PYTHON SOURCE LINES 134-143
 
 Excitation simulation
 ---------------------
@@ -88,7 +94,7 @@ which under a selection gradient of amplitude ``selection_amplitude`` is the
 slice profile, because a spin at position ``z`` is off-resonance by
 ``selection_amplitude * z``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-162
+.. GENERATED FROM PYTHON SOURCE LINES 143-168
 
 .. code-block:: Python
 
@@ -124,12 +130,12 @@ slice profile, because a spin at position ``z`` is off-resonance by
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 163-165
+.. GENERATED FROM PYTHON SOURCE LINES 169-171
 
 Two numbers describe a profile: how far it takes to fall from the passband to
 the stopband, and how flat it is on either side of that transition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 165-191
+.. GENERATED FROM PYTHON SOURCE LINES 171-197
 
 .. code-block:: Python
 
@@ -166,7 +172,7 @@ the stopband, and how flat it is on either side of that transition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-198
+.. GENERATED FROM PYTHON SOURCE LINES 198-204
 
 The time-bandwidth product at a fixed duration
 ----------------------------------------------
@@ -175,7 +181,7 @@ Every design below is 3 ms long and selects the same 5 mm. The pulse has more
 zero crossings as the time-bandwidth product rises, and the selection gradient
 rises with it so that the wider bandwidth still lands on the same slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 198-212
+.. GENERATED FROM PYTHON SOURCE LINES 204-218
 
 .. code-block:: Python
 
@@ -208,7 +214,7 @@ rises with it so that the wider bandwidth still lands on the same slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 213-220
+.. GENERATED FROM PYTHON SOURCE LINES 219-226
 
 Above the smallest product the transition width falls close to inversely
 with it, so their product settles towards a figure set by the slice thickness
@@ -218,7 +224,7 @@ corresponding increase in transmit amplitude: the peak :math:`B_1` rises in
 proportion to the time-bandwidth product, because the same flip angle is
 delivered by an envelope with more structure in the same time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 222-227
+.. GENERATED FROM PYTHON SOURCE LINES 228-233
 
 The duration at a fixed time-bandwidth product
 ----------------------------------------------
@@ -226,7 +232,7 @@ The duration at a fixed time-bandwidth product
 Varying duration at fixed time-bandwidth product separates slice-profile
 properties from gradient amplitude and peak :math:`B_1` requirements.
 
-.. GENERATED FROM PYTHON SOURCE LINES 227-244
+.. GENERATED FROM PYTHON SOURCE LINES 233-250
 
 .. code-block:: Python
 
@@ -259,7 +265,7 @@ properties from gradient amplitude and peak :math:`B_1` requirements.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 245-252
+.. GENERATED FROM PYTHON SOURCE LINES 251-258
 
 The five profiles lie on top of each other. The transition width is the same
 to three decimal places across an eightfold change of duration, and the small
@@ -269,7 +275,7 @@ samples of an 8 ms one. The duration sets the selection gradient and the peak
 :math:`B_1`, both of which scale as its reciprocal, and the time the
 repetition spends on the excitation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 254-262
+.. GENERATED FROM PYTHON SOURCE LINES 260-268
 
 Gradient amplitude limit
 ------------------------
@@ -280,7 +286,7 @@ design above that line is realizable; one below it requires a selection
 gradient above the amplitude limit, and the module raises an error rather
 than widening the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-287
+.. GENERATED FROM PYTHON SOURCE LINES 268-293
 
 .. code-block:: Python
 
@@ -321,7 +327,7 @@ than widening the slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 288-299
+.. GENERATED FROM PYTHON SOURCE LINES 294-305
 
 The designs the module accepted are exactly those above the line. The bound
 is on the amplitude alone: changing the slew limit over the range a gradient
@@ -335,7 +341,7 @@ gradient amplitude supports, and choosing between a long pulse and a strong
 gradient determines the echo time and the peak :math:`B_1` rather than the
 profile.
 
-.. GENERATED FROM PYTHON SOURCE LINES 301-312
+.. GENERATED FROM PYTHON SOURCE LINES 307-318
 
 Readout module
 --------------
@@ -349,7 +355,7 @@ prescription allows. The achieved receiver bandwidth is constrained by the
 rasters and can differ from the requested one; the module reports the
 achieved value.
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-339
+.. GENERATED FROM PYTHON SOURCE LINES 318-345
 
 .. code-block:: Python
 
@@ -394,14 +400,14 @@ achieved value.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 340-344
+.. GENERATED FROM PYTHON SOURCE LINES 346-350
 
 ``blocks`` is the module's playout in order, as tuples of events. The loop
 adds them to a sequence and scales the phase-encode template to the line it
 is acquiring; here the largest step is played, and the pulse's block is added
 first because the module is the readout half of the repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 344-355
+.. GENERATED FROM PYTHON SOURCE LINES 350-361
 
 .. code-block:: Python
 
@@ -434,14 +440,14 @@ first because the module is the readout half of the repetition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 356-360
+.. GENERATED FROM PYTHON SOURCE LINES 362-366
 
 ``partial_echo`` is the fraction of the full echo acquired. It truncates the
 samples before the echo, and the shortest echo time follows: the samples that
 are no longer taken are the ones that stood between the excitation and the
-echo. You solve the module for each fraction:
+echo. The module is solved for each fraction:
 
-.. GENERATED FROM PYTHON SOURCE LINES 360-425
+.. GENERATED FROM PYTHON SOURCE LINES 366-431
 
 .. code-block:: Python
 
@@ -493,13 +499,13 @@ echo. You solve the module for each fraction:
            1.0000       128        64      100.0 kHz    2.800 ms    6.440 ms
            0.8750       112        48      100.0 kHz    2.640 ms    6.280 ms
            0.7500        96        32      100.0 kHz    2.480 ms    6.120 ms
-           0.6250        80        16      250.0 kHz    2.324 ms    5.520 ms
+           0.6250        80        16      250.0 kHz    2.324 ms    5.500 ms
            0.5625        72         8      100.0 kHz    2.240 ms    5.880 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 426-461
+.. GENERATED FROM PYTHON SOURCE LINES 432-467
 
 The sample the echo lands on moves with the fraction, and the echo time falls
 with it.
@@ -521,7 +527,7 @@ The module also plays echo trains (``n_echoes``, monopolar or bipolar with
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -540,7 +546,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.987 seconds)
+   **Total running time of the script:** (0 minutes 1.376 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_02_slice_selective_excitation.py:

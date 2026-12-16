@@ -8,14 +8,6 @@
 
 
 
-.. rubric:: Methods
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~AcousticResponse.count
-   ~AcousticResponse.index
 
 
 
@@ -29,3 +21,6 @@
    ~AcousticResponse.transfer
 
 
+
+.. minigallery:: pypulseqpp.safety.AcousticResponse
+   :add-heading: Examples using ``AcousticResponse``

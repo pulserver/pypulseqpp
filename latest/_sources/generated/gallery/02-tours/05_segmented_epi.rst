@@ -29,15 +29,21 @@ of the matrix over several excitations (shots). Each shot acquires an
 interleaved subset of the lines, with a phase-encode blip between its echoes,
 so a shot has a shorter echo train.
 
-In this Tour you build the blips and the shots, check from the k-space
-analysis that the shots together cover every line once, and compute how the
+The Tour builds the blips and the shots, checks from the k-space
+analysis that the shots together cover every line once, and computes how the
 bandwidth per pixel along the phase-encode direction and the displacement of
 an off-resonant voxel change with the number of shots, against the scan time.
+
+**Learning objectives**
+
+- Divide the phase-encode lines of an EPI readout over several shots.
+- Check from the k-space analysis that the shots cover every line once.
+- Relate the number of shots to the phase-encode bandwidth per pixel, the off-resonance shift and the scan time.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`,
 and the :doc:`echo planar imaging Tour </generated/gallery/02-tours/03_epi>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-31
+.. GENERATED FROM PYTHON SOURCE LINES 27-37
 
 
 
@@ -46,7 +52,7 @@ and the :doc:`echo planar imaging Tour </generated/gallery/02-tours/03_epi>`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-40
+.. GENERATED FROM PYTHON SOURCE LINES 38-46
 
 Phase-encoding blips
 --------------------
@@ -57,7 +63,7 @@ there are shots, so that the shots interleave and together cover every line.
 of view rather than an area, and solves the shortest gradient that delivers
 it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-100
+.. GENERATED FROM PYTHON SOURCE LINES 46-106
 
 .. code-block:: Python
 
@@ -134,7 +140,7 @@ it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-109
+.. GENERATED FROM PYTHON SOURCE LINES 107-115
 
 Shot structure
 --------------
@@ -145,7 +151,7 @@ other axis, so the echo spacing remains equal to the duration of one readout
 gradient. The phase-encode prewinder of each shot moves the k-space position
 to the first line of that shot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-156
+.. GENERATED FROM PYTHON SOURCE LINES 115-162
 
 .. code-block:: Python
 
@@ -214,7 +220,7 @@ to the first line of that shot.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-162
+.. GENERATED FROM PYTHON SOURCE LINES 163-168
 
 Interleaved k-space raster
 --------------------------
@@ -222,7 +228,7 @@ Interleaved k-space raster
 Each excitation contributes every fourth line, and the four together cover
 the matrix, each line once.
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-174
+.. GENERATED FROM PYTHON SOURCE LINES 168-180
 
 .. code-block:: Python
 
@@ -256,7 +262,7 @@ the matrix, each line once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 175-192
+.. GENERATED FROM PYTHON SOURCE LINES 181-198
 
 Distortion against shot count
 -----------------------------
@@ -276,7 +282,7 @@ with :math:`S` shots, :math:`N` lines and an echo spacing
 the number of echoes in a shot, which is why an echo planar image is
 distorted along the phase-encode direction and not along the readout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-267
+.. GENERATED FROM PYTHON SOURCE LINES 198-273
 
 .. code-block:: Python
 
@@ -325,7 +331,7 @@ distorted along the phase-encode direction and not along the readout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 268-299
+.. GENERATED FROM PYTHON SOURCE LINES 274-305
 
 Displacement and echo train fall as the reciprocal of the shot count, and the
 scan time rises in proportion to it, so the segmentation is a straight
@@ -343,7 +349,7 @@ image acquired in one shot is distorted whatever is done to it afterwards.
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -362,7 +368,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.287 seconds)
+   **Total running time of the script:** (0 minutes 0.395 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_05_segmented_epi.py:

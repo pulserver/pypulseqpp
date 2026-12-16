@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -530,8 +533,7 @@
 <span class="sd">        Slew-rate limit (Hz/m/s), resolved the same way.</span>
 <span class="sd">    detect_rf_use : bool, default=False</span>
 <span class="sd">        Assign a use to each RF event without one, as</span>
-<span class="sd">        :meth:`~pypulseqpp.Sequence.detect_rf_use` does. Files before revision</span>
-<span class="sd">        1.5.0 record no use.</span>
+<span class="sd">        :meth:`~pypulseqpp.Sequence.detect_rf_use` does.</span>
 <span class="sd">    remove_duplicates : bool, default=True</span>
 <span class="sd">        Collapse identical library rows after reading.</span>
 <span class="sd">    verify : bool, default=False</span>
@@ -557,6 +559,10 @@
 <span class="sd">    --------</span>
 <span class="sd">    write : The other direction.</span>
 <span class="sd">    pypulseqpp.Sequence.read : Read into an existing sequence, keeping its system.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``detect_rf_use``: files before revision 1.5.0 record no use.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -625,7 +631,7 @@
 <span class="w">    </span><span class="sd">"""Read a sequence file and every file its ``NextSequence`` definitions name, in play order.</span>
 
 <span class="sd">    A ``NextSequence`` name is relative to the directory of the file naming</span>
-<span class="sd">    it, as :func:`pypulseqpp.sequences.write` writes a scan with prescans.</span>
+<span class="sd">    it, as :func:`write` writes a scan with prescans.</span>
 <span class="sd">    Each file is read by :func:`read`.</span>
 
 <span class="sd">    Parameters</span>
@@ -694,6 +700,16 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_chain_paths</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">_pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">chain</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">_pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">]:</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="k">if</span> <span class="n">chain</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">seq</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span><span class="p">(</span><span class="s1">'Name'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">while</span> <span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.seq"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.seq"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">paths</span>
+
+
 <div class="viewcode-block" id="write">
 <a class="viewcode-back" href="../../generated/pypulseqpp.io.write.html#pypulseqpp.io.write">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span>
@@ -704,15 +720,27 @@
     <span class="n">create_signature</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">remove_duplicates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">check_timing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Write a sequence as a Pulseq text or binary file.</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Write a sequence, or a chain of sequences, as Pulseq files.</span>
+
+<span class="sd">    One sequence is written at ``file_path``. A chain is a list of sequences</span>
+<span class="sd">    played in order, prescans first and the main sequence last, as a sequence</span>
+<span class="sd">    function returns it: the first is written at ``file_path`` and each later</span>
+<span class="sd">    one beside it as ``&lt;stem&gt;_&lt;Name&gt;.seq``, where ``&lt;Name&gt;`` is the sequence's</span>
+<span class="sd">    ``Name`` definition, or its position in the chain, counted from 0 at the</span>
+<span class="sd">    first, when it has none. A later file whose name an earlier file has taken</span>
+<span class="sd">    is written as ``&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq``, so every sequence has a</span>
+<span class="sd">    file of its own. Each file but the last records the next file's name as</span>
+<span class="sd">    its ``NextSequence`` definition, so an interpreter plays the chain as one</span>
+<span class="sd">    scan while every file stays one repeating unit. The definition is recorded</span>
+<span class="sd">    in the file and not on the sequence.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    seq : pypulseqpp.Sequence</span>
-<span class="sd">        Sequence to write; not modified.</span>
+<span class="sd">    seq : pypulseqpp.Sequence or list of pypulseqpp.Sequence</span>
+<span class="sd">        Sequence or chain to write; not modified.</span>
 <span class="sd">    file_path : str | os.PathLike[str]</span>
-<span class="sd">        Destination path.</span>
+<span class="sd">        Destination path of the first file.</span>
 <span class="sd">    binary : bool, default=False</span>
 <span class="sd">        Write the binary form instead of text. The binary writer runs no</span>
 <span class="sd">        timing check.</span>
@@ -726,39 +754,52 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    str or None</span>
-<span class="sd">        The text signature, or None for binary, whose signature is in the</span>
-<span class="sd">        file rather than returned.</span>
+<span class="sd">    list of str</span>
+<span class="sd">        The written paths, in play order.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    read : The other direction.</span>
-<span class="sd">    pypulseqpp.Sequence.write : The text writer this calls.</span>
-<span class="sd">    pypulseqpp.Sequence.write_binary : The binary writer this calls.</span>
+<span class="sd">    read_chain : Read the files of a chain in play order.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import pathlib, tempfile</span>
 <span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
 <span class="sd">    &gt;&gt;&gt; directory = pathlib.Path(tempfile.mkdtemp())</span>
-<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(pp.Opts())</span>
-<span class="sd">    &gt;&gt;&gt; seq.add_block(pp.make_trapezoid("x", area=1000, duration=2e-3))</span>
-<span class="sd">    1</span>
-<span class="sd">    &gt;&gt;&gt; isinstance(pp.io.write(seq, directory / "gre.seq"), str)</span>
-<span class="sd">    True</span>
-<span class="sd">    &gt;&gt;&gt; pp.io.write(seq, directory / "gre.bin", binary=True) is None</span>
-<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; def one_delay(name):</span>
+<span class="sd">    ...     seq = pp.Sequence(pp.Opts())</span>
+<span class="sd">    ...     seq.add_block(pp.make_delay(1e-3))</span>
+<span class="sd">    ...     seq.set_definition("Name", name)</span>
+<span class="sd">    ...     return seq</span>
+<span class="sd">    &gt;&gt;&gt; [pathlib.Path(path).name for path in pp.io.write(one_delay("scan"), directory / "gre.seq")]</span>
+<span class="sd">    ['gre.seq']</span>
+<span class="sd">    &gt;&gt;&gt; written = pp.io.write(</span>
+<span class="sd">    ...     [one_delay("calibration"), one_delay("scan")], directory / "scan.seq"</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; [pathlib.Path(path).name for path in written]</span>
+<span class="sd">    ['scan.seq', 'scan_scan.seq']</span>
+<span class="sd">    &gt;&gt;&gt; [str(path.name) for path, _ in pp.io.read_chain(written[0])]</span>
+<span class="sd">    ['scan.seq', 'scan_scan.seq']</span>
 <span class="sd">    """</span>
-    <span class="n">written</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">remove_duplicates</span><span class="p">()</span> <span class="k">if</span> <span class="n">remove_duplicates</span> <span class="k">else</span> <span class="n">seq</span>
-    <span class="k">if</span> <span class="n">binary</span><span class="p">:</span>
-        <span class="n">written</span><span class="o">.</span><span class="n">write_binary</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">file_path</span><span class="p">),</span> <span class="n">create_signature</span><span class="o">=</span><span class="n">create_signature</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">written</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">file_path</span><span class="p">),</span>
-        <span class="n">create_signature</span><span class="o">=</span><span class="n">create_signature</span><span class="p">,</span>
-        <span class="n">remove_duplicates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">check_timing</span><span class="o">=</span><span class="n">check_timing</span><span class="p">,</span>
-    <span class="p">)</span></div>
+    <span class="n">chain</span> <span class="o">=</span> <span class="p">[</span><span class="n">seq</span><span class="p">]</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="s2">"write"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="n">_chain_paths</span><span class="p">(</span><span class="n">_pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">),</span> <span class="n">chain</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">paths</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+        <span class="n">written</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">one</span><span class="o">.</span><span class="n">remove_duplicates</span><span class="p">()</span> <span class="k">if</span> <span class="n">remove_duplicates</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">one</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">chain</span><span class="p">):</span>
+            <span class="n">written</span><span class="o">.</span><span class="n">set_definition</span><span class="p">(</span><span class="s2">"NextSequence"</span><span class="p">,</span> <span class="n">paths</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">binary</span><span class="p">:</span>
+            <span class="n">written</span><span class="o">.</span><span class="n">write_binary</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="n">create_signature</span><span class="o">=</span><span class="n">create_signature</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">written</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">target</span><span class="p">),</span>
+                <span class="n">create_signature</span><span class="o">=</span><span class="n">create_signature</span><span class="p">,</span>
+                <span class="n">remove_duplicates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">check_timing</span><span class="o">=</span><span class="n">check_timing</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">]</span></div>
 
 </pre></div>
 

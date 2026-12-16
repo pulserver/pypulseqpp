@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -483,9 +486,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    b1_hz : array_like</span>
-<span class="sd">        Complex transverse field per step, in Hz: ``(T,)`` shared by every</span>
-<span class="sd">        position, or ``(P, T)`` per position (e.g. pTx channels summed</span>
-<span class="sd">        through their B1 maps).</span>
+<span class="sd">        Complex transverse field per step, in Hz: ``(T,)`` shared by every position, or</span>
+<span class="sd">        ``(P, T)`` per position (e.g. pTx channels summed through their B1 maps).</span>
 <span class="sd">    bz_hz : array_like</span>
 <span class="sd">        Longitudinal field, in Hz: ``(P, T)``, or ``(P, 1)`` held throughout.</span>
 <span class="sd">        Its rows define the positions.</span>
@@ -564,21 +566,14 @@
 <span class="sd">        The RF event. Its ``freq_ppm`` and ``phase_ppm`` are converted with</span>
 <span class="sd">        the default system's gamma and B0, with a warning.</span>
 <span class="sd">    rephase_factor : float, default=None</span>
-<span class="sd">        Free precession after the pulse, as a signed fraction of its</span>
-<span class="sd">        duration. Defaults to zero when ``rf.use == "refocusing"`` and to</span>
-<span class="sd">        ``-(shape_dur - center) / shape_dur``, the slice-select rephaser,</span>
-<span class="sd">        otherwise.</span>
+<span class="sd">        Free precession after the pulse, as a signed fraction of its duration.</span>
 <span class="sd">    prephase_factor : float, default=0.0</span>
 <span class="sd">        Free precession before the pulse, as a signed fraction of its</span>
 <span class="sd">        duration.</span>
 <span class="sd">    df : float, default=1.0</span>
-<span class="sd">        Frequency resolution (Hz) of the unwidened axis: the axis holds</span>
-<span class="sd">        ``round(bandwidth / df)`` points, so their spacing is about</span>
-<span class="sd">        ``bandwidth_multiplier * df``.</span>
+<span class="sd">        Frequency resolution (Hz) of the unwidened axis.</span>
 <span class="sd">    bandwidth_multiplier : float, default=4.0</span>
-<span class="sd">        Width of the frequency axis, in bandwidths. The bandwidth is</span>
-<span class="sd">        :func:`calc_rf_bandwidth` at half maximum plus ``|freq_offset|``;</span>
-<span class="sd">        the axis is centred on ``freq_offset``.</span>
+<span class="sd">        Width of the frequency axis, in bandwidths.</span>
 <span class="sd">    dt : float, default=None</span>
 <span class="sd">        Simulation raster, in s. Chosen from the bandwidth when omitted.</span>
 
@@ -601,6 +596,18 @@
 <span class="sd">    UserWarning</span>
 <span class="sd">        If the pulse carries a ppm offset, which is read against the gamma</span>
 <span class="sd">        and B0 of the default system.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    ``rephase_factor``: defaults to zero when ``rf.use == "refocusing"`` and to</span>
+<span class="sd">    ``-(shape_dur - center) / shape_dur``, the slice-select rephaser, otherwise.</span>
+
+<span class="sd">    ``bandwidth_multiplier``: the bandwidth is :func:`calc_rf_bandwidth` at half maximum</span>
+<span class="sd">    plus ``|freq_offset|``; the axis is centred on ``freq_offset``.</span>
+
+<span class="sd">    ``df``: the axis holds ``round(bandwidth / df)`` points, so their spacing is about</span>
+<span class="sd">    ``bandwidth_multiplier * df``.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

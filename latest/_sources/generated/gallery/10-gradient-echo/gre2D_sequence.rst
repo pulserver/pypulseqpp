@@ -29,7 +29,14 @@ residual transverse magnetisation. TR and flip angle primarily determine T1
 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+**Learning objectives**
+
+- Design a fully sampled 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it in-plane with a calibration region (``ry``).
+
+.. GENERATED FROM PYTHON SOURCE LINES 20-28
 
 
 
@@ -38,14 +45,14 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
+.. GENERATED FROM PYTHON SOURCE LINES 29-33
 
 Fully sampled acquisition
 -------------------------
 
 Every phase-encode line of one slice is acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-37
+.. GENERATED FROM PYTHON SOURCE LINES 33-44
 
 .. code-block:: Python
 
@@ -69,17 +76,17 @@ Every phase-encode line of one slice is acquired.
  .. code-block:: none
 
     960 blocks, 1.83 s
-    TE 4.02 ms, TR 9.54 ms
+    TE 4.02 ms, TR 9.52 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 45-47
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-43
+.. GENERATED FROM PYTHON SOURCE LINES 47-50
 
 .. code-block:: Python
 
@@ -98,7 +105,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-49
+.. GENERATED FROM PYTHON SOURCE LINES 51-56
 
 Sampling order
 --------------
@@ -106,7 +113,7 @@ Sampling order
 The acquisition order places central k-space near the temporal midpoint of
 the scan. Colour encodes repetition index.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-52
+.. GENERATED FROM PYTHON SOURCE LINES 56-59
 
 .. code-block:: Python
 
@@ -125,7 +132,7 @@ the scan. Colour encodes repetition index.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-59
+.. GENERATED FROM PYTHON SOURCE LINES 60-66
 
 In-plane acceleration
 ---------------------
@@ -134,7 +141,7 @@ In-plane acceleration
 calibration region at the centre of k-space, from which a parallel-imaging
 reconstruction estimates the coil sensitivities.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-73
+.. GENERATED FROM PYTHON SOURCE LINES 66-80
 
 .. code-block:: Python
 
@@ -159,7 +166,7 @@ reconstruction estimates the coil sensitivities.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-76
+.. GENERATED FROM PYTHON SOURCE LINES 81-83
 
 .. code-block:: Python
 
@@ -180,7 +187,7 @@ reconstruction estimates the coil sensitivities.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.106 seconds)
+   **Total running time of the script:** (0 minutes 1.506 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre2D_sequence.py:

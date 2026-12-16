@@ -20,7 +20,8 @@ monitoring are separate.
 
 - Check gradient amplitude, slew rate and continuity on the played
   (rotated) waveforms.
-- Compute the peripheral nerve stimulation response, and see where it peaks.
+- Compute the peripheral nerve stimulation response, see where it peaks, and
+  bring it under the threshold through ``system``.
 - Compare the gradient spectrum with the coil's forbidden bands.
 - Estimate SAR with a set of virtual observation points.
 
@@ -35,8 +36,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-from pypulseqpp.plot._style import MUTED, SERIES
+from figure_style import MUTED, SERIES
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 warnings.filterwarnings("ignore", message="Specified RF delay")
@@ -54,33 +54,26 @@ def summary(rows):
 # Test sequence
 # -------------
 #
-# pypulseqpp ships a complete version of the MPRAGE you built in lesson 6,
-# :doc:`mprage_stack_of_stars3D </generated/gallery/12-mprage/mprage_stack_of_stars3D_sequence>`.
-# You call it with your scanner and your protocol: 220 mm and 128 in-plane,
-# 16 partitions over 80 mm, one inversion every 2.5 s. ``ry=3`` plays every
-# third spoke of the 202 a fully sampled plane needs, so 68 per inversion, as
-# in lesson 6. How a shipped sequence takes its protocol is the subject of the
-# next lesson.
+# The MPRAGE you built in lesson 6 is the shipped
+# :func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence`. You call it
+# with your scanner and your protocol: 220 mm and 128 in-plane, 16 partitions
+# over 80 mm, 9 degrees, TI 900 ms, one inversion every 3 s. ``ry=3`` plays
+# every third spoke of the 202 a fully sampled plane needs, which keeps the
+# checks below quick. How a shipped sequence takes its protocol is the
+# subject of the next lesson.
 import pypulseqpp as pp
 from pypulseqpp import safety, sequences
 
-system = pp.Opts(
-    max_grad=32.0,
-    grad_unit="mT/m",
-    max_slew=130.0,
-    slew_unit="T/m/s",
-    rf_dead_time=100e-6,
-    rf_ringdown_time=20e-6,
-    adc_dead_time=10e-6,
-)
+system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
 protocol = {
     "fov": 220e-3,
     "n": 128,
     "fov_z": 80e-3,
     "n_z": 16,
     "ry": 3,
-    "tr": 2.5,
-    "flip_angle_deg": 8.0,
+    "ti": 0.9,
+    "tr": 3.0,
+    "flip_angle_deg": 9.0,
     "n_dummy": 0,
 }
 seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
@@ -134,6 +127,23 @@ print(
 )
 
 # %%
+# Your MPRAGE goes just over the threshold. The peak is in the first
+# partition, where the partition rewinder at the edge of k-space runs into
+# the spoiler of opposite sign: the strongest switch of the scan, on z.
+#
+# The fix belongs in ``system``: lower the slew-rate ceiling, design the
+# sequence again, and check again. Every factory now ramps more slowly, and
+# the scan time does not change, because the recovery delay absorbs the few
+# microseconds each spoke gains.
+system = pp.cap_system(system, max_slew=150.0)
+seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
+pns_ok, pns = safety.check_pns(seq, model, trace=True)
+print(
+    f"peak {pns.peak.value:.2f} of threshold at {pns.peak.time:.3f} s, "
+    f"scan time {seq.duration()[0]:.1f} s"
+)
+
+# %%
 # With ``trace=True`` the check also returns the response over time, so you
 # can see where the peak comes from. The figure shows the spokes around it.
 
@@ -163,8 +173,9 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The response peaks on the gradient ramps, where
-# the slew rate is highest. Your MPRAGE stays below the threshold.
+# The response peaks on the gradient ramps, where the slew rate is highest,
+# and now stays below the threshold. The rest of the lesson checks this
+# design.
 #
 # Mechanical resonance
 # --------------------
@@ -234,7 +245,7 @@ plt.show()
 # absorption rate, in W/kg. The check uses *virtual observation points*
 # (VOPs), a compressed model of the local SAR of a coil, and averages the
 # power over the sequence's repeating unit. The inversion pulse dominates it:
-# 10 ms of adiabatic sweep, against the 8 degree excitations.
+# 10 ms of adiabatic sweep, against the 9 degree excitations.
 #
 # :func:`~pypulseqpp.safety.example_vops` is a **synthetic** model: it has the
 # shape of a real one, and its numbers mean nothing about any coil or any
@@ -257,6 +268,10 @@ print(
 # -------------
 
 # sphinx_gallery_start_ignore
+ok, errors = seq.check_timing()
+grad_ok, grad = safety.check_max_grad(seq)
+slew_ok, slew = safety.check_max_slew(seq)
+cont_ok, cont = safety.check_grad_continuity(seq)
 summary(
     [
         ("timing", ok, f"{len(errors)} errors"),
@@ -285,10 +300,12 @@ summary(
 # .. code-block:: text
 #
 #    Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
-#    128 matrix, 16 partitions over 80 mm, ry=3, TR 2.5 s, 8 degrees) for a
-#    32 mT/m, 130 T/m/s scanner: check_timing, check_max_grad,
+#    128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
+#    degrees) on pp.Opts() capped at 80 mT/m and 200 T/m/s: check_timing,
+#    check_max_grad,
 #    check_max_slew, check_grad_continuity, check_pns with a chronaxie model
-#    (334 us, 23.4 T/s, 0.333), check_mech_resonance against 550-650 Hz at
+#    (334 us, 23.4 T/s, 0.333), lowering max_slew to 150 T/m/s and
+#    designing again when it fails, check_mech_resonance against 550-650 Hz at
 #    6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
 #    example_vops. Plot the gradient spectrum against the bands, and print
 #    every verdict.

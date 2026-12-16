@@ -28,7 +28,14 @@ residual transverse coherence before the next TR. The echo train samples T2*
 decay while TR and flip angle determine the T1 weighting. Multi-echo GRE is
 used for T2*/R2* mapping, susceptibility mapping, and structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a four-echo 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Lengthen the echo train.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ used for T2*/R2* mapping, susceptibility mapping, and structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Four-echo train
 ---------------
@@ -45,7 +52,7 @@ Four-echo train
 Four echoes after each excitation, with readout gradients of alternating
 polarity.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 33-43
 
 .. code-block:: Python
 
@@ -73,12 +80,12 @@ polarity.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 44-46
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 46-49
 
 .. code-block:: Python
 
@@ -97,7 +104,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-48
+.. GENERATED FROM PYTHON SOURCE LINES 50-55
 
 Sampling order
 --------------
@@ -105,7 +112,7 @@ Sampling order
 Colour encodes acquisition order. The echoes of one excitation sample the
 same phase-encode line.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 55-58
 
 .. code-block:: Python
 
@@ -124,7 +131,7 @@ same phase-encode line.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-57
+.. GENERATED FROM PYTHON SOURCE LINES 59-64
 
 A longer echo train
 -------------------
@@ -132,7 +139,7 @@ A longer echo train
 Additional echoes extend the sampled decay curve and increase the minimum
 repetition time and final echo time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-71
+.. GENERATED FROM PYTHON SOURCE LINES 64-78
 
 .. code-block:: Python
 
@@ -157,7 +164,7 @@ repetition time and final echo time.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-74
+.. GENERATED FROM PYTHON SOURCE LINES 79-81
 
 .. code-block:: Python
 
@@ -178,7 +185,7 @@ repetition time and final echo time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 14.050 seconds)
+   **Total running time of the script:** (0 minutes 18.865 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho2D_sequence.py:

@@ -8,6 +8,13 @@ followed by a radial spoke through k-space centre. Spoilers suppress unwanted
 coherence before the next TR. TE controls T2 weighting and TR controls
 longitudinal recovery. Radial spin echo supports motion-robust structural
 imaging.
+
+**Learning objectives**
+
+- Design a radial spin echo with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
 """
 
 # sphinx_gallery_start_ignore

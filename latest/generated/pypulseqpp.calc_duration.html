@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -503,6 +506,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.calc_duration"><code class="docutils literal notranslate"><span class="pre">calc_duration()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-calc-duration">Examples using <code class="docutils literal notranslate"><span class="pre">calc_duration</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -519,16 +523,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.calc_duration">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">calc_duration</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseq/calc_duration.html#calc_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.calc_duration" title="Link to this definition">#</a></dt>
-<dd><p>Calculate the duration of an event or block.
-The duration of an event is the
-time taken by the actual event itself plus its delay.
-If multiple events are provided, the calculated duration is for a block
-comprised of these events, which is given by the maximum duration of the events.</p>
-<p>Although it is possible to provide events that can’t be actually be combined into a block
-(e.g. multiple events of the same type), the result is still the maximum duration of all events.</p>
+<dd><p>Calculate the duration of one or more events (or an event block).</p>
+<p>The duration of a single event is defined as the time taken by the event itself plus its delay.
+If multiple events are provided, the returned duration is the maximum of the individual event
+durations (i.e. the duration of a block comprised of those events).</p>
+<p><cite>None</cite> inputs are ignored, which allows optional events to be passed without an explicit
+conditional.</p>
+<p>If no non-None inputs are provided, returns 0.0.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>args</strong> (<em>SimpleNamespace</em>) – Block or events.</p>
+<dd class="field-odd"><p><strong>args</strong> (<em>Union</em><em>[</em><em>SimpleNamespace</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>None</em><em>]</em>) – One or more events, a block (i.e. an object with event attributes such as <cite>rf</cite>), label
+events represented as a <cite>dict</cite>, an explicit block duration (<cite>float</cite>/<cite>int</cite>), or <cite>None</cite>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>duration</strong> – Maximum duration of <cite>args</cite>.</p>
@@ -540,8 +545,60 @@ comprised of these events, which is given by the maximum duration of the events.
 <p class="rubric">Notes</p>
 <p>This is PyPulseq’s function. Events go in as the namespaces it
 expects and come back with their fields in slots.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gx</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">gx</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="mf">2e-3</span><span class="p">)),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">0.002</span>
+</pre></div>
+</div>
 </dd></dl>
 
+<section id="examples-using-calc-duration">
+<h2>Examples using <code class="docutils literal notranslate"><span class="pre">calc_duration</span></code><a class="headerlink" href="#examples-using-calc-duration" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
+  <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo."><img alt="" src="../_images/sphx_glr_02_echo_and_repetition_time_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Echo and repetition time</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes."><img alt="" src="../_images/sphx_glr_03_spoiling_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a></p>
+  <div class="sphx-glr-thumbnail-title">3. Spoiling</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a></p>
+  <div class="sphx-glr-thumbnail-title">4. Labels and metadata</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion pulse flips the longitudinal magnetisation; while it recovers, at a speed set by each tissue&#x27;s T1, a fast train of gradient echoes reads it out; then the magnetisation recovers before the next inversion. White and grey matter recover at different speeds, and the train catches them while they differ."><img alt="" src="../_images/sphx_glr_06_radial_mprage_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/06_radial_mprage.html"><span class="doc">6. Radial MPRAGE</span></a></p>
+  <div class="sphx-glr-thumbnail-title">6. Radial MPRAGE</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a></p>
+  <div class="sphx-glr-thumbnail-title">8. Sequence functions</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
+<p><a class="reference internal" href="gallery/01-course/10_custom_sequence_module.html"><span class="doc">10. Custom sequence module</span></a></p>
+  <div class="sphx-glr-thumbnail-title">10. Custom sequence module</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The simplest acquirable signal is the free induction decay (FID): a pulse tips the magnetisation into the transverse plane and the receiver records what the precessing magnetisation emits. This Tour builds that sequence, checks the flip angle of its pulses with a Bloch simulation, and then adds a refocusing pulse and a pair of crusher gradients so that the acquisition is centred on a spin echo at the prescribed echo time."><img alt="" src="../_images/sphx_glr_01_fid_and_spin_echo_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/01_fid_and_spin_echo.html"><span class="doc">FID and spin echo</span></a></p>
+  <div class="sphx-glr-thumbnail-title">FID and spin echo</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A gradient echo acquires one k-space line per excitation. Echo planar imaging (EPI) acquires the whole matrix after a single excitation. This Tour first follows the readout gradient with further readout gradients of alternating polarity, each forming an echo, and then adds a phase-encode blip between the echoes so that each echo acquires a different line."><img alt="" src="../_images/sphx_glr_03_epi_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/03_epi.html"><span class="doc">Echo planar imaging</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Echo planar imaging</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A multi-echo gradient echo follows the first readout gradient with further readout gradients of alternating polarity, each with its own ADC event. Each gradient traverses the same k-space line, in the opposite direction to the one before it, so the train forms one echo per gradient and needs no rewinder between them. The echoes sample the line at increasing echo times, which is what allows T_2^* to be mapped from a single repetition."><img alt="" src="../_images/sphx_glr_04_multi_echo_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/04_multi_echo.html"><span class="doc">Multi-echo gradient echo</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Multi-echo gradient echo</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A single-shot echo planar readout acquires the whole matrix after one excitation, and its long echo train distorts the image along the phase-encode direction. A segmented readout divides the phase-encode lines of the matrix over several excitations (shots). Each shot acquires an interleaved subset of the lines, with a phase-encode blip between its echoes, so a shot has a shorter echo train."><img alt="" src="../_images/sphx_glr_05_segmented_epi_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/05_segmented_epi.html"><span class="doc">Segmented echo planar imaging</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Segmented echo planar imaging</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. This Tour writes a Cartesian readout module that samples through the ramps, compares its duration with the flat-top design at the same resolution, and measures the sample spacing along the line from the k-space analysis."><img alt="" src="../_images/sphx_glr_07_ramp_sampled_readout_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html"><span class="doc">Ramp-sampled readout</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Ramp-sampled readout</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="At 7 T the RF wavelength in tissue is comparable to the head, and a single transmit mode leaves a bright centre and dark periphery. A parallel-transmit (pTx) array drives each channel with its own weight (static RF shimming) or its own waveform (dynamic pTx). This Tour shims an illustrative eight-channel array, designs a spokes pulse, and then designs two gradient shapes that the trapezoid of the course cannot: the shortest lobe that starts from a non-zero amplitude, and the wave-CAIPI corkscrew."><img alt="" src="../_images/sphx_glr_13_ptx_and_gradient_tools_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html"><span class="doc">Parallel transmit and gradient tools</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Parallel transmit and gradient tools</div>
+</div></div></section>
 </section>
 
 
@@ -574,6 +631,7 @@ expects and come back with their fields in slots.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.calc_duration"><code class="docutils literal notranslate"><span class="pre">calc_duration()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-calc-duration">Examples using <code class="docutils literal notranslate"><span class="pre">calc_duration</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -35,18 +35,24 @@ A twisting radial line [JNM92]_ departs from the spoke beyond that radius and
 accumulates azimuth with radius, so that the perpendicular distance between
 neighbouring interleaves stays at the Nyquist spacing.
 
-In this Tour you state one interleaf as a path in k-space, let the
+This Tour states one interleaf as a path in k-space, lets the
 time-optimal solver turn it into a gradient waveform under the amplitude and
-slew limits, and wrap it in a readout module. You compare its readout
+slew limits, and wraps it in a readout module. It compares its readout
 duration with that of a constant-density spiral of the same coverage, and
-rotate the solved interleaf once per shot in a scan loop.
+rotates the solved interleaf once per shot in a scan loop.
+
+**Learning objectives**
+
+- State an interleaf as a k-space path and turn it into a gradient with the time-optimal solver.
+- Keep the spacing between interleaves at the Nyquist limit beyond the transition radius.
+- Compare the twisted readout with a straight spoke.
 
 **Prerequisites:** lessons 5 and 10 of the :doc:`course </examples/course>`.
 
 The module interface, and the events a module publishes, are described in
 :doc:`/explanations/sequence-modules`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-41
+.. GENERATED FROM PYTHON SOURCE LINES 38-47
 
 k-space path
 ------------
@@ -58,7 +64,7 @@ limits and builds the gradient events, the acquisition window and the
 rewinder back to k = 0. Along the radius, the azimuth advances by the amount
 that keeps neighbouring interleaves one Nyquist spacing apart.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-63
+.. GENERATED FROM PYTHON SOURCE LINES 47-69
 
 .. code-block:: Python
 
@@ -91,7 +97,7 @@ that keeps neighbouring interleaves one Nyquist spacing apart.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-72
+.. GENERATED FROM PYTHON SOURCE LINES 70-78
 
 Interleaf
 ---------
@@ -102,7 +108,7 @@ time-optimal duration is not known until the path is solved, so it is solved
 once with two samples to measure that duration, and once more with the number
 of samples the duration holds at the requested rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-93
+.. GENERATED FROM PYTHON SOURCE LINES 78-99
 
 .. code-block:: Python
 
@@ -134,7 +140,7 @@ of samples the duration holds at the requested rate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-103
+.. GENERATED FROM PYTHON SOURCE LINES 100-109
 
 Readout module
 --------------
@@ -146,7 +152,7 @@ the spoiler. A family that designs its own interleaf subclasses it, builds
 the trajectory in ``init_module`` and forwards the rest, which is how the
 shipped spiral and rosette readouts are written.
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-144
+.. GENERATED FROM PYTHON SOURCE LINES 109-150
 
 .. code-block:: Python
 
@@ -198,7 +204,7 @@ shipped spiral and rosette readouts are written.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-152
+.. GENERATED FROM PYTHON SOURCE LINES 151-158
 
 Readout duration against a spiral
 ---------------------------------
@@ -208,7 +214,7 @@ same field of view at the same resolution with a longer readout: the
 twisting interleaf crosses the centre of k-space radially, where the spiral
 has to wind through it at the Nyquist pitch.
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-180
+.. GENERATED FROM PYTHON SOURCE LINES 158-186
 
 .. code-block:: Python
 
@@ -255,12 +261,12 @@ has to wind through it at the Nyquist pitch.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-183
+.. GENERATED FROM PYTHON SOURCE LINES 187-189
 
 Repetition
 ----------
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-210
+.. GENERATED FROM PYTHON SOURCE LINES 189-216
 
 .. code-block:: Python
 
@@ -305,12 +311,12 @@ Repetition
  .. code-block:: none
 
     events: adc, gx, gy, gz, gz_reph, gz_spoil, rf
-    TE 2.080 ms over a 30.380 ms repetition
+    TE 2.080 ms over a 30.360 ms repetition
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-217
+.. GENERATED FROM PYTHON SOURCE LINES 217-223
 
 Scan loop
 ---------
@@ -319,7 +325,7 @@ One solved interleaf is turned per shot by a rotation extension, which the
 loop adds to every block that drives an in-plane gradient. The interleaf is
 designed once and stored once; only the rotation changes from shot to shot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 217-235
+.. GENERATED FROM PYTHON SOURCE LINES 223-241
 
 .. code-block:: Python
 
@@ -349,16 +355,16 @@ designed once and stored once; only the rotation changes from shot to shot.
 
  .. code-block:: none
 
-    48 blocks, 486.1 ms, timing True
+    48 blocks, 485.8 ms, timing True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 236-237
+.. GENERATED FROM PYTHON SOURCE LINES 242-243
 
 The interleaves the loop acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-240
+.. GENERATED FROM PYTHON SOURCE LINES 243-246
 
 .. code-block:: Python
 
@@ -377,7 +383,7 @@ The interleaves the loop acquired.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 241-248
+.. GENERATED FROM PYTHON SOURCE LINES 247-254
 
 References
 ----------
@@ -387,12 +393,12 @@ References
    *Magnetic Resonance in Medicine*. 1992;28(2):251-263.
    https://doi.org/10.1002/mrm.1910280209
 
-.. GENERATED FROM PYTHON SOURCE LINES 250-269
+.. GENERATED FROM PYTHON SOURCE LINES 256-275
 
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -412,7 +418,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.167 seconds)
+   **Total running time of the script:** (0 minutes 0.236 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_08_twisting_radial_readout.py:

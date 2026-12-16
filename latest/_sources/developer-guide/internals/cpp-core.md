@@ -1,7 +1,7 @@
 # C++ core internals
 
 The rules the native sequence store keeps and the binding conventions that
-preserve its cost. The concepts are in {doc}`../../explanations/cpp-core`.
+preserve its cost. Concepts: {doc}`../../explanations/cpp-core`.
 
 ## Language, layout and performance
 
@@ -24,10 +24,8 @@ preserve its cost. The concepts are in {doc}`../../explanations/cpp-core`.
 
 ## Block-table snapshots
 
-Block-table arrays are copy-on-write snapshots. A view owns a share of the
-buffer it points into; the sequence copies the buffer before writing to it
-while a view is out. A view therefore never observes a later write, stays valid
-when the table grows and survives destruction of the sequence. The
+Block-table arrays are copy-on-write snapshots: a view owns a share of its
+buffer, and a write copies the buffer first while a view is out. The
 capacity-based fast-path ownership check is preserved. The `block_events` view
 exposes the six columns the file carries as a strided view, leaving the
 rotation column out.
@@ -35,9 +33,8 @@ rotation column out.
 ## Derived analysis and the revision counter
 
 Every native mutation increments a core edit counter (`Sequence` revision) that
-never decreases and is unrelated to the file-format revision. Derived analysis
-records the counter it was computed at; the Python cache guard is one
-comparison of counters, not a per-block Python attribute update. Compatibility
+never decreases and is unrelated to the file-format revision. The Python cache
+guard is one comparison of counters, not a per-block Python attribute update. Compatibility
 flags such as `use_block_cache` do not control these caches or the native shape
 registrations, and decoded blocks are not cached.
 

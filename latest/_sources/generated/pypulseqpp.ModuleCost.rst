@@ -8,14 +8,6 @@
 
 
 
-.. rubric:: Methods
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~ModuleCost.count
-   ~ModuleCost.index
 
 
 

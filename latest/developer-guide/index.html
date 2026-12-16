@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -65,7 +65,7 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/latest/developer-guide/index.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Installation" href="installation.html" />
+    <link rel="next" title="Documentation" href="documentation.html" />
     <link rel="prev" title="PyPulseq compatibility" href="../user-guide/from-pypulseq.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -197,13 +197,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -219,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -481,7 +484,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -497,6 +502,25 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-install">Development install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repo-structure">Repo structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linting">Linting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-convention">Naming convention</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#docstrings">Docstrings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-the-documentation">Building the Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-new-examples">Adding new Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiled-extension">Compiled extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pull-requests">Pull requests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#release-strategy">Release strategy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compatibility">Compatibility</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -508,37 +532,126 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
 <h1>Developer guide<a class="headerlink" href="#developer-guide" title="Link to this heading">#</a></h1>
-<p>Repository development, contribution and release procedures.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Page</p></th>
-<th class="head"><p>Contents</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="installation.html"><span class="doc">Installation</span></a></p></td>
-<td><p>Prerequisites, editable install, pre-commit hooks and documentation build</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="workflow.html"><span class="doc">Workflow</span></a></p></td>
-<td><p>Branches, pull requests, continuous integration and code of conduct</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="style.html"><span class="doc">Coding style</span></a></p></td>
-<td><p>Ruff, formatting, tests and code conventions</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="documentation.html"><span class="doc">Documentation</span></a></p></td>
-<td><p>Documentation types, writing rules and gallery policy</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="terminology.html"><span class="doc">Terminology and conventions</span></a></p></td>
-<td><p>MRI and Pulseq terms, units, coordinate frames and safety language</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="internals/index.html"><span class="doc">Internals</span></a></p></td>
-<td><p>Derivations and rules behind the explanation pages</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <div class="toctree-wrapper compound">
 </div>
+<section id="development-install">
+<h2>Development install<a class="headerlink" href="#development-install" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>--recursive<span class="w"> </span>https://github.com/pulserver/pypulseqpp.git
+<span class="nb">cd</span><span class="w"> </span>pypulseqpp
+python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[dev,design]'</span><span class="w"> </span>-r<span class="w"> </span>tests/requirements.txt
+pre-commit<span class="w"> </span>install
+</pre></div>
+</div>
+<p>The native extension needs a C++17 compiler and CMake. The submodules
+<code class="docutils literal notranslate"><span class="pre">external/MRArbGrad</span></code> and <code class="docutils literal notranslate"><span class="pre">viewer/seqeyes</span></code> are part of the build.</p>
+</section>
+<section id="repo-structure">
+<h2>Repo structure<a class="headerlink" href="#repo-structure" title="Link to this heading">#</a></h2>
+<dl class="simple myst">
+<dt><strong>src/cpp/pulseq/</strong></dt><dd><p>Python-independent C++17 storage, codecs, I/O and analysis. Per-block loops live here.</p>
+</dd>
+<dt><strong>src/cpp/bindings/</strong></dt><dd><p>CPython and pybind11 bindings for <code class="docutils literal notranslate"><span class="pre">pypulseqpp._ext</span></code>. No sequence logic.</p>
+</dd>
+<dt><strong>src/pypulseqpp/</strong></dt><dd><p>Python facade, event conversion, sequence operations, design and checks. Sampling, ordering, angle and schedule helpers are private modules re-exported by name.</p>
+</dd>
+<dt><strong>src/pypulseqpp/sequences/</strong></dt><dd><p>Reusable excitation, preparation and readout modules and the sequence-function helpers.</p>
+</dd>
+<dt><strong>src/pypulseqpp/cli/</strong></dt><dd><p>Signature-driven command-line parsing and sequence writing.</p>
+</dd>
+<dt><strong>src/pypulseqpp/plot/</strong></dt><dd><p>Figures: SeqEyes view, publication diagram, k-space and RF profiles.</p>
+</dd>
+<dt><strong>examples/sequence/</strong></dt><dd><p>Complete sequence functions, installed as <code class="docutils literal notranslate"><span class="pre">pypulseqpp.sequences.&lt;name&gt;</span></code>. Nothing is imported from this directory.</p>
+</dd>
+<dt><strong>gallery/</strong></dt><dd><p>sphinx-gallery scripts, executed when the documentation is built.</p>
+</dd>
+<dt><strong>tests/</strong></dt><dd><p>pytest suite; its layout follows <code class="docutils literal notranslate"><span class="pre">src/pypulseqpp</span></code>.</p>
+</dd>
+<dt><strong>docs/</strong></dt><dd><p>Sphinx sources: user guide, developer guide, explanations, examples landing pages, API pages.</p>
+</dd>
+<dt><strong>external/</strong>, <strong>viewer/</strong></dt><dd><p>Vendored gradient solver and the separately distributed viewer. Not edited as part of core maintenance.</p>
+</dd>
+</dl>
+</section>
+<section id="linting">
+<h2>Linting<a class="headerlink" href="#linting" title="Link to this heading">#</a></h2>
+<p>We use Ruff for formatting and linting.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>scripts/format_and_lint.sh<span class="w">          </span><span class="c1"># rewrites in place</span>
+bash<span class="w"> </span>scripts/format_and_lint.sh<span class="w"> </span>--check<span class="w">  </span><span class="c1"># verifies only</span>
+pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
+</pre></div>
+</div>
+<p>Run the hooks before requesting a review. A bypass with <code class="docutils literal notranslate"><span class="pre">--no-verify</span></code> does not bypass CI.</p>
+</section>
+<section id="naming-convention">
+<h2>Naming convention<a class="headerlink" href="#naming-convention" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>PEP 8; names state the quantity, with the unit in the docstring (SI unless stated).</p></li>
+<li><p>Event and sequence vocabulary follows PyPulseq and the Pulseq specification.</p></li>
+<li><p>Terminology, units and frames: the project conventions in <a class="reference internal" href="terminology.html"><span class="doc">Terminology and conventions</span></a>.</p></li>
+</ul>
+</section>
+<section id="testing">
+<h2>Testing<a class="headerlink" href="#testing" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>-q
+pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span>slow
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Tests are plain functions and fixtures, never <code class="docutils literal notranslate"><span class="pre">unittest.TestCase</span></code>; a test name states the invariant it protects.</p></li>
+<li><p>Format changes keep reference byte parity with deduplication on and off, and text and binary round trips.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">slow</span></code> marker selects the tests excluded from the default run.</p></li>
+</ul>
+</section>
+<section id="docstrings">
+<h2>Docstrings<a class="headerlink" href="#docstrings" title="Link to this heading">#</a></h2>
+<p>NumPy style: Parameters, Returns and a short Examples section, with the unit of every physical quantity. Doctests run under <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/test_docstrings.py</span></code>. The writing rules are in <a class="reference internal" href="documentation.html"><span class="doc">Documentation</span></a>.</p>
+</section>
+<section id="building-the-documentation">
+<h2>Building the Documentation<a class="headerlink" href="#building-the-documentation" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>scripts/build_docs.sh
+</pre></div>
+</div>
+<p>Warnings are errors. Check how the additions render before requesting a review. A build without executing the gallery:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>-n<span class="w"> </span>-D<span class="w"> </span><span class="nv">plot_gallery</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>docs<span class="w"> </span>docs/_build
+</pre></div>
+</div>
+</section>
+<section id="adding-new-examples">
+<h2>Adding new Examples<a class="headerlink" href="#adding-new-examples" title="Link to this heading">#</a></h2>
+<p>Gallery scripts are <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in <code class="docutils literal notranslate"><span class="pre">gallery/</span></code>, with <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">%%</span></code> text cells and the module docstring as the page title and opening. Every script runs at build time, so a script that does not run cannot be merged. Data are generated in the script, not committed. A new sequence in <code class="docutils literal notranslate"><span class="pre">examples/sequence/</span></code> needs a row in <code class="docutils literal notranslate"><span class="pre">docs/sequence_reference.py</span></code> and a gallery script named after it.</p>
+</section>
+<section id="compiled-extension">
+<h2>Compiled extension<a class="headerlink" href="#compiled-extension" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pypulseqpp._ext</span></code> is compiled at install and does not follow a branch. After switching to a branch that touches <code class="docutils literal notranslate"><span class="pre">src/cpp/</span></code>, reinstall:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[dev,design]'</span>
+</pre></div>
+</div>
+</section>
+<section id="pull-requests">
+<h2>Pull requests<a class="headerlink" href="#pull-requests" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Fork <code class="docutils literal notranslate"><span class="pre">pulserver/pypulseqpp</span></code> and clone the fork with submodules.</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">https://github.com/pulserver/pypulseqpp.git</span></code> as the <code class="docutils literal notranslate"><span class="pre">upstream</span></code> remote.</p></li>
+<li><p>Branch from <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
+<li><p>Implement the change with its tests; run <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">scripts/format_and_lint.sh</span></code>, <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-q</span></code> and the documentation build.</p></li>
+<li><p>Commit and push to the fork.</p></li>
+<li><p>Open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code>: what changed, why, the commands run with their results, and the documentation impact.</p></li>
+</ol>
+<p>CI runs the Tests workflow (Linux, macOS, Windows and a sanitizer build) and the Style workflow. A maintainer starts the documentation build on a pull request with the comment <code class="docutils literal notranslate"><span class="pre">/build-docs</span></code>. All project spaces follow the <a class="reference external" href="https://github.com/pulserver/pypulseqpp/blob/main/CODE_OF_CONDUCT.md">code of conduct</a>.</p>
+</section>
+<section id="release-strategy">
+<h2>Release strategy<a class="headerlink" href="#release-strategy" title="Link to this heading">#</a></h2>
+<p>The version is derived from the git tag by <code class="docutils literal notranslate"><span class="pre">setuptools_scm</span></code>. A tag starts the Release workflow, which builds the wheels and the sdist, publishes to PyPI and attaches the manual to the release.</p>
+</section>
+<section id="compatibility">
+<h2>Compatibility<a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Python 3.10 to 3.14, tested on Linux, macOS and Windows.</p></li>
+<li><p>PyPulseq 1.5.0.post2: signatures and event conventions are preserved.</p></li>
+<li><p>Pulseq files: written as 1.5.1 by default, with a 1.4.1 writer.</p></li>
+</ul>
+</section>
 </section>
 
 
@@ -562,11 +675,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="installation.html"
+       href="documentation.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Installation</p>
+        <p class="prev-next-title">Documentation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -576,6 +689,34 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-install">Development install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repo-structure">Repo structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linting">Linting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-convention">Naming convention</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#docstrings">Docstrings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-the-documentation">Building the Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-new-examples">Adding new Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiled-extension">Compiled extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pull-requests">Pull requests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#release-strategy">Release strategy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compatibility">Compatibility</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

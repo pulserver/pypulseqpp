@@ -1,6 +1,6 @@
 # Safety-check computations
 
-What each function in {mod}`pypulseqpp.safety` evaluates, in which frame and
+What each function in `pypulseqpp.safety` evaluates, in which frame and
 units, and over which interval. The concepts are in
 {doc}`../../explanations/safety-checks`.
 
@@ -66,7 +66,7 @@ different times.
 ```{figure} ../../generated/figures/rotation_against_per_axis_limit.png
 The in-plane gradient vector of a Cartesian gradient echo at the instant its
 magnitude is largest, at prescription rotations 15 degrees apart. Left, solved
-against `max_grad`, with both axes at the limit: only diagonal orientations
+against `max_grad`, with both axes at the limit: only axis-aligned orientations
 keep both components inside. Right, solved against `max_grad` divided by
 $\sqrt2$. Below, the largest per-axis amplitude against the prescription angle.
 ```
@@ -111,11 +111,6 @@ the exact convolution. SAFE is read at interval centres, as upstream PyPulseq's
 `calc_pns` reads it. With equal coefficients on every
 axis a rotation leaves $R$ unchanged; per-axis coefficients make it depend on
 the prescription.
-
-```{figure} ../../generated/figures/strength_duration.png
-Slew rate at unity response for a demonstration chronaxie model and the
-PyPulseq SAFE example hardware description.
-```
 
 ```{figure} ../../generated/figures/pns_response.png
 Axis responses, combined response, threshold and reported peak for one EPI

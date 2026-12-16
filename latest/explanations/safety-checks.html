@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -67,8 +67,8 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/latest/explanations/safety-checks.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Examples" href="../examples/index.html" />
-    <link rel="prev" title="Sequence analysis" href="sequence-analysis.html" />
+    <link rel="next" title="C++ core" href="cpp-core.html" />
+    <link rel="prev" title="Sequence modules and functions" href="sequence-modules.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -506,15 +509,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#per-axis-limits-and-rotation">Per-axis limits and rotation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nerve-response-and-gradient-spectra">Nerve response and gradient spectra</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reference-pulse-sar-ratios">Reference-pulse SAR ratios</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-and-physiological-limits">Hardware and physiological limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradient-amplitude-and-slew-rate">Gradient amplitude and slew rate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-axis-limits-and-rotation">Per-axis limits and rotation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peripheral-nerve-stimulation">Peripheral nerve stimulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mechanical-resonances">Mechanical resonances</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acoustic-noise">Acoustic noise</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specific-absorption-rate">Specific absorption rate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reference-pulse-ratios">Reference-pulse ratios</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -531,155 +535,306 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>Each check reads the gradients and RF as they are played and compares them with a limit.</p></li>
-<li><p>PNS, mechanical resonance, sound pressure and SAR need scanner data no <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file holds.</p></li>
-<li><p>A passing check does not establish that a sequence is safe to run on a scanner or on a subject.</p></li>
+<li><p>Gradient amplitude and slew rate are checked per physical axis after rotation.</p></li>
+<li><p>Nerve stimulation, mechanical resonances, acoustic noise and SAR are estimated from the played waveforms under stated models.</p></li>
+<li><p>A passing check bounds these quantities; it does not establish that a scan is safe.</p></li>
 </ul>
 </div>
-<p>An oblique slice puts two logical axes on one gradient coil, and an
-echo-planar train can drive the coil at one of its mechanical resonances. You
-find out before the scanner does by running <code class="xref py py-mod docutils literal notranslate"><span class="pre">pypulseqpp.safety</span></code> on the
-sequence your function returns, with the scanner’s limits and models, as in
-lesson 7 of the <a class="reference internal" href="../examples/course.html"><span class="doc">Course</span></a>.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Checks gradient amplitude and slew rate per axis, after each block’s rotation.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_max_grad.html#pypulseqpp.safety.check_max_grad" title="pypulseqpp.safety.check_max_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_grad()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_max_slew.html#pypulseqpp.safety.check_max_slew" title="pypulseqpp.safety.check_max_slew"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_slew()</span></code></a>. Tests: <em>a gradient stronger than the scanner allows is refused</em>; <em>a rotated sequence is weighed on the axes it plays</em> (<code class="docutils literal notranslate"><span class="pre">test_safety.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Reports the largest simultaneous vector amplitude, which a rotation can put on one axis.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: the report’s <code class="docutils literal notranslate"><span class="pre">vector</span></code>. Tests: <em>the vector peak is what a rotation could put on one axis</em>; <em>the vector peak is taken where the axes slew at once</em> (<code class="docutils literal notranslate"><span class="pre">test_safety.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Checks every block boundary for a gradient step, and that every axis ends at zero.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_grad_continuity.html#pypulseqpp.safety.check_grad_continuity" title="pypulseqpp.safety.check_grad_continuity"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_grad_continuity()</span></code></a>. Tests: <em>a gradient that starts where the last did not end is a jump</em>; <em>a sequence that leaves a gradient on has not ramped down</em> (<code class="docutils literal notranslate"><span class="pre">test_safety.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Checks against another scanner’s limits, derated or capped.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">system=</span></code>, <a class="reference internal" href="../generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_system_derates()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>. Test: <em>a sequence can be weighed against another scanner</em> (<code class="docutils literal notranslate"><span class="pre">test_safety.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Estimates PNS with a chronaxie or SAFE nerve model, over the whole sequence.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.read_safe_model.html#pypulseqpp.safety.read_safe_model" title="pypulseqpp.safety.read_safe_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_safe_model()</span></code></a>. Tests: <em>a rectangular slew follows the strength-duration curve</em>; <em>the SAFE response is upstream’s</em>; <em>a response over threshold is refused</em> (<code class="docutils literal notranslate"><span class="pre">test_pns.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Turns the gradients to the prescription after each block’s own rotation.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">rotation=</span></code> of <a class="reference internal" href="../generated/pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_mech_resonance.html#pypulseqpp.safety.check_mech_resonance" title="pypulseqpp.safety.check_mech_resonance"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_mech_resonance()</span></code></a> and <a class="reference internal" href="../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a>; <a class="reference internal" href="../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a> for the others. Test: <em>the prescription is turned after the block’s own rotation</em> (<code class="docutils literal notranslate"><span class="pre">test_pns.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_mech_resonance.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Compares the windowed gradient spectrum with the coil’s forbidden bands.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_mech_resonance.html#pypulseqpp.safety.check_mech_resonance" title="pypulseqpp.safety.check_mech_resonance"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_mech_resonance()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForbiddenBand</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.read_forbidden_bands.html#pypulseqpp.safety.read_forbidden_bands" title="pypulseqpp.safety.read_forbidden_bands"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_forbidden_bands()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.mech_resonance_spectrum.html#pypulseqpp.safety.mech_resonance_spectrum" title="pypulseqpp.safety.mech_resonance_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">mech_resonance_spectrum()</span></code></a>. Tests: <em>a sustained sinusoid reads its own amplitude</em>; <em>a band guards only the axis it names</em>; <em>the spectrum reads the amplitude the check reports</em>; <em>a steady line beside a band is leakage on the longer read</em>; <em>a short train in a band stays a violation on the longer read</em>; <em>a stated tolerance limits the gradient, not the line</em>; <em>a wide band reads the same verdict capped as read whole</em> (<code class="docutils literal notranslate"><span class="pre">test_mech_resonance.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Holds the loudest repetition, played without end, to 140 dB peak and 99 dB(A) average.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.read_acoustic_response.html#pypulseqpp.safety.read_acoustic_response" title="pypulseqpp.safety.read_acoustic_response"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_acoustic_response()</span></code></a>. Tests: <em>the repetition of most gradient energy is evaluated</em>; <em>a level above its limit fails the check</em> (<code class="docutils literal notranslate"><span class="pre">test_acoustic.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Estimates local and global SAR per repetition from VOPs, single-channel or pTx.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">VopModel</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.read_vops.html#pypulseqpp.safety.read_vops" title="pypulseqpp.safety.read_vops"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_vops()</span></code></a>. Tests: <em>the worst repetition decides</em>; <em>SAR goes with the square of the drive</em>; <em>the global SAR is the largest over the body models</em> (<code class="docutils literal notranslate"><span class="pre">test_sar.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Applies the VOP file’s safety factor to local SAR only.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">VopModel.metadata</span></code>, <code class="docutils literal notranslate"><span class="pre">safety_factor=</span></code>. Test: <em>the safety factor multiplies local SAR and its ratio, not global</em> (<code class="docutils literal notranslate"><span class="pre">test_sar.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Applies the VOP file’s global safety factor to global SAR only.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">VopModel.metadata</span></code>, <code class="docutils literal notranslate"><span class="pre">global_safety_factor=</span></code>. Tests: <em>the global safety factor multiplies global SAR and its ratio, not local</em>; <em>scaling the global matrices changes no ratio to the reference</em> (<code class="docutils literal notranslate"><span class="pre">test_sar.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Expresses SAR as a ratio to a reference pulse, which needs no drive calibration.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">reference=</span></code> of <a class="reference internal" href="../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a>. Tests: <em>the ratios do not depend on the drive calibration</em>; <em>the global ratio is taken body by body</em> (<code class="docutils literal notranslate"><span class="pre">test_sar.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Reads the VOP files mariepy writes, and MARIE’s and MATLAB’s layouts.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.safety.read_vops.html#pypulseqpp.safety.read_vops" title="pypulseqpp.safety.read_vops"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_vops()</span></code></a>. Tests: <em>a one-body npz file as mariepy writes it is read</em>; <em>a mat file stack is read batch first</em> (<code class="docutils literal notranslate"><span class="pre">test_sar.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Plays the gradients as audio, as MATLAB Pulseq’s <code class="docutils literal notranslate"><span class="pre">sound</span></code> does.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.sound.html#pypulseqpp.Sequence.sound" title="pypulseqpp.Sequence.sound"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sound()</span></code></a>. Test: <em>sound follows MATLAB Pulseq’s definition</em> (<code class="docutils literal notranslate"><span class="pre">test_sound.py</span></code>).</p>
-</details>
-</li>
-</ul>
-</div>
-</section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Its own checks before the scan, and hardware monitoring during it.</strong>
-Pulserver runs the checks on this page on every design, with the limits the
-scanner sends.</p></li>
-<li><p><strong>SAR, RF coil heating and gradient heating, by the vendor’s routines.</strong>
-<a class="reference internal" href="../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a> is an estimate under the VOPs and drive
-you supply; on a scanner, VOP ratios are the input the vendor’s routine needs
-for pTx.</p></li>
-<li><p><strong>Resampling onto its own rasters.</strong> pypulseqpp checks timing on the rasters
-the sequence declares (<a class="reference internal" href="pulseq-file.html"><span class="doc">Pulseq file format</span></a>).</p></li>
-</ul>
-</section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
-<figure class="align-default" id="id1">
+<p>The gradient echo plays as written: every event of its file fits the system limits it was designed under. Whether it may be played is a different question. A sequence is a set of gradient and RF waveforms, and the scanner, the subject and the building around them limit what those waveforms may be. This page derives the quantities that <code class="docutils literal notranslate"><span class="pre">pypulseqpp.safety</span></code> computes from the played waveforms: the amplitude and slew rate against the amplifier limits, the nerve response, the gradient spectrum against mechanical resonances, the sound pressure and the specific absorption rate (SAR). Each is an estimate under a stated model, evaluated before the scan.</p>
+<section id="hardware-and-physiological-limits">
+<h2>Hardware and physiological limits<a class="headerlink" href="#hardware-and-physiological-limits" title="Link to this heading">#</a></h2>
+<p>Limits are of two kinds. Hardware limits (gradient amplitude, slew rate) belong to the amplifiers and the gradient coil. Physiological and regulatory limits (nerve stimulation, acoustic noise, SAR) bound the effect of the fields on the subject. Each is a functional of the waveforms the sequence plays, so each is computed from the gradients and RF it contains, in the physical frame in which the limit is stated.</p>
+<figure class="align-default" id="id4">
 <img alt="../_images/safety_checks_on_one_sequence.png" src="../_images/safety_checks_on_one_sequence.png" />
 <figcaption>
 <p><span class="caption-text">Three checks on one echo-planar shot, each a played quantity against its
 limit: the gradient amplitude against <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>, the nerve response against
 its threshold, and a 20 ms window’s spectrum against a forbidden band placed
-on the train’s fundamental.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+on the train’s fundamental.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<section id="per-axis-limits-and-rotation">
-<h3>Per-axis limits and rotation<a class="headerlink" href="#per-axis-limits-and-rotation" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">max_grad</span></code> and <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> are per-axis limits. The axes peak at different
-times, so the vector peak is below the root-sum-square of the axis peaks; but
-a rotation keeps the vector and moves it between axes. A design with two axes
-at <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> at once exceeds it at some oblique prescriptions.</p>
+<p>A check returns whether the computed quantity stays within its limit, together with a report of the quantity. It does not establish that a sequence is safe to run on a scanner or on a subject: the models are partial (the chronaxie coefficients, VOPs and acoustic response are inputs, and the vendor’s own monitoring, RF coil heating and gradient heating are not modelled), and only the quantities derived below are evaluated.</p>
 </section>
-<section id="nerve-response-and-gradient-spectra">
-<h3>Nerve response and gradient spectra<a class="headerlink" href="#nerve-response-and-gradient-spectra" title="Link to this heading">#</a></h3>
-<p>A short ramp needs a larger slew rate to stimulate, <span class="math notranslate nohighlight">\(S(\tau) =
-S_{\mathrm{rh}}(1 + c/\tau)\)</span>, and the response depends on the slew history, so
-the whole sequence is evaluated from rest. A readout train alternating at echo
-spacing <span class="math notranslate nohighlight">\(\Delta t\)</span> concentrates its gradient spectrum at <span class="math notranslate nohighlight">\(1/(2\,\Delta t)\)</span>: for
-EPI, the echo spacing is what a forbidden band constrains. A spiral or cone
-sweeps its rotation frequency instead, so <a class="reference internal" href="../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a>
-reads the interleaf’s own spectrum and, for a band it fails, lowers the
-amplitude where the rotation frequency lies in the band, bending the envelope
-below it; an interleaf whose spectrum passes is left as the limits shape it.</p>
-</section>
-<section id="reference-pulse-sar-ratios">
-<h3>Reference-pulse SAR ratios<a class="headerlink" href="#reference-pulse-sar-ratios" title="Link to this heading">#</a></h3>
-<p>The drive per Hz of <span class="math notranslate nohighlight">\(B_1\)</span> is a calibration you rarely have. A pulse the
-scanner knows, held at the global limit, fixes it: SAR as a ratio to that
-pulse, played under the same VOPs, is independent of the calibration.</p>
-<p>The full rules, units and formulas are in
-<a class="reference internal" href="../developer-guide/internals/safety-checks.html"><span class="doc">Safety-check computations</span></a>.</p>
-</section>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<section id="gradient-amplitude-and-slew-rate">
+<h2>Gradient amplitude and slew rate<a class="headerlink" href="#gradient-amplitude-and-slew-rate" title="Link to this heading">#</a></h2>
+<p>Gradient amplitude <span class="math notranslate nohighlight">\(G\)</span> is limited by the amplifier current, and slew rate <span class="math notranslate nohighlight">\(S = \mathrm{d}G/\mathrm{d}t\)</span> by the amplifier voltage available against the coil inductance, <span class="math notranslate nohighlight">\(V = L\,\mathrm{d}I/\mathrm{d}t\)</span>. Pulseq expresses both in Hz/m and Hz/m/s, and <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> and <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> of the system description apply to each gradient axis separately; <span class="math notranslate nohighlight">\(\gamma/2\pi = 42.576\)</span> MHz/T converts to mT/m and T/m/s.</p>
+<p>The shortest lobe of area <span class="math notranslate nohighlight">\(A\)</span> (1/m) under a slew limit alone is a triangle. Its ramps slew at <span class="math notranslate nohighlight">\(S_{\max}\)</span> for a time <span class="math notranslate nohighlight">\(T/2\)</span> and reach the peak <span class="math notranslate nohighlight">\(G_p = S_{\max}T/2\)</span>, so <span class="math notranslate nohighlight">\(A = G_p T/2 = G_p^2/S_{\max}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[G_p = \sqrt{A\,S_{\max}}, \qquad T = 2\sqrt{\frac{A}{S_{\max}}}.\]</div>
+<p>Where:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html"><span class="doc">7. Hardware and safety checks</span></a>: every
-check on the radial MPRAGE, with its PNS trace and gradient spectrum.</p></li>
-<li><p><a class="reference internal" href="../api/safety.html"><span class="doc">Gradient, PNS, acoustic and SAR checks</span></a>: the functions and their reports.</p></li>
+<li><p><span class="math notranslate nohighlight">\(G_p\)</span> is the peak amplitude of the triangle (Hz/m).</p></li>
+<li><p><span class="math notranslate nohighlight">\(A\)</span> is the lobe area, the gradient moment per unit <span class="math notranslate nohighlight">\(\gamma/2\pi\)</span> (1/m).</p></li>
+<li><p><span class="math notranslate nohighlight">\(S_{\max}\)</span> is the slew-rate limit (Hz/m/s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(T\)</span> is the lobe duration (s).</p></li>
+</ul>
+<p>When <span class="math notranslate nohighlight">\(G_p\)</span> exceeds <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> the lobe acquires a flat top: the ramps last <span class="math notranslate nohighlight">\(G_{\max}/S_{\max}\)</span> each and the plateau lasts <span class="math notranslate nohighlight">\(A/G_{\max} - G_{\max}/S_{\max}\)</span>.</p>
+<p>For <span class="math notranslate nohighlight">\(A = 500\)</span> 1/m and <span class="math notranslate nohighlight">\(S_{\max} = 200\)</span> T/m/s <span class="math notranslate nohighlight">\(= 8.515\times10^{9}\)</span> Hz/m/s, the triangle peaks at <span class="math notranslate nohighlight">\(2.063\times10^{6}\)</span> Hz/m, 48.5 mT/m, and lasts 0.485 ms. Capped at <span class="math notranslate nohighlight">\(G_{\max} = 40\)</span> mT/m, the ramps last 0.2 ms each and the plateau <span class="math notranslate nohighlight">\((500 - 340.6)/1.703\times10^{6}\ \mathrm{s} = 0.094\)</span> ms. The designed event is quantised to the gradient raster, 10 µs: <code class="docutils literal notranslate"><span class="pre">make_trapezoid</span></code> returns ramps of 0.26 ms and a peak of 45.2 mT/m for the triangle, and ramps of 0.2 ms, a plateau of 0.1 ms and a peak of 39.1 mT/m for the capped lobe. Rounding the durations up keeps the area and lowers the amplitude, so the played lobe stays within both limits.</p>
+<figure class="align-default" id="id5">
+<img alt="../_images/lobe_against_slew_and_amplitude_limits.png" src="../_images/lobe_against_slew_and_amplitude_limits.png" />
+<figcaption>
+<p><span class="caption-text">The lobe of area 500 1/m at 200 T/m/s under <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> of 100 mT/m and of
+40 mT/m, with the continuous triangle as a dotted line. The lower limit adds a
+plateau; both designed lobes are slightly longer and lower than the
+triangle because their durations are rounded up to the raster.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>At a block boundary the amplitude on each axis steps from the last sample of one block to the first of the next. A step is realisable when the amplifier can slew through it within one gradient raster:</p>
+<div class="math notranslate nohighlight">
+\[|\Delta G| \le S_{\max}\,\Delta t_{\mathrm{grad}}.\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\Delta G\)</span> is the change of amplitude across the boundary on one axis (Hz/m).</p></li>
+<li><p><span class="math notranslate nohighlight">\(\Delta t_{\mathrm{grad}}\)</span> is the gradient raster time (s).</p></li>
+</ul>
+<p>At 200 T/m/s and 10 µs the bound is 2 mT/m. Every axis must also end the sequence at zero.</p>
+</section>
+<section id="per-axis-limits-and-rotation">
+<h2>Per-axis limits and rotation<a class="headerlink" href="#per-axis-limits-and-rotation" title="Link to this heading">#</a></h2>
+<p>The limits are stated on the physical axes of the gradient coil, while a design is written on logical axes. Each block’s rotation turns its gradients from the channel axes they are stored on to the logical axes, and the prescription rotation turns the logical axes to the physical ones, composed after the block’s own. A rotation moves a gradient vector between axes without changing its magnitude. A readout along x at <span class="math notranslate nohighlight">\(G_{\max}\)</span> rotated by 45 degrees about z puts <span class="math notranslate nohighlight">\(G_{\max}/\sqrt{2}\)</span> on x and on y, within the limit on each. Conversely, a design with two logical axes at <span class="math notranslate nohighlight">\(G_{\max}\)</span> at the same time has magnitude <span class="math notranslate nohighlight">\(\sqrt{2}\,G_{\max}\)</span>, and some orientation of it puts a component above the per-axis limit; only axis-aligned orientations keep both within it.</p>
+<p>The amplitude and slew checks therefore read the waveforms after the rotations, and compare the per-axis peaks with the limit. The simultaneous vector magnitude <span class="math notranslate nohighlight">\(\max_t|\mathbf{G}(t)|\)</span> is reported and not compared with a limit. It is smaller than the root-sum-square of the three axis peaks, because the axes peak at different times.</p>
+<div class="admonition-gradient-echo-events admonition">
+<p class="admonition-title">Gradient-echo events</p>
+<p>For the checks below, the excitation of <a class="reference internal" href="rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a> and the readout of <a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a>, with the repetition time filled to 20 ms:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">max_grad</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">grad_unit</span><span class="o">=</span><span class="s2">"mT/m"</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mi">130</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"T/m/s"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span> <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span> <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">,</span> <span class="n">gz_reph</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">flip_angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">slice_thickness</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">apodization</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">time_bw_product</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">rf_dead_time</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">use</span><span class="o">=</span><span class="s2">"excitation"</span><span class="p">,</span> <span class="n">return_gz</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fov</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="mf">220e-3</span><span class="p">,</span> <span class="mi">128</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dwell</span><span class="p">,</span> <span class="n">readout_time</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">n</span><span class="p">,</span> <span class="mf">26e-6</span><span class="p">,</span> <span class="n">grad_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gx</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">flat_area</span><span class="o">=</span><span class="n">n</span> <span class="o">/</span> <span class="n">fov</span><span class="p">,</span> <span class="n">flat_time</span><span class="o">=</span><span class="n">readout_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">gx</span><span class="o">.</span><span class="n">rise_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gx_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="n">gx</span><span class="o">.</span><span class="n">area</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gy_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">fov</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">gradient_echo</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx_pre</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">gy_pre</span><span class="p">,</span> <span class="n">step</span><span class="p">),</span> <span class="n">gz_reph</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx</span><span class="p">,</span> <span class="n">adc</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="mf">12.9e-3</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">seq</span>
+</pre></div>
+</div>
+</div>
+<p>In the gradient echo the largest gradient is the slice rephaser, and it plays together with the readout prewinder and the phase encoder:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">gradient_echo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span> <span class="o">/</span> <span class="mi">64</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ok</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">safety</span><span class="o">.</span><span class="n">check_max_grad</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">ok</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">per_axis</span><span class="o">.</span><span class="n">axis</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">per_axis</span><span class="o">.</span><span class="n">block</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">per_axis</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">42.576e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mT/m"</span><span class="p">)</span>
+<span class="go">True z 2 30.5 mT/m</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vector </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">vector</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">42.576e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mT/m, limit </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">limit</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">42.576e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mT/m"</span><span class="p">)</span>
+<span class="go">vector 33.1 mT/m, limit 32.0 mT/m</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The check passes: the largest per-axis value is the rephaser on <span class="math notranslate nohighlight">\(z\)</span> in block 2, 30.5 mT/m.</p></li>
+<li><p>In the same block the prewinder plays 9.1 mT/m on <span class="math notranslate nohighlight">\(x\)</span> and the first phase encoder 9.0 mT/m on <span class="math notranslate nohighlight">\(y\)</span>, so the vector reaches <span class="math notranslate nohighlight">\(\sqrt{30.5^2 + 9.1^2 + 9.0^2} = 33.1\)</span> mT/m.</p></li>
+<li><p>An oblique prescription that turned this vector onto one physical axis would put 33.1 mT/m on it, above the limit. The per-axis check after rotation catches that orientation; the axis-aligned scan passes.</p></li>
 </ul>
 </section>
+<section id="peripheral-nerve-stimulation">
+<h2>Peripheral nerve stimulation<a class="headerlink" href="#peripheral-nerve-stimulation" title="Link to this heading">#</a></h2>
+<p>A changing gradient field induces an electric field in the body. When it depolarises a peripheral nerve the subject feels stimulation. For a rectangular stimulus of duration <span class="math notranslate nohighlight">\(\tau\)</span>, the rheobase-chronaxie model gives the slew rate at the threshold of stimulation:<a class="footnote-reference brackets" href="#irnich" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p>
+<div class="math notranslate nohighlight">
+\[S(\tau) = S_{\mathrm{rh}}\left(1 + \frac{c}{\tau}\right).\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(S(\tau)\)</span> is the slew rate that just stimulates when held for <span class="math notranslate nohighlight">\(\tau\)</span> (T/m/s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(S_{\mathrm{rh}}\)</span> is the rheobase, the threshold for a long stimulus (T/m/s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(c\)</span> is the chronaxie, the duration at which the threshold is <span class="math notranslate nohighlight">\(2\,S_{\mathrm{rh}}\)</span> (s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(\tau\)</span> is the duration of the stimulus (s).</p></li>
+</ul>
+<p>A short ramp therefore tolerates a higher slew rate than a long one. A real gradient waveform is not rectangular, and the response depends on the preceding slew history. The model is generalised by convolving the slew waveform <span class="math notranslate nohighlight">\(S_a(t)\)</span> of each physical axis <span class="math notranslate nohighlight">\(a\)</span> with a kernel whose integral over a duration <span class="math notranslate nohighlight">\(\tau\)</span> reproduces the strength-duration relation:</p>
+<div class="math notranslate nohighlight">
+\[R_a(t) = \frac{\alpha_a}{S_{\mathrm{rh},a}} \int_{0}^{t} S_a(t')\,\frac{c}{\left(c + t - t'\right)^{2}}\,\mathrm{d}t',
+\qquad
+R(t) = \sqrt{R_x^2 + R_y^2 + R_z^2}.\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(R_a(t)\)</span> is the response of axis <span class="math notranslate nohighlight">\(a\)</span> (dimensionless, 1 at threshold).</p></li>
+<li><p><span class="math notranslate nohighlight">\(\alpha_a\)</span> is a dimensionless response scale; the threshold of a rectangular stimulus is <span class="math notranslate nohighlight">\(S_{\mathrm{rh},a}/\alpha_a\,(1 + c/\tau)\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(S_{\mathrm{rh},a}\)</span> is the rheobase of axis <span class="math notranslate nohighlight">\(a\)</span> (T/m/s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(S_a(t')\)</span> is the slew rate on the physical axis <span class="math notranslate nohighlight">\(a\)</span> (T/m/s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(c\)</span> is the chronaxie shared by the axes (s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(R(t)\)</span> is the combined response, compared with 1.</p></li>
+</ul>
+<p>The kernel integrates over <span class="math notranslate nohighlight">\([0,\tau]\)</span> to <span class="math notranslate nohighlight">\(\tau/(c+\tau)\)</span>, so a constant slew <span class="math notranslate nohighlight">\(S\)</span> held for <span class="math notranslate nohighlight">\(\tau\)</span> gives <span class="math notranslate nohighlight">\(R = \alpha S\tau/\bigl(S_{\mathrm{rh}}(c+\tau)\bigr)\)</span>, which equals 1 at the strength-duration threshold. The whole sequence is evaluated from rest in one pass, and the check reports the peak of <span class="math notranslate nohighlight">\(R\)</span>. With coefficients that are equal on every axis, a rotation leaves <span class="math notranslate nohighlight">\(R\)</span> unchanged; per-axis coefficients make it depend on the prescription. A SAFE description of a gradient coil replaces the kernel by a sum of three exponentials with coefficients per axis; the check treats the two model families alike.</p>
+<figure class="align-default" id="id6">
+<img alt="../_images/strength_duration.png" src="../_images/strength_duration.png" />
+<figcaption>
+<p><span class="caption-text">Slew rate at unity response against ramp duration for a demonstration
+chronaxie model and the PyPulseq SAFE example hardware description. Each
+curve approaches its rheobase for long ramps and rises by a factor of 2 at
+the chronaxie.</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Take <span class="math notranslate nohighlight">\(S_{\mathrm{rh}} = 20\)</span> T/m/s, <span class="math notranslate nohighlight">\(\alpha = 1\)</span> and <span class="math notranslate nohighlight">\(c = 0.4\)</span> ms, and a gradient ramp that slews at 30 T/m/s. For a 0.4 ms ramp, <span class="math notranslate nohighlight">\(R = 30\cdot0.4/(20\cdot0.8) = 0.75\)</span>; for a 4 ms ramp, <span class="math notranslate nohighlight">\(R = 30\cdot4/(20\cdot4.4) = 1.364\)</span>. The thresholds at these durations are 40 and 22 T/m/s. <code class="docutils literal notranslate"><span class="pre">check_pns</span></code> returns 0.75 and 1.364 at the ends of the ramps, and the second sequence fails.</p>
+<figure class="align-default" id="id7">
+<img alt="../_images/ramp_duration_and_nerve_response.png" src="../_images/ramp_duration_and_nerve_response.png" />
+<figcaption>
+<p><span class="caption-text">Response of a trapezoid with a ramp of 0.4 ms and of 4 ms, both slewing at
+30 T/m/s, with a plateau of 2 ms. The response rises on each ramp, peaks at
+its end and decays on the plateau; the longer ramp passes the threshold
+although the slew rate is equal.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 </section>
+<section id="mechanical-resonances">
+<h2>Mechanical resonances<a class="headerlink" href="#mechanical-resonances" title="Link to this heading">#</a></h2>
+<p>A gradient coil sits in the static field, so a current in it produces Lorentz forces, and the coil structure has mechanical resonances. A gradient waveform with a strong spectral line at one of them excites vibration. A scanner states forbidden bands: frequency ranges, on one axis or all, in which the gradient amplitude must stay below a tolerance.</p>
+<p>The spectrum is taken over windows of duration <span class="math notranslate nohighlight">\(T_W\)</span>. Each window of samples <span class="math notranslate nohighlight">\(g_n\)</span> on one physical axis is mean-subtracted, tapered by a Hann window <span class="math notranslate nohighlight">\(w_n\)</span>, zero-padded and transformed to <span class="math notranslate nohighlight">\(X_k\)</span>. The amplitude of bin <span class="math notranslate nohighlight">\(k\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[A_k = \frac{2\,|X_k|}{\sum_n w_n},\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(A_k\)</span> is the amplitude of the line in bin <span class="math notranslate nohighlight">\(k\)</span> (mT/m, after conversion with <span class="math notranslate nohighlight">\(\gamma\)</span>).</p></li>
+<li><p><span class="math notranslate nohighlight">\(X_k\)</span> is the discrete Fourier transform of <span class="math notranslate nohighlight">\(w_n\,(g_n - \bar g)\)</span> (Hz/m).</p></li>
+<li><p><span class="math notranslate nohighlight">\(w_n\)</span> is the Hann taper, <span class="math notranslate nohighlight">\(\sum_n w_n\)</span> its coherent gain.</p></li>
+</ul>
+<p>A sustained sinusoid of amplitude <span class="math notranslate nohighlight">\(A\)</span> at a bin frequency reads <span class="math notranslate nohighlight">\(A\)</span>. The Hann main lobe spans <span class="math notranslate nohighlight">\(\pm 2/T_W\)</span>: a strong line outside a band leaks into it up to <span class="math notranslate nohighlight">\(\pm100\)</span> Hz for a 20 ms window, which a longer window separates from a short train that truly lies in the band.</p>
+<p>Echo-planar readouts are the typical source of a line. A train that alternates between <span class="math notranslate nohighlight">\(+G\)</span> and <span class="math notranslate nohighlight">\(-G\)</span> with ramps of duration <span class="math notranslate nohighlight">\(r\)</span> (the full transition from <span class="math notranslate nohighlight">\(-G\)</span> to <span class="math notranslate nohighlight">\(+G\)</span>), at echo spacing <span class="math notranslate nohighlight">\(\Delta t\)</span>, is a square wave of period <span class="math notranslate nohighlight">\(P = 2\Delta t\)</span> smoothed by a boxcar of width <span class="math notranslate nohighlight">\(r\)</span>. Its Fourier series has the odd harmonics</p>
+<div class="math notranslate nohighlight">
+\[b_h = \frac{4G}{\pi h}\,\operatorname{sinc}\!\left(\frac{\pi h r}{P}\right), \qquad h = 1, 3, 5, \dots, \qquad f_h = \frac{h}{2\,\Delta t},\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(b_h\)</span> is the amplitude of harmonic <span class="math notranslate nohighlight">\(h\)</span> (same unit as <span class="math notranslate nohighlight">\(G\)</span>).</p></li>
+<li><p><span class="math notranslate nohighlight">\(G\)</span> is the plateau amplitude (mT/m).</p></li>
+<li><p><span class="math notranslate nohighlight">\(h\)</span> is the harmonic number.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\operatorname{sinc}(x) = \sin x / x\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(r\)</span> is the duration of each transition (s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(P\)</span> is the period (s), twice the echo spacing <span class="math notranslate nohighlight">\(\Delta t\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(f_h\)</span> is the frequency of harmonic <span class="math notranslate nohighlight">\(h\)</span> (Hz).</p></li>
+</ul>
+<p>The fundamental lies at <span class="math notranslate nohighlight">\(1/(2\Delta t)\)</span>, 1 kHz for an echo spacing of 0.5 ms, with an amplitude between <span class="math notranslate nohighlight">\(8G/\pi^2\)</span> (triangular, <span class="math notranslate nohighlight">\(r = P/2\)</span>) and <span class="math notranslate nohighlight">\(4G/\pi\)</span> (square, <span class="math notranslate nohighlight">\(r \to 0\)</span>).<a class="footnote-reference brackets" href="#hedeen" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> For <span class="math notranslate nohighlight">\(G = 30\)</span> mT/m, <span class="math notranslate nohighlight">\(\Delta t = 0.5\)</span> ms and <span class="math notranslate nohighlight">\(r = 0.15\)</span> ms the hand values are <span class="math notranslate nohighlight">\(b_1 = 38.20\cdot0.9636 = 36.80\)</span> mT/m, <span class="math notranslate nohighlight">\(b_3 = 8.90\)</span> mT/m and <span class="math notranslate nohighlight">\(b_5 = 2.29\)</span> mT/m. The spectrum of a 20 ms window of this train, read by <code class="docutils literal notranslate"><span class="pre">mech_resonance_spectrum</span></code>, gives 36.79, 8.88 and 2.29 mT/m. A band from 900 to 1100 Hz with a tolerance of 0 (threshold 10 mT/m) is violated by this train, and a band with a tolerance of 40 mT/m is not.</p>
+<figure class="align-default" id="id8">
+<img alt="../_images/trapezoid_train_line_spectrum.png" src="../_images/trapezoid_train_line_spectrum.png" />
+<figcaption>
+<p><span class="caption-text">A trapezoidal train of 30 mT/m with 0.5 ms echo spacing and the amplitude
+spectrum of a 20 ms Hann window of it. The lines at 1, 3, 5 and 7 kHz
+coincide with the closed-form harmonics; the line width is that of the
+window’s main lobe.</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Echo-spacing lockout tables state a tolerance as a gradient amplitude: the echo spacing is locked when the readout gradient exceeds it. A spiral or cone has no echo spacing; its spectrum is set by the rotation frequency <span class="math notranslate nohighlight">\(|\mathbf{g}\times\dot{\mathbf{g}}|/(2\pi|\mathbf{g}|^2)\)</span> of the gradient vector. <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> reads the interleaf’s own spectrum, lowers the amplitude where that frequency lies in a band the waveform fails, and bends the envelope below it; an interleaf whose spectrum passes is left as the limits shape it.</p>
+<p>The criterion applies to the commanded waveform. It models neither the transfer function of the coil nor its acoustic output.</p>
+</section>
+<section id="acoustic-noise">
+<h2>Acoustic noise<a class="headerlink" href="#acoustic-noise" title="Link to this heading">#</a></h2>
+<p>The same forces make the gradient coil radiate sound. The sound pressure is estimated by filtering the gradient waveform of the loudest repetition, played without end, by the acoustic transfer function of each axis:</p>
+<div class="math notranslate nohighlight">
+\[p(t) = \sum_{a\in\{x,y,z\}} \mathcal{F}^{-1}\!\left[H_a(f)\,\mathcal{F}[G_a](f)\right](t), \qquad
+L = 20\log_{10}\frac{p}{p_0}.\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(p(t)\)</span> is the sound pressure (Pa).</p></li>
+<li><p><span class="math notranslate nohighlight">\(H_a(f)\)</span> is the transfer function of axis <span class="math notranslate nohighlight">\(a\)</span> (Pa per mT/m), complex, in the physical frame.</p></li>
+<li><p><span class="math notranslate nohighlight">\(G_a\)</span> is the gradient waveform on axis <span class="math notranslate nohighlight">\(a\)</span> (mT/m), one repetition taken as periodic.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathcal{F}\)</span> is the Fourier transform over that period.</p></li>
+<li><p><span class="math notranslate nohighlight">\(p_0 = 20\ \mu\mathrm{Pa}\)</span> is the reference pressure.</p></li>
+<li><p><span class="math notranslate nohighlight">\(L\)</span> is the level (dB): of the peak <span class="math notranslate nohighlight">\(|p|\)</span>, of the root-mean-square pressure, or, with the A-weighting of IEC 61672 applied to the harmonics before the average, in dB(A).</p></li>
+</ul>
+<p>The peak level and the A-weighted average level are compared with the limits of IEC 60601-2-33, <code class="docutils literal notranslate"><span class="pre">PEAK_LIMIT_DB</span></code> and <code class="docutils literal notranslate"><span class="pre">AVERAGE_LIMIT_DBA</span></code>, the defaults of the check. A flat transfer function <span class="math notranslate nohighlight">\(H = 0.5\)</span> Pa per mT/m is not a physical coil, but turns <span class="math notranslate nohighlight">\(p\)</span> into a scaled copy of <span class="math notranslate nohighlight">\(G\)</span> and so gives a hand calculation. A train of trapezoids of 30 mT/m with ramps of 0.3 ms and plateaus of 1.4 ms, one per 2 ms, has <span class="math notranslate nohighlight">\(p_{\max} = 15\)</span> Pa, a level of 117.50 dB, and a mean square <span class="math notranslate nohighlight">\(G^2(1.4 + 2\cdot0.3/3)/2 = 0.8\,G^2\)</span>, so <span class="math notranslate nohighlight">\(p_{\mathrm{rms}} = 13.4\)</span> Pa and 116.53 dB. <code class="docutils literal notranslate"><span class="pre">check_spl</span></code> reports 117.52 dB and 116.53 dB, and 105.3 dB(A) once the weighting is applied, above the 99 dB(A) limit.</p>
+</section>
+<section id="specific-absorption-rate">
+<h2>Specific absorption rate<a class="headerlink" href="#specific-absorption-rate" title="Link to this heading">#</a></h2>
+<p>RF power absorbed in tissue heats it. The specific absorption rate is the absorbed power per unit mass (W/kg), and local SAR depends on position. For a transmit array with channel drive vector <span class="math notranslate nohighlight">\(\mathbf{v}\)</span> of complex amplitudes at peak, the local SAR at a point is a quadratic form</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{SAR}(\mathbf{r}) = \mathbf{v}^{\mathsf H} Q(\mathbf{r})\,\mathbf{v},\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf{v}\)</span> is the vector of channel drive amplitudes, <span class="math notranslate nohighlight">\(N_c\)</span> complex entries, in the drive unit of the matrices.</p></li>
+<li><p><span class="math notranslate nohighlight">\(Q(\mathbf{r})\)</span> is the Hermitian <span class="math notranslate nohighlight">\(N_c\times N_c\)</span> sensitivity matrix at position <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> (W/kg per unit drive squared), from an electromagnetic simulation of the coil and a body model.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{v}^{\mathsf H}\)</span> is the conjugate transpose.</p></li>
+</ul>
+<p>SAR is therefore quadratic in the drive: doubling every channel amplitude quadruples it. Virtual observation points (VOPs) <span class="math notranslate nohighlight">\(Q_k\)</span> compress the per-point matrices into a small set whose largest value <span class="math notranslate nohighlight">\(\max_k \mathbf{v}^{\mathsf H}Q_k\mathbf{v}\)</span> bounds the local SAR over the body model.<a class="footnote-reference brackets" href="#eichfelder" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> Global SAR, averaged over the exposed region (here the head), uses one matrix <span class="math notranslate nohighlight">\(Q_G\)</span> per body model.</p>
+<p>The drive of channel <span class="math notranslate nohighlight">\(c\)</span> is <span class="math notranslate nohighlight">\(v_c(t) = d_c\,s_c\,b_c(t)\)</span> with the RF waveform <span class="math notranslate nohighlight">\(b_c(t)\)</span> in Hz, the shim weight <span class="math notranslate nohighlight">\(s_c\)</span> of the block (equal weights of magnitude <span class="math notranslate nohighlight">\(1/\sqrt{N_c}\)</span> for a single-channel pulse) and the drive per hertz <span class="math notranslate nohighlight">\(d_c\)</span>. SAR is averaged over a window, each repetition of the sequence being one window; no regulatory averaging interval is applied:</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{SAR}_{\mathrm{local}}(W) = \frac{M}{T_W}\max_k\int_W \mathbf{v}^{\mathsf H}Q_k\,\mathbf{v}\,\mathrm{d}t, \qquad
+\mathrm{SAR}_{\mathrm{global}}(W) = \frac{M_G}{T_W}\int_W \mathbf{v}^{\mathsf H}Q_G\,\mathbf{v}\,\mathrm{d}t.\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(W\)</span> is the averaging window, one repetition, and <span class="math notranslate nohighlight">\(T_W\)</span> its duration (s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(M \ge 1\)</span> and <span class="math notranslate nohighlight">\(M_G \ge 1\)</span> are the safety factors, carried by the VOP file, that multiply local and global SAR separately.</p></li>
+<li><p><span class="math notranslate nohighlight">\(Q_k\)</span> is the <span class="math notranslate nohighlight">\(k\)</span>-th VOP and <span class="math notranslate nohighlight">\(Q_G\)</span> the global matrix, the largest over the body models being reported.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{v}(t)\)</span> is the drive in the unit of the matrices.</p></li>
+</ul>
+<p>The defaults compared with are 10 W/kg local and 3.2 W/kg global, the head values of the normal operating mode of IEC 60601-2-33.</p>
+<p>Take two channels with <span class="math notranslate nohighlight">\(Q_1 = \bigl(\begin{smallmatrix}2&amp;0.5\\0.5&amp;1\end{smallmatrix}\bigr)\)</span>, <span class="math notranslate nohighlight">\(Q_2 = \mathrm{diag}(1,5)\)</span>, <span class="math notranslate nohighlight">\(Q_G = 0.1\,I\)</span>, a 1 ms hard pulse of <span class="math notranslate nohighlight">\(90^\circ\)</span>, which has <span class="math notranslate nohighlight">\(B = 1/(4\tau) = 250\)</span> Hz, and <span class="math notranslate nohighlight">\(d = 0.01\)</span> per Hz. The default shim is <span class="math notranslate nohighlight">\(\mathbf{s} = (1,1)/\sqrt2\)</span>, so <span class="math notranslate nohighlight">\(\mathbf{s}^{\mathsf H}Q_1\mathbf{s} = 2\)</span>, <span class="math notranslate nohighlight">\(\mathbf{s}^{\mathsf H}Q_2\mathbf{s} = 3\)</span> and <span class="math notranslate nohighlight">\(\mathbf{s}^{\mathsf H}Q_G\mathbf{s} = 0.1\)</span>. With <span class="math notranslate nohighlight">\(d^2B^2\tau/T_W = 0.625\)</span> W/kg for <span class="math notranslate nohighlight">\(T_W = 10\)</span> ms, the local SAR is 1.875 W/kg, from <span class="math notranslate nohighlight">\(Q_2\)</span>, and the global SAR is 0.0625 W/kg. <code class="docutils literal notranslate"><span class="pre">check_sar</span></code> returns these values. A safety factor <span class="math notranslate nohighlight">\(M = 1.5\)</span> gives 2.8125 W/kg, doubling <span class="math notranslate nohighlight">\(d\)</span> gives 7.5 W/kg, and <span class="math notranslate nohighlight">\(T_W = 20\)</span> ms halves the average to 0.9375 W/kg.</p>
+</section>
+<section id="reference-pulse-ratios">
+<h2>Reference-pulse ratios<a class="headerlink" href="#reference-pulse-ratios" title="Link to this heading">#</a></h2>
+<p>The conversion from RF amplitude to coil drive, <span class="math notranslate nohighlight">\(d\)</span>, is a calibration that is often unavailable outside the scanner. A pulse the scanner knows, held at the global limit, fixes it: the ratio of the SAR of the sequence to the SAR of a reference played under the same VOPs and drive is independent of the drive scale, because the scale cancels from numerator and denominator.</p>
+<div class="math notranslate nohighlight">
+\[r_{\mathrm{local}} = \max_W \frac{\mathrm{SAR}_{\mathrm{local}}(W)}{\min_b \mathrm{SAR}^{\mathrm{ref}}_{G_b}}, \qquad
+r_{\mathrm{global}} = \max_{W,b}\frac{\mathrm{SAR}_{G_b}(W)}{\mathrm{SAR}^{\mathrm{ref}}_{G_b}}.\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathrm{SAR}^{\mathrm{ref}}_{G_b}\)</span> is the global SAR of the reference in body model <span class="math notranslate nohighlight">\(b\)</span>, in its window of largest global SAR (W/kg).</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathrm{SAR}_{G_b}(W)\)</span> is the global SAR of the sequence in window <span class="math notranslate nohighlight">\(W\)</span> and body model <span class="math notranslate nohighlight">\(b\)</span> (W/kg).</p></li>
+<li><p><span class="math notranslate nohighlight">\(r_{\mathrm{local}}\)</span> and <span class="math notranslate nohighlight">\(r_{\mathrm{global}}\)</span> are dimensionless.</p></li>
+</ul>
+<p>The smallest reference SAR over the body models sets the largest drive scale, so it sets the local ratio; the global ratio is taken body by body, because a subject’s global SAR is that of one body. The package also reports energy ratios, each window’s term multiplied by <span class="math notranslate nohighlight">\(T_W/T^{\mathrm{ref}}\)</span>, with <span class="math notranslate nohighlight">\(T^{\mathrm{ref}}\)</span> the duration of the reference’s window.</p>
+<p>If the scanner holds the reference at the global limit <span class="math notranslate nohighlight">\(L_G\)</span> in its shortest repetition time, the sequence at the same drive has local SAR at most <span class="math notranslate nohighlight">\(r_{\mathrm{local}}L_G\)</span>, and meets both limits when each repetition lasts at least</p>
+<div class="math notranslate nohighlight">
+\[T_{\min} = T^{\mathrm{ref}}\max\!\left(r^{E}_{\mathrm{global}},\; r^{E}_{\mathrm{local}}\,\frac{L_G}{L_L}\right).\]</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(T_{\min}\)</span> is the shortest repetition time (s).</p></li>
+<li><p><span class="math notranslate nohighlight">\(r^{E}_{\mathrm{global}}\)</span> and <span class="math notranslate nohighlight">\(r^{E}_{\mathrm{local}}\)</span> are the energy ratios.</p></li>
+<li><p><span class="math notranslate nohighlight">\(L_G\)</span> and <span class="math notranslate nohighlight">\(L_L\)</span> are the global and local limits (W/kg).</p></li>
+</ul>
+<p>This rests on the scanner’s prediction for the reference not falling below its true global SAR, and on the VOPs and the safety factor bounding local SAR. The scale of <span class="math notranslate nohighlight">\(d\)</span> and of the matrices cancels; relative channel gains and the two safety factors do not.</p>
+<p>For the pulse above, with a <span class="math notranslate nohighlight">\(180^\circ\)</span> pulse of the same 1 ms and a 10 ms repetition as the reference, <span class="math notranslate nohighlight">\(\mathrm{SAR}^{\mathrm{ref}}_G = 0.25\)</span> W/kg. The ratios are <span class="math notranslate nohighlight">\(r_{\mathrm{global}} = 0.0625/0.25 = 0.25\)</span> and <span class="math notranslate nohighlight">\(r_{\mathrm{local}} = 1.875/0.25 = 7.5\)</span>, for any <span class="math notranslate nohighlight">\(d\)</span>. Then <span class="math notranslate nohighlight">\(T_{\min} = 10\,\mathrm{ms}\cdot\max(0.25,\ 7.5\cdot3.2/10) = 24\)</span> ms: the local limit, not the global one, sets the repetition time.</p>
+<figure class="align-default" id="id9">
+<img alt="../_images/sar_against_repetition_time.png" src="../_images/sar_against_repetition_time.png" />
+<figcaption>
+<p><span class="caption-text">Local and global SAR of the 90 degree pulse against the repetition time, at
+the drive that puts the 180 degree reference on 3.2 W/kg in 10 ms. Both fall
+as the reciprocal of the repetition time; the local SAR crosses its limit at
+24 ms, the shortest repetition time of the reference-ratio rule.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="wrapping-up">
+<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
+<p>Each check is a pass over the played waveforms of the whole sequence: integrals, spectra, sliding windows. A protocol editor runs them on every change of a parameter, on sequences of <span class="math notranslate nohighlight">\(10^4\)</span> to <span class="math notranslate nohighlight">\(10^6\)</span> blocks, and the time a check takes is spent mostly reading the block table and expanding its events into waveforms. <a class="reference internal" href="cpp-core.html"><span class="doc">C++ core</span></a> describes how that table is stored so that the reading is fast.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/pypulseqpp.safety.check_max_grad.html#pypulseqpp.safety.check_max_grad" title="pypulseqpp.safety.check_max_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_grad()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_max_slew.html#pypulseqpp.safety.check_max_slew" title="pypulseqpp.safety.check_max_slew"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_slew()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_grad_continuity.html#pypulseqpp.safety.check_grad_continuity" title="pypulseqpp.safety.check_grad_continuity"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_grad_continuity()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_system_derates()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.read_safe_model.html#pypulseqpp.safety.read_safe_model" title="pypulseqpp.safety.read_safe_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_safe_model()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_mech_resonance.html#pypulseqpp.safety.check_mech_resonance" title="pypulseqpp.safety.check_mech_resonance"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_mech_resonance()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.mech_resonance_spectrum.html#pypulseqpp.safety.mech_resonance_spectrum" title="pypulseqpp.safety.mech_resonance_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">mech_resonance_spectrum()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_sar()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">VopModel</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a>, <a class="reference internal" href="../api/safety.html"><span class="doc">Gradient, PNS, acoustic and SAR checks</span></a>. Rules and formulas: <a class="reference internal" href="../developer-guide/internals/safety-checks.html"><span class="doc">Safety-check computations</span></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery: <a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html"><span class="doc">7. Hardware and safety checks</span></a>.</p>
+</div>
+</section>
+</section>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="irnich" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Irnich W, Schmitt F. Magnetostimulation in MRI. <em>Magnetic Resonance in Medicine</em>. 1995;33(5):619–623. <a class="reference external" href="https://doi.org/10.1002/mrm.1910330418">doi:10.1002/mrm.1910330418</a>.</p>
+</aside>
+<aside class="footnote brackets" id="hedeen" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Hedeen RA, Edelstein WA. Characterization and prediction of gradient acoustic noise in MR imagers. <em>Magnetic Resonance in Medicine</em>. 1997;37(1):7–10. <a class="reference external" href="https://doi.org/10.1002/mrm.1910370103">doi:10.1002/mrm.1910370103</a>.</p>
+</aside>
+<aside class="footnote brackets" id="eichfelder" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>Eichfelder G, Gebhardt M. Local specific absorption rate control for parallel transmission by virtual observation points. <em>Magnetic Resonance in Medicine</em>. 2011;66(5):1468–1476. <a class="reference external" href="https://doi.org/10.1002/mrm.22927">doi:10.1002/mrm.22927</a>.</p>
+</aside>
+</aside>
 
 
                 </article>
@@ -693,20 +848,20 @@ check on the radial MPRAGE, with its PNS trace and gradient spectrum.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="sequence-analysis.html"
+       href="sequence-modules.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Sequence analysis</p>
+        <p class="prev-next-title">Sequence modules and functions</p>
       </div>
     </a>
     <a class="right-next"
-       href="../examples/index.html"
+       href="cpp-core.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Examples</p>
+        <p class="prev-next-title">C++ core</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -728,15 +883,16 @@ check on the radial MPRAGE, with its PNS trace and gradient spectrum.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#per-axis-limits-and-rotation">Per-axis limits and rotation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nerve-response-and-gradient-spectra">Nerve response and gradient spectra</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reference-pulse-sar-ratios">Reference-pulse SAR ratios</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-and-physiological-limits">Hardware and physiological limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradient-amplitude-and-slew-rate">Gradient amplitude and slew rate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-axis-limits-and-rotation">Per-axis limits and rotation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peripheral-nerve-stimulation">Peripheral nerve stimulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mechanical-resonances">Mechanical resonances</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acoustic-noise">Acoustic noise</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specific-absorption-rate">Specific absorption rate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reference-pulse-ratios">Reference-pulse ratios</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 

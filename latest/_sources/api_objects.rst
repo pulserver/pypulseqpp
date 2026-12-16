@@ -38,9 +38,6 @@ from.
    get_supported_labels
    enable_trace
    disable_trace
-   interoperating
-   convert
-   as_namespace
 
 .. autosummary::
    :toctree: generated
@@ -146,9 +143,6 @@ from.
 
    plot
    paper_plot
-   SAMPLING
-   MAGNITUDE
-   SIGNED
    plot_kspace
    plot_rf
 
@@ -173,8 +167,6 @@ from.
    make_hadamard_pulse
    make_pins_pulse
    make_b1_selective_pulse
-   make_b1_gslider_pulse
-   make_b1_hadamard_pulse
    make_bloch_siegert_pulse
    make_ptx_pulse
    split_ptx_pulse
@@ -205,7 +197,6 @@ from.
    ChronaxieModel
    allowed_frequency
    pns_limited_slew
-   BAND_MARGIN_HZ
    check_spl
    read_acoustic_response
    AcousticResponse
@@ -225,10 +216,9 @@ from.
    make_cartesian_plane_sampling
    count_cartesian_plane_sampling
    calc_cartesian_plane_sampling_probability
-   make_caipirinha_mask
-   make_poisson_disc_mask
-   make_random_mask
-   make_traversal_order
+   calc_caipi_shift
+   make_loop_order
+   make_slice_packets
    make_linear_order
    make_centric_order
    make_pclo_order
@@ -236,6 +226,7 @@ from.
    make_radial_adaptive_order
    make_shuffling_order
    make_complementary_order
+   make_view_trains
    make_epi_shot_offsets
    calc_uniform_angles
    calc_golden_angles
@@ -245,9 +236,13 @@ from.
    calc_projection_shell
    make_rf_spoiling_schedule
    make_phase_cycling_schedule
-   make_pd_schedule
-   make_pd_target_schedule
    make_busse_schedule
+   select_busse_centre_echo
+   fit_busse_schedule
+   make_pd_target_schedule
+   PD_CENTRE
+   PD_PERIPHERY
+   PD_MAXIMUM_ANGLE_DEG
    make_traps_schedule
 
 .. currentmodule:: pypulseqpp.sequences
@@ -256,26 +251,20 @@ from.
    :toctree: generated
    :nosignatures:
 
-   parameters
+   protocol_parameters
    ProtocolParameter
    Labels
-   write
-   duration
-   EXCITATIONS
+   chain_duration
+   Excitation
    make_excitation
    spatial_saturations
    steady_state_dummies
-   STEADY_STATE_T1_S
-   STEADY_STATE_B1
-   STEADY_STATE_BALANCED_T1_S
    gain_calibration_readouts
+   noise_scan
+   NOISE_READOUTS
    diffusion_pair_b_value
    fat_null_flip_deg
    fat_null_inversion_time
-   FAT_T1_S
-   FAT_SAT_BANDWIDTH_PPM
-   FAT_SAT_MIN_BANDWIDTH_PPM
-   FAT_INVERSION_BANDWIDTH_PPM
 
 .. currentmodule:: pypulseqpp
 
@@ -294,7 +283,6 @@ from.
    RfDefinition
    TransformFOV
    Opts
-   default_system
    apply_system_derates
    cap_system
    with_module_caps
@@ -312,7 +300,6 @@ from.
 
    calc_adc_segments
    calc_adc_timing
-   quantize_readout_timing
    round_to_raster
    ceil_to_raster
 

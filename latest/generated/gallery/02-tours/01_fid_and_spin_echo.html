@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -533,18 +536,24 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-01-fid-and-spin-echo-py"></span><h1>FID and spin echo<a class="headerlink" href="#fid-and-spin-echo" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/01_fid_and_spin_echo.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>The simplest signal you can acquire is the free induction decay (FID): a
+<p>The simplest acquirable signal is the free induction decay (FID): a
 pulse tips the magnetisation into the transverse plane and the receiver records
 what the precessing magnetisation emits. This Tour builds that sequence, checks
 the flip angle of its pulses with a Bloch simulation, and then adds a
 refocusing pulse and a pair of crusher gradients so that the acquisition is
-centred on a spin echo at the echo time you prescribe.</p>
-<p>You will see how the flip angle sets the FID amplitude, how the echo time is
+centred on a spin echo at the prescribed echo time.</p>
+<p>The Tour shows how the flip angle sets the FID amplitude, how the echo time is
 timed from pulse centres rather than block edges, and how the crusher
 dephasing sets the shortest echo time.</p>
+<p><strong>Learning objectives</strong></p>
+<ul class="simple">
+<li><p>Build an FID acquisition and check its flip angle with a Bloch simulation.</p></li>
+<li><p>Time a spin echo from pulse centres, not block edges.</p></li>
+<li><p>Find how the crushers set the shortest echo time.</p></li>
+</ul>
 <p><strong>Prerequisites:</strong> lesson 1 of the <a class="reference internal" href="../../../examples/course.html"><span class="doc">course</span></a>.</p>
 <p>The representation these objects belong to is described in
-<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file format</span></a>.</p>
+<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
 <section id="free-induction-decay">
 <h2>Free induction decay<a class="headerlink" href="#free-induction-decay" title="Link to this heading">#</a></h2>
 <p>A free induction decay needs two things: an RF pulse and an acquisition
@@ -566,9 +575,9 @@ designed against are in the <code class="docutils literal notranslate"><span cla
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p>The pulse is a <em>block pulse</em>, a rectangle of constant amplitude, 200 µs long.
-You ask for a flip angle and pypulseqpp works out the amplitude. You make
-four of them, at 10, 30, 60 and 90 degrees, to see how the signal follows the
-flip angle. The <code class="docutils literal notranslate"><span class="pre">delay</span></code> starts each pulse after the RF dead time, and
+The flip angle is prescribed and pypulseqpp computes the amplitude. Four
+pulses are made, at 10, 30, 60 and 90 degrees, to show how the signal
+follows the flip angle. The <code class="docutils literal notranslate"><span class="pre">delay</span></code> starts each pulse after the RF dead time, and
 <code class="docutils literal notranslate"><span class="pre">use=&quot;excitation&quot;</span></code> tells an interpreter and the k-space analysis what the
 pulse is for.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">FLIP_ANGLES_DEG</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">)</span><span class="w">
@@ -585,9 +594,9 @@ pulse is for.</p>
 </span><span class="p">]</span><span class="w">
 </span></pre></div></div>
 <p>The ADC window records 8192 samples. The time between two samples is the
-<em>dwell time</em>, and its inverse is the receiver bandwidth. You ask for a dwell
-of 32 µs; <a class="reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> moves it onto the ADC raster and
-makes the window end on the gradient raster.</p>
+<em>dwell time</em>, and its inverse is the receiver bandwidth. A dwell of 32 µs is
+prescribed; <a class="reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> moves it onto the ADC raster
+and makes the window end on the gradient raster.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">dwell</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">acquisition</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span></a><span class="p">(</span><span class="w">
 </span>    <span class="mi">8192</span><span class="p">,</span><span class="w">
 </span>    <span class="mf">32e-6</span><span class="p">,</span><span class="w">
@@ -689,7 +698,7 @@ second crusher unwinds what the first wound. A pathway that crosses the pulse
 without being inverted, such as that FID, sees the two areas add, and is left
 wound through <code class="docutils literal notranslate"><span class="pre">CRUSHER_CYCLES</span></code> cycles across a voxel, which integrates to
 nothing over it.</p>
-<p>So you prescribe a crusher by the phase it winds across a voxel: an area
+<p>So a crusher is prescribed by the phase it winds across a voxel: an area
 <span class="math notranslate nohighlight">\(A\)</span> turns the magnetisation through <span class="math notranslate nohighlight">\(A\,\Delta x\)</span> cycles across an
 extent <span class="math notranslate nohighlight">\(\Delta x\)</span>. <a class="reference internal" href="../../pypulseqpp.make_crusher.html#pypulseqpp.make_crusher" title="pypulseqpp.make_crusher"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_crusher()</span></code></a> takes the dephasing
 and the voxel and solves the shortest gradient that delivers it within the
@@ -711,11 +720,11 @@ amplitude and slew limits.</p>
 longer than the events in it is a delay, and the two delays below absorb
 whatever the pulses, their dead and ringdown times and the crushers do not
 occupy: the refocusing pulse centre goes at <span class="math notranslate nohighlight">\(\mathrm{TE}/2\)</span> and the
-acquisition centre at <span class="math notranslate nohighlight">\(\mathrm{TE}\)</span>. You put each delay on the
+acquisition centre at <span class="math notranslate nohighlight">\(\mathrm{TE}\)</span>. Each delay is put on the
 block-duration raster with <a class="reference internal" href="../../pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster" title="pypulseqpp.round_to_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">round_to_raster()</span></code></a>; a duration off
 the raster is rounded up when the block is added, which moves the echo by up
 to one raster period. The rasters are described in
-<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file format</span></a>.</p>
+<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SAMPLES</span></a> <span class="o">=</span> <span class="mi">512</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">dwell</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">acquisition</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span></a><span class="p">(</span><span class="w">
@@ -819,10 +828,10 @@ other gradient in this non-selective experiment:</p>
 <h2>Minimum echo time<a class="headerlink" href="#minimum-echo-time" title="Link to this heading">#</a></h2>
 <p>Both delays shrink as the echo time is shortened, and the first of them to
 reach zero sets the shortest echo time. The crusher pair is the term in that
-budget you control: more dephasing is a longer gradient at the same amplitude
-limit, on both sides of the refocusing pulse. You find the shortest echo time
-for each dephasing, and check that the sequence built at that echo time passes
-the timing check.</p>
+budget that is adjustable: more dephasing is a longer gradient at the same amplitude
+limit, on both sides of the refocusing pulse. The shortest echo time is found
+for each dephasing, and the sequence built at that echo time is checked to
+pass the timing check.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">CYCLES</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -851,9 +860,9 @@ the timing check.</p>
      1      0.40 ms       11.28 ms     True
      2      0.56 ms       11.60 ms     True
      4      0.86 ms       12.20 ms     True
-     8      1.46 ms       13.40 ms     True
-    16      2.64 ms       15.76 ms     True
-    32      5.02 ms       20.52 ms     True
+     8      1.44 ms       13.36 ms     True
+    16      2.62 ms       15.72 ms     True
+    32      4.96 ms       20.40 ms     True
 </pre></div>
 </div>
 <p>Half of the acquisition window sits between the refocusing pulse and the echo,
@@ -865,7 +874,7 @@ the last doublings add the most to the echo time.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated the way you would ask an agent for it:</p>
+<p>What this Tour built, stated as a request to an agent:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp pulse-acquire sequence for a scanner with
 32 mT/m and 130 T/m/s, 100 us RF dead time, 20 us ringdown and
 10 us ADC dead time. Play four 200 us block pulses at 10, 30, 60
@@ -880,7 +889,7 @@ centres back with calculate_kspace, and find the shortest TE for
 1 to 32 crusher cycles.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.182 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.258 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-01-fid-and-spin-echo-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/be06f48e49a1c52ed5407927f4f17182/01_fid_and_spin_echo.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">01_fid_and_spin_echo.ipynb</span></code></a></p>

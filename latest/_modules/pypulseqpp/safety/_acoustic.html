@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -487,11 +490,18 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    transfer : numpy.ndarray</span>
-<span class="sd">        Complex, shape ``(3, bins)``: sound pressure (Pa) per mT/m of gradient</span>
-<span class="sd">        on x, y and z, at the frequencies ``k * frequency_step`` for</span>
-<span class="sd">        ``k = 0 .. bins - 1``.</span>
+<span class="sd">        Complex ``(3, bins)`` sound pressure (Pa) per mT/m of gradient on x, y and z,</span>
+<span class="sd">        at frequencies ``k * frequency_step``, ``k = 0 .. bins - 1``.</span>
 <span class="sd">    frequency_step : float</span>
 <span class="sd">        Bin spacing (Hz).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; response = pp.safety.AcousticResponse(transfer=np.ones((3, 64), dtype=complex), frequency_step=25.0)</span>
+<span class="sd">    &gt;&gt;&gt; response.transfer.shape</span>
+<span class="sd">    (3, 64)</span>
 <span class="sd">    """</span>
 
     <span class="n">transfer</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -539,6 +549,24 @@
 <span class="sd">        If the file's A-weighting departs from the IEC 61672 curve on the</span>
 <span class="sd">        frequency axis ``sampling_interval`` sets, which is then likely not</span>
 <span class="sd">        the interval the file was tabulated at.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import tempfile, pathlib, warnings</span>
+<span class="sd">    &gt;&gt;&gt; import h5py</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; path = pathlib.Path(tempfile.mkdtemp()) / "response.h5"</span>
+<span class="sd">    &gt;&gt;&gt; count, interval = 1024, 40e-6</span>
+<span class="sd">    &gt;&gt;&gt; with h5py.File(path, "w") as held:</span>
+<span class="sd">    ...     for name in ("X_AXIS_TRANSFER_FUNCTION", "Y_AXIS_TRANSFER_FUNCTION", "Z_AXIS_TRANSFER_FUNCTION"):</span>
+<span class="sd">    ...         held[name] = np.stack([np.full(count, 3.0), np.zeros(count)])</span>
+<span class="sd">    ...     held["A_WEIGHTED_FILTER"] = np.stack([np.ones(count), np.zeros(count)])</span>
+<span class="sd">    &gt;&gt;&gt; with warnings.catch_warnings():</span>
+<span class="sd">    ...     warnings.simplefilter("ignore")</span>
+<span class="sd">    ...     response = pp.safety.read_acoustic_response(path, interval)</span>
+<span class="sd">    &gt;&gt;&gt; response.transfer.shape</span>
+<span class="sd">    (3, 513)</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
 
@@ -684,11 +712,8 @@
 <span class="sd">    is_ok : bool</span>
 <span class="sd">        True when neither level exceeds its limit.</span>
 <span class="sd">    report : SimpleNamespace</span>
-<span class="sd">        ``peak``, the largest sound pressure in dB; ``average``, the A-weighted</span>
-<span class="sd">        RMS sound pressure in dB(A); ``average_unweighted``, the RMS sound</span>
-<span class="sd">        pressure in dB; ``peak_limit`` and ``average_limit``; ``repetition``,</span>
-<span class="sd">        the 1-based first and last block of the repetition evaluated; and its</span>
-<span class="sd">        ``duration`` (s). A sequence without gradients reads ``-inf``.</span>
+<span class="sd">        ``peak`` (dB), ``average`` (dB(A)), ``average_unweighted`` (dB), limits and the</span>
+<span class="sd">        repetition.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -704,6 +729,12 @@
 <span class="sd">    interpolated between bins and zero above them, and summed over the axes;</span>
 <span class="sd">    the averages are taken over the harmonics (Parseval), the A-weighted one</span>
 <span class="sd">    with :func:`a_weighting`. Levels are referred to 20 uPa.</span>
+
+<span class="sd">    ``report``: ``peak`` is the largest sound pressure, ``average`` the A-weighted RMS</span>
+<span class="sd">    and ``average_unweighted`` the RMS; ``peak_limit`` and ``average_limit``;</span>
+<span class="sd">    ``repetition``, the 1-based first and last block evaluated, and its ``duration``</span>
+<span class="sd">    (s). A sequence without gradients reads ``-inf``.</span>
+
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

@@ -21,6 +21,7 @@
 
 
 
+
 .. rubric:: Attributes
 
 .. autosummary::
@@ -32,3 +33,6 @@
    ~FatInversion.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.FatInversion
+   :add-heading: Examples using ``FatInversion``

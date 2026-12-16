@@ -23,6 +23,7 @@ disjoint lists: calibration views and the other acquired views.
 | {obj}`~pypulseqpp.make_cartesian_plane_sampling` | Prescription of a ky-kz plane, with `sampling='lattice'` or `'poisson'` | `(calibration, imaging)`: encoded view indices `(y, z)` | Views of a 3D Cartesian acquisition. |
 | {obj}`~pypulseqpp.count_cartesian_plane_sampling` | The arguments of `make_cartesian_plane_sampling` | `(n_calibration, n_imaging)` | Number of views of a 3D Cartesian acquisition, without listing them. |
 | {obj}`~pypulseqpp.calc_cartesian_plane_sampling_probability` | The arguments of `make_cartesian_plane_sampling`, without the seed | `(calibration, imaging)`: probability of each view | Expected views of a 3D Cartesian acquisition; a Poisson-disc draw's expected density, without drawing it. |
+| {obj}`~pypulseqpp.calc_caipi_shift` | Accelerations `ry`, `rz` | Shift in partitions per `ry` lines | CAIPI shift that keeps the aliases furthest apart; the `caipi_shift` of `make_cartesian_plane_sampling` and of simultaneous multislice. |
 
 ## Boolean sampling masks
 
@@ -31,15 +32,13 @@ disjoint lists: calibration views and the other acquired views.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_caipirinha_mask` | Grid shape, `ry`, `rz`, shift | Boolean mask, `True` where acquired | CAIPIRINHA lattice anchored at `(0, 0)`. |
-| {obj}`~pypulseqpp.make_poisson_disc_mask` | Grid shape, acceleration, calibration block, seed | Boolean mask, `True` where acquired | Variable-density Poisson-disc support. |
-| {obj}`~pypulseqpp.make_random_mask` | Grid shape, acceleration, calibration block, seed | Boolean mask, `True` where acquired | Uniform-random support. |
 
 ## Traversal ordering
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_traversal_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines. |
+| {obj}`~pypulseqpp.make_loop_order` | Number of positions, scheme | Permutation of `range(n)` | Loop order over slices, partitions or selected lines; `'golden'` for golden-step lines or spokes. |
+| {obj}`~pypulseqpp.make_slice_packets` | Slices, most slices per packet | Slices of each packet, in excitation order | Multislice packets dealt round-robin, even slices of a packet first. |
 
 ## Echo-train ordering
 
@@ -61,6 +60,13 @@ example by the Poisson-disc support of
 | {obj}`~pypulseqpp.make_radial_adaptive_order` | Centred coordinates, train length | Indices as `[shot][echo]` | Distance bands folded about `center_echo`. |
 | {obj}`~pypulseqpp.make_shuffling_order` | Centred coordinates, train length, seed | Indices as `[shot][echo]` | Random echo positions within raster-contiguous trains (T2 Shuffling). |
 | {obj}`~pypulseqpp.make_complementary_order` | Centred integer coordinates, train length, seed | Indices as `[shot][echo]` | Echo positions forming a complementary Poisson-disc pattern per echo (Levine et al.). |
+
+{obj}`~pypulseqpp.make_view_trains` applies one of these orderings to encoded
+views `(y, z)` and returns the views themselves, `trains[s][e] = (y, z)`.
+
+| Object | Input | Returns | Purpose |
+| --- | --- | --- | --- |
+| {obj}`~pypulseqpp.make_view_trains` | Encoded views, grid shape, train length, ordering | Views as `[shot][echo]` | Echo or inversion trains of a 3D FSE or MPRAGE scan, without the centring and index bookkeeping. |
 
 ## EPI shot offsets
 
@@ -88,7 +94,11 @@ shot's origin `(y0, z0)`; echo `e` then acquires `(y0, z0) + offsets[e]`.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.make_rf_spoiling_schedule` | Number of repetitions, increment | Phases (rad), one per repetition | Quadratic RF spoiling. |
 | {obj}`~pypulseqpp.make_phase_cycling_schedule` | Number of repetitions, cycle | Phases (rad), one per repetition | Repeated phase cycle. |
-| {obj}`~pypulseqpp.make_pd_schedule` | Total RF count, echo timing, first/maximum/final angles, signal-tail onset | Refocusing angles (rad), including startup | Relaxation-aware prescribed-signal inverse EPG for PD imaging. Needs the `design` extra. |
-| {obj}`~pypulseqpp.make_pd_target_schedule` | RF count, echo timing, first angle, angle bound, target-signal plateau, tail and initial decay | Refocusing angles (rad), including startup | Inverse EPG of an explicit PD target signal, fitted by default to Buonincontri et al. Needs the `design` extra. |
 | {obj}`~pypulseqpp.make_busse_schedule` | Total RF count, minimum/centre/maximum angles, centre echo | Refocusing angles (rad), including startup | Prescribed-PSS envelope inverted with EPG. Needs the `design` extra. |
+| {obj}`~pypulseqpp.select_busse_centre_echo` | Echo-train length, effective TE, echo spacing, first-echo time, minimum/centre/maximum angles | Index of the echo at the k-space centre | Centre echo whose signal reaches the effective TE. Needs the `design` extra. |
+| {obj}`~pypulseqpp.fit_busse_schedule` | Echo-train length, echo map, echo timing, repetition time, T1, T2, B1 scales, contrast pair | Fitted minimum, centre and maximum angles (rad) | Angles that cut RF energy and PSF width within a contrast-loss limit; pass them to `make_busse_schedule`. Needs the `design` extra. |
+| {obj}`~pypulseqpp.make_pd_target_schedule` | RF count, echo spacing, first-echo time, target-signal parameters, maximum angle, reference T1 and T2 | Refocusing angles (rad), including startup | Proton-density train whose echoes follow a prescribed signal, found by inverse EPG. Needs the `design` extra. |
+| {obj}`~pypulseqpp.PD_CENTRE` | — | `tuple` of 8 floats | Target-signal parameters of the central train of `make_pd_target_schedule`: first angle (deg), then the seven signal parameters in the function's order. |
+| {obj}`~pypulseqpp.PD_PERIPHERY` | — | `tuple` of 8 floats | The same parameters for the peripheral train. |
+| {obj}`~pypulseqpp.PD_MAXIMUM_ANGLE_DEG` | — | `float` | Default `maximum_flip_angle` of `make_pd_target_schedule`, in degrees. |
 | {obj}`~pypulseqpp.make_traps_schedule` | Echo-train length, target angle | Refocusing angles (rad), one per echo | Stabilising variable refocusing angles. |

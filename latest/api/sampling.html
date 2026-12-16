@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -197,13 +197,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -219,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -529,7 +532,7 @@ already selected set into loop, shot and echo positions, and supply the
 per-shot orientations and per-repetition RF values of a scan loop. None of
 them creates events or labels: a sequence function scales the gradients and
 creates the <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, <code class="docutils literal notranslate"><span class="pre">PAR</span></code>, <code class="docutils literal notranslate"><span class="pre">ECO</span></code> and other labels from their results, as
-<a class="reference internal" href="../explanations/sampling-and-ordering.html"><span class="doc">Sampling and ordering</span></a> describes.</p>
+<a class="reference internal" href="../explanations/sampling-and-ordering.html"><span class="doc">Sampling and view order</span></a> describes.</p>
 <section id="cartesian-sampling-support">
 <h2>Cartesian sampling support<a class="headerlink" href="#cartesian-sampling-support" title="Link to this heading">#</a></h2>
 <p>Support is returned as zero-based encoded view indices, <code class="docutils literal notranslate"><span class="pre">y</span></code> or <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> on an
@@ -564,6 +567,11 @@ disjoint lists: calibration views and the other acquired views.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">(calibration,</span> <span class="pre">imaging)</span></code>: probability of each view</p></td>
 <td><p>Expected views of a 3D Cartesian acquisition; a Poisson-disc draw’s expected density, without drawing it.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_caipi_shift</span></code></a></p></td>
+<td><p>Accelerations <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></td>
+<td><p>Shift in partitions per <code class="docutils literal notranslate"><span class="pre">ry</span></code> lines</p></td>
+<td><p>CAIPI shift that keeps the aliases furthest apart; the <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code> of <code class="docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling</span></code> and of simultaneous multislice.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -580,23 +588,6 @@ disjoint lists: calibration views and the other acquired views.</p>
 <th class="head"><p>Purpose</p></th>
 </tr>
 </thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask" title="pypulseqpp.make_caipirinha_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_caipirinha_mask</span></code></a></p></td>
-<td><p>Grid shape, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, shift</p></td>
-<td><p>Boolean mask, <code class="docutils literal notranslate"><span class="pre">True</span></code> where acquired</p></td>
-<td><p>CAIPIRINHA lattice anchored at <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask" title="pypulseqpp.make_poisson_disc_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_poisson_disc_mask</span></code></a></p></td>
-<td><p>Grid shape, acceleration, calibration block, seed</p></td>
-<td><p>Boolean mask, <code class="docutils literal notranslate"><span class="pre">True</span></code> where acquired</p></td>
-<td><p>Variable-density Poisson-disc support.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_random_mask.html#pypulseqpp.make_random_mask" title="pypulseqpp.make_random_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_random_mask</span></code></a></p></td>
-<td><p>Grid shape, acceleration, calibration block, seed</p></td>
-<td><p>Boolean mask, <code class="docutils literal notranslate"><span class="pre">True</span></code> where acquired</p></td>
-<td><p>Uniform-random support.</p></td>
-</tr>
-</tbody>
 </table>
 </div>
 </section>
@@ -611,10 +602,15 @@ disjoint lists: calibration views and the other acquired views.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_traversal_order.html#pypulseqpp.make_traversal_order" title="pypulseqpp.make_traversal_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_traversal_order</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_loop_order</span></code></a></p></td>
 <td><p>Number of positions, scheme</p></td>
 <td><p>Permutation of <code class="docutils literal notranslate"><span class="pre">range(n)</span></code></p></td>
-<td><p>Loop order over slices, partitions or selected lines.</p></td>
+<td><p>Loop order over slices, partitions or selected lines; <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> for golden-step lines or spokes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_slice_packets.html#pypulseqpp.make_slice_packets" title="pypulseqpp.make_slice_packets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_slice_packets</span></code></a></p></td>
+<td><p>Slices, most slices per packet</p></td>
+<td><p>Slices of each packet, in excitation order</p></td>
+<td><p>Multislice packets dealt round-robin, even slices of a packet first.</p></td>
 </tr>
 </tbody>
 </table>
@@ -673,6 +669,25 @@ example by the Poisson-disc support of
 <td><p>Centred integer coordinates, train length, seed</p></td>
 <td><p>Indices as <code class="docutils literal notranslate"><span class="pre">[shot][echo]</span></code></p></td>
 <td><p>Echo positions forming a complementary Poisson-disc pattern per echo (Levine et al.).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a class="reference internal" href="../generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_view_trains</span></code></a> applies one of these orderings to encoded
+views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> and returns the views themselves, <code class="docutils literal notranslate"><span class="pre">trains[s][e]</span> <span class="pre">=</span> <span class="pre">(y,</span> <span class="pre">z)</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Returns</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_view_trains</span></code></a></p></td>
+<td><p>Encoded views, grid shape, train length, ordering</p></td>
+<td><p>Views as <code class="docutils literal notranslate"><span class="pre">[shot][echo]</span></code></p></td>
+<td><p>Echo or inversion trains of a 3D FSE or MPRAGE scan, without the centring and index bookkeeping.</p></td>
 </tr>
 </tbody>
 </table>
@@ -766,20 +781,40 @@ shot’s origin <code class="docutils literal notranslate"><span class="pre">(y0
 <td><p>Phases (rad), one per repetition</p></td>
 <td><p>Repeated phase cycle.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_pd_schedule.html#pypulseqpp.make_pd_schedule" title="pypulseqpp.make_pd_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pd_schedule</span></code></a></p></td>
-<td><p>Total RF count, echo timing, first/maximum/final angles, signal-tail onset</p></td>
-<td><p>Refocusing angles (rad), including startup</p></td>
-<td><p>Relaxation-aware prescribed-signal inverse EPG for PD imaging. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_pd_target_schedule.html#pypulseqpp.make_pd_target_schedule" title="pypulseqpp.make_pd_target_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code></a></p></td>
-<td><p>RF count, echo timing, first angle, angle bound, target-signal plateau, tail and initial decay</p></td>
-<td><p>Refocusing angles (rad), including startup</p></td>
-<td><p>Inverse EPG of an explicit PD target signal, fitted by default to Buonincontri et al. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
-</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_busse_schedule</span></code></a></p></td>
 <td><p>Total RF count, minimum/centre/maximum angles, centre echo</p></td>
 <td><p>Refocusing angles (rad), including startup</p></td>
 <td><p>Prescribed-PSS envelope inverted with EPG. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.select_busse_centre_echo.html#pypulseqpp.select_busse_centre_echo" title="pypulseqpp.select_busse_centre_echo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_busse_centre_echo</span></code></a></p></td>
+<td><p>Echo-train length, effective TE, echo spacing, first-echo time, minimum/centre/maximum angles</p></td>
+<td><p>Index of the echo at the k-space centre</p></td>
+<td><p>Centre echo whose signal reaches the effective TE. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.fit_busse_schedule.html#pypulseqpp.fit_busse_schedule" title="pypulseqpp.fit_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_busse_schedule</span></code></a></p></td>
+<td><p>Echo-train length, echo map, echo timing, repetition time, T1, T2, B1 scales, contrast pair</p></td>
+<td><p>Fitted minimum, centre and maximum angles (rad)</p></td>
+<td><p>Angles that cut RF energy and PSF width within a contrast-loss limit; pass them to <code class="docutils literal notranslate"><span class="pre">make_busse_schedule</span></code>. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_pd_target_schedule.html#pypulseqpp.make_pd_target_schedule" title="pypulseqpp.make_pd_target_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code></a></p></td>
+<td><p>RF count, echo spacing, first-echo time, target-signal parameters, maximum angle, reference T1 and T2</p></td>
+<td><p>Refocusing angles (rad), including startup</p></td>
+<td><p>Proton-density train whose echoes follow a prescribed signal, found by inverse EPG. Needs the <code class="docutils literal notranslate"><span class="pre">design</span></code> extra.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.PD_CENTRE.html#pypulseqpp.PD_CENTRE" title="pypulseqpp.PD_CENTRE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_CENTRE</span></code></a></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tuple</span></code> of 8 floats</p></td>
+<td><p>Target-signal parameters of the central train of <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code>: first angle (deg), then the seven signal parameters in the function’s order.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.PD_PERIPHERY.html#pypulseqpp.PD_PERIPHERY" title="pypulseqpp.PD_PERIPHERY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_PERIPHERY</span></code></a></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tuple</span></code> of 8 floats</p></td>
+<td><p>The same parameters for the peripheral train.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG" title="pypulseqpp.PD_MAXIMUM_ANGLE_DEG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PD_MAXIMUM_ANGLE_DEG</span></code></a></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p>Default <code class="docutils literal notranslate"><span class="pre">maximum_flip_angle</span></code> of <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code>, in degrees.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_traps_schedule.html#pypulseqpp.make_traps_schedule" title="pypulseqpp.make_traps_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_traps_schedule</span></code></a></p></td>
 <td><p>Echo-train length, target angle</p></td>

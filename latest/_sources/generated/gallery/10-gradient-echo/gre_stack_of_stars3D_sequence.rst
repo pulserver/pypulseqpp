@@ -28,7 +28,14 @@ transverse coherence between repetitions. TR and flip angle primarily
 determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D
 structural and dynamic imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+**Learning objectives**
+
+- Design a stack of stars with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
+
+.. GENERATED FROM PYTHON SOURCE LINES 19-27
 
 
 
@@ -37,7 +44,7 @@ structural and dynamic imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 Nyquist angular sampling
 ------------------------
@@ -45,7 +52,7 @@ Nyquist angular sampling
 The Nyquist set of spoke angles at every partition. With the default
 ``partition_angle_shift='none'``, every partition uses the same angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 33-41
 
 .. code-block:: Python
 
@@ -70,12 +77,12 @@ The Nyquist set of spoke angles at every partition. With the default
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 42-44
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 44-47
 
 .. code-block:: Python
 
@@ -94,14 +101,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+.. GENERATED FROM PYTHON SOURCE LINES 48-52
 
 Sampling order
 --------------
 
 The spokes of every partition, over the three k-space axes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-48
+.. GENERATED FROM PYTHON SOURCE LINES 52-55
 
 .. code-block:: Python
 
@@ -120,7 +127,7 @@ The spokes of every partition, over the three k-space axes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-54
+.. GENERATED FROM PYTHON SOURCE LINES 56-61
 
 Angular undersampling
 ---------------------
@@ -128,7 +135,7 @@ Angular undersampling
 Retaining one spoke angle in four reduces the number of repetitions
 fourfold. Every acquired spoke samples the origin of its partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-66
+.. GENERATED FROM PYTHON SOURCE LINES 61-73
 
 .. code-block:: Python
 
@@ -151,7 +158,7 @@ fourfold. Every acquired spoke samples the origin of its partition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-69
+.. GENERATED FROM PYTHON SOURCE LINES 74-76
 
 .. code-block:: Python
 
@@ -172,7 +179,7 @@ fourfold. Every acquired spoke samples the origin of its partition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.131 seconds)
+   **Total running time of the script:** (0 minutes 4.269 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_stack_of_stars3D_sequence.py:

@@ -21,6 +21,7 @@
 
 
 
+
 .. rubric:: Attributes
 
 .. autosummary::
@@ -32,3 +33,6 @@
    ~InversionPreparation.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.InversionPreparation
+   :add-heading: Examples using ``InversionPreparation``

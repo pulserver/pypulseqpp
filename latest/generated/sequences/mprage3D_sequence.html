@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -549,14 +552,11 @@ and a recovery that makes every inversion-to-inversion interval the TR.
 Every train holds <code class="docutils literal notranslate"><span class="pre">ceil(n_y</span> <span class="pre">/</span> <span class="pre">ry)</span></code> ky-kz views: only views inside the
 inscribed ky-kz ellipse are sampled, and the unsampled views nearest the
 k-space centre are added until the views fill a whole number of trains, so
-every shot acquires the same number of views. <code class="docutils literal notranslate"><span class="pre">ordering</span></code> deals the trains
-as angular wedges of the ky-kz plane, each played centre-out, so that the
-centre view’s excitation occurs at TI and its ADC echo at TI + TE, or with
-every train position a complementary Poisson-disc pattern, for a
-time-resolved reconstruction. Each acquisition
-carries its view as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>, and, shuffled, its place in the
-train, the time a time-resolved reconstruction resolves, as <code class="docutils literal notranslate"><span class="pre">ECO</span></code>;
-calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>, and under wave-CAIPI the calibration
+every shot acquires the same number of views. The trains are angular
+wedges of the CAIPIRINHA lattice support in the ky-kz plane
+(<a class="reference internal" href="../pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>), each played centre-out, so that
+the centre view’s excitation occurs at TI and its ADC echo at TI + TE.
+Each acquisition carries its view as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>; calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>, and under wave-CAIPI the calibration
 region is first acquired wave-free in trains of its own, marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -575,17 +575,15 @@ region is first acquired wave-free in trains of its own, marked <code class="doc
 admits.</p></li>
 <li><p><strong>esp</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Spacing of successive line excitations (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short
 as the readout admits.</p></li>
-<li><p><strong>ti</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=0.9</em>) – Inversion time (s), from the inversion pulse’s centre to the first
-line’s excitation. <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as the inversion module
-admits.</p></li>
+<li><p><strong>ti</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=0.9</em>) – Inversion time (s), from the inversion pulse’s centre to the first line’s
+excitation.</p></li>
 <li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=5.0</em>) – Inversion-to-inversion interval (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves one raster of
 recovery after the train.</p></li>
 <li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested receiver bandwidth (Hz).</p></li>
 <li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Undersampling along the phase and the partition encode.</p></li>
 <li><p><strong>rz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Undersampling along the phase and the partition encode.</p></li>
-<li><p><strong>caipi_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – CAIPIRINHA shift: partitions by which the lattice is displaced per
-acquired line, in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">rz)</span></code>.
-Unused by <code class="docutils literal notranslate"><span class="pre">shuffling</span></code>.</p></li>
+<li><p><strong>caipi_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – CAIPIRINHA shift: partitions by which the lattice is displaced per acquired
+line, in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">rz)</span></code>.</p></li>
 <li><p><strong>partial_fourier_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the echo acquired, in <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>. Truncates the samples
 before the echo.</p></li>
 <li><p><strong>partial_fourier_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase- and partition-encode extent acquired, in
@@ -602,24 +600,12 @@ acquired ahead of the rest when undersampled.</p></li>
 encode, acquired ahead of the rest when undersampled.</p></li>
 <li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Make the calibration region the ellipse inscribed in the
 <code class="docutils literal notranslate"><span class="pre">n_acs_y</span> <span class="pre">x</span> <span class="pre">n_acs_z</span></code> rectangle rather than the rectangle.</p></li>
-<li><p><strong>ordering</strong> (<em>{'radial'</em><em>, </em><em>'shuffling'}</em><em>, </em><em>default='radial'</em>) – Train order, and the support it is drawn from. <code class="docutils literal notranslate"><span class="pre">'radial'</span></code>:
-CAIPIRINHA lattice support, each train an angular wedge of the ky-kz
-plane acquired centre-out (<a class="reference internal" href="../pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>).
-<code class="docutils literal notranslate"><span class="pre">'shuffling'</span></code>: variable-density Poisson-disc support
-(<code class="docutils literal notranslate"><span class="pre">sampling='poisson'</span></code> of
-<a class="reference internal" href="../pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a>), views assigned to
-train positions as complementary Poisson-disc patterns
-(<a class="reference internal" href="../pypulseqpp.make_complementary_order.html#pypulseqpp.make_complementary_order" title="pypulseqpp.make_complementary_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_complementary_order()</span></code></a>).</p></li>
-<li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default='both'</em>) – Wave-CAIPI channels: a sine on y, a cosine on z, or both. With
-wave-encoding gradients the calibration region is acquired again
-first without them, marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>, and no wave-encoded view is
-marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p></li>
+<li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default='both'</em>) – Wave-CAIPI channels: a sine on y, a cosine on z, or both.</p></li>
 <li><p><strong>wave_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Wave periods across the sampling window; zero plays no wave.</p></li>
 <li><p><strong>wave_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Requested peak wave-encoding gradient amplitude (T/m); zero, the
 default, plays no wave. The slew rate may lower it.</p></li>
-<li><p><strong>navigator</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Play three-plane spiral navigators in the recovery after each
-shot, as many as it holds up to <code class="docutils literal notranslate"><span class="pre">NAVIGATOR_COUNT</span></code> and at least
-one, which the shortest TR holds.</p></li>
+<li><p><strong>navigator</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Play three-plane spiral navigators in each shot’s recovery, up to
+<code class="docutils literal notranslate"><span class="pre">NAVIGATOR_COUNT</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -629,13 +615,18 @@ one, which the shortest TR holds.</p></li>
 <dd class="field-odd"><p><a class="reference internal" href="../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence">pypulseqpp.Sequence</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">excitation</span></code> or <code class="docutils literal notranslate"><span class="pre">ordering</span></code> is unknown, a partial Fourier
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">excitation</span></code> is unknown, a partial Fourier
     fraction is outside <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>, an undersampling factor is below
     one, <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code> is outside <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">rz)</span></code>, <code class="docutils literal notranslate"><span class="pre">wave</span></code> names no wave
     mode, or the TE, the spacing, the TI or the TR is shorter than the
     shot takes.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">ti</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as the inversion module admits.</p>
+<p><code class="docutils literal notranslate"><span class="pre">wave</span></code>: with wave-encoding gradients the calibration region is acquired again
+first without them, marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>, and no wave-encoded view is marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">navigator</span></code>: at least one is played, which the shortest TR holds.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">mprage3D_sequence</span><span class="p">(</span>

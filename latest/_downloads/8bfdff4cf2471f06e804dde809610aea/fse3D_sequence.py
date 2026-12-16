@@ -12,6 +12,12 @@ signal evolution along the train [BUS08a]_. Radial view ordering maps this
 evolution onto the ``(k_y, k_z)`` plane and therefore determines the
 modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for
 T2- and proton-density-weighted structural imaging.
+
+**Learning objectives**
+
+- Read one repetition on the sequence diagram.
+- Read the refocusing schedule and the echo signal it gives.
+- Read the echo and shot order, and the k-space weighting it produces.
 """
 
 # sphinx_gallery_start_ignore
@@ -26,8 +32,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
-from pypulseqpp.plot import SAMPLING
+from figure_style import SAMPLING
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 
@@ -90,7 +95,7 @@ DIAGRAM = {
     "tr": None,
     "n_dummy": 0,
     "ordering": "radial",
-    "flip_modulation": "optimized",
+    "flip_modulation": "busse",
     "wave_amplitude": 0.0,
 }
 diagram = sequences.fse3D_sequence(**DIAGRAM)
@@ -103,18 +108,19 @@ ANALYSIS = {
     "fov_y": 0.20,
     "fov_z": 0.12,
     "etl": 48,
-    "te": 120e-3,
+    "te": None,
+    "busse_effective_te": 120e-3,
     "tr": 1.2,
     "n_dummy": 0,
     "ordering": "radial",
-    "flip_modulation": "optimized",
+    "flip_modulation": "busse",
     "wave_amplitude": 0.0,
 }
 seq = sequences.fse3D_sequence(**ANALYSIS)
 esp = seq.get_definition("EchoSpacing")[0]
 print(
     f"{int(seq.get_definition('NumShots')[0])} shots; {esp * 1e3:.2f} ms echo "
-    f"spacing; {seq.get_definition('TE')[0] * 1e3:.1f} ms effective TE"
+    f"spacing; {seq.get_definition('TE')[0] * 1e3:.1f} ms TE at the k-space centre echo"
 )
 
 # %%
@@ -135,21 +141,18 @@ diagram.paper_plot()
 #
 # The refocusing schedule has the form of [BUS08a]_ after a first pulse of 180
 # degrees: the angle decreases from the prescribed angle to a minimum over the
-# first five echoes, increases to
-# the prescribed angle at the effective-TE echo and holds it to the end of the
-# train. The prescribed angle is the peak of the schedule. The minimum angle,
-# bounded by the prescribed angle, is optimized with the extended phase graph
-# (EPG) FSE simulator of ``blochsim`` [HEN88]_ [WEI15]_.
-# The cost combines an echo-to-echo signal-variation measure of blurring, the
-# contrast between two of the sequence's design tissues at the effective-TE
-# echo, and a penalty on RF power above that of the initial schedule. The same
-# simulator evaluates the resulting T2-dependent echo envelope.
-import blochsim
+# first echoes, rises to a centre angle at the echo that sets the
+# contrast-equivalent TE, ``busse_effective_te``, and rises to the maximum
+# angle by the end of the train. ``busse_optimize=True`` fits the
+# minimum, centre and maximum angles with
+# :func:`~pypulseqpp.fit_busse_schedule`. The echo envelope of the schedule is
+# simulated with the extended phase graph (EPG) FSE simulator of ``blochsim``
+# [HEN88]_ [WEI15]_.
+from blochsim.simulators import FSESimulator
 
 angles = np.asarray(seq.get_definition("RefocusingFlipAngles"))
-signal = np.abs(
-    np.asarray(blochsim.fse_sim(flip=angles, ESP=esp * 1e3, T1=1200.0, T2=60.0))
-)
+train = FSESimulator(flip=angles, ESP=esp * 1e3)
+signal = np.abs(np.asarray(train.simulate(T1=1200.0, T2=60.0))).ravel()
 # sphinx_gallery_start_ignore
 time_ms = np.arange(1, len(angles) + 1) * esp * 1e3
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))

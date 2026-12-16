@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -458,7 +461,6 @@
  | <a href="#N"><strong>N</strong></a>
  | <a href="#O"><strong>O</strong></a>
  | <a href="#P"><strong>P</strong></a>
- | <a href="#Q"><strong>Q</strong></a>
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
@@ -537,8 +539,6 @@
         <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.arm.html#pypulseqpp.sequences.SpiralStackReadout.arm">(pypulseqpp.sequences.SpiralStackReadout method)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.as_namespace.html#pypulseqpp.as_namespace">as_namespace() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.axes.html#pypulseqpp.sequences.Arbitrary.axes">axes (pypulseqpp.sequences.Arbitrary property)</a>
 
       <ul>
@@ -557,8 +557,6 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.safety.BAND_MARGIN_HZ.html#pypulseqpp.safety.BAND_MARGIN_HZ">BAND_MARGIN_HZ (in module pypulseqpp.safety)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation">BlochSiegertPreparation (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.block_definitions.html#pypulseqpp.Sequence.block_definitions">block_definitions() (pypulseqpp.Sequence method)</a>
@@ -683,6 +681,8 @@
 </li>
       <li><a href="generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing">calc_adc_timing() (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift">calc_caipi_shift() (in module pypulseqpp)</a>
+</li>
       <li><a href="generated/pypulseqpp.calc_cartesian_plane_sampling_probability.html#pypulseqpp.calc_cartesian_plane_sampling_probability">calc_cartesian_plane_sampling_probability() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.calc_duration.html#pypulseqpp.calc_duration">calc_duration() (in module pypulseqpp)</a>
@@ -717,19 +717,19 @@
 </li>
       <li><a href="generated/pypulseqpp.calc_spiral_trajectory.html#pypulseqpp.calc_spiral_trajectory">calc_spiral_trajectory() (in module pypulseqpp)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.calc_tiny_golden_angles.html#pypulseqpp.calc_tiny_golden_angles">calc_tiny_golden_angles() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.calc_uniform_angles.html#pypulseqpp.calc_uniform_angles">calc_uniform_angles() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.calculate_kspace.html#pypulseqpp.Sequence.calculate_kspace">calculate_kspace() (pypulseqpp.Sequence method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system">cap_system() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.ceil_to_raster.html#pypulseqpp.ceil_to_raster">ceil_to_raster() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.center.html#pypulseqpp.RfDefinition.center">center (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.chain_duration.html#pypulseqpp.sequences.chain_duration">chain_duration() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.check_grad_continuity.html#pypulseqpp.safety.check_grad_continuity">check_grad_continuity() (in module pypulseqpp.safety)</a>
 </li>
@@ -755,22 +755,8 @@
 </li>
       <li><a href="generated/pypulseqpp.concatenate_gradients.html#pypulseqpp.concatenate_gradients">concatenate_gradients() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.convert.html#pypulseqpp.convert">convert() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.Sequence.copy_definitions.html#pypulseqpp.Sequence.copy_definitions">copy_definitions() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.count.html#pypulseqpp.ModuleCost.count">count() (pypulseqpp.ModuleCost method)</a>
-
-      <ul>
-        <li><a href="generated/pypulseqpp.safety.AcousticResponse.count.html#pypulseqpp.safety.AcousticResponse.count">(pypulseqpp.safety.AcousticResponse method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.ChronaxieModel.count.html#pypulseqpp.safety.ChronaxieModel.count">(pypulseqpp.safety.ChronaxieModel method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.ForbiddenBand.count.html#pypulseqpp.safety.ForbiddenBand.count">(pypulseqpp.safety.ForbiddenBand method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.VopModel.count.html#pypulseqpp.safety.VopModel.count">(pypulseqpp.safety.VopModel method)</a>
-</li>
-      </ul></li>
       <li><a href="generated/pypulseqpp.count_cartesian_plane_sampling.html#pypulseqpp.count_cartesian_plane_sampling">count_cartesian_plane_sampling() (in module pypulseqpp)</a>
 </li>
   </ul></td>
@@ -789,8 +775,6 @@
         <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.default.html#pypulseqpp.sequences.ProtocolParameter.default">(pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.default_system.html#pypulseqpp.default_system">default_system() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.RfInstances.definition.html#pypulseqpp.RfInstances.definition">definition (pypulseqpp.RfInstances attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.RfInstances.definitions.html#pypulseqpp.RfInstances.definitions">definitions (pypulseqpp.RfInstances attribute)</a>
@@ -899,12 +883,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.sequences.duration.html#pypulseqpp.sequences.duration">duration() (in module pypulseqpp.sequences)</a>
-
-      <ul>
-        <li><a href="generated/pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration">(pypulseqpp.Sequence method)</a>
+      <li><a href="generated/pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration">duration() (pypulseqpp.Sequence method)</a>
 </li>
-      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -929,7 +909,7 @@
 </li>
       <li><a href="generated/pypulseqpp.safety.example_vops.html#pypulseqpp.safety.example_vops">example_vops() (in module pypulseqpp.safety)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.EXCITATIONS.html#pypulseqpp.sequences.EXCITATIONS">EXCITATIONS (in module pypulseqpp.sequences)</a>
+      <li><a href="generated/pypulseqpp.sequences.Excitation.html#pypulseqpp.sequences.Excitation">Excitation (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.expand_repeats.html#pypulseqpp.Sequence.expand_repeats">expand_repeats() (pypulseqpp.Sequence method)</a>
 </li>
@@ -947,27 +927,21 @@
 </li>
       <li><a href="generated/pypulseqpp.safety.ForbiddenBand.f_min.html#pypulseqpp.safety.ForbiddenBand.f_min">f_min (pypulseqpp.safety.ForbiddenBand attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM">FAT_INVERSION_BANDWIDTH_PPM (in module pypulseqpp.sequences)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.fat_null_flip_deg.html#pypulseqpp.sequences.fat_null_flip_deg">fat_null_flip_deg() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.fat_null_inversion_time.html#pypulseqpp.sequences.fat_null_inversion_time">fat_null_inversion_time() (in module pypulseqpp.sequences)</a>
-</li>
-      <li><a href="generated/pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM">FAT_SAT_BANDWIDTH_PPM (in module pypulseqpp.sequences)</a>
-</li>
-      <li><a href="generated/pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM">FAT_SAT_MIN_BANDWIDTH_PPM (in module pypulseqpp.sequences)</a>
-</li>
-      <li><a href="generated/pypulseqpp.sequences.FAT_T1_S.html#pypulseqpp.sequences.FAT_T1_S">FAT_T1_S (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion">FatInversion (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation">FatSaturation (class in pypulseqpp.sequences)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.find_block_by_time.html#pypulseqpp.Sequence.find_block_by_time">find_block_by_time() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.fit.html#pypulseqpp.sequences.SpiralNavigator.fit">fit() (pypulseqpp.sequences.SpiralNavigator method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.fit_busse_schedule.html#pypulseqpp.fit_busse_schedule">fit_busse_schedule() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.RfDefinition.flip_deg.html#pypulseqpp.RfDefinition.flip_deg">flip_deg (pypulseqpp.RfDefinition attribute)</a>
 </li>
@@ -1103,18 +1077,6 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation">IhMtPreparation (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.index.html#pypulseqpp.ModuleCost.index">index() (pypulseqpp.ModuleCost method)</a>
-
-      <ul>
-        <li><a href="generated/pypulseqpp.safety.AcousticResponse.index.html#pypulseqpp.safety.AcousticResponse.index">(pypulseqpp.safety.AcousticResponse method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.ChronaxieModel.index.html#pypulseqpp.safety.ChronaxieModel.index">(pypulseqpp.safety.ChronaxieModel method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.ForbiddenBand.index.html#pypulseqpp.safety.ForbiddenBand.index">(pypulseqpp.safety.ForbiddenBand method)</a>
-</li>
-        <li><a href="generated/pypulseqpp.safety.VopModel.index.html#pypulseqpp.safety.VopModel.index">(pypulseqpp.safety.VopModel method)</a>
-</li>
-      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.init_module.html#pypulseqpp.sequences.BlochSiegertPreparation.init_module">init_module() (pypulseqpp.sequences.BlochSiegertPreparation method)</a>
 
       <ul>
@@ -1207,8 +1169,6 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.interoperating.html#pypulseqpp.interoperating">interoperating() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation">InversionPreparation (class in pypulseqpp.sequences)</a>
 </li>
   </ul></td>
@@ -1247,8 +1207,6 @@
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.plot.MAGNITUDE.html#pypulseqpp.plot.MAGNITUDE">MAGNITUDE (in module pypulseqpp.plot)</a>
-</li>
       <li><a href="generated/pypulseqpp.make_2d_selective_pulse.html#pypulseqpp.make_2d_selective_pulse">make_2d_selective_pulse() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_adc.html#pypulseqpp.make_adc">make_adc() (in module pypulseqpp)</a>
@@ -1259,10 +1217,6 @@
 </li>
       <li><a href="generated/pypulseqpp.make_arbitrary_rf.html#pypulseqpp.make_arbitrary_rf">make_arbitrary_rf() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.make_b1_gslider_pulse.html#pypulseqpp.make_b1_gslider_pulse">make_b1_gslider_pulse() (in module pypulseqpp)</a>
-</li>
-      <li><a href="generated/pypulseqpp.make_b1_hadamard_pulse.html#pypulseqpp.make_b1_hadamard_pulse">make_b1_hadamard_pulse() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse">make_b1_selective_pulse() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_bloch_siegert_pulse.html#pypulseqpp.make_bloch_siegert_pulse">make_bloch_siegert_pulse() (in module pypulseqpp)</a>
@@ -1270,8 +1224,6 @@
       <li><a href="generated/pypulseqpp.make_block_pulse.html#pypulseqpp.make_block_pulse">make_block_pulse() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule">make_busse_schedule() (in module pypulseqpp)</a>
-</li>
-      <li><a href="generated/pypulseqpp.make_caipirinha_mask.html#pypulseqpp.make_caipirinha_mask">make_caipirinha_mask() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_cartesian_axis_sampling.html#pypulseqpp.make_cartesian_axis_sampling">make_cartesian_axis_sampling() (in module pypulseqpp)</a>
 </li>
@@ -1309,9 +1261,9 @@
 </li>
       <li><a href="generated/pypulseqpp.make_linear_order.html#pypulseqpp.make_linear_order">make_linear_order() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.make_pclo_order.html#pypulseqpp.make_pclo_order">make_pclo_order() (in module pypulseqpp)</a>
+      <li><a href="generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order">make_loop_order() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.make_pd_schedule.html#pypulseqpp.make_pd_schedule">make_pd_schedule() (in module pypulseqpp)</a>
+      <li><a href="generated/pypulseqpp.make_pclo_order.html#pypulseqpp.make_pclo_order">make_pclo_order() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_pd_target_schedule.html#pypulseqpp.make_pd_target_schedule">make_pd_target_schedule() (in module pypulseqpp)</a>
 </li>
@@ -1321,19 +1273,15 @@
 </li>
       <li><a href="generated/pypulseqpp.make_phase_encoding.html#pypulseqpp.make_phase_encoding">make_phase_encoding() (in module pypulseqpp)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.make_pins_pulse.html#pypulseqpp.make_pins_pulse">make_pins_pulse() (in module pypulseqpp)</a>
-</li>
-      <li><a href="generated/pypulseqpp.make_poisson_disc_mask.html#pypulseqpp.make_poisson_disc_mask">make_poisson_disc_mask() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_ptx_pulse.html#pypulseqpp.make_ptx_pulse">make_ptx_pulse() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_radial_adaptive_order.html#pypulseqpp.make_radial_adaptive_order">make_radial_adaptive_order() (in module pypulseqpp)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order">make_radial_order() (in module pypulseqpp)</a>
-</li>
-      <li><a href="generated/pypulseqpp.make_random_mask.html#pypulseqpp.make_random_mask">make_random_mask() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_recursive_slr_pulses.html#pypulseqpp.make_recursive_slr_pulses">make_recursive_slr_pulses() (in module pypulseqpp)</a>
 </li>
@@ -1346,6 +1294,8 @@
       <li><a href="generated/pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order">make_shuffling_order() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_sinc_pulse.html#pypulseqpp.make_sinc_pulse">make_sinc_pulse() (in module pypulseqpp)</a>
+</li>
+      <li><a href="generated/pypulseqpp.make_slice_packets.html#pypulseqpp.make_slice_packets">make_slice_packets() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse">make_slr_pulse() (in module pypulseqpp)</a>
 </li>
@@ -1361,9 +1311,9 @@
 </li>
       <li><a href="generated/pypulseqpp.make_traps_schedule.html#pypulseqpp.make_traps_schedule">make_traps_schedule() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.make_traversal_order.html#pypulseqpp.make_traversal_order">make_traversal_order() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.make_trigger.html#pypulseqpp.make_trigger">make_trigger() (in module pypulseqpp)</a>
+</li>
+      <li><a href="generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains">make_view_trains() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.make_wave_gradients.html#pypulseqpp.make_wave_gradients">make_wave_gradients() (in module pypulseqpp)</a>
 </li>
@@ -1381,6 +1331,15 @@
 </li>
       <li><a href="generated/pypulseqpp.Sequence.mod_grad_axis.html#pypulseqpp.Sequence.mod_grad_axis">mod_grad_axis() (pypulseqpp.Sequence method)</a>
 </li>
+      <li>
+    module
+
+      <ul>
+        <li><a href="api/plotting.html#module-pypulseqpp.plot">pypulseqpp.plot</a>
+</li>
+        <li><a href="api/safety.html#module-pypulseqpp.safety">pypulseqpp.safety</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.module_costs.html#pypulseqpp.module_costs">module_costs() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.module_system.html#pypulseqpp.module_system">module_system() (in module pypulseqpp)</a>
@@ -1405,12 +1364,18 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.name.html#pypulseqpp.sequences.ProtocolParameter.name">name (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient">NonCartesianGradient (class in pypulseqpp.sequences)</a>
+      <li><a href="generated/pypulseqpp.sequences.NOISE_READOUTS.html#pypulseqpp.sequences.NOISE_READOUTS">NOISE_READOUTS (in module pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout">NonCartesianReadout (class in pypulseqpp.sequences)</a>
+      <li><a href="generated/pypulseqpp.sequences.noise_scan.html#pypulseqpp.sequences.noise_scan">noise_scan() (in module pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient">NonCartesianGradient (class in pypulseqpp.sequences)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout">NonCartesianReadout (class in pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.Excitation.NONSELECTIVE.html#pypulseqpp.sequences.Excitation.NONSELECTIVE">NONSELECTIVE (pypulseqpp.sequences.Excitation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.sequences.NonSelectiveExcitation.html#pypulseqpp.sequences.NonSelectiveExcitation">NonSelectiveExcitation (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.NonSelectiveRefocusing.html#pypulseqpp.sequences.NonSelectiveRefocusing">NonSelectiveRefocusing (class in pypulseqpp.sequences)</a>
@@ -1445,7 +1410,11 @@
         <li><a href="generated/pypulseqpp.Sequence.paper_plot.html#pypulseqpp.Sequence.paper_plot">(pypulseqpp.Sequence method)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters">parameters() (in module pypulseqpp.sequences)</a>
+      <li><a href="generated/pypulseqpp.PD_CENTRE.html#pypulseqpp.PD_CENTRE">PD_CENTRE (in module pypulseqpp)</a>
+</li>
+      <li><a href="generated/pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG">PD_MAXIMUM_ANGLE_DEG (in module pypulseqpp)</a>
+</li>
+      <li><a href="generated/pypulseqpp.PD_PERIPHERY.html#pypulseqpp.PD_PERIPHERY">PD_PERIPHERY (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.RfDefinition.peak_hz.html#pypulseqpp.RfDefinition.peak_hz">peak_hz (pypulseqpp.RfDefinition attribute)</a>
 </li>
@@ -1466,6 +1435,8 @@
       <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D">PropellerReadout2D (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout">PropellerStackReadout (class in pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters">protocol_parameters() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.html#pypulseqpp.sequences.ProtocolParameter">ProtocolParameter (class in pypulseqpp.sequences)</a>
 </li>
@@ -1560,13 +1531,21 @@
 </li>
       </ul></li>
   </ul></td>
-</tr></table>
-
-<h2 id="Q">Q</h2>
-<table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.quantize_readout_timing.html#pypulseqpp.quantize_readout_timing">quantize_readout_timing() (in module pypulseqpp)</a>
+      <li>
+    pypulseqpp.plot
+
+      <ul>
+        <li><a href="api/plotting.html#module-pypulseqpp.plot">module</a>
 </li>
+      </ul></li>
+      <li>
+    pypulseqpp.safety
+
+      <ul>
+        <li><a href="api/safety.html#module-pypulseqpp.safety">module</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1765,8 +1744,6 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.plot.SAMPLING.html#pypulseqpp.plot.SAMPLING">SAMPLING (in module pypulseqpp.plot)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.scale_for.html#pypulseqpp.sequences.DiffusionPreparation.scale_for">scale_for() (pypulseqpp.sequences.DiffusionPreparation method)</a>
 </li>
       <li><a href="generated/pypulseqpp.scale_grad.html#pypulseqpp.scale_grad">scale_grad() (in module pypulseqpp)</a>
@@ -1778,6 +1755,8 @@
       <li><a href="generated/sequences/se_radial2D_sequence.html#pypulseqpp.sequences.se_radial2D_sequence">se_radial2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/sequences/se_spiral2D_sequence.html#pypulseqpp.sequences.se_spiral2D_sequence">se_spiral2D_sequence() (in module pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.select_busse_centre_echo.html#pypulseqpp.select_busse_centre_echo">select_busse_centre_echo() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.seq.html#pypulseqpp.sequences.BlochSiegertPreparation.seq">seq (pypulseqpp.sequences.BlochSiegertPreparation property)</a>
 
@@ -1873,10 +1852,10 @@
 </li>
       <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries">SequenceLibraries (class in pypulseqpp.io)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule">SequenceModule (class in pypulseqpp.sequences)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule">SequenceModule (class in pypulseqpp.sequences)</a>
+</li>
       <li><a href="generated/pypulseqpp.Opts.set_as_default.html#pypulseqpp.Opts.set_as_default">set_as_default() (pypulseqpp.Opts method)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.set_block.html#pypulseqpp.Sequence.set_block">set_block() (pypulseqpp.Sequence method)</a>
@@ -1892,8 +1871,6 @@
       <li><a href="generated/pypulseqpp.sequences.ZteReadout.shell.html#pypulseqpp.sequences.ZteReadout.shell">shell() (pypulseqpp.sequences.ZteReadout method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.SpspExcitation.shift.html#pypulseqpp.sequences.SpspExcitation.shift">shift() (pypulseqpp.sequences.SpspExcitation method)</a>
-</li>
-      <li><a href="generated/pypulseqpp.plot.SIGNED.html#pypulseqpp.plot.SIGNED">SIGNED (in module pypulseqpp.plot)</a>
 </li>
       <li><a href="generated/pypulseqpp.sim_bloch.html#pypulseqpp.sim_bloch">sim_bloch() (in module pypulseqpp)</a>
 </li>
@@ -1943,6 +1920,8 @@
         <li><a href="generated/pypulseqpp.sequences.T2Preparation.sim_rf.html#pypulseqpp.sequences.T2Preparation.sim_rf">(pypulseqpp.sequences.T2Preparation method)</a>
 </li>
       </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.Excitation.SLAB.html#pypulseqpp.sequences.Excitation.SLAB">SLAB (pypulseqpp.sequences.Excitation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation">SmsExcitation (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.io.SequenceLibraries.soft_delay_hints.html#pypulseqpp.io.SequenceLibraries.soft_delay_hints">soft_delay_hints (pypulseqpp.io.SequenceLibraries attribute)</a>
@@ -1977,15 +1956,11 @@
 </li>
       <li><a href="generated/pypulseqpp.split_ptx_pulse.html#pypulseqpp.split_ptx_pulse">split_ptx_pulse() (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.Excitation.SPSP.html#pypulseqpp.sequences.Excitation.SPSP">SPSP (pypulseqpp.sequences.Excitation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation">SpspExcitation (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.sequences.STEADY_STATE_B1.html#pypulseqpp.sequences.STEADY_STATE_B1">STEADY_STATE_B1 (in module pypulseqpp.sequences)</a>
-</li>
-      <li><a href="generated/pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S.html#pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S">STEADY_STATE_BALANCED_T1_S (in module pypulseqpp.sequences)</a>
-</li>
       <li><a href="generated/pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies">steady_state_dummies() (in module pypulseqpp.sequences)</a>
-</li>
-      <li><a href="generated/pypulseqpp.sequences.STEADY_STATE_T1_S.html#pypulseqpp.sequences.STEADY_STATE_T1_S">STEADY_STATE_T1_S (in module pypulseqpp.sequences)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2070,8 +2045,6 @@
       <li><a href="generated/pypulseqpp.io.write.html#pypulseqpp.io.write">write() (in module pypulseqpp.io)</a>
 
       <ul>
-        <li><a href="generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write">(in module pypulseqpp.sequences)</a>
-</li>
         <li><a href="generated/pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write">(pypulseqpp.Sequence method)</a>
 </li>
       </ul></li>

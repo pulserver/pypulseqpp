@@ -28,10 +28,16 @@ RF energy near the end of the waveform, so that at a fixed duration and
 time-bandwidth product the interval from the pulse to the echo is shorter. The
 peak :math:`B_1` is larger, and the phase of the slice profile is not linear.
 
-In this Tour you write an excitation module for the minimum-phase design, and
-compare its envelope, slice profile and peak :math:`B_1` with the shipped
-linear-phase module. You then play both in front of the same readout and read
+This Tour writes an excitation module for the minimum-phase design, and
+compares its envelope, slice profile and peak :math:`B_1` with the shipped
+linear-phase module. It then plays both in front of the same readout and reads
 the shortest echo time each reaches.
+
+**Learning objectives**
+
+- Write an excitation module for a minimum-phase SLR design.
+- Compare envelope, slice profile and peak :math:`B_1` with the linear-phase module.
+- Read the shortest echo time each excitation reaches.
 
 **Prerequisites:** lessons 1 and 10 of the :doc:`course </examples/course>`.
 Lesson 10 writes a custom module, a T2 preparation, by subclassing
@@ -40,7 +46,7 @@ Lesson 10 writes a custom module, a T2 preparation, by subclassing
 The module concept, and the events a module publishes, are described in
 :doc:`/explanations/sequence-modules`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-65
+.. GENERATED FROM PYTHON SOURCE LINES 30-71
 
 
 
@@ -49,12 +55,12 @@ The module concept, and the events a module publishes, are described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-81
+.. GENERATED FROM PYTHON SOURCE LINES 72-87
 
 Excitation module
 -----------------
 
-The module follows the structure you wrote in lesson 10: ``init_module``
+The module follows the structure written in lesson 10: ``init_module``
 builds ``self.seq`` and sets ``self.center``, and the events bound to its
 local variables are published under those names. Subclassing
 :class:`~pypulseqpp.sequences.RfModule` also gives the module
@@ -67,7 +73,7 @@ fraction of the duration, and that sets both the area of the rephaser the
 function returns and the instant a readout module measures its echo time
 from. A minimum-phase pulse is used at ``center_pos=1.0``, its own end.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-158
+.. GENERATED FROM PYTHON SOURCE LINES 87-164
 
 .. code-block:: Python
 
@@ -155,7 +161,7 @@ from. A minimum-phase pulse is used at ``center_pos=1.0``, its own end.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-165
+.. GENERATED FROM PYTHON SOURCE LINES 165-171
 
 Linear and minimum phase
 ------------------------
@@ -164,7 +170,7 @@ The two modules take the same flip angle, slice thickness and duration. The
 printout lists the events a module publishes and, for each design, where the
 effective RF centre falls and how large the rephaser is:
 
-.. GENERATED FROM PYTHON SOURCE LINES 165-193
+.. GENERATED FROM PYTHON SOURCE LINES 171-199
 
 .. code-block:: Python
 
@@ -211,7 +217,7 @@ effective RF centre falls and how large the rephaser is:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 194-206
+.. GENERATED FROM PYTHON SOURCE LINES 200-212
 
 The rephaser compensates the slice-selection moment accumulated after the
 effective RF centre. At ``center_pos=1.0`` that moment is the fall ramp
@@ -226,7 +232,7 @@ by the selection amplitude reads the result as a position along the slice
 axis. The minimum-phase envelope rises towards the end of the pulse and its
 peak is several times that of the linear-phase pulse:
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-225
+.. GENERATED FROM PYTHON SOURCE LINES 212-231
 
 .. code-block:: Python
 
@@ -265,7 +271,7 @@ peak is several times that of the linear-phase pulse:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 226-234
+.. GENERATED FROM PYTHON SOURCE LINES 232-240
 
 Echo time
 ---------
@@ -276,7 +282,7 @@ same readout to each excitation isolates the difference in echo time that
 the excitation causes. ``te=None`` asks for the shortest echo time the
 readout reaches, and ``tr=None`` for the shortest repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 234-257
+.. GENERATED FROM PYTHON SOURCE LINES 240-263
 
 .. code-block:: Python
 
@@ -317,11 +323,11 @@ readout reaches, and ``tr=None`` for the shortest repetition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-259
+.. GENERATED FROM PYTHON SOURCE LINES 264-265
 
 One repetition of the short-TE sequences.
 
-.. GENERATED FROM PYTHON SOURCE LINES 259-265
+.. GENERATED FROM PYTHON SOURCE LINES 265-271
 
 .. code-block:: Python
 
@@ -343,12 +349,12 @@ One repetition of the short-TE sequences.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 266-285
+.. GENERATED FROM PYTHON SOURCE LINES 272-291
 
 Specification
 -------------
 
-What this Tour built, stated the way you would ask an agent for it:
+What this Tour built, stated as a request to an agent:
 
 .. code-block:: text
 
@@ -368,7 +374,7 @@ What this Tour built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.432 seconds)
+   **Total running time of the script:** (0 minutes 0.652 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_09_minimum_phase_excitation.py:

@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -197,13 +197,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -219,13 +217,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +232,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +250,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -509,6 +512,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-saturation-bands">Spatial saturation bands</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dummy-repetitions">Dummy repetitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#receive-gain-prescan">Receive-gain prescan</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#noise-scan">Noise scan</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diffusion-weighting">Diffusion weighting</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fat-saturation-timing">Fat saturation timing</a></li>
 </ul>
@@ -548,7 +552,7 @@ signature.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters" title="pypulseqpp.sequences.parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parameters</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters" title="pypulseqpp.sequences.protocol_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">protocol_parameters</span></code></a></p></td>
 <td><p>Sequence function</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code> of <code class="docutils literal notranslate"><span class="pre">ProtocolParameter</span></code>, in signature order</p></td>
 <td><p>Protocol of a sequence function.</p></td>
@@ -563,12 +567,7 @@ signature.</p>
 <td><p>Label events to add to the block</p></td>
 <td><p>Writer of the label events a block changes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write</span></code></a></p></td>
-<td><p>Path, a sequence or a list of sequences</p></td>
-<td><p>Written paths, in play order</p></td>
-<td><p>Write a sequence, or a chain of linked sequences, as Pulseq files.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.duration.html#pypulseqpp.sequences.duration" title="pypulseqpp.sequences.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.chain_duration.html#pypulseqpp.sequences.chain_duration" title="pypulseqpp.sequences.chain_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chain_duration</span></code></a></p></td>
 <td><p>A sequence or a list of sequences</p></td>
 <td><p>Duration (s)</p></td>
 <td><p>Return the time a sequence, or a chain, plays.</p></td>
@@ -580,7 +579,7 @@ signature.</p>
 <section id="excitation-choice">
 <h2>Excitation choice<a class="headerlink" href="#excitation-choice" title="Link to this heading">#</a></h2>
 <p>A volumetric sequence function offers its excitation as one protocol parameter,
-whose choices are <code class="docutils literal notranslate"><span class="pre">EXCITATIONS</span></code>, and builds the module with <code class="docutils literal notranslate"><span class="pre">make_excitation</span></code>
+whose choices are the members of <code class="docutils literal notranslate"><span class="pre">Excitation</span></code>, and builds the module with <code class="docutils literal notranslate"><span class="pre">make_excitation</span></code>
 from one slab prescription.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -591,9 +590,9 @@ from one slab prescription.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.EXCITATIONS.html#pypulseqpp.sequences.EXCITATIONS" title="pypulseqpp.sequences.EXCITATIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EXCITATIONS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.Excitation.html#pypulseqpp.sequences.Excitation" title="pypulseqpp.sequences.Excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Excitation</span></code></a></p></td>
 <td><p>—</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(&quot;nonselective&quot;,</span> <span class="pre">&quot;slab&quot;,</span> <span class="pre">&quot;spsp&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;nonselective&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;slab&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;spsp&quot;</span></code></p></td>
 <td><p>The excitation kinds <code class="docutils literal notranslate"><span class="pre">make_excitation</span></code> builds.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_excitation</span></code></a></p></td>
@@ -634,10 +633,8 @@ excitation.</p>
 <section id="dummy-repetitions">
 <h2>Dummy repetitions<a class="headerlink" href="#dummy-repetitions" title="Link to this heading">#</a></h2>
 <p>A sequence function whose <code class="docutils literal notranslate"><span class="pre">n_dummy</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many dummy repetitions
-as bring its spoiled steady-state signal within 1 % for a T1 of
-<code class="docutils literal notranslate"><span class="pre">STEADY_STATE_T1_S</span></code> at <code class="docutils literal notranslate"><span class="pre">STEADY_STATE_B1</span></code> of its flip angle, from its
-repetition time; a balanced
-one counts for <code class="docutils literal notranslate"><span class="pre">STEADY_STATE_BALANCED_T1_S</span></code> and <code class="docutils literal notranslate"><span class="pre">STEADY_STATE_T2_S</span></code>.</p>
+as bring its steady-state signal within 1 % of the steady state, from its
+repetition time and flip angle.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -651,21 +648,6 @@ one counts for <code class="docutils literal notranslate"><span class="pre">STEA
 <td><p>Repetition time (s), flip angle (deg), T1 (s), T2 (s) for a balanced steady state, tolerance</p></td>
 <td><p>Repetitions</p></td>
 <td><p>The repetitions to play before acquiring.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.STEADY_STATE_T1_S.html#pypulseqpp.sequences.STEADY_STATE_T1_S" title="pypulseqpp.sequences.STEADY_STATE_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_T1_S</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>4.4 s</p></td>
-<td><p>T1 a spoiled steady state’s dummies are counted for: CSF at 7 T.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.STEADY_STATE_B1.html#pypulseqpp.sequences.STEADY_STATE_B1" title="pypulseqpp.sequences.STEADY_STATE_B1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_B1</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>0.5</p></td>
-<td><p>Fraction of the flip a spoiled steady state is counted at: the 7 T transmit field in the temporal lobes and cerebellum.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S.html#pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S" title="pypulseqpp.sequences.STEADY_STATE_BALANCED_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEADY_STATE_BALANCED_T1_S</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>1.5 s</p></td>
-<td><p>T1 a balanced steady state’s dummies are counted for: grey matter at 3 T.</p></td>
 </tr>
 </tbody>
 </table>
@@ -691,6 +673,31 @@ on the signal the scan acquires.</p>
 <td><p>Sequence, imaging repetitions</p></td>
 <td><p>Readouts</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">NumGainCalibrationReadouts</span></code> of whole repetitions.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="noise-scan">
+<h2>Noise scan<a class="headerlink" href="#noise-scan" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Returns</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.noise_scan.html#pypulseqpp.sequences.noise_scan" title="pypulseqpp.sequences.noise_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">noise_scan</span></code></a></p></td>
+<td><p>System, dwell (s), samples, readouts</p></td>
+<td><p>Sequence</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NOISE</span></code> readouts with RF and gradients off, at the imaging readout’s dwell and sample count.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.NOISE_READOUTS.html#pypulseqpp.sequences.NOISE_READOUTS" title="pypulseqpp.sequences.NOISE_READOUTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOISE_READOUTS</span></code></a></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Default readouts of a noise scan.</p></td>
 </tr>
 </tbody>
 </table>
@@ -736,26 +743,6 @@ on the signal the scan acquires.</p>
 <td><p>Period (s), fat T1 (s)</p></td>
 <td><p>Inversion time (s)</p></td>
 <td><p>The time after a fat inversion at which fat crosses zero, in the steady state.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.FAT_T1_S.html#pypulseqpp.sequences.FAT_T1_S" title="pypulseqpp.sequences.FAT_T1_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_T1_S</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>0.37 s</p></td>
-<td><p>T1 of fat at 3 T.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_SAT_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_SAT_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>2 ppm</p></td>
-<td><p>Default passband of the fat saturation, as a span of the field.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_SAT_MIN_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_SAT_MIN_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>1.5 ppm</p></td>
-<td><p>Narrowest passband a peak-B1 limit lengthens the fat saturation to, as a span of the field.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM.html#pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM" title="pypulseqpp.sequences.FAT_INVERSION_BANDWIDTH_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAT_INVERSION_BANDWIDTH_PPM</span></code></a></p></td>
-<td><p>—</p></td>
-<td><p>2.2 ppm</p></td>
-<td><p>Default inverted band of the fat inversion, as a span of the field.</p></td>
 </tr>
 </tbody>
 </table>
@@ -815,6 +802,7 @@ on the signal the scan acquires.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-saturation-bands">Spatial saturation bands</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dummy-repetitions">Dummy repetitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#receive-gain-prescan">Receive-gain prescan</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#noise-scan">Noise scan</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diffusion-weighting">Diffusion weighting</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fat-saturation-timing">Fat saturation timing</a></li>
 </ul>

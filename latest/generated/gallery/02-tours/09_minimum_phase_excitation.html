@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -67,7 +67,7 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/latest/generated/gallery/02-tours/09_minimum_phase_excitation.html" />
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Built-in sequences" href="../../../examples/built-in-sequences/index.html" />
+    <link rel="next" title="RF pulses and preparations" href="10_rf_pulses_and_preparations.html" />
     <link rel="prev" title="Twisting radial readout" href="08_twisting_radial_readout.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -199,13 +199,11 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -221,13 +219,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -236,7 +234,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +252,11 @@
 <li class="toctree-l3"><a class="reference internal" href="07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -536,10 +539,16 @@ symmetric about the middle of the pulse. A minimum-phase design concentrates
 RF energy near the end of the waveform, so that at a fixed duration and
 time-bandwidth product the interval from the pulse to the echo is shorter. The
 peak <span class="math notranslate nohighlight">\(B_1\)</span> is larger, and the phase of the slice profile is not linear.</p>
-<p>In this Tour you write an excitation module for the minimum-phase design, and
-compare its envelope, slice profile and peak <span class="math notranslate nohighlight">\(B_1\)</span> with the shipped
-linear-phase module. You then play both in front of the same readout and read
+<p>This Tour writes an excitation module for the minimum-phase design, and
+compares its envelope, slice profile and peak <span class="math notranslate nohighlight">\(B_1\)</span> with the shipped
+linear-phase module. It then plays both in front of the same readout and reads
 the shortest echo time each reaches.</p>
+<p><strong>Learning objectives</strong></p>
+<ul class="simple">
+<li><p>Write an excitation module for a minimum-phase SLR design.</p></li>
+<li><p>Compare envelope, slice profile and peak <span class="math notranslate nohighlight">\(B_1\)</span> with the linear-phase module.</p></li>
+<li><p>Read the shortest echo time each excitation reaches.</p></li>
+</ul>
 <p><strong>Prerequisites:</strong> lessons 1 and 10 of the <a class="reference internal" href="../../../examples/course.html"><span class="doc">course</span></a>.
 Lesson 10 writes a custom module, a T2 preparation, by subclassing
 <a class="reference internal" href="../../pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a>; this Tour uses the same interface.</p>
@@ -547,7 +556,7 @@ Lesson 10 writes a custom module, a T2 preparation, by subclassing
 <a class="reference internal" href="../../../explanations/sequence-modules.html"><span class="doc">Sequence modules and functions</span></a>.</p>
 <section id="excitation-module">
 <h2>Excitation module<a class="headerlink" href="#excitation-module" title="Link to this heading">#</a></h2>
-<p>The module follows the structure you wrote in lesson 10: <code class="docutils literal notranslate"><span class="pre">init_module</span></code>
+<p>The module follows the structure written in lesson 10: <code class="docutils literal notranslate"><span class="pre">init_module</span></code>
 builds <code class="docutils literal notranslate"><span class="pre">self.seq</span></code> and sets <code class="docutils literal notranslate"><span class="pre">self.center</span></code>, and the events bound to its
 local variables are published under those names. Subclassing
 <a class="reference internal" href="../../pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a> also gives the module
@@ -743,7 +752,7 @@ minimum phase: shortest TE 1.660 ms, repetition 6.360 ms
 <img src="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" srcset="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" alt="09 minimum phase excitation" class = "sphx-glr-single-img"/></section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated the way you would ask an agent for it:</p>
+<p>What this Tour built, stated as a request to an agent:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp RfModule MinimumPhaseExcitation(system,
 flip_angle_deg, thickness_m, duration_s=3e-3, time_bw_product=4,
 center_pos=1.0, axis="z") that designs its pulse with
@@ -758,7 +767,7 @@ slice profile against position, the peak B1, and the shortest echo
 time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.432 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.652 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-09-minimum-phase-excitation-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/31f71c3385fdb0baad357c97f9ac24b7/09_minimum_phase_excitation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">09_minimum_phase_excitation.ipynb</span></code></a></p>
@@ -795,11 +804,11 @@ time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
       </div>
     </a>
     <a class="right-next"
-       href="../../../examples/built-in-sequences/index.html"
+       href="10_rf_pulses_and_preparations.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Built-in sequences</p>
+        <p class="prev-next-title">RF pulses and preparations</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

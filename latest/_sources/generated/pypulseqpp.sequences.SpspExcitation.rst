@@ -22,6 +22,7 @@
 
 
 
+
 .. rubric:: Attributes
 
 .. autosummary::
@@ -33,3 +34,6 @@
    ~SpspExcitation.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.SpspExcitation
+   :add-heading: Examples using ``SpspExcitation``

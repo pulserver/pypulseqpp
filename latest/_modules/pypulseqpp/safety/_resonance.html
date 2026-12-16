@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -196,13 +196,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -218,13 +216,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -233,7 +231,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -251,6 +249,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -474,6 +477,13 @@
 <span class="sd">    tolerance : float</span>
 <span class="sd">        Largest amplitude allowed inside the band (mT/m); 0 where the table</span>
 <span class="sd">        states none.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; band = pp.safety.ForbiddenBand(axis="y", f_min=1000.0, f_max=1200.0, tolerance=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; band.f_max - band.f_min</span>
+<span class="sd">    200.0</span>
 <span class="sd">    """</span>
 
     <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
@@ -489,7 +499,7 @@
 <div class="viewcode-block" id="read_forbidden_bands">
 <a class="viewcode-back" href="../../../generated/pypulseqpp.safety.read_forbidden_bands.html#pypulseqpp.safety.read_forbidden_bands">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_forbidden_bands</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ForbiddenBand</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Read forbidden bands from a Siemens ``.asc`` hardware description.</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Read forbidden bands from a Siemens ``.asc`` hardware description.</span>
 
 <span class="sd">    The file is read with upstream PyPulseq's ``readasc``. Its acoustic</span>
 <span class="sd">    resonances are a centre and a bandwidth, with no axis and no tolerance, so</span>
@@ -512,6 +522,15 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the file is not a ``.asc`` file.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import tempfile, pathlib</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; path = pathlib.Path(tempfile.mkdtemp()) / "gradient.asc"</span>
+<span class="sd">    &gt;&gt;&gt; _ = path.write_text("aflGCAcousticResonanceFrequency[0] = 590.0\naflGCAcousticResonanceBandwidth[0] = 100.0\n")</span>
+<span class="sd">    &gt;&gt;&gt; [(band.f_min, band.f_max) for band in pp.safety.read_forbidden_bands(path)]</span>
+<span class="sd">    [(540.0, 640.0)]</span>
 <span class="sd">    """</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">".asc"</span><span class="p">:</span>
@@ -615,9 +634,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    SimpleNamespace</span>
-<span class="sd">        ``frequency`` (Hz), one per bin; ``amplitude``, ``(3, bins)`` in mT/m</span>
-<span class="sd">        for x, y and z; ``axes``, the names in that order; ``window``,</span>
-<span class="sd">        ``window_start`` (s), ``window_width`` (s) and ``frequency_step`` (Hz).</span>
+<span class="sd">        ``frequency`` (Hz), ``amplitude`` ``(3, bins)`` (mT/m), ``axes`` and the window</span>
+<span class="sd">        settings.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -625,6 +643,23 @@
 <span class="sd">        If ``window_width`` or ``stride`` is not positive,</span>
 <span class="sd">        ``frequency_oversampling`` is below 1, ``window`` is negative, or the</span>
 <span class="sd">        sequence has no window of that index.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Return value: ``axes`` names x, y and z in order; the window settings</span>
+<span class="sd">    are ``window``, ``window_start`` (s), ``window_width`` (s) and ``frequency_step``</span>
+<span class="sd">    (Hz).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")</span>
+<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(system)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))</span>
+<span class="sd">    &gt;&gt;&gt; spectrum = pp.safety.mech_resonance_spectrum(seq, window_width=0.01)</span>
+<span class="sd">    &gt;&gt;&gt; sorted(vars(spectrum))[:3]</span>
+<span class="sd">    ['amplitude', 'axes', 'frequency']</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">window_width</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"window_width must be positive"</span><span class="p">)</span>
@@ -699,19 +734,13 @@
 <span class="sd">    min_threshold : float, default=10.0</span>
 <span class="sd">        Threshold (mT/m) for a band whose tolerance is 0.</span>
 <span class="sd">    tolerance_limits : {"line", "gradient"}, default="line"</span>
-<span class="sd">        What a positive tolerance limits. ``"line"``: the amplitude of any</span>
-<span class="sd">        line inside the band. ``"gradient"``: the gradient amplitude on the</span>
-<span class="sd">        guarded axis, as echo-spacing lockout tables state it; a window then</span>
-<span class="sd">        violates the band when the band holds a line above ``min_line`` and</span>
-<span class="sd">        the axis's gradient over the window exceeds the tolerance.</span>
+<span class="sd">        What a positive tolerance limits.</span>
 <span class="sd">    min_line : float, default=6.0</span>
 <span class="sd">        Line amplitude (mT/m) a band with ``tolerance_limits="gradient"``</span>
 <span class="sd">        must hold before its tolerance is compared with the gradient.</span>
 <span class="sd">    reread : bool, default=True</span>
-<span class="sd">        Read each window that exceeds a band again over a window four times</span>
-<span class="sd">        longer, centred on it. The excess is leakage, and no violation, when</span>
-<span class="sd">        the strongest line there lies outside the band and keeps 80 % of the</span>
-<span class="sd">        amplitude it read at.</span>
+<span class="sd">        Read each window that exceeds a band again over a window four times longer,</span>
+<span class="sd">        centred on it.</span>
 <span class="sd">    rotation : array_like, default=None</span>
 <span class="sd">        3x3 prescription rotation from logical to physical axes, applied after</span>
 <span class="sd">        each block's own rotation; identity (axial) by default.</span>
@@ -723,20 +752,7 @@
 <span class="sd">    is_ok : bool</span>
 <span class="sd">        True when no window exceeds any band's threshold.</span>
 <span class="sd">    report : SimpleNamespace</span>
-<span class="sd">        ``window_width``, ``stride`` (as sampled, s), ``frequency_step`` (Hz),</span>
-<span class="sd">        ``windows``, the FFT ``backend`` :func:`mech_resonance_spectrum`</span>
-<span class="sd">        transforms with, and ``bands``: one entry per band, in</span>
-<span class="sd">        the order given, with the band's ``axis`` (None for every axis),</span>
-<span class="sd">        ``f_min``, ``f_max``, ``tolerance`` and applied ``threshold`` (mT/m);</span>
-<span class="sd">        the band's worst window, its strongest violating one when any violates</span>
-<span class="sd">        and its strongest reading otherwise: its ``peak`` amplitude (mT/m), on</span>
-<span class="sd">        ``peak_axis`` at ``frequency``, in the</span>
-<span class="sd">        0-based ``window`` starting at ``window_start`` (s), with that axis's</span>
-<span class="sd">        largest ``gradient`` magnitude over the window (mT/m); ``violations``,</span>
-<span class="sd">        the windows violating the band on any guarded axis; ``leakage``, the</span>
-<span class="sd">        exceeding windows the longer read put down to a line outside the</span>
-<span class="sd">        band, counted per axis; and ``axes``, the same reading for each</span>
-<span class="sd">        guarded axis on its own.</span>
+<span class="sd">        Spectrogram settings and one reading per band; fields in Notes.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -768,6 +784,41 @@
 
 <span class="sd">    The FFT is MKL's when the ``mkl`` package is installed, and pocketfft</span>
 <span class="sd">    otherwise.</span>
+
+<span class="sd">    ``tolerance_limits``: ``"line"``: the amplitude of any line inside the band.</span>
+<span class="sd">    ``"gradient"``: the gradient amplitude on the guarded axis, as echo-spacing lockout</span>
+<span class="sd">    tables state it; a window then violates the band when the band holds a line above</span>
+<span class="sd">    ``min_line`` and the axis's gradient over the window exceeds the tolerance.</span>
+
+<span class="sd">    ``reread``: the excess is leakage, and no violation, when the strongest line there</span>
+<span class="sd">    lies outside the band and keeps 80 % of the amplitude it read at.</span>
+
+<span class="sd">    ``report``: ``report`` fields: ``window_width``, ``stride`` (as sampled, s),</span>
+<span class="sd">    ``frequency_step`` (Hz), ``windows``, the FFT ``backend``</span>
+<span class="sd">    :func:`mech_resonance_spectrum` transforms with, and ``bands``, one entry per band</span>
+<span class="sd">    in the order given. A band entry holds ``axis`` (None for every axis), ``f_min``,</span>
+<span class="sd">    ``f_max``, ``tolerance`` and applied ``threshold`` (mT/m); the reading of its worst</span>
+<span class="sd">    window (its strongest violating one when any violates, its strongest otherwise):</span>
+<span class="sd">    ``peak`` amplitude (mT/m) on ``peak_axis`` at ``frequency``, in the 0-based</span>
+<span class="sd">    ``window`` starting at ``window_start`` (s), with that axis's largest ``gradient``</span>
+<span class="sd">    magnitude over the window (mT/m); ``violations``, the windows violating the band on</span>
+<span class="sd">    any guarded axis; ``leakage``, the exceeding windows the longer read put down to a</span>
+<span class="sd">    line outside the band, per axis; and ``axes``, the same reading for each guarded</span>
+<span class="sd">    axis on its own.</span>
+
+
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; system = pp.Opts(max_grad=30, grad_unit="mT/m", max_slew=100, slew_unit="T/m/s")</span>
+<span class="sd">    &gt;&gt;&gt; seq = pp.Sequence(system)</span>
+<span class="sd">    &gt;&gt;&gt; _ = seq.add_block(pp.make_trapezoid("x", area=500, duration=1e-3, system=system))</span>
+<span class="sd">    &gt;&gt;&gt; bands = [pp.safety.ForbiddenBand(axis="x", f_min=1000.0, f_max=1200.0, tolerance=0.0)]</span>
+<span class="sd">    &gt;&gt;&gt; ok, report = pp.safety.check_mech_resonance(seq, bands, window_width=0.01)</span>
+<span class="sd">    &gt;&gt;&gt; bool(ok)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)):</span>
         <span class="n">bands</span> <span class="o">=</span> <span class="n">read_forbidden_bands</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>

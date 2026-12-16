@@ -26,21 +26,23 @@ In lesson 1 the echo landed wherever the blocks put it: right after the
 prewinder, in the middle of the readout. A protocol asks for an echo time and
 a repetition time, so in this lesson you put the echo exactly where the
 protocol asks for it, find the shortest echo time your readout allows, and
-shorten it further by acquiring only part of the echo.
+shorten it further by acquiring only part of the echo, as
+:class:`~pypulseqpp.sequences.LineReadout2D` does in the shipped gradient
+echo.
 
 **Learning objectives**
 
 - Measure TE from the centre of the pulse to the centre of the echo, and TR
   from one excitation to the next.
-- Compute the delays that place the echo at TE and pad the repetition to TR,
-  on the block-duration raster.
+- Place the rephaser right after the pulse and the prewinder right before the
+  readout, with a TE wait between them, on the block-duration raster.
 - Find the shortest TE and TR, and refuse a protocol that asks for less.
-- Shorten TE with an asymmetric echo.
+- Shorten TE with a partial echo.
 
 Previous: :doc:`01_first_gradient_echo`. Next: :doc:`03_spoiling`, where you
 deal with the magnetisation one repetition leaves to the next.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-36
+.. GENERATED FROM PYTHON SOURCE LINES 26-37
 
 
 
@@ -49,14 +51,14 @@ deal with the magnetisation one repetition leaves to the next.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-41
+.. GENERATED FROM PYTHON SOURCE LINES 38-42
 
 Events
 ------
 
-You start from the same scanner, protocol and events as in lesson 1.
+You start from the scanner, protocol and events of lesson 1.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-84
+.. GENERATED FROM PYTHON SOURCE LINES 42-96
 
 .. code-block:: Python
 
@@ -64,44 +66,55 @@ You start from the same scanner, protocol and events as in lesson 1.
 
     import pypulseqpp as pp
 
-    system = pp.Opts(
-        max_grad=32.0,
-        grad_unit="mT/m",
-        max_slew=130.0,
-        slew_unit="T/m/s",
-        rf_dead_time=100e-6,
-        rf_ringdown_time=20e-6,
-        adc_dead_time=10e-6,
-    )
+    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
 
     FOV = 220e-3
     MATRIX = 128
-    delta_k = 1 / FOV
+    THICKNESS = 5e-3
+    FLIP_ANGLE_DEG = 12.0
+    OVERSAMPLING = 2
+    READOUT_BANDWIDTH = 250e3
+    PULSE_DURATION = 3e-3
+    TIME_BW_PRODUCT = 4.0
 
-    rf, gz, gz_reph = pp.make_sinc_pulse(
-        flip_angle=np.deg2rad(12.0),
-        duration=2e-3,
-        slice_thickness=5e-3,
-        apodization=0.5,
-        time_bw_product=4.0,
-        delay=system.rf_dead_time,
-        system=system,
-        use="excitation",
-        return_gz=True,
-    )
+
+    def slr_excitation(thickness):
+        """SLR pulse, selection gradient and rephaser for ``thickness`` (m)."""
+        return pp.make_slr_pulse(
+            np.deg2rad(FLIP_ANGLE_DEG),
+            duration=PULSE_DURATION,
+            time_bw_product=TIME_BW_PRODUCT,
+            slice_thickness=thickness,
+            delay=system.rf_dead_time,
+            use="excitation",
+            return_gz=True,
+            system=system,
+        )
+
+
+    rf, gz, _ = slr_excitation(THICKNESS)
+    nominal = abs(gz.amplitude) * THICKNESS
+    rf, gz, gz_reph = slr_excitation(THICKNESS * nominal / pp.calc_rf_bandwidth(rf))
+
+    delta_kx = 1 / (OVERSAMPLING * FOV)
+    n_samples = OVERSAMPLING * MATRIX
     dwell, readout_time = pp.calc_adc_timing(
-        MATRIX,
-        26e-6,
+        n_samples,
+        1 / READOUT_BANDWIDTH,
         grad_raster_time=system.grad_raster_time,
         adc_raster_time=system.adc_raster_time,
+        min_readout_duration=n_samples * delta_kx / (0.8 * system.max_grad),
     )
     gx = pp.make_trapezoid(
-        "x", flat_area=MATRIX * delta_k, flat_time=readout_time, system=system
+        "x", flat_area=n_samples * delta_kx, flat_time=readout_time, system=system
     )
-    adc = pp.make_adc(MATRIX, dwell=dwell, delay=gx.rise_time, system=system)
-    gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
-    gy_pre = pp.make_trapezoid("y", area=MATRIX / 2 * delta_k, duration=1e-3, system=system)
-    phase_steps = np.arange(-MATRIX // 2, MATRIX // 2) / (MATRIX / 2)
+    adc = pp.make_adc(n_samples, dwell=dwell, delay=gx.rise_time, system=system)
+    n_pre = n_samples // 2  # samples before the echo
+    gx_pre = pp.make_trapezoid(
+        "x", area=-n_pre * delta_kx - 0.5 * gx.rise_time * gx.amplitude, system=system
+    )
+    gy_pre = pp.make_phase_encoding("y", FOV / MATRIX, system=system)
+    phase_steps = (np.arange(MATRIX) - MATRIX // 2) / (MATRIX / 2)
 
 
 
@@ -110,39 +123,41 @@ You start from the same scanner, protocol and events as in lesson 1.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-102
+.. GENERATED FROM PYTHON SOURCE LINES 97-118
 
 Echo time definition
 --------------------
 
 The echo time runs from the centre of the excitation pulse to the centre of
-the echo, the moment the readout crosses the centre of k-space. Both centres
-sit inside blocks, so you add up what lies between them:
+the echo, where the line crosses :math:`k_x = 0`, ``n_pre`` dwells into the
+ADC. Both centres sit
+inside blocks, so you add up what lies between them:
 
-- in the excitation block, what follows the centre of the pulse:
-  the block's duration minus the pulse's delay and its centre
+- in the excitation block, what follows the centre of the pulse: the block's
+  duration minus the pulse's delay and its centre
   (:func:`~pypulseqpp.calc_rf_center` gives the centre within the shape);
-- the whole encoding block;
-- in the readout block, what precedes the centre of the echo: the ADC delay
-  and half the samples.
+- every block between the excitation and the readout;
+- in the readout block, what precedes the echo: the ADC delay and
+  ``n_pre`` dwells.
 
-Between the encoding and the readout you add a delay block. Its duration is
-the echo time you ask for minus the sum above. When that sum is all there is,
-the delay is zero and the echo time is the shortest this readout allows.
+Between the pulse and the readout two gradients must play: the rephaser,
+which belongs right after the pulse, and the prewinder with the phase
+encoding, which belong right before the readout. With nothing to wait, they
+share one block, as in lesson 1, and the echo time is the shortest this
+readout allows. The block lasts as long as the longer of the two, on the
+block raster:
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-112
+.. GENERATED FROM PYTHON SOURCE LINES 118-126
 
 .. code-block:: Python
 
+    raster = system.block_duration_raster
     rf_centre = rf.delay + pp.calc_rf_center(rf)[0]
-    fixed_te = (
-        pp.calc_duration(rf, gz)
-        - rf_centre
-        + pp.calc_duration(gx_pre, gy_pre, gz_reph)
-        + adc.delay
-        + MATRIX / 2 * dwell
-    )
-    print(f"shortest TE {1e3 * fixed_te:.2f} ms")
+    te_base = pp.calc_duration(rf, gz) - rf_centre + adc.delay + n_pre * dwell
+    pre_span = pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
+    reph_span = pp.ceil_to_raster(pp.calc_duration(gz_reph), raster)
+    shortest_te = te_base + max(pre_span, reph_span)
+    print(f"shortest TE {1e3 * shortest_te:.2f} ms")
 
 
 
@@ -152,44 +167,51 @@ the delay is zero and the echo time is the shortest this readout allows.
 
  .. code-block:: none
 
-    shortest TE 4.04 ms
+    shortest TE 3.34 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-118
+.. GENERATED FROM PYTHON SOURCE LINES 127-138
+
+A longer echo time is a wait between the two. The rephaser moves into the
+wait block, started with it, and the prewinder block keeps only the
+prewinder and the phase encoding, so they end where the readout starts and
+the line they encode is read at once. The wait lasts what the requested TE
+adds to the shortest, plus what the shared block lasted beyond the
+prewinder's own span. When that is shorter than the rephaser, the rephaser
+stays with the prewinder and that block starts later instead.
 
 The repetition time runs from one excitation to the next, so the delay that
-closes the TR is whatever the four blocks do not fill. Both delays are times
-you choose, so you put them on the block-duration raster. You round the TE
-delay to the *nearest* raster point, which moves the echo by at most half a
-raster step.
+closes the TR is whatever the blocks do not fill. Both delays are times you
+choose, so you put them on the block-duration raster.
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-141
+.. GENERATED FROM PYTHON SOURCE LINES 138-162
 
 .. code-block:: Python
 
 
 
     def timing(te, tr):
-        """The TE and TR delays, or an error when the protocol cannot be played."""
-        te_delay = pp.round_to_raster(te - fixed_te, system.block_duration_raster)
-        if te_delay < 0:
+        """TE wait, prewinder block span and TR delay (s), or a ValueError."""
+        extra = pp.round_to_raster(te - shortest_te, raster)
+        if extra < 0:
             raise ValueError(
-                f"TE {1e3 * te:.2f} ms is shorter than the minimum, {1e3 * fixed_te:.2f} ms"
+                f"TE {1e3 * te:.2f} ms is shorter than the minimum, "
+                f"{1e3 * shortest_te:.2f} ms"
             )
-        played = (
-            pp.calc_duration(rf, gz)
-            + pp.calc_duration(gx_pre, gy_pre, gz_reph)
-            + te_delay
-            + pp.calc_duration(gx, adc)
-        )
-        tr_delay = pp.round_to_raster(tr - played, system.block_duration_raster)
+        wait = extra + max(pre_span, reph_span) - pre_span
+        if wait < reph_span:
+            wait, span = 0.0, max(pre_span, reph_span) + extra
+        else:
+            span = pre_span
+        played = pp.calc_duration(rf, gz) + wait + span + pp.calc_duration(gx, adc)
+        tr_delay = pp.round_to_raster(tr - played, raster)
         if tr_delay < 0:
             raise ValueError(
                 f"TR {1e3 * tr:.2f} ms is shorter than the minimum, {1e3 * played:.2f} ms"
             )
-        return te_delay, tr_delay
+        return wait, span, tr_delay
 
 
 
@@ -199,19 +221,19 @@ raster step.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-146
+.. GENERATED FROM PYTHON SOURCE LINES 163-167
 
 This is the shape every sequence function in pypulseqpp follows, and the
 shape pulserver relies on to answer the scanner UI: compute what the
 protocol needs, and refuse with a clear message what it cannot have. Ask for
-a TE of 3 ms:
+a TE of 2 ms:
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-151
+.. GENERATED FROM PYTHON SOURCE LINES 167-172
 
 .. code-block:: Python
 
     try:
-        timing(3e-3, 20e-3)
+        timing(2e-3, 20e-3)
     except ValueError as error:
         print(error)
 
@@ -223,44 +245,42 @@ a TE of 3 ms:
 
  .. code-block:: none
 
-    TE 3.00 ms is shorter than the minimum, 4.04 ms
+    TE 2.00 ms is shorter than the minimum, 3.34 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-158
+.. GENERATED FROM PYTHON SOURCE LINES 173-182
 
 Echo position
 -------------
 
-Now the loop gets a fifth block, the TE delay, between the encoding and the
-readout. A delay block with zero duration is not allowed, so you only add it
-when there is something to wait.
+:func:`~pypulseqpp.align` sets the delays of the events of one block:
+``right=`` ends them together. You align the prewinder and the phase
+encoding with a delay of the block's span, then drop the delay: the
+gradients now end with the block and hold it open on their own. Like every
+event, the wait, the aligned gradients and the TR delay are made once,
+before the loop.
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-181
+.. GENERATED FROM PYTHON SOURCE LINES 182-200
 
 .. code-block:: Python
 
-
-
-    def gradient_echo(te, tr, readout=(gx, adc, gx_pre)):
-        """The gradient echo of lesson 1, with the echo at ``te`` and a TR of ``tr``."""
-        te_delay, tr_delay = timing(te, tr)
-        readout_gradient, window, prewinder = readout
-        seq = pp.Sequence(system)
-        for step in phase_steps:
-            seq.add_block(rf, gz)
-            seq.add_block(prewinder, pp.scale_grad(gy_pre, step), gz_reph)
-            if te_delay > 0:
-                seq.add_block(pp.make_delay(te_delay))
-            seq.add_block(readout_gradient, window)
-            seq.add_block(pp.make_delay(tr_delay))
-        return seq
-
-
     TE = 8e-3
     TR = 20e-3
-    seq = gradient_echo(TE, TR)
+
+    wait, span, tr_delay = timing(TE, TR)
+    gx_pre, gy_pre = pp.align(right=[gx_pre, gy_pre, pp.make_delay(span)])[:2]
+    wait_te = pp.make_delay(wait)
+    wait_tr = pp.make_delay(tr_delay)
+
+    seq = pp.Sequence(system)
+    for step in phase_steps:
+        seq.add_block(rf, gz)
+        seq.add_block(wait_te, gz_reph)
+        seq.add_block(gx_pre, pp.scale_grad(gy_pre, step))
+        seq.add_block(gx, adc)
+        seq.add_block(wait_tr)
     ok, errors = seq.check_timing()
     print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
 
@@ -277,20 +297,20 @@ when there is something to wait.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 182-187
+.. GENERATED FROM PYTHON SOURCE LINES 201-206
 
-The echo time is measured from the sequence itself. :meth:`~pypulseqpp.Sequence.calculate_kspace`
-integrates the gradients and returns, among other things, the k-space
-position of every ADC sample and the times of the excitations and of the
-samples. The echo is where the first line crosses :math:`k_x = 0`, halfway
-between the two middle samples.
+The echo time is measured from the sequence itself.
+:meth:`~pypulseqpp.Sequence.calculate_kspace` integrates the gradients and
+returns, among other things, the k-space position of every ADC sample and
+the times of the excitations and of the samples. The echo is where the
+first line crosses :math:`k_x = 0`:
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-191
+.. GENERATED FROM PYTHON SOURCE LINES 206-210
 
 .. code-block:: Python
 
     k_adc, _, t_excitation, _, t_adc = seq.calculate_kspace()
-    t_echo = np.interp(0.0, k_adc[0, :MATRIX], t_adc[:MATRIX])
+    t_echo = np.interp(0.0, k_adc[0, :n_samples], t_adc[:n_samples])
     print(f"TE {1e3 * (t_echo - t_excitation[0]):.3f} ms")
 
 
@@ -306,12 +326,12 @@ between the two middle samples.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-194
+.. GENERATED FROM PYTHON SOURCE LINES 211-213
 
-The echo lands on the TE you asked for. The diagram shows the TE delay you
-added between the encoding and the readout:
+The echo lands on the TE you asked for. The diagram shows the rephaser at
+the start of the wait and the encoding right before the readout:
 
-.. GENERATED FROM PYTHON SOURCE LINES 194-219
+.. GENERATED FROM PYTHON SOURCE LINES 213-238
 
 .. code-block:: Python
 
@@ -330,49 +350,54 @@ added between the encoding and the readout:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 220-237
+.. GENERATED FROM PYTHON SOURCE LINES 239-257
 
-Asymmetric readout
-------------------
+Partial echo
+------------
 
 Your shortest TE is set by what comes before the echo: the second half of
-the pulse, the encoding, and the first half of the readout. That last part is
+the pulse, the encoding, and the samples before the echo. That last part is
 the largest, and you can shorten it.
 
-Acquire only part of the line before the echo. The readout then starts
-closer to the centre of k-space, so the prewinder is smaller, and there are
-fewer samples to wait for before the echo. The far side of the line is still
-acquired in full, so the resolution does not change. The missing samples are
-what a partial-Fourier reconstruction fills in from conjugate symmetry.
+Acquire only part of the echo: drop samples from before it. The readout then
+starts closer to the centre of k-space, so the prewinder is smaller, and
+there are fewer samples to wait for before the echo. The far side of the
+line is still acquired in full, so the resolution does not change. The
+missing samples are what a partial-Fourier reconstruction fills in from
+conjugate symmetry.
 
-You build the readout from the fraction of the near half you keep. The
-prewinder has to undo the readout's ramp plus one :math:`\Delta k` per sample
-before the echo, and half a step more, so the echo falls on a sample rather
-than between two.
+The fraction you keep is of the whole echo. The samples after the echo stay
+``n_samples // 2``; those before it are what the fraction leaves, and the
+prewinder winds back that many. The readout is designed as in lesson 1,
+for the samples you keep.
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-261
+.. GENERATED FROM PYTHON SOURCE LINES 257-285
 
 .. code-block:: Python
 
-    HALF = MATRIX // 2
 
 
-    def asymmetric_readout(fraction):
-        """Readout, ADC and prewinder keeping ``fraction`` of the near half-line."""
-        before = round(fraction * HALF)
-        samples = before + HALF
-        readout = pp.make_trapezoid(
-            "x",
-            amplitude=gx.amplitude,
-            flat_time=pp.round_to_raster(samples * dwell, system.grad_raster_time),
-            system=system,
+    def partial_echo_readout(fraction):
+        """Readout, ADC, prewinder and samples before the echo for ``fraction``."""
+        n_post = n_samples // 2
+        samples = max(n_post + 1, round(fraction * n_samples))
+        before = samples - n_post
+        sample_time, flat_time = pp.calc_adc_timing(
+            samples,
+            1 / READOUT_BANDWIDTH,
+            grad_raster_time=system.grad_raster_time,
+            adc_raster_time=system.adc_raster_time,
+            min_readout_duration=samples * delta_kx / (0.8 * system.max_grad),
         )
-        window = pp.make_adc(samples, dwell=dwell, delay=readout.rise_time, system=system)
-        ramp_area = readout.amplitude * readout.rise_time / 2
+        readout = pp.make_trapezoid(
+            "x", flat_area=samples * delta_kx, flat_time=flat_time, system=system
+        )
+        window = pp.make_adc(
+            samples, dwell=sample_time, delay=readout.rise_time, system=system
+        )
         prewinder = pp.make_trapezoid(
             "x",
-            area=-(ramp_area + (before + 0.5) * delta_k),
-            duration=pp.calc_duration(gx_pre),
+            area=-before * delta_kx - 0.5 * readout.rise_time * readout.amplitude,
             system=system,
         )
         return readout, window, prewinder, before
@@ -385,26 +410,27 @@ than between two.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-264
+.. GENERATED FROM PYTHON SOURCE LINES 286-288
 
-For each fraction, the shortest TE is what lies between the two centres,
-with the asymmetric readout in place of the full one:
+For each fraction, the shortest TE is the same sum as before, with the
+partial echo in place of the full one:
 
-.. GENERATED FROM PYTHON SOURCE LINES 264-309
+.. GENERATED FROM PYTHON SOURCE LINES 288-334
 
 .. code-block:: Python
 
-    FRACTIONS = (1.0, 0.75, 0.5, 0.25)
+    FRACTIONS = (1.0, 0.875, 0.75)
 
     shortest = []
     for fraction in FRACTIONS:
-        readout, window, prewinder, before = asymmetric_readout(fraction)
+        readout, window, prewinder, before = partial_echo_readout(fraction)
+        span = pp.ceil_to_raster(pp.calc_duration(prewinder, gy_pre), raster)
         shortest.append(
             pp.calc_duration(rf, gz)
             - rf_centre
-            + pp.calc_duration(prewinder, gy_pre, gz_reph)
+            + max(span, reph_span)
             + window.delay
-            + (before + 0.5) * dwell
+            + before * window.dwell
         )
 
 
@@ -421,37 +447,54 @@ with the asymmetric readout in place of the full one:
 
  .. code-block:: none
 
-    near half kept 1.00: shortest TE 4.06 ms
-    near half kept 0.75: shortest TE 3.58 ms
-    near half kept 0.50: shortest TE 3.10 ms
-    near half kept 0.25: shortest TE 2.62 ms
+    echo fraction 1.000: shortest TE 3.34 ms
+    echo fraction 0.875: shortest TE 3.02 ms
+    echo fraction 0.750: shortest TE 2.70 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-321
+.. GENERATED FROM PYTHON SOURCE LINES 335-349
 
-The full readout comes out half a dwell later than in the previous section,
-because its echo now falls on a sample.
-
-Every readout ends at :math:`+k_\mathrm{max}`, so all four have the same
+Every readout ends at :math:`+k_\mathrm{max}`, so all three have the same
 resolution; they differ in how much of the near side they sample, and in how
 soon the echo comes. A shorter TE means less :math:`T_2^*` decay before the
 echo, and less sensitivity to off-resonance. It does not make the scan
-shorter: the TR stays where you put it.
+shorter: the TR stays where you put it. The shipped gradient echo accepts
+fractions from 0.75 to 1, its ``partial_fourier_x``.
 
-You can play the asymmetric readout in the same loop, at a TE it could not
-reach before:
+Shipped sequence
+----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 321-327
+:class:`~pypulseqpp.sequences.LineReadout2D` places the echo the same way:
+given the excitation and the TE, it holds the TE wait with the rephaser,
+the right-aligned prewinder block and the readout. Its echo time agrees
+with yours, at the full and at a partial echo:
+
+.. GENERATED FROM PYTHON SOURCE LINES 349-370
 
 .. code-block:: Python
 
-    readout, window, prewinder, _ = asymmetric_readout(0.5)
-    fixed_te = shortest[FRACTIONS.index(0.5)]
-    seq = gradient_echo(fixed_te, TR, readout=(readout, window, prewinder))
-    ok, errors = seq.check_timing()
-    print(f"TE {1e3 * fixed_te:.2f} ms, timing ok: {ok}")
+    from pypulseqpp import sequences
+
+    for fraction, te in ((1.0, TE), (0.75, None)):
+        module = sequences.LineReadout2D(
+            system,
+            rf,
+            gz,
+            gz_reph,
+            fov=FOV,
+            matrix=MATRIX,
+            te=te,
+            partial_echo=fraction,
+            oversampling=OVERSAMPLING,
+            readout_bandwidth_hz=READOUT_BANDWIDTH,
+        )
+        yours = TE if te is not None else shortest[FRACTIONS.index(fraction)]
+        print(
+            f"echo fraction {fraction:4.2f}: shipped TE {1e3 * module.echo_time:.2f} ms, "
+            f"yours {1e3 * yours:.2f} ms"
+        )
 
 
 
@@ -461,12 +504,13 @@ reach before:
 
  .. code-block:: none
 
-    TE 3.10 ms, timing ok: True
+    echo fraction 1.00: shipped TE 8.00 ms, yours 8.00 ms
+    echo fraction 0.75: shipped TE 2.70 ms, yours 2.70 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 328-346
+.. GENERATED FROM PYTHON SOURCE LINES 371-391
 
 The rasters and the echo-time arithmetic are explained in
 :doc:`/explanations/pulseq-file`.
@@ -478,19 +522,21 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
-   Extend the lesson-1 gradient echo with a TE delay block between the
-   encoding and the readout, so the echo (the readout's k=0 sample) lands
-   at the requested TE, measured from the RF centre. Round the TE and TR
-   delays to the block-duration raster, and raise a ValueError naming the
-   minimum when TE or TR is too short. Verify the echo time with
-   calculate_kspace. Add an asymmetric readout that keeps a fraction of the
-   near half-line, and report the shortest TE for fractions 1, 0.75, 0.5
-   and 0.25.
+   Extend the lesson-1 gradient echo so the echo (k=0, n_pre dwells into
+   the ADC) lands at the requested TE, measured from the RF centre: a TE wait
+   block holding the slice rephaser follows the pulse, and the prewinder
+   and phase encoding are right-aligned in their own block before the
+   readout (rephaser back in that block when the wait cannot hold it).
+   Round the waits to the block raster, make every delay once, and raise
+   a ValueError naming the minimum when TE or TR is too short. Verify the
+   echo time with calculate_kspace. Add a partial echo (fraction of the
+   whole echo, n_samples//2 samples after it) and report the shortest TE
+   for fractions 1, 0.875 and 0.75; compare with LineReadout2D.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.149 seconds)
+   **Total running time of the script:** (0 minutes 0.209 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_02_echo_and_repetition_time.py:

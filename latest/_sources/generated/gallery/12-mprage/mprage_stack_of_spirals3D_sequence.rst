@@ -28,7 +28,13 @@ partition order determine the recovery time of the acquired data within and
 between inversion cycles. Stack-of-spirals MPRAGE provides rapid T1-weighted
 3D structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-72
+**Learning objectives**
+
+- Read the timing of one inversion of a stack-of-spirals MPRAGE.
+- Read the order in which k-space is sampled.
+- Read the spiral trajectory of the train.
+
+.. GENERATED FROM PYTHON SOURCE LINES 18-77
 
 
 
@@ -37,7 +43,7 @@ between inversion cycles. Stack-of-spirals MPRAGE provides rapid T1-weighted
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-80
+.. GENERATED FROM PYTHON SOURCE LINES 78-85
 
 Timing structure
 ----------------
@@ -47,7 +53,7 @@ partition and a recovery interval. ``ti=None`` and ``tr=None`` use the
 shortest timing supported by the modules. Four interleaves per partition
 produce a compact timing diagram.
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-93
+.. GENERATED FROM PYTHON SOURCE LINES 85-98
 
 .. code-block:: Python
 
@@ -77,7 +83,7 @@ produce a compact timing diagram.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-96
+.. GENERATED FROM PYTHON SOURCE LINES 99-101
 
 .. code-block:: Python
 
@@ -95,7 +101,7 @@ produce a compact timing diagram.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-105
+.. GENERATED FROM PYTHON SOURCE LINES 102-110
 
 Sampling order
 --------------
@@ -106,7 +112,7 @@ readouts than an equivalent Cartesian line train, reducing the range of
 inversion-recovery weighting. ``TI`` ends at the first excitation-pulse
 centre; the first interleaf reaches the centre of k-space at ``TI + TE``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-114
+.. GENERATED FROM PYTHON SOURCE LINES 110-119
 
 .. code-block:: Python
 
@@ -128,7 +134,7 @@ centre; the first interleaf reaches the centre of k-space at ``TI + TE``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-121
+.. GENERATED FROM PYTHON SOURCE LINES 120-126
 
 Trajectory
 ----------
@@ -137,7 +143,7 @@ The interleaves of every partition, over the three k-space axes, coloured by
 shot. Each interleaf is the same spiral gradient waveform rotated to its own
 angle; the rotated set covers the in-plane k-space disc.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-124
+.. GENERATED FROM PYTHON SOURCE LINES 126-129
 
 .. code-block:: Python
 
@@ -159,7 +165,7 @@ angle; the rotated set covers the in-plane k-space disc.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.352 seconds)
+   **Total running time of the script:** (0 minutes 7.231 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_12-mprage_mprage_stack_of_spirals3D_sequence.py:

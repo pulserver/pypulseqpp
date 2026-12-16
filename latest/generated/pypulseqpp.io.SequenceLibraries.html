@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,13 +195,11 @@
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -217,13 +215,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Sequence analysis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -232,7 +230,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -250,6 +248,11 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -530,31 +533,19 @@ holding ids hold whole numbers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Attributes<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>layout</strong> (<em>int</em>) – The layout of these tables, 1 for the one described here. It rises
-when a table gains, loses or reorders a column, or a column changes
-unit.</p></li>
+<li><p><strong>layout</strong> (<em>int</em>) – The layout of these tables, 1 for the one described here.</p></li>
 <li><p><strong>block_durations</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(N,)</span></code>: each block’s duration.</p></li>
 <li><p><strong>blocks</strong> (<em>NDArray[np.int32]</em>) – <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">6)</span></code>: each block’s RF, gx, gy, gz, ADC and extension ids.</p></li>
-<li><p><strong>rf</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(R,</span> <span class="pre">10)</span></code>: amplitude in Hz; the magnitude, phase and time shape ids,
-0 for a time shape on the RF raster; centre; delay; frequency ppm
-offset in ppm; phase ppm offset in rad/MHz; frequency offset in Hz;
-phase offset in rad.</p></li>
-<li><p><strong>rf_use</strong> (<em>tuple[str, …]</em>) – Per RF id, the event’s use: <code class="docutils literal notranslate"><span class="pre">'excitation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'refocusing'</span></code>,
-<code class="docutils literal notranslate"><span class="pre">'inversion'</span></code>, <code class="docutils literal notranslate"><span class="pre">'saturation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'preparation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'other'</span></code> or
-<code class="docutils literal notranslate"><span class="pre">'undefined'</span></code>.</p></li>
+<li><p><strong>rf</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(R,</span> <span class="pre">10)</span></code> RF library; columns in Notes.</p></li>
+<li><p><strong>rf_use</strong> (<em>tuple[str, …]</em>) – Per RF id, the event’s use: <code class="docutils literal notranslate"><span class="pre">'excitation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'refocusing'</span></code>, <code class="docutils literal notranslate"><span class="pre">'inversion'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'saturation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'preparation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'other'</span></code> or <code class="docutils literal notranslate"><span class="pre">'undefined'</span></code>.</p></li>
 <li><p><strong>trapezoid_ids</strong> (<em>NDArray[np.int32]</em>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code>: the gradient id each row of <a class="reference internal" href="pypulseqpp.io.SequenceLibraries.trapezoids.html#pypulseqpp.io.SequenceLibraries.trapezoids" title="pypulseqpp.io.SequenceLibraries.trapezoids"><code class="xref py py-attr docutils literal notranslate"><span class="pre">trapezoids</span></code></a> holds.</p></li>
 <li><p><strong>trapezoids</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">5)</span></code>: amplitude in Hz/m; rise, flat and fall times; delay.</p></li>
 <li><p><strong>arbitrary_gradient_ids</strong> (<em>NDArray[np.int32]</em>) – <code class="docutils literal notranslate"><span class="pre">(A,)</span></code>: the gradient id each row of <a class="reference internal" href="pypulseqpp.io.SequenceLibraries.arbitrary_gradients.html#pypulseqpp.io.SequenceLibraries.arbitrary_gradients" title="pypulseqpp.io.SequenceLibraries.arbitrary_gradients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">arbitrary_gradients</span></code></a>
 holds.</p></li>
-<li><p><strong>arbitrary_gradients</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(A,</span> <span class="pre">6)</span></code>: amplitude, first and last values in Hz/m; the waveform
-shape id; the time shape id, 0 for samples at the centres of the
-gradient raster and -1 for samples every half raster; delay.</p></li>
-<li><p><strong>adc</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(D,</span> <span class="pre">8)</span></code>: sample count; dwell; delay; frequency ppm offset in ppm;
-phase ppm offset in rad/MHz; frequency offset in Hz; phase offset in
-rad; the phase-modulation shape id, 0 for none.</p></li>
-<li><p><strong>shapes</strong> (<em>tuple[Shape, …]</em>) – By shape id. An RF magnitude is normalised to its peak, an RF phase is
-in cycles, a gradient waveform is normalised to its amplitude, a time
-shape counts rasters and a phase modulation is in rad.</p></li>
+<li><p><strong>arbitrary_gradients</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(A,</span> <span class="pre">6)</span></code> arbitrary-gradient library; columns in Notes.</p></li>
+<li><p><strong>adc</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(D,</span> <span class="pre">8)</span></code> ADC library; columns in Notes.</p></li>
+<li><p><strong>shapes</strong> (<em>tuple[Shape, …]</em>) – By shape id.</p></li>
 <li><p><strong>extensions</strong> (<em>NDArray[np.int32]</em>) – <code class="docutils literal notranslate"><span class="pre">(E,</span> <span class="pre">3)</span></code>: each link’s extension type id, the id of the row it names
 in that type’s table, and the id of the next link, 0 ending the chain.</p></li>
 <li><p><strong>extension_types</strong> (<em>dict[str, int]</em>) – The type id of each extension the sequence numbers, by name.</p></li>
@@ -570,6 +561,34 @@ alternating.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">layout</span></code>: it rises when a table gains, loses or reorders a column, or a column
+changes unit.</p>
+<p><code class="docutils literal notranslate"><span class="pre">shapes</span></code>: an RF magnitude is normalised to its peak, an RF phase is in cycles, a
+gradient waveform is normalised to its amplitude, a time shape counts rasters and a
+phase modulation is in rad.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rf</span></code>: <code class="docutils literal notranslate"><span class="pre">rf</span></code> columns: amplitude (Hz); magnitude, phase and time shape ids (0 for a
+time shape on the RF raster); centre; delay; frequency ppm offset (ppm); phase ppm
+offset (rad/MHz); frequency offset (Hz); phase offset (rad).</p>
+<p><code class="docutils literal notranslate"><span class="pre">arbitrary_gradients</span></code>: <code class="docutils literal notranslate"><span class="pre">arbitrary_gradients</span></code> columns: amplitude, first and last
+values (Hz/m); waveform shape id; time shape id (0 for samples at raster centres, -1
+for samples every half raster); delay.</p>
+<p><code class="docutils literal notranslate"><span class="pre">adc</span></code>: <code class="docutils literal notranslate"><span class="pre">adc</span></code> columns: sample count; dwell; delay; frequency ppm offset (ppm);
+phase ppm offset (rad/MHz); frequency offset (Hz); phase offset (rad);
+phase-modulation shape id (0 for none).</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_block_pulse</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">libraries</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">libraries</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">libraries</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(2, 6)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <p class="rubric">Methods</p>
