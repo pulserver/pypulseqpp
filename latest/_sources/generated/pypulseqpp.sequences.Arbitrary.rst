@@ -14,6 +14,7 @@
    :toctree:
    :nosignatures:
 
+   ~Arbitrary.adc_trajectory
    ~Arbitrary.rotated
 
 

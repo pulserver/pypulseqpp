@@ -298,7 +298,7 @@ played without its prephaser, so kx runs from zero.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.510 seconds)
+   **Total running time of the script:** (0 minutes 0.363 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_13_ptx_and_gradient_tools.py:

@@ -14,6 +14,7 @@
    :toctree:
    :nosignatures:
 
+   ~NonCartesianGradient.adc_trajectory
    ~NonCartesianGradient.rotated
 
 

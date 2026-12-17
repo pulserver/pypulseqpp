@@ -125,11 +125,11 @@ of samples the duration holds at the requested rate.
         """Solve one twisting radial interleaf and fill it with samples."""
         path = twirl_path(fov, matrix, interleaves)
         probe = sequences.Arbitrary(
-            system, path, matrix=2, bandwidth_hz_px=readout_bandwidth_hz
+            system, path, matrix=2, readout_bandwidth_hz=readout_bandwidth_hz
         )
         samples = int(probe.read_duration * readout_bandwidth_hz)
         return sequences.Arbitrary(
-            system, path, matrix=samples, bandwidth_hz_px=readout_bandwidth_hz
+            system, path, matrix=samples, readout_bandwidth_hz=readout_bandwidth_hz
         )
 
 
@@ -254,7 +254,7 @@ has to wind through it at the Nyquist pitch.
 
  .. code-block:: none
 
-    twisting radial    968 samples, readout 24.46 ms, interleaf 25.02 ms
+    twisting radial   6108 samples, readout 24.46 ms, interleaf 25.02 ms
     spiral             988 samples, readout  3.98 ms, interleaf  4.66 ms
     transition radius 11.6 of 290.9 1/m
 
@@ -418,7 +418,7 @@ What this Tour built, stated as a request to an agent:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.314 seconds)
+   **Total running time of the script:** (0 minutes 0.263 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_08_twisting_radial_readout.py:

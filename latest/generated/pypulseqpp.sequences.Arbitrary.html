@@ -526,22 +526,25 @@
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient" title="pypulseqpp.sequences._readout._trajectories.NonCartesianGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></p>
 <p>Base interleaf from a caller-supplied 2D or 3D k-space path.</p>
 <p>A path not starting at k = 0 gets prewinders, and one not ending there
-gets rewinders. The gradient amplitude is capped at the k-space speed that
-keeps adjacent samples within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> at a dwell of
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">bandwidth_hz_px</span></code>, the field of view being <code class="docutils literal notranslate"><span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">kmax)</span></code>,
-which slows only the stretches that would exceed it. The readout is then
-stretched to last at least its sample count over <code class="docutils literal notranslate"><span class="pre">bandwidth_hz_px</span></code>, and
-the dwell is the longest on the ADC raster that fits the samples in it.</p>
+gets rewinders. The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code> floored to the ADC
+raster, or one raster step where that is longer, and the gradient
+amplitude is capped at the k-space speed that keeps adjacent samples
+within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> at that dwell, the field of view being
+<code class="docutils literal notranslate"><span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">kmax)</span></code>; the cap slows only the stretches that would exceed
+it. The readout lasts at least <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversampling)</span></code> dwells. Where
+those samples, spread over the readout, would stay within the step, they
+are what the ADC takes; a longer path, such as a spiral, is sampled at
+the capped dwell over its whole length instead.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits.</p></li>
 <li><p><strong>trajectory</strong> (<em>array_like</em>) – K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m), with <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;=</span> <span class="pre">4</span></code>. Its
 samples set the geometry; the solver sets the timing.</p></li>
-<li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size. The ADC takes <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversamp)</span></code> samples,
-rounded down to a multiple of <code class="docutils literal notranslate"><span class="pre">system.adc_samples_divisor</span></code>.</p></li>
-<li><p><strong>bandwidth_hz_px</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
-<li><p><strong>oversamp</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – ADC oversampling, at least 1.</p></li>
+<li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size. The ADC takes at least <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversampling)</span></code>
+samples, rounded down to a multiple of <code class="docutils literal notranslate"><span class="pre">system.adc_samples_divisor</span></code>.</p></li>
+<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
+<li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – ADC oversampling, at least 1.</p></li>
 <li><p><strong>axes</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Channel of each path component; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the first two or three of
 x, y, z.</p></li>
 <li><p><strong>solver_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Path-resampling factor of the time-optimal solver.</p></li>
@@ -578,7 +581,10 @@ of the readout waveform drawn here:</p>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Arbitrary.rotated.html#pypulseqpp.sequences.Arbitrary.rotated" title="pypulseqpp.sequences.Arbitrary.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Arbitrary.adc_trajectory.html#pypulseqpp.sequences.Arbitrary.adc_trajectory" title="pypulseqpp.sequences.Arbitrary.adc_trajectory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">adc_trajectory</span></code></a></p></td>
+<td><p>Return the k-space position of every ADC sample, from the played gradients.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.Arbitrary.rotated.html#pypulseqpp.sequences.Arbitrary.rotated" title="pypulseqpp.sequences.Arbitrary.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
 <td><p>Return this interleaf rotated in its own plane, with unchanged timing.</p></td>
 </tr>
 </tbody>

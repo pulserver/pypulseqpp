@@ -532,12 +532,13 @@ with rewinders), <code class="docutils literal notranslate"><span class="pre">&q
 <code class="docutils literal notranslate"><span class="pre">&quot;in_out&quot;</span></code> (edge through centre to edge, with both). Each half of an
 <code class="docutils literal notranslate"><span class="pre">&quot;in_out&quot;</span></code> arm is designed for twice the interleaf counts, so one arm
 samples like two outward ones.</p>
-<p>The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">bandwidth_hz_px</span></code> floored to the ADC raster.
-Adjacent samples stay within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> of each other at
-that dwell: the arm is designed with its gradient amplitude capped at
-<code class="docutils literal notranslate"><span class="pre">bandwidth_hz_px</span> <span class="pre">/</span> <span class="pre">(oversamp</span> <span class="pre">*</span> <span class="pre">fov)</span></code> (Hz/m), which slows only the
-stretches the time-optimal arm would play faster, rather than raising
-the bandwidth. The ADC fills the arm with whole samples.</p>
+<p>The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code> floored to the ADC raster, or one
+raster step where that is longer. Adjacent samples stay within
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> of each other at that dwell: the arm is designed
+with its gradient amplitude capped at <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(dwell</span> <span class="pre">*</span> <span class="pre">oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>
+(Hz/m), which slows only the stretches the time-optimal arm would play
+faster, rather than raising the bandwidth. The ADC fills the arm with
+whole samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -557,8 +558,8 @@ for variable density, and is required for dual density.</p></li>
 pitch.</p></li>
 <li><p><strong>transition_speed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=12.0</em>) – Logistic rate per unit normalised radius of that change.</p></li>
 <li><p><strong>num_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1024</em>) – Path samples given to the solver, not ADC samples.</p></li>
-<li><p><strong>bandwidth_hz_px</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
-<li><p><strong>oversamp</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – ADC oversampling; tightens the step limit.</p></li>
+<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
+<li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – ADC oversampling; tightens the step limit.</p></li>
 <li><p><strong>axes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=</em><em>(</em><em>'x'</em><em>, </em><em>'y'</em><em>)</em>) – Channels of the path’s two components.</p></li>
 <li><p><strong>solver_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Path-resampling factor of the time-optimal solver.</p></li>
 <li><p><strong>derate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Apply <a class="reference internal" href="pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.apply_system_derates()</span></code></a> first.</p></li>
@@ -588,7 +589,10 @@ slew limit over the first turns and settles once a ceiling is reached:</p>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Spiral.rotated.html#pypulseqpp.sequences.Spiral.rotated" title="pypulseqpp.sequences.Spiral.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Spiral.adc_trajectory.html#pypulseqpp.sequences.Spiral.adc_trajectory" title="pypulseqpp.sequences.Spiral.adc_trajectory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">adc_trajectory</span></code></a></p></td>
+<td><p>Return the k-space position of every ADC sample, from the played gradients.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.Spiral.rotated.html#pypulseqpp.sequences.Spiral.rotated" title="pypulseqpp.sequences.Spiral.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
 <td><p>Return this interleaf rotated in its own plane, with unchanged timing.</p></td>
 </tr>
 </tbody>

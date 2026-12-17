@@ -550,7 +550,7 @@ k = 0, one event per channel.</p></li>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>trajectory</strong> (<em>numpy.ndarray</em>) – K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m): the design polyline, or
 for <a class="reference internal" href="pypulseqpp.sequences.Rosette.html#pypulseqpp.sequences.Rosette" title="pypulseqpp.sequences.Rosette"><code class="xref py py-class docutils literal notranslate"><span class="pre">Rosette</span></code></a> the k-space at the ADC samples.</p></li>
-<li><p><strong>bandwidth_hz_px</strong> (<em>float</em>) – Sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">adc.dwell</span></code> (Hz); not the bandwidth per pixel.</p></li>
+<li><p><strong>bandwidth_hz</strong> (<em>float</em>) – Sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">adc.dwell</span></code> (Hz); not the bandwidth per pixel.</p></li>
 <li><p><strong>design_interleaves</strong> (<em>int or None</em>) – Interleaf count the spiral pitch was designed for.</p></li>
 <li><p><strong>recommended_rotations</strong> (<em>int or None</em>) – For a radial spoke, <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">2)</span></code> full spokes for Nyquist
 sampling at <code class="docutils literal notranslate"><span class="pre">kmax</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p></li>
@@ -579,7 +579,10 @@ same arm turned a quarter turn:</p>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.rotated.html#pypulseqpp.sequences.NonCartesianGradient.rotated" title="pypulseqpp.sequences.NonCartesianGradient.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.adc_trajectory.html#pypulseqpp.sequences.NonCartesianGradient.adc_trajectory" title="pypulseqpp.sequences.NonCartesianGradient.adc_trajectory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">adc_trajectory</span></code></a></p></td>
+<td><p>Return the k-space position of every ADC sample, from the played gradients.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.rotated.html#pypulseqpp.sequences.NonCartesianGradient.rotated" title="pypulseqpp.sequences.NonCartesianGradient.rotated"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotated</span></code></a></p></td>
 <td><p>Return this interleaf rotated in its own plane, with unchanged timing.</p></td>
 </tr>
 </tbody>

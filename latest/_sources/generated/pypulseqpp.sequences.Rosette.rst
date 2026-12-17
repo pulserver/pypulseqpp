@@ -14,6 +14,7 @@
    :toctree:
    :nosignatures:
 
+   ~Rosette.adc_trajectory
    ~Rosette.rotated
 
 

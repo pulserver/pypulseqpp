@@ -482,15 +482,15 @@
     <span class="k">return</span> <span class="n">first</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_validate_common</span><span class="p">(</span><span class="n">fov</span><span class="p">,</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">oversamp</span><span class="p">,</span> <span class="n">bandwidth_hz_px</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_common</span><span class="p">(</span><span class="n">fov</span><span class="p">,</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">oversampling</span><span class="p">,</span> <span class="n">readout_bandwidth_hz</span><span class="p">):</span>
     <span class="n">fov_m</span> <span class="o">=</span> <span class="n">_as_scalar</span><span class="p">(</span><span class="n">fov</span><span class="p">,</span> <span class="s2">"fov"</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">_as_scalar</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="s2">"matrix"</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">fov_m</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"fov must be positive and matrix must be &gt;= 2"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">oversamp</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oversamp must be &gt;= 1"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">bandwidth_hz_px</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bandwidth_hz_px must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">oversampling</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"oversampling must be &gt;= 1"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">readout_bandwidth_hz</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"readout_bandwidth_hz must be positive"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">fov_m</span><span class="p">,</span> <span class="n">n</span>
 
 

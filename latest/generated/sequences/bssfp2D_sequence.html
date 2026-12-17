@@ -631,7 +631,7 @@ repetitions.</p></li>
 <li><p><strong>trigger_window</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Time at the end of each nominal heartbeat left free for the next trigger under
 <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating (s).</p></li>
 <li><p><strong>trigger_channel</strong> (<em>{'physio1'</em><em>, </em><em>'physio2'}</em><em>, </em><em>default='physio1'</em>) – Physiological signal a prospective trigger waits for.</p></li>
-<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'}</em><em>, </em><em>default='sequential'</em>) – Phase-encode order of a free-running series; unused with gating.</p></li>
+<li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'interleaved'}</em><em>, </em><em>default='sequential'</em>) – Phase-encode order of a free-running series; unused with gating.</p></li>
 <li><p><strong>phase_resolution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode lines, about the centre, an <code class="docutils literal notranslate"><span class="pre">interleaved</span></code> series
 acquires; the rest of k-space is left empty.</p></li>
 </ul>
@@ -665,9 +665,10 @@ heartbeat sets the cycles.</p>
 first heartbeat.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ordering</span></code>: <code class="docutils literal notranslate"><span class="pre">'sequential'</span></code> reads the lines in k-space order, calibration first,
 once a frame. <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> reads every line of the grid in the order of
-<a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused. Otherwise
-the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code> of the lines, every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them a frame,
-interleaved across <code class="docutils literal notranslate"><span class="pre">ry</span></code> frames, <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused.</p>
+<a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then unused.
+<code class="docutils literal notranslate"><span class="pre">'interleaved'</span></code> reads the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code> of the lines, every
+<code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them a frame, interleaved across <code class="docutils literal notranslate"><span class="pre">ry</span></code> frames, <code class="docutils literal notranslate"><span class="pre">n_acs_y</span></code> then
+unused.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">bssfp2D_sequence</span><span class="p">(</span>

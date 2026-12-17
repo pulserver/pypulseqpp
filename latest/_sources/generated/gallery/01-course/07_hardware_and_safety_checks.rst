@@ -186,7 +186,7 @@ scanner supplies its own model, which you read from its file.
 
  .. code-block:: none
 
-    peak 1.03 of threshold at 0.910 s, in block 6
+    peak 1.02 of threshold at 0.910 s, in block 6
 
 
 
@@ -222,7 +222,7 @@ microseconds each spoke gains.
 
  .. code-block:: none
 
-    peak 0.95 of threshold at 0.910 s, scan time 48.0 s
+    peak 0.94 of threshold at 0.910 s, scan time 48.0 s
 
 
 
@@ -286,8 +286,8 @@ along the scan, and counts the windows where a band exceeds its tolerance:
 
  .. code-block:: none
 
-    2.7 mT/m at 600 Hz, 0 windows over the tolerance
-    2.5 mT/m at 1193 Hz, 0 windows over the tolerance
+    3.2 mT/m at 553 Hz, 0 windows over the tolerance
+    2.8 mT/m at 1200 Hz, 0 windows over the tolerance
 
 
 
@@ -381,7 +381,7 @@ Check summary
     gradient amplitude             pass   39.6 mT/m
     slew rate                      pass   143 T/m/s
     gradient continuity            pass   0 jumps
-    nerve stimulation              pass   0.95 of threshold
+    nerve stimulation              pass   0.94 of threshold
     mechanical resonance           pass   0 windows over
     SAR                            pass   0.28 W/kg local
 
@@ -413,7 +413,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.752 seconds)
+   **Total running time of the script:** (0 minutes 0.587 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_07_hardware_and_safety_checks.py:

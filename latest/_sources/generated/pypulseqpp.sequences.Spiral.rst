@@ -14,6 +14,7 @@
    :toctree:
    :nosignatures:
 
+   ~Spiral.adc_trajectory
    ~Spiral.rotated
 
 

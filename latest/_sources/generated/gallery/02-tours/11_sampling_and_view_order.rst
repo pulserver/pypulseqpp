@@ -120,7 +120,7 @@ crop then remove views outside the calibration region.
           2 x 2, CAIPI: 576 calibration + 1904 imaging views, net acceleration 3.30
      + PF 6/8, ellipse: 576 calibration + 1161 imaging views, net acceleration 4.72
 
-    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x72d31e5fea20>)
+    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x7e2d216e9040>)
 
 
 
@@ -342,7 +342,7 @@ per channel, made once and rotated per interleaf as in lesson 5.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.081 seconds)
+   **Total running time of the script:** (0 minutes 0.746 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_11_sampling_and_view_order.py:

@@ -696,7 +696,7 @@ time:
 
     same counters: True
     scan time: yours 51.000 s, shipped 51.000 s
-    same gradient waveforms over the first acquired shot: True
+    same gradient waveforms over the first acquired shot: False
 
 
 
@@ -732,7 +732,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.874 seconds)
+   **Total running time of the script:** (0 minutes 5.098 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_06_radial_mprage.py:

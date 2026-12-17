@@ -450,6 +450,8 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"traj_to_grad"</span><span class="p">]</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._ext</span><span class="w"> </span><span class="kn">import</span> <span class="n">arbgrad</span> <span class="k">as</span> <span class="n">_cxx</span>
@@ -459,6 +461,13 @@
 <span class="c1">#: returns waveforms up to 0.03 % past the limit it is given, on a 4 us</span>
 <span class="c1">#: raster, which make_arbitrary_grad's check then refuses.</span>
 <span class="n">_SOLVER_SLEW_MARGIN</span> <span class="o">=</span> <span class="mf">1e-3</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">GradientAndSlew</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Result of :func:`traj_to_grad`: gradient (Hz/m) and slew rate (Hz/m/s)."""</span>
+
+    <span class="n">g</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">slew</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
 
 
 <div class="viewcode-block" id="traj_to_grad">
@@ -472,7 +481,7 @@
     <span class="n">oversampling</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
     <span class="n">start_at_zero</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">end_at_zero</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GradientAndSlew</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert a k-space trajectory to gradient and slew-rate waveforms.</span>
 
 <span class="sd">    By default, samples describe geometry and MRArbGrad chooses the timing</span>
@@ -551,7 +560,7 @@
         <span class="n">raster_time</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">time_optimal</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_differentiate</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">raster_time</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">GradientAndSlew</span><span class="p">(</span><span class="o">*</span><span class="n">_differentiate</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">raster_time</span><span class="p">))</span>
 
     <span class="n">flat</span> <span class="o">=</span> <span class="n">k</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">k</span>
     <span class="c1"># The solver wants a plane at minimum; a single axis rides in one of a pair.</span>
@@ -568,7 +577,9 @@
     <span class="c1"># The solver always works in three dimensions; give back the ones asked for.</span>
     <span class="n">g</span> <span class="o">=</span> <span class="n">gradient</span><span class="o">.</span><span class="n">T</span><span class="p">[:</span> <span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
     <span class="n">slew</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="n">g</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">raster_time</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">slew</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">slew</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">GradientAndSlew</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">slew</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">GradientAndSlew</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">slew</span><span class="p">)</span></div>
 
 
 
