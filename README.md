@@ -11,9 +11,9 @@
   <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/pypulseqpp-logo.svg" alt="pypulseqpp" width="620">
 </picture></p>
 
-**pypulseqpp is a Python library for designing, checking and writing MR pulse sequences as** [**PyPulseq**](https://pypulseq.readthedocs.io/) **scripts, with a C++ core.**
+**pypulseqpp is a Python library for designing and checking MRI pulse sequences in the Pulseq format.** Its C++ core implements sequence storage, I/O and analysis through a [PyPulseq](https://pypulseq.readthedocs.io/)-compatible Python API.
 
-A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypulseqpp as pp`.
+Scripts using supported PyPulseq functions and methods can use `import pypulseqpp as pp` in place of `import pypulseq as pp`.
 
 - **Documentation:** <https://pulserver.github.io/pypulseqpp/stable/>
 - **Source code:** <img src="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/github-mark.svg" alt="" width="16" height="16"> [pulserver/pypulseqpp](https://github.com/pulserver/pypulseqpp)
@@ -22,9 +22,10 @@ A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypu
 
 ## Main features
 
-- **Drop-in for PyPulseq.** The event factories, `Opts` and the `Sequence`
-  methods keep the names, arguments and units of
-  [PyPulseq](https://pypulseq.readthedocs.io/).
+- **PyPulseq-compatible API.** Supported event factories, `Opts` and
+  `Sequence` methods preserve [PyPulseq](https://pypulseq.readthedocs.io/)
+  names, arguments and units. See the [compatibility guide](https://pulserver.github.io/pypulseqpp/stable/user-guide/from-pypulseq.html)
+  for limitations.
 - **Pulseq files.** Text and binary, Pulseq 1.5.1 and 1.4.1.
 - **Checks.** Timing, gradient amplitude and slew rate, peripheral nerve
   stimulation, mechanical resonances, acoustic noise and SAR. A passing check
@@ -34,8 +35,8 @@ A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypu
   stack-of-stars readouts, built from reusable excitations, preparations and
   readouts.
 - **Companion packages.** [blochsim](https://pulserver.github.io/blochsim/latest/)
-  simulates the sequences, and [pulserver](https://pulserver.github.io/pulserver/stable/)
-  plays them on clinical scanners.
+  simulates MR signals, and [pulserver](https://pulserver.github.io/pulserver/stable/)
+  coordinates sequence execution and reconstruction on supported scanner systems.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/pypulseqpp/main/docs/_static/architecture-dark.svg">
@@ -44,10 +45,13 @@ A PyPulseq script runs after replacing `import pypulseq as pp` with `import pypu
 
 ## How it works
 
-1. The script describes the scanner limits and rasters in `pp.Opts`.
-2. The pypulseqpp factories design the events, each solved against those limits.
-3. The script adds the events to a `pp.Sequence` block by block.
-4. pypulseqpp checks timing and the safety models, then writes the `.seq` file.
+1. Specify hardware limits and rasters in `pp.Opts`.
+2. Design RF, gradient and ADC events with those system parameters.
+3. Assemble events into blocks in a `pp.Sequence`, reusing event definitions
+   across repetitions.
+4. Check sequence timing and evaluate the applicable physical models before
+   exporting the sequence as a `.seq` file. The physical checks require
+   appropriate scanner and model parameters.
 
 ## Installation
 
@@ -59,39 +63,88 @@ Requires Python 3.10 to 3.14; wheels for Linux x86-64, macOS and Windows AMD64.
 
 ## Usage
 
+This 2D Cartesian RF-spoiled gradient echo acquires a 64 by 64 matrix over a
+256 mm field of view with TR = 20 ms. The illustrative GE-style system
+specifies explicit RF, gradient, ADC and block-duration rasters; RF and ADC
+dead times and RF ringdown time are left at zero. The waveform designs and
+phase-encoding gradients are prepared before the acquisition loop. Each
+repetition rewinds the phase encoding, leaves a fixed readout-axis spoiling
+moment corresponding to four phase cycles across one pixel, and applies a
+common RF and ADC phase offset according to a 117° RF spoiling schedule.
+Dummy repetitions are calculated for the ideally spoiled signal at a reference
+T1 of 1 s and nominal B1.
+
 ```python
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp import sequences
 
-system = pp.Opts(max_grad=32, grad_unit="mT/m", max_slew=130, slew_unit="T/m/s")
-fov, n = 256e-3, 64
+system = pp.Opts(
+    max_grad=50,
+    grad_unit="mT/m",
+    max_slew=200,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
+fov, n, thickness = 256e-3, 64, 5e-3
+flip_deg, tr = 15, 20e-3
 
 rf, gz, gz_reph = pp.make_sinc_pulse(
-    flip_angle=np.deg2rad(15),
+    flip_angle=np.deg2rad(flip_deg),
     duration=2e-3,
-    slice_thickness=5e-3,
+    slice_thickness=thickness,
     time_bw_product=4,
     system=system,
     return_gz=True,
+    use="excitation",
 )
 gx = pp.make_trapezoid("x", flat_area=n / fov, flat_time=3.2e-3, system=system)
 adc = pp.make_adc(n, duration=gx.flat_time, delay=gx.rise_time, system=system)
-gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
+gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, system=system)
+gy_pre = pp.make_phase_encoding("y", fov / n, system=system)
+gy_rew = pp.scale_grad(gy_pre, -1.0)
+gx_spoil = pp.make_trapezoid("x", area=-gx.area / 2 + 4 * n / fov, system=system)
+
+blocks = ((rf, gz), (gx_pre, gy_pre, gz_reph), (gx, adc), (gx_spoil, gy_rew))
+raster = system.block_duration_raster
+played = sum(pp.ceil_to_raster(pp.calc_duration(*b), raster) for b in blocks)
+wait = pp.make_delay(pp.round_to_raster(tr - played, raster))
+
+encodes = [
+    (pp.scale_grad(gy_pre, step), pp.scale_grad(gy_rew, step))
+    for step in (np.arange(n) - n // 2) / (n / 2)
+]
+n_dummy = sequences.steady_state_dummies(tr, flip_deg, t1_s=1.0, b1=1.0)
+lines = [n // 2] * n_dummy + list(range(n))
+phases = pp.make_rf_spoiling_schedule(len(lines), increment=np.deg2rad(117))
 
 seq = pp.Sequence(system)
-for line in range(n):
-    gy_pre = pp.make_trapezoid(
-        "y", area=(line - n / 2) / fov, duration=1e-3, system=system
-    )
+for i, (line, phase) in enumerate(zip(lines, phases, strict=True)):
+    rf.phase_offset = adc.phase_offset = phase
+    encode, rewind = encodes[line]
     seq.add_block(rf, gz)
-    seq.add_block(gx_pre, gy_pre, gz_reph)
-    seq.add_block(gx, adc)
-    seq.add_block(pp.make_delay(10e-3))
+    seq.add_block(gx_pre, encode, gz_reph)
+    if i < n_dummy:
+        seq.add_block(gx)
+    else:
+        seq.add_block(gx, adc)
+    seq.add_block(gx_spoil, rewind)
+    seq.add_block(wait)
 
 ok, errors = seq.check_timing()
+if not ok:
+    raise RuntimeError(errors)
+seq.set_definition("FOV", [fov, fov, thickness])
 seq.write("gre.seq")
 ```
+
+This is a sequence-design example, not a scanner prescription. Acquisition
+labels and hardware-specific settings are omitted. The Course develops these
+steps in detail, including echo-time control and acquisition metadata.
 
 ## Documentation
 
