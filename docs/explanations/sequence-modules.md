@@ -3,54 +3,57 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A sequence module designs one part of a repetition once and reports its duration and timing centre.
-- Modules compose through their centres, so echo and inversion times follow from module timing.
-- A sequence function turns a documented protocol into a sequence; scripts, the command line and protocol editors drive the same definition.
+- Sequence modules define reusable block layouts for excitation, preparation and readout.
+- Each module reports its duration and timing centre, which determine delays between modules for a prescribed echo or inversion time.
+- A sequence function assembles the modules, defines the acquisition order and exposes the protocol parameters.
 ```
 
-The gradient echo was written as a loop over hand-designed events, and every number in its file followed from a few prescription parameters. An acquisition repeats a pattern of RF pulses, gradients and sampling windows once per view, and parts of that pattern recur across sequences: the same slab-selective excitation opens a spoiled gradient echo and a stack-of-stars acquisition, and the same inversion precedes an MPRAGE and an inversion-recovery spin echo. pypulseqpp designs each recurring part once, as a *sequence module*, and writes the loop over views and the prescription as a *sequence function*. This page defines both, derives how the timing of independently designed modules composes, and works one inversion-prepared example by hand. The product of either is an ordinary `.seq` file; neither exists in the file format.
-
-## Scan loop
-
-An MR acquisition is a loop. One *repetition* plays a fixed pattern, and the loop plays it once per view, changing only the per-view quantities: the area of a phase-encoding gradient, the angle of a readout, the RF phase. Which views are acquired, and in what order, is the subject of {doc}`sampling-and-ordering`. The pattern itself divides into three roles.
-
-| Role | Contents | Designed from |
-| --- | --- | --- |
-| Excitation | RF event, selection gradient, rephaser | flip angle, time-bandwidth product, slice or slab geometry |
-| Preparation | Inversion, T2 preparation, saturation, diffusion or magnetisation-transfer blocks | the contrast the preparation generates |
-| Readout | Prephasing, ADC event, readout gradients, spoiling or rewinding | field of view, matrix, bandwidth, trajectory |
-
-A sequence module designs one such part. It depends on the system limits and on physical parameters, not on the view being acquired, which belongs to the loop. A Pulseq file stores each distinct RF event, gradient event and ADC event once in a library and refers to it by identifier from every block that plays it ({doc}`pulseq-file`), so a readout played for 256 spokes is one gradient definition and 256 block references. A module follows the same economy at design time: the part is designed once and replayed.
+A pulse sequence may contain hundreds or thousands of repetitions. Many of
+its events remain unchanged between repetitions: a pulse may be repeated
+with a different RF phase, or a readout gradient with a different
+orientation. Sequence modules separate the design of these waveforms and
+their timing from the acquisition loop that determines their repeated use.
 
 ## Sequence modules
 
-A module owns a list of *blocks*, each a tuple of events played together, in play order. It publishes the events under names, so the loop can modify them, and it reports two times from its own start:
+A *sequence module* defines an ordered group of Pulseq blocks. The modules
+are grouped according to the part of the acquisition they design:
 
-- `duration`, the length of its layout, the sum of its block durations;
-- `center`, the module's timing reference, normally the centre of an RF pulse or an echo.
+| Module family | Purpose | Examples |
+| --- | --- | --- |
+| Excitation | Rotate the magnetisation, optionally with spatial or spectral selectivity. | Non-selective, slice-selective and multiband excitation |
+| Preparation | Prepare the magnetisation before acquisition. | Inversion, T2 preparation, diffusion preparation |
+| Readout | Encode and sample k-space. | Cartesian, radial and spiral readouts |
 
-Construction runs the design once. The module builds a private sequence, adds its blocks, and publishes every event a block played under the name of the variable that held it. An event played by several blocks is published once; several distinct events of one name are published as a list in order of first appearance. The loop adds `module.blocks` to the sequence as often as the repetition requires. The blocks hold the module's event objects, so a change to one, such as a scaled phase-encoding gradient or a new RF phase offset, is seen by blocks added afterwards and leaves blocks already added unchanged.
+The waveform and timing design is performed when the module is constructed,
+under the specified system limits and physical parameters. Three attributes
+describe the resulting layout:
 
-```python
-inversion = sequences.InversionPreparation(system, ...)
-readout = sequences.RadialStackReadout(system, ...)
-for spoke, angle in enumerate(angles):
-    rotation = pp.make_rotation(angle)       # per-spoke event of the loop
-    for block in readout.blocks:             # events designed once
-        seq.add_block(*block)
-```
+- `blocks`: an ordered list of block tuples containing the events to add to
+  a sequence;
+- `duration`: the total duration of the module in seconds;
+- `center`: its timing reference in seconds from the start of the module,
+  typically the centre of an RF pulse or an echo.
 
-The pattern is shown with the arguments and the rotation of the readout gradients left out. A readout built with `te=None` takes its shortest realisable echo time and reports the bandwidths and times it achieved after rounding to the rasters.
+The events are also accessible by name as mutable templates. For example,
+changing the amplitude of a phase-encoding gradient before adding a module's
+blocks affects subsequent blocks, not those already added to the sequence.
+This permits a single module to be reused in an acquisition loop without
+redesigning its waveforms for every view. The order of views, the timing
+between modules and any per-view changes are determined by the sequence
+function. The module's own sequence analyses describe its original layout.
 
 ## Module timing
 
-The echo time and the inversion time are defined between pulse centres, not between block boundaries. Modules therefore compose through `center`. Let a module of duration $d$ start at time $0$ and let its reference lie at $c$. Placing an inversion module, a delay block and an excitation module in sequence, the inversion time is the distance between the two RF centres:
+Echo and inversion times are defined relative to RF pulse centres and echo
+centres, rather than to block boundaries. Timing between modules can
+therefore be calculated directly from their durations and timing centres.
 
-$$
-T_I = (t_{\mathrm{inv}} - t_{\mathrm{centre,inv}}) + t_{\mathrm{delay}} + t_{\mathrm{centre,exc}} ,
-$$
-
-and the delay that realises a prescribed $T_I$ is
+Consider an inversion-prepared acquisition. Let $t_{\mathrm{inv}}$ be the
+duration of the inversion module, $t_{\mathrm{centre,inv}}$ and
+$t_{\mathrm{centre,exc}}$ the centres of the inversion and excitation modules,
+respectively, and $T_I$ the prescribed inversion time, all in seconds. The
+intervening delay (s) is
 
 $$
 t_{\mathrm{delay}} = T_I
@@ -58,95 +61,97 @@ t_{\mathrm{delay}} = T_I
 - t_{\mathrm{centre,exc}} .
 $$
 
-Where:
+These quantities are available after module construction. If an RF pulse
+must be lengthened to respect the specified peak B1 limit, the module may
+report a different duration and centre; the delay is then recalculated
+without changing the waveform design algorithm. The delay must be positive
+or zero and lie on the block duration raster.
 
-- $T_I$ is the inversion time, from the inversion pulse centre to the excitation pulse centre (s);
-- $t_{\mathrm{inv}}$ is the `duration` of the inversion module (s), including any crusher after the pulse;
-- $t_{\mathrm{centre,inv}}$ is the `center` of the inversion module, measured from its start (s);
-- $t_{\mathrm{centre,exc}}$ is the `center` of the excitation module, measured from its start (s);
-- $t_{\mathrm{delay}}$ is the duration of the delay block between the two modules (s).
+### Worked example: inversion time
 
-The expression does not contain the pulse durations separately: a module redesigned with a longer pulse, for instance to respect a B1 limit, gives the same $T_I$ once the delay is recomputed from its new `duration` and `center`. The delay is rounded to the block duration raster, so the achieved $T_I$ differs from the prescribed one by at most half a raster interval.
+On a system with a gradient amplitude limit of 32 mT/m, a slew-rate limit of
+130 T/m/s, an RF dead time of 100 µs and a block duration raster of 20 µs,
+consider a 10 ms inversion pulse with its crusher gradient designed for
+5 mm voxels and a 1 ms excitation of an 80 mm slab (8° flip angle):
 
-## Worked example: inversion time from module centres
+| Module | Duration (ms) | Centre (ms) |
+| --- | --- | --- |
+| Inversion | 10.98 | 5.101 |
+| Excitation | 1.28 | 0.600 |
 
-The modules are those of an inversion-prepared radial acquisition on a system with 32 mT/m, 130 T/m/s, an RF dead time of 100 µs and a block duration raster of 20 µs: an `InversionPreparation` for 5 mm voxels (a 10 ms hyperbolic-secant pulse and its crusher) and a slab-selective `SpatialSelectiveExcitation` of 1 ms, flip angle 8°. The prescribed $T_I$ is 900 ms. The numbers below are those the modules report.
-
-| Module | Blocks | $d$ | $c$ |
-| --- | --- | --- | --- |
-| Inversion | pulse block 10.12 ms, crusher 0.86 ms | 10.98 ms | 5.101 ms |
-| Excitation | one block of 1.28 ms | 1.28 ms | 0.600 ms |
-
-The inversion centre lies 0.1 ms (RF dead time) plus 5.001 ms (the centre of the pulse's shape) from the start of the module. The inversion ends $10.98 - 5.101 = 5.879$ ms after its centre, and the excitation centre lies 0.6 ms into its block, so
+For a prescribed inversion time of 900 ms, the required delay is
 
 $$
-t_{\mathrm{delay}} = 900 - 5.879 - 0.600 = 893.521\ \mathrm{ms}
-\;\rightarrow\; 893.52\ \mathrm{ms}
+t_{\mathrm{delay}} = 900 - (10.98 - 5.101) - 0.600
+= 893.521\ \mathrm{ms}.
 $$
 
-on the 20 µs raster. Assembling the three parts in a sequence and reading the pulse centres from the RF events gives an inversion centre at 5.101 ms and an excitation centre at $10.98 + 893.52 + 0.6 = 905.100$ ms, so $T_I = 899.999$ ms, which agrees with the prescription to within the 1 µs of the pulse's sample grid.
+Rounding to the 20 µs block raster gives a delay of 893.52 ms and an achieved
+inversion time of 899.999 ms.
 
 ```{figure} ../generated/figures/inversion_time_from_module_centres.png
-The three parts of the inversion time, each on its own time axis since the delay is a hundred times longer than either module. The orange line marks `center` of each module and the grey line the end of the inversion module; the two arrows are the terms of $t_{\mathrm{delay}}$ that come from the modules.
+Inversion time as the sum of the time remaining in the inversion module,
+the intervening delay and the time to the centre of the excitation module.
+The three parts are shown on separate time axes.
 ```
 
 ## Sequence functions
 
-A *sequence function* is a complete acquisition as a callable, `sequence(system, **protocol)`. `system` is the {class}`~pypulseqpp.Opts` under which the sequence is designed. A function designed for lower gradient or slew limits lowers it with {func}`~pypulseqpp.cap_system`, which never raises a limit. The keyword arguments are the *protocol*: field of view, matrix, echo and repetition times, flip angle, sampling order. Each is documented, with its unit, in the NumPy `Parameters` section of the docstring, and {func}`~pypulseqpp.sequences.protocol_parameters` reads the name, type, default, unit, choices and description of each from the signature and docstring. The protocol is therefore read from the function and not stored separately, so a script, the command line and a protocol editor drive one definition, and a parameter added to the signature appears in each.
+A *sequence function* implements a complete acquisition as a Python
+callable with the signature `sequence(system, **protocol)`. The system
+limits and timing rasters are specified by `system`; the other parameters
+describe the acquisition protocol (e.g., field of view, matrix size, flip
+angle or echo time).
 
-The function body has a fixed order. Before the loop it designs the modules and computes the view arrays. The loop adds blocks, one repetition per view, and writes the encoding labels `LIN`, `PAR`, `ECO`, `SEG`, `REP` and `SET`. After the loop it sets the definitions, such as `TE` and `TI`, that reconstruction reads from the file.
+The function constructs the required modules and sampling arrays, adds the
+blocks in acquisition order, and records the relevant Pulseq labels and
+definitions for reconstruction. The following example illustrates how the
+inversion and readout modules of a radial sequence can be combined.
 
-A function returns a {class}`~pypulseqpp.Sequence`, or, when the scan has prescans, a list of sequences in play order. {func}`~pypulseqpp.io.write` writes the list as files joined by `NextSequence`, and the chain represents one acquisition. Each file keeps one period for {meth}`~pypulseqpp.Sequence.repetition` and the analyses built on it. The duration of the chain is the sum of the durations of its files.
+```{figure} ../generated/figures/modules_in_one_train.png
+An inversion module followed by a delay and three radial readouts, each
+beginning with an excitation. The readout orientation changes between
+spokes. The inversion time is shortened to 60 ms for illustration; each
+module's RF waveform is normalised to its own peak amplitude.
+```
 
-Prescription constraints are checked while the sequence is designed: an echo time shorter than the readout admits is refused. A value the design chooses, such as the shortest echo time for `te=None`, is written to the definitions, and prescribing the written value designs a sequence that writes the same one.
-
-The gradient echo is a shipped sequence function, {func}`~pypulseqpp.sequences.gre2D_sequence`, whose defaults are the scan of the previous pages:
+The function's signature and NumPy-style docstring specify the protocol.
+The parameter names, types, defaults, units and choices can be obtained
+using `protocol_parameters`, so scripts, the command line and scanner
+protocol editors can use the same definition. For example:
 
 ```pycon
 >>> from pypulseqpp import sequences
 >>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence)
->>> print(protocol["slice_thickness"].default, protocol["slice_thickness"].unit)
-0.005 m
->>> print(protocol["n_y"].default, protocol["flip_angle_deg"].default)
-128 12.0
+>>> protocol["te"].default, protocol["te"].unit, protocol["te"].optional
+(0.008, 's', True)
 >>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)
 >>> print(seq.get_definition("TE"), seq.get_definition("TR"))
 [0.00334] [0.02]
 ```
 
-- The protocol is read from the signature and the docstring: the slice thickness carries its default and its unit without a separate table.
-- `te=None` asks for the shortest echo time the readout admits. The function designs it, 3.34 ms, and writes it to the definitions, so prescribing `te=0.00334` designs the same sequence.
-- Changing `slice_thickness` or `n_y` redesigns the slice gradient, the rephaser, the phase encoder and the delays in one call, the chain of arithmetic {doc}`pulseq-file` ended on.
+In this example, `te=None` selects the shortest achievable echo time for the
+specified protocol. The achieved TE and TR are stored in the sequence
+definitions (in seconds).
 
-## An inversion-prepared train
-
-```{figure} ../generated/figures/modules_in_one_train.png
-One inversion and the start of its radial train. The loop adds `inversion.blocks`, a delay placed from the modules' `duration` and `center`, and `readout.blocks` once per spoke, the readout's blocks opening with the excitation. Each module's RF is drawn to its own peak, since the inversion pulse is much stronger than the excitation.
-```
-
-## Limits
-
-A module fixes waveform and timing design and leaves the per-view encoding to the loop. Three consequences follow.
-
-- A module is not a scheduler. It states `duration` and `center`; the delay between modules, the number of repetitions and their order are decisions of the sequence function.
-- Changes to an event template do not rewrite the module's stored sequence. The analyses forwarded to it (`calculate_kspace`, `check_timing`, `paper_plot`, `test_report`, `waveforms_and_times`) describe the layout as constructed.
-- A module designs against the system limits it is given. A pulse that exceeds `max_b1` is lengthened by the excitation and preparation modules with the flip angle held, so `duration`, `center` and every timing computed from them change; the delay is computed after construction for that reason.
-
-## Conventions
-
-- Times of a module, `duration` and `center`, are in seconds from the start of its first block.
-- Block durations are multiples of the system's `block_duration_raster`; a delay computed from centres is rounded to it.
-- Protocol parameters state their unit in the first sentence of their description, in SI units except where the parameter name carries another (`flip_angle_deg`, `readout_bandwidth_hz`).
-- A module publishes events under the names of its constructor's local variables; a published name that collides with a module attribute is reachable as `events.<name>`.
-
-## Wrapping up
-
-A sequence function turns a protocol into a file that plays: every event fits the system limits it was designed under, and every time lies on a raster. That is not the same as a file that may be played. The rephaser of the gradient echo reaches 30.5 mT/m on one axis, and a rotated prescription combines axes; fast gradient switching can stimulate nerves; the RF deposits power in the patient. {doc}`safety-checks` evaluates these limits on the sequence as written.
+A sequence function returns a `Sequence`, or a list of sequences in
+acquisition order if the protocol includes prescans. When written using
+`pypulseqpp.io.write`, these sequences form a chain linked by the
+`NextSequence` definition. Sequence modules and functions are abstractions
+used during design: the resulting file contains only Pulseq events, blocks,
+labels and definitions.
 
 ```{note}
-API: {class}`~pypulseqpp.sequences.SequenceModule`, {class}`~pypulseqpp.sequences.RfModule`, {class}`~pypulseqpp.sequences.SpatialSelectiveExcitation`, {class}`~pypulseqpp.sequences.InversionPreparation`, {class}`~pypulseqpp.sequences.T2Preparation`, {class}`~pypulseqpp.sequences.RadialStackReadout`, {func}`~pypulseqpp.sequences.protocol_parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`, {doc}`../api/modules`. Rules and formulas: {doc}`../developer-guide/internals/sequence-modules`.
+The {doc}`sequence module API <../api/modules>` and the
+{doc}`sequence function API <../api/sequence-functions>` describe the available interfaces.
+The module construction, event publication and sequence function contracts
+are specified in the {doc}`technical reference <../developer-guide/internals/sequence-modules>`.
 ```
 
 ```{tip}
-Gallery: {doc}`../generated/gallery/01-course/08_sequence_functions`, {doc}`../generated/gallery/01-course/09_sequence_modules`.
+The Course covers sequence functions, reusable modules and the construction
+of a custom module in
+{doc}`lesson 8 <../generated/gallery/01-course/08_sequence_functions>`,
+{doc}`lesson 9 <../generated/gallery/01-course/09_sequence_modules>` and
+{doc}`lesson 10 <../generated/gallery/01-course/10_custom_sequence_module>`.
 ```
