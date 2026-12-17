@@ -59,7 +59,7 @@ Take $n = 16$ lines, $R = 2$ and 4 calibration lines. The k-space centre is line
 ```python
 >>> import pypulseqpp as pp
 >>> pp.make_cartesian_axis_sampling(16, 2, 4)
-([6, 7, 8, 9], [0, 2, 4, 10, 12, 14])
+AxisSampling(calibration=[6, 7, 8, 9], imaging=[0, 2, 4, 10, 12, 14])
 ```
 
 The odd lines 1, 3, 5, 11, 13 and 15 are not acquired; lines 7 and 9 are, through the calibration block. The support has 10 views, an effective acceleration of 16/10 = 1.6 on the whole axis.

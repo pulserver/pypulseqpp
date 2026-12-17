@@ -101,10 +101,12 @@ _UNWRAPPED = {"SigpyPulseOpts"}
 #: ``make_sigpy_pulse`` is upstream's spelling of :func:`make_slr_pulse` and
 #: ``SigpyPulseOpts`` its argument bundle, which has nothing here to
 #: configure; ``calc_SAR`` is upstream's placeholder that raises a
-#: deprecation error.
+#: deprecation error; ``calc_ramp`` raises on any join that needs an
+#: intermediate point, a problem :func:`traj_to_grad` solves.
 _UNADVERTISED = {
     "SigpyPulseOpts",
     "calc_SAR",
+    "calc_ramp",
     "check_timing",
     "eps",
     "make_sigpy_pulse",
@@ -112,21 +114,16 @@ _UNADVERTISED = {
     "round_half_up",
 }
 
-#: Upstream names that are modules rather than vocabulary: ``np``, ``math``,
-#: ``importlib``, and the submodules upstream's own ``__init__`` happens to
-#: touch. Filled in by the loop below, and kept out of ``__all__`` unless the
-#: name is rebound here to a function, as ``block_to_events`` is.
-_UPSTREAM_MODULES: set[str] = set()
-
 for _name in dir(_pypulseq):
     if _name.startswith("_") or _name in _EXCLUDED:
         continue
     _value = getattr(_pypulseq, _name)
-    if _inspect.ismodule(_value):
-        _UPSTREAM_MODULES.add(_name)
-        globals()[_name] = _value
-        continue
-    if callable(_value) and not isinstance(_value, type) and _name not in _UNWRAPPED:
+    if (
+        callable(_value)
+        and not _inspect.ismodule(_value)
+        and not isinstance(_value, type)
+        and _name not in _UNWRAPPED
+    ):
         _value = _interoperating(_value)
     globals()[_name] = _value
 del _name, _value
@@ -246,22 +243,129 @@ _SLOTTED = frozenset(_events.__all__) | {
     "make_rf_shim",
 }
 
-#: The vocabulary a sequence is written in. Every upstream name still
-#: resolves -- ``import pypulseqpp as pp`` answers ``pp.x`` for any script
-#: written against ``pypulseq`` -- but the imports upstream's ``__init__``
-#: happens to make, and the handful of helpers that describe arithmetic
-#: rather than a sequence, are left out of what the namespace advertises.
-__all__ = sorted(
-    {
-        name
-        for name in globals()
-        if not name.startswith("_")
-        and name != "annotations"
-        and not (name in _UPSTREAM_MODULES and _inspect.ismodule(globals()[name]))
-        and name not in _UNADVERTISED
-    }
-    | {"__version__"}
-)
+#: The vocabulary a sequence is written in, listed by hand so a name upstream
+#: adds is not advertised until it is reviewed. Every upstream name still
+#: resolves: ``import pypulseqpp as pp`` answers ``pp.x`` for any script
+#: written against ``pypulseq``.
+__all__ = [
+    "MAX_B1_DERATE",
+    "MAX_GRAD_DERATE",
+    "MAX_PNS_DERATE",
+    "MAX_SLEW_DERATE",
+    "PD_CENTRE",
+    "PD_MAXIMUM_ANGLE_DEG",
+    "PD_PERIPHERY",
+    "ModuleCost",
+    "Opts",
+    "RfDefinition",
+    "RfInstances",
+    "Sequence",
+    "TransformFOV",
+    "__version__",
+    "add_gradients",
+    "add_supported_label",
+    "align",
+    "apply_system_derates",
+    "block_to_events",
+    "calc_absolute_offsets",
+    "calc_adc_segments",
+    "calc_adc_timing",
+    "calc_caipi_shift",
+    "calc_cartesian_plane_sampling_probability",
+    "calc_duration",
+    "calc_fse_effective_te",
+    "calc_golden_angles",
+    "calc_projection_shell",
+    "calc_radial_trajectory",
+    "calc_raga_angles",
+    "calc_raga_size",
+    "calc_rf_bandwidth",
+    "calc_rf_center",
+    "calc_rf_power",
+    "calc_rf_shim",
+    "calc_rosette_trajectory",
+    "calc_spiral_trajectory",
+    "calc_tiny_golden_angles",
+    "calc_uniform_angles",
+    "cap_system",
+    "ceil_to_raster",
+    "concatenate_gradients",
+    "count_cartesian_plane_sampling",
+    "disable_trace",
+    "enable_trace",
+    "fit_busse_schedule",
+    "get_supported_labels",
+    "gradient_sound",
+    "make_2d_selective_pulse",
+    "make_adc",
+    "make_adiabatic_pulse",
+    "make_arbitrary_grad",
+    "make_arbitrary_rf",
+    "make_b1_selective_pulse",
+    "make_bloch_siegert_pulse",
+    "make_block_pulse",
+    "make_busse_schedule",
+    "make_cartesian_axis_sampling",
+    "make_cartesian_plane_sampling",
+    "make_centric_order",
+    "make_complementary_order",
+    "make_crusher",
+    "make_delay",
+    "make_digital_output_pulse",
+    "make_epi_shot_offsets",
+    "make_extended_trapezoid",
+    "make_extended_trapezoid_area",
+    "make_gauss_pulse",
+    "make_gslider_pulse",
+    "make_hadamard_pulse",
+    "make_half_passages",
+    "make_hexagon_gradient_area",
+    "make_label",
+    "make_linear_order",
+    "make_loop_order",
+    "make_pclo_order",
+    "make_pd_target_schedule",
+    "make_phase_blip",
+    "make_phase_cycling_schedule",
+    "make_phase_encoding",
+    "make_pins_pulse",
+    "make_ptx_pulse",
+    "make_radial_adaptive_order",
+    "make_radial_order",
+    "make_recursive_slr_pulses",
+    "make_rf_shim",
+    "make_rf_spoiling_schedule",
+    "make_rotation",
+    "make_shuffling_order",
+    "make_sinc_pulse",
+    "make_slice_packets",
+    "make_slr_pulse",
+    "make_sms_pulse",
+    "make_soft_delay",
+    "make_spokes_pulse",
+    "make_spsp_pulse",
+    "make_trapezoid",
+    "make_traps_schedule",
+    "make_trigger",
+    "make_view_trains",
+    "make_wave_gradients",
+    "module_costs",
+    "module_system",
+    "plot",
+    "points_to_waveform",
+    "rotate",
+    "rotate_3d",
+    "round_to_raster",
+    "scale_grad",
+    "select_busse_centre_echo",
+    "sim_bloch",
+    "sim_rf",
+    "split_gradient",
+    "split_gradient_at",
+    "split_ptx_pulse",
+    "traj_to_grad",
+    "with_module_caps",
+]
 
 
 #: Why a name that looks as though it should be here is not. Reaching for one
@@ -339,9 +443,7 @@ for _module, _names in _SAMPLING.items():
     _imported = _importlib.import_module(f".{_module}", __name__)
     for _sampling_name in _names:
         globals()[_sampling_name] = getattr(_imported, _sampling_name)
-    __all__.extend(_names)
 del _module, _names, _imported, _sampling_name
-__all__.sort()
 
 
 # Examples of the vocabulary taken from PyPulseq, appended to its docstrings.

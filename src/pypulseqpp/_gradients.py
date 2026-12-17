@@ -14,12 +14,20 @@ __all__ = [
     "make_wave_gradients",
 ]
 
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
 from . import _events
 from ._opts import default_system
+
+
+class Crusher(NamedTuple):
+    """Result of :func:`make_crusher`: the event and its corner times (s) and amplitudes (Hz/m)."""
+
+    grad: Any
+    times: np.ndarray
+    amplitudes: np.ndarray
 
 
 def concatenate_gradients(*grads: Any, system=None):
@@ -302,7 +310,7 @@ def make_crusher(
             times=times,
         )
         times, amplitudes = grad.tt, grad.waveform
-    return _events.convert(grad), times, amplitudes
+    return Crusher(_events.convert(grad), times, amplitudes)
 
 
 #: The corner times and amplitudes of the crushers last solved for, by area,
