@@ -151,6 +151,8 @@ def gre_radial2d(
             f"{shot * 1e3:.3f} ms one slice takes"
         )
     packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
+    closing = {size: pp.make_delay(pad) for size, pad in pads.items()}
+    gap = pp.make_delay(raster)
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
@@ -163,11 +165,12 @@ def gre_radial2d(
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
-    def kernel(s: int, spoke: int | None, phase: float, pad: float) -> None:
+    def kernel(s: int, spoke: int | None, phase: float, tail) -> None:
         """Add one excitation of slice ``s`` reading ``spoke``; ``None`` is a dummy.
 
         The readout's blocks after the pulse are played as it laid them out,
         each turned to the spoke's angle where it drives an in-plane gradient.
+        The shot closes with the delay ``tail``.
         """
         exc.rf.freq_offset = exc.selection_amplitude * positions[s]
         exc.rf.phase_offset = phase - 2 * np.pi * exc.rf.freq_offset * exc.rf.center
@@ -193,7 +196,7 @@ def gre_radial2d(
             if in_plane:
                 events.append(rotation)
             seq.add_block(*events)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(tail)
 
     spokes = [None] * n_dummy + list(range(len(angles)))
     phases = pp.make_rf_spoiling_schedule(
@@ -203,8 +206,8 @@ def gre_radial2d(
         for spoke, phase in zip(spokes, phases, strict=True):
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = pads[len(packet)] if last else raster
-                kernel(s, spoke, phase, pad)
+                tail = closing[len(packet)] if last else gap
+                kernel(s, spoke, phase, tail)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

@@ -541,3 +541,15 @@ def imaging_views(seq):
         for a, b, c, n in zip(lin, par, seg, nav, strict=True)
         if not n
     ]
+
+
+def test_a_coarse_adc_raster_designs_a_repetition_that_passes_the_timing_check():
+    seq = sequences.bssfp2D_sequence(
+        pp.Opts(adc_raster_time=20e-6),
+        n_x=64,
+        n_y=16,
+        readout_bandwidth_hz=50e3,
+        n_dummy=0,
+    )
+
+    assert seq.check_timing()[0]

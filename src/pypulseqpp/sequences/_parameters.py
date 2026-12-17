@@ -8,6 +8,7 @@ import re
 import typing
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any
 
 from pypulseqpp._prescription import accepts_none, documented, scalar
@@ -86,7 +87,8 @@ def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParam
     Parameters
     ----------
     function : callable
-        A sequence function ``function(system, **protocol)``.
+        A sequence function ``function(system, **protocol)``, or a shipped
+        sequence ``sequences.<name>``, whose ``main`` is read.
 
     Returns
     -------
@@ -110,6 +112,8 @@ def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParam
     >>> list(protocol), protocol["te"].unit, protocol["te"].optional
     (['te', 'n'], 's', True)
     """
+    if isinstance(function, ModuleType):
+        function = function.main
     hints = typing.get_type_hints(function)
     documentation = documented(inspect.getdoc(function))
     entries = {}
