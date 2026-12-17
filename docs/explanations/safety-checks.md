@@ -225,7 +225,7 @@ Where:
 - $P$ is the period (s), twice the echo spacing $\Delta t$.
 - $f_h$ is the frequency of harmonic $h$ (Hz).
 
-The fundamental lies at $1/(2\Delta t)$, 1 kHz for an echo spacing of 0.5 ms, with an amplitude between $8G/\pi^2$ (triangular, $r = P/2$) and $4G/\pi$ (square, $r\to0$; Hedeen and Edelstein, 1997). For $G = 30$ mT/m, $\Delta t = 0.5$ ms and $r = 0.15$ ms the hand values are $b_1 = 38.20\cdot0.9636 = 36.80$ mT/m, $b_3 = 8.90$ mT/m and $b_5 = 2.29$ mT/m. The spectrum of a 20 ms window of this train, read by `mech_resonance_spectrum`, gives 36.79, 8.88 and 2.29 mT/m. A band from 900 to 1100 Hz with a tolerance of 0 (threshold 10 mT/m) is violated by this train, and a band with a tolerance of 40 mT/m is not.
+The fundamental lies at $1/(2\Delta t)$, 1 kHz for an echo spacing of 0.5 ms, with an amplitude between $8G/\pi^2$ (triangular, $r = P/2$) and $4G/\pi$ (square, $r\to0$). For $G = 30$ mT/m, $\Delta t = 0.5$ ms and $r = 0.15$ ms the hand values are $b_1 = 38.20\cdot0.9636 = 36.80$ mT/m, $b_3 = 8.90$ mT/m and $b_5 = 2.29$ mT/m. The spectrum of a 20 ms window of this train, read by `mech_resonance_spectrum`, gives 36.79, 8.88 and 2.29 mT/m. A band from 900 to 1100 Hz with a tolerance of 0 (threshold 10 mT/m) is violated by this train, and a band with a tolerance of 40 mT/m is not.
 
 ```{figure} ../generated/figures/trapezoid_train_line_spectrum.png
 A trapezoidal train of 30 mT/m with 0.5 ms echo spacing and the amplitude
@@ -249,7 +249,8 @@ The criterion applies to the commanded waveform. It models neither the transfer 
 ## Acoustic noise
 
 The same gradient-coil forces generate sound. The acoustic transfer
-function relates each physical-axis gradient waveform to sound pressure.
+function relates each physical-axis gradient waveform to sound pressure
+(Hedeen and Edelstein, 1997).
 The check selects the repetition with the largest time integral of the
 sum of squared gradient amplitudes. It treats this repetition as periodic
 to estimate its steady-state sound pressure (rather than evaluating the
@@ -319,7 +320,7 @@ The check compares each window with the specified limits, with defaults of
 10 W/kg local and 3.2 W/kg global (IEC 60601-2-33 normal-mode head values).
 Global SAR is evaluated only if global matrices are supplied.
 
-Take two channels with $Q_1 = \bigl(\begin{smallmatrix}2&0.5\\0.5&1\end{smallmatrix}\bigr)$, $Q_2 = \mathrm{diag}(1,5)$, $Q_G = 0.1\,I$, a 1 ms hard pulse of $90^\circ$, which has $B = 1/(4\tau) = 250$ Hz, and $d = 0.01$ per Hz. The default shim is $\mathbf{s} = (1,1)/\sqrt2$, so $\mathbf{s}^{\mathsf H}Q_1\mathbf{s} = 2$, $\mathbf{s}^{\mathsf H}Q_2\mathbf{s} = 3$ and $\mathbf{s}^{\mathsf H}Q_G\mathbf{s} = 0.1$. With $d^2B^2\tau/T_W = 0.625$ W/kg for $T_W = 10$ ms, the local SAR is 1.875 W/kg, from $Q_2$, and the global SAR is 0.0625 W/kg. `check_sar` returns these values. A safety factor $M = 1.5$ gives 2.8125 W/kg, doubling $d$ gives 7.5 W/kg, and $T_W = 20$ ms halves the average to 0.9375 W/kg.
+Take two channels with $Q_1 = \bigl(\begin{smallmatrix}2&0.5\\0.5&1\end{smallmatrix}\bigr)$, $Q_2 = \mathrm{diag}(1,5)$, $Q_G = 0.1\,I$, a 1 ms hard pulse of $90^\circ$, which has $B = 1/(4\tau) = 250$ Hz, and $d = 0.01$ per Hz. The default shim is $\mathbf{s} = (1,1)/\sqrt2$, so $\mathbf{s}^{\mathsf H}Q_1\mathbf{s} = 2$, $\mathbf{s}^{\mathsf H}Q_2\mathbf{s} = 3$ and $\mathbf{s}^{\mathsf H}Q_G\mathbf{s} = 0.1$. With $d^2B^2\tau/T_W = 0.625$ in squared drive units for $T_W = 10$ ms, the local SAR is 1.875 W/kg, from $Q_2$, and the global SAR is 0.0625 W/kg. `check_sar` returns these values. A safety factor $M = 1.5$ gives 2.8125 W/kg, doubling $d$ gives 7.5 W/kg, and $T_W = 20$ ms halves the average to 0.9375 W/kg.
 
 ## Reference-pulse ratios
 
@@ -370,7 +371,7 @@ as the reciprocal of the repetition time; the local SAR crosses its limit at
 
 ## References
 
-- Irnich W, Schmitt F. Magnetostimulation in MRI. *Magnetic Resonance in Medicine*. 1995;33(5):619–623. [doi:10.1002/mrm.1910330418](https://doi.org/10.1002/mrm.1910330418).
+- Irnich W, Schmitt F. Magnetostimulation in MRI. *Magnetic Resonance in Medicine*. 1995;33(5):619–623. [doi:10.1002/mrm.1910330506](https://doi.org/10.1002/mrm.1910330506).
 
 - Hedeen RA, Edelstein WA. Characterization and prediction of gradient acoustic noise in MR imagers. *Magnetic Resonance in Medicine*. 1997;37(1):7–10. [doi:10.1002/mrm.1910370103](https://doi.org/10.1002/mrm.1910370103).
 
