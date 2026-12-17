@@ -59,21 +59,21 @@ def gre_stack_of_stars3d(
 ) -> pp.Sequence:
     """RF-spoiled 3D stack of stars: radial spokes in-plane, Cartesian partitions along z.
 
-    One spoke waveform serves every shot: its angle is a rotation extension
-    and its partition an amplitude on the encode pair. The Nyquist set is
-    ``ceil(pi / 2 * n)`` spokes spread evenly over half a turn; every
-    ``ry``-th of them is played, in order, each at every acquired partition
-    before the next. Acquisitions carry the spoke as ``LIN`` and the partition
-    as ``PAR``.
+    All shots use the same radial waveform, with angle set by the block rotation
+    extension and partition by scaling the phase-encoding gradient pair. The
+    Nyquist angular sampling set consists of ``ceil(pi / 2 * n)`` spokes
+    uniformly spaced over 180 degrees; every ``ry``-th spoke is acquired in
+    order. All selected partitions are acquired for one spoke before advancing
+    to the next. Spoke and partition indices are labelled ``LIN`` and ``PAR``.
 
-    Under partition undersampling the central ``n_acs_z`` partitions are
-    acquired in full at every tilt, ahead of the rest, and marked ``IMA``.
+    Under partition undersampling, the central ``n_acs_z`` partitions are fully
+    sampled at every angle before the imaging views, and are labelled ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128

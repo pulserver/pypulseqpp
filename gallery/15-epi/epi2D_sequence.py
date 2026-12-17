@@ -10,6 +10,11 @@ Off-resonance phase accumulates during the train and produces geometric
 distortion along the phase-encode axis. EPI supports rapid structural imaging
 and functional MRI.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Design a single-shot 2D EPI with the shipped function.
@@ -99,12 +104,28 @@ def coverage_figure(designs, n_y):
 # equals the number of acquired lines and determines the accumulated
 # off-resonance phase across k-space.
 #
-# ``epi2D_sequence`` returns the prescans in play order and then the scan, so
-# each design below is the last element of the returned list.
+# ``epi2D_sequence`` returns a list of prescans in execution order followed by
+# the main sequence. These examples select the last element.
 
+import pypulseqpp as pp
 from pypulseqpp.sequences import epi2D_sequence
 
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
 diagram = epi2D_sequence(
+    system,
     n_x=64,
     n_y=48,
     n_slices=1,
@@ -113,7 +134,7 @@ diagram = epi2D_sequence(
     fat_saturation=True,
     tr=None,
 )[-1]
-single = epi2D_sequence(n_x=96, n_y=96, n_slices=1, n_shots=1, n_dummy=0)[-1]
+single = epi2D_sequence(system, n_x=96, n_y=96, n_slices=1, n_shots=1, n_dummy=0)[-1]
 print(
     f"{diagram.num_blocks} blocks, {diagram.duration()[0] * 1e3:.1f} ms, "
     f"TE {diagram.get_definition('TE')[0] * 1e3:.2f} ms"
@@ -140,8 +161,10 @@ diagram.paper_plot()
 # :math:`N_\mathrm{etl}` is the echo-train length. Both segmentation and
 # acceleration reduce :math:`N_\mathrm{etl}` and therefore the displacement.
 
-segmented = epi2D_sequence(n_x=96, n_y=96, n_slices=1, n_shots=3, n_dummy=0)[-1]
-accelerated = epi2D_sequence(n_x=96, n_y=96, n_slices=1, ry=3, n_dummy=0, n_acs_y=0)[-1]
+segmented = epi2D_sequence(system, n_x=96, n_y=96, n_slices=1, n_shots=3, n_dummy=0)[-1]
+accelerated = epi2D_sequence(
+    system, n_x=96, n_y=96, n_slices=1, ry=3, n_dummy=0, n_acs_y=0
+)[-1]
 
 designs = {"1 shot": single, "3 shots": segmented, "ry = 3": accelerated}
 
@@ -199,6 +222,7 @@ coverage_figure(designs, 96)
 # blocks in the sequence.
 
 fmri = epi2D_sequence(
+    system,
     n_x=64,
     n_y=64,
     n_slices=8,

@@ -72,24 +72,26 @@ def mprage3d(
 ) -> pp.Sequence:
     """3D MPRAGE: one inversion per shot, then a train of spoiled low-flip views.
 
-    Each shot is the inversion, a wait that puts the first view's excitation
-    centre at TI, one :class:`LineReadout3D` repetition per view of its train,
-    and a recovery that makes every inversion-to-inversion interval the TR.
-    Every train holds ``ceil(n_y / ry)`` ky-kz views: only views inside the
-    inscribed ky-kz ellipse are sampled, and the unsampled views nearest the
-    k-space centre are added until the views fill a whole number of trains, so
-    every shot acquires the same number of views. The trains are angular
-    wedges of the CAIPIRINHA lattice support in the ky-kz plane
-    (:func:`~pypulseqpp.make_radial_order`), each played centre-out, so that
-    the centre view's excitation occurs at TI and its ADC echo at TI + TE.
-    Each acquisition carries its view as ``LIN`` and ``PAR``; calibration views are marked ``IMA``, and under wave-CAIPI the calibration
-    region is first acquired wave-free in trains of its own, marked ``REF``.
+    Each shot contains an inversion pulse, an inversion-time delay, one
+    :class:`LineReadout3D` repetition for every view in the train and a recovery
+    delay to complete the inversion-to-inversion TR. TI is measured from the
+    inversion pulse centre to the first excitation centre. The views lie within
+    the ky-kz inscribed ellipse. The train length is ``ceil(n_y / ry)``;
+    additional views nearest the k-space centre are included as needed to form
+    complete trains of equal length. The CAIPIRINHA lattice support is divided
+    into angular wedges in the ky-kz plane
+    (:func:`~pypulseqpp.make_radial_order`); views in each train are acquired
+    centre-out. The excitation for the centre view therefore occurs at TI and
+    its ADC echo at TI + TE. The labels ``LIN`` and ``PAR`` identify line and
+    partition. Calibration views are marked ``IMA``; for wave-CAIPI, the
+    calibration region is first acquired in separate trains without wave
+    encoding, labelled ``REF``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x : float, default=0.256
         Field of view along the readout (m).
     fov_y : float, default=0.256

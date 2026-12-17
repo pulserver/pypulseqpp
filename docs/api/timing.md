@@ -1,7 +1,7 @@
 # Timing and rasterization
 
-ADC dwell times and acquisition durations compatible with both the ADC and the
-gradient raster, and the quantization of a time to a raster. Times are in s.
+ADC dwell-time selection with ADC and gradient raster constraints, and
+time quantisation to a specified raster. Times are in s.
 Receiver bandwidth is `1 / dwell` in Hz; bandwidth per pixel is
 `1 / (num_samples * dwell)`. {doc}`../explanations/pulseq-file`
 describes the four rasters and the coupling between the ADC and gradient
@@ -16,7 +16,7 @@ rasters.
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.calc_adc_segments` | Samples, dwell, system limits, `shorten` or `lengthen` | Number of segments; samples per segment | Equal-sample ADC segmentation. |
-| {obj}`~pypulseqpp.calc_adc_timing` | Samples, target dwell or receiver bandwidth, gradient and ADC rasters | Dwell (s); acquisition duration (s) | Dwell on the ADC raster, from a dwell or a receiver bandwidth; duration on the gradient raster. |
+| {obj}`~pypulseqpp.calc_adc_timing` | Samples, target dwell or receiver bandwidth, gradient and ADC rasters | Dwell (s); acquisition duration (s) | Search for a common-raster duration given a target dwell or bandwidth. If the bounded search fails, the duration may be off the gradient raster. |
 
 ## Raster quantization
 

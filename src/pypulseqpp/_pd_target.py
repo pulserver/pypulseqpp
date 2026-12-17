@@ -95,8 +95,8 @@ def make_pd_target_schedule(
     first_flip_angle : float, default=np.deg2rad(PD_CENTRE[0])
         First refocusing angle (rad), at most ``maximum_flip_angle``.
     maximum_flip_angle : float, default=np.deg2rad(PD_MAXIMUM_ANGLE_DEG)
-        Upper bound on every angle (rad), below pi. A pulse the target would
-        push past it plays it, and its echo falls below the target.
+        Upper bound on every angle (rad), below pi. If the required angle is
+        larger, the pulse uses this bound and the echo falls below the target.
     plateau_signal : float, default=PD_CENTRE[1]
         Plateau of the target signal, over the equilibrium magnetization, in
         (0, 1].
@@ -136,13 +136,13 @@ def make_pd_target_schedule(
     -----
     The target signal decreases from the second echo to a plateau and
     declines over a late tail, after the prescribed-signal design of
-    Mugler et al. [1]_. Each angle is the one in ``[0, maximum_flip_angle]``
-    whose echo comes nearest the target, given the train so far
+    Mugler et al. [1]_. Each angle in ``[0, maximum_flip_angle]`` is selected to minimize the
+    echo's deviation from the target given the earlier pulses
     (``blochsim.trains.prescribed_flips``). The default parameters are
-    fitted to the central train of Fig. 1 of Buonincontri et al. [2]_, read
-    off the published figure; ``PD_PERIPHERY`` holds those of its peripheral
-    train. They are the only reference the defaults were fitted to, and this
-    is not a numerical reconstruction of the trains of that figure.
+    fitted to the central train digitized from Fig. 1 of Buonincontri et al.
+    [2]_; ``PD_PERIPHERY`` contains the parameters fitted to the peripheral
+    train. These approximate fits use only the published figure and do not
+    numerically reproduce its trains.
 
     EPG assumes a fully relaxed ideal 90-degree excitation and instantaneous
     CPMG pulses with longitudinal recovery. Finite RF profiles, actual B1 and

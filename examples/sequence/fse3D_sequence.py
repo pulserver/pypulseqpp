@@ -100,25 +100,25 @@ def fse3d(
 ) -> pp.Sequence:
     """3D Cartesian fast spin echo: one CPMG train per excitation over a (ky, kz) grid.
 
-    Only views inside the inscribed ky-kz ellipse are sampled. ``radial``
-    reads the views in PCLO order, the centre of k-space at the TE echo.
-    Every acquisition carries its line and partition as ``LIN`` and ``PAR``;
-    calibration views are marked ``IMA``; under
-    wave-CAIPI the calibration region is first acquired wave-free in trains
-    of its own, marked ``REF``.
+    The ky-kz sampling support is an inscribed ellipse. With ``radial`` view
+    ordering, views are acquired in PCLO order, with the k-space centre at the
+    prescribed TE. Line and partition indices are labelled ``LIN`` and ``PAR``.
+    Calibration views are marked ``IMA``; for wave-CAIPI, the calibration region
+    is acquired first in separate trains without wave encoding, labelled
+    ``REF``.
 
-    The refocusing angle is constant, or, under ``busse``, the train of
-    :func:`~pypulseqpp.make_busse_schedule`: prescribed PSS coherence and
-    inverse EPG, with six unacquired startup echoes by default. Its centre is
-    halfway through the acquired train unless explicitly prescribed. All
-    trains have ``etl`` echoes: the unsampled views nearest the k-space
-    centre are added until the views fill a whole number of trains.
+    Refocusing flip angles are constant or prescribed by the Busse schedule
+    (:func:`~pypulseqpp.make_busse_schedule`), using a prescribed PSS coherence
+    and inverse EPG design with six non-acquired startup echoes by default. The
+    centre of the train is halfway through the acquired echoes unless specified
+    otherwise. Every train has ``etl`` echoes. Additional unsampled views
+    nearest the k-space centre are included as needed to form complete trains.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y, fov_z : float, default=0.16
         Fields of view along the readout, the phase encode and the partition
         encode, in that order (m). The slab excited is ``fov_z`` thick.

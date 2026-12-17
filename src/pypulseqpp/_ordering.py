@@ -123,14 +123,15 @@ def make_loop_order(n: int, order: str = "sequential", *, seed: int = 0) -> np.n
 
     Notes
     -----
-    ``order``: ``'interleaved'`` visits the even positions and then the odd ones, the
-    conventional multi-slice order. ``'center_out'`` starts at the middle position and
-    alternates outward, the lower position first on a tie; ``'outside_in'`` is its
-    reverse. ``'golden'`` visits at step ``k`` the rank of ``k / phi`` (mod 1) among the
-    first ``n`` such values, ``phi`` the golden ratio: every run of consecutive steps
-    covers the positions close to uniformly, so a window of any length binned in time
-    still spans the axis (golden-angle spokes or golden-step lines from an evenly spaced
-    set). ``'random'`` is a seeded random permutation.
+    ``order``: ``'interleaved'`` places even indices before odd indices, the
+    conventional multislice order. ``'center_out'`` starts at the middle
+    and alternates outward, preferring the lower index on ties;
+    ``'outside_in'`` reverses this order. With ``'golden'``, entry ``k`` has
+    the rank of ``(k / phi) mod 1`` among the first ``n`` such values, where
+    ``phi`` is the golden ratio. Consecutive groups of indices are distributed
+    approximately uniformly across the axis, enabling temporal binning of
+    golden-angle spokes or golden-step lines from a uniformly spaced set.
+    ``'random'`` returns a seeded random permutation.
 
     Examples
     --------
@@ -267,9 +268,9 @@ def make_linear_order(
     """Echo-train ordering of Cartesian views in linear (raster) order.
 
     The views are ranked in raster order, by ``kz`` and then by ``ky``, and
-    the ranking is cut into ``train_length`` consecutive bands of
-    ``ceil(N / train_length)`` views. Band ``e`` is acquired at echo ``e``,
-    one view per shot, dealt across the shots in ``ky`` order. This is
+    these are partitioned into ``train_length`` consecutive bands, each with
+    up to ``ceil(N / train_length)`` views. Band ``e`` is assigned to echo
+    ``e``, with one view per shot in ``ky`` order. This is
     scheme A (linear reordering) of Buonincontri et al., Fig. 2.
 
     Parameters
@@ -364,11 +365,11 @@ def make_centric_order(
     """Echo-train ordering of Cartesian views in centric order.
 
     The views are ranked by their distance from the origin (the k-space
-    centre), ties broken by polar angle, and the ranking is cut into
-    ``train_length`` consecutive bands of ``ceil(N / train_length)`` views.
-    Band ``e`` is acquired at echo ``e``, one view per shot, dealt across the
-    shots in angle order. The first echo of every shot therefore acquires a
-    view near the centre: the conventional centric ordering of segmented
+    centre), using polar angle to break ties, then partitioned into
+    ``train_length`` consecutive bands of up to ``ceil(N / train_length)``
+    views. Band ``e`` is assigned to echo ``e``, with one view per shot in
+    polar-angle order. By default, the first echo of each shot samples a view
+    near the origin, the conventional centric order of segmented
     gradient-echo and MPRAGE acquisitions.
 
     Parameters
@@ -563,7 +564,7 @@ def make_radial_adaptive_order(
     ``center_echo`` and successive bands at the echoes increasingly distant
     from it, alternating before and after, so the distance from the centre
     increases monotonically away from the target echo in both directions.
-    Within a band the views are dealt across the shots in polar-angle order.
+    Within each band, shots receive one view in polar-angle order.
     This is an echo-distance folding rule, with no joint assignment by
     shot-dependent TR or train parameters. ``make_pclo_order`` provides the
     published PCLO permutation for identical trains and arbitrary centres.
@@ -710,8 +711,8 @@ def make_shuffling_order(
 
     See Also
     --------
-    make_linear_order : raster order dealt echo-major, so a train spans
-        bands rather than contiguous views.
+    make_linear_order : raster order assigned by echo index, so a train
+        spans bands rather than contiguous views.
 
     Notes
     -----
@@ -784,21 +785,22 @@ def make_complementary_order(
 ) -> list[list[int | None]]:
     """Echo-train ordering of Cartesian views with complementary Poisson-disc echoes.
 
-    Each echo index is a frame of a time-resolved reconstruction. Every view is
-    assigned to one echo so that each echo's views form a variable-density
-    Poisson-disc pattern of their own, and echoes within ``temporal_width`` of
-    each other complement one another: no two views closer than one echo's
-    local spacing share an echo or neighbouring echoes. This is the
-    complementary Poisson-disc split of Levine et al. [1]_ applied to a
-    fixed support: the union of the echoes is ``coords``, so the
-    static sampling is unchanged, and the aliasing of each echo and of a
-    temporal subspace is pushed away from the point-spread function's main
-    lobe, where random echo positions (:func:`make_shuffling_order`) leave it.
+    This implements the complementary Poisson-disc assignment of Levine
+    et al. [1]_ on a fixed sampling support, treating each echo as a frame
+    of a time-resolved reconstruction. Each view is assigned to one echo,
+    with a spatiotemporal exclusion region based on the local per-echo
+    view spacing and ``temporal_width``. The exclusion distances are relaxed
+    iteratively for any remaining views until all views are assigned. This
+    retains the combined sampling support across echoes but favours complementary
+    spatial coverage of adjacent echoes. Relative to random echo assignment
+    (:func:`make_shuffling_order`), the intended effect is to reduce aliasing
+    near the point-spread-function main lobe for individual echoes and
+    temporal subspaces.
 
-    Every echo holds ``ceil(N / train_length)`` views, one per shot, except
-    that the last echoes hold one fewer when ``N`` is not a multiple of
-    ``train_length``. Within each echo, views are dealt to shots in raster
-    order (``kz``, then ``ky``), so a shot spans a band of k-space.
+    Every echo contains ``ceil(N / train_length)`` views, one per shot, except
+    that the last echoes contain one fewer when ``N`` is not a multiple of
+    ``train_length``. Within each echo, assignment to shots follows raster
+    order (``kz``, then ``ky``), so each shot spans a k-space band.
 
     Parameters
     ----------
@@ -842,8 +844,9 @@ def make_complementary_order(
     ``coords``: encoded view indices ``(y, z)`` on an ``(n_y, n_z)`` grid convert as
     ``views - (n_y // 2, n_z // 2)``. Views must not repeat.
 
-    ``temporal_width``: ``0`` makes every echo a Poisson-disc pattern on its own with no
-    coupling between echoes. ``None`` is ``train_length / 8``.
+    ``temporal_width``: ``0`` removes the exclusion constraint between
+    different echoes; only spatial exclusion within echoes remains.
+    ``None`` selects ``train_length / 8``.
 
     ``pad``: with ``False`` the ``None`` entries are removed.
 
@@ -1030,13 +1033,13 @@ def make_pclo_order(
 
 
 def make_slice_packets(n_slices: int, per_packet: int) -> list[list[int]]:
-    """Deal slices round-robin into packets, even slices of each packet first.
+    """Partition slices into packets with interleaved excitation order.
 
-    The ``ceil(n_slices / per_packet)`` packets take slices ``p, p + P,
-    p + 2P, ...`` for packet ``p`` of ``P``, so the slices of one packet sit
-    ``P`` apart, and each packet plays the first, third, fifth ... of its
-    slices before the second, fourth ... (interleaved). Packet sizes differ
-    by one at most.
+    For ``P = ceil(n_slices / per_packet)`` packets, packet ``p`` contains
+    slice indices ``p, p + P, p + 2P, ...``. Consecutive slices within a
+    packet are thus separated by ``P`` positions in the prescription.
+    Within each packet, even local indices precede odd indices (interleaved
+    excitation order). Packet sizes differ by at most one.
 
     Parameters
     ----------
@@ -1044,7 +1047,7 @@ def make_slice_packets(n_slices: int, per_packet: int) -> list[list[int]]:
         Slices of the prescription, indexed ``0 .. n_slices - 1`` in position
         order.
     per_packet : int
-        Most slices one packet holds: the shots one TR fits.
+        Maximum slices in a packet (shots within one TR).
 
     Returns
     -------
@@ -1088,14 +1091,14 @@ def make_view_trains(
     seed: int = 0,
     pad: bool = False,
 ) -> list[list]:
-    """Deal Cartesian views ``(y, z)`` into echo or inversion trains.
+    """Assign Cartesian views ``(y, z)`` to echo or inversion trains.
 
     The views are grid indices on a ``shape`` grid whose k-space centre is
     ``(n_y // 2, n_z // 2)``. ``ordering`` names the echo-train ordering
     applied: :func:`make_radial_order`, :func:`make_centric_order` and
     :func:`make_pclo_order` on the views centred and scaled by ``shape``
     (cycles of the FOV), and :func:`make_complementary_order` on the centred
-    integer views. The trains hold the views themselves, not indices.
+    integer views. The output contains view coordinates rather than row indices.
 
     Parameters
     ----------

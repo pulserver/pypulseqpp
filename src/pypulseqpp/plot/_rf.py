@@ -1,4 +1,4 @@
-"""RF pulse envelope beside the magnetisation profile it produces."""
+"""RF pulse envelopes and simulated magnetisation profiles."""
 
 from __future__ import annotations
 
@@ -229,7 +229,7 @@ def plot_rf(
     title: str | None = None,
     plot_now: bool = True,
 ):
-    """Draw an RF pulse's ``|B1|`` envelope beside the profile it produces.
+    """Plot an RF pulse's ``|B1|`` envelope and simulated magnetisation profile.
 
     Parameters
     ----------
@@ -237,8 +237,8 @@ def plot_rf(
         Source of the pulse. For a sequence, only the pulse's own block is
         simulated unless a range is given; a module is simulated in full.
     pulse : RF event or str, default=None
-        Which pulse of ``source``: an event, or the ``use`` it is tagged with
-        (``"refocusing"`` finds a spin echo's refocusing pulse).
+        RF event or its Pulseq ``use`` tag (e.g. ``"refocusing"`` for a refocusing
+        pulse).
     time_range, block_range : sequence, default=None
         Range to simulate over, for a sequence source: two times (s), or the
         first and last block (1-based, inclusive). At most one.
@@ -251,13 +251,13 @@ def plot_rf(
         Limits of the first and second axis of ``plane``: a half-width about zero or a
         ``(low, high)`` pair, in mm for a position and Hz for off-resonance.
     samples : int, default=401
-        Points per axis; a plane caps at 91 a side.
+        Number of samples per axis, limited to 91 per axis for a plane.
     dt : float, default=8e-06
         Integration step (s) where the window is integrated rather than the
         pulse alone.
     whole : bool, default=False
-        Integrate everything in the window -- every pulse, gradient and the precession
-        between them -- rather than the pulse alone.
+        Simulate the complete selected time window, including all RF pulses, gradients
+        and free precession, instead of only the selected pulse.
     title : str, default=None
         Figure title.
     plot_now : bool, default=True
@@ -280,15 +280,15 @@ def plot_rf(
 
     Notes
     -----
-    A single pulse against one axis is :func:`pypulseqpp.sim_rf`, which
-    ignores the gradient: a position axis is its frequency axis over the
-    selection gradient at the pulse centre. Everything else integrates
-    :func:`pypulseqpp.sim_bloch` over the window without relaxation.
+    For a single RF pulse and one profile axis, :func:`pypulseqpp.sim_rf` computes the
+    off-resonance response without gradients. A position axis is obtained by dividing
+    the frequency axis by the selection gradient amplitude at the RF pulse centre. Other
+    configurations use :func:`pypulseqpp.sim_bloch` to simulate the selected window
+    without relaxation.
 
     ``pulse``: the first pulse by default.
 
-    ``plane``: when ``None``, the axis the pulse is selective along, or ``f`` without a
-    gradient.
+    ``plane``: when ``None``, the selection axis for a spatially selective pulse, otherwise ``f``.
 
     ``extent``: derived from the pulse when ``None``.
 

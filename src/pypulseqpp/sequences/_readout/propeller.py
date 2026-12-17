@@ -31,7 +31,7 @@ class _PropellerReadout(_EpiReadout):
     system : pypulseqpp.Opts
         System limits.
     rf : RfEvent
-        Pulse that opens the repetition.
+        RF event at the start of the repetition.
     gz : GradEvent, default=None
         Selection gradient played with ``rf``.
     gz_reph : GradEvent, default=None

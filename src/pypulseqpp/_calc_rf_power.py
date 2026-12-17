@@ -42,12 +42,12 @@ def calc_rf_power(rf, dt: float | None = 1e-6) -> tuple[float, float, float]:
 
     Notes
     -----
-    The pulse is resampled at the midpoints of a ``dt`` grid over its shape
-    duration, zero outside its samples. A dynamic pTx pulse is resampled channel
-    by channel on its shared time base, and ``|rf|^2`` is the sum of ``|b_c|^2``
-    over channels: its root-sum-square amplitude, which channels cannot cancel.
-    The quantities are relative: divide ``rf_rms`` by gamma for tesla and
-    energy by gamma squared for T^2 s.
+    The pulse is resampled at the midpoints of a grid with spacing ``dt``
+    over its shape duration, using zero outside the sampled interval. For
+    dynamic pTx, each channel is resampled on the shared time base and RF
+    power ``|rf|^2`` is computed as the sum of squared channel magnitudes
+    ``|b_c|^2``, without interference between channels. Divide ``rf_rms`` by
+    the gyromagnetic ratio in Hz/T for tesla, and energy by its square for T^2 s.
     """
     t = np.asarray(rf.t, dtype=float).ravel()
     signal = np.asarray(rf.signal).ravel()

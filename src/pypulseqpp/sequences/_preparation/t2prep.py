@@ -1,4 +1,4 @@
-"""T2 and joint T1/T2 preparation: weight the magnetisation, then store it."""
+"""T2 and joint T1/T2 preparation with longitudinal magnetisation storage."""
 
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ _FINAL_TIPS = ("up", "down")
 class T2Preparation(RfModule):
     """Adiabatic T2 preparation with tip-down, refocusing and storage pulses.
 
-    The refocusing pulses come in pairs, which cancels their B1-dependent
-    phase. The storing half passage is the time-reversed, conjugated tip-down
-    half passage. A half passage or refocusing pulse whose peak exceeds
-    :data:`~pypulseqpp.MAX_B1_DERATE` of ``system.max_b1`` is lengthened at
-    the same adiabaticity and swept bandwidth, up to
-    ``ADIABATIC_MAX_STRETCH`` (2) times its duration, and past it held there
-    with its adiabaticity lowered, to no less than ``ADIABATICITY_FLOOR``
-    (0.75) of ``adiabaticity``.
+    Pairs of adiabatic refocusing pulses cancel their B1-dependent phases. The storage
+    pulse is the time-reversed, conjugated tip-down half passage. If the peak RF
+    amplitude of a half passage or refocusing pulse exceeds
+    :data:`~pypulseqpp.MAX_B1_DERATE` times ``system.max_b1``, the duration increases at
+    fixed adiabaticity and swept bandwidth, up to ``ADIABATIC_MAX_STRETCH`` (2) times
+    the requested duration. Further amplitude reductions are obtained by lowering
+    adiabaticity at that duration, subject to a minimum of ``ADIABATICITY_FLOOR`` (0.75)
+    times the requested ``adiabaticity``.
 
     Parameters
     ----------
@@ -53,19 +53,20 @@ class T2Preparation(RfModule):
         Cycles of dephasing of the closing spoiler on each axis across
         ``voxel_size_m``. Zero omits the spoiler block.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     labels : sequence of str, default=None
-        Labels set to 0 on the first pulse's block, to be changed per shot by
-        the caller.
+        Labels initialised to 0 in the first RF block, for per-shot updates by the
+        caller.
 
     Attributes
     ----------
     rf_prep : RfEvent
-        The half passage that tips down.
+        Tip-down half-passage RF event.
     rf_ref : RfEvent
-        The refocusing pulse; every repeat plays this one event.
+        Refocusing RF event shared by all refocusing pulses.
     rf_store : RfEvent
-        The reverse half passage that stores what is left.
+        Reverse half passage for longitudinal storage of the surviving transverse
+        magnetisation.
     half_passage_duration, refocusing_duration : float
         Durations the half passages and the refocusing pulse were designed at
         (s): the requested ones, or longer under the system's peak B1.

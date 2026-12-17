@@ -3,16 +3,14 @@ r"""
 9. Sequence modules
 ===================
 
-Most of your MPRAGE function designs events: the inversion and its crusher,
-the slab-selective pulse, the balanced spoke, the partition encoding. The
-same parts appear in many sequences, and pypulseqpp ships them as *sequence
-modules*. A module designs one part of the repetition from a few physical
-parameters, publishes its events under fixed names, lays them out in blocks,
-and tells you its timing. The loop stays yours.
+The inversion preparation, slab-selective excitation, radial readout and
+partition encoding of lesson 8 are reusable components. A sequence
+module designs its RF and gradient events from physical parameters and
+provides the corresponding block layout and timing reference.
 
-In this lesson you rebuild the MPRAGE with three modules: an inversion, a
-slab excitation and a stack-of-stars readout. Your sequence function shrinks
-to its protocol and its loop.
+Rebuild the MPRAGE with an inversion preparation, a slab excitation
+and a stack-of-stars readout. The sequence function assembles those
+blocks according to the required sampling order.
 
 **Learning objectives**
 
@@ -39,19 +37,17 @@ warnings.filterwarnings("ignore", message="Specified RF delay")
 # Modules
 # -------
 #
-# Each module takes the scanner first, then what it needs to know: the
-# inversion its crusher's voxel, the excitation its flip angle and slab, and
-# the readout the pulse it follows, the field of view and the matrix in
-# plane and along z. Each designs what you designed by hand in lesson 6:
+# The modules take the system limits and their own design parameters.
+# The inversion uses the crusher voxel dimension, the excitation uses
+# flip angle and slab thickness, and the readout uses the excitation,
+# FOV and matrix size along each encoded dimension.
 #
-# - :class:`~pypulseqpp.sequences.InversionPreparation`: the 10 ms
-#   hyperbolic secant and the 4-cycle crusher;
-# - :class:`~pypulseqpp.sequences.SpatialSelectiveExcitation`: the two-pass
-#   SLR pulse, with ``is_slab=True`` its rephaser joined to the selection
-#   gradient;
-# - :class:`~pypulseqpp.sequences.RadialStackReadout`: the balanced spoke,
-#   the partition encoding and its rewinder around the plateau, and the z
-#   spoiler.
+# - :class:`~pypulseqpp.sequences.InversionPreparation`: 10 ms hyperbolic
+#   secant inversion pulse and four-cycle crusher.
+# - :class:`~pypulseqpp.sequences.SpatialSelectiveExcitation`: two-pass
+#   SLR excitation with slab rephaser included in the selection gradient.
+# - :class:`~pypulseqpp.sequences.RadialStackReadout`: balanced spoke,
+#   partition encode and rewinder, and fixed-axis z spoiler.
 import math
 
 import numpy as np
@@ -59,7 +55,16 @@ import numpy as np
 import pypulseqpp as pp
 from pypulseqpp import sequences
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=150.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=150.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 FOV, N, FOV_Z, N_Z = 220e-3, 128, 80e-3, 16
 
 inversion = sequences.InversionPreparation(
@@ -84,11 +89,10 @@ readout = sequences.RadialStackReadout(
 # Module interface
 # ----------------
 #
-# A module publishes its events as attributes, and lays them out in
-# ``blocks``, the blocks you add to your sequence in order. ``duration`` is
-# the length of the layout and ``center`` the instant the rest of the
-# sequence is timed against: the centre of the pulse for the inversion and
-# the excitation, the echo for the readout.
+# Modules expose their events as named attributes and the corresponding
+# ordered layout as ``blocks``. The ``duration`` is the elapsed block
+# time; ``center`` is a module-specific timing reference, such as the RF
+# centre for excitation and inversion or the echo for the readout.
 for name, module in [
     ("inversion", inversion),
     ("excitation", excitation),
@@ -121,13 +125,12 @@ readout.paper_plot()
 # Sequence function
 # -----------------
 #
-# The function from lesson 8, with the modules in place of the design. The
-# loop plays ``readout.blocks[1:]`` after each excitation as the module laid
-# them out, and changes three things per shot: ``gz_enc`` scaled to the
-# partition, the ADC left out of a dummy, and the rotation added to every
-# block that plays an in-plane gradient. The inversion time is placed from
-# the modules: from the inversion's centre to the end of its layout, then the
-# wait, then the excitation up to its centre.
+# The sequence function now uses three modules. After each excitation,
+# assemble the remaining readout blocks in their specified order:
+# substitute the precomputed partition-encoding event, omit the ADC
+# for dummy excitations and apply the precomputed rotation to blocks
+# containing in-plane gradients only. Calculate TI from the inversion
+# reference centre and duration, the wait and the excitation centre.
 NAME = "radial_mprage"
 GOLDEN_SHIFT = 2 / (1 + math.sqrt(5))  # of a half turn, per partition
 
@@ -212,14 +215,16 @@ def radial_mprage(
     n_nyquist = math.ceil(np.pi / 2 * n)
     angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
     spokes = pp.make_loop_order(len(angles), "golden").tolist()
-    rotations = {}
-
-    def rotation(spoke, partition):
-        angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
-        key = round(angle, 12)
-        if key not in rotations:
-            rotations[key] = pp.make_rotation(angle)
-        return rotations[key]
+    rotations = [
+        [
+            pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+            for angle in angles
+        ]
+        for z in range(n_z)
+    ]
+    encoding = [
+        pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)
+    ]
 
     inversion_tail = inv.duration - (inv.rf_prep.delay + inv.rf_prep.center)
     ti_floor = inversion_tail + ro.rf.delay + ro.rf.center
@@ -246,7 +251,7 @@ def radial_mprage(
     for partition, phases in zip(played, schedule, strict=True):
         acquire = partition is not None
         z = partition if acquire else n_z // 2
-        encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2))}
+        encoded = {id(ro.gz_enc): encoding[z]}
         if acquire:
             flags = {"ONCE": 0, "PAR": z, "IMA": False} if n_dummy else {"PAR": z}
         else:
@@ -267,7 +272,7 @@ def radial_mprage(
                 if acquire and any(event is ro.adc for event in block):
                     events += labels(LIN=spoke)
                 if any(getattr(e, "channel", None) in ("x", "y") for e in events):
-                    events.append(rotation(spoke, z))
+                    events.append(rotations[z][spoke])
                 seq.add_block(*events)
         seq.add_block(wait_recovery)
 
@@ -276,7 +281,7 @@ def radial_mprage(
         "Matrix": [n, n, n_z],
         "Name": NAME,
         "TE": ro.echo_time,
-        "TR": tr,
+        "TR": body + wait_recovery.delay,
         "TI": ti_floor + wait_ti.delay,
         "NumSpokes": len(angles),
     }
@@ -286,11 +291,12 @@ def radial_mprage(
 
 
 # %%
-# The design is now three module calls, and what remains is what makes this
-# sequence an MPRAGE: the order of the blocks, the inversion time, and how
-# the spokes and the partitions are walked.
+# The sequence function specifies the inversion-to-excitation timing and
+# the order of partitions and spokes; event design is delegated to the modules.
 seq = radial_mprage(system, ry=3)
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
 print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 start = (
@@ -346,7 +352,7 @@ print("same in-plane waveforms over the first shot:", same_blocks)
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #

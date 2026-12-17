@@ -13,13 +13,13 @@ from-pypulseq
 pip install pypulseqpp
 ```
 
-Python 3.10 to 3.14.
+Supported Python versions: 3.10–3.14.
 
 | Extra | Command | Adds |
 | --- | --- | --- |
 | `plot` | `pip install 'pypulseqpp[plot]'` | The interactive SeqEyes viewer, distributed separately under the GPL |
 | `mkl` | `pip install 'pypulseqpp[mkl]'` | Intel MKL as the FFT backend of `mech_resonance_spectrum`, on x86-64 |
-| `design` | `pip install 'pypulseqpp[design]'` | `blochsim`, for the Busse and PD refocusing trains, their effective TE and the optimized trains of the fast spin echo |
+| `design` | `pip install 'pypulseqpp[design]'` | `blochsim`, for the Busse and PD refocusing trains, their effective TE and optimized fast-spin-echo refocusing trains |
 
 ## Platforms
 
@@ -29,10 +29,11 @@ Python 3.10 to 3.14.
 | macOS | arm64 and x86-64 |
 | Windows | AMD64 |
 
-Each wheel carries the compiled C++ core. The macOS wheels can be added to a
-release after the Linux and Windows wheels are published. Other platforms build
-from source, which needs a C++17 compiler, CMake and the Python development
-headers; those builds are not release-tested. Development setup:
+Each wheel includes the compiled C++ core. macOS wheels may be added to a
+release after the Linux and Windows wheels have been published. Installation on
+other platforms requires a source build, with a C++17 compiler, CMake and Python
+development headers. These platforms are not tested as part of the release. For
+development installation instructions, see
 {doc}`../developer-guide/index`.
 
 ## Getting help

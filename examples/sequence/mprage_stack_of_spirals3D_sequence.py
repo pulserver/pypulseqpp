@@ -77,23 +77,25 @@ def mprage_stack_of_spirals3d(
 ) -> pp.Sequence:
     """3D MPRAGE on a stack of spirals: one inversion per partition, then its interleaves.
 
-    Each shot is the inversion, a wait that puts the first interleaf's
-    excitation centre at TI, one :class:`SpiralStackReadout` repetition per
-    interleaf of one partition, and a recovery that makes every
-    inversion-to-inversion interval the TR. Partitions are played in order.
-    ``n_shots`` interleaves, spread evenly over a full turn, sample the centre
-    of each plane at Nyquist, and every ``ry``-th of them is played in a golden
-    order (:func:`~pypulseqpp.make_loop_order`, ``'golden'``), so a train binned in time still covers the
-    full turn; one solved interleaf serves every repetition, turned by a
-    rotation extension. Acquisitions carry the interleaf as ``LIN`` and the
-    partition as ``PAR``; under partition undersampling the central ``n_acs_z``
-    partitions are acquired too, marked ``IMA``.
+    Each shot contains an inversion pulse, an inversion-time delay, one
+    :class:`SpiralStackReadout` repetition per interleaf in a partition and a
+    recovery delay to complete the inversion-to-inversion TR. TI is measured
+    from the inversion pulse centre to the first excitation centre. Partitions
+    are acquired sequentially. At the centre of each plane, ``n_shots``
+    interleaves uniformly spaced over 360 degrees provide Nyquist sampling, of
+    which every ``ry``-th is acquired in golden-angle order
+    (:func:`~pypulseqpp.make_loop_order`, ``'golden'``). This distributes
+    temporally consecutive interleaves across the angular range. Each repetition
+    uses the same interleaf waveform, rotated by a block rotation extension.
+    Interleaf and partition indices are labelled ``LIN`` and ``PAR``. With
+    partition undersampling, central ``n_acs_z`` partitions are also acquired
+    and labelled ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.256
         Isotropic in-plane field of view (m).
     n : int, default=256

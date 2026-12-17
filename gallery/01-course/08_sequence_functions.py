@@ -3,13 +3,11 @@ r"""
 8. Sequence functions
 =====================
 
-Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the
-top, and changing the inversion time means editing the file. In this lesson
-you turn it into a *sequence function*, a function of the scanner and the
-protocol that returns the sequence. That is the form every sequence shipped
-with pypulseqpp takes, and the form a scanner console or a command line can
-drive: they read the protocol from the function's signature and docstring,
-and call it with the values the user prescribes.
+Convert the radial MPRAGE script of lesson 6 into a sequence function
+with system parameters and an explicit acquisition protocol. This is
+the interface of the shipped sequence functions. A console or command-line
+interface obtains the protocol fields from the function signature and
+docstring, and calls the function with the prescribed parameters.
 
 **Learning objectives**
 
@@ -29,16 +27,15 @@ modules.
 # Sequence function
 # -----------------
 #
-# The scanner comes first, as ``system``; everything after it is the
-# protocol, as keyword parameters with defaults. The docstring's
-# ``Parameters`` section gives each one a description a user can read in a
-# protocol editor, with its unit in parentheses.
+# The first argument is the system configuration. Keyword arguments
+# specify the protocol and have documented defaults and units in the
+# NumPy-style Parameters section.
 #
-# The body is lesson 6, with the constants replaced by the parameters. Like
-# every shipped function, it takes ``system=None`` as ``pp.Opts()``, holds it
-# under its own gradient ceilings, designs every event once, before the loop,
-# and checks what only it can check: whether TI and TR hold the inversion and
-# the train.
+# Replace lesson 6's constants with these parameters, preserving the
+# order of the blocks. Apply the sequence-specific gradient limits,
+# precompute the events and check that TI and TR can accommodate the
+# inversion and readout train. If no system is supplied, use the package
+# defaults; the course examples supply their illustrative system explicitly.
 import math
 
 import numpy as np
@@ -241,14 +238,14 @@ def radial_mprage(
     n_nyquist = math.ceil(np.pi / 2 * n)
     angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
     spokes = pp.make_loop_order(len(angles), "golden").tolist()
-    rotations = {}
-
-    def rotation(spoke, partition):
-        angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
-        key = round(angle, 12)
-        if key not in rotations:
-            rotations[key] = pp.make_rotation(angle)
-        return rotations[key]
+    rotations = [
+        [
+            pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+            for angle in angles
+        ]
+        for z in range(n_z)
+    ]
+    encoding = [pp.scale_grad(gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)]
 
     # Inversion time and recovery.
     ti_floor = inversion_span - (rf_inv.delay + rf_inv.center) + rf.delay + rf.center
@@ -274,7 +271,7 @@ def radial_mprage(
     seq, labels = pp.Sequence(system), sequences.Labels()
     for partition, phases in zip(played, schedule, strict=True):
         z = n_z // 2 if partition is None else partition
-        encode = pp.scale_grad(gz_enc, (z - n_z // 2) / (n_z / 2))
+        encode = encoding[z]
         if partition is None:
             flags = {"ONCE": 1}
         else:
@@ -287,10 +284,10 @@ def radial_mprage(
             adc.phase_offset = phase
             seq.add_block(rf, gz)
             if partition is None:
-                seq.add_block(gx, gy, encode, rotation(spoke, z))
+                seq.add_block(gx, gy, encode, rotations[z][spoke])
             else:
                 seq.add_block(
-                    gx, gy, encode, adc, *labels(LIN=spoke), rotation(spoke, z)
+                    gx, gy, encode, adc, *labels(LIN=spoke), rotations[z][spoke]
                 )
             seq.add_block(gz_spoil)
         seq.add_block(wait_recovery)
@@ -300,7 +297,7 @@ def radial_mprage(
         "Matrix": [n, n, n_z],
         "Name": NAME,
         "TE": rf_block - (rf.delay + rf.center) + lead + 0.5 * readout_time,
-        "TR": tr,
+        "TR": body + wait_recovery.delay,
         "TI": ti_floor + wait_ti.delay,
         "NumSpokes": len(angles),
     }
@@ -314,20 +311,45 @@ def radial_mprage(
 # -------------
 #
 # The scanner is a separate argument because the same protocol runs on
-# different scanners, and the same scanner runs many protocols. Left out, it
-# is the default system:
-seq = radial_mprage(ry=3)
-print(f"timing ok: {seq.check_timing()[0]}, scan time {seq.duration()[0]:.1f} s")
+# different scanners, and one scanner supports many protocols. The lesson-1
+# system is passed explicitly; if omitted, the function uses pp.Opts().
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
+seq = radial_mprage(system, ry=3)
+ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
+print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 # %%
 # And on the system you settled on in lesson 7, with another protocol:
-system = pp.cap_system(pp.Opts(), max_slew=150.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=150.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 seq = radial_mprage(system, ti=1.1, tr=3.5, n_z=8, ry=3)
-print(f"timing ok: {seq.check_timing()[0]}, scan time {seq.duration()[0]:.1f} s")
+ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
+print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 # %%
-# A protocol the function cannot play is an error, and the message says why,
-# in the units the user wrote:
+# Requests shorter than the minimum duration raise a ValueError that
+# reports the limiting interval:
 try:
     radial_mprage(system, tr=1.5)
 except ValueError as error:
@@ -339,9 +361,8 @@ except ValueError as error:
 #
 # :func:`~pypulseqpp.sequences.protocol_parameters` reads the protocol of a sequence
 # function: the type and default of each parameter from the signature, its
-# unit and description from the docstring. This is all a protocol editor
-# needs to show your sequence, with no list of parameters written anywhere
-# else.
+# unit and description from the docstring. A protocol editor can therefore
+# generate its form from the same interface used to design the sequence.
 for name, parameter in sequences.protocol_parameters(radial_mprage).items():
     print(
         f"{name:20} {parameter.type.__name__:6} {parameter.unit:8} {parameter.default}"
@@ -421,7 +442,7 @@ print(f"{len(protocol)} parameters:", ", ".join(protocol))
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #

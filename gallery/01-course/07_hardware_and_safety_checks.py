@@ -3,14 +3,12 @@ r"""
 7. Hardware and safety checks
 =============================
 
-A sequence that passes ``check_timing`` is one the scanner can play, block by
-block. Whether it should is a question about the whole scan: does any gradient
-exceed the amplitude or slew-rate limit once it is rotated, does the switching
-stimulate peripheral nerves, does the gradient waveform drive the coil at one
-of its mechanical resonances, how much RF power does the subject absorb.
-pypulseqpp computes each of these from the sequence, and this lesson runs them
-on your MPRAGE.
-
+Timing checks establish whether event timing satisfies the configured
+rasters and dead times. They do not determine the acceptability of a
+sequence on a scanner. The full sequence also requires gradient
+amplitude, slew-rate and continuity checks, peripheral nerve stimulation
+estimates, mechanical-resonance checks and SAR estimates. The lesson
+applies these checks to the radial MPRAGE.
 A passing check does not establish that a sequence is safe to run on a
 scanner or on a subject. The PNS, mechanical-resonance and SAR models used
 here are synthetic demonstrations. Scanner-specific checks and hardware
@@ -64,7 +62,16 @@ def summary(rows):
 import pypulseqpp as pp
 from pypulseqpp import safety, sequences
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 protocol = {
     "fov": 220e-3,
     "n": 128,
@@ -78,19 +85,20 @@ protocol = {
 }
 seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
 print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 # %%
 # Gradient amplitude, slew rate, continuity
 # -----------------------------------------
 #
-# Every spoke is the readout rotated in the plane, so each axis plays a
-# different share of it. The checks look at the gradients *as played*, after
-# each block's rotation, and compare them with ``system``. They report the
-# largest value on any one axis, which is what the hardware limits apply to,
-# and the largest vector value, which is not the norm of the per-axis peaks
-# because the axes peak at different times. The continuity check looks for a
-# gradient that jumps between two blocks, which the scanner cannot play.
+# Rotation extensions determine the logical gradient waveform on each
+# axis. The checks compare the largest per-axis amplitude and slew-rate
+# magnitudes with the supplied limits; the largest simultaneous vector
+# magnitudes are reported separately. A vector peak is not the norm of
+# independently attained per-axis peaks. Boundary continuity is assessed
+# separately from within-block slew rate.
 grad_ok, grad = safety.check_max_grad(seq)
 slew_ok, slew = safety.check_max_slew(seq)
 cont_ok, cont = safety.check_grad_continuity(seq)
@@ -127,14 +135,12 @@ print(
 )
 
 # %%
-# Your MPRAGE goes just over the threshold. The peak is in the first
-# partition, where the partition rewinder at the edge of k-space runs into
-# the spoiler of opposite sign: the strongest switch of the scan, on z.
-#
-# The fix belongs in ``system``: lower the slew-rate ceiling, design the
-# sequence again, and check again. Every factory now ramps more slowly, and
-# the scan time does not change, because the recovery delay absorbs the few
-# microseconds each spoke gains.
+# Under the synthetic model, the initial peak exceeds the threshold.
+# The response depends on the switching pattern, including the partition
+# rewinder followed by the fixed z spoiler. Compare the estimate at the
+# initial slew-rate ceiling with a second design at 150 T/m/s. The lower
+# ceiling lengthens the gradient ramps; the recovery delay is recalculated
+# so the inversion-to-inversion TR stays fixed if the train fits.
 system = pp.cap_system(system, max_slew=150.0)
 seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
 pns_ok, pns = safety.check_pns(seq, model, trace=True)
@@ -173,9 +179,10 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The response peaks on the gradient ramps, where the slew rate is highest,
-# and now stays below the threshold. The rest of the lesson checks this
-# design.
+# With the lower slew ceiling the peak response decreases from about 1.25
+# to 1.08 of the synthetic threshold. This still fails the check. The
+# remaining checks use this redesign to illustrate evaluation, not to
+# establish safety.
 #
 # Mechanical resonance
 # --------------------
@@ -235,8 +242,9 @@ plt.show()
 # the same waveform on any one axis, and its energy is spread over the
 # spectrum rather than concentrated in a few lines. A Cartesian or EPI train
 # repeats the same gradients every TR or every echo, and its spectrum is a
-# comb at that rate and its harmonics: there, a forbidden band is avoided by
-# changing the echo spacing so that no tooth falls in it.
+# spectrum with components at the repetition frequency and its harmonics.
+# Changing the echo spacing can shift those components relative to forbidden
+# bands; the redesigned waveform must still be checked.
 #
 # Specific absorption rate
 # ------------------------
@@ -295,17 +303,16 @@ summary(
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #
 #    Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
 #    128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
-#    degrees) on pp.Opts() capped at 80 mT/m and 200 T/m/s: check_timing,
+#    degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
 #    check_max_grad,
 #    check_max_slew, check_grad_continuity, check_pns with a chronaxie model
-#    (334 us, 23.4 T/s, 0.333), lowering max_slew to 150 T/m/s and
-#    designing again when it fails, check_mech_resonance against 550-650 Hz at
+#    (334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
 #    6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
 #    example_vops. Plot the gradient spectrum against the bands, and print
 #    every verdict.

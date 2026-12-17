@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import importlib
+import inspect
 import logging
 import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from sphinx_gallery.sorting import ExplicitOrder
@@ -85,6 +88,82 @@ autodoc_preserve_defaults = True
 GALLERY_TRIVIAL_SHARE = 0.4
 
 
+def _remaining_attributes(module, cls, names):
+    """Return attributes not documented in the class's NumPy-style docstring."""
+    klass = getattr(importlib.import_module(module), cls)
+    lines = (inspect.getdoc(klass) or "").splitlines()
+    documented = set()
+    for i, line in enumerate(lines[:-1]):
+        if line != "Attributes" or not re.fullmatch(r"-{3,}", lines[i + 1]):
+            continue
+        for j in range(i + 2, len(lines)):
+            line = lines[j]
+            if not line or line[0].isspace():
+                continue
+            if j + 1 < len(lines) and re.fullmatch(r"-{3,}", lines[j + 1]):
+                break
+            for name in line.partition(":")[0].split(","):
+                name = name.strip()
+                if name.isidentifier():
+                    documented.add(name)
+        break
+    return [name for name in names if name not in documented]
+
+
+@lru_cache(maxsize=1)
+def _public_annotation_aliases():
+    """Map implementation-qualified classes to their documented public names."""
+    from api_objects import collect
+
+    aliases = {}
+    blocks = collect(Path(__file__).parent / "api")
+    for module, _, names in blocks:
+        owner = importlib.import_module(module)
+        for name in names:
+            obj = getattr(owner, name)
+            if inspect.isclass(obj):
+                implementation = f"{obj.__module__}.{obj.__qualname__}"
+                public = f"{module}.{name}"
+                if implementation != public:
+                    aliases.setdefault(implementation, public)
+
+    return aliases
+
+
+def _attribute_docstrings(_app, what, _name, _obj, _options, lines):
+    """Normalize Napoleon's attribute directives without duplicating their content.
+
+    NumPy-style grouped entries retain their shared description, but use one
+    Python-domain signature per attribute so each can be referenced. Attribute
+    types inferred from annotations use public rather than private module names.
+    """
+    if what not in {"class", "exception"}:
+        return
+    prefix = ".. attribute:: "
+    aliases = None
+    attribute_section = False
+    result = []
+    for line in lines:
+        if line.startswith(prefix):
+            if not attribute_section:
+                result.extend([".. rubric:: Attributes", ""])
+                attribute_section = True
+                aliases = _public_annotation_aliases()
+            names = [name.strip() for name in line[len(prefix) :].split(",")]
+            if len(names) > 1 and all(name.isidentifier() for name in names):
+                result.append(prefix + names[0])
+                result.extend(" " * len(prefix) + name for name in names[1:])
+                continue
+        if attribute_section and line.startswith("   :type: "):
+            line = re.sub(
+                r"\b(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*\b",
+                lambda match, aliases=aliases: aliases.get(match[0], match[0]),
+                line,
+            )
+        result.append(line)
+    lines[:] = result
+
+
 def _gallery_backreferences() -> set[str]:
     """Public objects a gallery script names, short of the trivial ones."""
     import importlib
@@ -113,15 +192,16 @@ def _gallery_backreferences() -> set[str]:
 GALLERY_BACKREFERENCES = _gallery_backreferences()
 autosummary_context = {
     "gallery_backreferences": GALLERY_BACKREFERENCES,
+    "remaining_attributes": _remaining_attributes,
     # The methods a str-valued enum inherits from str are not its own.
     "str_methods": sorted(set(dir(str)) | set(dir(tuple))),
 }
 
 napoleon_numpy_docstring = True
 napoleon_use_admonition_for_references = True
-# An Attributes section renders as a field list, as Parameters does, rather
-# than as one attribute directive per entry.
-napoleon_custom_sections = [("Attributes", "params_style")]
+# Render documented attributes directly on their class page, with Python-domain
+# targets for cross-references and types.
+napoleon_use_ivar = False
 
 pygments_style = "sphinx"
 highlight_language = "python"
@@ -501,6 +581,8 @@ def setup(app):
     app.connect("autodoc-process-bases", _public_bases)
     app.connect("autodoc-process-signature", _compact_signature)
     app.connect("autodoc-process-docstring", _constant_comment)
+    # Napoleon expands NumPy-style Attributes before this callback.
+    app.connect("autodoc-process-docstring", _attribute_docstrings, priority=600)
     app.connect("source-read", _local_readme)
     app.connect("include-read", _included_readme)
     app.connect("source-read", _colab_badge)

@@ -311,10 +311,10 @@ def make_hexagon_gradient_area(
     grad_start, grad_end : float
         Amplitude at each end, in Hz/m.
     area : float
-        The area to enclose, in 1/m.
+        Required signed gradient area (1/m).
     system : Opts, default=None
-        System limits. The gradients are designed against 99 percent of them,
-        so the waveform that comes back is inside them rather than on them.
+        System limits. The gradient design uses 99% of the specified gradient
+        amplitude and slew-rate limits.
 
     Returns
     -------
@@ -328,8 +328,8 @@ def make_hexagon_gradient_area(
     Raises
     ------
     ValueError
-        When either end amplitude is already over the limit, or when no
-        waveform found encloses the area.
+        If either endpoint amplitude exceeds its limit or no feasible waveform
+        with the prescribed area is found.
 
     Examples
     --------

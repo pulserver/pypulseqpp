@@ -352,8 +352,7 @@ class RfModule(SequenceModule):
     *args, **kwargs
         As for the module's own class.
     role : str, default=None
-        Role the module's events are costed under; the class name when
-        ``None``.
+        Module-specific limit identifier; the class name when ``None``.
 
     Examples
     --------
@@ -382,7 +381,7 @@ class RfModule(SequenceModule):
         Returns
         -------
         tuple
-            MATLAB's six answers: ``mz_z``, ``mz_xy``, the frequency axis,
+            Six results in MATLAB-compatible order: ``mz_z``, ``mz_xy``, frequency axis,
             ``ref_eff``, ``mx_xy`` and ``my_xy``.
 
         Examples

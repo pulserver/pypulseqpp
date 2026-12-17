@@ -165,17 +165,17 @@ def make_cartesian_plane_sampling(
     ``z`` is acquired when ``(z - n_z // 2 - Δ j) mod R_z = 0``. The centre
     view is always acquired; ``Δ = 0`` gives a rectangular lattice.
 
-    With ``sampling='poisson'`` the support is a variable-density Poisson-disc
-    draw at nominal acceleration ``R_y * R_z`` from
-    ``_poisson_disc_mask``. A rectangular calibration region is
-    seeded into the draw as a fully sampled block; an elliptical one
-    (``elliptical_acs=True``) is not, so the corners of its bounding
-    rectangle follow the draw and only the ellipse is acquired in full.
-    ``caipi_shift`` is ignored. A draw holds the number of views of its
-    expected density (:func:`calc_cartesian_plane_sampling_probability`),
-    rounded to the nearest view: views beyond it are dropped at random and
-    missing ones are added as for ``train_length``, so
-    :func:`count_cartesian_plane_sampling` counts them without a draw.
+    With ``sampling='poisson'``, ``_poisson_disc_mask`` draws a variable-density
+    Poisson-disc support with nominal acceleration ``R_y * R_z``. A
+    rectangular calibration region is seeded as a fully sampled block,
+    whereas an elliptical region (``elliptical_acs=True``) is added after
+    sampling, leaving its bounding rectangle corners subject to the draw.
+    ``caipi_shift`` is ignored. The final view count is the rounded expected
+    count (:func:`calc_cartesian_plane_sampling_probability`), adjusted for
+    ``train_length``. Excess views are removed at random and missing views
+    are added by the method described for ``train_length`` in Notes. Thus,
+    :func:`count_cartesian_plane_sampling` can determine the count without
+    generating a random support.
 
     For either scheme, partial Fourier and the ``elliptical`` crop are
     applied to the views outside the calibration region, and the calibration
@@ -193,8 +193,8 @@ def make_cartesian_plane_sampling(
         ``(n_acs_y, n_acs_z)``, extent of the fully sampled calibration region
         centred on the centre view. Ignored when ``R_y * R_z`` is 1.
     caipi_shift : int, default=0
-        CAIPIRINHA shift ``Δ``: partitions the lattice is displaced by per
-        acquired line. ``sampling='lattice'`` only.
+        CAIPIRINHA shift ``Δ``, in partitions per acquired line.
+        Used only with ``sampling='lattice'``.
     partial_fourier : tuple of float, default=(1.0, 1.0)
         Fraction of each axis acquired, in ``(0.5, 1]``. The views with the
         lowest indices are removed.
@@ -247,11 +247,12 @@ def make_cartesian_plane_sampling(
     ``elliptical_acs``: the rectangle's corners are then acquired only where the support
     scheme selects them.
 
-    ``train_length``: the unsampled views nearest the centre, by distance normalised to
-    the grid and within partial Fourier, are added to ``imaging`` until the number of
-    views is a multiple of it, so that every train is full. They lie inside the
-    ``elliptical`` crop while any view there is unsampled. When fewer views than that
-    remain unsampled, all of them are added and the last train stays short.
+    ``train_length``: within the partial-Fourier support, add unsampled views
+    to ``imaging`` in ascending distance from the centre (normalized by the
+    grid dimensions) until the total count is a multiple of ``train_length``.
+    With ``elliptical=True``, this selects the unsampled views inside the
+    ellipse before those outside. If too few views remain in the support,
+    all are added and the last train is incomplete.
 
     ``imaging``: the two lists are disjoint; the acquired support is their union.
     Neither list is an acquisition order: the sequence function decides when each view
@@ -478,16 +479,16 @@ def calc_cartesian_plane_sampling_probability(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return the probability that :func:`make_cartesian_plane_sampling` acquires each view.
 
-    The arguments are those of :func:`make_cartesian_plane_sampling`. A
-    lattice is deterministic, so its probabilities are 0 or 1. A Poisson-disc
-    draw is replaced by its expected density, at a fraction of the cost of a
-    draw: the density of views at minimum distances ``r_y`` and ``r_z``, in
-    views, is approximated as ``min(0.74, 0.8 / (r_y r_z))``, constants
-    fitted to draws of ``_poisson_disc_mask``, with the slope of the
-    distances set by bisection so that the expected count reaches the
-    acceleration. The fullest partition of the density holds the lines of the
-    fullest partition of a mean over draws to within a few per cent; a single
-    draw departs from it by its own fluctuation.
+    Arguments match :func:`make_cartesian_plane_sampling`. The deterministic
+    lattice has acquisition probabilities of 0 or 1. For Poisson-disc
+    sampling, an approximate expected density avoids generating a random
+    support. For the minimum spacings ``r_y`` and ``r_z`` in view units,
+    the density is ``min(0.74, 0.8 / (r_y r_z))``, with coefficients fitted
+    to ``_poisson_disc_mask`` draws. Bisection determines the radial slope
+    of the spacings to match the expected acceleration. The predicted count
+    in the densest partition approximates the corresponding average over
+    random realizations to within a few percent; individual realizations
+    fluctuate around this estimate.
 
     Parameters
     ----------
@@ -788,16 +789,17 @@ def _poisson_disc_mask(
 
 
 def calc_caipi_shift(ry: int, rz: int) -> int:
-    """Return the CAIPI shift whose lattice keeps its aliases furthest apart.
+    """Select the CAIPI shift maximizing alias separation.
 
-    The sampled lattice is spanned by ``(0, rz)`` and ``(ry, shift)``, in
-    lines and partitions. Its aliases form the dual lattice, which in two
-    dimensions is the same lattice turned and scaled, so the shift that
-    lengthens the sampling vectors also spreads the aliases most. Shifts are
-    compared on the lengths of their two shortest primitive vectors; a tie on
-    the shortest is settled by the next, and then by the smaller shift. The
-    rule reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
-    doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
+    The sampling lattice has basis vectors ``(0, rz)`` and ``(ry, shift)``
+    in line and partition coordinates. Aliases form its dual lattice, which
+    in two dimensions is the sampling lattice rotated and scaled. For fixed
+    acceleration, maximising the shortest primitive lattice vector therefore
+    maximises alias separation. Candidate shifts are ranked first by the
+    length of their shortest primitive vector, then by the second-shortest,
+    and finally by smaller shift. The rule reproduces patterns identified by
+    Stirnberg and Stöcker (Magn Reson Med 2021, doi:10.1002/mrm.28486),
+    including 2x2z1, 3x2z1, 2x4z2 and 1x6z2.
 
     Parameters
     ----------

@@ -14,12 +14,12 @@ _AXES = ("x", "y", "z")
 class InversionPreparation(RfModule):
     """Adiabatic inversion, non-selective or of a slab, followed by an optional crusher.
 
-    The module contains no inversion-time delay; the caller adds it. A pulse
-    whose peak exceeds :data:`~pypulseqpp.MAX_B1_DERATE` of
-    ``system.max_b1`` is lengthened at the same adiabaticity and swept
-    bandwidth, up to ``ADIABATIC_MAX_STRETCH`` (2) times ``duration_s``, and
-    past it held there with its adiabaticity lowered, to no less than
-    ``ADIABATICITY_FLOOR`` (0.75) of ``adiabaticity``.
+    The caller supplies the inversion-time delay. If the peak RF amplitude exceeds
+    :data:`~pypulseqpp.MAX_B1_DERATE` times ``system.max_b1``, the pulse duration
+    increases at fixed swept bandwidth and adiabaticity, up to ``ADIABATIC_MAX_STRETCH``
+    (2) times ``duration_s``. Further amplitude reductions are obtained by lowering
+    adiabaticity at that duration, subject to a minimum of ``ADIABATICITY_FLOOR`` (0.75)
+    times the requested ``adiabaticity``.
 
     Parameters
     ----------

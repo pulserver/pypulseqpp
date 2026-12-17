@@ -21,7 +21,7 @@ def spoiler_gradients(
     spoiling_cycles : float
         Cycles of dephasing across ``voxel_size_m``.
     voxel_size_m : float
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
 
     Returns
     -------

@@ -118,11 +118,13 @@ module's RF waveform is normalised to its own peak amplitude.
 The function's signature and NumPy-style docstring specify the protocol.
 The parameter names, types, defaults, units and choices can be obtained
 using `protocol_parameters`, so scripts, the command line and scanner
-protocol editors can use the same definition. For example:
+protocol editors can use the same definition. Pass the underlying sequence
+function (`main` for a shipped sequence module) to inspect its annotations.
+For example:
 
 ```pycon
 >>> from pypulseqpp import sequences
->>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence)
+>>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence.main)
 >>> protocol["te"].default, protocol["te"].unit, protocol["te"].optional
 (0.008, 's', True)
 >>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)

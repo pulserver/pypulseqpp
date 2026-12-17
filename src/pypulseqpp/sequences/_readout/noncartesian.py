@@ -75,21 +75,21 @@ class _ArmedReadout(SequenceModule):
 class _RadialReadout(_ArmedReadout):
     """Radial repetition with spoke, prephaser and rewinder in one waveform.
 
-    The prephaser and rewinder each cancel half the plateau area, so the spoke
-    leaves no in-plane moment at any angle and the ADC samples the plateau. A
-    stack plays its partition encode and rewinder as one z waveform in the
-    same block, and the spoiler, when asked for, in a block of its own on a
-    fixed axis. A slice rephaser may share an axis left invariant by the shot
-    rotation. With ``explicit=True`` the spokes are
-    written out, one per entry of ``angles``; otherwise the caller rotates one
-    base spoke per shot.
+    The prephaser and rewinder each cancel half the readout plateau moment. Thus each
+    spoke has zero net in-plane gradient moment at any angle, and ADC samples are
+    acquired on the plateau. Stack acquisitions combine the partition phase-encoding
+    gradient and rewinder into one z waveform within that block. An optional spoiler
+    occupies a separate block on a fixed axis. A slice rephaser is permitted on an axis
+    invariant under the shot rotation. With ``explicit=True``, one spoke layout is
+    generated for each angle in ``angles``; otherwise, the caller rotates one base spoke
+    for each shot.
 
     Parameters
     ----------
     system : pypulseqpp.Opts
         System limits.
     rf : RfEvent
-        Pulse that opens the repetition.
+        RF event at the start of the repetition.
     gz : GradEvent, default=None
         Selection gradient played with ``rf``.
     gz_reph : GradEvent, default=None
@@ -115,7 +115,7 @@ class _RadialReadout(_ArmedReadout):
         Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.
         Zero leaves the spoke rewound.
     voxel_size_m : float, default=None
-        Length the spoiling is counted over (m); ``None`` is ``fov / matrix``.
+        Reference length (m) for the spoiling phase accrual; ``None`` is ``fov / matrix``.
     spoiling_axis : {'z', 'x', 'y'}, default='z'
         Gradient channel of the spoiler.
     n_echoes : int, default=1
@@ -127,7 +127,7 @@ class _RadialReadout(_ArmedReadout):
         In-plane spoke rotations (rad). Required with ``explicit`` and rejected
         without it.
     labels : sequence of str, default=None
-        Labels set to 0 on the acquisition block, to be changed per shot by the
+        Labels initialised to 0 in the acquisition block, for per-shot updates by the
         caller.
     trigger : TriggerEvent or DigitalOutputEvent, default=None
         Event armed on the block that opens the readout.
@@ -135,11 +135,11 @@ class _RadialReadout(_ArmedReadout):
     Attributes
     ----------
     rf : RfEvent
-        The pulse the module was given.
+        Input RF event.
     gz : GradEvent
-        Its selection gradient, if one was given.
+        Selection gradient, if supplied.
     gz_reph : GradEvent
-        Its rephaser, if one was given.
+        Rephasing gradient, if supplied.
     gx, gy : GradEvent
         The spoke from prephaser through rewinder.
     gz_enc : GradEvent
@@ -152,7 +152,7 @@ class _RadialReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.
+        TE and TR delays when ``te`` or ``tr`` exceed their minimum values.
     echo_time : float
         Echo time from the RF centre to the centre crossing (s).
     echo_spacing : float
@@ -166,7 +166,8 @@ class _RadialReadout(_ArmedReadout):
     readout_duration : float
         Duration of the readout plateau (s).
     n_arms : int
-        Number of arm layouts: the angles when ``explicit``, else 1.
+        Number of interleaf or spoke layouts: one per angle with ``explicit``, otherwise
+        1.
 
     Raises
     ------
@@ -187,7 +188,6 @@ class _RadialReadout(_ArmedReadout):
 
     ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet
     time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
-
     """
 
     #: Set by the stack variants to the axis they encode partitions on.
@@ -497,19 +497,20 @@ class RadialProjectionReadout(_RadialReadout):
 class NonCartesianReadout(_ArmedReadout):
     """A solved interleaf with its prewinder, rewinder and repetition-time budget.
 
-    The prewinder, interleaf and rewinder play as one waveform per in-plane
-    axis, so every interleaf ends at k = 0 whatever its rotation. A stack plays
-    its partition encode and rewinder as one z waveform in the same block, and
-    the spoiler, when asked for, in a block of its own on a fixed axis. ``trajectory`` is any two-channel :class:`NonCartesianGradient`;
-    the spiral and rosette readouts design theirs. The caller sets the
-    orientation of each shot.
+    The prewinder, interleaf and rewinder form one gradient waveform per in-plane axis,
+    with zero final k-space coordinate independent of rotation. For stack acquisitions,
+    one z gradient waveform combines the partition encode and rewinder in the same
+    block. An optional spoiler occupies a separate block on a fixed axis. The input
+    ``trajectory`` may be any two-channel :class:`NonCartesianGradient`; spiral and
+    rosette subclasses design their own trajectories. The caller specifies each shot
+    orientation.
 
     Parameters
     ----------
     system : pypulseqpp.Opts
         System limits.
     rf : RfEvent
-        Pulse that opens the repetition.
+        RF pulse at the start of the repetition.
     gz : GradEvent, default=None
         Selection gradient played with ``rf``.
     gz_reph : GradEvent, default=None
@@ -530,7 +531,7 @@ class NonCartesianReadout(_ArmedReadout):
         Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.
         Zero leaves the path rewound.
     voxel_size_m : float, default=None
-        Length the spoiling is counted over (m); ``None`` is the resolution of
+        Reference length (m) for the spoiling phase accrual; ``None`` is the resolution of
         the trajectory.
     spoiling_axis : {'z', 'x', 'y'}, default='z'
         Gradient channel of the spoiler.
@@ -543,7 +544,7 @@ class NonCartesianReadout(_ArmedReadout):
         In-plane interleaf rotations (rad). Required with ``explicit`` and
         rejected without it.
     labels : sequence of str, default=None
-        Labels set to 0 on the acquisition block, to be changed per shot by the
+        Labels initialised to 0 in the acquisition block, for per-shot updates by the
         caller.
     trigger : TriggerEvent or DigitalOutputEvent, default=None
         Event armed on the block that opens the readout.
@@ -552,11 +553,11 @@ class NonCartesianReadout(_ArmedReadout):
     Attributes
     ----------
     rf : RfEvent
-        The pulse the module was given.
+        Input RF event.
     gz : GradEvent
-        Its selection gradient, if one was given.
+        Selection gradient, if supplied.
     gz_reph : GradEvent
-        Its rephaser, if one was given.
+        Rephasing gradient, if supplied.
     gx, gy : GradEvent
         The prewinder, interleaf and rewinder as one waveform per axis, sampled at the
         gradient raster centres.
@@ -570,7 +571,7 @@ class NonCartesianReadout(_ArmedReadout):
     adc_labels : LabelSetEvent or list of LabelSetEvent
         One per name in ``labels``.
     wait_te, wait_tr : DelayEvent
-        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.
+        TE and TR delays when ``te`` or ``tr`` exceed their minimum values.
     trajectory : NonCartesianGradient
         The interleaf, for its k-space path and timings.
     echo_time : float
@@ -584,7 +585,8 @@ class NonCartesianReadout(_ArmedReadout):
     center_sample : int
         Index of the ADC sample nearest k = 0, clipped to the window.
     n_arms : int
-        Number of arm layouts: the angles when ``explicit``, else 1.
+        Number of interleaf or spoke layouts: one per angle with ``explicit``, otherwise
+        1.
 
     Raises
     ------
@@ -890,11 +892,11 @@ class _SpiralReadout(NonCartesianReadout):
 class SpiralReadout2D(_SpiralReadout):
     """One spiral arm in a plane.
 
-    ``design_interleaves`` sets the pitch of the arm and is not the number of
-    arms the caller plays. Where the time-optimal traversal would space
-    adjacent samples further apart than ``1 / (oversampling * fov)`` at the
-    requested ``readout_bandwidth_hz``, the waveform is stretched; read
-    ``bandwidth_hz`` for the sampling rate achieved.
+    ``design_interleaves`` specifies the spiral pitch independently of the number of
+    acquired interleaves. Where a time-optimal traversal would exceed the maximum
+    k-space sample spacing ``1 / (oversampling * fov)`` at the requested
+    ``readout_bandwidth_hz``, the gradient waveform is lengthened. The achieved ADC
+    sampling rate is ``bandwidth_hz``.
 
     Examples
     --------

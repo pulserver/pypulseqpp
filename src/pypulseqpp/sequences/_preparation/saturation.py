@@ -20,7 +20,7 @@ from ._common import spoiler_gradients
 
 
 class OffResonanceSaturation(RfModule):
-    """Train of one off-resonance pulse, followed by an optional three-axis spoiler.
+    """Repeated off-resonance RF pulse train followed by an optional three-axis spoiler.
 
     Parameters
     ----------
@@ -34,15 +34,15 @@ class OffResonanceSaturation(RfModule):
         Cycles of dephasing of the closing spoiler across ``voxel_size_m``.
         Zero omits the spoiler, for a pulse used for its phase effect.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     labels : sequence of str, default=None
-        Labels set to 0 on the first pulse's block, to be changed per shot by
-        the caller.
+        Labels initialised to 0 in the first RF block, for per-shot updates by the
+        caller.
 
     Attributes
     ----------
     rf_prep : RfEvent
-        The pulse, published once however many times it is played.
+        RF event shared by every pulse in the train.
     gx_spoil, gy_spoil, gz_spoil : GradEvent
         Spoiler gradient of each axis; absent when ``spoiling_cycles`` is zero.
     prep_labels : LabelSetEvent or list of LabelSetEvent
@@ -257,8 +257,8 @@ class IhMtPreparation(OffResonanceSaturation):
     flip_angle_deg : float, default=500.0
         Flip angle (degrees) of the matched single-offset pulse.
     freq_offset_hz : float, default=1500.0
-        Offset of each band from water (Hz), positive; bands are placed at
-        both signs.
+        Positive magnitude of the frequency offset from water (Hz); bands occur at both
+        positive and negative offsets.
     duration_s : float, default=0.008
         Pulse duration (s).
     time_bw_product : float, default=4.0

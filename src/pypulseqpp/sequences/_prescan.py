@@ -30,21 +30,18 @@ def gain_calibration_readouts(
     repetitions: int | None = None,
     duration: float = GAIN_CALIBRATION_DURATION,
 ) -> int:
-    """Return the readouts from the first block to the end of the prescan's last imaging repetition.
+    """Return the number of ADC events to acquire during the receive-gain prescan.
 
-    A receive-gain prescan plays the sequence from its first block and stops
-    after the ``NumGainCalibrationReadouts`` definition's count of readouts,
-    so a count it plays through whole repetitions of
-    :meth:`~pypulseqpp.Sequence.repetition`, found on the sequence as it is
-    written, its duplicate events merged, sets the gain on the signal the
-    scan acquires. An imaging repetition is one that acquires a readout
-    flagged neither ``NAV`` nor ``PHASECORR``; the dummy repetitions before it
-    play and their readouts, navigators and phase-correction references
-    included, are counted with it. A readout flagged
-    ``NOPRESCAN`` plays in the prescan without being acquired, and is not
-    counted. The prescan plays the fewest
-    imaging repetitions that last ``duration`` together, or all of a shorter
-    scan's, unless ``repetitions`` names how many.
+    A receive-gain prescan executes the sequence from block 1 until it has acquired the
+    number of readouts specified by ``NumGainCalibrationReadouts``. This function
+    determines a count encompassing complete structural repetitions, as identified by
+    :meth:`~pypulseqpp.Sequence.repetition` after deduplication. An imaging repetition
+    contains a readout marked neither ``NAV`` nor ``PHASECORR``. Preceding dummy
+    repetitions execute during the prescan, and their acquisitions (including navigators
+    and phase-correction references) also contribute to the count. Readouts marked
+    ``NOPRESCAN`` execute without acquisition and are excluded. Unless ``repetitions``
+    is specified, the count includes the fewest complete imaging repetitions whose total
+    duration reaches ``duration``, or all repetitions if the scan is shorter.
 
     Parameters
     ----------
@@ -118,13 +115,13 @@ def noise_scan(
 ) -> pp.Sequence:
     """Design a noise scan: readouts with the RF and gradients off.
 
-    Every readout is flagged ``NOISE`` (set once, on the first readout) and
-    played at ``dwell`` and ``n_samples``, so a reconstruction whitens the
-    imaging readouts with a noise covariance measured at their own bandwidth.
-    One ADC event is created and played in every block; a block lasts the
-    readout and ``Opts.adc_dead_time``, then the segment silence the readout
-    modules end a repetition on (``adc_ssp_clearance``, ``segment_dead_time``
-    and ``segment_ringdown_time``), on the block raster.
+    All noise acquisitions use ``dwell`` and ``n_samples`` and are labelled ``NOISE``
+    (set once on the first readout). Matching the imaging receiver bandwidth permits
+    noise covariance estimation for prewhitening. One ADC event is reused in every
+    block. The acquisition duration is followed by ``Opts.adc_dead_time`` and the
+    segment quiet interval required by the readout modules (``adc_ssp_clearance``,
+    ``segment_dead_time`` and ``segment_ringdown_time``), rounded to the block-duration
+    raster.
 
     Parameters
     ----------

@@ -37,8 +37,7 @@ class BaseWaveform:
         Shape ``(n_samp, 3)`` gradient waveform samples, one row per
         ``dt``-spaced sample, columns are x/y/z (native Hz/pix units).
     n_shots : int
-        Number of shots required for full (Nyquist) k-space coverage —
-        callers replicate/rotate ``gradient`` this many times.
+        Number of rotated copies required for Nyquist k-space coverage.
     """
 
     k0: np.ndarray
@@ -58,11 +57,10 @@ def traj2grad(
 ) -> np.ndarray:
     """Generate a minimum-time gradient for sampled k-space coordinates.
 
-    Unlike :func:`pypulseq.traj_to_grad`, this function reparameterizes the
-    requested path with MRArbGrad, enforcing vector gradient and slew limits.
-    It is therefore suitable for a NumPy-generated trajectory whose samples
-    describe geometry, rather than already describing uniformly spaced time
-    samples.
+    Unlike :func:`pypulseq.traj_to_grad`, this function uses MRArbGrad to
+    compute a time parameterization under vector gradient amplitude and
+    slew-rate constraints. The input specifies geometric trajectory samples
+    rather than uniformly spaced time samples.
 
     Parameters
     ----------
@@ -78,9 +76,8 @@ def traj2grad(
     oversampling : int, default=8
         Internal MRArbGrad integration oversampling, at least 2.
     start_at_zero, end_at_zero : bool, default=True
-        Constrain the gradient amplitude at the respective path endpoint to
-        zero. Disable an endpoint when a continuous prewinder/rewinder will
-        bridge directly to the readout gradient.
+        Constrain the respective endpoint gradient amplitude to zero. Disable
+        for continuity with an adjacent prewinder or rewinder.
 
     Returns
     -------
@@ -131,8 +128,8 @@ def spiral(
 ) -> BaseWaveform:
     """Design a base spiral gradient waveform.
 
-    Variable-density by default (``k_rho_phi0 != k_rho_phi1``); pass equal
-    values for a plain constant-pitch (Archimedean) spiral.
+    The default uses variable density (``k_rho_phi0 != k_rho_phi1``). Equal
+    shape parameters specify a constant-pitch (Archimedean) spiral.
 
     Parameters
     ----------
@@ -155,8 +152,8 @@ def spiral(
     Returns
     -------
     BaseWaveform
-        One interleaf: its k-space start, its gradient samples in Hz/pix on
-        the ``dt`` raster, and the interleaves that cover k-space fully.
+        One interleaf: initial k-space coordinate, gradient samples in Hz/pix
+        at intervals of ``dt``, and interleaf count for full coverage.
     """
     k0, gradient, n_shots = _kernels.vdspiral_waveform(
         float(fov),
@@ -205,8 +202,8 @@ def rosette(
     Returns
     -------
     BaseWaveform
-        One interleaf: its k-space start, its gradient samples in Hz/pix on
-        the ``dt`` raster, and the interleaves that cover k-space fully.
+        One interleaf: initial k-space coordinate, gradient samples in Hz/pix
+        at intervals of ``dt``, and interleaf count for full coverage.
     """
     k0, gradient, n_shots = _kernels.rosette_waveform(
         float(fov),
@@ -232,9 +229,8 @@ def to_gradient_tesla_per_meter(
     Parameters
     ----------
     waveform : BaseWaveform or np.ndarray
-        A :class:`BaseWaveform` (its ``gradient`` array is converted) or a
-        bare ``(n_samp, 3)``/``(3,)`` array already in Hz/pix units (e.g.
-        ``waveform.k0``, or a rotated copy of ``waveform.gradient``).
+        A :class:`BaseWaveform` (its ``gradient`` array is converted), or an
+        array of gradient amplitudes of shape ``(n_samp, 3)`` or ``(3,)`` in Hz/pix.
     fov : float
         Field of view used when designing the waveform, meters.
     n_pix : int

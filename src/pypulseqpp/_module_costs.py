@@ -18,14 +18,14 @@ _PROBES = 9
 
 
 class ModuleCost(NamedTuple):
-    """The load the events of one module role put on the RF and gradient chains.
+    """RF and gradient energy, peak amplitude and event duration categorized by module role.
 
     Attributes
     ----------
     rf_energy : float
-        Integral of ``|B1|^2`` over every RF event the role plays, in Hz^2 s.
+        Integrated squared RF amplitude for the attributed RF events, in Hz^2 s.
     rf_peak : float
-        Largest RF amplitude the role plays, in Hz.
+        Peak RF amplitude of the attributed events, in Hz.
     rf_time : float
         Summed shape duration of those RF events, in s.
     grad_energy : tuple of float
@@ -33,8 +33,8 @@ class ModuleCost(NamedTuple):
     grad_peak : float
         Largest amplitude on any channel axis, in Hz/m.
     grad_time : float
-        Summed duration of those gradient events, in s, each event counted
-        once whatever axis it plays on.
+        Sum of attributed gradient event durations (s), with each event counted
+        once regardless of channel axis.
 
     Examples
     --------
@@ -136,19 +136,17 @@ def module_costs(
 ) -> dict[str | None, ModuleCost]:
     """Return the RF and gradient load of ``sequence``, split by module role.
 
-    Each RF and gradient event of every block is attributed to the role of
-    the module that made an event of the same timing and normalised shape,
-    so events the sequence rescaled, such as phase-encoding steps or a flip
-    angle, keep their role. A module constructed with another module's events,
-    such as a readout given its excitation, does not take them over. Where
-    modules of several roles made such an event
-    its load is shared equally between them; an event no module made is
-    entered under ``None``.
+    Each RF or gradient event is attributed to the module role that generated
+    an event with matching timing and normalised shape. Amplitude scaling,
+    for example by phase-encoding step or flip angle, preserves attribution.
+    Events reused by a different module remain attributed to the original
+    role. If several roles generated matching events, the load is divided
+    equally among those roles. Unmatched events are assigned to ``None``.
 
     Parameters
     ----------
     sequence : Sequence
-        What is costed, typically one repetition.
+        Sequence to analyse, typically one repetition.
     modules : iterable of SequenceModule
         The modules ``sequence`` was built from, as
         :func:`pypulseqpp.sequences.record_modules` collects them.
@@ -158,7 +156,7 @@ def module_costs(
     Returns
     -------
     dict
-        One :class:`ModuleCost` per role that plays at least one event.
+        One :class:`ModuleCost` per role with at least one attributed event.
 
     Notes
     -----

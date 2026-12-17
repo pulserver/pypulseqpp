@@ -50,11 +50,11 @@ _AXES = {"x": 0, "y": 1, "z": 2, "gx": 0, "gy": 1, "gz": 2}
 def read_forbidden_bands(path: str | os.PathLike) -> list[ForbiddenBand]:
     r"""Read forbidden bands from a Siemens ``.asc`` hardware description.
 
-    The file is read with upstream PyPulseq's ``readasc``. Its acoustic
-    resonances are a centre and a bandwidth, with no axis and no tolerance, so
-    every band guards every axis with tolerance 0. Bands from any other table
-    are passed to :func:`~pypulseqpp.safety.check_mech_resonance` as
-    :class:`ForbiddenBand` values.
+    The file is parsed with upstream PyPulseq's ``readasc``. Acoustic resonances are
+    specified by centre frequency and bandwidth, without axis restrictions or amplitude
+    tolerances. The resulting bands therefore apply to all axes and have zero tolerance.
+    Bands from other sources can be supplied to
+    :func:`~pypulseqpp.safety.check_mech_resonance` as :class:`ForbiddenBand` values.
 
     Parameters
     ----------
@@ -152,9 +152,8 @@ def mech_resonance_spectrum(
 ) -> SimpleNamespace:
     """Return the gradient amplitude spectrum of one window, per physical axis.
 
-    The window is sampled, tapered and padded as :func:`check_mech_resonance`
-    reads it, so a diagram of a band and the verdict on it read the same
-    amplitudes.
+    Sampling, tapering and zero-padding follow :func:`check_mech_resonance`, so a
+    diagnostic spectrum uses the same amplitudes as the check.
 
     Parameters
     ----------
@@ -275,15 +274,15 @@ def check_mech_resonance(
     frequency_oversampling : int, default=3
         Zero-padded transform length, in window lengths.
     min_threshold : float, default=10.0
-        Threshold (mT/m) for a band whose tolerance is 0.
+        Amplitude threshold (mT/m) for a band with zero tolerance.
     tolerance_limits : {"line", "gradient"}, default="line"
-        What a positive tolerance limits.
+        Interpret positive tolerance as a spectral line or gradient amplitude limit.
     min_line : float, default=6.0
-        Line amplitude (mT/m) a band with ``tolerance_limits="gradient"``
-        must hold before its tolerance is compared with the gradient.
+        Spectral line threshold (mT/m) that triggers a gradient amplitude comparison in
+        ``tolerance_limits="gradient"`` mode.
     reread : bool, default=True
-        Read each window that exceeds a band again over a window four times longer,
-        centred on it.
+        Re-evaluate each threshold-exceeding window using a centred window four times as
+        long.
     rotation : array_like, default=None
         3x3 prescription rotation from logical to physical axes, applied after
         each block's own rotation; identity (axial) by default.
@@ -317,24 +316,26 @@ def check_mech_resonance(
     ``tolerance_limits="gradient"``, a positive tolerance limits the gradient
     and the threshold is ``min_line``.
 
-    A wide band is read only up to the frequency the gradient can reach its
-    threshold at: a window's reading at f is at most
-    ``3 V / (sum(w) sin(pi f dt))``, with V the total variation of the axis's
-    gradient over the window and dt the gradient raster. This leaves every
-    verdict as it is and bounds the cost of a band open towards the raster's
-    Nyquist frequency. A band's ``peak`` is the largest reading of the
-    frequencies read.
+    For a wide band, the spectrum is evaluated only up to the highest frequency at which
+    its amplitude could exceed the threshold. At frequency f, the windowed spectral
+    amplitude is bounded by ``3 V / (sum(w) sin(pi f dt))``, where V is the total
+    variation of the gradient along the corresponding axis over the window, w is the
+    window function and dt is the gradient raster interval. This bound limits
+    computation near the Nyquist frequency without changing the check outcome. The
+    reported ``peak`` is the maximum amplitude among the evaluated frequencies.
 
     The FFT is MKL's when the ``mkl`` package is installed, and pocketfft
     otherwise.
 
     ``tolerance_limits``: ``"line"``: the amplitude of any line inside the band.
-    ``"gradient"``: the gradient amplitude on the guarded axis, as echo-spacing lockout
-    tables state it; a window then violates the band when the band holds a line above
-    ``min_line`` and the axis's gradient over the window exceeds the tolerance.
+    ``"gradient"``: the gradient amplitude on the specified axis, as in echo-spacing
+    lockout tables. A violation occurs when a spectral line within the band exceeds
+    ``min_line`` and the peak gradient amplitude on that axis over the window exceeds
+    the tolerance.
 
-    ``reread``: the excess is leakage, and no violation, when the strongest line there
-    lies outside the band and keeps 80 % of the amplitude it read at.
+    ``reread``: the excess is classified as spectral leakage rather than a violation if
+    the strongest spectral line in the longer window lies outside the band and retains
+    at least 80 % of the original peak amplitude.
 
     ``report``: ``report`` fields: ``window_width``, ``stride`` (as sampled, s),
     ``frequency_step`` (Hz), ``windows``, the FFT ``backend``

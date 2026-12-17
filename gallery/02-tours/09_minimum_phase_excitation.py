@@ -3,16 +3,15 @@ r"""
 Minimum-phase excitation
 ========================
 
-The shipped excitation modules design linear-phase SLR pulses, whose energy is
-symmetric about the middle of the pulse. A minimum-phase design concentrates
-RF energy near the end of the waveform, so that at a fixed duration and
-time-bandwidth product the interval from the pulse to the echo is shorter. The
-peak :math:`B_1` is larger, and the phase of the slice profile is not linear.
+Linear-phase slice-selective SLR pulses have symmetric RF energy deposition
+in time. A minimum-phase design concentrates RF energy towards the end of
+the waveform and has a nonlinear phase response. The effective RF centre is
+therefore chosen near the end of the pulse to shorten the subsequent echo
+time.
 
-This Tour writes an excitation module for the minimum-phase design, and
-compares its envelope, slice profile and peak :math:`B_1` with the shipped
-linear-phase module. It then plays both in front of the same readout and reads
-the shortest echo time each reaches.
+This Tour implements a minimum-phase RF module and compares its RF envelope,
+slice profile, peak amplitude and minimum TE with a linear-phase excitation
+of the same duration, slice thickness and flip angle.
 
 **Learning objectives**
 
@@ -72,18 +71,16 @@ def design_figure(designs, thickness_m):
 # Excitation module
 # -----------------
 #
-# The module follows the structure written in lesson 10: ``init_module``
-# builds ``self.seq`` and sets ``self.center``, and the events bound to its
-# local variables are published under those names. Subclassing
-# :class:`~pypulseqpp.sequences.RfModule` also gives the module
-# :meth:`~pypulseqpp.sequences.RfModule.sim_rf`, which simulates its pulse
-# against off-resonance.
+# The custom :class:`~pypulseqpp.sequences.RfModule` constructs ``self.seq``
+# and assigns ``self.center``. Its
+# :meth:`~pypulseqpp.sequences.RfModule.sim_rf` method simulates the RF pulse
+# versus frequency offset.
 #
-# What differs is the pulse. :func:`~pypulseqpp.make_slr_pulse` designs it with
-# ``filter_type="min"``. Its ``center_pos`` places the effective RF centre as a
-# fraction of the duration, and that sets both the area of the rephaser the
-# function returns and the instant a readout module measures its echo time
-# from. A minimum-phase pulse is used at ``center_pos=1.0``, its own end.
+# :func:`~pypulseqpp.make_slr_pulse` generates a minimum-phase pulse with
+# ``filter_type="min"``. The ``center_pos`` parameter specifies the effective
+# RF centre as a fraction of pulse duration and determines both the
+# slice-rephasing area and the timing reference for TE. This example uses
+# ``center_pos=1.0``.
 
 import numpy as np
 
@@ -165,15 +162,19 @@ class MinimumPhaseExcitation(sequences.RfModule):
 # Linear and minimum phase
 # ------------------------
 #
-# The two modules take the same flip angle, slice thickness and duration. The
-# printout lists the events a module publishes and, for each design, where the
-# effective RF centre falls and how large the rephaser is:
+# Both modules use the same nominal pulse duration, flip angle and slice
+# thickness. Compare the effective RF centre times and slice-rephasing
+# gradient areas.
 
 system = pp.Opts(
     max_grad=40.0,
     grad_unit="mT/m",
     max_slew=150.0,
     slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=20e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=20e-6,
     rf_dead_time=100e-6,
     rf_ringdown_time=30e-6,
     adc_dead_time=10e-6,
@@ -197,18 +198,17 @@ for name, module in (("linear", linear_phase), ("minimum", minimum_phase)):
     )
 
 # %%
-# The rephaser compensates the slice-selection moment accumulated after the
-# effective RF centre. At ``center_pos=1.0`` that moment is the fall ramp
-# alone, so the rephaser block has its minimum duration and the pulse ends a
-# gradient raster period or two before the encoding starts.
+# The rephaser compensates for the slice-selection moment following the
+# specified RF centre. With ``center_pos=1.0``, only the selection gradient
+# fall ramp contributes to that moment.
 #
 # Pulse envelope and slice profile
 # --------------------------------
 #
-# ``sim_rf`` simulates the pulse across off-resonance; dividing the frequency
-# by the selection amplitude reads the result as a position along the slice
-# axis. The minimum-phase envelope rises towards the end of the pulse and its
-# peak is several times that of the linear-phase pulse:
+# The slice profile is obtained by dividing the simulated frequency offsets
+# by the selection gradient amplitude (Hz/m). The minimum-phase design
+# concentrates amplitude near the end of the RF pulse; its peak amplitude is
+# greater than the linear-phase design's.
 
 designs = {}
 for name, module in (("linear phase", linear_phase), ("minimum phase", minimum_phase)):
@@ -232,11 +232,9 @@ design_figure(designs, THICKNESS_M)
 # Echo time
 # ---------
 #
-# A readout module takes the pulse, its selection gradient and its rephaser,
-# and measures the echo time from the pulse's effective centre. Applying the
-# same readout to each excitation isolates the difference in echo time that
-# the excitation causes. ``te=None`` asks for the shortest echo time the
-# readout reaches, and ``tr=None`` for the shortest repetition.
+# The same Cartesian readout follows both excitations, so the TE difference
+# reflects the RF centre and required slice rephasing. Setting ``te=None``
+# and ``tr=None`` selects the minimum feasible echo and repetition times.
 
 readouts = {
     name: sequences.LineReadout2D(
@@ -261,7 +259,7 @@ for name, readout in readouts.items():
     )
 
 # %%
-# One repetition of the short-TE sequences.
+# Sequence diagram of one minimum-phase excitation and readout.
 
 seq = pp.Sequence(system=system)
 for block in readouts["minimum phase"].blocks:
@@ -272,7 +270,7 @@ seq.paper_plot(tr=1)
 # Specification
 # -------------
 #
-# What this Tour built, stated as a request to an agent:
+# Design specification for reproducing this example:
 #
 # .. code-block:: text
 #

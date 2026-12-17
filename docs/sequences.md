@@ -1,13 +1,13 @@
 # Sequence catalogue
 
-Shipped sequences by family, each a sequence function with a reference page.
+Sequence functions included in pypulseqpp, grouped by acquisition family.
 See also: {doc}`examples/built-in-sequences/index` (executed designs),
 {doc}`api/sequence-functions` (the function contract).
 
 ## Gradient echo
 
-One excitation per repetition with no refocusing pulse, spoiled between
-repetitions.
+One excitation per repetition, with no refocusing pulse. Residual
+transverse magnetisation is spoiled between repetitions.
 
 ```{eval-rst}
 .. include:: generated/sequences/tables/gradient-echo.rst
@@ -33,10 +33,11 @@ acquired per echo.
 
 ## MPRAGE
 
-An inversion followed by a spoiled gradient-echo train. Each shot inverts once
-and then acquires every sampled in-plane view of a single partition, so the
-partition encode is constant within a shot and the number of shots is the
-number of sampled partitions.
+An inversion pulse followed by a spoiled gradient-echo train. Cartesian
+MPRAGE groups selected views in the ky-kz plane into centre-out radial
+wedges, so the partition index can vary within a shot. The stack-of-stars
+and stack-of-spirals implementations acquire the in-plane spokes or
+interleaves of a single partition per inversion.
 
 ```{eval-rst}
 .. include:: generated/sequences/tables/mprage.rst
@@ -44,8 +45,8 @@ number of sampled partitions.
 
 ## Balanced SSFP
 
-Every gradient axis returns to zero moment within each repetition, so the
-steady state depends on the off-resonance accumulated over one repetition time.
+The net gradient moment is zero on every axis over each repetition. The
+steady-state signal depends on the off-resonance phase accumulated over TR.
 
 ```{eval-rst}
 .. include:: generated/sequences/tables/balanced-ssfp.rst

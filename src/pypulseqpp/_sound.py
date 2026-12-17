@@ -45,13 +45,13 @@ def gradient_sound(
     sample_rate: float = SOUND_SAMPLE_RATE,
     peak: float | None = None,
 ) -> np.ndarray:
-    """Return the stereo audio of the gradient waveforms of the three axes.
+    """Convert three gradient waveforms to stereo audio.
 
     Parameters
     ----------
     waveforms : sequence of array_like
-        Three ``(2, n)`` arrays of time (s) over gradient amplitude (Hz/m), for the x, y
-        and z axes, as :meth:`Sequence.waveforms` returns them.
+        Three ``(2, n)`` arrays with time (s) and amplitude (Hz/m) rows,
+        along the x, y and z axes after block rotations (:meth:`Sequence.waveforms`).
     num_samples : int
         Number of audio samples.
     first_sample : int, default=0
@@ -79,20 +79,21 @@ def gradient_sound(
 
     Notes
     -----
-    The window is applied to the waveforms beyond the samples returned, up to
-    ``round(sample_rate / 6000)`` samples either side. Calls over consecutive
-    sample ranges with one ``peak`` therefore return the samples of one call
-    over their union, provided each call's waveforms cover its range widened
-    by that margin.
+    Filtering uses an additional ``round(sample_rate / 6000)`` samples
+    on both sides of the requested interval. If consecutive calls use the
+    same ``peak`` and the input waveforms cover each interval with this
+    margin, concatenating the results reproduces a single call over the
+    combined interval.
 
     ``waveforms``: the amplitude is linear between an axis's corners and zero outside
     them; an axis may be empty.
 
-    Return value: the first channel carries the x axis and the second the y
-    axis, each weighted, and both carry half the weighted z axis. Both are smoothed with
-    MATLAB's ``gausswin`` window of ``2 * round(sample_rate / 6000) + 1`` samples,
-    normalised to unit sum, and scaled by ``0.95 / peak``. Samples beyond ``peak`` are
-    not clipped, and a signal that is zero throughout is returned as zeros.
+    The first and second audio channels contain the weighted x and y
+    gradient waveforms, respectively, and each includes half of the weighted
+    z waveform. Both are convolved with MATLAB's ``gausswin`` window of
+    ``2 * round(sample_rate / 6000) + 1`` samples, normalized to unit sum,
+    and scaled by ``0.95 / peak``. Samples exceeding ``peak`` are not clipped;
+    an identically zero signal remains zero.
 
 
     Examples
