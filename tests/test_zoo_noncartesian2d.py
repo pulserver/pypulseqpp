@@ -313,7 +313,7 @@ def solved_readout(name, seq, **prescription):
             oversampling=protocol["readout_oversampling"],
             readout_bandwidth_hz=protocol["readout_bandwidth_hz"],
             spoiling_cycles=spoiling,
-        voxel_size_m=protocol["slice_thickness"],
+            voxel_size_m=protocol["slice_thickness"],
         )
     shaped = {}
     if protocol["density"] != "constant":
