@@ -577,9 +577,8 @@ class Arbitrary(NonCartesianGradient):
         K-space path ``(n, 2)`` or ``(n, 3)`` (1/m), with ``n >= 4``. Its
         samples set the geometry; the solver sets the timing.
     matrix : int
-        Matrix size. Determines the field of view from the path's maximum
-        k-space radius and the nominal sample count. The ADC count is rounded
-        down to a multiple of ``system.adc_samples_divisor``.
+        Matrix size sets the FOV and nominal sample count. The ADC count is
+        rounded down to a multiple of ``system.adc_samples_divisor``.
     readout_bandwidth_hz : float, default=250000.0
         Requested ADC sampling rate ``1 / dwell`` (Hz).
     oversampling : float, default=1.0
