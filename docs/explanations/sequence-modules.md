@@ -124,7 +124,7 @@ For example:
 
 ```pycon
 >>> from pypulseqpp import sequences
->>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence.main)
+>>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence)
 >>> protocol["te"].default, protocol["te"].unit, protocol["te"].optional
 (0.008, 's', True)
 >>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)

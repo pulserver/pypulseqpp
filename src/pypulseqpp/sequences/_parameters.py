@@ -8,6 +8,7 @@ import re
 import typing
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any
 
 from pypulseqpp._prescription import accepts_none, documented, scalar
@@ -27,7 +28,7 @@ class ProtocolParameter:
     Examples
     --------
     >>> from pypulseqpp import sequences
-    >>> parameters = sequences.protocol_parameters(sequences.gre2D_sequence.main)
+    >>> parameters = sequences.protocol_parameters(sequences.gre2D_sequence)
     >>> parameters["n_x"].name
     'n_x'
     """
@@ -81,13 +82,14 @@ def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParam
     The protocol comprises the parameters after ``system``. Types, defaults and whether
     None is supported are determined from the function signature; units, choices and
     descriptions are extracted from its NumPy-style ``Parameters`` section. For a
-    shipped sequence, supply its ``main`` function rather than the callable module to
-    resolve type annotations.
+    shipped sequence, either the callable module or its ``main`` function
+    may be passed.
 
     Parameters
     ----------
     function : callable
-        A sequence function ``function(system, **protocol)``.
+        A sequence function ``function(system, **protocol)``, or a shipped
+        sequence ``sequences.<name>``, whose ``main`` is read.
 
     Returns
     -------
@@ -111,6 +113,8 @@ def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParam
     >>> list(protocol), protocol["te"].unit, protocol["te"].optional
     (['te', 'n'], 's', True)
     """
+    if isinstance(function, ModuleType):
+        function = function.main
     hints = typing.get_type_hints(function)
     documentation = documented(inspect.getdoc(function))
     entries = {}

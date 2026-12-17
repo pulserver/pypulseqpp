@@ -1,5 +1,6 @@
 """A sequence written as a function: its labels, its files, its protocol and its command line."""
 
+import enum
 import inspect
 from pathlib import Path
 
@@ -354,3 +355,43 @@ def test_the_cli_writes_the_files_a_function_returns(tmp_path, name):
         assert (tmp_path / "cli" / file).read_bytes() == (
             tmp_path / "call" / file
         ).read_bytes()
+
+
+@pytest.mark.parametrize("name", sequences.ZOO)
+def test_a_shipped_sequence_reads_the_same_protocol_as_its_main(name):
+    script = getattr(sequences, name)
+
+    assert sequences.protocol_parameters(script) == sequences.protocol_parameters(
+        script.main
+    )
+
+
+def _declared_value_sets(module):
+    """The string values each module-level Enum or upper-case string tuple lists."""
+    sets = {}
+    for key, value in vars(module).items():
+        if (
+            inspect.isclass(value)
+            and issubclass(value, enum.Enum)
+            and value.__module__ == module.__name__
+        ):
+            sets[key] = {member.value for member in value}
+        elif (
+            key.isupper()
+            and isinstance(value, tuple)
+            and value
+            and all(isinstance(item, str) for item in value)
+        ):
+            sets[key] = set(value)
+    return sets
+
+
+@pytest.mark.parametrize("name", sequences.ZOO)
+def test_documented_choices_list_every_value_the_sequence_accepts(name):
+    module = getattr(sequences, name)
+    declared = _declared_value_sets(module)
+
+    for parameter in sequences.protocol_parameters(module).values():
+        for values in declared.values():
+            if set(parameter.choices) & values:
+                assert set(parameter.choices) == values, parameter.name

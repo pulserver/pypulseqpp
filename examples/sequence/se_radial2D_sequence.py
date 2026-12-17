@@ -182,6 +182,8 @@ def se_radial2d(
             f"({shot * 1e3:.1f} ms)"
         )
     packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
+    closing = {size: pp.make_delay(pad) for size, pad in pads.items()}
+    gap = pp.make_delay(raster)
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
@@ -194,12 +196,13 @@ def se_radial2d(
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
-    def kernel(s: int, spoke: int | None, pad: float) -> None:
+    def kernel(s: int, spoke: int | None, tail) -> None:
         """Add one spin echo of slice ``s`` reading ``spoke``; ``None`` is a dummy.
 
         The readout's blocks, from the refocusing pulse on, are played as it
         laid them out, each turned to the spoke's angle where it drives an
         in-plane gradient.
+        The shot closes with the delay ``tail``.
         """
         position = positions[s]
         # Each pulse selects at its own plateau; a crushed refocusing
@@ -227,14 +230,14 @@ def se_radial2d(
             if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(tail)
 
     spokes = [None] * n_dummy + list(range(len(angles)))
     for packet in packets:
         for spoke in spokes:
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                kernel(s, spoke, pads[len(packet)] if last else raster)
+                kernel(s, spoke, closing[len(packet)] if last else gap)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

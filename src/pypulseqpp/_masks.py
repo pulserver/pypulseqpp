@@ -21,6 +21,7 @@ __all__ = [
 ]
 
 import math
+from typing import NamedTuple
 
 import numpy as np
 
@@ -33,13 +34,20 @@ _DENSITY_SCALE = 0.8
 _BINS = 1024
 
 
+class AxisSampling(NamedTuple):
+    """Result of :func:`make_cartesian_axis_sampling`: zero-based encoded views."""
+
+    calibration: list[int]
+    imaging: list[int]
+
+
 def make_cartesian_axis_sampling(
     n: int,
     acceleration: int = 1,
     n_acs: int = 0,
     *,
     partial_fourier: float = 1.0,
-) -> tuple[list[int], list[int]]:
+) -> AxisSampling:
     r"""Select the acquired views of one Cartesian encoding axis.
 
     The views are the zero-based indices ``0 .. n - 1`` of the axis, with the
@@ -107,7 +115,7 @@ def make_cartesian_axis_sampling(
     --------
     >>> import pypulseqpp as pp
     >>> pp.make_cartesian_axis_sampling(8)
-    ([], [0, 1, 2, 3, 4, 5, 6, 7])
+    AxisSampling(calibration=[], imaging=[0, 1, 2, 3, 4, 5, 6, 7])
 
     Twofold undersampling about the centre view ``4``, with four calibration
     views. The imaging views exclude the calibration views:
@@ -121,7 +129,7 @@ def make_cartesian_axis_sampling(
     Partial Fourier with fraction 0.75 removes the first two views:
 
     >>> pp.make_cartesian_axis_sampling(8, partial_fourier=0.75)
-    ([], [2, 3, 4, 5, 6, 7])
+    AxisSampling(calibration=[], imaging=[2, 3, 4, 5, 6, 7])
     """
     if acceleration < 1:
         raise ValueError(f"acceleration must be at least 1, got {acceleration}")
@@ -137,7 +145,7 @@ def make_cartesian_axis_sampling(
         for i in range(first, n)
         if (i - n // 2) % acceleration == 0 and i not in calibration
     ]
-    return calibration, imaging
+    return AxisSampling(calibration, imaging)
 
 
 def make_cartesian_plane_sampling(

@@ -65,7 +65,7 @@ factor of 2 and four ACS lines:
 ```python
 >>> import pypulseqpp as pp
 >>> pp.make_cartesian_axis_sampling(16, 2, 4)
-([6, 7, 8, 9], [0, 2, 4, 10, 12, 14])
+AxisSampling(calibration=[6, 7, 8, 9], imaging=[0, 2, 4, 10, 12, 14])
 ```
 
 The acquired support contains ten views, giving an effective acceleration

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 __all__ = ["traj_to_grad"]
 
+from typing import NamedTuple
+
 import numpy as np
 
 from ._ext import arbgrad as _cxx
@@ -15,6 +17,13 @@ from ._opts import MAX_PNS_DERATE, default_system
 _SOLVER_SLEW_MARGIN = 1e-3
 
 
+class GradientAndSlew(NamedTuple):
+    """Result of :func:`traj_to_grad`: gradient (Hz/m) and slew rate (Hz/m/s)."""
+
+    g: np.ndarray
+    slew: np.ndarray
+
+
 def traj_to_grad(
     k: np.ndarray,
     raster_time: float | None = None,
@@ -24,7 +33,7 @@ def traj_to_grad(
     oversampling: int = 8,
     start_at_zero: bool = True,
     end_at_zero: bool = True,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> GradientAndSlew:
     """Convert a k-space trajectory to gradient and slew-rate waveforms.
 
     By default, the input specifies trajectory geometry. MRArbGrad computes
@@ -109,7 +118,7 @@ def traj_to_grad(
         raster_time = system.grad_raster_time
 
     if not time_optimal:
-        return _differentiate(k, raster_time)
+        return GradientAndSlew(*_differentiate(k, raster_time))
 
     flat = k[None, :] if k.ndim == 1 else k
     # The solver wants a plane at minimum; a single axis rides in one of a pair.
@@ -126,7 +135,9 @@ def traj_to_grad(
     # The solver always works in three dimensions; give back the ones asked for.
     g = gradient.T[: flat.shape[0]]
     slew = np.diff(g, axis=-1, prepend=g[..., :1]) / raster_time
-    return (g[0], slew[0]) if k.ndim == 1 else (g, slew)
+    if k.ndim == 1:
+        return GradientAndSlew(g[0], slew[0])
+    return GradientAndSlew(g, slew)
 
 
 def _shaping(system) -> dict:

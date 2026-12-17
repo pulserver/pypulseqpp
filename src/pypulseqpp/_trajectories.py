@@ -36,15 +36,15 @@ def _as_scalar(value, name, cast=float):
     return first
 
 
-def _validate_common(fov, matrix, oversamp, bandwidth_hz_px):
+def _validate_common(fov, matrix, oversampling, readout_bandwidth_hz):
     fov_m = _as_scalar(fov, "fov")
     n = _as_scalar(matrix, "matrix", int)
     if fov_m <= 0 or n < 2:
         raise ValueError("fov must be positive and matrix must be >= 2")
-    if oversamp < 1:
-        raise ValueError("oversamp must be >= 1")
-    if bandwidth_hz_px <= 0:
-        raise ValueError("bandwidth_hz_px must be positive")
+    if oversampling < 1:
+        raise ValueError("oversampling must be >= 1")
+    if readout_bandwidth_hz <= 0:
+        raise ValueError("readout_bandwidth_hz must be positive")
     return fov_m, n
 
 

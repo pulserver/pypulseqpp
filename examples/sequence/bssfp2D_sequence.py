@@ -293,7 +293,7 @@ def bssfp2d(
         ``prospective`` gating (s).
     trigger_channel : {'physio1', 'physio2'}, default='physio1'
         Physiological signal a prospective trigger waits for.
-    ordering : {'sequential', 'golden'}, default='sequential'
+    ordering : {'sequential', 'golden', 'interleaved'}, default='sequential'
         Phase-encode order of a free-running series; unused with gating.
     phase_resolution : float, default=1.0
         Fraction of the phase-encode lines, about the centre, an ``interleaved`` series
@@ -334,9 +334,10 @@ def bssfp2d(
 
     ``ordering``: ``'sequential'`` reads the lines in k-space order, calibration first,
     once a frame. ``'golden'`` reads every line of the grid in the order of
-    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused. Otherwise
-    the central ``phase_resolution`` of the lines, every ``ry``-th of them a frame,
-    interleaved across ``ry`` frames, ``n_acs_y`` then unused.
+    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused.
+    ``'interleaved'`` reads the central ``phase_resolution`` of the lines, every
+    ``ry``-th of them a frame, interleaved across ``ry`` frames, ``n_acs_y`` then
+    unused.
 
 
     Examples

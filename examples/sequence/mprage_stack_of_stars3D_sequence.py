@@ -32,8 +32,8 @@ HARD_PULSE_DURATION = 0.5e-3
 FAT_SHIFT_PPM = -3.4
 #: Quadratic RF spoiling phase increment (degrees).
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the partition axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one partition.
 SPOILING_CYCLES = 4.0
 #: Pacing of one three-plane navigator (s), and the most one recovery
 #: carries: each takes a little longitudinal magnetisation from the volume
@@ -208,6 +208,7 @@ def mprage_stack_of_stars3d(
         oversampling=readout_oversampling,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=fov_z / n_z,
     )
     spacing = ro.duration
 

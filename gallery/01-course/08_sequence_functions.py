@@ -225,7 +225,7 @@ def radial_mprage(
     gy = pp.scale_grad(gx, 0.0)
     gy.channel = "y"
     gz_spoil = pp.scale_grad(
-        pp.make_crusher(SPOILING_CYCLES, fov / n, "z", system=system)[0], -1.0
+        pp.make_crusher(SPOILING_CYCLES, fov_z / n_z, "z", system=system)[0], -1.0
     )
     rf_block = pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
     esp = (

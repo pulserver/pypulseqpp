@@ -586,6 +586,9 @@ def _lobe(system: pp.Opts, area: float, duration: float, ramp: float):
     """
     if abs(area) < 1e-12:
         return None
+    # The windows are sums and differences of raster spans; rounding removes
+    # the floating-point residue that would leave a triangle short of its ramps.
+    duration = pp.round_to_raster(duration, system.grad_raster_time)
     return pp.make_trapezoid(
         channel="z", area=area, duration=duration, rise_time=ramp, system=system
     )

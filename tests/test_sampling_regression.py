@@ -141,8 +141,10 @@ def _plain(value):
         return value.tolist()
     if isinstance(value, set):
         return sorted(_plain(item) for item in value)
-    if isinstance(value, (list, tuple)):
-        return type(value)(_plain(item) for item in value)
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_plain(item) for item in value)
     if isinstance(value, np.integer):
         return int(value)
     return value

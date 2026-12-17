@@ -83,6 +83,7 @@ readout = sequences.RadialStackReadout(
     matrix_z=N_Z,
     oversampling=2.0,
     spoiling_cycles=4.0,
+    voxel_size_m=FOV_Z / N_Z,
 )
 
 # %%
@@ -210,6 +211,7 @@ def radial_mprage(
         matrix_z=n_z,
         oversampling=2.0,
         spoiling_cycles=4.0,
+        voxel_size_m=fov_z / n_z,
     )
 
     n_nyquist = math.ceil(np.pi / 2 * n)
@@ -359,7 +361,7 @@ print("same in-plane waveforms over the first shot:", same_blocks)
 #    Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
 #    sequence modules: InversionPreparation (crusher voxel = smallest voxel
 #    side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
-#    RadialStackReadout (2x oversampling, spoiling_cycles=4). Play the
+#    RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
 #    readout's blocks[1:] per spoke with gz_enc scaled to the partition,
 #    the ADC dropped from dummies, LIN on the ADC block and the spoke's
 #    rotation on every in-plane block; place TI and the recovery from the

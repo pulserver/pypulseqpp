@@ -882,8 +882,8 @@ class _SpiralReadout(NonCartesianReadout):
             transition_radius=transition_radius,
             transition_speed=transition_speed,
             num_points=n_points,
-            bandwidth_hz_px=readout_bandwidth_hz,
-            oversamp=oversampling,
+            readout_bandwidth_hz=readout_bandwidth_hz,
+            oversampling=oversampling,
             derate=derate,
         )
         super().init_module(system, rf, gz, gz_reph, trajectory=trajectory, **kwargs)
@@ -1064,8 +1064,8 @@ class _RosetteReadout(NonCartesianReadout):
             petals=petals,
             angular_frequency_ratio=angular_frequency_ratio,
             echo_spacing_s=echo_spacing_s,
-            bandwidth_hz_px=readout_bandwidth_hz,
-            oversamp=oversampling,
+            readout_bandwidth_hz=readout_bandwidth_hz,
+            oversampling=oversampling,
             derate=derate,
         )
         super().init_module(system, rf, gz, gz_reph, trajectory=trajectory, **kwargs)

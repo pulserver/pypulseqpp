@@ -4,7 +4,16 @@ from __future__ import annotations
 
 __all__ = ["calc_absolute_offsets"]
 
+from typing import NamedTuple
+
 from ._opts import Opts as _Opts
+
+
+class AbsoluteOffsets(NamedTuple):
+    """Result of :func:`calc_absolute_offsets`: frequency (Hz) and phase (rad)."""
+
+    freq_offset: float
+    phase_offset: float
 
 
 def _hz_per_ppm(system) -> float:
@@ -12,7 +21,7 @@ def _hz_per_ppm(system) -> float:
     return 1e-6 * float(system.gamma) * float(system.B0)
 
 
-def calc_absolute_offsets(event, *, system=None) -> tuple[float, float]:
+def calc_absolute_offsets(event, *, system=None) -> AbsoluteOffsets:
     """Return an RF or ADC event's frequency and phase offsets with its ppm offsets resolved.
 
     Parameters
@@ -54,4 +63,4 @@ def calc_absolute_offsets(event, *, system=None) -> tuple[float, float]:
     phase_offset = float(getattr(event, "phase_offset", 0.0) or 0.0)
     freq_ppm = float(getattr(event, "freq_ppm", 0.0) or 0.0)
     phase_ppm = float(getattr(event, "phase_ppm", 0.0) or 0.0)
-    return freq_offset + freq_ppm * f, phase_offset + phase_ppm * f
+    return AbsoluteOffsets(freq_offset + freq_ppm * f, phase_offset + phase_ppm * f)

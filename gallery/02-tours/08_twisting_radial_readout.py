@@ -218,7 +218,7 @@ spiral = sequences.Spiral(
     FOV,
     MATRIX,
     design_interleaves=INTERLEAVES,
-    bandwidth_hz_px=250e3,
+    readout_bandwidth_hz=250e3,
 )
 for name, shape in (("twisting radial", interleaf), ("spiral", spiral)):
     print(

@@ -210,9 +210,9 @@ print(f"{len(angles)} spokes for a {MATRIX} matrix")
 # to suppress. The balanced in-plane spoke has zero net moment;
 # a separate, unrotated spoiler on the logical z axis supplies the
 # same residual moment in every repetition. Here it induces four
-# phase cycles across a distance equal to the in-plane pixel size. Design
+# phase cycles across the slice thickness. Design
 # that gradient with :func:`~pypulseqpp.make_crusher`.
-gz_spoil = pp.make_crusher(SPOILING_CYCLES, FOV / MATRIX, "z", system=system)[0]
+gz_spoil = pp.make_crusher(SPOILING_CYCLES, THICKNESS, "z", system=system)[0]
 
 np.testing.assert_allclose(np.trapezoid(gx.waveform, gx.tt), 0, atol=1e-3 / FOV)
 np.testing.assert_allclose(gy.waveform, 0)
@@ -260,7 +260,7 @@ if not ok:
 print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
 # The third block of every repetition is the same unrotated spoiler.
 np.testing.assert_array_equal(np.asarray(seq.block_rotations())[2::4], 0)
-np.testing.assert_allclose(gz_spoil.area, SPOILING_CYCLES * MATRIX / FOV)
+np.testing.assert_allclose(gz_spoil.area, SPOILING_CYCLES / THICKNESS)
 seq.paper_plot(tr=n_dummy + 1)
 
 # %%
@@ -293,6 +293,7 @@ readout = sequences.RadialReadout2D(
     oversampling=OVERSAMPLING,
     readout_bandwidth_hz=READOUT_BANDWIDTH,
     spoiling_cycles=SPOILING_CYCLES,
+    voxel_size_m=THICKNESS,
 )
 print(
     "spoke    ",
@@ -327,6 +328,6 @@ print(
 #    slice rephaser in the spoke block ending before the climb to the
 #    plateau, the ADC on the plateau. A zero copy of the spoke on y and one
 #    make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
-#    4-cycle z spoiler from make_crusher in its own block, RF spoiling at
+#    4-cycle z spoiler across the slice thickness in its own block, RF spoiling at
 #    117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
 #    Compare with RadialReadout2D and gre_radial2D_sequence.

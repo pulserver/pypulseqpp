@@ -95,8 +95,9 @@ RF_SPOILING_INCREMENT_DEG = 117.0
 #
 # Adiabatic inversion is less sensitive to B1 amplitude variations than
 # a nominal 180° hard pulse when the adiabatic condition is satisfied. :func:`~pypulseqpp.make_adiabatic_pulse` designs
-# a 10 ms hyperbolic secant, sweeping 40 kHz. The crusher after it is the
-# spoiler of lesson 5, 4 cycles across the smallest voxel side, along z.
+# a 10 ms hyperbolic secant, sweeping 40 kHz. The crusher after it is a
+# 4-cycle inversion crusher, designed for the smallest voxel side and
+# played on z. The readout spoiler below instead uses the partition thickness.
 rf_inv = pp.make_adiabatic_pulse(
     pulse_type="hypsec",
     duration=10e-3,
@@ -249,13 +250,16 @@ gz_enc = pp.make_arbitrary_grad(
 )
 
 # %%
-# The zero-amplitude y gradient follows the shipped radial template convention. The spoiler stays on z, never rotated; its sign matches the
+# The zero-amplitude y gradient follows the shipped radial template
+# convention. The spoiler stays on z, never rotated, and induces four
+# phase cycles across one partition thickness. Its sign matches the
 # rewinder at the largest :math:`k_z`, so the strongest switch of the scan,
 # rewinder into spoiler of opposite sign, falls on the first partition.
 gy = pp.scale_grad(gx, 0.0)
 gy.channel = "y"
 gz_spoil = pp.scale_grad(
-    pp.make_crusher(SPOILING_CYCLES, FOV / MATRIX, "z", system=system)[0], -1.0
+    pp.make_crusher(SPOILING_CYCLES, FOV_Z / PARTITIONS, "z", system=system)[0],
+    -1.0,
 )
 
 # Net area of each in-plane spoke is zero, independent of its rotation.
@@ -366,7 +370,7 @@ print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 # the spoiler is the third block of every gradient-echo repetition.
 rotation_ids = np.asarray(seq.block_rotations()).reshape(len(played), -1)
 np.testing.assert_array_equal(rotation_ids[:, 5:-1:3], 0)
-np.testing.assert_allclose(gz_spoil.area, -SPOILING_CYCLES * MATRIX / FOV)
+np.testing.assert_allclose(gz_spoil.area, -SPOILING_CYCLES * PARTITIONS / FOV_Z)
 
 # %%
 # One inversion period: the inversion, the wait, the train and the recovery.
@@ -453,14 +457,19 @@ np.testing.assert_allclose(seq.duration()[0], shipped.duration()[0], atol=raster
 #
 # `blochsim <https://pulserver.github.io/blochsim/latest/>`_ simulates the
 # signal evolution of three idealised tissues during one inversion-recovery
-# train from equilibrium. The MPnRAGE model uses ideal inversion and spoiled
+# train from equilibrium. The MPRAGE model with every shot sampled uses ideal inversion and spoiled
 # excitation, samples at excitation and omits T2* decay and inter-train
 # recovery; this is not a full steady-state simulation of the ADC signal.
-from blochsim.simulators import MPnRAGESimulator
+from blochsim.simulators import MPRAGESimulator
 
 TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-train = MPnRAGESimulator(
-    nshots=len(spokes), flip=FLIP_ANGLE_DEG, TR=1e3 * esp, TI=1e3 * TI
+train = MPRAGESimulator(
+    nshots=len(spokes),
+    flip=FLIP_ANGLE_DEG,
+    TR=1e3 * esp,
+    TI=1e3 * TI,
+    reference=0,
+    sampled="all",
 )
 signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
 
@@ -516,10 +525,12 @@ plt.show()
 #    balanced spoke, a z partition lobe at 90 % slew ending before the climb
 #    to the plateau and its rewinder after it, one raster clear of the ADC,
 #    sampled on the gradient raster centres and rescaled to the lobe area,
-#    scaled per partition; a negated 4-cycle z spoiler. All ceil(pi/2 N)
+#    scaled per partition; a negated 4-cycle z spoiler across the
+#    partition thickness. All ceil(pi/2 N)
 #    spokes per inversion in make_loop_order golden order, each partition
 #    turned by a further golden fraction of a half turn, rotations made
 #    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
 #    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
 #    117 degree RF spoiling across the scan. Compare with the shipped
-#    function; simulate the train with blochsim's MPnRAGESimulator.
+#    function; simulate the train with blochsim's MPRAGESimulator,
+#    every spoke sampled (sampled="all", reference=0).
