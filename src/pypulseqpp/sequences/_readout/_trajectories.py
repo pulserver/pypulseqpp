@@ -757,12 +757,14 @@ class Arbitrary(NonCartesianGradient):
 class Radial(NonCartesianGradient):
     """Full radial spoke on ``ro_axis`` with a prewinder and a rewinder.
 
-    The readout is a constant-amplitude plateau from ``-kmax`` to ``+kmax``
-    lasting ``round(matrix * oversampling)`` dwells of ``1 / readout_bandwidth_hz``
-    on the ADC raster (at least one raster step), or longer where
-    ``system.max_grad`` requires, ceiled to the gradient raster. The prewinder
-    and the rewinder each have area ``-kmax``, from and back to zero gradient
-    amplitude.
+    The readout is a constant-amplitude plateau with a requested dwell of
+    ``1 / readout_bandwidth_hz``, rounded to the ADC raster. The nominal sample
+    count, ``matrix * oversampling``, is rounded up to a multiple of
+    ``system.adc_samples_divisor`` if necessary, so the acquired spacing does not
+    exceed its target. When extra samples are needed, the plateau amplitude
+    and the prewinder and rewinder areas account for ADC dead time and raster
+    padding, placing the ADC window exactly between ``-kmax`` and ``+kmax``.
+    The imaging matrix and field of view are unchanged.
     """
 
     def __init__(
@@ -781,12 +783,38 @@ class Radial(NonCartesianGradient):
             system = pp.apply_system_derates(system)
         raster = system.grad_raster_time
         kmax = n / (2.0 * fov_m)
-        n_adc = max(2, round(n * oversampling))
-        target_duration = n_adc * _raster_dwell(system, readout_bandwidth_hz)
-        read_duration = pp.ceil_to_raster(
-            max(target_duration, 2.0 * kmax / system.max_grad), raster
-        )
-        amplitude = 2.0 * kmax / read_duration
+        nominal = max(2, round(n * oversampling))
+        divisor = int(getattr(system, "adc_samples_divisor", 0) or 1)
+        n_adc = math.ceil(max(2, n * float(oversampling)) / divisor - 1e-12) * divisor
+        dwell = _raster_dwell(system, readout_bandwidth_hz)
+        if n_adc == nominal:
+            target_duration = n_adc * dwell
+            read_duration = pp.ceil_to_raster(
+                max(target_duration, 2.0 * kmax / system.max_grad), raster
+            )
+            amplitude = 2.0 * kmax / read_duration
+            adc = _make_adc(system, n_adc, read_duration)
+            pre_area = rew_area = -kmax
+        else:
+            # Cover the original k-space diameter with the rounded-up sample
+            # count. Dead time and gradient raster padding remain outside the
+            # acquisition window but contribute to the gradient moment.
+            dwell = max(
+                dwell,
+                pp.ceil_to_raster(
+                    2.0 * kmax / (n_adc * system.max_grad), system.adc_raster_time
+                ),
+            )
+            adc = pp.make_adc(
+                num_samples=n_adc,
+                dwell=dwell,
+                delay=system.adc_dead_time,
+                system=system,
+            )
+            read_duration = pp.ceil_to_raster(pp.calc_duration(adc), raster)
+            amplitude = 2.0 * kmax / (n_adc * dwell)
+            pre_area = -kmax - amplitude * adc.delay
+            rew_area = -pre_area - amplitude * read_duration
         grad = pp.make_extended_trapezoid(
             channel=ro_axis,
             times=np.array([0.0, read_duration]),
@@ -794,20 +822,19 @@ class Radial(NonCartesianGradient):
             system=system,
         )
         pre, _, _ = pp.make_extended_trapezoid_area(
-            area=-kmax,
+            area=pre_area,
             channel=ro_axis,
             grad_start=0.0,
             grad_end=amplitude,
             system=system,
         )
         rew, _, _ = pp.make_extended_trapezoid_area(
-            area=-kmax,
+            area=rew_area,
             channel=ro_axis,
             grad_start=amplitude,
             grad_end=0.0,
             system=system,
         )
-        adc = _make_adc(system, n_adc, read_duration)
         trajectory = pp.calc_radial_trajectory(fov_m, n, num_points=n_adc)
         super().__init__(
             system=system,

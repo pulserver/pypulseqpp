@@ -135,6 +135,44 @@ def test_a_radial_spoke_spans_the_diameter_in_matrix_steps(rasters):
     assert np.allclose(np.diff(k), 1.0 / FOV, rtol=1e-3)
 
 
+@pytest.mark.parametrize("dead_time", [0.0, 10e-6])
+@pytest.mark.parametrize("matrix,oversampling,count", [(31, 1.0, 32), (32, 1.01, 36)])
+def test_radial_rounds_up_the_adc_count_without_changing_the_spoke(
+    dead_time, matrix, oversampling, count
+):
+    divisor = 4
+    system = pp.Opts(
+        max_grad=40,
+        grad_unit="mT/m",
+        max_slew=150,
+        slew_unit="T/m/s",
+        adc_samples_divisor=divisor,
+        adc_dead_time=dead_time,
+        **RASTERS["siemens"],
+    )
+    arm = Radial(
+        system, FOV, matrix, readout_bandwidth_hz=250e3, oversampling=oversampling
+    )
+    assert arm.n_samples == count
+
+    # Compare against the actual played gradients and ADC timestamps, not the
+    # design polyline. Sample bin edges span the requested k-space diameter.
+    seq = pp.Sequence(arm.system)
+    seq.add_block(*arm.prewinders)
+    seq.add_block(*arm.gradients, arm.adc)
+    seq.add_block(*arm.rewinders)
+    ok, errors = seq.check_timing()
+    assert ok, errors
+    k = np.asarray(seq.calculate_kspace()[0])[0]
+    expected_step = matrix / (FOV * arm.n_samples)
+    expected = (np.arange(arm.n_samples) + 0.5 - arm.n_samples / 2) * expected_step
+    np.testing.assert_allclose(k, expected, rtol=0, atol=1e-3 / FOV)
+    assert _largest_step(k[:, None]) <= 1 / (FOV * oversampling) * (1 + 1e-3)
+    np.testing.assert_allclose(arm.adc_trajectory()[:, 0], k, atol=1e-6)
+    total_area = sum(g.area for g in (*arm.prewinders, *arm.gradients, *arm.rewinders))
+    assert abs(total_area) < 1e-3 / FOV
+
+
 NONCARTESIAN = [
     name
     for name in sequences.ZOO
