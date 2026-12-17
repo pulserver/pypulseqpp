@@ -101,10 +101,12 @@ _UNWRAPPED = {"SigpyPulseOpts"}
 #: ``make_sigpy_pulse`` is upstream's spelling of :func:`make_slr_pulse` and
 #: ``SigpyPulseOpts`` its argument bundle, which has nothing here to
 #: configure; ``calc_SAR`` is upstream's placeholder that raises a
-#: deprecation error.
+#: deprecation error; ``calc_ramp`` raises on any join that needs an
+#: intermediate point, a problem :func:`traj_to_grad` solves.
 _UNADVERTISED = {
     "SigpyPulseOpts",
     "calc_SAR",
+    "calc_ramp",
     "check_timing",
     "eps",
     "make_sigpy_pulse",

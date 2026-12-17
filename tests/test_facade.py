@@ -264,6 +264,17 @@ def test_the_timing_report_is_reachable_but_read_through_sequence(name):
     assert name not in pp.__all__
 
 
+def test_calc_ramp_is_reachable_but_not_advertised_since_it_fails_on_real_joins():
+    system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
+    k_start = np.zeros((3, 2))
+    k_end = np.array([[200.0, 201.0], [50.0, 50.0], [0.0, 0.0]])
+
+    assert callable(pp.calc_ramp)
+    assert "calc_ramp" not in pp.__all__
+    with pytest.raises(ValueError):
+        pp.calc_ramp(k_start, k_end, system=system)
+
+
 def test_what_is_advertised_is_what_a_sequence_is_written_in():
     for name in pp.__all__:
         assert hasattr(pp, name), name

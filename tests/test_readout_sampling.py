@@ -189,3 +189,76 @@ def test_the_z_spoiler_winds_its_cycles_across_one_slice_or_partition(name):
             cycles.add(round(abs(float(block.gz.area)) * voxel, 6))
 
     assert module.SPOILING_CYCLES in cycles
+
+
+def _excitation_phase_offsets(seq):
+    """Receiver phase less the excitation's phase at its centre, per readout (rad)."""
+    rf, offsets = None, []
+    for index in range(1, len(seq.block_events) + 1):
+        block = seq.get_block(index)
+        if block.rf is not None and block.rf.use == "excitation":
+            rf = block.rf
+        if block.adc is not None and rf is not None:
+            at_centre = rf.phase_offset + 2 * np.pi * rf.freq_offset * rf.center
+            offsets.append(np.angle(np.exp(1j * (block.adc.phase_offset - at_centre))))
+    return np.array(offsets)
+
+
+@pytest.mark.parametrize("rasters", ["siemens", "ge"])
+@pytest.mark.parametrize("name", NONCARTESIAN)
+def test_the_receiver_follows_the_excitation_phase_of_every_shot(name, rasters):
+    seq = getattr(sequences, name)(_system(rasters), **SMALL[name])
+
+    assert np.ptp(_excitation_phase_offsets(seq)) < 1e-9
+
+
+@pytest.mark.parametrize("rasters", ["siemens", "ge"])
+@pytest.mark.parametrize("name", NONCARTESIAN)
+def test_played_gradients_are_continuous_and_within_the_slew_limit(name, rasters):
+    system = _system(rasters)
+    seq = getattr(sequences, name)(system, **SMALL[name])
+
+    for wave in seq.waveforms_and_times()[0][:3]:
+        times, amplitudes = np.asarray(wave[0]), np.asarray(wave[1])
+        spans, steps = np.diff(times), np.diff(amplitudes)
+        timed = spans > 1e-12
+        assert np.all(np.abs(steps[~timed]) < 1e-6 * system.max_grad)
+        assert np.max(np.abs(steps[timed] / spans[timed])) <= system.max_slew * (
+            1 + 1e-6
+        )
+
+
+@pytest.mark.parametrize("rasters", ["siemens", "ge"])
+@pytest.mark.parametrize("name", NONCARTESIAN)
+def test_the_first_readout_crosses_the_centre_within_a_dwell_of_te(name, rasters):
+    seq = getattr(sequences, name)(_system(rasters), **SMALL[name])
+    k, _, excitations, _, t = seq.calculate_kspace()
+    k, t, excitations = np.asarray(k), np.asarray(t), np.asarray(excitations)
+    dwell = np.min(np.diff(t))
+    breaks = np.flatnonzero(np.diff(t) > 1.5 * dwell)
+    first = slice(0, breaks[0] + 1 if breaks.size else t.size)
+    excited = excitations[excitations < t[0]].max()
+
+    crossing = t[first][np.argmin(np.linalg.norm(k[:2, first], axis=0))]
+    te = float(np.atleast_1d(seq.get_definition("TE"))[0])
+
+    assert abs(crossing - excited - te) <= dwell
+
+
+STACKS = [name for name in NONCARTESIAN if "3D" in name]
+
+
+@pytest.mark.parametrize("name", STACKS)
+def test_a_stack_reads_each_partition_on_its_own_kz_and_holds_it_over_the_readout(
+    name,
+):
+    seq = getattr(sequences, name)(_system("ge"), **SMALL[name])
+    fov_z = float(seq.get_definition("FOV")[2])
+    n_z = int(seq.get_definition("Matrix")[2])
+    k, _, _, _, t = seq.calculate_kspace()
+    kz, t = np.asarray(k)[2], np.asarray(t)
+    readouts = np.split(kz, np.flatnonzero(np.diff(t) > 1.5 * np.min(np.diff(t))) + 1)
+
+    levels = np.array([readout[0] for readout in readouts]) * fov_z
+    assert all(np.ptp(readout) * fov_z < 1e-6 for readout in readouts)
+    assert np.allclose(np.unique(np.round(levels, 6)), np.arange(n_z) - n_z // 2)
