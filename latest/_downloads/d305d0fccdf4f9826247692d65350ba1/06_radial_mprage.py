@@ -369,11 +369,16 @@ seq.paper_plot(time_range=(start, start + 3 * esp))
 # longitudinal magnetisation of three tissues after an inversion from
 # equilibrium, read by a spoiled gradient echo at every spoke: the signal of
 # each spoke along the train.
-from blochsim.simulators import MPnRAGESimulator
+from blochsim.simulators import MPRAGESimulator
 
 TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-train = MPnRAGESimulator(
-    nshots=len(spokes), flip=FLIP_ANGLE_DEG, TR=1e3 * esp, TI=1e3 * TI
+train = MPRAGESimulator(
+    nshots=len(spokes),
+    flip=FLIP_ANGLE_DEG,
+    TR=1e3 * esp,
+    TI=1e3 * TI,
+    reference=0,
+    sampled="all",
 )
 signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
 
@@ -482,4 +487,5 @@ print("same gradient waveforms over the first acquired shot:", same)
 #    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
 #    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
 #    117 degree RF spoiling across the scan. Compare with the shipped
-#    function; simulate the train with blochsim's MPnRAGESimulator.
+#    function; simulate the train with blochsim's MPRAGESimulator,
+#    every spoke sampled (sampled="all", reference=0).

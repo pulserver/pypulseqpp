@@ -578,15 +578,20 @@ longitudinal magnetisation of three tissues after an inversion from
 equilibrium, read by a spoiled gradient echo at every spoke: the signal of
 each spoke along the train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 372-404
+.. GENERATED FROM PYTHON SOURCE LINES 372-409
 
 .. code-block:: Python
 
-    from blochsim.simulators import MPnRAGESimulator
+    from blochsim.simulators import MPRAGESimulator
 
     TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-    train = MPnRAGESimulator(
-        nshots=len(spokes), flip=FLIP_ANGLE_DEG, TR=1e3 * esp, TI=1e3 * TI
+    train = MPRAGESimulator(
+        nshots=len(spokes),
+        flip=FLIP_ANGLE_DEG,
+        TR=1e3 * esp,
+        TI=1e3 * TI,
+        reference=0,
+        sampled="all",
     )
     signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
 
@@ -603,7 +608,7 @@ each spoke along the train.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 405-416
+.. GENERATED FROM PYTHON SOURCE LINES 410-421
 
 A Cartesian MPRAGE puts the centre of k-space in the middle of the train,
 and that single moment fixes the contrast of the image. Here every spoke
@@ -617,7 +622,7 @@ reconstruction recovers.
 The labels tell the reconstruction which partition and which spoke each
 readout is:
 
-.. GENERATED FROM PYTHON SOURCE LINES 416-421
+.. GENERATED FROM PYTHON SOURCE LINES 421-426
 
 .. code-block:: Python
 
@@ -641,7 +646,7 @@ readout is:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 422-429
+.. GENERATED FROM PYTHON SOURCE LINES 427-434
 
 Shipped sequence
 ----------------
@@ -651,7 +656,7 @@ Your scan is the shipped
 protocol; it reads the same readouts with the same counters, over the same
 time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 429-460
+.. GENERATED FROM PYTHON SOURCE LINES 434-465
 
 .. code-block:: Python
 
@@ -701,7 +706,7 @@ time:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-486
+.. GENERATED FROM PYTHON SOURCE LINES 466-492
 
 The function also offers a non-selective or a water-selective excitation,
 undersampling along both axes, and navigators in the recovery. In lesson 9
@@ -727,12 +732,13 @@ What this lesson built, stated the way you would ask an agent for it:
    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
    117 degree RF spoiling across the scan. Compare with the shipped
-   function; simulate the train with blochsim's MPnRAGESimulator.
+   function; simulate the train with blochsim's MPRAGESimulator,
+   every spoke sampled (sampled="all", reference=0).
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.098 seconds)
+   **Total running time of the script:** (0 minutes 4.175 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_06_radial_mprage.py:
