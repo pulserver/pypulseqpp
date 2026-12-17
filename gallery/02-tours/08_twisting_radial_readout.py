@@ -88,11 +88,11 @@ def twirl_interleaf(
     """Solve one twisting radial interleaf and fill it with samples."""
     path = twirl_path(fov, matrix, interleaves)
     probe = sequences.Arbitrary(
-        system, path, matrix=2, bandwidth_hz_px=readout_bandwidth_hz
+        system, path, matrix=2, readout_bandwidth_hz=readout_bandwidth_hz
     )
     samples = int(probe.read_duration * readout_bandwidth_hz)
     return sequences.Arbitrary(
-        system, path, matrix=samples, bandwidth_hz_px=readout_bandwidth_hz
+        system, path, matrix=samples, readout_bandwidth_hz=readout_bandwidth_hz
     )
 
 

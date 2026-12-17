@@ -721,8 +721,8 @@ def test_a_bandwidth_limited_spiral_slows_only_the_stretch_that_would_outrun_its
 
     system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
     fov, bandwidth = 0.22, 125e3
-    fast = Spiral(system, fov, 220, 16, bandwidth_hz_px=2e6)
-    slow = Spiral(system, fov, 220, 16, bandwidth_hz_px=bandwidth)
+    fast = Spiral(system, fov, 220, 16, readout_bandwidth_hz=2e6)
+    slow = Spiral(system, fov, 220, 16, readout_bandwidth_hz=bandwidth)
     cap = bandwidth / fov
     speed = np.linalg.norm(np.stack([g.waveform for g in fast.gradients]), axis=0)
     played = np.linalg.norm(np.stack([g.waveform for g in slow.gradients]), axis=0)
@@ -738,5 +738,5 @@ def test_a_bandwidth_limited_rosette_keeps_the_requested_dwell():
     import pypulseqpp.sequences as design
 
     system = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s")
-    rosette = design.Rosette(system, fov=0.22, matrix=128, bandwidth_hz_px=100e3)
+    rosette = design.Rosette(system, fov=0.22, matrix=128, readout_bandwidth_hz=100e3)
     assert rosette.adc.dwell == pytest.approx(10e-6, rel=1e-6)

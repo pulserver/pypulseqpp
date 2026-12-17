@@ -77,9 +77,27 @@ ARMS = {
 def test_adjacent_acquired_samples_are_within_one_over_fov(name, rasters):
     make, fov = ARMS[name]
 
-    k = _acquired(make(_system(rasters)))
+    k = make(_system(rasters)).adc_trajectory()
 
     assert _largest_step(k) <= 1.0 / fov * (1 + 1e-3)
+
+
+@pytest.mark.parametrize("rasters", RASTERS)
+@pytest.mark.parametrize("name", ARMS)
+def test_adc_trajectory_is_the_k_space_the_prewinder_and_readout_play(name, rasters):
+    arm = ARMS[name][0](_system(rasters))
+
+    assert np.allclose(arm.adc_trajectory(), _acquired(arm), atol=1e-6)
+
+
+def test_adc_trajectory_turns_with_the_interleaf():
+    arm = sequences.Spiral(pp.Opts(), FOV, MATRIX, 16)
+    angle = 0.7
+    turn = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+
+    turned = arm.rotated(angle).adc_trajectory()
+
+    assert np.allclose(turned, arm.adc_trajectory() @ turn.T, atol=1e-3)
 
 
 @pytest.mark.parametrize("rasters", RASTERS)
@@ -88,7 +106,7 @@ def test_an_arbitrary_spiral_path_is_sampled_to_its_end(rasters):
     system = _system(rasters)
     arm = sequences.Arbitrary(system, path, matrix=MATRIX)
 
-    k = _acquired(arm)
+    k = arm.adc_trajectory()
 
     # The sample count is a multiple of the ADC divisor, so the last few
     # dwells of the arm may stay unsampled.
@@ -102,7 +120,7 @@ def test_an_arbitrary_spoke_takes_one_sample_per_matrix_point(rasters):
     spoke = np.column_stack([np.linspace(-kmax, kmax, MATRIX), np.zeros(MATRIX)])
 
     arm = sequences.Arbitrary(_system(rasters), spoke, matrix=MATRIX)
-    k = _acquired(arm)
+    k = arm.adc_trajectory()
 
     assert arm.n_samples == MATRIX
     assert _largest_step(k) <= 1.0 / FOV * (1 + 1e-3)
@@ -112,7 +130,7 @@ def test_an_arbitrary_spoke_takes_one_sample_per_matrix_point(rasters):
 def test_a_radial_spoke_spans_the_diameter_in_matrix_steps(rasters):
     arm = Radial(_system(rasters), FOV, MATRIX)
 
-    k = _acquired(arm)[:, 0]
+    k = arm.adc_trajectory()[:, 0]
 
     assert np.allclose(np.diff(k), 1.0 / FOV, rtol=1e-3)
 

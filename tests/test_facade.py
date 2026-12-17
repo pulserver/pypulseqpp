@@ -1066,3 +1066,43 @@ def test_a_large_binary_file_holds_the_bytes_the_serializer_returns(tmp_path):
     assert (
         _ext.binary_signature((tmp_path / "unsigned.bseq").read_bytes())["type"] == ""
     )
+
+
+def test_every_upstream_name_is_either_advertised_or_withheld_by_decision():
+    """A name upstream adds fails here until it joins __all__ or _UNADVERTISED."""
+    upstream_names = {
+        name
+        for name in dir(upstream)
+        if not name.startswith("_")
+        and name not in pp._EXCLUDED
+        and not inspect.ismodule(getattr(upstream, name))
+    }
+
+    undecided = upstream_names - set(pp.__all__) - pp._UNADVERTISED
+
+    assert not undecided
+
+
+def test_no_name_is_advertised_twice():
+    assert len(pp.__all__) == len(set(pp.__all__))
+
+
+def test_tuple_results_name_their_fields():
+    system = pp.Opts()
+    timing = pp.calc_adc_timing(
+        256,
+        bandwidth=250e3,
+        grad_raster_time=system.grad_raster_time,
+        adc_raster_time=system.adc_raster_time,
+    )
+    gradient = pp.traj_to_grad(np.linspace(0.0, 100.0, 20), time_optimal=False)
+    crusher = pp.make_crusher(4, 5e-3, "z")
+    views = pp.make_cartesian_axis_sampling(64, acceleration=2, n_acs=8)
+    offsets = pp.calc_absolute_offsets(pp.make_adc(10, duration=1e-3))
+
+    assert timing.duration == pytest.approx(256 * timing.dwell)
+    assert gradient.g.shape == gradient.slew.shape
+    assert crusher.grad.channel == "z"
+    assert crusher.times[-1] == pytest.approx(crusher.grad.shape_dur)
+    assert set(views.calibration) <= set(range(64))
+    assert offsets == (offsets.freq_offset, offsets.phase_offset)
