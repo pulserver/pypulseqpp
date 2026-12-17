@@ -546,7 +546,7 @@ What this Tour built, stated as a request to an agent:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.376 seconds)
+   **Total running time of the script:** (0 minutes 1.719 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_02_slice_selective_excitation.py:

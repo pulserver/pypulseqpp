@@ -252,7 +252,7 @@ follows the links from the first file, and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.229 seconds)
+   **Total running time of the script:** (0 minutes 0.284 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_14_acoustics_and_chains.py:
