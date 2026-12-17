@@ -116,9 +116,11 @@ print(
 #
 # Each shot comprises excitation, prephasing gradients and a train of
 # alternating readouts. Its initial phase-encode prewinder sets the first ky
-# line. Each subsequent blip occurs during the rise of the readout gradient,
-# before the ADC starts. The rise duration accommodates the largest blip in
-# the shot-count sweep, keeping echo spacing fixed.
+# line. Design the prewinder for the largest required area once, then scale
+# its amplitude for each shot while retaining its timing. Each subsequent
+# blip occurs during the rise of the readout gradient, before the ADC starts.
+# The rise duration accommodates the largest blip in the shot-count sweep,
+# keeping echo spacing fixed.
 
 
 def segmented(shots, lines=MATRIX):
@@ -129,17 +131,20 @@ def segmented(shots, lines=MATRIX):
     readouts = (gx, pp.scale_grad(gx, -1.0))
     if pp.calc_duration(step) > gx.rise_time:
         raise RuntimeError("The blip extends into the ADC interval")
+    gy_pre = pp.make_trapezoid(
+        channel="y", area=-lines / (2 * FOV), duration=5e-4, system=system
+    )
+    played = (
+        pp.calc_duration(rf, gz)
+        + pp.calc_duration(gx_pre, gy_pre, gz_reph)
+        + train * pp.calc_duration(gx)
+    )
+    wait_tr = pp.make_delay(
+        pp.round_to_raster(REPETITION_TIME - played, system.block_duration_raster)
+    )
     for shot in range(shots):
-        start = pp.make_trapezoid(
-            channel="y", area=(-lines / 2 + shot) / FOV, duration=5e-4, system=system
-        )
-        played = (
-            pp.calc_duration(rf, gz)
-            + pp.calc_duration(gx_pre, start, gz_reph)
-            + train * pp.calc_duration(gx)
-        )
         seq.add_block(rf, gz)
-        seq.add_block(gx_pre, start, gz_reph)
+        seq.add_block(gx_pre, pp.scale_grad(gy_pre, 1 - 2 * shot / lines), gz_reph)
         for echo in range(train):
             readout = readouts[echo % 2]
             # The blip advances k-space before every echo but the first, and
@@ -149,13 +154,7 @@ def segmented(shots, lines=MATRIX):
                 seq.add_block(readout, adc)
             else:
                 seq.add_block(readout, step, adc)
-        seq.add_block(
-            pp.make_delay(
-                pp.round_to_raster(
-                    REPETITION_TIME - played, system.block_duration_raster
-                )
-            )
-        )
+        seq.add_block(wait_tr)
     return seq
 
 
