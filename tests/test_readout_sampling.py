@@ -170,3 +170,22 @@ def test_shipped_noncartesian_readouts_sample_within_one_over_fov(name, rasters)
     steps = np.linalg.norm(np.diff(k, axis=1), axis=0)[within]
 
     assert np.max(steps) <= 1.0 / fov * (1 + 1e-3)
+
+
+SPOILED = [name for name in NONCARTESIAN if not name.startswith("se_")]
+
+
+@pytest.mark.parametrize("name", SPOILED)
+def test_the_z_spoiler_winds_its_cycles_across_one_slice_or_partition(name):
+    module = getattr(sequences, name)
+    seq = module(**SMALL[name])
+    voxel = float(seq.get_definition("FOV")[2]) / float(seq.get_definition("Matrix")[2])
+
+    cycles = set()
+    for index in range(1, len(seq.block_events) + 1):
+        block = seq.get_block(index)
+        z_only = block.gz is not None and block.gx is None and block.gy is None
+        if z_only and block.rf is None and block.adc is None:
+            cycles.add(round(abs(float(block.gz.area)) * voxel, 6))
+
+    assert module.SPOILING_CYCLES in cycles

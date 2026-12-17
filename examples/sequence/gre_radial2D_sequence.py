@@ -18,8 +18,8 @@ PULSE_DURATION = 3e-3
 TIME_BW_PRODUCT = 4.0
 #: Quadratic RF spoiling phase increment (degrees), counted per slice.
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the slice axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one slice.
 SPOILING_CYCLES = 4.0
 
 
@@ -127,6 +127,7 @@ def gre_radial2d(
         oversampling=readout_oversampling,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=slice_thickness,
     )
     # A full spoke covers half a turn, which the Nyquist set divides evenly.
     n_nyquist = math.ceil(np.pi / 2 * n)

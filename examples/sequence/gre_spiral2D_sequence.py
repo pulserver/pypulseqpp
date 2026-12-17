@@ -20,8 +20,8 @@ PULSE_DURATION = 3e-3
 TIME_BW_PRODUCT = 4.0
 #: Quadratic RF spoiling phase increment (degrees), counted per slice.
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the slice axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one slice.
 SPOILING_CYCLES = 4.0
 #: Exponent of the normalised radius, for variable density.
 VARIABLE_DENSITY_POWER = 2.0
@@ -164,6 +164,7 @@ def gre_spiral2d(
         te=te,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=slice_thickness,
         **shaped,
     )
     # An interleaf covers a full turn, which the n_shots divide evenly.
