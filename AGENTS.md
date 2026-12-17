@@ -276,6 +276,16 @@ Settings a user does not prescribe are module constants; `MAX_GRAD` and
 Module-level helpers may stay in the script, but nothing may be imported from
 `examples/`.
 
+A sequence designs its events before the acquisition loop: every RF pulse,
+gradient and ADC event, and every module, once per physically distinct
+variant. The loop plays them: it scales gradient amplitudes (`scale_grad`),
+sets RF and ADC phase and frequency offsets, and adds delays, rotations and
+labels; it calls no `make_*` factory that designs an RF, gradient or ADC event
+and constructs no module, directly or through a helper. Course lessons and
+Tours follow the same rule; documentation figure generators and sweeps over
+distinct designs are exempt. `tests/test_events_once.py` holds every shipped
+sequence to it.
+
 Pulserver evaluates a shipped sequence on every console edit from a design
 of one repetition (one slice group, one frame, no dummies) and counts the
 scan from it, without designing the scan. Keep every shot of a prescan alike
