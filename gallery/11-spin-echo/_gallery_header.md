@@ -1,1 +1,1 @@
-One excitation and one refocusing pulse per repetition, acquired at the refocused echo.
+Spin-echo sequences with excitation and refocusing RF pulses and Cartesian, radial or spiral sampling.

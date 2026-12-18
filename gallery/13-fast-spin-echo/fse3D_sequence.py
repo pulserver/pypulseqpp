@@ -13,6 +13,11 @@ evolution onto the ``(k_y, k_z)`` plane and therefore determines the
 modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for
 T2- and proton-density-weighted structural imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Read one repetition on the sequence diagram.
@@ -81,7 +86,22 @@ def order_figure(seq, ny, nz):
 
 # sphinx_gallery_end_ignore
 
+import pypulseqpp as pp
 from pypulseqpp import sequences
+
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
 
 DIAGRAM = {
     "n_x": 64,
@@ -98,7 +118,7 @@ DIAGRAM = {
     "flip_modulation": "busse",
     "wave_amplitude": 0.0,
 }
-diagram = sequences.fse3D_sequence(**DIAGRAM)
+diagram = sequences.fse3D_sequence(system, **DIAGRAM)
 
 ANALYSIS = {
     "n_x": 96,
@@ -116,7 +136,7 @@ ANALYSIS = {
     "flip_modulation": "busse",
     "wave_amplitude": 0.0,
 }
-seq = sequences.fse3D_sequence(**ANALYSIS)
+seq = sequences.fse3D_sequence(system, **ANALYSIS)
 esp = seq.get_definition("EchoSpacing")[0]
 print(
     f"{int(seq.get_definition('NumShots')[0])} shots; {esp * 1e3:.2f} ms echo "
@@ -129,21 +149,20 @@ print(
 #
 # Each echo comprises a variable-angle refocusing pulse, phase and partition
 # prephasing, one frequency-encoded ADC event, and rephasing, whose tail plays
-# in the next refocusing pulse's dead time. The read prephaser shares the
-# excitation block; where it and the excitation take more than half an echo
-# spacing, the first interval alone is longer, and its refocusing pulse is
-# 180 degrees. The effective TE is the echo assigned to k-space centre.
+# in the next refocusing pulse's dead time. The readout prewinder shares the excitation block. If this block requires
+# more than half an echo spacing, the first interval is longer than subsequent
+# intervals and uses a 180° refocusing pulse. The echo assigned to central
+# k-space determines the actual central-k-space TE.
 diagram.paper_plot()
 
 # %%
 # Refocusing schedule and echo signal
 # -----------------------------------
 #
-# The refocusing schedule has the form of [BUS08a]_ after a first pulse of 180
-# degrees: the angle decreases from the prescribed angle to a minimum over the
-# first echoes, rises to a centre angle at the echo that sets the
-# contrast-equivalent TE, ``busse_effective_te``, and rises to the maximum
-# angle by the end of the train. ``busse_optimize=True`` fits the
+# The sequence uses the refocusing schedule of [BUS08a]_ following the initial
+# 180° pulse. The refocusing angle decreases to a minimum over the early echoes,
+# increases to the central angle at the prescribed contrast-equivalent TE
+# (``busse_effective_te``), and reaches its maximum at the end of the train. ``busse_optimize=True`` fits the
 # minimum, centre and maximum angles with
 # :func:`~pypulseqpp.fit_busse_schedule`. The echo envelope of the schedule is
 # simulated with the extended phase graph (EPG) FSE simulator of ``blochsim``

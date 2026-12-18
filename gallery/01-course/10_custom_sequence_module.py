@@ -3,18 +3,14 @@ r"""
 10. Custom sequence module
 ==========================
 
-The shipped modules cover the common parts of a sequence, but sooner or later
-you need one that is not there. A module is a small class, and writing one
-is the same work as designing its events by hand, done once and given a
-name.
+Extend the sequence-module interface with a T2 preparation: RF pulses
+transfer longitudinal magnetisation into the transverse plane, refocus
+it during a prescribed echo time and restore the T2-weighted
+magnetisation along z.
 
-In this lesson you write a *T2 preparation*: a train of pulses that tips the
-magnetisation into the transverse plane, lets it decay with T2 for a set
-echo time, and stores what is left back along z. Played in place of the
-inversion, it turns your MPRAGE from T1- into T2-weighted. Then you compare
-your module with the shipped
-:class:`~pypulseqpp.sequences.T2Preparation`, and see why that one is built
-from adiabatic pulses.
+Substitute this preparation for the inversion of the previous lesson and
+compare its sensitivity to B1 and off-resonance with the shipped adiabatic
+:class:`~pypulseqpp.sequences.T2Preparation`.
 
 **Learning objectives**
 
@@ -46,12 +42,12 @@ warnings.filterwarnings("ignore", message="Specified RF delay")
 # T2 preparation
 # --------------
 #
-# The simplest robust T2 preparation is four hard pulses:
+# A four-hard-pulse T2 preparation uses the following pulse train:
 #
 # 1. a 90° pulse about x tips the magnetisation into the transverse plane;
 # 2. two 180° pulses about y, a quarter and three quarters of the way
-#    through the echo time, refocus it twice, so off-resonance during the
-#    train cancels and the errors of the two pulses largely cancel too;
+#    through the echo time, refocus static off-resonance in the ideal-pulse
+#    limit; the phase arrangement also reduces some RF amplitude errors;
 # 3. a 90° pulse about -x, at the echo time, stores it back along +z;
 # 4. a crusher dephases whatever the pulses left in the transverse plane.
 #
@@ -62,14 +58,11 @@ warnings.filterwarnings("ignore", message="Specified RF delay")
 # Module class
 # ------------
 #
-# A module subclasses :class:`~pypulseqpp.sequences.SequenceModule`, or
-# :class:`~pypulseqpp.sequences.RfModule` when it plays RF, and implements
-# one method, ``init_module``. Its parameters are the module's parameters,
-# after ``system``. It assigns ``self.seq``, adds its blocks to it, and sets
-# ``self.center``, the instant the rest of the sequence is timed against:
-# here the centre of the storing pulse, when the preparation is complete. The
-# local variables that hold events, the pulses, the waits and the crusher,
-# are published on the module under their own names.
+# Subclass :class:`~pypulseqpp.sequences.SequenceModule`, or
+# :class:`~pypulseqpp.sequences.RfModule` for an RF module, and implement
+# ``init_module``. It constructs the sequence in ``self.seq`` and sets
+# the temporal reference ``self.center``, here the centre of the storage
+# pulse. The module exposes its local event variables as named attributes.
 import numpy as np
 
 import pypulseqpp as pp
@@ -125,19 +118,34 @@ class HardT2Preparation(sequences.RfModule):
             return rf.delay + pp.calc_rf_center(rf)[0]
 
         def tail(rf):
-            return pp.calc_duration(rf) - centre(rf)
+            return pp.ceil_to_raster(
+                pp.calc_duration(rf), system.block_duration_raster
+            ) - centre(rf)
 
         raster = system.block_duration_raster
-        quarter = echo_time_s / 4
-        wait_first = pp.make_delay(
-            pp.round_to_raster(quarter - tail(tip_down) - centre(refocus), raster)
+        # Quantize the RF block start times against the same time origin
+        # rather than rounding each successive interval independently.
+        first_refocus = pp.round_to_raster(
+            centre(tip_down) + echo_time_s / 4 - centre(refocus), raster
         )
-        wait_inner = pp.make_delay(
-            pp.round_to_raster(2 * quarter - tail(refocus) - centre(refocus), raster)
+        second_refocus = pp.round_to_raster(
+            centre(tip_down) + 3 * echo_time_s / 4 - centre(refocus), raster
         )
-        wait_last = pp.make_delay(
-            pp.round_to_raster(quarter - tail(refocus) - centre(tip_up), raster)
+        storage = pp.round_to_raster(
+            centre(tip_down) + echo_time_s - centre(tip_up), raster
         )
+        tip_span = pp.ceil_to_raster(pp.calc_duration(tip_down), raster)
+        refocus_span = pp.ceil_to_raster(pp.calc_duration(refocus), raster)
+        waits = (
+            first_refocus - tip_span,
+            second_refocus - first_refocus - refocus_span,
+            storage - second_refocus - refocus_span,
+        )
+        if min(waits) < 0:
+            raise ValueError("Preparation echo time is too short for the RF pulses")
+        wait_first, wait_inner, wait_last = [
+            pp.make_delay(pp.round_to_raster(wait, raster)) for wait in waits
+        ]
 
         self.seq = pp.Sequence(system)
         self.seq.add_block(tip_down)
@@ -149,34 +157,49 @@ class HardT2Preparation(sequences.RfModule):
         self.seq.add_block(tip_up)
         self.seq.add_block(gz_spoil)
 
-        storing = self.seq.duration()[0] - pp.calc_duration(gz_spoil) - tail(tip_up)
+        storing = (
+            self.seq.duration()[0]
+            - pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
+            - tail(tip_up)
+        )
         self.center = storing
         self.echo_time = storing - centre(tip_down)
 
 
 # %%
-# Your module is constructed like a shipped one, and reports the same things:
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=150.0)
+# The new module exposes the same timing and event interface as a shipped module.
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=150.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 preparation = HardT2Preparation(system, 50e-3, voxel_size_m=5e-3)
 print(
     f"echo time {1e3 * preparation.echo_time:.2f} ms, "
     f"duration {1e3 * preparation.duration:.2f} ms, "
     f"events: {', '.join(sorted(vars(preparation.events)))}"
 )
+np.testing.assert_allclose(
+    preparation.echo_time, 50e-3, atol=system.block_duration_raster / 2 + 1e-9, rtol=0
+)
+if not (preparation.seq.check_timing()[0]):
+    raise AssertionError("Sequence invariant failed: preparation.seq.check_timing()[0]")
 preparation.paper_plot()
 
 # %%
 # Interchangeable preparations
 # ----------------------------
 #
-# Your sequence function of lesson 9 played the inversion's blocks and placed
-# the first excitation from the inversion's ``duration`` and the centre of its
-# pulse. Played as ``prep.blocks``, timed from ``prep.center``, neither cares
-# what the preparation is. Add a
-# ``preparation`` parameter that chooses the module, and the loop stays as
-# it was. ``ti`` becomes the delay from the preparation's centre to the first
-# excitation: the inversion time for the inversion, and a short gap for the
-# T2 preparation.
+# Use the same sequence-function interface for either preparation. The
+# block layout and timing reference come from ``prep.blocks``, ``prep.duration``
+# and ``prep.center``. For inversion, ``ti`` denotes the interval from the
+# inversion centre to the first excitation centre. For T2 preparation it
+# denotes the interval from the storage pulse centre to the first excitation.
 import math
 
 GOLDEN_SHIFT = 2 / (1 + math.sqrt(5))  # of a half turn, per partition
@@ -276,14 +299,16 @@ def prepared_radial(
     n_nyquist = math.ceil(np.pi / 2 * n)
     angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
     spokes = pp.make_loop_order(len(angles), "golden").tolist()
-    rotations = {}
-
-    def rotation(spoke, partition):
-        angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
-        key = round(angle, 12)
-        if key not in rotations:
-            rotations[key] = pp.make_rotation(angle)
-        return rotations[key]
+    rotations = [
+        [
+            pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+            for angle in angles
+        ]
+        for z in range(n_z)
+    ]
+    encoding = [
+        pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)
+    ]
 
     ti_floor = prep.duration - prep.center + ro.rf.delay + ro.rf.center
     if ti < ti_floor + raster - 1e-9:
@@ -309,7 +334,7 @@ def prepared_radial(
     for partition, phases in zip(played, schedule, strict=True):
         acquire = partition is not None
         z = partition if acquire else n_z // 2
-        encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2))}
+        encoded = {id(ro.gz_enc): encoding[z]}
         if acquire:
             flags = {"ONCE": 0, "PAR": z, "IMA": False} if n_dummy else {"PAR": z}
         else:
@@ -330,7 +355,7 @@ def prepared_radial(
                 if acquire and any(event is ro.adc for event in block):
                     events += labels(LIN=spoke)
                 if any(getattr(e, "channel", None) in ("x", "y") for e in events):
-                    events.append(rotation(spoke, z))
+                    events.append(rotations[z][spoke])
                 seq.add_block(*events)
         seq.add_block(wait_recovery)
 
@@ -339,7 +364,7 @@ def prepared_radial(
         "Matrix": [n, n, n_z],
         "Name": f"radial_{preparation}",
         "TE": ro.echo_time,
-        "TR": tr,
+        "TR": body + wait_recovery.delay,
         "NumSpokes": len(angles),
     }
     for key, value in definitions.items():
@@ -353,14 +378,17 @@ mprage = prepared_radial(system, ry=3)
 t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3, ry=3)
 for name, seq in [("inversion", mprage), ("T2 preparation", t2_prepared)]:
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"{name:15} timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 t2_prepared.paper_plot(time_range=(0, 0.12))
 
 # %%
-# After the preparation, each tissue starts the train with what survived the
-# echo time, :math:`e^{-\mathrm{TE}/T_2}`, and the contrast is the reverse of
-# the MPRAGE's: CSF, with its long T2, is the brightest.
+# In the ideal preparation model, longitudinal magnetisation is attenuated by
+# :math:`e^{-\mathrm{TE}/T_2}`. This gives the longest-T2 tissue (CSF here)
+# the largest initial longitudinal magnetisation for equal M0; the actual
+# image contrast also depends on recovery and the readout train.
 
 # sphinx_gallery_start_ignore
 for name, t2 in {"white matter": 70e-3, "grey matter": 100e-3, "CSF": 2.0}.items():
@@ -468,7 +496,7 @@ plt.show()
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #

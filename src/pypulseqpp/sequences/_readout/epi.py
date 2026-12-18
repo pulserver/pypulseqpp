@@ -42,11 +42,11 @@ _BAND_HARMONICS = (1, 3)
 class _EpiReadout(SequenceModule):
     """One RF event followed by an EPI train with a fixed phase-encode pattern.
 
-    The caller sets the shot origin by scaling the prewinders. Blips step
-    between the lines of ``order`` and share the readout ramps; with
-    ``flyback`` they play in the rewind gaps instead. TE is timed to the line
-    ``te_line`` (the first by default), because which line samples the centre
-    of k-space depends on the shot origin the caller sets.
+    The caller scales the prewinders to set the starting k-space coordinates of a shot.
+    Phase-encoding blips specify the offsets between consecutive lines of ``order`` and
+    are concurrent with the readout ramps (or flyback rewinders when ``flyback`` is
+    enabled). TE is defined at line ``te_line`` (the first by default), because the line
+    sampling the centre of k-space depends on the shot origin.
 
     Navigator lines are read after the read prewinder and before the
     phase-encode prewinder, without blips, so they sample the centre line at
@@ -71,20 +71,20 @@ class _EpiReadout(SequenceModule):
         Integer offsets from the shot origin, ``(etl,)`` or ``(etl, 2)``, one row per
         line.
     etl : int, default=None
-        Lines per repetition. ``None`` is what one shot of ``scheme`` needs to
-        cross the phase-encode matrix.
+        Lines per repetition. ``None`` selects the count required for one shot of
+        ``scheme`` to traverse the phase-encoding matrix.
     scheme : {'linear', 'caipi', 'zigzag'}, default='linear'
         Ordering to generate.
     acceleration : int, default=1
         Phase-encode undersampling ``Ry``: the number of lines a blip steps.
     segments : int, default=1
-        Shots ``S`` the lattice is interleaved across. The blip becomes
-        ``S * Ry``, which shortens the train.
+        Number of interleaved shots S. The phase-encoding step increases to ``S * Ry``,
+        shortening each train.
     partition_acceleration : int, default=1
         Partition undersampling ``Rz``, the height of the CAIPI cycle.
         ``'caipi'`` only.
     caipi_shift : int, default=1
-        Partitions the pattern climbs per acquired line. ``'caipi'`` only.
+        Partition offset per acquired line. ``'caipi'`` only.
     extent : int, default=None
         Phase-encode lines one pass spans. Required by ``'zigzag'`` and
         rejected by the other schemes.
@@ -119,7 +119,7 @@ class _EpiReadout(SequenceModule):
         Cycles of read-axis dephasing across ``voxel_size_m`` left at the end
         of the repetition.
     voxel_size_m : float, default=None
-        Length the spoiling is counted over (m); ``None`` is the readout
+        Reference length (m) for the spoiling phase accrual; ``None`` is the readout
         resolution.
     labels : sequence of str, default=None
         Names of the labels holding the shot origin of each encoded axis,
@@ -133,7 +133,7 @@ class _EpiReadout(SequenceModule):
     rf : RfEvent
         The excitation.
     gz : GradEvent
-        Its selection gradient, if one was given.
+        Selection gradient, if supplied.
     gz_reph : GradEvent
         Its rephaser, if one was given, left-aligned in whichever block follows
         the pulse.
@@ -168,8 +168,8 @@ class _EpiReadout(SequenceModule):
         ``SET`` events on the prewinder block, one per name in ``labels``, for the
         caller to set to the shot origin.
     line_labels : tuple of tuple of LabelIncEvent
-        Per line, the ``INC`` events that step from the previous line to this
-        one; empty for the first line, which ``shot_labels`` places.
+        Per-line ``INC`` events specifying the offset from the previous line; empty for
+        the first line, initialised by ``shot_labels``.
     order : numpy.ndarray
         Integer ``(etl, 2)`` ``(ky, kz)`` offsets from the shot origin.
     wait_te : DelayEvent
@@ -178,8 +178,8 @@ class _EpiReadout(SequenceModule):
         Echo-shift delay before the first train line, one block raster long; present
         only with ``echo_shifts`` above 1.
     wait_tr : DelayEvent
-        TR fill; also holds the longest echo shift and any quiet time the system asks
-        for.
+        TR delay accommodating the maximum echo shift and required system quiet
+        interval.
     etl : int
         Lines per repetition.
     esp : float
@@ -225,20 +225,22 @@ class _EpiReadout(SequenceModule):
     ``te``: ``None`` is as short as possible. Consecutive echoes are ``esp`` apart;
     ``echo_times`` lists them.
 
-    ``echo_shifts``: the module plays no shift: the caller lengthens ``wait_shift``.
+    ``echo_shifts``: the module does not apply the echo shift; the caller sets the
+    duration of ``wait_shift``.
 
     ``oversampling``: the sample count may increase to cover the gradient-limited
     acquisition window at the requested dwell time. The k-space extent is unchanged.
 
-    ``blip_span``: ``None`` is the shortest the widest step of ``order`` admits; a
-    longer one, such as another train's ``blip_span``, gives this train that train's
-    read lobe and echo spacing.
+    ``blip_span``: ``None`` selects the minimum duration required by the largest
+    encoding step in ``order``. Supplying a longer span, for example from another train,
+    allows matching readout lobes and echo spacing.
 
     ``flyback``: adds a rewind per line and removes the odd-even echo inconsistency of a
     bipolar train.
 
-    ``gx_settle``: the first lobe after the prewinder can echo away from where the
-    steady train does, which would bias the odd-even phase the navigator measures.
+    ``gx_settle``: the echo of the first readout lobe after prephasing may differ from
+    the echoes in the established train, biasing odd-even phase estimation if used as a
+    navigator.
 
     ``gy_blips``: in a blipped train an entry carries the second half of the step into
     the line and the first half of the step to the next line out of it; in a flyback
@@ -262,7 +264,6 @@ class _EpiReadout(SequenceModule):
     ``wait_tr``: present when ``tr`` exceeds the minimum, when ``echo_shifts`` is above
     1, or where the system's quiet time (:class:`~pypulseqpp.Opts`) asks for silence the
     blocks do not end on.
-
     """
 
     #: 2 or 3. The only thing that separates the two shipped EPI readouts.

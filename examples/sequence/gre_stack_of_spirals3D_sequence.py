@@ -35,8 +35,8 @@ HARD_PULSE_DURATION = 0.5e-3
 FAT_SHIFT_PPM = -3.4
 #: Quadratic RF spoiling phase increment (degrees).
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the partition axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one partition.
 SPOILING_CYCLES = 4.0
 #: Exponent of the normalised radius, for variable density.
 VARIABLE_DENSITY_POWER = 2.0
@@ -69,21 +69,22 @@ def gre_stack_of_spirals3d(
 ) -> pp.Sequence:
     """RF-spoiled 3D stack of spirals: spiral interleaves in-plane, Cartesian partitions along z.
 
-    One solved outward interleaf serves every shot: its angle is a rotation
-    extension and its partition an amplitude on the encode pair. ``n_shots``
-    interleaves, spread evenly over a full turn, sample the centre of each
-    plane at Nyquist; every ``ry``-th of them is played, in order, each at
-    every acquired partition before the next. Acquisitions carry the
-    interleaf as ``LIN`` and the partition as ``PAR``.
+    All shots use the same outward spiral interleaf, with angle set by the block
+    rotation extension and partition by scaling the phase-encoding gradient
+    pair. At the centre of each plane, ``n_shots`` interleaves uniformly spaced
+    over 360 degrees provide Nyquist sampling; every ``ry``-th interleaf is
+    acquired in order. All selected partitions are acquired for one interleaf
+    before advancing to the next. Interleaf and partition indices are labelled
+    ``LIN`` and ``PAR``.
 
-    Under partition undersampling the central ``n_acs_z`` partitions are
-    acquired in full at every tilt, ahead of the rest, and marked ``IMA``.
+    Under partition undersampling, the central ``n_acs_z`` partitions are fully
+    sampled at every angle before the imaging views, and are labelled ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128
@@ -219,6 +220,7 @@ def gre_stack_of_spirals3d(
         te=te,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=fov_z / n_z,
         **shaped,
     )
 

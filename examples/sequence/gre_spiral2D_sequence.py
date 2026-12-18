@@ -20,8 +20,8 @@ PULSE_DURATION = 3e-3
 TIME_BW_PRODUCT = 4.0
 #: Quadratic RF spoiling phase increment (degrees), counted per slice.
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the slice axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one slice.
 SPOILING_CYCLES = 4.0
 #: Exponent of the normalised radius, for variable density.
 VARIABLE_DENSITY_POWER = 2.0
@@ -50,18 +50,18 @@ def gre_spiral2d(
 ) -> pp.Sequence:
     """RF-spoiled, multi-slice 2D spiral gradient echo: one interleaf per repetition.
 
-    One solved outward interleaf is turned per shot by a rotation extension.
-    ``n_shots`` interleaves, spread evenly over a full turn, sample the centre
-    of k-space at Nyquist; every ``ry``-th of them is played, in order. Slices
-    are dealt into packets, and ordered within one, as :mod:`gre2D_sequence`
-    deals them. Every acquisition carries its interleaf as ``LIN`` and its
-    slice as ``SLC``.
+    Each shot uses the same outward spiral interleaf, rotated by its block
+    rotation extension. At the centre of k-space, ``n_shots`` interleaves
+    uniformly spaced over 360 degrees provide Nyquist sampling; every ``ry``-th
+    interleaf is acquired in order. Slice packet allocation and ordering follow
+    :mod:`gre2D_sequence`. Interleaf and slice indices are labelled ``LIN`` and
+    ``SLC``, respectively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128
@@ -110,7 +110,7 @@ def gre_spiral2d(
 
     Notes
     -----
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
     (:func:`~pypulseqpp.sequences.steady_state_dummies`).
@@ -164,6 +164,7 @@ def gre_spiral2d(
         te=te,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=slice_thickness,
         **shaped,
     )
     # An interleaf covers a full turn, which the n_shots divide evenly.
@@ -188,6 +189,8 @@ def gre_spiral2d(
             f"{shot * 1e3:.3f} ms one slice takes"
         )
     packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
+    closing = {size: pp.make_delay(pad) for size, pad in pads.items()}
+    gap = pp.make_delay(raster)
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, flip_angle_deg)
@@ -200,12 +203,13 @@ def gre_spiral2d(
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
-    def kernel(s: int, arm: int | None, phase: float, pad: float) -> None:
+    def kernel(s: int, arm: int | None, phase: float, tail) -> None:
         """Add one excitation of slice ``s`` reading ``arm``; ``None`` is a dummy.
 
         The readout's blocks after the pulse are played as it laid them out,
         each turned to the interleaf's angle where it drives an in-plane
         gradient.
+        The shot closes with the delay ``tail``.
         """
         exc.rf.freq_offset = exc.selection_amplitude * positions[s]
         exc.rf.phase_offset = phase - 2 * np.pi * exc.rf.freq_offset * exc.rf.center
@@ -224,7 +228,7 @@ def gre_spiral2d(
             if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(tail)
 
     arms = [None] * n_dummy + list(range(len(angles)))
     phases = pp.make_rf_spoiling_schedule(
@@ -234,8 +238,8 @@ def gre_spiral2d(
         for arm, phase in zip(arms, phases, strict=True):
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                pad = pads[len(packet)] if last else raster
-                kernel(s, arm, phase, pad)
+                tail = closing[len(packet)] if last else gap
+                kernel(s, arm, phase, tail)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

@@ -37,7 +37,7 @@ def _representative(seq, size, start, repeats, span):
 
 
 def select_trs(seq, tr=None, max_underlays=16):
-    """Return the repetitions a diagram draws.
+    """Select the main and underlaid repetitions for a publication diagram.
 
     A sequence declares its logical plotting unit with the ``PlotTRsize`` and
     optional ``PlotTRstart`` definitions. Otherwise the sequence's structural
@@ -49,9 +49,9 @@ def select_trs(seq, tr=None, max_underlays=16):
     seq : pypulseqpp.Sequence
         The sequence to read.
     tr : int, default=None
-        The 1-based repetition to draw solid. None picks one.
+        1-based index of the main repetition; selected automatically if None.
     max_underlays : int, default=16
-        The most repetitions drawn underneath.
+        Maximum number of regularly spaced underlaid repetitions.
 
     Returns
     -------
@@ -60,9 +60,8 @@ def select_trs(seq, tr=None, max_underlays=16):
     start : int
         1-based block where the first repetition starts.
     main : int or None
-        1-based repetition drawn solid: ``tr`` if given, otherwise the one
-        that acquires most and encodes furthest, as :func:`_representative`
-        ranks them.
+        1-based index of the main repetition: ``tr`` if provided; otherwise selected by
+        acquisition count and encoding extent, as ranked by :func:`_representative`.
     underlays : list of int
         1-based repetitions drawn underneath: every k-th, with k chosen so
         there are at most ``max_underlays`` of them, together with the

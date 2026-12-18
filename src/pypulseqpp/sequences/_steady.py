@@ -1,4 +1,4 @@
-"""How many repetitions bring a spoiled or balanced steady state within a tolerance."""
+"""Dummy-repetition counts for spoiled and balanced steady-state acquisitions."""
 
 from __future__ import annotations
 
@@ -40,21 +40,21 @@ def steady_state_dummies(
     tolerance: float = 0.01,
     b1: float | None = None,
 ) -> int:
-    """Return the dummy repetitions that bring a spoiled or balanced steady state within ``tolerance``.
+    """Estimate the number of dummy repetitions required to approach the spoiled or balanced steady state.
 
-    The count is of repetitions played before acquiring. From equilibrium,
-    the distance of the longitudinal magnetisation to a spoiled steady state
-    shrinks by ``E1 cos(b1 flip)`` each repetition, ``E1 = exp(-repetition_s /
-    t1_s)``; the count leaves at most ``tolerance`` of the steady-state
-    magnetisation ``(1 - E1) / (1 - E1 cos(b1 flip))``, so of the signal, and
-    a flip of 90 degrees or more reaches it after one. ``b1`` scales the flip
-    to where the transmit field is weakest. The transverse
-    coherences RF spoiling leaves in a tissue of long T2 are not counted.
-    Given ``t2_s``, the count is for a balanced (bSSFP) steady state reached
-    from an alpha/2 catalyst, whose distance shrinks by ``E1 cos^2(flip / 2)
-    + E2 sin^2(flip / 2)``, ``E2 = exp(-repetition_s / t2_s)`` (Scheffler,
-    Magn Reson Med 2003), to ``tolerance`` of the distance from the
-    catalyst. At least one is always played.
+    Dummy repetitions precede the first acquisition. Starting at equilibrium, the
+    difference between the longitudinal magnetisation and its spoiled steady-state value
+    decreases by the factor ``E1 cos(b1 flip)`` each repetition, with ``E1 =
+    exp(-repetition_s / t1_s)``. The target error is ``tolerance`` times the
+    steady-state magnetisation ``(1 - E1) / (1 - E1 cos(b1 flip))``, and hence the
+    signal under this model. Effective flip angles of at least 90 degrees return a count
+    of one. The parameter ``b1`` accounts for reduced transmit field strength. Residual
+    transverse coherences after RF spoiling, particularly in tissue with long T2, are
+    not modelled. With ``t2_s`` specified, the calculation instead models convergence to
+    a balanced SSFP steady state following an alpha/2 catalyst. The convergence factor
+    is ``E1 cos^2(flip / 2) + E2 sin^2(flip / 2)``, where ``E2 = exp(-repetition_s /
+    t2_s)`` (Scheffler, Magn Reson Med 2003). The error tolerance is relative to the
+    initial error after the catalyst. At least one dummy repetition is returned.
 
     Parameters
     ----------
@@ -69,8 +69,8 @@ def steady_state_dummies(
         T2 a balanced steady state is reached for (s), as
         ``STEADY_STATE_T2_S``; ``None`` counts for a spoiled one.
     tolerance : float, default=0.01
-        Distance to the steady state left: a fraction of the steady-state magnetisation
-        for a spoiled one, of the distance from the catalyst for a balanced one.
+        Relative magnetisation error: relative to the spoiled steady-state magnetisation
+        or to the initial error after the balanced SSFP catalyst.
     b1 : float | None, default=None
         Transmit field, as a fraction of the nominal flip, a spoiled steady state is
         counted at; ``STEADY_STATE_B1`` without one.

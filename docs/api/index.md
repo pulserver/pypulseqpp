@@ -1,8 +1,7 @@
 # API reference
 
-Exact interfaces, units and defaults, grouped by the layer they belong to.
-Concepts are in {doc}`../explanations/index` and complete workflows in the
-{doc}`examples <../examples/index>`.
+Interfaces, units and defaults, grouped by topic. See {doc}`../explanations/index` for concepts and the
+{doc}`examples <../examples/index>` for complete workflows.
 
 ## Sequence representation
 
@@ -34,7 +33,7 @@ Concepts are in {doc}`../explanations/index` and complete workflows in the
 
 | Page | Module | Contents |
 | --- | --- | --- |
-| {doc}`safety` | `pypulseqpp.safety` | Gradient, slew-rate, continuity, mechanical-resonance, PNS and SAR checks |
+| {doc}`safety` | `pypulseqpp.safety` | Gradient amplitude, slew-rate, continuity, mechanical-resonance, PNS, acoustic and SAR checks |
 | {doc}`plotting` | `pypulseqpp.plot` | SeqEyes view, publication diagram, k-space and RF-profile figures |
 | {doc}`cli` | `pypulseqpp.cli` | Running sequence functions and scripts from the shell |
 

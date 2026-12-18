@@ -89,8 +89,8 @@ def make_slr_pulse(
     freq_offset, phase_offset : float, default=0.0
         Frequency (Hz) and phase (rad) offsets.
     center_pos : float, default=None
-        Effective centre within the pulse, in ``[0, 1]``; ``None`` takes the magnitude
-        peak.
+        Effective RF centre as a fraction of duration in ``[0, 1]``;
+        ``None`` selects the magnitude peak.
     slice_thickness : float, default=0.0
         Slice thickness (m); required when ``return_gz``.
     return_gz : bool, default=False
@@ -115,8 +115,8 @@ def make_slr_pulse(
     use : str, default='undefined'
         Pulseq ``use`` tag.
     freq_ppm, phase_ppm : float, default=0.0
-        Frequency and phase offsets in ppm of the Larmor frequency at the
-        system's ``B0``, as in PyPulseq.
+        Frequency offset in ppm and phase offset in rad/MHz, scaled by the
+        Larmor frequency at ``B0``, as in PyPulseq.
 
     Returns
     -------
@@ -127,19 +127,21 @@ def make_slr_pulse(
     ------
     ValueError
         If ``duration`` spans fewer than four RF samples, ``center_pos`` is
-        outside ``[0, 1]``, ``return_gz`` is asked for without a positive
-        ``slice_thickness``, or ``root_flip`` is asked of a small-tip pulse,
-        alongside ``cancel_alpha_phase``, or of a passband with more roots
-        than an exhaustive search can visit.
+        outside ``[0, 1]``, or ``return_gz=True`` is specified without a positive
+        ``slice_thickness``. Root flipping also requires a large-tip design,
+        ``cancel_alpha_phase=False`` and a passband root count within the
+        exhaustive search limit.
 
     Notes
     -----
-    ``center_pos``: this is the centre the event records and the point the rephaser
-    refocuses from. The peak is found as :func:`calc_rf_center` finds it.
+    ``center_pos`` sets the RF centre stored in the event and the reference
+    for slice rephasing. The default magnitude peak is determined by
+    :func:`calc_rf_center`.
 
-    ``root_flip``: after Sharma, Lustig and Grissom, 2016. Needs a ``pulse_type`` with a
-    nominal flip and searches every subset of the passband's roots. The pulse plays at
-    its designed amplitude scaled by ``flip_angle`` over the nominal flip, not by area.
+    Root flipping (Sharma, Lustig and Grissom, 2016) requires a ``pulse_type``
+    with a nominal flip angle and searches all subsets of the passband roots.
+    The waveform amplitude is scaled from the nominal design angle by
+    ``flip_angle / nominal_flip`` rather than normalizing the waveform area.
 
     Examples
     --------
@@ -265,8 +267,8 @@ def make_sms_pulse(
 
     The envelope is multiplied by ``sum(weights * exp(2j*pi*offsets*rf.t))``,
     so band phases are referenced to the start of the shape, not its centre.
-    The offsets always include 0 Hz; for an even band count the unpaired band
-    goes on the positive-frequency side.
+    The offsets include 0 Hz. For an even band count, the unpaired band
+    is placed at positive frequency.
 
     Parameters
     ----------
@@ -294,8 +296,8 @@ def make_sms_pulse(
 
     Notes
     -----
-    ``sideband_power``: weights take its square root. A sequence includes the
-    on-resonance band.
+    Band amplitude weights are the square roots of ``sideband_power``.
+    A sequence of powers must also include the on-resonance band.
 
     ``phases``: the schedules are Grissom's quadratic one, Wong's optimised table (3 to
     16 bands) and Malik's Hermitian one (4 to 12 bands).
@@ -376,9 +378,10 @@ def make_spsp_pulse(
 ):
     """Design a spectral-spatial pulse on an alternating slice gradient.
 
-    Both envelopes are SLR designs; each spatial subpulse is VERSEd onto its
-    whole trapezoid lobe, ramps included. The pulse is scaled to
-    ``flip_angle`` by area.
+    The spatial subpulses and spectral envelope use SLR designs. Each
+    spatial subpulse is VERSE-modulated over an entire trapezoid lobe,
+    including the ramps. RF amplitude is normalized by waveform area to
+    the nominal flip angle.
 
     Parameters
     ----------
@@ -398,8 +401,8 @@ def make_spsp_pulse(
     n_subpulses : int, default=10
         Number of subpulses (>= 4, rounded up to even).
     timing_thickness : float, default=None
-        Slice thickness (m) the lobe ramps are designed for; ``None`` designs for
-        ``slice_thickness``.
+        Slice thickness (m) used to design the gradient ramps; if None,
+        uses ``slice_thickness``.
     system : pypulseqpp.Opts, default=None
         System limits.
     use : str, default='excitation'
@@ -423,9 +426,9 @@ def make_spsp_pulse(
 
     Notes
     -----
-    ``timing_thickness``: the waveform is the same for every ``slice_thickness`` at or
-    above it, only the gradient amplitude scaling; a thinner slice takes the ramps it
-    needs itself.
+    For ``slice_thickness`` greater than or equal to ``timing_thickness``,
+    RF waveform and gradient timing are unchanged; only the gradient amplitude
+    is rescaled. Thinner slices require new gradient ramp timing.
 
     Examples
     --------
@@ -650,9 +653,9 @@ def make_2d_selective_pulse(
         Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
         disc.
     n_interleaves : int, default=None
-        Spiral arms; default covers excitation k-space at the Nyquist spacing.
+        Number of interleaves; the default provides Nyquist excitation k-space coverage.
     axes : sequence of str, default=('x', 'y')
-        The two gradient channels the trajectory runs on.
+        Two gradient channels defining the excitation plane.
     b1_maps : array_like, default=None
         Complex relative B1+ per channel, ``(num_channels, matrix, matrix)``; given, a
         pTx pulse is designed.
@@ -691,13 +694,14 @@ def make_2d_selective_pulse(
 
     Notes
     -----
-    ``n_interleaves``: fewer arms shorten the pulse and reduce the alias-free excitation
-    field of view.
+    Reducing ``n_interleaves`` shortens the pulse and reduces the alias-free
+    excitation field of view.
 
-    ``b1_maps``: the pulse is designed in the spatial domain against the maps (Grissom
-    et al., Magn Reson Med 56:620, 2006) and returned with one waveform per channel,
-    whose small-tip flip is ``flip_angle`` times the target; a single channel gives a
-    pulse tailored to that channel's B1.
+    With ``b1_maps``, the spatial-domain RF optimization uses the supplied
+    transmit maps (Grissom et al., Magn Reson Med 56:620, 2006) to fit a
+    small-tip excitation of ``flip_angle`` times the target, returning one
+    waveform per channel. A single map yields a single-channel pulse
+    adapted to its B1 distribution.
 
     Examples
     --------
@@ -891,13 +895,13 @@ def make_half_passages(
     use: str = "preparation",
     system=None,
 ) -> tuple:
-    """Make a pair of adiabatic half passages, tipping magnetisation into the transverse plane and back.
+    """Construct a pair of adiabatic half-passage RF pulses.
 
-    ``down`` is the first half of a full adiabatic sweep (far off-resonance to
-    on-resonance), taking ``+z`` to the transverse plane independently of B1
-    above the adiabatic threshold. ``up`` is ``down`` time-reversed and
-    conjugated, which returns the magnetisation to ``+z``. Both play at their
-    designed amplitude.
+    ``down`` contains the first half of an adiabatic sweep, from far
+    off-resonance to resonance, to rotate longitudinal magnetisation along
+    ``+z`` into the transverse plane above the B1-dependent adiabatic threshold.
+    ``up`` is its time-reversed complex conjugate, for the inverse rotation
+    to ``+z``. Neither waveform is area-normalized.
 
     Parameters
     ----------
@@ -908,7 +912,7 @@ def make_half_passages(
     dwell : float, default=1e-05
         RF raster, in s.
     pulse_type : str, default='hypsec'
-        Sweep family, as :func:`make_adiabatic_pulse` names them.
+        Adiabatic sweep family; see :func:`make_adiabatic_pulse`.
     beta : float, default=None
         ``"hypsec"`` envelope parameter of the full sweep (1/s); 800 by
         default.
@@ -926,8 +930,8 @@ def make_half_passages(
 
     Notes
     -----
-    ``adiabaticity``: the default is twice an inversion's, because a half passage has
-    only half a sweep to converge in.
+    The default adiabaticity parameter is twice that of an inversion,
+    because the half passage traverses only half of the full sweep.
 
     Examples
     --------
@@ -991,11 +995,12 @@ def make_recursive_slr_pulses(
 ):
     """Design SLR pulses that each excite the same transverse magnetisation.
 
-    For non-recovering (e.g. hyperpolarised) magnetisation: flips grow along
-    the train to 90 degrees at the last pulse. With ``use_mz`` each pulse is
-    designed against the longitudinal profile the earlier ones left, so the
-    slice profile also holds across segments (SigPy's ``dz_recursive_rf``).
-    The pulses are large-tip designs, played at their designed amplitude.
+    For non-recovering magnetisation (e.g. hyperpolarised acquisitions),
+    the flip angles increase to 90 degrees at the final pulse. With ``use_mz``,
+    each pulse is designed using the longitudinal magnetisation profile after
+    the preceding pulses to maintain the transverse slice profile across
+    segments (SigPy's ``dz_recursive_rf``). The large-tip RF waveforms are
+    returned at their design amplitudes, without area normalization.
 
     Parameters not listed below are as in :func:`make_slr_pulse`.
 
@@ -1015,7 +1020,8 @@ def make_recursive_slr_pulses(
     segment_tr : float, default=0.06
         Time between successive pulses, in s; read only for a finite ``t1``.
     use_mz : bool, default=True
-        Design each pulse against the profile the earlier ones left.
+        Design each pulse using the longitudinal magnetisation profile after
+        preceding pulses.
     return_gz : bool, default=False
         Return each pulse with its selection gradient and rephaser, as
         :func:`make_slr_pulse` does.

@@ -72,7 +72,7 @@ class Waveforms:
 
     @property
     def channels(self) -> list[np.ndarray]:
-        """The gradient channels as upstream returns them: a list, with RF appended."""
+        """List of gradient channels with the RF waveform appended if present (PyPulseq format)."""
         channels = [self.gx, self.gy, self.gz]
         if self.rf is not None:
             channels.append(self.rf)
@@ -147,7 +147,7 @@ class RfTimes:
 
     @property
     def tfp(self) -> np.ndarray:
-        """``(3, n)``: time over frequency over phase, upstream's packing."""
+        """``(3, n)`` array of time, frequency and phase in separate rows (PyPulseq format)."""
         return np.vstack((self.t, self.freq_offset, self.phase_offset))
 
     def __len__(self) -> int:
@@ -190,7 +190,7 @@ class AdcTimes:
 
     @property
     def fp(self) -> np.ndarray:
-        """``(n_windows, 2)``: frequency over phase, upstream's ``fp_adc``."""
+        """``(n_windows, 2)`` array of frequency and phase offsets (PyPulseq ``fp_adc``)."""
         return np.stack((self.freq_offset, self.phase_offset), axis=-1)
 
     def __len__(self) -> int:
@@ -213,23 +213,23 @@ class WaveformsAndTimes:
 
 @dataclass(frozen=True)
 class RfBandwidth:
-    """RF bandwidth, the spectrum it was measured on, and the bands in it.
+    """RF bandwidth, complex spectrum and passband properties.
 
-    Frequencies are in Hz. ``frequency`` is centred on where the pulse is
-    tuned; ``band_offsets`` are relative to that tuning, the pulse's own
-    frequency offset, so a single-band pulse has one band at zero. The
-    PyPulseq-compatible tuple is ``(bandwidth, spectrum, frequency)``.
+    All frequencies are in Hz. The spectrum frequency axis is centred on
+    the RF pulse carrier, while ``band_offsets`` are relative to that carrier.
+    A single passband centred there has zero band offset. The PyPulseq-compatible
+    tuple is ``(bandwidth, spectrum, frequency)``.
 
     Attributes
     ----------
     bandwidth : float
-        Width between the outermost crossings at ``cutoff`` of the peak, over
-        every band.
+        Interval between the outermost threshold crossings at ``cutoff`` times
+        the global spectral peak, including all bands.
     spectrum : numpy.ndarray
         Complex Fourier transform of the envelope, one value per ``frequency``.
     frequency : numpy.ndarray
-        Frequency of each bin of ``spectrum``. Upstream's axis, which the
-        compatible tuple returns, labels every bin one bin low.
+        Frequency of each spectral bin. The PyPulseq-compatible tuple uses the
+        upstream frequency axis, shifted down by one bin.
     band_offsets : numpy.ndarray
         Magnitude-weighted centre of each band, lowest first.
     band_bandwidths : numpy.ndarray
@@ -250,9 +250,9 @@ class RfBandwidth:
 
 @dataclass(frozen=True)
 class AdcEchoes:
-    """Per readout, the axes its k-space moves along and the samples nearest the centre.
+    """K-space encoding axes, echo sample indices and compact trajectory representation.
 
-    One entry per block that acquires, in play order; see
+    One entry per ADC block, in block order; see
     :meth:`pypulseqpp.Sequence.adc_echoes`.
 
     Attributes
@@ -260,40 +260,45 @@ class AdcEchoes:
     block : NDArray[np.int32]
         ``(n,)``: the 1-based block.
     num_samples : NDArray[np.int32]
-        ``(n,)``: the samples it acquires.
+        ``(n,)``: ADC sample counts.
     first_sample : NDArray[np.int64]
         ``(n,)``: the column of its first sample in
         :meth:`pypulseqpp.Sequence.adc_kspace`.
     moving : NDArray[np.bool_]
-        ``(n, 3)``: whether its k-space moves along x, y and z.
+        ``(n, 3)``: flags for non-negligible k-space extent along each rotated axis.
     echo : NDArray[np.int32]
-        ``(n, 2)``: the first and last 0-based sample no further from the
-        centre of k-space, over the moving axes, than the nearest sample plus
-        1% of the larger k step beside it; -1 for a readout that does not move
-        or has fewer than two samples.
+        ``(n, 2)``: first and last 0-based echo sample indices (see Notes);
+        -1 for a stationary readout or one with fewer than two samples.
     start : NDArray[np.float64] or None
-        ``(n, 3)``: k-space at its first sample, in 1/m.
+        ``(n, 3)``: k-space location of the first ADC sample after block rotation, in 1/m.
     path : NDArray[np.int32] or None
-        ``(n,)``: the entry of :attr:`paths` it plays.
+        ``(n,)``: index of each readout path in :attr:`paths`.
     paths : tuple of NDArray[np.float64] or None
-        Each distinct ``(3, samples)`` path from a readout's first sample to
-        each of its samples, in 1/m, along the axes before the block's
-        rotation, so that readout ``r`` is sampled at
-        ``start[r, :, None] + R @ paths[path[r]]``, as
-        :meth:`pypulseqpp.Sequence.adc_kspace` places it, ``R`` being
-        ``rotations[rotation[r]]``, or the identity where that is -1.
-        Readouts whose gradients differ only before their first sample, or
-        only in their rotation, share one.
+        Distinct ``(3, samples)`` k-space trajectories relative to their first
+        ADC sample, in 1/m along the channel axes before block rotation.
     rotation : NDArray[np.int32] or None
-        ``(n,)``: the entry of :attr:`rotations` it plays under, -1 for none.
+        ``(n,)``: index of each readout rotation in :attr:`rotations` (-1 if absent).
     rotations : NDArray[np.float64] or None
-        ``(m, 3, 3)``: each distinct block rotation a readout plays under.
+        ``(m, 3, 3)``: distinct readout block rotation matrices.
+
+    Notes
+    -----
+    Echo indices span the first and last samples whose distance to the
+    k-space centre, evaluated over the moving axes, is no greater than
+    the nearest sample's distance plus 1% of the larger adjacent k-space
+    sample step.
+
+    For readout ``r``, the ADC sampling locations returned by
+    :meth:`pypulseqpp.Sequence.adc_kspace` are
+    ``start[r, :, None] + R @ paths[path[r]]``, where ``R`` is
+    ``rotations[rotation[r]]`` or the identity if the rotation index is -1.
+    Readouts with identical trajectories up to their starting location or
+    block rotation share a path.
 
     :attr:`start`, :attr:`path`, :attr:`paths`, :attr:`rotation` and
-    :attr:`rotations` are None when an RF pulse
-    plays in a block that acquires, unless its use is recorded as neither
-    excitation nor refocusing, and when more than one readout in 16 has a
-    path of its own.
+    :attr:`rotations` are None if an ADC block contains an excitation,
+    a refocusing pulse or a pulse of undefined use, or if there is more
+    than one distinct path per 16 readouts.
     """
 
     block: np.ndarray
@@ -310,7 +315,7 @@ class AdcEchoes:
 
 @dataclass(frozen=True)
 class RfGradients:
-    """The gradient each RF pulse plays under, along the channel axes.
+    """Gradient amplitudes and constancy flags during each RF pulse on the channel axes.
 
     One entry per block with RF, in play order; see
     :meth:`pypulseqpp.Sequence.rf_gradients`.
@@ -320,8 +325,8 @@ class RfGradients:
     block : NDArray[np.int32]
         ``(n,)``: the 1-based block.
     steady : NDArray[np.bool_]
-        ``(n, 3)``: whether the gradient along x, y and z holds one value from the
-        pulse's first sample to its last; an axis without a gradient is steady at zero.
+        ``(n, 3)``: whether x, y and z gradient amplitudes are constant between
+        the first and last RF samples; absent gradients are constant at zero.
     gradient : NDArray[np.float64]
         ``(n, 3)``: the gradient along x, y and z at the pulse's centre, in
         Hz/m.
@@ -334,13 +339,13 @@ class RfGradients:
 
 @dataclass(frozen=True)
 class EventDefinitions:
-    """The definition each event of a sequence was deduplicated onto.
+    """Mapping from event IDs to definition IDs.
 
-    Entry ``i`` is event id ``i + 1``, and the value is a definition id
-    counted from 1. Events sharing a definition play the same thing at
-    different amplitudes, offsets or phases: the per-playout parameters are
-    what separates them, so a pulse generator materialises memory once per
-    definition rather than once per event. See
+    Entry ``i`` corresponds to event ID ``i + 1`` and stores a 1-based
+    definition ID. Definitions specify fixed waveform and timing properties;
+    instance-specific parameters, such as amplitude, frequency offset and
+    phase offset, do not distinguish them. This separation allows pulse
+    generators to reuse fixed data across events. See
     :meth:`pypulseqpp.Sequence.event_definitions`.
 
     Attributes
@@ -355,15 +360,16 @@ class EventDefinitions:
 
     Notes
     -----
-    ``rf``: magnitude, phase and time shapes, delay, centre and use make the definition;
-    the amplitude and the frequency and phase offsets, ppm offsets included, do not.
+    RF definitions comprise the magnitude, phase and time shapes, delay,
+    centre and use. Amplitude, frequency and phase offsets (including ppm terms)
+    are instance parameters.
 
-    ``gradient``: a trapezoid's rise, flat and fall times and delay make the definition,
-    an arbitrary gradient's time shape and delay do; neither amplitude does, and an
-    arbitrary gradient's waveform belongs to the playout.
+    Trapezoid definitions comprise rise, flat and fall times and delay; arbitrary
+    gradient definitions comprise time shape and delay. Amplitude and the
+    arbitrary gradient waveform are instance parameters.
 
-    ``adc``: sample count, dwell and delay make the definition; the frequency and phase
-    offsets and the phase modulation do not.
+    ADC definitions comprise sample count, dwell time and delay. Frequency and
+    phase offsets and phase modulation are instance parameters.
     """
 
     rf: np.ndarray
@@ -373,10 +379,10 @@ class EventDefinitions:
 
 @dataclass(frozen=True)
 class RfDefinition:
-    """One RF pulse as the instances of a sequence play it, at unit peak magnitude.
+    """Unit-peak complex RF waveform with timing and use for a distinct RF definition.
 
-    An instance plays the RF amplitude ``amplitude * peak_hz * waveform`` on
-    its transmit channels, in Hz, at the sample times ``time``; see
+    The transmit-channel waveform of an instance is
+    ``amplitude * peak_hz * waveform`` in Hz, evaluated at ``time``; see
     :meth:`pypulseqpp.Sequence.rf_instances`.
 
     Attributes
@@ -433,7 +439,7 @@ class RfDefinition:
 
 @dataclass(frozen=True)
 class RfInstances:
-    """The RF events a sequence plays, and the distinct RF pulses they play.
+    """RF instances mapped to distinct pulse definitions.
 
     One instance per block that contains an RF event, in block order; see
     :meth:`pypulseqpp.Sequence.rf_instances`.
@@ -441,19 +447,17 @@ class RfInstances:
     Attributes
     ----------
     definitions : tuple[RfDefinition, ...]
-        The distinct pulses, numbered in order of first play.
+        Distinct pulse definitions in order of first occurrence.
     definition : NDArray[np.intp]
-        ``(n,)``: the index into ``definitions`` of the pulse each instance
-        plays.
+        ``(n,)``: index of each instance's pulse definition in ``definitions``.
     amplitude : NDArray[np.float64]
-        ``(n,)`` RF amplitude of each instance over that of its definition's base
-        instance.
+        ``(n,)``: RF amplitude relative to each definition's base instance.
 
     Notes
     -----
     ``amplitude``: the base instance is the first with a nonzero RF amplitude, so its
-    amplitude is 1. A definition played only at amplitude zero has amplitude 1 for every
-    instance and a zero ``peak_hz``.
+    amplitude is 1. For a definition whose instances all have zero RF amplitude, the relative
+    amplitudes are 1 and ``peak_hz`` is zero.
 
     Examples
     --------

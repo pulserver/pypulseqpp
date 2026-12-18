@@ -16,11 +16,11 @@ from ._physical import _gamma, _prescription
 class ChronaxieModel(NamedTuple):
     """Rheobase-chronaxie nerve model.
 
-    The response is normalised by ``rheobase / alpha``: a rectangular slew S
-    held for tau reaches ``S alpha tau / (rheobase (chronaxie + tau))``. The
-    chronaxie, and with it the shape of the response kernel, is shared by the
-    axes; ``rheobase`` and ``alpha`` scale the response and are one value for
-    every axis or one per physical axis.
+    The response is normalised by ``rheobase / alpha``: a constant slew rate S over a
+    duration tau gives ``S alpha tau / (rheobase (chronaxie + tau))``. The response
+    kernel has a common time constant, ``chronaxie``, for all axes. The scaling factors
+    ``rheobase`` and ``alpha`` may be specified globally or independently for each
+    physical axis.
 
     Attributes
     ----------
@@ -50,8 +50,7 @@ _SAFE_FIELDS = ("a1", "a2", "a3", "tau1", "tau2", "tau3", "stim_limit", "g_scale
 def read_safe_model(path: str | os.PathLike) -> SimpleNamespace:
     r"""Read a SAFE nerve model from a Siemens ``.asc`` hardware description.
 
-    Reading is upstream PyPulseq's ``readasc`` and ``asc_to_hw``. The result
-    is shaped like ``pypulseq.utils.safe_pns_prediction.safe_example_hw()``:
+    The file is parsed using upstream PyPulseq's ``readasc`` and ``asc_to_hw``. The returned structure matches ``pypulseq.utils.safe_pns_prediction.safe_example_hw()``:
     ``x``, ``y`` and ``z``, each with ``a1``-``a3``, ``tau1``-``tau3`` (ms),
     ``stim_limit`` (T/m/s) and ``g_scale``.
 
@@ -181,7 +180,7 @@ def check_pns(
         Source of the gyromagnetic ratio (Hz/T); ``seq.system`` when
         ``None``, then the default :class:`~pypulseqpp.Opts`.
     trace : bool, default=False
-        Also return the response over time, which a diagnostic plot draws.
+        Include the time-resolved response for diagnostic plotting.
 
     Returns
     -------
@@ -203,14 +202,14 @@ def check_pns(
 
     Notes
     -----
-    The gradient is sampled on the sequence's own gradient raster, from rest,
-    and its slew is the difference between neighbouring samples. Under a
-    chronaxie model the samples are the ends of the raster intervals, so the
-    slew is the one each interval plays and the response is the exact
-    convolution at every interval end, where a ramp's response peaks. Under
-    SAFE they are the interval centres; this and the SAFE model are upstream
-    PyPulseq's ``calc_pns``. The response is evaluated over the whole
-    sequence in one pass, carrying each model's memory, in bounded storage.
+    Gradient waveforms are sampled on the sequence's gradient raster, assuming zero
+    initial amplitude. Slew rates are finite differences between successive samples
+    divided by the raster interval. For the chronaxie model, gradient samples are taken
+    at interval endpoints, giving the slew rate within each interval and the exact
+    convolution at its endpoint, where the response to a ramp peaks. SAFE samples
+    interval centres, consistent with upstream PyPulseq's ``calc_pns``. The response is
+    evaluated over the full sequence in a single pass, retaining each model's state in
+    bounded memory.
 
     ``trace``: the trace has one value per gradient raster interval over the whole
     sequence: at its end under a chronaxie model, at its centre under SAFE.

@@ -39,6 +39,12 @@ as a script.
   stays one repeating unit; a prescan's `Name` definition names its file.
 - Module-level helpers may stay in the script, but nothing may be imported
   from `examples/`.
+- Events are designed before the acquisition loop, once per physically
+  distinct variant; the loop scales gradient amplitudes, sets RF and ADC phase
+  and frequency, and adds delays, rotations and labels, but calls no `make_*`
+  RF, gradient or ADC factory and constructs no module, not even through a
+  helper. `tests/test_events_once.py` picks up a new shipped sequence
+  automatically.
 
 The summary line of `main`'s docstring is read verbatim into the catalogue, so
 it classifies or describes the sequence and is not a tagline.

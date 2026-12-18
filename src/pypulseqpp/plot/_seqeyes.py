@@ -180,11 +180,11 @@ def _pair(given) -> tuple[float, float]:
 
 
 class Viewer:
-    """A SeqEyes viewer window showing a sequence.
+    """Handle to a SeqEyes viewer window.
 
-    The file it reads is retained until the window is closed through `wait` or
-    `close`. A window still open when Python exits keeps its file, and the next
-    `plot` removes that file once it is a day old.
+    The temporary sequence file is retained until the viewer is closed through `wait` or
+    `close`. If Python exits while the window is still open, its file is retained;
+    subsequent `plot` calls remove such files after one day.
     """
 
     def __init__(self, process: subprocess.Popen, folder: Path) -> None:
@@ -204,7 +204,7 @@ class Viewer:
         return self._process.poll() is None
 
     def wait(self, timeout: float | None = None) -> int:
-        """Block until the window is closed, then remove the file it read.
+        """Block until the viewer closes, then remove the temporary sequence file.
 
         Parameters
         ----------
@@ -219,7 +219,7 @@ class Viewer:
         Raises
         ------
         RuntimeError
-            If SeqEyes exited with an error, carrying what it printed.
+            If SeqEyes exited with an error; includes the viewer's diagnostic output.
         """
         status = self._process.wait(timeout)
         said = _said(self._folder)
@@ -229,7 +229,7 @@ class Viewer:
         return status
 
     def close(self) -> None:
-        """Close the window, and remove the file it read."""
+        """Close the viewer and remove the temporary sequence file."""
         if self.is_open:
             self._process.terminate()
             try:
@@ -341,8 +341,8 @@ def plot(
         ``seq_plot_seq.png`` and ``seq_plot_traj.png``, to the working
         directory.
     **options
-        Accepted for scripts written against upstream PyPulseq's signature,
-        and not honoured; an option this does not know is refused.
+        Recognised upstream PyPulseq options are accepted but ignored. Unrecognised
+        options raise an error.
 
     Returns
     -------
@@ -364,8 +364,7 @@ def plot(
     Warns
     -----
     UserWarning
-        If an option this does not honour is passed with a value other than
-        its default.
+        If an ignored option is specified with a non-default value.
 
     See Also
     --------

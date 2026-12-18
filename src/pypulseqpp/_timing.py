@@ -17,6 +17,7 @@ __all__ = [
 ]
 
 import math
+from typing import NamedTuple
 
 import numpy as np
 
@@ -24,6 +25,13 @@ import numpy as np
 #: readout duration that lands on the gradient raster. Large enough that no
 #: realistic (samples, raster) pair runs out of room before finding one.
 MAX_RASTER_SEARCH_STEPS = 50_000
+
+
+class AdcTiming(NamedTuple):
+    """Result of :func:`calc_adc_timing`: ADC dwell and readout duration (s)."""
+
+    dwell: float
+    duration: float
 
 
 def calc_adc_timing(
@@ -34,17 +42,18 @@ def calc_adc_timing(
     grad_raster_time: float,
     adc_raster_time: float,
     min_readout_duration: float = 0.0,
-) -> tuple[float, float]:
-    """Choose an ADC dwell whose acquisition duration is a multiple of the gradient raster.
+) -> AdcTiming:
+    """Select an ADC-raster dwell time to align the acquisition duration with the gradient raster.
 
-    Search upward from the nearest ADC-raster dwell that meets the duration
-    floor, and return the first whose acquisition duration is a whole number
-    of gradient raster periods. The receiver bandwidth achieved is
-    ``1 / dwell``.
+    The search starts at the requested dwell rounded to the nearest ADC
+    raster (ties to even), increased if necessary to meet the minimum
+    duration. Increasing the dwell by one ADC raster per step, it selects
+    the first for which the acquisition duration is an integer multiple
+    of the gradient raster. The resulting receiver bandwidth is ``1 / dwell``.
 
-    If the bounded search finds no common-raster solution, the returned
-    duration may be off the gradient raster; check it before constructing
-    events.
+    If no common-raster solution is found within the bounded search, the
+    initial dwell is returned instead. Its acquisition duration may not
+    be an integer multiple of the gradient raster.
 
     Parameters
     ----------
@@ -65,7 +74,7 @@ def calc_adc_timing(
     Returns
     -------
     dwell : float
-        Feasible dwell time (s), a multiple of ``adc_raster_time``.
+        Selected dwell time (s), a multiple of ``adc_raster_time``.
     duration : float
         ``num_samples * dwell`` (s).
 
@@ -124,7 +133,7 @@ def calc_adc_timing(
     else:
         multiple = first
     dwell = multiple * adc_raster_time
-    return dwell, num_samples * dwell
+    return AdcTiming(dwell, num_samples * dwell)
 
 
 def round_to_raster(value_s: float, raster_s: float) -> float:

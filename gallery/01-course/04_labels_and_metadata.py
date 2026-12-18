@@ -3,17 +3,14 @@ r"""
 4. Labels and metadata
 ======================
 
-The scanner plays your sequence and hands the reconstruction a stream of
-readouts. To put each readout in its place, the reconstruction has to know
-which k-space line it is, which slice, whether it is a calibration line, and
-what the field of view and the matrix are. None of that can be guessed from
-the samples: you write it into the sequence, as *labels* on the blocks and
-*definitions* in the file header.
+Reconstruction requires the acquisition indices (line, slice and
+calibration flag) and image geometry (FOV and matrix). Pulseq stores
+per-block encoding information as labels and sequence-level metadata
+as definitions.
 
-In this lesson your gradient echo becomes the shipped
-:func:`~pypulseqpp.sequences.gre2D_sequence`: several slices grouped into
-packets, an undersampled phase encoding with calibration lines, and a label
-on every excitation.
+This lesson extends the gradient echo to interleaved multi-slice
+acquisition in packets, with undersampled phase encoding and
+calibration lines, as in :func:`~pypulseqpp.sequences.gre2D_sequence`.
 
 **Learning objectives**
 
@@ -51,7 +48,16 @@ import numpy as np
 import pypulseqpp as pp
 from pypulseqpp import sequences
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 raster = system.block_duration_raster
 
 FOV = 220e-3
@@ -123,7 +129,11 @@ gx = pp.make_extended_trapezoid(
 )
 gx_pre, gy_pre = pp.align(right=[gx_pre, gy_pre, pp.make_delay(pre_span)])[:2]
 
-rf_tail = pp.calc_duration(rf, gz) - rf.delay - pp.calc_rf_center(rf)[0]
+rf_tail = (
+    pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+    - rf.delay
+    - pp.calc_rf_center(rf)[0]
+)
 wait_te = pp.make_delay(
     pp.round_to_raster(TE - rf_tail - pre_span - adc.delay - n_pre * dwell, raster)
 )
@@ -187,13 +197,13 @@ close = pp.make_delay(raster)
 # Undersampling and calibration
 # -----------------------------
 #
-# Acquiring one line in every ``RY`` shortens the scan by ``RY``; a parallel
-# imaging reconstruction fills the rest from the coil sensitivities, which it
-# estimates from a fully sampled band of *calibration* lines at the centre.
+# With an acceleration factor RY, sample every RY-th imaging line
+# outside the fully sampled autocalibration region. The extra calibration
+# lines reduce the actual acceleration relative to RY. Parallel-imaging
+# reconstruction uses coil information estimated from that region.
 # :func:`~pypulseqpp.make_cartesian_axis_sampling` returns the calibration
-# lines and the remaining imaging lines. The calibration lines are acquired
-# first, so a reconstruction can estimate the sensitivities while the rest
-# is still arriving.
+# indices and remaining imaging indices separately, allowing calibration
+# to be acquired first.
 RY = 2
 N_ACS = 8
 calibrating, imaging = pp.make_cartesian_axis_sampling(MATRIX, RY, N_ACS)
@@ -223,8 +233,7 @@ print(label.label, label.type, label.value)
 # event that changes nothing whenever the value is the same.
 # :class:`~pypulseqpp.sequences.Labels` tracks the current values: called
 # with the values a block needs, it returns only the label events that change.
-# A value that repeats the previous change becomes an ``INC``, which the
-# scanner plays as one event.
+# An increment that repeats can use the Pulseq ``INC`` representation.
 labels = sequences.Labels()
 for line, slc in [(0, 0), (0, 1), (0, 2), (1, 0)]:
     events = labels(LIN=line, SLC=slc)
@@ -246,6 +255,18 @@ phases = pp.make_rf_spoiling_schedule(
     len(played), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
 )
 
+phase_gradients = {
+    line: (
+        pp.scale_grad(
+            gy_pre, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+        ),
+        pp.scale_grad(
+            gy_rew, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+        ),
+    )
+    for line in [None, *lines]
+}
+
 seq = pp.Sequence(system)
 labels = sequences.Labels()
 for packet in packets:
@@ -255,29 +276,30 @@ for packet in packets:
             rf.phase_offset = phase - 2 * np.pi * rf.freq_offset * rf.center
             adc.phase_offset = phase
             if line is None:
-                ky, label_events = 0.0, labels(SLC=s, ONCE=1)
+                label_events = labels(SLC=s, ONCE=1)
             else:
-                ky = (line - MATRIX // 2) / (MATRIX / 2)
                 calibration = line in calibrating
                 label_events = labels(
                     SLC=s, LIN=line, IMA=calibration, SEG=not calibration, ONCE=0
                 )
             seq.add_block(rf, gz, *label_events)
             seq.add_block(wait_te, gz_reph)
-            seq.add_block(gx_pre, pp.scale_grad(gy_pre, ky))
+            seq.add_block(gx_pre, phase_gradients[line][0])
             seq.add_block(*([gx] if line is None else [gx, adc]))
-            seq.add_block(gx_spoil, pp.scale_grad(gy_rew, ky))
+            seq.add_block(gx_spoil, phase_gradients[line][1])
             seq.add_block(pads[len(packet)] if i == len(packet) - 1 else close)
 
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
 print(f"timing ok: {ok}, {seq.num_blocks} blocks, scan time {seq.duration()[0]:.2f} s")
 
 # %%
 # Definitions
 # -----------
 #
-# Labels say where each readout goes; definitions say what the whole
-# acquisition is. They are name and value pairs written in the header of the
+# Labels specify per-acquisition indices; definitions describe the sequence
+# and image geometry. They are name and value pairs written in the header of the
 # ``.seq`` file. ``FOV`` (in metres), ``Name``, ``TE`` and ``TR`` are read by
 # most reconstructions and interpreters; the shipped gradient echo adds the
 # matrix, the k-space centre, the slices, and
@@ -373,7 +395,7 @@ print(
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #

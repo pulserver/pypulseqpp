@@ -1,1 +1,1 @@
-An inversion followed by a spoiled gradient-echo train over one partition.
+Inversion-prepared spoiled gradient-echo trains with Cartesian, stack-of-stars or stack-of-spirals sampling.

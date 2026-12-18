@@ -38,18 +38,19 @@ def se_radial2d(
 ) -> pp.Sequence:
     """Multi-slice 2D radial spin echo: one full spoke per excitation.
 
-    A slice-selective SLR 90, one slice-selective SLR 180 between crushers half
-    a TE later, and one spoke through the centre of k-space at the echo, turned
-    per shot by a rotation extension. The spokes are chosen as
-    :mod:`gre_radial2D_sequence` chooses them, and the slices dealt into
-    packets as :mod:`gre2D_sequence` deals them. Every acquisition carries its
-    spoke as ``LIN`` and its slice as ``SLC``.
+    A slice-selective 90-degree SLR pulse is followed at TE/2 by a
+    slice-selective 180-degree SLR refocusing pulse between crushers. The radial
+    trajectory passes through the k-space centre at the spin echo; each shot is
+    rotated using a block rotation extension. Spoke selection follows
+    :mod:`gre_radial2D_sequence`; slice packet allocation follows
+    :mod:`gre2D_sequence`. Spoke and slice indices are labelled ``LIN`` and
+    ``SLC``, respectively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128
@@ -90,7 +91,7 @@ def se_radial2d(
     -----
     ``te``: ``None`` is as short as possible.
 
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
     (:func:`~pypulseqpp.sequences.steady_state_dummies`).
@@ -181,6 +182,8 @@ def se_radial2d(
             f"({shot * 1e3:.1f} ms)"
         )
     packet_time = {size: size * shot - raster + pad for size, pad in pads.items()}
+    closing = {size: pp.make_delay(pad) for size, pad in pads.items()}
+    gap = pp.make_delay(raster)
     repetition_time = max(packet_time.values())
     if n_dummy is None:
         n_dummy = sequences.steady_state_dummies(repetition_time, 90.0)
@@ -193,12 +196,13 @@ def se_radial2d(
 
     seq, labels = pp.Sequence(system), sequences.Labels()
 
-    def kernel(s: int, spoke: int | None, pad: float) -> None:
+    def kernel(s: int, spoke: int | None, tail) -> None:
         """Add one spin echo of slice ``s`` reading ``spoke``; ``None`` is a dummy.
 
         The readout's blocks, from the refocusing pulse on, are played as it
         laid them out, each turned to the spoke's angle where it drives an
         in-plane gradient.
+        The shot closes with the delay ``tail``.
         """
         position = positions[s]
         # Each pulse selects at its own plateau; a crushed refocusing
@@ -226,14 +230,14 @@ def se_radial2d(
             if any(getattr(event, "channel", None) in ("x", "y") for event in events):
                 events.append(rotation)
             seq.add_block(*events)
-        seq.add_block(pp.make_delay(pad))
+        seq.add_block(tail)
 
     spokes = [None] * n_dummy + list(range(len(angles)))
     for packet in packets:
         for spoke in spokes:
             for i, s in enumerate(packet):
                 last = i == len(packet) - 1
-                kernel(s, spoke, pads[len(packet)] if last else raster)
+                kernel(s, spoke, closing[len(packet)] if last else gap)
 
     # The volume's offset is applied to the finished sequence with
     # pp.TransformFOV.

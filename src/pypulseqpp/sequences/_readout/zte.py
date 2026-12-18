@@ -23,15 +23,15 @@ _READOUT_GRAD_MARGIN = 0.95
 class ZteReadout(SequenceModule):
     """Continuous-gradient ZTE shell, including its initial and final ramps.
 
-    Each view excites on a held gradient, then acquires while the gradient
-    slews toward the next direction. The final view ramps to zero. Each shot
-    plays ``shell(rotation)`` for one of ``shot_rotations``: the gradients of
-    the turned shell, with no rotation event, built from a few turn shapes
-    per axis scaled by their amplitudes.
-
-    Transmit ringdown and receiver dead time leave ``n_missing`` central
-    samples unacquired; the module reports them and does not fill them. A
-    longer TR lengthens the slew between views instead of adding a delay.
+    Each view uses a constant gradient during excitation and acquisition, followed by a
+    transition to the next gradient direction. The last view ramps to zero. Each shot
+    uses ``shell(rotation)`` with one of ``shot_rotations``, generating the rotated
+    shell directly as gradient events rather than using rotation extensions. The
+    transitions reuse a small set of waveform shapes per axis, scaled by amplitude.
+    Transmit ringdown and receiver dead time prevent acquisition of ``n_missing``
+    central k-space samples, which are reported but not acquired by the module.
+    Increasing TR lengthens the gradient transitions between views instead of inserting
+    a delay.
 
     Parameters
     ----------
@@ -70,7 +70,7 @@ class ZteReadout(SequenceModule):
         Receiver dead time after the pulse (s), at least ``system.adc_dead_time``
         (the default); the transmit ringdown is added to it.
     labels : sequence of str, default=None
-        Labels set to 0 on the acquisition block, to be changed per shot by the
+        Labels initialised to 0 in the acquisition block, for per-shot updates by the
         caller.
     turn_step : float, default=0.0078125
         Relative step of the geometric amplitude grid view gradients lie on, per axis.
@@ -397,11 +397,11 @@ class ZteReadout(SequenceModule):
     def shell(self, rotation: Any = None) -> SimpleNamespace:
         """Return the gradients of the shell turned by ``rotation``, in the logical frame.
 
-        Each view holds its gradient under the pulse and the acquisition, then
-        turns onto the next view. On every axis the held gradient is rounded to
-        the geometric grid of ``turn_step``, so the direction a view plays is
-        within about ``turn_step`` of its own, and each turn is one of a few
-        shapes scaled by its larger end.
+        The gradient amplitude on each axis is constant during excitation and readout,
+        followed by a transition to the next direction. Each constant-amplitude
+        component is quantised onto the geometric grid defined by ``turn_step``,
+        approximating the target direction within about ``turn_step``. Transitions reuse
+        a small set of shapes scaled by the larger endpoint amplitude.
 
         Parameters
         ----------

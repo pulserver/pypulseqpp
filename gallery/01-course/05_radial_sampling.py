@@ -3,16 +3,15 @@ r"""
 5. Radial sampling
 ==================
 
-So far each repetition of your gradient echo acquired a horizontal line of
-k-space, moved up or down by the phase encoding. A radial acquisition
-acquires *spokes* instead: lines through the centre of k-space, each rotated
-by its own angle. Every spoke samples the centre, which makes radial imaging
-robust to motion, and undersampling it leaves streaks rather than fold-over.
+A radial acquisition replaces parallel Cartesian lines with spokes
+through the in-plane k-space origin at different angles. Central
+redundancy can reduce some motion artefacts, while angular
+undersampling generally produces streaking.
 
-In this lesson you turn the spoiled gradient echo into the shipped
-:func:`~pypulseqpp.sequences.gre_radial2D_sequence`: one balanced spoke,
-designed once and turned by a rotation extension, the number of spokes the
-matrix needs, and the spoiler on the axis the rotation leaves alone.
+Design a balanced radial spoke and reuse it with Pulseq rotation
+extensions. The residual spoiler moment remains fixed in the logical
+frame, independently of spoke angle. This is the construction used
+by :func:`~pypulseqpp.sequences.gre_radial2D_sequence`.
 
 **Learning objectives**
 
@@ -48,7 +47,16 @@ import numpy as np
 import pypulseqpp as pp
 from pypulseqpp import sequences
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 raster = system.block_duration_raster
 
 FOV = 220e-3
@@ -86,17 +94,15 @@ rf, gz, gz_reph = slr_excitation(THICKNESS * nominal / pp.calc_rf_bandwidth(rf))
 # Balanced spoke
 # --------------
 #
-# A spoke runs from :math:`-k_\mathrm{max}` to :math:`+k_\mathrm{max}`, the
-# same extent as a Cartesian line, an area :math:`N/\mathrm{FOV}` under the
-# plateau. Its prewinder winds back half of it, and after the readout a
-# rewinder winds forward the other half, so every spoke ends at the centre of
-# k-space whatever its angle.
+# A full spoke covers the interval from :math:`-k_\mathrm{max}` to
+# :math:`+k_\mathrm{max}`, with a plateau area of :math:`N/\mathrm{FOV}`.
+# The prephaser and rewinder each contribute minus half of that area,
+# returning the in-plane trajectory to k = 0 after acquisition.
 #
-# As in lesson 3, you skip the ramps between them: the prewinder climbs
-# straight to the plateau, and the rewinder leaves from it.
-# :func:`~pypulseqpp.make_extended_trapezoid_area` designs each, from zero to
-# the plateau amplitude and back, with half the plateau's area of the
-# opposite sign, and the three join into one extended trapezoid.
+# Use :func:`~pypulseqpp.make_extended_trapezoid_area` to design the
+# transitions directly from zero to the plateau amplitude and back to
+# zero with the prescribed areas. Joining them with the readout plateau
+# avoids intermediate ramps.
 n_samples = OVERSAMPLING * MATRIX
 readout_area = MATRIX / FOV
 dwell, readout_time = pp.calc_adc_timing(
@@ -132,8 +138,8 @@ gx = pp.make_extended_trapezoid(
 )
 
 # %%
-# The slice rephaser plays on z, which no in-plane rotation touches, so it
-# can share the spoke's block, under the prewinder. It has to be over before
+# The slice rephaser is invariant under rotation about z and can occupy
+# the same block as the spoke prephaser. It has to be over before
 # the prewinder climbs from zero to the plateau, so the slice is rephased
 # before the first sample. The ADC starts on the plateau, ``lead`` after the
 # block opens, and the spoke is delayed to begin its plateau there.
@@ -155,16 +161,16 @@ print(f"TE {1e3 * echo_time:.2f} ms")
 # Rotation
 # --------
 #
-# A spoke at angle :math:`\varphi` is the same waveform played on x scaled by
-# :math:`\cos\varphi` and on y by :math:`\sin\varphi`. Rather than design
-# both for every spoke, you add a *rotation extension* to the block:
-# :func:`~pypulseqpp.make_rotation` makes an event that turns the block's
-# gradients about z, and the interpreter applies it while playing. The block
-# keeps its single spoke waveform, so the file stores one spoke whatever the
-# number of angles.
+# The in-plane rotation of a spoke by :math:`\varphi` decomposes its
+# x gradient into x and y components proportional to cosine and sine.
+# :func:`~pypulseqpp.make_rotation` creates a Pulseq rotation extension
+# applied to the gradient channels of a block. As a result, all spokes
+# can share one waveform instead of storing a different waveform for
+# each angle.
 #
-# The rotation needs an event on y to turn into, so the block also carries
-# the spoke at zero amplitude on y.
+# The shipped readout template includes a zero-amplitude y gradient with
+# the same shape. Use that convention here; rotations can also act on a
+# block with only the x gradient event.
 gy = pp.scale_grad(gx, 0.0)
 gy.channel = "y"
 print(pp.make_rotation(np.pi / 4))
@@ -197,16 +203,22 @@ print(f"{len(angles)} spokes for a {MATRIX} matrix")
 # Spoiler
 # -------
 #
-# The spoiler is *not* rotated. RF spoiling, from lesson 3, works only if
-# every repetition leaves the same gradient moment behind: then each echo
-# pathway gathers the same phase per repetition, and the quadratic RF phase
-# cycle cancels it. A spoiler along the spoke would leave a moment of the
-# same size but a different direction after every spoke, so the pathways
-# would gather a phase that depends on the spoke order instead. The spoke is
-# balanced, with no net moment in the plane, and the spoiler plays on z,
-# identical in every repetition. :func:`~pypulseqpp.make_crusher` returns the
-# shortest gradient that winds 4 cycles across the in-plane pixel.
-gz_spoil = pp.make_crusher(SPOILING_CYCLES, FOV / MATRIX, "z", system=system)[0]
+# RF spoiling with a fixed residual gradient moment requires the same
+# moment vector after every excitation. A spoiler along the rotated
+# spoke would change its direction with every angle and thus alter
+# the coherence pathways that the RF phase schedule was designed
+# to suppress. The balanced in-plane spoke has zero net moment;
+# a separate, unrotated spoiler on the logical z axis supplies the
+# same residual moment in every repetition. Here it induces four
+# phase cycles across the slice thickness. Design
+# that gradient with :func:`~pypulseqpp.make_crusher`.
+gz_spoil = pp.make_crusher(SPOILING_CYCLES, THICKNESS, "z", system=system)[0]
+
+np.testing.assert_allclose(np.trapezoid(gx.waveform, gx.tt), 0, atol=1e-3 / FOV)
+np.testing.assert_allclose(gy.waveform, 0)
+if gz_spoil.channel != "z":
+    raise AssertionError("Spoiler must be on the fixed z axis")
+
 
 # %%
 # Scan loop
@@ -243,13 +255,25 @@ for spoke, phase in zip(spokes, phases, strict=True):
     seq.add_block(wait_tr)
 
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
 print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
+# The third block of every repetition is the same unrotated spoiler.
+np.testing.assert_array_equal(np.asarray(seq.block_rotations())[2::4], 0)
+np.testing.assert_allclose(gz_spoil.area, SPOILING_CYCLES / THICKNESS)
 seq.paper_plot(tr=n_dummy + 1)
 
 # %%
 # The diagram is the spoke as the file stores it, on x. The k-space plot
 # applies the rotations, as the scanner does:
 pp.plot.plot_kspace(seq, plane="xy", color_by="shot", show_trajectory=False)
+k = seq.adc_kspace().reshape(3, len(angles), n_samples)
+expected = (np.arange(n_samples) + 0.5 - n_samples / 2) / (OVERSAMPLING * FOV)
+np.testing.assert_allclose(k[0], np.cos(angles)[:, None] * expected, atol=1e-3 / FOV)
+np.testing.assert_allclose(k[1], np.sin(angles)[:, None] * expected, atol=1e-3 / FOV)
+np.testing.assert_allclose(k[2], 0, atol=1e-3 / FOV)
+np.testing.assert_allclose(seq.duration()[0], (n_dummy + len(angles)) * TR, atol=raster)
+
 
 # %%
 # Shipped sequence
@@ -269,6 +293,7 @@ readout = sequences.RadialReadout2D(
     oversampling=OVERSAMPLING,
     readout_bandwidth_hz=READOUT_BANDWIDTH,
     spoiling_cycles=SPOILING_CYCLES,
+    voxel_size_m=THICKNESS,
 )
 print(
     "spoke    ",
@@ -292,7 +317,7 @@ print(
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #
@@ -303,6 +328,6 @@ print(
 #    slice rephaser in the spoke block ending before the climb to the
 #    plateau, the ADC on the plateau. A zero copy of the spoke on y and one
 #    make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
-#    4-cycle z spoiler from make_crusher in its own block, RF spoiling at
+#    4-cycle z spoiler across the slice thickness in its own block, RF spoiling at
 #    117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
 #    Compare with RadialReadout2D and gre_radial2D_sequence.

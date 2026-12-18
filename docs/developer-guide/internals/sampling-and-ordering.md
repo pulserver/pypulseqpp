@@ -1,10 +1,10 @@
 # Sampling and ordering internals
 
-The definitions, index conventions and algorithms behind the routines that
-select views, order them and schedule orientations and RF values. Concepts:
+Definitions, index conventions and algorithms for sampling, view ordering,
+orientation schedules and RF schedules. For the conceptual overview, see
 {doc}`../../explanations/sampling-and-ordering`.
 
-The routines live in the private modules `_masks`, `_ordering`, `_epi`,
+These routines are implemented in the private modules `_masks`, `_ordering`, `_epi`,
 `_angles` and `_schedules`, re-exported by name from the package namespace
 (`_SAMPLING` in `pypulseqpp/__init__.py`). They return plain Python and NumPy
 values and create no events or labels. A sequence function combines them in
@@ -28,8 +28,8 @@ scan loop                    one iteration per repetition
 
 ## Kinds of value
 
-The routines exchange values of distinct kinds, and the distinction is part of
-their interface.
+The routines distinguish encoded indices, centred coordinates, ordering
+indices, relative offsets and orientation or RF schedules.
 
 | Kind | Example | Produced by | Meaning |
 | --- | --- | --- | --- |
@@ -41,8 +41,8 @@ their interface.
 | F. RF schedules | phase or flip angle per repetition | `make_*_schedule` | Values applied to the RF (and ADC) events of each repetition. |
 
 Centred coordinates are the input of the geometric echo-train orderings
-because the k-space centre is a property of the encoding grid, not of the
-acquired set. With an even matrix, partial Fourier or an asymmetric
+because distance and angle are defined relative to the centre of the encoding
+grid, not the centroid of the acquired views. With an even matrix, partial Fourier or an asymmetric
 undersampled support, the centroid of the acquired views is not the centre,
 and an ordering that measured distance from it would acquire the wrong view
 at the target echo. The conversion is explicit:
@@ -53,7 +53,7 @@ calibration, imaging = pp.make_cartesian_plane_sampling(
 )
 views = np.array(calibration + imaging)       # A: encoded indices
 centred = views - (n_y // 2, n_z // 2)        # B: centred coordinates
-trains = pp.make_radial_adaptive_order(       # D: [shot][echo] indices
+trains = pp.make_radial_adaptive_order(       # C: [shot][echo] indices
     centred, etl, center_echo=te_echo
 )
 view_of = [[tuple(views[i]) for i in train] for train in trains]
@@ -64,7 +64,8 @@ loop scales the phase-encoding gradient and writes the `LIN` and `PAR` labels.
 
 ## Support
 
-The support routines assign no order, shot or echo index. Calibration and
+The sampling routines return acquired view indices without assigning their
+acquisition order, shot or echo index. Calibration and
 imaging views are returned as two disjoint lists whose union is the acquired
 support; neither is an acquisition order.
 
@@ -82,8 +83,8 @@ indices below $n - \mathrm{round}(\text{partial\_fourier}\cdot n)$, keeping the
 centre and the far edge; `partial_fourier` lies in $(0.5, 1]$. The
 calibration region is the `n_acs` contiguous views centred on `n // 2`, fully
 sampled and clipped by partial Fourier; it is empty when `acceleration` is 1
-or `n_acs` is 0. The axis may be the phase-encoding lines of a 2D acquisition
-or the partitions of a stack-of-stars or stack-of-spirals one.
+or `n_acs` is 0. This axis can represent the phase-encoding lines of a 2D acquisition or the
+partition encodes of a stack-of-stars or stack-of-spirals acquisition.
 
 ### A ky-kz plane
 
@@ -117,7 +118,8 @@ and likewise for columns, is seeded into the draw, so no other view is placed
 within the minimum distance of it. With `elliptical=True`, views whose
 normalised distance outside the calibration block is at least 1 are removed:
 with no calibration block, the views outside the ellipse inscribed in the grid.
-Equal seeds give equal supports. A request the grid cannot meet raises
+For identical inputs and seeds, the acquired support is reproducible. If the
+requested acceleration cannot be achieved on the grid, the routine raises
 `ValueError`.
 
 [^caipi]: Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
@@ -127,29 +129,27 @@ Equal seeds give equal supports. A request the grid cannot meet raises
 ## Ordering
 
 {func}`~pypulseqpp.make_loop_order` returns a permutation `p` of
-`range(n)`; the loop visits position `p[0]` first. The positions are abstract
-indices, such as slices or the entries of a list of selected lines, and
-`[items[i] for i in p]` reorders such a list. `'interleaved'` visits the even
+`range(n)`; the loop visits position `p[0]` first. The indices can refer to slices, selected phase-encoding lines or other items.
+Apply the permutation to the list using `[items[i] for i in p]`. `'interleaved'` visits the even
 positions and then the odd ones, `'center_out'` starts at the middle position
 and alternates outward with the lower position first on a tie, `'outside_in'`
 is its reverse, and `'random'` is seeded.
 
 The echo-train orderings take centred coordinates, an `(N, 2)` array of
-`(ky, kz)` or an `(N,)` array of `ky`, in the units supplied; a boolean mask or
-a bare count is refused. `train_length` is at least 1 and the number of shots
+`(ky, kz)` or an `(N,)` array of `ky`, in the units supplied; a boolean mask or the number of views alone is not accepted. `train_length` is at least 1 and the number of shots
 is `ceil(N / train_length)`. They return `trains`, with `trains[s][e]` the row
 index of the view acquired at echo `e` of shot `s`; every row appears exactly
 once and an empty input gives `[]`. `pad=True` pads every train to
 `train_length` with `None` for an echo that acquires no view, so that position
-in a train is the echo index. A `center_echo` outside the train is refused,
-not wrapped. They do not change the support.
+in a train is the echo index. The `center_echo` must be a valid echo index; values outside the train are
+rejected rather than wrapped. They do not change the support.
 
 | Routine | Rule |
 | --- | --- |
-| {func}`~pypulseqpp.make_linear_order` | Raster rank, by `kz` then `ky`, cut into `train_length` bands of `ceil(N / train_length)` views; band `e` is echo `e`, dealt across shots in `ky` order. `center_echo` rotates the band order so that the band holding the view nearest the origin is acquired at that echo. |
-| {func}`~pypulseqpp.make_centric_order` | Rank by distance from the origin, ties by polar angle, cut into bands as above and dealt across shots in angle order, so the first echo of each shot is near the centre. `center_echo` rotates the band order and moves the effective echo time without changing train membership. |
+| {func}`~pypulseqpp.make_linear_order` | Sort views in raster order, by `kz` then `ky`. Partition them into `train_length` bands of `ceil(N / train_length)` views. Assign band `e` to echo `e`, distributing its views across shots in `ky` order. `center_echo` rotates the band order so that the band holding the view nearest the origin is acquired at that echo. |
+| {func}`~pypulseqpp.make_centric_order` | Sort by distance from the origin, breaking ties by polar angle; partition into bands as above and distribute each band across shots by polar angle. The first echo of each shot is then near the centre. `center_echo` rotates the band order and moves the effective echo time without changing train membership. |
 | {func}`~pypulseqpp.make_radial_order` | Sort by polar angle and cut into angular wedges of `train_length` views, one per shot; within a wedge, by increasing distance, so every shot acquires its view nearest the centre at echo 0. This is the view ordering of 3D fast spin echo, not a radial trajectory. |
-| {func}`~pypulseqpp.make_radial_adaptive_order` | Distance bands as in the centric order; the innermost is acquired at `center_echo` and successive bands at echoes increasingly distant from it, alternating before and after, so distance grows monotonically away from the target in both directions, with no discontinuity at the centre. Within a band the views are dealt across shots in polar-angle order. |
+| {func}`~pypulseqpp.make_radial_adaptive_order` | Partition views by distance as in the centric order. Assign the innermost band to `center_echo` and successive bands to echoes increasingly distant from the target echo, alternating before and after. Distance thus increases monotonically in both directions away from the target echo, with no discontinuity at the centre. Distribute views within each band across shots by polar angle. |
 | {func}`~pypulseqpp.make_shuffling_order` | With `cluster=True`, trains are contiguous views in raster order and the echo positions within each train are randomly permuted; with `False`, train membership is a random partition too. Seeded: equal seeds give equal orders. |
 
 The linear, radial and adaptive radial orders follow schemes A to C of
@@ -157,7 +157,7 @@ Buonincontri et al. (ISMRM abstract 566-05-007, Fig. 2); the shuffled echo
 trains follow Tamir et al.[^tamir]
 
 [^tamir]: Tamir JI, Uecker M, Chen W, et al. T2 shuffling: sharp, multicontrast,
-    volumetric fast spin-echo imaging. *Magn Reson Med* 2017;77:180-195.
+    volumetric fast spin-echo imaging. *Magn Reson Med* 2017;77:180-195. doi:10.1002/mrm.26102
 
 Poisson-disc sampling selects **which** views are acquired; T2 Shuffling
 decides **when** the selected views are played along the echo train. The
@@ -165,9 +165,8 @@ shipped fast-spin-echo and MPRAGE sequences play a lattice support in radial
 order; combining Poisson-disc support with `make_shuffling_order` is left to
 the caller.
 
-Which calibration views are played first, whether the support is reordered
-before acquisition, and which labels each repetition writes are decided by the
-sequence function: `LIN` and `PAR` from the encoded view, `ECO` from the echo
+The sequence function determines calibration acquisition order, any
+reordering of the support and the labels assigned to each repetition: `LIN` and `PAR` from the encoded view, `ECO` from the echo
 index, `IMA` from membership of the calibration list, and `SEG`, `SLC`, `SET`
 or `REP` from its position in the loop. {meth}`~pypulseqpp.Sequence.evaluate_labels`
 recovers the ADC order from the sequence, so a sampling figure can show the
@@ -185,14 +184,12 @@ With $R_y$ = `acceleration` and $S$ = `segments`, `'linear'` and `'caipi'` have
 $\Delta k_{y,e} = e S R_y$. $S$ shots with origins $y_0, y_0 + R_y, \dots,
 y_0 + (S - 1) R_y$ interleave to acquire every $R_y$-th line. `'caipi'` adds
 the partition offset of the CAIPIRINHA lattice with $R_z$ =
-`partition_acceleration` and shift `caipi_shift`, reduced modulo $R_z$, read
-from {func}`~pypulseqpp.make_cartesian_plane_sampling` so that the offsets tile it
-exactly. `'zigzag'` alternates an outward and a return pass across `extent`
+`partition_acceleration` and shift `caipi_shift`, reduced modulo $R_z$, following {func}`~pypulseqpp.make_cartesian_plane_sampling` so that the offsets
+cover the same lattice. `'zigzag'` alternates an outward and a return pass across `extent`
 lines, the return pass displaced by half a blip, which acquires the same lines
 at several echo times; `extent` is required for it and rejected by the others,
 and $\Delta k_z = 0$ for `'linear'` and `'zigzag'`. Segmented blipped-CAIPI
-follows Stirnberg and Stöcker[^stirnberg] and the zigzag traversal Dong et
-al.[^dong]
+follows Stirnberg and Stöcker[^stirnberg] and the zigzag traversal follows Dong et al.[^dong]
 
 [^stirnberg]: Stirnberg R, Stöcker T. Segmented k-space blipped-controlled
     aliasing in parallel imaging for high spatiotemporal resolution EPI.
@@ -227,29 +224,31 @@ golden-angle spokes near-uniformly distributed.
 [^tiny]: Wundrak S, Paul J, Ulrici J, et al. Golden ratio sparse MRI using tiny
     golden angles. *Magn Reson Med*. doi:10.1002/mrm.25831
 
-[^raga]: Scholand N, et al. RAGA sampling. *Magn Reson Med*.
-    doi:10.1002/mrm.30254
+[^raga]: Scholand N, Schaten P, Graf C, et al. Rational approximation of golden
+    angles: accelerated reconstructions for radial MRI. *Magn Reson Med*
+    2025;93(1):51–66.
+    doi:10.1002/mrm.30247
 
 {func}`~pypulseqpp.calc_projection_shell` returns the unit directions of a
 pole-to-pole base shell, shape `(n_views, 3)` with `n_views` at least 3, and
-`n_shots` rotation matrices about $z$, shape `(n_shots, 3, 3)`, each turning the
-whole shell to where that shot samples. The poles are shared by the rotated
+`n_shots` rotation matrices about $z$, shape `(n_shots, 3, 3)`, one for rotating the base shell to the orientation of each shot. The poles are shared by the rotated
 shells and each non-polar ring has one spoke per shot. `'spiral'` places
 neighbours at equal angular separation on equal-area rings, winding pole to
-pole, so the shell alone is near-uniform and every turn between consecutive
-views is the same slew; the polar gap next to a pole fixes the step and each
-azimuth increment follows from the spherical cosine relation. That step is a
-stride across many rings' worth of azimuth, because the shots, not the shell,
-fill a ring. `'quiet'` keeps the spiral's rings and the sphere the shots
+pole, so the base shell is approximately uniform and consecutive directions have
+equal angular separation. The polar gap nearest the pole determines this
+separation; the spherical cosine relation then determines each increment in
+azimuth. A single shell contains only one direction per ring; the rotated
+shots supply the remaining directions. `'quiet'` keeps the spiral's rings and the sphere the shots
 sample, and reduces each azimuth increment modulo the shot turn `2*pi/n_shots`
-to the nearest one: the spoke moves onto another shot's copy of itself, the
-shell becomes a near-meridian, and its steps shrink to about one ring gap
-except the polar gap at each end. `'meridian'` is a half great circle in the
+to the nearest equivalent increment. This permutes the directions among
+shots without changing their union. The resulting base shell is close to a
+meridian, and consecutive directions are separated by approximately one ring
+gap except at the poles. `'meridian'` is a half great circle in the
 x-z plane at equal polar steps, simpler and oversampling the poles. Every
 generated shell is symmetric about the equator, so a half turn about a
 horizontal axis maps it onto itself in reverse order; `ZteReadout` publishes
-that turn as `reversal`: a sequence that plays every other quiet shell through
-it starts each shell at the pole the previous one ended on.
+that turn as `reversal`: applying this rotation to alternate quiet shells allows the next shell to
+start at the pole where the previous shell ended.
 `calc_projection_shell` and `ZteReadout` default to `'spiral'`.
 
 ## RF schedules

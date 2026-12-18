@@ -87,25 +87,26 @@ def gre2d(
 ) -> pp.Sequence:
     """RF-spoiled, multi-slice 2D Cartesian gradient echo.
 
-    One line per repetition. Slices one TR cannot hold are dealt round-robin
-    into packets, played one after another; within a packet the even slices
-    are excited before the odd ones. Every packet starts with its own dummy
-    repetitions, and the last slice of a packet waits out the rest of the TR.
-    Under undersampling the calibration lines are acquired first, marked
-    ``IMA``.
+    One line is acquired per repetition. Slices are distributed round-robin
+    among packets if they cannot all fit within one TR. Packets are acquired
+    sequentially, with even slices preceding odd slices within each packet. Each
+    packet begins with its own dummy repetitions. The delay after the final
+    slice completes the prescribed TR. Under undersampling, calibration lines
+    are acquired first and marked ``IMA``.
 
-    Up to six spatial saturation bands (``sat1_*`` to ``sat6_*``) are played
-    before every excitation, in that order. Each lies in the physical frame, centred
-    ``position`` from the isocentre along its normal, and the field-of-view
-    offset and rotation leave it there.
+    Up to six spatial saturation bands (``sat1_*`` through ``sat6_*``) precede
+    each excitation, in the order specified. Each band is centred at its
+    prescribed position along its normal relative to scanner isocentre. Band
+    positions and orientations are defined in the physical coordinate frame and
+    are unaffected by field-of-view translation or prescription rotation.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y : float, default=0.22
-        Field of view along the readout and the phase encode (m).
+        Field of view along the readout and phase-encoding axes (m).
     n_x : int, default=128
         Readout matrix size.
     n_y : int, default=128
@@ -119,15 +120,15 @@ def gre2d(
     flip_angle_deg : float, default=12.0
         Excitation flip angle (degrees).
     te : float | None, default=0.008
-        Echo time (s). ``None`` is as short as the readout admits.
+        Echo time (s). ``None`` is as short as the readout permits.
     tr : float | None, default=0.25
         Repetition time between successive excitations of one slice (s).
     readout_bandwidth_hz : float, default=250000.0
-        Requested receiver bandwidth (Hz). What was achieved is the
-        readout module's ``bandwidth_hz``.
+        Requested receiver bandwidth (Hz). The readout module reports the achieved
+        ``bandwidth_hz``.
     ry : int, default=1
-        Phase-encode undersampling: one line in every ``ry`` is acquired,
-        the centre line among them.
+        Phase-encoding acceleration factor. Every ``ry``-th line is acquired, including
+        the centre line.
     partial_fourier_x : float, default=1.0
         Fraction of the echo acquired, in ``[0.75, 1]``. Truncates the
         samples before the echo, which shortens the minimum TE.
@@ -135,8 +136,8 @@ def gre2d(
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
         Truncates the lines before the centre.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions before the first line of each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Dummy repetitions per packet. ``None`` targets 1 % steady-state error
+        (:func:`~pypulseqpp.sequences.steady_state_dummies`).
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     n_acs_y : int, default=24
@@ -147,14 +148,14 @@ def gre2d(
     sat1_position : float, default=0.0
         Centre of the first band along its normal, from the isocentre (m).
     sat1_thickness : float, default=0.0
-        Thickness of the first band (m). Zero plays no band.
+        Thickness of the first band (m). Zero disables the band.
     sat2_normal_x, sat2_normal_y, sat2_normal_z, sat3_normal_x, sat3_normal_y, sat3_normal_z, sat4_normal_x, sat4_normal_y, sat4_normal_z, sat5_normal_x, sat5_normal_y, sat5_normal_z, sat6_normal_x, sat6_normal_y, sat6_normal_z : float, default=0.0
         Normals of the second to the sixth band, as for the first.
     sat2_position, sat3_position, sat4_position, sat5_position, sat6_position : float, default=0.0
         Centres of the second to the sixth band along their normals, from
         the isocentre (m).
     sat2_thickness, sat3_thickness, sat4_thickness, sat5_thickness, sat6_thickness : float, default=0.0
-        Thicknesses of the second to the sixth band (m). Zero plays no band.
+        Thicknesses of the second to the sixth band (m). Zero disables the band.
 
     Returns
     -------
@@ -170,7 +171,7 @@ def gre2d(
 
     Notes
     -----
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``sat1_normal_x``: normalised; not the zero vector for a band with a thickness.
 

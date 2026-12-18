@@ -176,63 +176,70 @@ def bssfp2d(
 ) -> pp.Sequence | list[pp.Sequence]:
     """Balanced SSFP 2D Cartesian: one complete train per slice, optionally cardiac-gated.
 
-    Every axis returns to k = 0 between pulse centres and TE is TR/2
-    (:class:`BssfpReadout2D`). Excitations alternate between phase pi and 0,
-    the ADC following, and the first ``min(CATALYST_RAMP, n_dummy)`` of a
-    slice ramp the flip angle linearly up to ``flip_angle_deg``, a catalyst
-    that damps the oscillating transient. ``ONCE`` marks the slice's first
-    excitation (1), the train (0) and the closing rewind (2), so the whole
-    slice is one repetition of the scan. Slices play one after another, since
-    a steady state does not survive interleaving.
+    All axes have zero net gradient moment between RF pulse centres, and TE =
+    TR/2 (:class:`BssfpReadout2D`). Excitation phases alternate between pi and
+    zero; ADC phases follow the alternation. In the first ``min(CATALYST_RAMP,
+    n_dummy)`` repetitions of each slice, the flip angle increases linearly to
+    ``flip_angle_deg``, reducing oscillatory transient magnetisation. The
+    ``ONCE`` label distinguishes initial excitation (1), the acquisition train
+    (0) and final rewinding (2), such that one slice constitutes a structural
+    repetition. Slices are acquired sequentially to preserve their steady
+    states.
 
-    Without gating, each slice's lines are played ``n_phases`` times in a
-    row, the steady state carried from one frame into the next with no
-    dummies between them, the frame counted in ``PHS``. With gating, the
-    phase-encode lines are played ``views_per_segment`` at a time. Under
-    ``retrospective`` gating each segment is cycled for
-    ``RETROSPECTIVE_WINDOW`` nominal heartbeats, the same number of cycles
-    for every segment, so each line spans a whole beat even when it runs
-    longer than the nominal one; the interpreter's ECG log bins the cycles
-    into cardiac phases. Under ``prospective`` gating each slice's first excitation waits
-    for one trigger event on ``trigger_channel``, and the slice then runs free
-    at the nominal heart rate: every heartbeat plays its segment once per
-    cardiac phase, and repetitions that do not acquire fill the rest of it
-    and the trigger delay (:func:`prospective_starts`), so the steady state
-    is kept from one heartbeat into the next and a heart rate away from the
-    nominal one drifts against the phases. With a ``trigger_window``, every
-    heartbeat instead waits for a trigger of its own and opens with the
-    catalyst ramp and dummies again (:func:`triggered_starts`), the
-    acquisition held within the heartbeat less the window, so a heartbeat
-    shorter than the nominal one by up to the window still finds its next
-    trigger and the phases stay locked to the trigger at any heart rate; a
-    respiratory trigger is used this way, one segment per breath. A slice
-    held in one heartbeat is a triggered single shot. Under ``golden``
-    ordering, a free-running series visits every line of the full grid once
-    a frame in the order of :func:`~pypulseqpp.make_loop_order`, ``'golden'``, so any window of
-    consecutive readouts is an undersampled frame with no calibration lines,
-    for a real-time reconstruction or a binning by a recorded physiological
-    signal. Under ``interleaved`` ordering, the real-time cine of the
-    scanner, a free-running series acquires the central ``phase_resolution``
-    of the lines, frame ``f`` every ``ry``-th of them from the ``f mod ry``-th,
-    so ``ry`` consecutive frames sample each line once and a reconstruction
-    unfolds each frame by the coil sensitivities those frames calibrate. A gated slice's blocks join on the slice axis
-    (``bridge``), so the gated train has no rest in it and its timing against
-    the heartbeat is the designed one. Without gating, every repetition
-    opens from rest and closes to it, so a scanner that prepares a segment
-    between blocks at rest plays one repetition per segment and adds the same
-    preparation time to every repetition time. With dummies, each such slice
-    is two files, its catalyst and dummies and then its frames, each
-    repeating one repetition. Acquisitions carry ``LIN``, ``SLC``, the segment as
-    ``SEG`` and the frame, the cardiac phase or the cycle within the
-    heartbeat as ``PHS``; calibration lines are marked ``IMA``.
+    For ungated acquisition, each slice's phase-encode lines are acquired
+    ``n_phases`` times consecutively without intervening dummy repetitions, with
+    frames labelled ``PHS``. For gated acquisition, each segment contains
+    ``views_per_segment`` lines. Retrospective gating cycles each segment for
+    ``RETROSPECTIVE_WINDOW`` nominal heartbeats, giving the same number of
+    cycles per segment and coverage of beats longer than nominal. The
+    interpreter's ECG log is used to bin acquisitions into cardiac phases.
+
+    Prospective gating with a zero ``trigger_window`` uses one trigger on
+    ``trigger_channel`` per slice. The ensuing acquisition is timed at the
+    nominal heart rate. Each nominal heartbeat acquires one segment per cardiac
+    phase, with non-acquiring repetitions maintaining the steady state during
+    the remaining interval and trigger delay (:func:`prospective_starts`).
+    Cardiac phase alignment can drift if the actual heart rate differs from
+    nominal.
+
+    With a positive ``trigger_window``, each heartbeat uses a separate trigger
+    and begins with the catalyst ramp and dummy repetitions
+    (:func:`triggered_starts`). Acquisition is limited to the nominal heartbeat
+    duration minus the trigger window. Heartbeats shorter than nominal by up to
+    the window can therefore be synchronised to the next trigger. The same
+    mechanism supports respiratory triggering, with one segment per breath. If
+    all of a slice's lines are acquired in one heartbeat, the acquisition is a
+    triggered single shot.
+
+    Ungated golden ordering acquires the full phase-encoding grid once per frame
+    in the ``'golden'`` order of :func:`~pypulseqpp.make_loop_order`.
+    Consecutive subsets of readouts sample the phase-encoding extent
+    without separately sampled calibration lines, for real-time reconstruction
+    or binning by a recorded physiological signal. Interleaved ordering
+    (real-time cine) acquires the central ``phase_resolution`` fraction of the
+    lines, selecting every ``ry``-th line starting at offset ``f mod ry`` in
+    frame ``f``. Consecutive groups of ``ry`` frames sample each selected line
+    once, allowing coil sensitivity calibration from those frames and parallel
+    imaging reconstruction of each frame.
+
+    For gated acquisition, gradient events are continuous across consecutive
+    repetitions on the slice axis (``bridge``), so no intervening rest period
+    changes the designed cardiac timing. Without gating, each repetition begins
+    and ends at zero gradient amplitude. An interpreter that prepares segments
+    at such boundaries adds its segment preparation time to each repetition.
+    With dummy repetitions, each such slice is represented by two files
+    (catalyst and dummy repetitions, then imaging frames), each repeating one
+    repetition. Acquisitions are labelled ``LIN``, ``SLC``, ``SEG`` for segment
+    and ``PHS`` for frame, cardiac phase or cycle within the heartbeat.
+    Calibration lines are marked ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y : float, default=0.3
-        Field of view along the readout and the phase encode (m).
+        Field of view along the readout and phase-encoding axes (m).
     n_x : int, default=192
         Readout matrix size.
     n_y : int, default=192
@@ -256,8 +263,8 @@ def bssfp2d(
         Time-bandwidth product of the selective pulse; a higher value gives a
         squarer slice profile at more RF energy.
     ry : int, default=1
-        Phase-encode undersampling: one line in every ``ry`` is acquired,
-        the centre line among them.
+        Phase-encoding acceleration factor. Every ``ry``-th line is acquired, including
+        the centre line.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
     n_phases : int, default=25
@@ -286,7 +293,7 @@ def bssfp2d(
         ``prospective`` gating (s).
     trigger_channel : {'physio1', 'physio2'}, default='physio1'
         Physiological signal a prospective trigger waits for.
-    ordering : {'sequential', 'golden'}, default='sequential'
+    ordering : {'sequential', 'golden', 'interleaved'}, default='sequential'
         Phase-encode order of a free-running series; unused with gating.
     phase_resolution : float, default=1.0
         Fraction of the phase-encode lines, about the centre, an ``interleaved`` series
@@ -327,9 +334,10 @@ def bssfp2d(
 
     ``ordering``: ``'sequential'`` reads the lines in k-space order, calibration first,
     once a frame. ``'golden'`` reads every line of the grid in the order of
-    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused. Otherwise
-    the central ``phase_resolution`` of the lines, every ``ry``-th of them a frame,
-    interleaved across ``ry`` frames, ``n_acs_y`` then unused.
+    :func:`~pypulseqpp.make_loop_order`, ``ry`` and ``n_acs_y`` then unused.
+    ``'interleaved'`` reads the central ``phase_resolution`` of the lines, every
+    ``ry``-th of them a frame, interleaved across ``ry`` frames, ``n_acs_y`` then
+    unused.
 
 
     Examples

@@ -17,9 +17,10 @@ _AXES = ("x", "y", "z")
 class SpatialSelectiveExcitation(RfModule):
     """SLR excitation with a selection gradient and optional rephasing.
 
-    A slice plays ``gz`` and ``gz_reph`` in two blocks. With ``is_slab=True``
-    the rephaser is merged into ``gz`` in one block. ``rephase=False`` omits
-    it, for a readout that includes the rephaser's moment.
+    For slice selection, ``gz`` and ``gz_reph`` occupy separate blocks. With
+    ``is_slab=True``, the selection and rephasing lobes are merged into one gradient
+    event. Set ``rephase=False`` when the readout module includes the rephasing gradient
+    moment.
 
     Parameters
     ----------
@@ -31,8 +32,8 @@ class SpatialSelectiveExcitation(RfModule):
         Slice or slab thickness (m), set by the selection gradient plateau
         against the pulse's measured bandwidth.
     duration_s : float, default=0.003
-        Pulse duration (s); lengthened, flip angle and time-bandwidth product
-        held, when the pulse would peak above the derated ``system.max_b1``.
+        Pulse duration (s); increased at fixed flip angle and time-bandwidth product
+        when required by the derated ``system.max_b1``.
     is_slab : bool, default=False
         Merge the rephaser into the selection gradient.
     rephase : bool, default=True
@@ -58,14 +59,14 @@ class SpatialSelectiveExcitation(RfModule):
     gz_reph : TrapEvent
         The rephaser. Only when not ``is_slab`` and ``rephase``.
     selection_amplitude : float
-        Plateau amplitude of the selection lobe (Hz/m), which a slice offset
-        is converted against: ``freq_offset = selection_amplitude * position``.
+        Selection-gradient plateau amplitude (Hz/m). Slice displacement is converted to
+        frequency as ``freq_offset = selection_amplitude * position``.
     slice_thickness : float
         The thickness selected (m), the pulse's measured bandwidth over
         ``selection_amplitude``: ``thickness_m`` to rounding.
     pulse_duration : float
-        Duration the pulse is designed at (s): ``duration_s``, or longer where
-        ``system.max_b1`` requires.
+        Achieved pulse duration (s), increased from ``duration_s`` if required by
+        ``system.max_b1``.
     stopband_edge : float
         Where the profile reaches its stopband, as a multiple of the selected
         half-width: tissue beyond ``stopband_edge * slice_thickness`` is not excited.
@@ -186,17 +187,17 @@ class SpatialSelectiveRefocusing(RfModule):
     flip_angle_deg : float, default=180.0
         Flip angle (degrees).
     duration_s : float, default=0.003
-        Pulse duration (s); lengthened, flip angle and time-bandwidth product
-        held, when the pulse would peak above the derated ``system.max_b1``.
+        Pulse duration (s); increased at fixed flip angle and time-bandwidth product
+        when required by the derated ``system.max_b1``.
     spoiling_cycles : float, default=4.0
         Cycles of dephasing each crusher produces across ``voxel_size_m``.
         Zero leaves the bare selection lobe.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     time_bw_product : float, default=4.0
         Time-bandwidth product.
     axis : {'z', 'x', 'y'}, default='z'
-        Selection axis; the crushers share it.
+        Common axis of the selection gradient and the crushers.
     phase_offset_rad : float, default=np.pi / 2
         RF phase (rad); the default is the CPMG quarter turn relative to a
         zero-phase excitation.
@@ -215,11 +216,11 @@ class SpatialSelectiveRefocusing(RfModule):
     gz : GradEvent
         Crusher, selection plateau and crusher, as one gradient.
     selection_amplitude : float
-        Plateau amplitude of the selection lobe (Hz/m), which a slice offset
-        is converted against; ``gz.amplitude`` is the crushers' peak.
+        Selection-gradient plateau amplitude (Hz/m) used for slice frequency offsets;
+        ``gz.amplitude`` instead gives the crusher peak.
     pulse_duration : float
-        Duration the pulse is designed at (s): ``duration_s``, or longer where
-        ``system.max_b1`` requires.
+        Achieved pulse duration (s), increased from ``duration_s`` if required by
+        ``system.max_b1``.
 
     Raises
     ------

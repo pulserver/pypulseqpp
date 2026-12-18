@@ -36,15 +36,15 @@ def _as_scalar(value, name, cast=float):
     return first
 
 
-def _validate_common(fov, matrix, oversamp, bandwidth_hz_px):
+def _validate_common(fov, matrix, oversampling, readout_bandwidth_hz):
     fov_m = _as_scalar(fov, "fov")
     n = _as_scalar(matrix, "matrix", int)
     if fov_m <= 0 or n < 2:
         raise ValueError("fov must be positive and matrix must be >= 2")
-    if oversamp < 1:
-        raise ValueError("oversamp must be >= 1")
-    if bandwidth_hz_px <= 0:
-        raise ValueError("bandwidth_hz_px must be positive")
+    if oversampling < 1:
+        raise ValueError("oversampling must be >= 1")
+    if readout_bandwidth_hz <= 0:
+        raise ValueError("readout_bandwidth_hz must be positive")
     return fov_m, n
 
 
@@ -108,9 +108,9 @@ def calc_spiral_trajectory(
 ):
     """Return one spiral-out interleaf, from the centre to ``kmax``.
 
-    The pitch between neighbouring turns is set so that
-    ``design_interleaves`` rotated copies of this path sample the disc at the
-    Nyquist rate for ``fov``. The caller may acquire a different number.
+    The nominal pitch is the radial spacing for which ``design_interleaves``
+    rotated copies sample the disc at the Nyquist rate for ``fov``. The actual
+    number of acquired interleaves may differ from this design count.
 
     Parameters
     ----------
@@ -138,8 +138,7 @@ def calc_spiral_trajectory(
         Steepness of that change: the logistic rate per unit normalised
         radius.
     num_points : int, default=1024
-        Samples along the polyline. Sets how finely the curve is described,
-        not how many ADC samples the readout takes.
+        Number of geometric samples defining the curve, not the ADC sample count.
 
     Returns
     -------
@@ -235,7 +234,7 @@ def calc_rosette_trajectory(
     angular_frequency_ratio=3.0 / 5.0,
     num_points=2049,
 ):
-    """Return one rosette interleaf, petals through the centre of k-space.
+    """Return one rosette interleaf crossing the k-space centre repeatedly.
 
     The path is ``rho(u) = kmax sin(pi petals u)`` at angle
     ``theta(u) = pi petals angular_frequency_ratio u`` for ``u`` in
@@ -254,8 +253,7 @@ def calc_rosette_trajectory(
         Angular over radial frequency. Below one the petals are open; one is
         the circular limit; above one they wind more tightly.
     num_points : int, default=2049
-        Samples along the polyline. Sets how finely the curve is described,
-        not how many ADC samples the readout takes.
+        Number of geometric samples defining the curve, not the ADC sample count.
 
     Returns
     -------

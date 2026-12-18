@@ -47,8 +47,8 @@ class NonSelectiveExcitation(RfModule):
     rf : RfEvent
         The pulse.
     pulse_duration : float
-        Duration the pulse is designed at (s): ``duration_s``, or longer where
-        ``system.max_b1`` requires.
+        Achieved pulse duration (s), increased from ``duration_s`` if required by
+        ``system.max_b1``.
 
     Notes
     -----
@@ -130,15 +130,15 @@ class NonSelectiveRefocusing(RfModule):
         Cycles of dephasing each crusher produces across ``voxel_size_m``.
         Zero omits the crushers.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     axis : {'z', 'x', 'y'}, default='z'
         Gradient channel of the crushers.
     phase_offset_rad : float, default=np.pi / 2
         RF phase (rad); the default is the CPMG quarter turn relative to a
         zero-phase excitation.
     use : str, default='refocusing'
-        What the pulse is for; the trajectory core negates accumulated k at a
-        refocusing pulse, so this is not cosmetic.
+        Pulseq RF use tag. K-space analysis negates the accumulated k-space coordinate
+        at a refocusing pulse.
 
 
     Attributes
@@ -146,10 +146,10 @@ class NonSelectiveRefocusing(RfModule):
     rf_ref : RfEvent
         The refocusing pulse.
     pulse_duration : float
-        Duration the pulse is designed at (s): ``duration_s``, or longer where
-        ``system.max_b1`` requires.
+        Achieved pulse duration (s), increased from ``duration_s`` if required by
+        ``system.max_b1``.
     gz_spoil : GradEvent
-        The crusher, published once because both sides play the same event.
+        Crusher gradient event, shared by both crushers.
 
     Raises
     ------

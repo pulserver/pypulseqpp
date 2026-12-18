@@ -50,24 +50,26 @@ def gre_multiecho2d(
 ) -> pp.Sequence:
     """RF-spoiled, multi-slice multi-echo 2D Cartesian gradient echo.
 
-    One line per repetition, read at ``n_echoes`` echo times: monopolar, with a
-    flyback rewinder after every echo but the last, or bipolar, with even
-    echoes read backwards. Each acquisition carries its echo index as ``ECO``,
-    and every echo but the first ``NOPRESCAN``: the receive-gain prescan
-    calibrates on the first, the strongest.
-    Slices one TR cannot hold are dealt round-robin into packets, played one
-    after another; within a packet the even slices are excited before the odd
-    ones. Every packet starts with its own dummy repetitions, and the last
-    slice of a packet waits out the rest of the TR. Under undersampling the
-    calibration lines are acquired first, marked ``IMA``.
+    Each repetition acquires one line at ``n_echoes`` echo times. Monopolar
+    readouts use a flyback rewinder between echoes; bipolar readouts reverse the
+    polarity of every even-numbered echo. The label ``ECO`` identifies each
+    echo. All echoes except the first are marked ``NOPRESCAN``, so receive-gain
+    calibration uses only the first echo, expected to have the strongest signal.
+
+    Slices are distributed round-robin among packets if they cannot all fit
+    within one TR. Packets are acquired sequentially, with even slices preceding
+    odd slices within each packet. Each packet begins with its own dummy
+    repetitions. The delay after the final slice completes the prescribed TR.
+    Under undersampling, calibration lines are acquired first and marked
+    ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y : float, default=0.22
-        Field of view along the readout and the phase encode (m).
+        Field of view along the readout and phase-encoding axes (m).
     n_x : int, default=128
         Readout matrix size.
     n_y : int, default=128
@@ -87,19 +89,19 @@ def gre_multiecho2d(
     n_echoes : int, default=4
         Echoes per excitation.
     readout_bandwidth_hz : float, default=250000.0
-        Requested receiver bandwidth (Hz). What was achieved is the
-        readout module's ``bandwidth_hz``.
+        Requested receiver bandwidth (Hz). The readout module reports the achieved
+        ``bandwidth_hz``.
     ry : int, default=1
-        Phase-encode undersampling: one line in every ``ry`` is acquired,
-        the centre line among them.
+        Phase-encoding acceleration factor. Every ``ry``-th line is acquired, including
+        the centre line.
     partial_fourier_x : float, default=1.0
         Fraction of the echo acquired, in ``[0.75, 1]``.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
         Truncates the lines before the centre.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions before the first line of each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Dummy repetitions per packet. ``None`` targets 1 % steady-state error
+        (:func:`~pypulseqpp.sequences.steady_state_dummies`).
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     n_acs_y : int, default=24
@@ -126,7 +128,7 @@ def gre_multiecho2d(
 
     Notes
     -----
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``partial_fourier_x``: truncates the samples before the echo, which shortens the
     minimum TE. A bipolar train needs a full echo.

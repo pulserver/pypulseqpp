@@ -1,4 +1,4 @@
-"""Acoustic sound pressure level of a repetition played without end."""
+"""Steady-state sound pressure levels of a periodic sequence repetition."""
 
 from __future__ import annotations
 
@@ -65,10 +65,11 @@ def read_acoustic_response(
 ) -> AcousticResponse:
     """Read a gradient coil's acoustic transfer function from an HDF5 file.
 
-    The file holds the response of each physical axis to a gradient in G/cm,
-    and an A-weighting filter, each as the ``N`` bins of the discrete Fourier
-    transform of a waveform sampled every ``sampling_interval``: two rows,
-    real and imaginary part. The bins below the Nyquist frequency are kept.
+    The HDF5 file contains one acoustic response per physical gradient axis (for
+    gradients in G/cm) and an A-weighting filter. Each response is an array of ``N``
+    discrete Fourier transform bins for a waveform sampled every ``sampling_interval``,
+    with separate real and imaginary rows. Only the bins below the Nyquist frequency are
+    retained.
 
     Parameters
     ----------
@@ -81,23 +82,23 @@ def read_acoustic_response(
     Returns
     -------
     AcousticResponse
-        The response in Pa per mT/m, for
-        :func:`~pypulseqpp.safety.check_spl` to take as its ``response``.
+        Acoustic transfer function in Pa per mT/m, accepted by
+        :func:`~pypulseqpp.safety.check_spl`.
 
     Raises
     ------
     ValueError
-        If ``sampling_interval`` is not positive, or the file lacks an axis or
-        holds one of another shape than the others.
+        If the sampling interval is not positive, an axis is missing, or the response
+        arrays have different shapes.
     OSError
         If the file cannot be read.
 
     Warns
     -----
     UserWarning
-        If the file's A-weighting departs from the IEC 61672 curve on the
-        frequency axis ``sampling_interval`` sets, which is then likely not
-        the interval the file was tabulated at.
+        If the A-weighting filter differs from the IEC 61672 curve at the frequencies
+        determined by ``sampling_interval``, indicating a possible incorrect sampling
+        interval.
 
     Examples
     --------
@@ -224,13 +225,13 @@ def check_spl(
     average_limit: float = AVERAGE_LIMIT_DBA,
     system=None,
 ) -> tuple[bool, SimpleNamespace]:
-    """Check the sound pressure level of the sequence's loudest repetition, played without end.
+    """Estimate steady-state sound pressure levels for the repetition with the greatest integrated squared gradient amplitude.
 
-    The repetition is the one of :meth:`~pypulseqpp.Sequence.repetition`,
-    counted from block 1, over which the squared gradient summed over the
-    axes integrates to the most, the earliest on a tie. It is filtered by
-    ``response`` as a periodic waveform, so the levels are those of the steady
-    state it reaches when played back to back.
+    Repetitions are identified by :meth:`~pypulseqpp.Sequence.repetition`, starting at
+    block 1. The selected repetition maximises the integral of the squared vector
+    gradient amplitude; the first is selected in a tie. Its gradient waveform is treated
+    as periodic and filtered with the acoustic transfer function ``response``. The
+    estimates therefore describe steady-state periodic operation.
 
     Parameters
     ----------
@@ -266,17 +267,18 @@ def check_spl(
 
     Notes
     -----
-    The repetition is sampled at the centres of ``n`` equal intervals, ``n``
-    the smallest transform length with only small prime factors that reaches
-    the highest frequency ``response`` tabulates. Its harmonics ``k / duration`` are weighted by ``response``, linearly
-    interpolated between bins and zero above them, and summed over the axes;
-    the averages are taken over the harmonics (Parseval), the A-weighted one
-    with :func:`a_weighting`. Levels are referred to 20 uPa.
+    The gradient waveform is sampled at the centres of ``n`` equal time intervals, using
+    the smallest FFT-efficient transform length sufficient to cover the frequency range
+    of ``response``. At each harmonic ``k / duration``, the Fourier coefficients are
+    multiplied by the transfer function (linearly interpolated between bins and zero
+    above the tabulated range), then summed across the axes. Mean-square pressure is
+    computed in the frequency domain using Parseval's theorem, with :func:`a_weighting`
+    for the A-weighted estimate. Sound pressure levels are referenced to 20 uPa.
 
-    ``report``: ``peak`` is the largest sound pressure, ``average`` the A-weighted RMS
-    and ``average_unweighted`` the RMS; ``peak_limit`` and ``average_limit``;
-    ``repetition``, the 1-based first and last block evaluated, and its ``duration``
-    (s). A sequence without gradients reads ``-inf``.
+    The report contains peak sound pressure level (``peak``), A-weighted RMS level
+    (``average``), unweighted RMS level (``average_unweighted``), ``peak_limit``,
+    ``average_limit``, the inclusive 1-based block range (``repetition``) and its
+    ``duration`` (s). All reported levels are ``-inf`` for a sequence without gradients.
 
 
     Examples

@@ -1,8 +1,7 @@
 # Command-line helpers
 
-The command-line entry point of a sequence function and of the sequence scripts.
-The options are derived from the callable's signature and its NumPy-style
-`Parameters` section.
+Command-line execution of sequence functions and scripts. The CLI derives
+options from the callable's signature and its NumPy-style `Parameters` section.
 
 ```{eval-rst}
 .. currentmodule:: pypulseqpp.cli

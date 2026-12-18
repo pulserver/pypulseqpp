@@ -8,6 +8,7 @@ import re
 import typing
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any
 
 from pypulseqpp._prescription import accepts_none, documented, scalar
@@ -17,12 +18,12 @@ __all__ = ["ProtocolParameter", "protocol_parameters"]
 
 @dataclass(frozen=True)
 class ProtocolParameter:
-    """One protocol parameter, as a sequence function declares and documents it.
+    """Protocol metadata for a single sequence-function parameter.
 
     Parameters
     ----------
     name, type, default, optional, unit, choices, description
-        The fields described below, as :func:`protocol_parameters` fills them.
+        Metadata fields extracted by :func:`protocol_parameters`.
 
     Examples
     --------
@@ -78,15 +79,17 @@ def _prescribed(function: Callable[..., Any]) -> dict[str, inspect.Parameter]:
 def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParameter]:
     """Return the protocol parameters of a sequence function.
 
-    The protocol is every parameter after the first, which is ``system``. Its
-    type, default and whether it admits None are read from the annotation and
-    the default; its unit, choices and description from the NumPy
-    ``Parameters`` section of the docstring.
+    The protocol comprises the parameters after ``system``. Types, defaults and whether
+    None is supported are determined from the function signature; units, choices and
+    descriptions are extracted from its NumPy-style ``Parameters`` section. For a
+    shipped sequence, either the callable module or its ``main`` function
+    may be passed.
 
     Parameters
     ----------
     function : callable
-        A sequence function ``function(system, **protocol)``.
+        A sequence function ``function(system, **protocol)``, or a shipped
+        sequence ``sequences.<name>``, whose ``main`` is read.
 
     Returns
     -------
@@ -110,6 +113,8 @@ def protocol_parameters(function: Callable[..., Any]) -> dict[str, ProtocolParam
     >>> list(protocol), protocol["te"].unit, protocol["te"].optional
     (['te', 'n'], 's', True)
     """
+    if isinstance(function, ModuleType):
+        function = function.main
     hints = typing.get_type_hints(function)
     documentation = documented(inspect.getdoc(function))
     entries = {}

@@ -189,6 +189,13 @@ def as_namespace(event: Any) -> Any:
     return made
 
 
+def _same_tuple(value: tuple, items) -> tuple:
+    """``items`` as a tuple of the type of ``value``, a named tuple keeping its fields."""
+    if hasattr(value, "_fields"):
+        return type(value)(*items)
+    return tuple(items)
+
+
 def _lowered(value: Any) -> Any:
     """``value`` with every event in it turned into a namespace, recursively."""
     if isinstance(value, _cxx.Event):
@@ -196,7 +203,7 @@ def _lowered(value: Any) -> Any:
     if isinstance(value, list):
         return [_lowered(item) for item in value]
     if isinstance(value, tuple):
-        return tuple(_lowered(item) for item in value)
+        return _same_tuple(value, (_lowered(item) for item in value))
     if isinstance(value, dict):
         return {key: _lowered(item) for key, item in value.items()}
     return value
@@ -207,7 +214,7 @@ def _raised(value: Any) -> Any:
     if isinstance(value, list):
         return [_raised(item) for item in value]
     if isinstance(value, tuple):
-        return tuple(_raised(item) for item in value)
+        return _same_tuple(value, (_raised(item) for item in value))
     return convert(value)
 
 
@@ -416,9 +423,10 @@ def make_arbitrary_grad(
 ):
     """Construct an arbitrary gradient event from amplitudes sampled at raster centres.
 
-    Fields and errors match upstream's. A 1-D array of at least two samples
-    is built and checked in one compiled call unless PyPulseq tracing is on;
-    other inputs take upstream's path and are converted.
+    The event fields and validation errors follow PyPulseq conventions.
+    With tracing disabled, a one-dimensional NumPy array of at least two
+    samples is constructed and checked in a single native call. Other
+    inputs use PyPulseq construction followed by event conversion.
 
     Parameters
     ----------

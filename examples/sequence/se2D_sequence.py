@@ -81,24 +81,26 @@ def se2d(
 ) -> pp.Sequence:
     """Multi-slice 2D Cartesian spin echo: one line per excitation.
 
-    A slice-selective SLR 90, one slice-selective SLR 180 between crushers
-    half a TE later, and one frequency-encoded line at the echo. Both pulses
-    are offset to the slice, each at its own selection gradient. Slices are
-    dealt into packets, and ordered within one, as :mod:`gre2D_sequence` deals
-    them; under undersampling the calibration lines are acquired first.
+    A slice-selective 90-degree SLR excitation is followed at TE/2 by a
+    slice-selective 180-degree SLR refocusing pulse between crushers. One
+    frequency-encoded line is acquired at the spin echo. The RF frequency
+    offsets for each slice are calculated from the corresponding selection
+    gradient amplitudes. Slice packets, acquisition ordering and calibration
+    follow :mod:`gre2D_sequence`.
 
-    Up to six spatial saturation bands (``sat1_*`` to ``sat6_*``) are played
-    before every excitation, in that order. Each lies in the physical frame, centred
-    ``position`` from the isocentre along its normal, and the field-of-view
-    offset and rotation leave it there.
+    Up to six spatial saturation bands (``sat1_*`` through ``sat6_*``) precede
+    each excitation, in the order specified. Each band is centred at its
+    prescribed position along its normal relative to scanner isocentre. Band
+    positions and orientations are defined in the physical coordinate frame and
+    are unaffected by field-of-view translation or prescription rotation.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y : float, default=0.22
-        Field of view along the readout and the phase encode (m).
+        Field of view along the readout and phase-encoding axes (m).
     n_x : int, default=128
         Readout matrix size.
     n_y : int, default=128
@@ -117,16 +119,16 @@ def se2d(
     readout_bandwidth_hz : float, default=250000.0
         Requested receiver bandwidth (Hz).
     ry : int, default=1
-        Phase-encode undersampling: one line in every ``ry`` is acquired,
-        the centre line among them.
+        Phase-encoding acceleration factor. Every ``ry``-th line is acquired, including
+        the centre line.
     partial_fourier_x : float, default=1.0
         Fraction of the echo acquired, in ``[0.75, 1]``. Truncates the samples
         before the echo.
     partial_fourier_y : float, default=1.0
         Fraction of the phase-encode extent acquired, in ``[0.75, 1]``.
     n_dummy : int | None, default=None
-        Non-acquiring repetitions before the first line of each packet.
-        ``None`` plays as many as bring the steady state within 1 % (:func:`~pypulseqpp.sequences.steady_state_dummies`).
+        Dummy repetitions per packet. ``None`` targets 1 % steady-state error
+        (:func:`~pypulseqpp.sequences.steady_state_dummies`).
     readout_oversampling : float, default=2.0
         Readout oversampling factor, at least one.
     n_acs_y : int, default=24
@@ -137,14 +139,14 @@ def se2d(
     sat1_position : float, default=0.0
         Centre of the first band along its normal, from the isocentre (m).
     sat1_thickness : float, default=0.0
-        Thickness of the first band (m). Zero plays no band.
+        Thickness of the first band (m). Zero disables the band.
     sat2_normal_x, sat2_normal_y, sat2_normal_z, sat3_normal_x, sat3_normal_y, sat3_normal_z, sat4_normal_x, sat4_normal_y, sat4_normal_z, sat5_normal_x, sat5_normal_y, sat5_normal_z, sat6_normal_x, sat6_normal_y, sat6_normal_z : float, default=0.0
         Normals of the second to the sixth band, as for the first.
     sat2_position, sat3_position, sat4_position, sat5_position, sat6_position : float, default=0.0
         Centres of the second to the sixth band along their normals, from
         the isocentre (m).
     sat2_thickness, sat3_thickness, sat4_thickness, sat5_thickness, sat6_thickness : float, default=0.0
-        Thicknesses of the second to the sixth band (m). Zero plays no band.
+        Thicknesses of the second to the sixth band (m). Zero disables the band.
 
     Returns
     -------
@@ -161,7 +163,7 @@ def se2d(
 
     Notes
     -----
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``sat1_normal_x``: normalised; not the zero vector for a band with a thickness.
 

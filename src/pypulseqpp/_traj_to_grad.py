@@ -4,6 +4,8 @@ from __future__ import annotations
 
 __all__ = ["traj_to_grad"]
 
+from typing import NamedTuple
+
 import numpy as np
 
 from ._ext import arbgrad as _cxx
@@ -15,6 +17,13 @@ from ._opts import MAX_PNS_DERATE, default_system
 _SOLVER_SLEW_MARGIN = 1e-3
 
 
+class GradientAndSlew(NamedTuple):
+    """Result of :func:`traj_to_grad`: gradient (Hz/m) and slew rate (Hz/m/s)."""
+
+    g: np.ndarray
+    slew: np.ndarray
+
+
 def traj_to_grad(
     k: np.ndarray,
     raster_time: float | None = None,
@@ -24,13 +33,15 @@ def traj_to_grad(
     oversampling: int = 8,
     start_at_zero: bool = True,
     end_at_zero: bool = True,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> GradientAndSlew:
     """Convert a k-space trajectory to gradient and slew-rate waveforms.
 
-    By default, samples describe geometry and MRArbGrad chooses the timing
-    within vector gradient and slew limits; output length can differ from
-    input length. With ``time_optimal=False``, samples already lie on the
-    raster and are differentiated without limit enforcement.
+    By default, the input specifies trajectory geometry. MRArbGrad computes
+    a time parameterization under vector gradient amplitude and slew-rate
+    constraints, so the input and output lengths may differ. With
+    ``time_optimal=False``, the input samples are interpreted as uniformly
+    spaced in time on the gradient raster and differentiated without limit
+    enforcement.
 
     Parameters
     ----------
@@ -45,8 +56,7 @@ def traj_to_grad(
         System limits; supplies ``max_grad``, ``max_slew`` and, when ``raster_time`` is
         omitted, the raster.
     oversampling : int, default=8
-        Path-resampling factor the solver works at; read only when
-        ``time_optimal``.
+        Internal oversampling factor, used only with ``time_optimal=True``.
     start_at_zero, end_at_zero : bool, default=True
         Ramp the waveform up from and back down to zero amplitude; read only
         when ``time_optimal``.
@@ -60,14 +70,19 @@ def traj_to_grad(
 
     Notes
     -----
-    ``system``: not limiting when ``time_optimal`` is false. With a ``pns_model``, the
-    slew rate is lowered locally, over the three chronaxies before any sample whose
-    nerve response passes ``MAX_PNS_DERATE * pns_limit``, which holds under any rotation
-    of the waveform. With ``forbidden_bands``, the waveform's spectrum is read over 20
-    ms windows on every axis; a band it fails then caps the amplitude where the gradient
-    vector's rotation frequency, ``|g x dg/dt| / (2 pi |g|^2)``, lies in the band, and
-    the band is widened on both sides until the spectrum passes. A band the waveform
-    already passes leaves it unchanged.
+    The time-optimal solver also accounts for the specified PNS model and
+    mechanical resonance bands. With ``pns_model``, it evaluates the maximum
+    modelled PNS response across cyclic channel-axis assignments for
+    axis-dependent models, and locally reduces the slew-rate limit over
+    three chronaxies (1 ms for SAFE) before any sample
+    exceeding the target ``MAX_PNS_DERATE * pns_limit``, with a 1% convergence
+    tolerance. With ``forbidden_bands``, the solver checks the waveform spectrum
+    on each axis over 20 ms windows. For a failing band, it lowers the gradient
+    amplitude limit where the gradient vector's rotation frequency
+    ``|g x dg/dt| / (2 pi |g|^2)`` lies within the band, and can iteratively widen
+    that interval. A band without a violation does not change the waveform.
+    Both procedures use bounded iterations and do not establish that the
+    result satisfies all system or scanner safety constraints.
 
     Examples
     --------
@@ -103,7 +118,7 @@ def traj_to_grad(
         raster_time = system.grad_raster_time
 
     if not time_optimal:
-        return _differentiate(k, raster_time)
+        return GradientAndSlew(*_differentiate(k, raster_time))
 
     flat = k[None, :] if k.ndim == 1 else k
     # The solver wants a plane at minimum; a single axis rides in one of a pair.
@@ -120,7 +135,9 @@ def traj_to_grad(
     # The solver always works in three dimensions; give back the ones asked for.
     g = gradient.T[: flat.shape[0]]
     slew = np.diff(g, axis=-1, prepend=g[..., :1]) / raster_time
-    return (g[0], slew[0]) if k.ndim == 1 else (g, slew)
+    if k.ndim == 1:
+        return GradientAndSlew(g[0], slew[0])
+    return GradientAndSlew(g, slew)
 
 
 def _shaping(system) -> dict:

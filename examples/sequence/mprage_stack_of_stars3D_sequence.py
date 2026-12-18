@@ -32,8 +32,8 @@ HARD_PULSE_DURATION = 0.5e-3
 FAT_SHIFT_PPM = -3.4
 #: Quadratic RF spoiling phase increment (degrees).
 RF_SPOILING_INCREMENT_DEG = 117.0
-#: Dephasing left on the partition axis at the end of each repetition, in
-#: cycles across one voxel.
+#: Dephasing the z spoiler leaves at the end of each repetition, in cycles
+#: across one partition.
 SPOILING_CYCLES = 4.0
 #: Pacing of one three-plane navigator (s), and the most one recovery
 #: carries: each takes a little longitudinal magnetisation from the volume
@@ -67,22 +67,24 @@ def mprage_stack_of_stars3d(
 ) -> pp.Sequence:
     """3D MPRAGE on a stack of stars: one inversion per partition, then its spokes.
 
-    Each shot is the inversion, a wait that puts the first spoke's excitation
-    centre at TI, one :class:`RadialStackReadout` repetition per spoke of one
-    partition, and a recovery that makes every inversion-to-inversion interval
-    the TR. Partitions are played in order. The Nyquist set is ``ceil(pi / 2 *
-    n)`` spokes spread evenly over half a turn, and every ``ry``-th of them is
-    played in a golden order (:func:`~pypulseqpp.make_loop_order`, ``'golden'``), so a train binned in time
-    still covers the half turn; one spoke waveform serves every repetition,
-    turned by a rotation extension. Acquisitions carry the spoke as ``LIN`` and
-    the partition as ``PAR``; under partition undersampling the central
-    ``n_acs_z`` partitions are acquired too, marked ``IMA``.
+    Each shot contains an inversion pulse, an inversion-time delay, one
+    :class:`RadialStackReadout` repetition per spoke in a partition and a
+    recovery delay to complete the inversion-to-inversion TR. TI is measured
+    from the inversion pulse centre to the first excitation centre. Partitions
+    are acquired sequentially. The Nyquist set comprises ``ceil(pi / 2 * n)``
+    spokes uniformly spaced over 180 degrees, of which every ``ry``-th is
+    acquired in golden-angle order (:func:`~pypulseqpp.make_loop_order`,
+    ``'golden'``). This distributes temporally consecutive spokes across the
+    angular range. Each repetition uses the same spoke waveform, rotated by a
+    block rotation extension. Spoke and partition indices are labelled ``LIN``
+    and ``PAR``. With partition undersampling, central ``n_acs_z`` partitions
+    are also acquired and labelled ``IMA``.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.256
         Isotropic in-plane field of view (m).
     n : int, default=256
@@ -206,6 +208,7 @@ def mprage_stack_of_stars3d(
         oversampling=readout_oversampling,
         readout_bandwidth_hz=readout_bandwidth_hz,
         spoiling_cycles=SPOILING_CYCLES,
+        voxel_size_m=fov_z / n_z,
     )
     spacing = ro.duration
 
