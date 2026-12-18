@@ -151,7 +151,14 @@ def read(
     if max_slew is not None:
         stated["max_slew"] = float(max_slew)
 
-    default = _pp.Opts()
+    rasters = {
+        "rf_raster_time": seq.rf_raster_time,
+        "grad_raster_time": seq.grad_raster_time,
+        "adc_raster_time": seq.adc_raster_time,
+        "block_duration_raster": seq.block_duration_raster,
+    }
+    # Measure arbitrary gradients on the file's raster, not the default one.
+    default = _pp.Opts(**rasters)
     if "max_grad" not in stated:
         reached = _safety.check_max_grad(seq, default)[1].per_axis.value
         stated["max_grad"] = max(default.max_grad, float(reached))
@@ -159,13 +166,7 @@ def read(
         reached = _safety.check_max_slew(seq, default)[1].per_axis.value
         stated["max_slew"] = max(default.max_slew, float(reached))
 
-    seq.system = _pp.Opts(
-        rf_raster_time=seq.rf_raster_time,
-        grad_raster_time=seq.grad_raster_time,
-        adc_raster_time=seq.adc_raster_time,
-        block_duration_raster=seq.block_duration_raster,
-        **stated,
-    )
+    seq.system = _pp.Opts(**rasters, **stated)
     return seq
 
 
@@ -276,7 +277,9 @@ def write(
     ``<stem>_<Name>_<position>.seq`` is used instead. Every file except the last
     contains a ``NextSequence`` definition naming the next file. An interpreter can
     execute the chain as one scan while each file remains a separate repeating unit.
-    This definition is stored in the file without modifying the input sequence.
+    Links are stored in the files without modifying the input sequences. An explicit
+    chain ends at its last sequence, even if that sequence carries an old link.
+    A single sequence passed without a list keeps any existing link.
 
     Parameters
     ----------
@@ -325,14 +328,21 @@ def write(
     >>> [str(path.name) for path, _ in pp.io.read_chain(written[0])]
     ['scan.seq', 'scan_scan.seq']
     """
-    chain = [seq] if hasattr(seq, "write") else list(seq)
+    is_chain = not hasattr(seq, "write")
+    chain = list(seq) if is_chain else [seq]
     paths = _chain_paths(_pathlib.Path(file_path), chain)
     for index, (one, target) in enumerate(zip(chain, paths, strict=True)):
-        written = (
-            one.remove_duplicates() if remove_duplicates or len(chain) > 1 else one
-        )
-        if index + 1 < len(chain):
+        has_next = index + 1 < len(chain)
+        clear_link = is_chain and not has_next and "NextSequence" in one.definitions
+        written = one
+        if remove_duplicates or len(chain) > 1:
+            written = one.remove_duplicates()
+        elif clear_link:
+            written = one._copy()
+        if has_next:
             written.set_definition("NextSequence", paths[index + 1].name)
+        elif clear_link:
+            written._native.erase_definition("NextSequence")
         if binary:
             written.write_binary(str(target), create_signature=create_signature)
         else:
