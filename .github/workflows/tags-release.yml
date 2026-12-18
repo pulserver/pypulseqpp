@@ -8,19 +8,74 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
-  workflow_dispatch: # run on a tag ref by tag.yml
+  workflow_dispatch: # run on a tag ref by tag.yml, or recover from main
+    inputs:
+      recover_tag:
+        description: Existing release tag to recover (leave blank for a normal build).
+        type: string
+        required: false
+      recover_run:
+        description: Completed Release run containing every release artifact.
+        type: string
+        required: false
 
 jobs:
+  # A manually selected existing tag can promote its complete, successfully built
+  # supported-platform artifacts. No compiler runs again; verify provenance,
+  # versions and hashes. The successful source build contains the wheel smoke tests.
+  recover:
+    name: Verify and recover existing release artifacts
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.recover_tag != '' || inputs.recover_run != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.verify.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Verify tagged run and retrieve exact artifacts
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_TAG: ${{ inputs.recover_tag }}
+          RECOVER_RUN: ${{ inputs.recover_run }}
+        run: python scripts/recover_wheels.py "$RECOVER_TAG" "$RECOVER_RUN"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: recovered/sdist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-ubuntu-latest
+          path: recovered/wheels-ubuntu-latest/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-windows-latest
+          path: recovered/wheels-windows-latest/*
+          if-no-files-found: error
+
   build:
+    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
     uses: ./.github/workflows/wheels.yml
     with:
       cibw-build: "cp310-* cp311-* cp312-* cp313-* cp314-*"
 
   docs:
+    needs: [recover]
+    if: ${{ !cancelled() && ((!inputs.recover_tag && !inputs.recover_run) || needs.recover.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.recover.outputs.sha || github.sha }}
           submodules: recursive
           fetch-depth: 0
       - uses: actions/setup-python@v7
@@ -36,7 +91,8 @@ jobs:
 
   # Publish only after every supported-platform wheel and the sdist build.
   publish-to-pypi:
-    needs: [build]
+    needs: [build, recover]
+    if: ${{ !cancelled() && ((startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success') || (github.ref == 'refs/heads/main' && needs.recover.result == 'success')) }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -58,7 +114,7 @@ jobs:
           attestations: false
 
   github-release:
-    needs: [publish-to-pypi, docs]
+    needs: [publish-to-pypi, docs, recover]
     if: ${{ !cancelled() && needs.publish-to-pypi.result == 'success' && needs.docs.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -82,16 +138,22 @@ jobs:
             ./dist/*.whl
       - env:
           GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.recover_tag || github.ref_name }}
+          RECOVERY: ${{ needs.recover.result == 'success' }}
         # A release drafted on the GitHub page creates the tag and the release
         # together, so the release can already exist when this runs: attach
         # the signed distributions to it and keep its notes.
         run: |
-          if gh release view '${{ github.ref_name }}' --repo '${{ github.repository }}' > /dev/null 2>&1; then
-            echo "Release ${{ github.ref_name }} exists; attaching the distributions to it"
+          if gh release view "$RELEASE_TAG" --repo '${{ github.repository }}' > /dev/null 2>&1; then
+            echo "Release $RELEASE_TAG exists; attaching the distributions to it"
           else
-            gh release create '${{ github.ref_name }}' \
+            gh release create "$RELEASE_TAG" --verify-tag \
               --repo '${{ github.repository }}' \
-              --title '${{ github.ref_name }}' \
+              --title "$RELEASE_TAG" \
               --generate-notes
           fi
-          gh release upload '${{ github.ref_name }}' dist/** --repo '${{ github.repository }}' --clobber
+          if [ "$RECOVERY" = "true" ]; then
+            gh release upload "$RELEASE_TAG" dist/** --repo '${{ github.repository }}'
+          else
+            gh release upload "$RELEASE_TAG" dist/** --repo '${{ github.repository }}' --clobber
+          fi
