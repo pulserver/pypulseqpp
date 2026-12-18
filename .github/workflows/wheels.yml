@@ -10,6 +10,8 @@ on:
         description: Interpreters to build, as a CIBW_BUILD pattern.
         type: string
         required: true
+  pull_request:
+    paths: [".github/workflows/wheels.yml"]
   workflow_dispatch:
     inputs:
       cibw-build:
@@ -27,7 +29,7 @@ jobs:
       matrix:
         # One wheel per platform an end user installs on. The core links only
         # the standard library, so every wheel is self-contained.
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,12 +38,9 @@ jobs:
 
       - uses: pypa/cibuildwheel@v4.4.0
         env:
-          CIBW_BUILD: ${{ inputs.cibw-build }}
+          CIBW_BUILD: ${{ inputs.cibw-build || 'cp310-* cp311-* cp312-* cp313-* cp314-*' }}
           CIBW_SKIP: "*-musllinux_*"
           CIBW_ARCHS_LINUX: x86_64
-          # Both Mac architectures from one runner: the Intel wheel is
-          # cross-compiled, and cibuildwheel skips its import test on its own.
-          CIBW_ARCHS_MACOS: "arm64 x86_64"
           CIBW_ARCHS_WINDOWS: AMD64
           CIBW_TEST_COMMAND: "python -c \"import pypulseqpp; print(pypulseqpp.__version__)\""
 

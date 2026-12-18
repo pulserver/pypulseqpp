@@ -1,7 +1,7 @@
 name: Rerun release
 
 # A release whose build was cancelled because no hosted runner acquired one of
-# its jobs (macOS capacity) skips publishing. Rerun its failed and cancelled
+# its jobs skips publishing. Rerun its failed and cancelled
 # jobs, at most twice; a job that failed on its own is left failed.
 on:
   workflow_run:
