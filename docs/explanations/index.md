@@ -24,6 +24,7 @@ the interfaces of individual functions and classes.
 | --- | --- |
 | {doc}`pulseq-file` | The representation of events, blocks and acquisition metadata in Pulseq. |
 | {doc}`sequence-modules` | Reusable modules, their timing and the construction of sequences from a protocol. |
+| {doc}`ge-sequence-design` | Design constraints for execution with Pulserver on GE HealthCare systems. |
 
 ## Verification
 
@@ -45,6 +46,7 @@ sequence-analysis
 sampling-and-ordering
 pulseq-file
 sequence-modules
+ge-sequence-design
 safety-checks
 cpp-core
 ```
