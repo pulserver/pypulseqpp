@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -531,8 +531,8 @@
 <li><p><strong>echo_spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Echo spacing (s), positive.</p></li>
 <li><p><strong>first_echo_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Excitation-to-first-echo time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">echo_spacing</span></code>.</p></li>
 <li><p><strong>first_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><a class="reference internal" href="pypulseqpp.PD_CENTRE.html#pypulseqpp.PD_CENTRE" title="pypulseqpp.PD_CENTRE"><em>PD_CENTRE</em></a><em>[</em><em>0</em><em>]</em><em>)</em>) – First refocusing angle (rad), at most <code class="docutils literal notranslate"><span class="pre">maximum_flip_angle</span></code>.</p></li>
-<li><p><strong>maximum_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><a class="reference internal" href="pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG" title="pypulseqpp.PD_MAXIMUM_ANGLE_DEG"><em>PD_MAXIMUM_ANGLE_DEG</em></a><em>)</em>) – Upper bound on every angle (rad), below pi. A pulse the target would
-push past it plays it, and its echo falls below the target.</p></li>
+<li><p><strong>maximum_flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.deg2rad</em><em>(</em><a class="reference internal" href="pypulseqpp.PD_MAXIMUM_ANGLE_DEG.html#pypulseqpp.PD_MAXIMUM_ANGLE_DEG" title="pypulseqpp.PD_MAXIMUM_ANGLE_DEG"><em>PD_MAXIMUM_ANGLE_DEG</em></a><em>)</em>) – Upper bound on every angle (rad), below pi. If the required angle is
+larger, the pulse uses this bound and the echo falls below the target.</p></li>
 <li><p><strong>plateau_signal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=PD_CENTRE</em><em>[</em><em>1</em><em>]</em>) – Plateau of the target signal, over the equilibrium magnetization, in
 (0, 1].</p></li>
 <li><p><strong>plateau_slope</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=PD_CENTRE</em><em>[</em><em>2</em><em>]</em>) – Relative change of the plateau from the first pulse to the last.</p></li>
@@ -564,13 +564,13 @@ the plateau.</p></li>
 <p class="rubric">Notes</p>
 <p>The target signal decreases from the second echo to a plateau and
 declines over a late tail, after the prescribed-signal design of
-Mugler et al. <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Each angle is the one in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">maximum_flip_angle]</span></code>
-whose echo comes nearest the target, given the train so far
+Mugler et al. <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Each angle in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">maximum_flip_angle]</span></code> is selected to minimize the
+echo’s deviation from the target given the earlier pulses
 (<code class="docutils literal notranslate"><span class="pre">blochsim.trains.prescribed_flips</span></code>). The default parameters are
-fitted to the central train of Fig. 1 of Buonincontri et al. <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, read
-off the published figure; <code class="docutils literal notranslate"><span class="pre">PD_PERIPHERY</span></code> holds those of its peripheral
-train. They are the only reference the defaults were fitted to, and this
-is not a numerical reconstruction of the trains of that figure.</p>
+fitted to the central train digitized from Fig. 1 of Buonincontri et al.
+<a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>; <code class="docutils literal notranslate"><span class="pre">PD_PERIPHERY</span></code> contains the parameters fitted to the peripheral
+train. These approximate fits use only the published figure and do not
+numerically reproduce its trains.</p>
 <p>EPG assumes a fully relaxed ideal 90-degree excitation and instantaneous
 CPMG pulses with longitudinal recovery. Finite RF profiles, actual B1 and
 inter-shot steady state require separate forward evaluation.</p>
@@ -606,7 +606,7 @@ trains. Proceedings ISMRM. 2025; abstract 566-05-007.</p>
 
 <section id="examples-using-make-pd-target-schedule">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_pd_target_schedule</span></code><a class="headerlink" href="#examples-using-make-pd-target-schedule" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D fast spin echo acquires a hundred or more echoes per excitation. With 180° refocusing pulses the signal decays with T2 over the train and the RF energy grows with its length; with lower, varying angles the stimulated echoes sustain the signal and the energy falls, at the price of a contrast that no longer follows the echo time. pypulseqpp designs four such trains. This Tour compares their angles, their RF energy, the signal of two tissues along the train, and the contrast-equivalent echo time of each echo."><img alt="" src="../_images/sphx_glr_12_refocusing_trains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Long fast-spin-echo (FSE) trains with 180° refocusing pulses exhibit T2-dependent signal decay along the train. Variable refocusing angles introduce stimulated-echo pathways that can sustain the transverse signal and reduce RF energy. The resulting contrast need not match that of a conventional spin echo at the same TE. This Tour compares four refocusing schedules, integrated RF power, simulated echo amplitudes for white matter and CSF, and contrast-equivalent echo times."><img alt="" src="../_images/sphx_glr_12_refocusing_trains_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html"><span class="doc">Refocusing flip-angle trains</span></a></p>
   <div class="sphx-glr-thumbnail-title">Refocusing flip-angle trains</div>
 </div></div></section>

@@ -22,13 +22,14 @@
 Acoustic checks and chains of sequences
 =======================================
 
-An EPI readout switches its gradient at a few hundred hertz to a few
-kilohertz, where the gradient coil has mechanical resonances and where its
-sound is loudest. A shipped sequence is also often more than one file: a
-calibration or noise scan played before the main scan. This Tour checks a 2D
-EPI against a forbidden gradient band and an acoustic response, moves the
-switching frequency out of the band through the receiver bandwidth, and
-writes and reads the EPI's chain of files.
+EPI gradient switching can excite mechanical resonances in a gradient coil
+and generate acoustic noise. This Tour compares gradient spectra at two
+receiver bandwidths against an illustrative forbidden frequency band, and
+estimates sound pressure level using a synthetic acoustic transfer function.
+It also writes and reads the chain of sequences returned by the EPI sequence
+function. The illustrative system uses 50 mT/m and 200 T/m/s, 2 µs RF and
+ADC rasters and 4 µs gradient and block rasters, with no RF/ADC dead times
+or RF ringdown. The example is not a scanner-specific safety assessment.
 
 **Learning objectives**
 
@@ -41,7 +42,7 @@ writes and reads the EPI's chain of files.
 
 The checks are described in :doc:`/explanations/safety-checks`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-45
+.. GENERATED FROM PYTHON SOURCE LINES 26-58
 
 .. code-block:: Python
 
@@ -54,7 +55,19 @@ The checks are described in :doc:`/explanations/safety-checks`.
     import pypulseqpp as pp
     from pypulseqpp import io, safety, sequences
 
-    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
 
 
 
@@ -63,21 +76,20 @@ The checks are described in :doc:`/explanations/safety-checks`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-57
+.. GENERATED FROM PYTHON SOURCE LINES 59-69
 
 Gradient spectrum and forbidden bands
 -------------------------------------
 
-A gradient system lists frequency bands in which the gradient amplitude
-must stay below a threshold. The band below, 700 to 850 Hz on every axis,
-is illustrative; a scanner's own list is read from its file with
-:func:`~pypulseqpp.safety.read_forbidden_bands`.
-:func:`~pypulseqpp.safety.mech_resonance_spectrum` returns the amplitude
-spectrum of one window of the sequence, per physical axis, and
-:func:`~pypulseqpp.safety.check_mech_resonance` reads every window against
-the bands.
+The illustrative forbidden band extends from 700 to 850 Hz on all axes.
+Actual gradient systems specify their own resonance bands and amplitude
+tolerances, which :func:`~pypulseqpp.safety.read_forbidden_bands` can read
+from a file. :func:`~pypulseqpp.safety.mech_resonance_spectrum` reports the
+gradient amplitude spectrum of a sequence window along the axes after block
+rotations. :func:`~pypulseqpp.safety.check_mech_resonance` checks all
+windows against the specified bands.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-101
+.. GENERATED FROM PYTHON SOURCE LINES 69-113
 
 .. code-block:: Python
 
@@ -122,22 +134,22 @@ the bands.
 
  .. code-block:: none
 
-    500 kHz: strongest line at 783 Hz, forbidden-band check False
-    250 kHz: strongest line at 625 Hz, forbidden-band check True
+    500 kHz: strongest line at 908 Hz, forbidden-band check False
+    250 kHz: strongest line at 650 Hz, forbidden-band check True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-108
+.. GENERATED FROM PYTHON SOURCE LINES 114-120
 
-The readout gradient alternates once per two echoes, so its fundamental is
-half the inverse echo spacing, with odd harmonics above it. At a requested
-500 kHz the fundamental lies in the band; lowering the receiver bandwidth lengthens the
-echo spacing and moves it below. :func:`~pypulseqpp.safety.allowed_frequency`
-answers the design question directly: the highest fundamental, at most the
-one asked for, whose listed harmonics all clear the bands.
+For bipolar EPI, the gradient waveform repeats every two echoes. Its
+principal switching frequency is approximately the reciprocal of twice the
+echo spacing. Changing receiver bandwidth changes the echo spacing and
+shifts the spectral peaks. :func:`~pypulseqpp.safety.allowed_frequency`
+computes the largest admissible fundamental at or below the requested
+value, considering the listed harmonics and forbidden bands.
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-114
+.. GENERATED FROM PYTHON SOURCE LINES 120-126
 
 .. code-block:: Python
 
@@ -160,22 +172,21 @@ one asked for, whose listed harmonics all clear the bands.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-127
+.. GENERATED FROM PYTHON SOURCE LINES 127-138
 
 Sound pressure level
 --------------------
 
-The sound a gradient coil produces is its acoustic transfer function, in Pa
-per mT/m at each frequency, applied to the gradient spectrum.
-:func:`~pypulseqpp.safety.check_spl` plays the loudest repetition back to
-back, filters it by the response, and reports the peak level and the
-A-weighted average, which :func:`~pypulseqpp.safety.a_weighting` weights
-towards the frequencies the ear is most sensitive to. A scanner's measured
-response is read with :func:`~pypulseqpp.safety.read_acoustic_response`;
-the one below, rising with frequency up to a broad resonance at 1.2 kHz,
-is illustrative.
+An acoustic transfer function (Pa per mT/m) describes the pressure response
+to gradient oscillations at each frequency.
+:func:`~pypulseqpp.safety.check_spl` estimates the pressure waveform for
+repeated periods of the sequence and reports peak and A-weighted average
+SPL. :func:`~pypulseqpp.safety.a_weighting` defines frequency-dependent
+weighting. The example uses a synthetic response with a resonance at 1.2
+kHz; measured scanner responses can be read with
+:func:`~pypulseqpp.safety.read_acoustic_response`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-140
+.. GENERATED FROM PYTHON SOURCE LINES 138-151
 
 .. code-block:: Python
 
@@ -200,30 +211,31 @@ is illustrative.
 
  .. code-block:: none
 
-    500 kHz: peak 107 dB, average 101 dB(A), within limits False
-    250 kHz: peak 106 dB, average 95 dB(A), within limits True
+    500 kHz: peak 111 dB, average 106 dB(A), within limits False
+    250 kHz: peak 107 dB, average 96 dB(A), within limits True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-143
+.. GENERATED FROM PYTHON SOURCE LINES 152-156
 
-The slower readout is quieter as well, because its fundamental moves down
-the rising flank of the response and away from the A-weighting maximum.
+The estimated sound pressure depends jointly on the gradient spectrum and
+the transfer function. A lower receiver bandwidth changes both readout
+amplitude and switching frequency and may therefore reduce the estimated
+SPL for this particular transfer function.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-154
+.. GENERATED FROM PYTHON SOURCE LINES 158-166
 
 Chains of sequences
 -------------------
 
-The shipped EPI returns a list: a calibration sequence, then the main
-sequence, which is last. :func:`~pypulseqpp.io.write` writes a list as one
-file per sequence, linked by a ``NextSequence`` definition, so that each
-file holds one repetition structure. :func:`~pypulseqpp.io.read_chain`
-follows the links from the first file, and
-:func:`~pypulseqpp.sequences.chain_duration` adds the play times.
+The EPI sequence function returns the calibration sequence followed by the
+main imaging sequence. :func:`~pypulseqpp.io.write` writes the sequences to
+separate files linked by their ``NextSequence`` definitions.
+:func:`~pypulseqpp.io.read_chain` follows the links in execution order;
+:func:`~pypulseqpp.sequences.chain_duration` sums the sequence durations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-161
+.. GENERATED FROM PYTHON SOURCE LINES 166-173
 
 .. code-block:: Python
 
@@ -242,9 +254,9 @@ follows the links from the first file, and
 
  .. code-block:: none
 
-    epi.seq: 66 blocks, 0.056 s
-    epi_epi_2d.seq: 4247 blocks, 3.453 s
-    chain: 3.510 s
+    epi.seq: 66 blocks, 0.054 s
+    epi_epi_2d.seq: 4247 blocks, 3.309 s
+    chain: 3.363 s
 
 
 
@@ -252,7 +264,7 @@ follows the links from the first file, and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.175 seconds)
+   **Total running time of the script:** (0 minutes 0.220 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_14_acoustics_and_chains.py:

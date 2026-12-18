@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -506,7 +506,6 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.Arbitrary"><code class="docutils literal notranslate"><span class="pre">Arbitrary</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-arbitrary">Examples using <code class="docutils literal notranslate"><span class="pre">Arbitrary</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -525,24 +524,22 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">Arbitrary</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/_trajectories.html#Arbitrary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.Arbitrary" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient" title="pypulseqpp.sequences._readout._trajectories.NonCartesianGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></p>
 <p>Base interleaf from a caller-supplied 2D or 3D k-space path.</p>
-<p>A path not starting at k = 0 gets prewinders, and one not ending there
-gets rewinders. The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code> floored to the ADC
-raster, or one raster step where that is longer, and the gradient
-amplitude is capped at the k-space speed that keeps adjacent samples
-within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> at that dwell, the field of view being
-<code class="docutils literal notranslate"><span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">kmax)</span></code>; the cap slows only the stretches that would exceed
-it. The readout lasts at least <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversampling)</span></code> dwells. Where
-those samples, spread over the readout, would stay within the step, they
-are what the ADC takes; a longer path, such as a spiral, is sampled at
-the capped dwell over its whole length instead.</p>
+<p>Prewinders and rewinders are added for nonzero initial and final k-space
+coordinates, respectively. The target dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code>
+rounded down to the ADC raster, with a minimum of one raster period.
+The gradient solver limits k-space speed to keep adjacent ADC samples
+within <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>, where <code class="docutils literal notranslate"><span class="pre">fov</span> <span class="pre">=</span> <span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">kmax)</span></code>.
+The readout is stretched if necessary to accommodate the nominal count
+of <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversampling)</span></code> samples. Longer trajectories require
+more samples to cover their length at the target spacing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits.</p></li>
 <li><p><strong>trajectory</strong> (<em>array_like</em>) – K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m), with <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;=</span> <span class="pre">4</span></code>. Its
 samples set the geometry; the solver sets the timing.</p></li>
-<li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size. The ADC takes at least <code class="docutils literal notranslate"><span class="pre">round(matrix</span> <span class="pre">*</span> <span class="pre">oversampling)</span></code>
-samples, rounded down to a multiple of <code class="docutils literal notranslate"><span class="pre">system.adc_samples_divisor</span></code>.</p></li>
+<li><p><strong>matrix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Matrix size sets the FOV and nominal sample count. The ADC count is
+rounded down to a multiple of <code class="docutils literal notranslate"><span class="pre">system.adc_samples_divisor</span></code>.</p></li>
 <li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
 <li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – ADC oversampling, at least 1.</p></li>
 <li><p><strong>axes</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Channel of each path component; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the first two or three of
@@ -590,7 +587,7 @@ of the readout waveform drawn here:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Arbitrary.axes.html#pypulseqpp.sequences.Arbitrary.axes" title="pypulseqpp.sequences.Arbitrary.axes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">axes</span></code></a></p></td>
@@ -614,12 +611,6 @@ of the readout waveform drawn here:</p>
 </tbody>
 </table>
 </div>
-<section id="examples-using-arbitrary">
-<h2>Examples using <code class="docutils literal notranslate"><span class="pre">Arbitrary</span></code><a class="headerlink" href="#examples-using-arbitrary" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A radial spoke samples the centre of k-space far more densely than the periphery: at radius k, adjacent spokes of an N-interleaf set are 2\pi k / N apart, which exceeds the Nyquist spacing 1/\mathrm{FOV} beyond a transition radius"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
-<p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
-</div></div></section>
 </section>
 
 
@@ -652,7 +643,6 @@ of the readout waveform drawn here:</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.Arbitrary"><code class="docutils literal notranslate"><span class="pre">Arbitrary</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-arbitrary">Examples using <code class="docutils literal notranslate"><span class="pre">Arbitrary</span></code></a></li>
 </ul>
   </nav></div>
 

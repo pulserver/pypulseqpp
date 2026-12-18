@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -541,13 +541,32 @@ signal evolution along the train <a class="reference internal" href="#bus08a" id
 evolution onto the <code class="docutils literal notranslate"><span class="pre">(k_y,</span> <span class="pre">k_z)</span></code> plane and therefore determines the
 modulation transfer function and image blurring <a class="reference internal" href="#bus08a" id="id3"><span>[BUS08a]</span></a>. 3D FSE is used for
 T2- and proton-density-weighted structural imaging.</p>
+<p>The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Read one repetition on the sequence diagram.</p></li>
 <li><p>Read the refocusing schedule and the echo signal it gives.</p></li>
 <li><p>Read the echo and shot order, and the k-space weighting it produces.</p></li>
 </ul>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">DIAGRAM</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">n_x</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mi">64</span><span class="p">,</span><span class="w">
@@ -564,7 +583,7 @@ T2- and proton-density-weighted structural imaging.</p>
 </span>    <span class="s2">&quot;</span><span class="s2">flip_modulation</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">busse</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">wave_amplitude</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">diagram</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/fse3D_sequence.html#pypulseqpp.sequences.fse3D_sequence" title="pypulseqpp.sequences.fse3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">fse3D_sequence</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">DIAGRAM</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">diagram</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/fse3D_sequence.html#pypulseqpp.sequences.fse3D_sequence" title="pypulseqpp.sequences.fse3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">fse3D_sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">DIAGRAM</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">ANALYSIS</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">n_x</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mi">96</span><span class="p">,</span><span class="w">
@@ -582,34 +601,33 @@ T2- and proton-density-weighted structural imaging.</p>
 </span>    <span class="s2">&quot;</span><span class="s2">flip_modulation</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">busse</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">wave_amplitude</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span><span class="w">
 </span><span class="p">}</span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/fse3D_sequence.html#pypulseqpp.sequences.fse3D_sequence" title="pypulseqpp.sequences.fse3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">fse3D_sequence</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">ANALYSIS</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/fse3D_sequence.html#pypulseqpp.sequences.fse3D_sequence" title="pypulseqpp.sequences.fse3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">fse3D_sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">ANALYSIS</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">esp</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.get_definition.html#pypulseqpp.Sequence.get_definition" title="pypulseqpp.Sequence.get_definition"><span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span></a><span class="p">(</span><span class="s2">&quot;</span><span class="s2">EchoSpacing</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="w">
 </span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.get_definition.html#pypulseqpp.Sequence.get_definition" title="pypulseqpp.Sequence.get_definition"><span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">NumShots</span><span class="s1">'</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="si">}</span><span class="s2"> shots; </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">esp</span></a><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms echo </span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">spacing; </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.get_definition.html#pypulseqpp.Sequence.get_definition" title="pypulseqpp.Sequence.get_definition"><span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">TE</span><span class="s1">'</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms TE at the k-space centre echo</span><span class="s2">&quot;</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>21 shots; 3.44 ms echo spacing; 182.3 ms TE at the k-space centre echo
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>21 shots; 2.13 ms echo spacing; 113.6 ms TE at the k-space centre echo
 </pre></div>
 </div>
 <section id="sequence-diagram">
 <h2>Sequence diagram<a class="headerlink" href="#sequence-diagram" title="Link to this heading">#</a></h2>
 <p>Each echo comprises a variable-angle refocusing pulse, phase and partition
 prephasing, one frequency-encoded ADC event, and rephasing, whose tail plays
-in the next refocusing pulse’s dead time. The read prephaser shares the
-excitation block; where it and the excitation take more than half an echo
-spacing, the first interval alone is longer, and its refocusing pulse is
-180 degrees. The effective TE is the echo assigned to k-space centre.</p>
+in the next refocusing pulse’s dead time. The readout prewinder shares the excitation block. If this block requires
+more than half an echo spacing, the first interval is longer than subsequent
+intervals and uses a 180° refocusing pulse. The echo assigned to central
+k-space determines the actual central-k-space TE.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.paper_plot.html#pypulseqpp.Sequence.paper_plot" title="pypulseqpp.Sequence.paper_plot"><span class="n">diagram</span><span class="o">.</span><span class="n">paper_plot</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_fse3D_sequence_001.png" srcset="../../../_images/sphx_glr_fse3D_sequence_001.png" alt="fse3D sequence" class = "sphx-glr-single-img"/></section>
 <section id="refocusing-schedule-and-echo-signal">
 <h2>Refocusing schedule and echo signal<a class="headerlink" href="#refocusing-schedule-and-echo-signal" title="Link to this heading">#</a></h2>
-<p>The refocusing schedule has the form of <a class="reference internal" href="#bus08a" id="id4"><span>[BUS08a]</span></a> after a first pulse of 180
-degrees: the angle decreases from the prescribed angle to a minimum over the
-first echoes, rises to a centre angle at the echo that sets the
-contrast-equivalent TE, <code class="docutils literal notranslate"><span class="pre">busse_effective_te</span></code>, and rises to the maximum
-angle by the end of the train. <code class="docutils literal notranslate"><span class="pre">busse_optimize=True</span></code> fits the
+<p>The sequence uses the refocusing schedule of <a class="reference internal" href="#bus08a" id="id4"><span>[BUS08a]</span></a> following the initial
+180° pulse. The refocusing angle decreases to a minimum over the early echoes,
+increases to the central angle at the prescribed contrast-equivalent TE
+(<code class="docutils literal notranslate"><span class="pre">busse_effective_te</span></code>), and reaches its maximum at the end of the train. <code class="docutils literal notranslate"><span class="pre">busse_optimize=True</span></code> fits the
 minimum, centre and maximum angles with
 <a class="reference internal" href="../../pypulseqpp.fit_busse_schedule.html#pypulseqpp.fit_busse_schedule" title="pypulseqpp.fit_busse_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_busse_schedule()</span></code></a>. The echo envelope of the schedule is
 simulated with the extended phase graph (EPG) FSE simulator of <code class="docutils literal notranslate"><span class="pre">blochsim</span></code>
@@ -660,7 +678,7 @@ view ordering in 3D fast spin echo. <em>Magnetic Resonance in Medicine</em>.
 2008;60(3):640-649. <a class="reference external" href="https://doi.org/10.1002/mrm.21680">https://doi.org/10.1002/mrm.21680</a></p>
 </div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.453 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.474 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-13-fast-spin-echo-fse3d-sequence-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/8bc2fac9ceb4db7715b228005f1736a6/fse3D_sequence.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">fse3D_sequence.ipynb</span></code></a></p>

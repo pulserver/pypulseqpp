@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -458,10 +458,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">block_to_events</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the events of a block, or of a list of events, as a tuple.</span>
 
-<span class="sd">    A block is a namespace with an ``rf`` field; its events are its non-None</span>
-<span class="sd">    fields in storage order, a field holding a list, such as a label chain,</span>
-<span class="sd">    contributing each element. A list of events is returned as a tuple of the</span>
-<span class="sd">    same events.</span>
+<span class="sd">    A block is identified by its ``rf`` field. Its non-None fields are</span>
+<span class="sd">    returned in storage order, with list-valued fields (e.g. label chains)</span>
+<span class="sd">    expanded into their individual elements. A supplied list of events is</span>
+<span class="sd">    converted to a tuple without changing its elements.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

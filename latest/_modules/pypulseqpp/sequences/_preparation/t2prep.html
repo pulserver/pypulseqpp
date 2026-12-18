@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -444,7 +444,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.sequences._preparation.t2prep</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""T2 and joint T1/T2 preparation: weight the magnetisation, then store it."""</span>
+<span></span><span class="sd">"""T2 and joint T1/T2 preparation with longitudinal magnetisation storage."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -465,14 +465,14 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">T2Preparation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Adiabatic T2 preparation with tip-down, refocusing and storage pulses.</span>
 
-<span class="sd">    The refocusing pulses come in pairs, which cancels their B1-dependent</span>
-<span class="sd">    phase. The storing half passage is the time-reversed, conjugated tip-down</span>
-<span class="sd">    half passage. A half passage or refocusing pulse whose peak exceeds</span>
-<span class="sd">    :data:`~pypulseqpp.MAX_B1_DERATE` of ``system.max_b1`` is lengthened at</span>
-<span class="sd">    the same adiabaticity and swept bandwidth, up to</span>
-<span class="sd">    ``ADIABATIC_MAX_STRETCH`` (2) times its duration, and past it held there</span>
-<span class="sd">    with its adiabaticity lowered, to no less than ``ADIABATICITY_FLOOR``</span>
-<span class="sd">    (0.75) of ``adiabaticity``.</span>
+<span class="sd">    Pairs of adiabatic refocusing pulses cancel their B1-dependent phases. The storage</span>
+<span class="sd">    pulse is the time-reversed, conjugated tip-down half passage. If the peak RF</span>
+<span class="sd">    amplitude of a half passage or refocusing pulse exceeds</span>
+<span class="sd">    :data:`~pypulseqpp.MAX_B1_DERATE` times ``system.max_b1``, the duration increases at</span>
+<span class="sd">    fixed adiabaticity and swept bandwidth, up to ``ADIABATIC_MAX_STRETCH`` (2) times</span>
+<span class="sd">    the requested duration. Further amplitude reductions are obtained by lowering</span>
+<span class="sd">    adiabaticity at that duration, subject to a minimum of ``ADIABATICITY_FLOOR`` (0.75)</span>
+<span class="sd">    times the requested ``adiabaticity``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -501,19 +501,20 @@
 <span class="sd">        Cycles of dephasing of the closing spoiler on each axis across</span>
 <span class="sd">        ``voxel_size_m``. Zero omits the spoiler block.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the first pulse's block, to be changed per shot by</span>
-<span class="sd">        the caller.</span>
+<span class="sd">        Labels initialised to 0 in the first RF block, for per-shot updates by the</span>
+<span class="sd">        caller.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf_prep : RfEvent</span>
-<span class="sd">        The half passage that tips down.</span>
+<span class="sd">        Tip-down half-passage RF event.</span>
 <span class="sd">    rf_ref : RfEvent</span>
-<span class="sd">        The refocusing pulse; every repeat plays this one event.</span>
+<span class="sd">        Refocusing RF event shared by all refocusing pulses.</span>
 <span class="sd">    rf_store : RfEvent</span>
-<span class="sd">        The reverse half passage that stores what is left.</span>
+<span class="sd">        Reverse half passage for longitudinal storage of the surviving transverse</span>
+<span class="sd">        magnetisation.</span>
 <span class="sd">    half_passage_duration, refocusing_duration : float</span>
 <span class="sd">        Durations the half passages and the refocusing pulse were designed at</span>
 <span class="sd">        (s): the requested ones, or longer under the system's peak B1.</span>

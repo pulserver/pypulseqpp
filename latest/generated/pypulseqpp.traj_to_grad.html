@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,10 +524,12 @@
 <dt class="sig sig-object py" id="pypulseqpp.traj_to_grad">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">traj_to_grad</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_traj_to_grad.html#traj_to_grad"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.traj_to_grad" title="Link to this definition">#</a></dt>
 <dd><p>Convert a k-space trajectory to gradient and slew-rate waveforms.</p>
-<p>By default, samples describe geometry and MRArbGrad chooses the timing
-within vector gradient and slew limits; output length can differ from
-input length. With <code class="docutils literal notranslate"><span class="pre">time_optimal=False</span></code>, samples already lie on the
-raster and are differentiated without limit enforcement.</p>
+<p>By default, the input specifies trajectory geometry. MRArbGrad computes
+a time parameterization under vector gradient amplitude and slew-rate
+constraints, so the input and output lengths may differ. With
+<code class="docutils literal notranslate"><span class="pre">time_optimal=False</span></code>, the input samples are interpreted as uniformly
+spaced in time on the gradient raster and differentiated without limit
+enforcement.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -537,8 +539,7 @@ raster and are differentiated without limit enforcement.</p>
 <li><p><strong>time_optimal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Re-parameterise the path within the limits rather than differentiate it.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits; supplies <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>, <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> and, when <code class="docutils literal notranslate"><span class="pre">raster_time</span></code> is
 omitted, the raster.</p></li>
-<li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Path-resampling factor the solver works at; read only when
-<code class="docutils literal notranslate"><span class="pre">time_optimal</span></code>.</p></li>
+<li><p><strong>oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Internal oversampling factor, used only with <code class="docutils literal notranslate"><span class="pre">time_optimal=True</span></code>.</p></li>
 <li><p><strong>start_at_zero</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Ramp the waveform up from and back down to zero amplitude; read only
 when <code class="docutils literal notranslate"><span class="pre">time_optimal</span></code>.</p></li>
 <li><p><strong>end_at_zero</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Ramp the waveform up from and back down to zero amplitude; read only
@@ -554,14 +555,19 @@ when <code class="docutils literal notranslate"><span class="pre">time_optimal</
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">system</span></code>: not limiting when <code class="docutils literal notranslate"><span class="pre">time_optimal</span></code> is false. With a <code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, the
-slew rate is lowered locally, over the three chronaxies before any sample whose
-nerve response passes <code class="docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span> <span class="pre">*</span> <span class="pre">pns_limit</span></code>, which holds under any rotation
-of the waveform. With <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>, the waveform’s spectrum is read over 20
-ms windows on every axis; a band it fails then caps the amplitude where the gradient
-vector’s rotation frequency, <code class="docutils literal notranslate"><span class="pre">|g</span> <span class="pre">x</span> <span class="pre">dg/dt|</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi</span> <span class="pre">|g|^2)</span></code>, lies in the band, and
-the band is widened on both sides until the spectrum passes. A band the waveform
-already passes leaves it unchanged.</p>
+<p>The time-optimal solver also accounts for the specified PNS model and
+mechanical resonance bands. With <code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, it evaluates the maximum
+modelled PNS response across cyclic channel-axis assignments for
+axis-dependent models, and locally reduces the slew-rate limit over
+three chronaxies (1 ms for SAFE) before any sample
+exceeding the target <code class="docutils literal notranslate"><span class="pre">MAX_PNS_DERATE</span> <span class="pre">*</span> <span class="pre">pns_limit</span></code>, with a 1% convergence
+tolerance. With <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>, the solver checks the waveform spectrum
+on each axis over 20 ms windows. For a failing band, it lowers the gradient
+amplitude limit where the gradient vector’s rotation frequency
+<code class="docutils literal notranslate"><span class="pre">|g</span> <span class="pre">x</span> <span class="pre">dg/dt|</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi</span> <span class="pre">|g|^2)</span></code> lies within the band, and can iteratively widen
+that interval. A band without a violation does not change the waveform.
+Both procedures use bounded iterations and do not establish that the
+result satisfies all system or scanner safety constraints.</p>
 <p class="rubric">Examples</p>
 <p>An analytic spiral becomes a playable gradient:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -596,7 +602,10 @@ already passes leaves it unchanged.</p>
 
 <section id="examples-using-traj-to-grad">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code><a class="headerlink" href="#examples-using-traj-to-grad" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Three-dimensional Cartesian acquisition selects views in the ky-kz plane and specifies their order, whereas non-Cartesian acquisition selects trajectory interleaves and rotation angles. This Tour compares accelerated Cartesian sampling masks, echo-train traversal orders, radial rotation-angle schemes and the gradient waveforms for different non-Cartesian trajectories. The illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, without RF/ADC dead times or RF ringdown."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html"><span class="doc">Sampling, view order and non-Cartesian paths</span></a></p>
   <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
 </div></div></section>

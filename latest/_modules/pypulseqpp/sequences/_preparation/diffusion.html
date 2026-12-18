@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -444,7 +444,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.sequences._preparation.diffusion</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Diffusion preparation: weight the magnetisation, then store it on z."""</span>
+<span></span><span class="sd">"""Diffusion preparation with longitudinal magnetisation storage."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -465,12 +465,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DiffusionPreparation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Non-selective diffusion preparation with hard tip-down and storage pulses.</span>
 
-<span class="sd">    A pair of identical diffusion lobes surrounds one refocusing pulse. The</span>
-<span class="sd">    pair is designed on one axis at ``b_value``; scale it for lower b-values</span>
-<span class="sd">    (:meth:`scale_for`) and rotate it per direction. The closing spoiler is</span>
-<span class="sd">    separate from the pair. The lobes turn with the prescription, so a</span>
-<span class="sd">    direction is in its logical frame, as</span>
-<span class="sd">    :func:`~pypulseqpp.io.read_diffusion_table` returns it.</span>
+<span class="sd">    Identical diffusion-gradient lobes flank a single refocusing pulse. The pair is</span>
+<span class="sd">    designed along one axis at ``b_value``, and the gradient amplitudes can be scaled</span>
+<span class="sd">    for lower b-values (:meth:`scale_for`) and rotated for each diffusion direction. The</span>
+<span class="sd">    final spoiler is separate from the diffusion pair. Directions are specified in the</span>
+<span class="sd">    logical coordinate frame, as returned by</span>
+<span class="sd">    :func:`~pypulseqpp.io.read_diffusion_table`, and transformed with the prescription</span>
+<span class="sd">    rotation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -494,10 +495,10 @@
 <span class="sd">        Cycles of dephasing of the closing spoiler across ``voxel_size_m``.</span>
 <span class="sd">        Zero omits the spoiler.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the first pulse's block, to be changed per shot by</span>
-<span class="sd">        the caller.</span>
+<span class="sd">        Labels initialised to 0 in the first RF block, for per-shot updates by the</span>
+<span class="sd">        caller.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -525,9 +526,9 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a duration is out of order, the separation cannot hold the</span>
-<span class="sd">        refocusing pulse, or the b-value exceeds what the system can reach --</span>
-<span class="sd">        the message says what it can.</span>
+<span class="sd">        If durations are invalid, the gap between the gradient lobes is shorter than the</span>
+<span class="sd">        refocusing pulse, or the specified b-value exceeds the achievable maximum</span>
+<span class="sd">        (reported in the error).</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -680,7 +681,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        b_value : float</span>
-<span class="sd">            Wanted b-value (s/mm^2), from zero to the design value.</span>
+<span class="sd">            Requested b-value (s/mm^2), between zero and the design value.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

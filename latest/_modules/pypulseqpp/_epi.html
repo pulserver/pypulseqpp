@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -492,9 +492,9 @@
 <span class="sd">    view acquired at echo ``e`` relative to the view acquired at echo 0 of</span>
 <span class="sd">    the same shot; ``result[0]`` is always ``(0, 0)``. For a shot whose first</span>
 <span class="sd">    echo acquires the view ``(y0, z0)``, echo ``e`` acquires</span>
-<span class="sd">    ``(y0, z0) + result[e]``. The routine does not select the global</span>
-<span class="sd">    acquisition support, does not choose the shot origin ``(y0, z0)``, which</span>
-<span class="sd">    the scan loop chooses, and creates no Pulseq labels.</span>
+<span class="sd">    ``(y0, z0) + result[e]``. The routine computes relative offsets only. Selection of the overall</span>
+<span class="sd">    sampling support, assignment of shot origins ``(y0, z0)`` and generation</span>
+<span class="sd">    of Pulseq labels occur in the scan loop.</span>
 
 <span class="sd">    With ``R_y = acceleration`` and ``S = segments``, the line offset of</span>
 <span class="sd">    ``'linear'`` and ``'caipi'`` is ``Δky_e = e S R_y``. ``S`` shots with</span>
@@ -522,8 +522,8 @@
 <span class="sd">        Partition undersampling factor ``R_z``, the period of the partition</span>
 <span class="sd">        offsets. ``'caipi'`` only.</span>
 <span class="sd">    caipi_shift : int, default=1</span>
-<span class="sd">        CAIPIRINHA shift ``Δz``: partitions the lattice is displaced by per</span>
-<span class="sd">        acquired line. ``'caipi'`` only.</span>
+<span class="sd">        CAIPIRINHA shift ``Δz`` in partitions per acquired line.</span>
+<span class="sd">        Used only with ``'caipi'``.</span>
 <span class="sd">    extent : int or None, default=None</span>
 <span class="sd">        Phase-encoding lines spanned by one pass. Required by ``'zigzag'``</span>
 <span class="sd">        and rejected by the other schemes.</span>

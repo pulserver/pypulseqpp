@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -546,23 +546,25 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.mprage3D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">mprage3D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.mprage3D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>3D MPRAGE: one inversion per shot, then a train of spoiled low-flip views.</p>
-<p>Each shot is the inversion, a wait that puts the first view’s excitation
-centre at TI, one <a class="reference internal" href="../pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D" title="pypulseqpp.sequences.LineReadout3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">LineReadout3D</span></code></a> repetition per view of its train,
-and a recovery that makes every inversion-to-inversion interval the TR.
-Every train holds <code class="docutils literal notranslate"><span class="pre">ceil(n_y</span> <span class="pre">/</span> <span class="pre">ry)</span></code> ky-kz views: only views inside the
-inscribed ky-kz ellipse are sampled, and the unsampled views nearest the
-k-space centre are added until the views fill a whole number of trains, so
-every shot acquires the same number of views. The trains are angular
-wedges of the CAIPIRINHA lattice support in the ky-kz plane
-(<a class="reference internal" href="../pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>), each played centre-out, so that
-the centre view’s excitation occurs at TI and its ADC echo at TI + TE.
-Each acquisition carries its view as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>; calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>, and under wave-CAIPI the calibration
-region is first acquired wave-free in trains of its own, marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>.</p>
+<p>Each shot contains an inversion pulse, an inversion-time delay, one
+<a class="reference internal" href="../pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D" title="pypulseqpp.sequences.LineReadout3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">LineReadout3D</span></code></a> repetition for every view in the train and a recovery
+delay to complete the inversion-to-inversion TR. TI is measured from the
+inversion pulse centre to the first excitation centre. The views lie within
+the ky-kz inscribed ellipse. The train length is <code class="docutils literal notranslate"><span class="pre">ceil(n_y</span> <span class="pre">/</span> <span class="pre">ry)</span></code>;
+additional views nearest the k-space centre are included as needed to form
+complete trains of equal length. The CAIPIRINHA lattice support is divided
+into angular wedges in the ky-kz plane
+(<a class="reference internal" href="../pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>); views in each train are acquired
+centre-out. The excitation for the centre view therefore occurs at TI and
+its ADC echo at TI + TE. The labels <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> identify line and
+partition. Calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>; for wave-CAIPI, the
+calibration region is first acquired in separate trains without wave
+encoding, labelled <code class="docutils literal notranslate"><span class="pre">REF</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.256</em>) – Field of view along the readout (m).</p></li>
 <li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.256</em>) – Field of view along the phase encode (m).</p></li>
 <li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.176</em>) – Field of view along the partition encode (m). The slab excited is

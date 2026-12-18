@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -534,14 +534,13 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-01-course-07-hardware-and-safety-checks-py"></span><h1>7. Hardware and safety checks<a class="headerlink" href="#hardware-and-safety-checks" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/01-course/07_hardware_and_safety_checks.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>A sequence that passes <code class="docutils literal notranslate"><span class="pre">check_timing</span></code> is one the scanner can play, block by
-block. Whether it should is a question about the whole scan: does any gradient
-exceed the amplitude or slew-rate limit once it is rotated, does the switching
-stimulate peripheral nerves, does the gradient waveform drive the coil at one
-of its mechanical resonances, how much RF power does the subject absorb.
-pypulseqpp computes each of these from the sequence, and this lesson runs them
-on your MPRAGE.</p>
-<p>A passing check does not establish that a sequence is safe to run on a
+<p>Timing checks establish whether event timing satisfies the configured
+rasters and dead times. They do not determine the acceptability of a
+sequence on a scanner. The full sequence also requires gradient
+amplitude, slew-rate and continuity checks, peripheral nerve stimulation
+estimates, mechanical-resonance checks and SAR estimates. The lesson
+applies these checks to the radial MPRAGE.
+A passing check does not establish that a sequence is safe to run on a
 scanner or on a subject. The PNS, mechanical-resonance and SAR models used
 here are synthetic demonstrations. Scanner-specific checks and hardware
 monitoring are separate.</p>
@@ -568,7 +567,16 @@ subject of the next lesson.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span><span class="p">,</span> <span class="n">sequences</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">max_grad</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">fov</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">220e-3</span><span class="p">,</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">n</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mi">128</span><span class="p">,</span><span class="w">
@@ -582,6 +590,8 @@ subject of the next lesson.</p>
 </span><span class="p">}</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">mprage_stack_of_stars3D_sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><span class="n">seq</span><span class="o">.</span><span class="n">check_timing</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="k">if</span> <span class="ow">not</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">:</span><span class="w">
+</span>    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing ok: </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, scan time </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>timing ok: True, scan time 48.0 s
@@ -590,13 +600,12 @@ subject of the next lesson.</p>
 </section>
 <section id="gradient-amplitude-slew-rate-continuity">
 <h2>Gradient amplitude, slew rate, continuity<a class="headerlink" href="#gradient-amplitude-slew-rate-continuity" title="Link to this heading">#</a></h2>
-<p>Every spoke is the readout rotated in the plane, so each axis plays a
-different share of it. The checks look at the gradients <em>as played</em>, after
-each block’s rotation, and compare them with <code class="docutils literal notranslate"><span class="pre">system</span></code>. They report the
-largest value on any one axis, which is what the hardware limits apply to,
-and the largest vector value, which is not the norm of the per-axis peaks
-because the axes peak at different times. The continuity check looks for a
-gradient that jumps between two blocks, which the scanner cannot play.</p>
+<p>Rotation extensions determine the logical gradient waveform on each
+axis. The checks compare the largest per-axis amplitude and slew-rate
+magnitudes with the supplied limits; the largest simultaneous vector
+magnitudes are reported separately. A vector peak is not the norm of
+independently attained per-axis peaks. Boundary continuity is assessed
+separately from within-block slew rate.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">grad_ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-types sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">grad</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-safety sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.safety.check_max_grad.html#pypulseqpp.safety.check_max_grad" title="pypulseqpp.safety.check_max_grad"><span class="n">safety</span><span class="o">.</span><span class="n">check_max_grad</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">slew_ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-types sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">slew</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-safety sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.safety.check_max_slew.html#pypulseqpp.safety.check_max_slew" title="pypulseqpp.safety.check_max_slew"><span class="n">safety</span><span class="o">.</span><span class="n">check_max_slew</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">cont_ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-types sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">cont</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-safety sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.safety.check_grad_continuity.html#pypulseqpp.safety.check_grad_continuity" title="pypulseqpp.safety.check_grad_continuity"><span class="n">safety</span><span class="o">.</span><span class="n">check_grad_continuity</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="p">)</span><span class="w">
@@ -613,8 +622,8 @@ gradient that jumps between two blocks, which the scanner cannot play.</p>
 </span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">continuity: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">cont</span><span class="o">.</span><span class="n">discontinuities</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> jumps</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>amplitude: largest 39.6 mT/m on z, vector 39.6 mT/m, limit 40 mT/m
-slew rate: largest 170 T/m/s, limit 170 T/m/s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>amplitude: largest 50.0 mT/m on z, vector 50.0 mT/m, limit 50 mT/m
+slew rate: largest 200 T/m/s, limit 200 T/m/s
 continuity: 0 jumps
 </pre></div>
 </div>
@@ -635,16 +644,15 @@ scanner supplies its own model, which you read from its file.</p>
 </span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">in block </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">pns</span><span class="o">.</span><span class="n">peak</span><span class="o">.</span><span class="n">block</span></a><span class="si">}</span><span class="s2">&quot;</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>peak 1.02 of threshold at 0.910 s, in block 6
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>peak 1.25 of threshold at 0.909 s, in block 6
 </pre></div>
 </div>
-<p>Your MPRAGE goes just over the threshold. The peak is in the first
-partition, where the partition rewinder at the edge of k-space runs into
-the spoiler of opposite sign: the strongest switch of the scan, on z.</p>
-<p>The fix belongs in <code class="docutils literal notranslate"><span class="pre">system</span></code>: lower the slew-rate ceiling, design the
-sequence again, and check again. Every factory now ramps more slowly, and
-the scan time does not change, because the recovery delay absorbs the few
-microseconds each spoke gains.</p>
+<p>Under the synthetic model, the initial peak exceeds the threshold.
+The response depends on the switching pattern, including the partition
+rewinder followed by the fixed z spoiler. Compare the estimate at the
+initial slew-rate ceiling with a second design at 150 T/m/s. The lower
+ceiling lengthens the gradient ramps; the recovery delay is recalculated
+so the inversion-to-inversion TR stays fixed if the train fits.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mf">150.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">mprage_stack_of_stars3D_sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">pns_ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-types sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">pns</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-safety sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><span class="n">safety</span><span class="o">.</span><span class="n">check_pns</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-safety sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><span class="n">model</span></a><span class="p">,</span> <span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
@@ -653,14 +661,15 @@ microseconds each spoke gains.</p>
 </span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">scan time </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>peak 0.94 of threshold at 0.910 s, scan time 48.0 s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>peak 1.09 of threshold at 0.909 s, scan time 48.0 s
 </pre></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">trace=True</span></code> the check also returns the response over time, so you
 can see where the peak comes from. The figure shows the spokes around it.</p>
-<img src="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" srcset="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" alt="07 hardware and safety checks" class = "sphx-glr-single-img"/><p>The response peaks on the gradient ramps, where the slew rate is highest,
-and now stays below the threshold. The rest of the lesson checks this
-design.</p>
+<img src="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" srcset="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" alt="07 hardware and safety checks" class = "sphx-glr-single-img"/><p>With the lower slew ceiling the peak response decreases from about 1.25
+to 1.08 of the synthetic threshold. This still fails the check. The
+remaining checks use this redesign to illustrate evaluation, not to
+establish safety.</p>
 </section>
 <section id="mechanical-resonance">
 <h2>Mechanical resonance<a class="headerlink" href="#mechanical-resonance" title="Link to this heading">#</a></h2>
@@ -681,8 +690,8 @@ along the scan, and counts the windows where a band exceeds its tolerance:</p>
 </span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">band</span><span class="o">.</span><span class="n">violations</span></a><span class="si">}</span><span class="s2"> windows over the tolerance</span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3.2 mT/m at 553 Hz, 0 windows over the tolerance
-2.8 mT/m at 1200 Hz, 0 windows over the tolerance
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3.8 mT/m at 587 Hz, 0 windows over the tolerance
+4.4 mT/m at 1180 Hz, 59 windows over the tolerance
 </pre></div>
 </div>
 <p>The spectrum of the window where the first band peaks:</p>
@@ -690,8 +699,9 @@ along the scan, and counts the windows where a band exceeds its tolerance:</p>
 the same waveform on any one axis, and its energy is spread over the
 spectrum rather than concentrated in a few lines. A Cartesian or EPI train
 repeats the same gradients every TR or every echo, and its spectrum is a
-comb at that rate and its harmonics: there, a forbidden band is avoided by
-changing the echo spacing so that no tooth falls in it.</p>
+spectrum with components at the repetition frequency and its harmonics.
+Changing the echo spacing can shift those components relative to forbidden
+bands; the redesigned waveform must still be checked.</p>
 </section>
 <section id="specific-absorption-rate">
 <h2>Specific absorption rate<a class="headerlink" href="#specific-absorption-rate" title="Link to this heading">#</a></h2>
@@ -723,11 +733,11 @@ subject. A real one is read from a file with
 <section id="check-summary">
 <h2>Check summary<a class="headerlink" href="#check-summary" title="Link to this heading">#</a></h2>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>timing                         pass   0 errors
-gradient amplitude             pass   39.6 mT/m
-slew rate                      pass   143 T/m/s
+gradient amplitude             pass   50.0 mT/m
+slew rate                      pass   149 T/m/s
 gradient continuity            pass   0 jumps
-nerve stimulation              pass   0.94 of threshold
-mechanical resonance           pass   0 windows over
+nerve stimulation              FAIL   1.09 of threshold
+mechanical resonance           FAIL   59 windows over
 SAR                            pass   0.28 W/kg local
 </pre></div>
 </div>
@@ -735,20 +745,19 @@ SAR                            pass   0.28 W/kg local
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson built, stated the way you would ask an agent for it:</p>
+<p>Reproduce the sequence using these design requirements:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
 128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
-degrees) on pp.Opts() capped at 80 mT/m and 200 T/m/s: check_timing,
+degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
 check_max_grad,
 check_max_slew, check_grad_continuity, check_pns with a chronaxie model
-(334 us, 23.4 T/s, 0.333), lowering max_slew to 150 T/m/s and
-designing again when it fails, check_mech_resonance against 550-650 Hz at
+(334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
 6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
 example_vops. Plot the gradient spectrum against the bands, and print
 every verdict.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.454 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.898 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-07-hardware-and-safety-checks-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/050c43341fa8a8083387eb447a82292f/07_hardware_and_safety_checks.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">07_hardware_and_safety_checks.ipynb</span></code></a></p>

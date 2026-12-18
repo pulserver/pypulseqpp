@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -527,9 +527,9 @@
 view acquired at echo <code class="docutils literal notranslate"><span class="pre">e</span></code> relative to the view acquired at echo 0 of
 the same shot; <code class="docutils literal notranslate"><span class="pre">result[0]</span></code> is always <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>. For a shot whose first
 echo acquires the view <code class="docutils literal notranslate"><span class="pre">(y0,</span> <span class="pre">z0)</span></code>, echo <code class="docutils literal notranslate"><span class="pre">e</span></code> acquires
-<code class="docutils literal notranslate"><span class="pre">(y0,</span> <span class="pre">z0)</span> <span class="pre">+</span> <span class="pre">result[e]</span></code>. The routine does not select the global
-acquisition support, does not choose the shot origin <code class="docutils literal notranslate"><span class="pre">(y0,</span> <span class="pre">z0)</span></code>, which
-the scan loop chooses, and creates no Pulseq labels.</p>
+<code class="docutils literal notranslate"><span class="pre">(y0,</span> <span class="pre">z0)</span> <span class="pre">+</span> <span class="pre">result[e]</span></code>. The routine computes relative offsets only. Selection of the overall
+sampling support, assignment of shot origins <code class="docutils literal notranslate"><span class="pre">(y0,</span> <span class="pre">z0)</span></code> and generation
+of Pulseq labels occur in the scan loop.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">R_y</span> <span class="pre">=</span> <span class="pre">acceleration</span></code> and <code class="docutils literal notranslate"><span class="pre">S</span> <span class="pre">=</span> <span class="pre">segments</span></code>, the line offset of
 <code class="docutils literal notranslate"><span class="pre">'linear'</span></code> and <code class="docutils literal notranslate"><span class="pre">'caipi'</span></code> is <code class="docutils literal notranslate"><span class="pre">Δky_e</span> <span class="pre">=</span> <span class="pre">e</span> <span class="pre">S</span> <span class="pre">R_y</span></code>. <code class="docutils literal notranslate"><span class="pre">S</span></code> shots with
 origins <code class="docutils literal notranslate"><span class="pre">y0,</span> <span class="pre">y0</span> <span class="pre">+</span> <span class="pre">R_y,</span> <span class="pre">...,</span> <span class="pre">y0</span> <span class="pre">+</span> <span class="pre">(S</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">R_y</span></code> therefore interleave to
@@ -550,8 +550,8 @@ displaced by half a blip.</p>
 is <code class="docutils literal notranslate"><span class="pre">S</span> <span class="pre">R_y</span></code> lines.</p></li>
 <li><p><strong>partition_acceleration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Partition undersampling factor <code class="docutils literal notranslate"><span class="pre">R_z</span></code>, the period of the partition
 offsets. <code class="docutils literal notranslate"><span class="pre">'caipi'</span></code> only.</p></li>
-<li><p><strong>caipi_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – CAIPIRINHA shift <code class="docutils literal notranslate"><span class="pre">Δz</span></code>: partitions the lattice is displaced by per
-acquired line. <code class="docutils literal notranslate"><span class="pre">'caipi'</span></code> only.</p></li>
+<li><p><strong>caipi_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – CAIPIRINHA shift <code class="docutils literal notranslate"><span class="pre">Δz</span></code> in partitions per acquired line.
+Used only with <code class="docutils literal notranslate"><span class="pre">'caipi'</span></code>.</p></li>
 <li><p><strong>extent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Phase-encoding lines spanned by one pass. Required by <code class="docutils literal notranslate"><span class="pre">'zigzag'</span></code>
 and rejected by the other schemes.</p></li>
 </ul>

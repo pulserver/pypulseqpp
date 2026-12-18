@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -490,12 +490,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The pulse is resampled at the midpoints of a ``dt`` grid over its shape</span>
-<span class="sd">    duration, zero outside its samples. A dynamic pTx pulse is resampled channel</span>
-<span class="sd">    by channel on its shared time base, and ``|rf|^2`` is the sum of ``|b_c|^2``</span>
-<span class="sd">    over channels: its root-sum-square amplitude, which channels cannot cancel.</span>
-<span class="sd">    The quantities are relative: divide ``rf_rms`` by gamma for tesla and</span>
-<span class="sd">    energy by gamma squared for T^2 s.</span>
+<span class="sd">    The pulse is resampled at the midpoints of a grid with spacing ``dt``</span>
+<span class="sd">    over its shape duration, using zero outside the sampled interval. For</span>
+<span class="sd">    dynamic pTx, each channel is resampled on the shared time base and RF</span>
+<span class="sd">    power ``|rf|^2`` is computed as the sum of squared channel magnitudes</span>
+<span class="sd">    ``|b_c|^2``, without interference between channels. Divide ``rf_rms`` by</span>
+<span class="sd">    the gyromagnetic ratio in Hz/T for tesla, and energy by its square for T^2 s.</span>
 <span class="sd">    """</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rf</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
     <span class="n">signal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rf</span><span class="o">.</span><span class="n">signal</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>

@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
@@ -456,11 +456,13 @@
  | <a href="#G"><strong>G</strong></a>
  | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
+ | <a href="#K"><strong>K</strong></a>
  | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
  | <a href="#N"><strong>N</strong></a>
  | <a href="#O"><strong>O</strong></a>
  | <a href="#P"><strong>P</strong></a>
+ | <a href="#Q"><strong>Q</strong></a>
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
@@ -479,11 +481,95 @@
 </li>
       <li><a href="generated/pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse">AcousticResponse (class in pypulseqpp.safety)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.adc.html#pypulseqpp.io.SequenceLibraries.adc">adc (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.adc">adc (pypulseqpp.io.SequenceLibraries attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.adc">(pypulseqpp.sequences.BssfpReadout2D attribute)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.adc">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.adc">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.adc">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.adc">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.adc">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.adc">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.adc">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.adc">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.adc">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.adc">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.adc">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.adc">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.adc">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.adc">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.adc">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.adc">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.adc">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.adc">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.adc">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.adc">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.Sequence.adc_echoes.html#pypulseqpp.Sequence.adc_echoes">adc_echoes() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.adc_kspace.html#pypulseqpp.Sequence.adc_kspace">adc_kspace() (pypulseqpp.Sequence method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.adc_labels">adc_labels (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.adc_labels">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.adc_labels">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.adc_labels">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.adc_labels">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.adc_labels">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.adc_labels">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.adc_labels">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.adc_labels">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.adc_labels">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.adc_labels">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.adc_labels">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.adc_labels">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.adc_labels">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.adc_labels">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.adc_labels">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.adc_labels">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.adc_raster_time">adc_raster_time (pypulseqpp.Sequence attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.adc_times.html#pypulseqpp.Sequence.adc_times">adc_times() (pypulseqpp.Sequence method)</a>
 </li>
@@ -503,29 +589,33 @@
 </li>
       <li><a href="generated/pypulseqpp.Sequence.add_trid.html#pypulseqpp.Sequence.add_trid">add_trid() (pypulseqpp.Sequence method)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.adiabaticity">adiabaticity (pypulseqpp.sequences.FatInversion attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.adiabaticity">(pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.align.html#pypulseqpp.align">align() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.allowed_frequency.html#pypulseqpp.safety.allowed_frequency">allowed_frequency() (in module pypulseqpp.safety)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.alpha.html#pypulseqpp.safety.ChronaxieModel.alpha">alpha (pypulseqpp.safety.ChronaxieModel attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel.alpha">alpha (pypulseqpp.safety.ChronaxieModel attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfInstances.amplitude.html#pypulseqpp.RfInstances.amplitude">amplitude (pypulseqpp.RfInstances attribute)</a>
+      <li><a href="generated/pypulseqpp.RfInstances.html#pypulseqpp.RfInstances.amplitude">amplitude (pypulseqpp.RfInstances attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.apply_soft_delay.html#pypulseqpp.Sequence.apply_soft_delay">apply_soft_delay() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates">apply_system_derates() (in module pypulseqpp)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.TransformFOV.apply_to_seq.html#pypulseqpp.TransformFOV.apply_to_seq">apply_to_seq() (pypulseqpp.TransformFOV method)</a>
 </li>
       <li><a href="generated/pypulseqpp.TransformFOV.apply_to_sequence.html#pypulseqpp.TransformFOV.apply_to_sequence">apply_to_sequence() (pypulseqpp.TransformFOV method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.html#pypulseqpp.sequences.Arbitrary">Arbitrary (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.arbitrary_gradient_ids.html#pypulseqpp.io.SequenceLibraries.arbitrary_gradient_ids">arbitrary_gradient_ids (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.arbitrary_gradient_ids">arbitrary_gradient_ids (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.arbitrary_gradients.html#pypulseqpp.io.SequenceLibraries.arbitrary_gradients">arbitrary_gradients (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.arbitrary_gradients">arbitrary_gradients (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.arm.html#pypulseqpp.sequences.NonCartesianReadout.arm">arm() (pypulseqpp.sequences.NonCartesianReadout method)</a>
 
@@ -559,7 +649,7 @@
         <li><a href="generated/pypulseqpp.sequences.Spiral.axes.html#pypulseqpp.sequences.Spiral.axes">(pypulseqpp.sequences.Spiral property)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.axis.html#pypulseqpp.safety.ForbiddenBand.axis">axis (pypulseqpp.safety.ForbiddenBand attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand.axis">axis (pypulseqpp.safety.ForbiddenBand attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -567,19 +657,125 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.b1rms_ut">b1rms_ut (pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.b_value">b_value (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.band_offsets_hz">band_offsets_hz (pypulseqpp.sequences.IhMtPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.band_offsets_hz">(pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.band_offsets_hz">(pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.band_positions_m">band_positions_m (pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.band_power_fraction">band_power_fraction (pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.bandwidth_hz">bandwidth_hz (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.bandwidth_hz">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.bandwidth_hz">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.bandwidth_hz">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.bandwidth_hz">(pypulseqpp.sequences.FatInversion attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FrequencySelectiveExcitation.html#pypulseqpp.sequences.FrequencySelectiveExcitation.bandwidth_hz">(pypulseqpp.sequences.FrequencySelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.bandwidth_hz">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.bandwidth_hz">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.bandwidth_hz">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.bandwidth_hz">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient.bandwidth_hz">(pypulseqpp.sequences.NonCartesianGradient attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.bandwidth_hz">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.bandwidth_hz">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.bandwidth_hz">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.bandwidth_hz">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.bandwidth_hz">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.bandwidth_hz">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.bandwidth_hz">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.bandwidth_hz">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.bandwidth_hz">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.bandwidth_hz">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.bandwidth_hz">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.bandwidth_hz">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.bandwidth_hz">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.blade_angles">blade_angles (pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.blade_angles">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.blade_start">blade_start (pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.blade_start">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.blade_width">blade_width (pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.blade_width">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.blip_span">blip_span (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.blip_span">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.blip_span">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.blip_span">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation">BlochSiegertPreparation (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.block_definitions.html#pypulseqpp.Sequence.block_definitions">block_definitions() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.block_durations.html#pypulseqpp.io.SequenceLibraries.block_durations">block_durations (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.block_duration_raster">block_duration_raster (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.block_durations">block_durations (pypulseqpp.io.SequenceLibraries attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.block_durations">(pypulseqpp.Sequence attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.block_events">block_events (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV.block_k_origin">block_k_origin (pypulseqpp.TransformFOV attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.block_rotations.html#pypulseqpp.Sequence.block_rotations">block_rotations() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.block_shims.html#pypulseqpp.Sequence.block_shims">block_shims() (pypulseqpp.Sequence method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.block_to_events.html#pypulseqpp.block_to_events">block_to_events() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.blocks.html#pypulseqpp.io.SequenceLibraries.blocks">blocks (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.blocks">blocks (pypulseqpp.io.SequenceLibraries attribute)</a>
 
       <ul>
         <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.blocks.html#pypulseqpp.sequences.BlochSiegertPreparation.blocks">(pypulseqpp.sequences.BlochSiegertPreparation property)</a>
@@ -671,8 +867,12 @@
         <li><a href="generated/pypulseqpp.sequences.ZteReadout.blocks.html#pypulseqpp.sequences.ZteReadout.blocks">(pypulseqpp.sequences.ZteReadout property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.bridged">bridged (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.bridged">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence">bssfp2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D">BssfpReadout2D (class in pypulseqpp.sequences)</a>
@@ -727,8 +927,6 @@
 </li>
       <li><a href="generated/pypulseqpp.calc_spiral_trajectory.html#pypulseqpp.calc_spiral_trajectory">calc_spiral_trajectory() (in module pypulseqpp)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.calc_tiny_golden_angles.html#pypulseqpp.calc_tiny_golden_angles">calc_tiny_golden_angles() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.calc_uniform_angles.html#pypulseqpp.calc_uniform_angles">calc_uniform_angles() (in module pypulseqpp)</a>
@@ -739,6 +937,44 @@
 </li>
       <li><a href="generated/pypulseqpp.ceil_to_raster.html#pypulseqpp.ceil_to_raster">ceil_to_raster() (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.center">center (pypulseqpp.RfDefinition attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule.center">(pypulseqpp.sequences.SequenceModule attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.center_sample">center_sample (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.center_sample">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.center_sample">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.center_sample">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.center_sample">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.center_sample">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.center_sample">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.center_sample">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.center_sample">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.center_sample">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.center_sample">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.center_sample">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.center_sample">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.center_sample">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.chain_duration.html#pypulseqpp.sequences.chain_duration">chain_duration() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.check_grad_continuity.html#pypulseqpp.safety.check_grad_continuity">check_grad_continuity() (in module pypulseqpp.safety)</a>
@@ -759,7 +995,7 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.choices.html#pypulseqpp.sequences.ProtocolParameter.choices">choices (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.chronaxie.html#pypulseqpp.safety.ChronaxieModel.chronaxie">chronaxie (pypulseqpp.safety.ChronaxieModel attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel.chronaxie">chronaxie (pypulseqpp.safety.ChronaxieModel attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel">ChronaxieModel (class in pypulseqpp.safety)</a>
 </li>
@@ -775,7 +1011,7 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.io.Shape.data.html#pypulseqpp.io.Shape.data">data (pypulseqpp.io.Shape attribute)</a>
+      <li><a href="generated/pypulseqpp.io.Shape.html#pypulseqpp.io.Shape.data">data (pypulseqpp.io.Shape attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.io.Shape.decompressed.html#pypulseqpp.io.Shape.decompressed">decompressed() (pypulseqpp.io.Shape method)</a>
 </li>
@@ -785,19 +1021,51 @@
         <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.default.html#pypulseqpp.sequences.ProtocolParameter.default">(pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.RfInstances.definition.html#pypulseqpp.RfInstances.definition">definition (pypulseqpp.RfInstances attribute)</a>
+      <li><a href="generated/pypulseqpp.RfInstances.html#pypulseqpp.RfInstances.definition">definition (pypulseqpp.RfInstances attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfInstances.definitions.html#pypulseqpp.RfInstances.definitions">definitions (pypulseqpp.RfInstances attribute)</a>
+      <li><a href="generated/pypulseqpp.RfInstances.html#pypulseqpp.RfInstances.definitions">definitions (pypulseqpp.RfInstances attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.definitions">(pypulseqpp.Sequence attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.delay.html#pypulseqpp.RfDefinition.delay">delay (pypulseqpp.RfDefinition attribute)</a>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.delay">delay (pypulseqpp.RfDefinition attribute)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.delta_k">delta_k (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.delta_kx">delta_kx (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.delta_kx">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.delta_kx">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.delta_kx">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.delta_kx">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.delta_kx">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.delta_kx">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.delta_kx">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.delta_kx">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.delta_kx">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.description.html#pypulseqpp.sequences.ProtocolParameter.description">description (pypulseqpp.sequences.ProtocolParameter attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient.design_interleaves">design_interleaves (pypulseqpp.sequences.NonCartesianGradient attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.detect_rf_use.html#pypulseqpp.Sequence.detect_rf_use">detect_rf_use() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.diffusion_pair_b_value.html#pypulseqpp.sequences.diffusion_pair_b_value">diffusion_pair_b_value() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation">DiffusionPreparation (class in pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.directions">directions (pypulseqpp.sequences.ZteReadout attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.disable_trace.html#pypulseqpp.disable_trace">disable_trace() (in module pypulseqpp)</a>
 </li>
@@ -895,14 +1163,116 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration">duration() (pypulseqpp.Sequence method)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.FrequencySelectiveExcitation.html#pypulseqpp.sequences.FrequencySelectiveExcitation.duration_s">duration_s (pypulseqpp.sequences.FrequencySelectiveExcitation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation.duration_s">(pypulseqpp.sequences.SpatialSelective2DExcitation attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.echo_shift_step">echo_shift_step (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.echo_shift_step">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.echo_shift_step">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.echo_shift_step">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.echo_spacing">echo_spacing (pypulseqpp.sequences.LineReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.echo_spacing">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.echo_spacing">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.echo_spacing">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.echo_spacing">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.echo_spacing">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.echo_spacing">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.echo_spacing">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.echo_spacing">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.echo_spacing">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.echo_spacing">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.echo_spacing">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.echo_time">echo_time (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.echo_time">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.echo_time">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.echo_time">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.echo_time">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.echo_time">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.echo_time">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.echo_time">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.echo_time">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.echo_time">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.echo_time">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.echo_time">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.echo_time">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.echo_time">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.echo_time">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.echo_time">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.echo_time">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.echo_time">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.echo_times">echo_times (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.echo_times">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.echo_times">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.echo_times">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.echo_times">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.echo_times">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.enable_trace.html#pypulseqpp.enable_trace">enable_trace() (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.end_labels">end_labels (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.end_labels">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/sequences/epi2D_sequence.html#pypulseqpp.sequences.epi2D_sequence">epi2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/sequences/epi3D_sequence.html#pypulseqpp.sequences.epi3D_sequence">epi3D_sequence() (in module pypulseqpp.sequences)</a>
@@ -911,21 +1281,53 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D">EpiReadout3D (class in pypulseqpp.sequences)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.esp">esp (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.esp">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.esp">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.esp">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.esp">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.esp">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.esp_first">esp_first (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.esp_first">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.etl">etl (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.etl">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.etl">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.etl">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels">evaluate_labels() (pypulseqpp.Sequence method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.event_definitions.html#pypulseqpp.Sequence.event_definitions">event_definitions() (pypulseqpp.Sequence method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule.events">events (pypulseqpp.sequences.SequenceModule attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.example_vops.html#pypulseqpp.safety.example_vops">example_vops() (in module pypulseqpp.safety)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.Excitation.html#pypulseqpp.sequences.Excitation">Excitation (class in pypulseqpp.sequences)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.html#pypulseqpp.sequences.SpiralNavigator.excitation">excitation (pypulseqpp.sequences.SpiralNavigator attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.Sequence.expand_repeats.html#pypulseqpp.Sequence.expand_repeats">expand_repeats() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.extension_types.html#pypulseqpp.io.SequenceLibraries.extension_types">extension_types (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.extension_types">extension_types (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.extensions.html#pypulseqpp.io.SequenceLibraries.extensions">extensions (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.extensions">extensions (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -933,9 +1335,9 @@
 <h2 id="F">F</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.f_max.html#pypulseqpp.safety.ForbiddenBand.f_max">f_max (pypulseqpp.safety.ForbiddenBand attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand.f_max">f_max (pypulseqpp.safety.ForbiddenBand attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.f_min.html#pypulseqpp.safety.ForbiddenBand.f_min">f_min (pypulseqpp.safety.ForbiddenBand attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand.f_min">f_min (pypulseqpp.safety.ForbiddenBand attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.fat_null_flip_deg.html#pypulseqpp.sequences.fat_null_flip_deg">fat_null_flip_deg() (in module pypulseqpp.sequences)</a>
 </li>
@@ -949,17 +1351,25 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.fit.html#pypulseqpp.sequences.SpiralNavigator.fit">fit() (pypulseqpp.sequences.SpiralNavigator method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.fit_busse_schedule.html#pypulseqpp.fit_busse_schedule">fit_busse_schedule() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.flip_deg.html#pypulseqpp.RfDefinition.flip_deg">flip_deg (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.flip_deg">flip_deg (pypulseqpp.RfDefinition attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.flip_grad_axis.html#pypulseqpp.Sequence.flip_grad_axis">flip_grad_axis() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand">ForbiddenBand (class in pypulseqpp.safety)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.AcousticResponse.frequency_step.html#pypulseqpp.safety.AcousticResponse.frequency_step">frequency_step (pypulseqpp.safety.AcousticResponse attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.freq_offset_hz">freq_offset_hz (pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.freq_offset_ppm">freq_offset_ppm (pypulseqpp.sequences.FatInversion attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.freq_offset_ppm">(pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse.frequency_step">frequency_step (pypulseqpp.safety.AcousticResponse attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.FrequencySelectiveExcitation.html#pypulseqpp.sequences.FrequencySelectiveExcitation">FrequencySelectiveExcitation (class in pypulseqpp.sequences)</a>
 </li>
@@ -975,7 +1385,19 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.g_diff">g_diff (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.g_hold">g_hold (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.g_ramp">g_ramp (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.g_read">g_read (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.g_select">g_select (pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.sequences.gain_calibration_readouts.html#pypulseqpp.sequences.gain_calibration_readouts">gain_calibration_readouts() (in module pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.gap">gap (pypulseqpp.sequences.ZteReadout attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.get_block.html#pypulseqpp.Sequence.get_block">get_block() (pypulseqpp.Sequence method)</a>
 </li>
@@ -991,17 +1413,23 @@
 </li>
       <li><a href="generated/pypulseqpp.get_supported_labels.html#pypulseqpp.get_supported_labels">get_supported_labels() (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.VopModel.global_matrix.html#pypulseqpp.safety.VopModel.global_matrix">global_matrix (pypulseqpp.safety.VopModel attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel.global_matrix">global_matrix (pypulseqpp.safety.VopModel attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.grad_energy.html#pypulseqpp.ModuleCost.grad_energy">grad_energy (pypulseqpp.ModuleCost attribute)</a>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.grad_energy">grad_energy (pypulseqpp.ModuleCost attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.grad_peak.html#pypulseqpp.ModuleCost.grad_peak">grad_peak (pypulseqpp.ModuleCost attribute)</a>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.grad_peak">grad_peak (pypulseqpp.ModuleCost attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.grad_time.html#pypulseqpp.ModuleCost.grad_time">grad_time (pypulseqpp.ModuleCost attribute)</a>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.grad_raster_time">grad_raster_time (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.grad_time">grad_time (pypulseqpp.ModuleCost attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.gradient_amplitude">gradient_amplitude (pypulseqpp.sequences.ZteReadout attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.gradient_sound.html#pypulseqpp.gradient_sound">gradient_sound() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.gradient_statistics.html#pypulseqpp.Sequence.gradient_statistics">gradient_statistics() (pypulseqpp.Sequence method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation.gradients">gradients (pypulseqpp.sequences.SpatialSelective2DExcitation attribute)</a>
 </li>
       <li><a href="generated/sequences/gre2D_sequence.html#pypulseqpp.sequences.gre2D_sequence">gre2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
@@ -1009,8 +1437,6 @@
 </li>
       <li><a href="generated/sequences/gre_multiecho2D_sequence.html#pypulseqpp.sequences.gre_multiecho2D_sequence">gre_multiecho2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/sequences/gre_multiecho3D_sequence.html#pypulseqpp.sequences.gre_multiecho3D_sequence">gre_multiecho3D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/sequences/gre_radial2D_sequence.html#pypulseqpp.sequences.gre_radial2D_sequence">gre_radial2D_sequence() (in module pypulseqpp.sequences)</a>
@@ -1024,11 +1450,163 @@
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.gx.html#pypulseqpp.sequences.Arbitrary.gx">gx (pypulseqpp.sequences.Arbitrary property)</a>
 
       <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gx">(pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gx">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gx">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gx">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gx">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gx">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.gx.html#pypulseqpp.sequences.NonCartesianGradient.gx">(pypulseqpp.sequences.NonCartesianGradient property)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gx">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gx">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gx">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gx">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
 </li>
         <li><a href="generated/pypulseqpp.sequences.Rosette.gx.html#pypulseqpp.sequences.Rosette.gx">(pypulseqpp.sequences.Rosette property)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gx">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gx">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gx">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.Spiral.gx.html#pypulseqpp.sequences.Spiral.gx">(pypulseqpp.sequences.Spiral property)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gx">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gx">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gx">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gx_bridge_post">gx_bridge_post (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gx_bridge_post">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gx_bridge_pre">gx_bridge_pre (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gx_bridge_pre">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx_flyback">gx_flyback (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx_flyback">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gx_flyback">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gx_flyback">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx_flyback">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx_flyback">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx_navigator">gx_navigator (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx_navigator">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx_navigator">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx_navigator">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx_pre">gx_pre (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx_pre">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gx_pre">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gx_pre">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gx_pre">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gx_pre">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx_pre">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx_pre">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gx_rev">gx_rev (pypulseqpp.sequences.LineReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gx_rev">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gx_rew">gx_rew (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gx_rew">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gx_sel">gx_sel (pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx_settle">gx_settle (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx_settle">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx_settle">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx_settle">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.gx_spoil">gx_spoil (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.gx_spoil">(pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gx_spoil">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gx_spoil">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.gx_spoil">(pypulseqpp.sequences.FatInversion attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.gx_spoil">(pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.gx_spoil">(pypulseqpp.sequences.IhMtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gx_spoil">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gx_spoil">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation.gx_spoil">(pypulseqpp.sequences.MtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation.gx_spoil">(pypulseqpp.sequences.OffResonanceSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gx_spoil">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gx_spoil">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gx_spoil">(pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.gx_spoil">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.gx_spoil">(pypulseqpp.sequences.T2Preparation attribute)</a>
 </li>
       </ul></li>
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.gy.html#pypulseqpp.sequences.Arbitrary.gy">gy (pypulseqpp.sequences.Arbitrary property)</a>
@@ -1036,19 +1614,397 @@
       <ul>
         <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.gy.html#pypulseqpp.sequences.NonCartesianGradient.gy">(pypulseqpp.sequences.NonCartesianGradient property)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gy">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gy">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gy">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gy">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.Rosette.gy.html#pypulseqpp.sequences.Rosette.gy">(pypulseqpp.sequences.Rosette property)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gy">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gy">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gy">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.Spiral.gy.html#pypulseqpp.sequences.Spiral.gy">(pypulseqpp.sequences.Spiral property)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gy">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gy">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gy">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gy_blips">gy_blips (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gy_blips">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gy_blips">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gy_blips">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gy_pre">gy_pre (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gy_pre">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gy_pre">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gy_pre">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gy_pre">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gy_pre">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gy_pre">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gy_pre">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gy_pre">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gy_pre">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gy_rew">gy_rew (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gy_rew">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gy_rew">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gy_rew">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gy_rew">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gy_rew">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gy_rew">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gy_rew">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gy_rew">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gy_rew">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gy_sel">gy_sel (pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.gy_spoil">gy_spoil (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.gy_spoil">(pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.gy_spoil">(pypulseqpp.sequences.FatInversion attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.gy_spoil">(pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.gy_spoil">(pypulseqpp.sequences.IhMtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation.gy_spoil">(pypulseqpp.sequences.MtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation.gy_spoil">(pypulseqpp.sequences.OffResonanceSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gy_spoil">(pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.gy_spoil">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.gy_spoil">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gy_wave">gy_wave (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gy_wave">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gy_wave">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gy_wave">(pypulseqpp.sequences.LineReadout3D attribute)</a>
 </li>
       </ul></li>
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.gz.html#pypulseqpp.sequences.Arbitrary.gz">gz (pypulseqpp.sequences.Arbitrary property)</a>
 
       <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz">(pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gz">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gz">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.gz.html#pypulseqpp.sequences.NonCartesianGradient.gz">(pypulseqpp.sequences.NonCartesianGradient property)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gz">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gz">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gz">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gz">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gz">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gz">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
 </li>
         <li><a href="generated/pypulseqpp.sequences.Rosette.gz.html#pypulseqpp.sequences.Rosette.gz">(pypulseqpp.sequences.Rosette property)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gz">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gz">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gz">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.gz">(pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.gz">(pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveRefocusing.html#pypulseqpp.sequences.SpatialSelectiveRefocusing.gz">(pypulseqpp.sequences.SpatialSelectiveRefocusing attribute)</a>
+</li>
         <li><a href="generated/pypulseqpp.sequences.Spiral.gz.html#pypulseqpp.sequences.Spiral.gz">(pypulseqpp.sequences.Spiral property)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gz">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gz">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gz">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation.gz">(pypulseqpp.sequences.SpspExcitation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz_blip">gz_blip (pypulseqpp.sequences.LineReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz_blip">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gz_blips">gz_blips (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gz_blips">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gz_blips">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gz_blips">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_close">gz_close (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_close">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gz_enc">gz_enc (pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gz_enc">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gz_enc">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gz_enc">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gz_enc">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gz_enc">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gz_enc">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gz_enc">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gz_enc">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gz_enc">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_open">gz_open (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_open">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_partition">gz_partition (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_partition">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_partition_rew">gz_partition_rew (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_partition_rew">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_pre">gz_pre (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_pre">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gz_pre">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gz_pre">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz_pre">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz_pre">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz_pre">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz_pre">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gz_pre">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gz_pre">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_prep">gz_prep (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_prep">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz_ref">gz_ref (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz_ref">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gz_reph">gz_reph (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gz_reph">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz_reph">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz_reph">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz_reph">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz_reph">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gz_reph">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gz_reph">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gz_reph">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gz_reph">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gz_reph">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gz_reph">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gz_reph">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gz_reph">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gz_reph">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.gz_reph">(pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.gz_reph">(pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gz_reph">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gz_reph">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gz_reph">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation.gz_reph">(pypulseqpp.sequences.SpspExcitation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.gz_rew">gz_rew (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.gz_rew">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.gz_rew">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.gz_rew">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz_rew">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz_rew">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz_rew">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz_rew">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.gz_rew">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.gz_rew">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gz_sel">gz_sel (pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.gz_spoil">gz_spoil (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.gz_spoil">(pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.gz_spoil">(pypulseqpp.sequences.FatInversion attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.gz_spoil">(pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.gz_spoil">(pypulseqpp.sequences.IhMtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.gz_spoil">(pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation.gz_spoil">(pypulseqpp.sequences.MtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.gz_spoil">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonSelectiveRefocusing.html#pypulseqpp.sequences.NonSelectiveRefocusing.gz_spoil">(pypulseqpp.sequences.NonSelectiveRefocusing attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation.gz_spoil">(pypulseqpp.sequences.OffResonanceSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.gz_spoil">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.gz_spoil">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.gz_spoil">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.gz_spoil">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.gz_spoil">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.gz_spoil">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.gz_spoil">(pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.gz_spoil">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.gz_spoil">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.gz_spoil">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.gz_spoil">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.gz_spoil">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.gz_wave">gz_wave (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.gz_wave">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.gz_wave">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.gz_wave">(pypulseqpp.sequences.LineReadout3D attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1057,6 +2013,18 @@
 <h2 id="H">H</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.half_passage_adiabaticity">half_passage_adiabaticity (pypulseqpp.sequences.T1T2Preparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.half_passage_adiabaticity">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.half_passage_duration">half_passage_duration (pypulseqpp.sequences.T1T2Preparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.half_passage_duration">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.Arbitrary.has_prewinder.html#pypulseqpp.sequences.Arbitrary.has_prewinder">has_prewinder (pypulseqpp.sequences.Arbitrary property)</a>
 
       <ul>
@@ -1184,27 +2152,59 @@
   </ul></td>
 </tr></table>
 
+<h2 id="K">K</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.kbs">kbs (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.kbs_per_gauss2">kbs_per_gauss2 (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient.kind">kind (pypulseqpp.sequences.NonCartesianGradient attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.kmax">kmax (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.label_blocks.html#pypulseqpp.Sequence.label_blocks">label_blocks() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.label_inc_labels.html#pypulseqpp.io.SequenceLibraries.label_inc_labels">label_inc_labels (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.label_inc_labels">label_inc_labels (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.label_inc_values.html#pypulseqpp.io.SequenceLibraries.label_inc_values">label_inc_values (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.label_inc_values">label_inc_values (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.label_set_labels.html#pypulseqpp.io.SequenceLibraries.label_set_labels">label_set_labels (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.label_set_labels">label_set_labels (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.label_set_values.html#pypulseqpp.io.SequenceLibraries.label_set_values">label_set_values (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.label_set_values">label_set_values (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels">Labels (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.layout.html#pypulseqpp.io.SequenceLibraries.layout">layout (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.layout">layout (pypulseqpp.io.SequenceLibraries attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.layout">(pypulseqpp.sequences.FseReadout2D attribute)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.layout">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.libraries.html#pypulseqpp.Sequence.libraries">libraries() (pypulseqpp.Sequence method)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.line_labels">line_labels (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.line_labels">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.line_labels">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.line_labels">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D">LineReadout2D (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D">LineReadout3D (class in pypulseqpp.sequences)</a>
@@ -1329,6 +2329,8 @@
 </li>
       <li><a href="generated/pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE">MAX_B1_DERATE (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.max_b_value">max_b_value (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.MAX_GRAD_DERATE.html#pypulseqpp.MAX_GRAD_DERATE">MAX_GRAD_DERATE (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.MAX_PNS_DERATE.html#pypulseqpp.MAX_PNS_DERATE">MAX_PNS_DERATE (in module pypulseqpp)</a>
@@ -1337,7 +2339,7 @@
 </li>
       <li><a href="generated/pypulseqpp.safety.mech_resonance_spectrum.html#pypulseqpp.safety.mech_resonance_spectrum">mech_resonance_spectrum() (in module pypulseqpp.safety)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.VopModel.metadata.html#pypulseqpp.safety.VopModel.metadata">metadata (pypulseqpp.safety.VopModel attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel.metadata">metadata (pypulseqpp.safety.VopModel attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.mod_grad_axis.html#pypulseqpp.Sequence.mod_grad_axis">mod_grad_axis() (pypulseqpp.Sequence method)</a>
 </li>
@@ -1372,16 +2374,102 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.n_arms">n_arms (pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.n_arms">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.n_arms">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.n_arms">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.n_arms">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.n_arms">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.n_arms">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.n_arms">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.n_arms">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.n_arms">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.n_blades">n_blades (pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.n_blades">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.n_missing">n_missing (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.n_nominal">n_nominal (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.n_samples">n_samples (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.n_samples">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.n_samples">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.n_samples">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.n_samples">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.n_samples">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.n_samples">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.n_samples">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.n_samples">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.n_samples">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.n_samples">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.n_samples">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.n_samples">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.n_samples">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.n_samples">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.n_samples">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.n_samples">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.n_samples">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.n_samples">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.n_samples">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.n_samples">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.name.html#pypulseqpp.sequences.ProtocolParameter.name">name (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.navigator_times">navigator_times (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.navigator_times">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.navigator_times">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.navigator_times">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.NOISE_READOUTS.html#pypulseqpp.sequences.NOISE_READOUTS">NOISE_READOUTS (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.noise_scan.html#pypulseqpp.sequences.noise_scan">noise_scan() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient">NonCartesianGradient (class in pypulseqpp.sequences)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout">NonCartesianReadout (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.Excitation.NONSELECTIVE.html#pypulseqpp.sequences.Excitation.NONSELECTIVE">NONSELECTIVE (pypulseqpp.sequences.Excitation attribute)</a>
@@ -1390,7 +2478,9 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.NonSelectiveRefocusing.html#pypulseqpp.sequences.NonSelectiveRefocusing">NonSelectiveRefocusing (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.Shape.num_samples.html#pypulseqpp.io.Shape.num_samples">num_samples (pypulseqpp.io.Shape attribute)</a>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.num_blocks">num_blocks (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.io.Shape.html#pypulseqpp.io.Shape.num_samples">num_samples (pypulseqpp.io.Shape attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1400,12 +2490,22 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation">OffResonanceSaturation (class in pypulseqpp.sequences)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.optional.html#pypulseqpp.sequences.ProtocolParameter.optional">optional (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Opts.html#pypulseqpp.Opts">Opts (class in pypulseqpp)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.order">order (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.order">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.order">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.order">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1426,7 +2526,13 @@
 </li>
       <li><a href="generated/pypulseqpp.PD_PERIPHERY.html#pypulseqpp.PD_PERIPHERY">PD_PERIPHERY (in module pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.peak_hz.html#pypulseqpp.RfDefinition.peak_hz">peak_hz (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.peak_hz">peak_hz (pypulseqpp.RfDefinition attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.peak_ratio">peak_ratio (pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.peak_ut">peak_ut (pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.html#pypulseqpp.sequences.SpiralNavigator.plane_duration">plane_duration (pypulseqpp.sequences.SpiralNavigator attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.plot.plot.html#pypulseqpp.plot.plot">plot() (in module pypulseqpp.plot)</a>
 
@@ -1442,6 +2548,30 @@
 </li>
       <li><a href="generated/pypulseqpp.points_to_waveform.html#pypulseqpp.points_to_waveform">points_to_waveform() (in module pypulseqpp)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.prep_labels">prep_labels (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.prep_labels">(pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.prep_labels">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.prep_labels">(pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.prep_labels">(pypulseqpp.sequences.IhMtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.prep_labels">(pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation.prep_labels">(pypulseqpp.sequences.MtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation.prep_labels">(pypulseqpp.sequences.OffResonanceSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.prep_labels">(pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.prep_labels">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.prep_labels">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D">PropellerReadout2D (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout">PropellerStackReadout (class in pypulseqpp.sequences)</a>
@@ -1542,6 +2672,20 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.pulse_duration">pulse_duration (pypulseqpp.sequences.FatInversion attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.pulse_duration">(pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonSelectiveExcitation.html#pypulseqpp.sequences.NonSelectiveExcitation.pulse_duration">(pypulseqpp.sequences.NonSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonSelectiveRefocusing.html#pypulseqpp.sequences.NonSelectiveRefocusing.pulse_duration">(pypulseqpp.sequences.NonSelectiveRefocusing attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.pulse_duration">(pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveRefocusing.html#pypulseqpp.sequences.SpatialSelectiveRefocusing.pulse_duration">(pypulseqpp.sequences.SpatialSelectiveRefocusing attribute)</a>
+</li>
+      </ul></li>
       <li>
     pypulseqpp.plot
 
@@ -1556,6 +2700,14 @@
         <li><a href="api/safety.html#module-pypulseqpp.safety">module</a>
 </li>
       </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Q">Q</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV.quaternion">quaternion (pypulseqpp.TransformFOV attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1586,10 +2738,48 @@
 </li>
       <li><a href="generated/pypulseqpp.safety.read_vops.html#pypulseqpp.safety.read_vops">read_vops() (in module pypulseqpp.safety)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.html#pypulseqpp.sequences.SpiralNavigator.readout">readout (pypulseqpp.sequences.SpiralNavigator attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.readout_duration">readout_duration (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.readout_duration">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.readout_duration">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.readout_duration">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.readout_duration">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.readout_duration">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.readout_duration">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.readout_duration">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.readout_duration">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient.recommended_rotations">recommended_rotations (pypulseqpp.sequences.NonCartesianGradient attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.io.record_diffusion_table.html#pypulseqpp.io.record_diffusion_table">record_diffusion_table() (in module pypulseqpp.io)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.record_modules.html#pypulseqpp.sequences.record_modules">record_modules() (in module pypulseqpp.sequences)</a>
 </li>
+      <li><a href="generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV.reflected_axis">reflected_axis (pypulseqpp.TransformFOV attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.refocusing_adiabaticity">refocusing_adiabaticity (pypulseqpp.sequences.T1T2Preparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.refocusing_adiabaticity">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.refocusing_duration">refocusing_duration (pypulseqpp.sequences.T1T2Preparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.refocusing_duration">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.register.html#pypulseqpp.sequences.BlochSiegertPreparation.register">register() (pypulseqpp.sequences.BlochSiegertPreparation method)</a>
 
       <ul>
@@ -1680,21 +2870,83 @@
         <li><a href="generated/pypulseqpp.sequences.ZteReadout.register.html#pypulseqpp.sequences.ZteReadout.register">(pypulseqpp.sequences.ZteReadout method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.Sequence.remove_duplicates.html#pypulseqpp.Sequence.remove_duplicates">remove_duplicates() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition">repetition() (pypulseqpp.Sequence method)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation.rephasers">rephasers (pypulseqpp.sequences.SpatialSelective2DExcitation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.Opts.reset_default.html#pypulseqpp.Opts.reset_default">reset_default() (pypulseqpp.Opts class method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.reset_labels">reset_labels (pypulseqpp.sequences.SpatialSaturation attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.Labels.restart.html#pypulseqpp.sequences.Labels.restart">restart() (pypulseqpp.sequences.Labels method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.rf.html#pypulseqpp.io.SequenceLibraries.rf">rf (pypulseqpp.io.SequenceLibraries attribute)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.rf">rf (pypulseqpp.io.SequenceLibraries attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.rf">(pypulseqpp.sequences.BssfpReadout2D attribute)</a>
 </li>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.rf">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.rf">(pypulseqpp.sequences.EpiReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.rf">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FrequencySelectiveExcitation.html#pypulseqpp.sequences.FrequencySelectiveExcitation.rf">(pypulseqpp.sequences.FrequencySelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.rf">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.rf">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.rf">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.rf">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.rf">(pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.rf">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonSelectiveExcitation.html#pypulseqpp.sequences.NonSelectiveExcitation.rf">(pypulseqpp.sequences.NonSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.rf">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.rf">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.rf">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.rf">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.rf">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.rf">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.rf">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.rf">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation.rf">(pypulseqpp.sequences.SmsExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation.rf">(pypulseqpp.sequences.SpatialSelective2DExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.rf">(pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.rf">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.rf">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.rf">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation.rf">(pypulseqpp.sequences.SpspExcitation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.rf">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.Sequence.rf_channels.html#pypulseqpp.Sequence.rf_channels">rf_channels() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.rf_energy.html#pypulseqpp.ModuleCost.rf_energy">rf_energy (pypulseqpp.ModuleCost attribute)</a>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.rf_energy">rf_energy (pypulseqpp.ModuleCost attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.rf_flip_angles.html#pypulseqpp.Sequence.rf_flip_angles">rf_flip_angles() (pypulseqpp.Sequence method)</a>
 </li>
@@ -1702,15 +2954,65 @@
 </li>
       <li><a href="generated/pypulseqpp.Sequence.rf_instances.html#pypulseqpp.Sequence.rf_instances">rf_instances() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.rf_peak.html#pypulseqpp.ModuleCost.rf_peak">rf_peak (pypulseqpp.ModuleCost attribute)</a>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.rf_peak">rf_peak (pypulseqpp.ModuleCost attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.rf_shims.html#pypulseqpp.io.SequenceLibraries.rf_shims">rf_shims (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.html#pypulseqpp.sequences.BlochSiegertPreparation.rf_prep">rf_prep (pypulseqpp.sequences.BlochSiegertPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.rf_prep">(pypulseqpp.sequences.DiffusionPreparation attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.ModuleCost.rf_time.html#pypulseqpp.ModuleCost.rf_time">rf_time (pypulseqpp.ModuleCost attribute)</a>
+        <li><a href="generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion.rf_prep">(pypulseqpp.sequences.FatInversion attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation.rf_prep">(pypulseqpp.sequences.FatSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation.rf_prep">(pypulseqpp.sequences.IhMtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation.rf_prep">(pypulseqpp.sequences.InversionPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation.rf_prep">(pypulseqpp.sequences.MtPreparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation.rf_prep">(pypulseqpp.sequences.OffResonanceSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation.rf_prep">(pypulseqpp.sequences.SpatialSaturation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.rf_prep">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.rf_prep">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.rf_raster_time">rf_raster_time (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.rf_ref">rf_ref (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.rf_ref">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.rf_ref">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonSelectiveRefocusing.html#pypulseqpp.sequences.NonSelectiveRefocusing.rf_ref">(pypulseqpp.sequences.NonSelectiveRefocusing attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveRefocusing.html#pypulseqpp.sequences.SpatialSelectiveRefocusing.rf_ref">(pypulseqpp.sequences.SpatialSelectiveRefocusing attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.rf_ref">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.rf_ref">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.rf_shims">rf_shims (pypulseqpp.io.SequenceLibraries attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.rf_store">rf_store (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.rf_store">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.rf_store">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost.rf_time">rf_time (pypulseqpp.ModuleCost attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.rf_times.html#pypulseqpp.Sequence.rf_times">rf_times() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.rf_use.html#pypulseqpp.io.SequenceLibraries.rf_use">rf_use (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.rf_use">rf_use (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition">RfDefinition (class in pypulseqpp)</a>
 </li>
@@ -1718,7 +3020,9 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule">RfModule (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.rheobase.html#pypulseqpp.safety.ChronaxieModel.rheobase">rheobase (pypulseqpp.safety.ChronaxieModel attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel.rheobase">rheobase (pypulseqpp.safety.ChronaxieModel attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule.role">role (pypulseqpp.sequences.SequenceModule attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.Rosette.html#pypulseqpp.sequences.Rosette">Rosette (class in pypulseqpp.sequences)</a>
 </li>
@@ -1742,8 +3046,12 @@
         <li><a href="generated/pypulseqpp.sequences.Spiral.rotated.html#pypulseqpp.sequences.Spiral.rotated">(pypulseqpp.sequences.Spiral method)</a>
 </li>
       </ul></li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.rotations.html#pypulseqpp.io.SequenceLibraries.rotations">rotations (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.rotations">rotations (pypulseqpp.io.SequenceLibraries attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.html#pypulseqpp.sequences.SpiralNavigator.rotations">(pypulseqpp.sequences.SpiralNavigator attribute)</a>
 </li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster">round_to_raster() (in module pypulseqpp)</a>
 </li>
       <li><a href="generated/pypulseqpp.cli.run.html#pypulseqpp.cli.run">run() (in module pypulseqpp.cli)</a>
@@ -1767,6 +3075,14 @@
       <li><a href="generated/sequences/se_spiral2D_sequence.html#pypulseqpp.sequences.se_spiral2D_sequence">se_spiral2D_sequence() (in module pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.select_busse_centre_echo.html#pypulseqpp.select_busse_centre_echo">select_busse_centre_echo() (in module pypulseqpp)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.selection_amplitude">selection_amplitude (pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveRefocusing.html#pypulseqpp.sequences.SpatialSelectiveRefocusing.selection_amplitude">(pypulseqpp.sequences.SpatialSelectiveRefocusing attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation.self_refocused">self_refocused (pypulseqpp.sequences.SpatialSelective2DExcitation attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.BlochSiegertPreparation.seq.html#pypulseqpp.sequences.BlochSiegertPreparation.seq">seq (pypulseqpp.sequences.BlochSiegertPreparation property)</a>
 
@@ -1862,8 +3178,6 @@
 </li>
       <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries">SequenceLibraries (class in pypulseqpp.io)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule">SequenceModule (class in pypulseqpp.sequences)</a>
 </li>
       <li><a href="generated/pypulseqpp.Opts.set_as_default.html#pypulseqpp.Opts.set_as_default">set_as_default() (pypulseqpp.Opts method)</a>
@@ -1876,11 +3190,33 @@
 </li>
       <li><a href="generated/pypulseqpp.io.Shape.html#pypulseqpp.io.Shape">Shape (class in pypulseqpp.io)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.shapes.html#pypulseqpp.io.SequenceLibraries.shapes">shapes (pypulseqpp.io.SequenceLibraries attribute)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.shapes">shapes (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.ZteReadout.shell.html#pypulseqpp.sequences.ZteReadout.shell">shell() (pypulseqpp.sequences.ZteReadout method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.SpspExcitation.shift.html#pypulseqpp.sequences.SpspExcitation.shift">shift() (pypulseqpp.sequences.SpspExcitation method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.shot_labels">shot_labels (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.shot_labels">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.shot_labels">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.shot_labels">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.shot_rotations">shot_rotations (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.MultibandExcitation.html#pypulseqpp.sequences.MultibandExcitation.sideband_power">sideband_power (pypulseqpp.sequences.MultibandExcitation attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.signature_file">signature_file (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.signature_type">signature_type (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.signature_value">signature_value (pypulseqpp.Sequence attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sim_bloch.html#pypulseqpp.sim_bloch">sim_bloch() (in module pypulseqpp)</a>
 </li>
@@ -1932,15 +3268,19 @@
       </ul></li>
       <li><a href="generated/pypulseqpp.sequences.Excitation.SLAB.html#pypulseqpp.sequences.Excitation.SLAB">SLAB (pypulseqpp.sequences.Excitation attribute)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.slice_thickness">slice_thickness (pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+</li>
       <li><a href="generated/pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation">SmsExcitation (class in pypulseqpp.sequences)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.soft_delay_hints.html#pypulseqpp.io.SequenceLibraries.soft_delay_hints">soft_delay_hints (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.soft_delay_hints">soft_delay_hints (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.soft_delays.html#pypulseqpp.io.SequenceLibraries.soft_delays">soft_delays (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.soft_delays">soft_delays (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.sound.html#pypulseqpp.Sequence.sound">sound() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.spatial_saturations.html#pypulseqpp.sequences.spatial_saturations">spatial_saturations() (in module pypulseqpp.sequences)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation.spatial_time_bw_product">spatial_time_bw_product (pypulseqpp.sequences.SpspExcitation attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation">SpatialSaturation (class in pypulseqpp.sequences)</a>
 </li>
@@ -1972,6 +3312,18 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies">steady_state_dummies() (in module pypulseqpp.sequences)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.step_rad">step_rad (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation.stopband_edge">stopband_edge (pypulseqpp.sequences.SpatialSelectiveExcitation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation.stopband_edge">(pypulseqpp.sequences.SpspExcitation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV.swept_k">swept_k (pypulseqpp.TransformFOV attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.system">system (pypulseqpp.Sequence attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1982,31 +3334,69 @@
 </li>
       <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation">T2Preparation (class in pypulseqpp.sequences)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.te">te (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.te">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.Sequence.test_report.html#pypulseqpp.Sequence.test_report">test_report() (pypulseqpp.Sequence method)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.test_report_dict.html#pypulseqpp.Sequence.test_report_dict">test_report_dict() (pypulseqpp.Sequence method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.time.html#pypulseqpp.RfDefinition.time">time (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.time">time (pypulseqpp.RfDefinition attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.tolerance.html#pypulseqpp.safety.ForbiddenBand.tolerance">tolerance (pypulseqpp.safety.ForbiddenBand attribute)</a>
+      <li><a href="generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand.tolerance">tolerance (pypulseqpp.safety.ForbiddenBand attribute)</a>
 </li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.tr">tr (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.tr">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.tr">(pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      </ul></li>
       <li><a href="generated/pypulseqpp.sequences.SpiralNavigator.train.html#pypulseqpp.sequences.SpiralNavigator.train">train() (pypulseqpp.sequences.SpiralNavigator method)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.train_labels">train_labels (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.train_labels">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad">traj_to_grad() (in module pypulseqpp)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad">traj_to_grad() (in module pypulseqpp)</a>
-</li>
       <li><a href="generated/pypulseqpp.TransformFOV.trajectories.html#pypulseqpp.TransformFOV.trajectories">trajectories() (pypulseqpp.TransformFOV method)</a>
 </li>
-      <li><a href="generated/pypulseqpp.safety.AcousticResponse.transfer.html#pypulseqpp.safety.AcousticResponse.transfer">transfer (pypulseqpp.safety.AcousticResponse attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient.trajectory">trajectory (pypulseqpp.sequences.NonCartesianGradient attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.trajectory">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.trajectory">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.trajectory">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.trajectory">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.trajectory">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.trajectory">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.trajectory">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse.transfer">transfer (pypulseqpp.safety.AcousticResponse attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV">TransformFOV (class in pypulseqpp)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.trapezoid_ids.html#pypulseqpp.io.SequenceLibraries.trapezoid_ids">trapezoid_ids (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.trapezoid_ids">trapezoid_ids (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.trapezoids.html#pypulseqpp.io.SequenceLibraries.trapezoids">trapezoids (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.trapezoids">trapezoids (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.io.SequenceLibraries.triggers.html#pypulseqpp.io.SequenceLibraries.triggers">triggers (pypulseqpp.io.SequenceLibraries attribute)</a>
+      <li><a href="generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries.triggers">triggers (pypulseqpp.io.SequenceLibraries attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.type.html#pypulseqpp.sequences.ProtocolParameter.type">type (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
@@ -2022,7 +3412,7 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.sequences.ProtocolParameter.unit.html#pypulseqpp.sequences.ProtocolParameter.unit">unit (pypulseqpp.sequences.ProtocolParameter attribute)</a>
 </li>
-      <li><a href="generated/pypulseqpp.RfDefinition.use.html#pypulseqpp.RfDefinition.use">use (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.use">use (pypulseqpp.RfDefinition attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2030,11 +3420,19 @@
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel">VopModel (class in pypulseqpp.safety)</a>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.version_major">version_major (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.version_minor">version_minor (pypulseqpp.Sequence attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence.version_revision">version_revision (pypulseqpp.Sequence attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.safety.VopModel.vops.html#pypulseqpp.safety.VopModel.vops">vops (pypulseqpp.safety.VopModel attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.view_duration">view_duration (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel">VopModel (class in pypulseqpp.safety)</a>
+</li>
+      <li><a href="generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel.vops">vops (pypulseqpp.safety.VopModel attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2042,7 +3440,137 @@
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/pypulseqpp.RfDefinition.waveform.html#pypulseqpp.RfDefinition.waveform">waveform (pypulseqpp.RfDefinition attribute)</a>
+      <li><a href="generated/pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.wait_close">wait_close (pypulseqpp.sequences.ZteReadout attribute)</a>
+</li>
+      <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.wait_esp">wait_esp (pypulseqpp.sequences.LineReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.wait_esp">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.wait_first">wait_first (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.wait_first">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.wait_first">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.wait_inner">wait_inner (pypulseqpp.sequences.T1T2Preparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.wait_inner">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.DiffusionPreparation.html#pypulseqpp.sequences.DiffusionPreparation.wait_last">wait_last (pypulseqpp.sequences.DiffusionPreparation attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation.wait_last">(pypulseqpp.sequences.T1T2Preparation attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation.wait_last">(pypulseqpp.sequences.T2Preparation attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D.wait_prep">wait_prep (pypulseqpp.sequences.BssfpReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.BssfpReadout3D.html#pypulseqpp.sequences.BssfpReadout3D.wait_prep">(pypulseqpp.sequences.BssfpReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.wait_shift">wait_shift (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.wait_shift">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.wait_shift">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.wait_shift">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.wait_te">wait_te (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.wait_te">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.wait_te">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.wait_te">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.wait_te">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.wait_te">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.wait_te">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.wait_te">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.wait_te">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.wait_te">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.wait_te">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.wait_te">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.wait_te">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.wait_te">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.wait_te">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.wait_te">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/pypulseqpp.sequences.EpiReadout2D.html#pypulseqpp.sequences.EpiReadout2D.wait_tr">wait_tr (pypulseqpp.sequences.EpiReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.EpiReadout3D.html#pypulseqpp.sequences.EpiReadout3D.wait_tr">(pypulseqpp.sequences.EpiReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.wait_tr">(pypulseqpp.sequences.FseReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.wait_tr">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.wait_tr">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.wait_tr">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout.wait_tr">(pypulseqpp.sequences.NonCartesianReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerReadout2D.html#pypulseqpp.sequences.PropellerReadout2D.wait_tr">(pypulseqpp.sequences.PropellerReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.PropellerStackReadout.html#pypulseqpp.sequences.PropellerStackReadout.wait_tr">(pypulseqpp.sequences.PropellerStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialProjectionReadout.html#pypulseqpp.sequences.RadialProjectionReadout.wait_tr">(pypulseqpp.sequences.RadialProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D.wait_tr">(pypulseqpp.sequences.RadialReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout.wait_tr">(pypulseqpp.sequences.RadialStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteProjectionReadout.html#pypulseqpp.sequences.RosetteProjectionReadout.wait_tr">(pypulseqpp.sequences.RosetteProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteReadout2D.html#pypulseqpp.sequences.RosetteReadout2D.wait_tr">(pypulseqpp.sequences.RosetteReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.RosetteStackReadout.html#pypulseqpp.sequences.RosetteStackReadout.wait_tr">(pypulseqpp.sequences.RosetteStackReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout.wait_tr">(pypulseqpp.sequences.SpiralProjectionReadout attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D.wait_tr">(pypulseqpp.sequences.SpiralReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout.wait_tr">(pypulseqpp.sequences.SpiralStackReadout attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.sequences.FseReadout2D.html#pypulseqpp.sequences.FseReadout2D.wave_amplitude">wave_amplitude (pypulseqpp.sequences.FseReadout2D attribute)</a>
+
+      <ul>
+        <li><a href="generated/pypulseqpp.sequences.FseReadout3D.html#pypulseqpp.sequences.FseReadout3D.wave_amplitude">(pypulseqpp.sequences.FseReadout3D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D.wave_amplitude">(pypulseqpp.sequences.LineReadout2D attribute)</a>
+</li>
+        <li><a href="generated/pypulseqpp.sequences.LineReadout3D.html#pypulseqpp.sequences.LineReadout3D.wave_amplitude">(pypulseqpp.sequences.LineReadout3D attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition.waveform">waveform (pypulseqpp.RfDefinition attribute)</a>
 </li>
       <li><a href="generated/pypulseqpp.Sequence.waveforms.html#pypulseqpp.Sequence.waveforms">waveforms() (pypulseqpp.Sequence method)</a>
 </li>
@@ -2050,8 +3578,6 @@
 </li>
       <li><a href="generated/pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps">with_module_caps() (in module pypulseqpp)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/pypulseqpp.io.write.html#pypulseqpp.io.write">write() (in module pypulseqpp.io)</a>
 
       <ul>

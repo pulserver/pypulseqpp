@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -478,21 +478,18 @@
     <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">GAIN_CALIBRATION_DURATION</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the readouts from the first block to the end of the prescan's last imaging repetition.</span>
+<span class="w">    </span><span class="sd">"""Return the number of ADC events to acquire during the receive-gain prescan.</span>
 
-<span class="sd">    A receive-gain prescan plays the sequence from its first block and stops</span>
-<span class="sd">    after the ``NumGainCalibrationReadouts`` definition's count of readouts,</span>
-<span class="sd">    so a count it plays through whole repetitions of</span>
-<span class="sd">    :meth:`~pypulseqpp.Sequence.repetition`, found on the sequence as it is</span>
-<span class="sd">    written, its duplicate events merged, sets the gain on the signal the</span>
-<span class="sd">    scan acquires. An imaging repetition is one that acquires a readout</span>
-<span class="sd">    flagged neither ``NAV`` nor ``PHASECORR``; the dummy repetitions before it</span>
-<span class="sd">    play and their readouts, navigators and phase-correction references</span>
-<span class="sd">    included, are counted with it. A readout flagged</span>
-<span class="sd">    ``NOPRESCAN`` plays in the prescan without being acquired, and is not</span>
-<span class="sd">    counted. The prescan plays the fewest</span>
-<span class="sd">    imaging repetitions that last ``duration`` together, or all of a shorter</span>
-<span class="sd">    scan's, unless ``repetitions`` names how many.</span>
+<span class="sd">    A receive-gain prescan executes the sequence from block 1 until it has acquired the</span>
+<span class="sd">    number of readouts specified by ``NumGainCalibrationReadouts``. This function</span>
+<span class="sd">    determines a count encompassing complete structural repetitions, as identified by</span>
+<span class="sd">    :meth:`~pypulseqpp.Sequence.repetition` after deduplication. An imaging repetition</span>
+<span class="sd">    contains a readout marked neither ``NAV`` nor ``PHASECORR``. Preceding dummy</span>
+<span class="sd">    repetitions execute during the prescan, and their acquisitions (including navigators</span>
+<span class="sd">    and phase-correction references) also contribute to the count. Readouts marked</span>
+<span class="sd">    ``NOPRESCAN`` execute without acquisition and are excluded. Unless ``repetitions``</span>
+<span class="sd">    is specified, the count includes the fewest complete imaging repetitions whose total</span>
+<span class="sd">    duration reaches ``duration``, or all repetitions if the scan is shorter.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -569,13 +566,13 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Design a noise scan: readouts with the RF and gradients off.</span>
 
-<span class="sd">    Every readout is flagged ``NOISE`` (set once, on the first readout) and</span>
-<span class="sd">    played at ``dwell`` and ``n_samples``, so a reconstruction whitens the</span>
-<span class="sd">    imaging readouts with a noise covariance measured at their own bandwidth.</span>
-<span class="sd">    One ADC event is created and played in every block; a block lasts the</span>
-<span class="sd">    readout and ``Opts.adc_dead_time``, then the segment silence the readout</span>
-<span class="sd">    modules end a repetition on (``adc_ssp_clearance``, ``segment_dead_time``</span>
-<span class="sd">    and ``segment_ringdown_time``), on the block raster.</span>
+<span class="sd">    All noise acquisitions use ``dwell`` and ``n_samples`` and are labelled ``NOISE``</span>
+<span class="sd">    (set once on the first readout). Matching the imaging receiver bandwidth permits</span>
+<span class="sd">    noise covariance estimation for prewhitening. One ADC event is reused in every</span>
+<span class="sd">    block. The acquisition duration is followed by ``Opts.adc_dead_time`` and the</span>
+<span class="sd">    segment quiet interval required by the readout modules (``adc_ssp_clearance``,</span>
+<span class="sd">    ``segment_dead_time`` and ``segment_ringdown_time``), rounded to the block-duration</span>
+<span class="sd">    raster.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

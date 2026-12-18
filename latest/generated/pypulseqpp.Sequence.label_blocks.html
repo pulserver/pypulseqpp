@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -527,12 +527,11 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Label name, such as <code class="docutils literal notranslate"><span class="pre">'TRID'</span></code> or <code class="docutils literal notranslate"><span class="pre">'LIN'</span></code>.</p></li>
-<li><p><strong>kind</strong> (<em>{'SET'</em><em>, </em><em>'INC'}</em><em>, </em><em>default='SET'</em>) – Whether <code class="docutils literal notranslate"><span class="pre">LABELSET</span></code> or <code class="docutils literal notranslate"><span class="pre">LABELINC</span></code> statements are looked for.</p></li>
+<li><p><strong>kind</strong> (<em>{'SET'</em><em>, </em><em>'INC'}</em><em>, </em><em>default='SET'</em>) – Select <code class="docutils literal notranslate"><span class="pre">LABELSET</span></code> or <code class="docutils literal notranslate"><span class="pre">LABELINC</span></code> events.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>1-based block indices, ascending; empty when no block states the
-label.</p>
+<dd class="field-even"><p>Ascending 1-based block indices; empty if no matching event exists.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>NDArray[np.int32]</p>
@@ -542,9 +541,9 @@ label.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>A block is listed once however many statements of the label it holds.
-<a class="reference internal" href="pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a> gives the value a label takes; this gives where
-it is stated, which a value set again at every repetition does not.</p>
+<p>Each matching block appears once, irrespective of how many matching events
+it contains. Unlike <a class="reference internal" href="pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a>, this method identifies label
+assignments even when the assigned value does not change between repetitions.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">())</span>

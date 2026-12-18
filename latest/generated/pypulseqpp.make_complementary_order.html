@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,20 +523,21 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_complementary_order">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_complementary_order</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_ordering.html#make_complementary_order"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_complementary_order" title="Link to this definition">#</a></dt>
 <dd><p>Echo-train ordering of Cartesian views with complementary Poisson-disc echoes.</p>
-<p>Each echo index is a frame of a time-resolved reconstruction. Every view is
-assigned to one echo so that each echo’s views form a variable-density
-Poisson-disc pattern of their own, and echoes within <code class="docutils literal notranslate"><span class="pre">temporal_width</span></code> of
-each other complement one another: no two views closer than one echo’s
-local spacing share an echo or neighbouring echoes. This is the
-complementary Poisson-disc split of Levine et al. <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> applied to a
-fixed support: the union of the echoes is <code class="docutils literal notranslate"><span class="pre">coords</span></code>, so the
-static sampling is unchanged, and the aliasing of each echo and of a
-temporal subspace is pushed away from the point-spread function’s main
-lobe, where random echo positions (<a class="reference internal" href="pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_shuffling_order()</span></code></a>) leave it.</p>
-<p>Every echo holds <code class="docutils literal notranslate"><span class="pre">ceil(N</span> <span class="pre">/</span> <span class="pre">train_length)</span></code> views, one per shot, except
-that the last echoes hold one fewer when <code class="docutils literal notranslate"><span class="pre">N</span></code> is not a multiple of
-<code class="docutils literal notranslate"><span class="pre">train_length</span></code>. Within each echo, views are dealt to shots in raster
-order (<code class="docutils literal notranslate"><span class="pre">kz</span></code>, then <code class="docutils literal notranslate"><span class="pre">ky</span></code>), so a shot spans a band of k-space.</p>
+<p>This implements the complementary Poisson-disc assignment of Levine
+et al. <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> on a fixed sampling support, treating each echo as a frame
+of a time-resolved reconstruction. Each view is assigned to one echo,
+with a spatiotemporal exclusion region based on the local per-echo
+view spacing and <code class="docutils literal notranslate"><span class="pre">temporal_width</span></code>. The exclusion distances are relaxed
+iteratively for any remaining views until all views are assigned. This
+retains the combined sampling support across echoes but favours complementary
+spatial coverage of adjacent echoes. Relative to random echo assignment
+(<a class="reference internal" href="pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_shuffling_order()</span></code></a>), the intended effect is to reduce aliasing
+near the point-spread-function main lobe for individual echoes and
+temporal subspaces.</p>
+<p>Every echo contains <code class="docutils literal notranslate"><span class="pre">ceil(N</span> <span class="pre">/</span> <span class="pre">train_length)</span></code> views, one per shot, except
+that the last echoes contain one fewer when <code class="docutils literal notranslate"><span class="pre">N</span></code> is not a multiple of
+<code class="docutils literal notranslate"><span class="pre">train_length</span></code>. Within each echo, assignment to shots follows raster
+order (<code class="docutils literal notranslate"><span class="pre">kz</span></code>, then <code class="docutils literal notranslate"><span class="pre">ky</span></code>), so each shot spans a k-space band.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -577,8 +578,9 @@ train is the echo index.</p></li>
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">coords</span></code>: encoded view indices <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> on an <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_z)</span></code> grid convert as
 <code class="docutils literal notranslate"><span class="pre">views</span> <span class="pre">-</span> <span class="pre">(n_y</span> <span class="pre">//</span> <span class="pre">2,</span> <span class="pre">n_z</span> <span class="pre">//</span> <span class="pre">2)</span></code>. Views must not repeat.</p>
-<p><code class="docutils literal notranslate"><span class="pre">temporal_width</span></code>: <code class="docutils literal notranslate"><span class="pre">0</span></code> makes every echo a Poisson-disc pattern on its own with no
-coupling between echoes. <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">train_length</span> <span class="pre">/</span> <span class="pre">8</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">temporal_width</span></code>: <code class="docutils literal notranslate"><span class="pre">0</span></code> removes the exclusion constraint between
+different echoes; only spatial exclusion within echoes remains.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> selects <code class="docutils literal notranslate"><span class="pre">train_length</span> <span class="pre">/</span> <span class="pre">8</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">pad</span></code>: with <code class="docutils literal notranslate"><span class="pre">False</span></code> the <code class="docutils literal notranslate"><span class="pre">None</span></code> entries are removed.</p>
 <p><code class="docutils literal notranslate"><span class="pre">trains</span></code>: with <code class="docutils literal notranslate"><span class="pre">pad=True</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code> marks an echo that acquires no view. Empty
 <code class="docutils literal notranslate"><span class="pre">coords</span></code> give <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p>

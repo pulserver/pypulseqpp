@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation"><code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation"><code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.rf_prep"><code class="docutils literal notranslate"><span class="pre">MtPreparation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.prep_labels"><code class="docutils literal notranslate"><span class="pre">MtPreparation.prep_labels</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-mtpreparation">Examples using <code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a></li>
 </ul>
             </nav>
@@ -537,18 +544,51 @@ saturated band.</p></li>
 <li><p><strong>n_pulses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Pulses in the train.</p></li>
 <li><p><strong>spoiling_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Cycles of dephasing of the closing spoiler across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>.
 Zero omits the spoiler, for a pulse used for its phase effect.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Length the dephasing is counted over (m).</p></li>
-<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the first pulse’s block, to be changed per shot by
-the caller.</p></li>
+<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Reference length for the dephasing phase accrual (m).</p></li>
+<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels initialised to 0 in the first RF block, for per-shot updates by the
+caller.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf_prep</strong> (<em>RfEvent</em>) – The pulse, published once however many times it is played.</p></li>
-<li><p><strong>gx_spoil, gy_spoil, gz_spoil</strong> (<em>GradEvent</em>) – Spoiler gradient of each axis; absent when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is zero.</p></li>
-<li><p><strong>prep_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.MtPreparation.rf_prep">
+<span class="sig-name descname"><span class="pre">rf_prep</span></span><a class="headerlink" href="#pypulseqpp.sequences.MtPreparation.rf_prep" title="Link to this definition">#</a></dt>
+<dd><p>RF event shared by every pulse in the train.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.MtPreparation.gx_spoil">
+<span class="sig-name descname"><span class="pre">gx_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.MtPreparation.gx_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.MtPreparation.gy_spoil">
+<span class="sig-name descname"><span class="pre">gy_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.MtPreparation.gy_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.MtPreparation.gz_spoil">
+<span class="sig-name descname"><span class="pre">gz_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.MtPreparation.gz_spoil" title="Link to this definition">#</a></dt>
+<dd><p>Spoiler gradient of each axis; absent when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.MtPreparation.prep_labels">
+<span class="sig-name descname"><span class="pre">prep_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.MtPreparation.prep_labels" title="Link to this definition">#</a></dt>
+<dd><p>One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>LabelSetEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of LabelSetEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">freq_offset_hz</span></code> is zero, or <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> or <code class="docutils literal notranslate"><span class="pre">time_bw_product</span></code>
     is not positive.
@@ -597,11 +637,11 @@ saturated:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.MtPreparation.blocks.html#pypulseqpp.sequences.MtPreparation.blocks" title="pypulseqpp.sequences.MtPreparation.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.MtPreparation.duration.html#pypulseqpp.sequences.MtPreparation.duration" title="pypulseqpp.sequences.MtPreparation.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -614,7 +654,7 @@ saturated:</p>
 </div>
 <section id="examples-using-mtpreparation">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code><a class="headerlink" href="#examples-using-mtpreparation" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This Tour compares the simulated magnetisation profiles of single-slice, simultaneous multi-slice and spectral-spatial excitation pulses, fat-selective saturation and inversion preparations, and an off-resonant magnetisation-transfer pulse. The comparison includes integrated RF power and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a></p>
   <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
 </div></div></section>
@@ -649,7 +689,14 @@ saturated:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation"><code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation"><code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.rf_prep"><code class="docutils literal notranslate"><span class="pre">MtPreparation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">MtPreparation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.MtPreparation.prep_labels"><code class="docutils literal notranslate"><span class="pre">MtPreparation.prep_labels</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-mtpreparation">Examples using <code class="docutils literal notranslate"><span class="pre">MtPreparation</span></code></a></li>
 </ul>
   </nav></div>

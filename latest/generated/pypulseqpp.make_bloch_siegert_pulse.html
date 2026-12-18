@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,20 +523,21 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_bloch_siegert_pulse">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_bloch_siegert_pulse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_b1_pulses.html#make_bloch_siegert_pulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_bloch_siegert_pulse" title="Link to this definition">#</a></dt>
 <dd><p>Design an adiabatic Bloch-Siegert encoding pulse.</p>
-<p>Constant amplitude, its frequency swept from far off resonance towards
-it and back, symmetric about the centre. Longitudinal magnetisation stays
-along z; transverse magnetisation gains a phase proportional to the
-square of its B1 (Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013).
-Playing the sweep on either side of resonance and differencing the phases
-maps B1. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is rounded to an even number of RF samples.</p>
+<p>The RF amplitude is constant and the off-resonance frequency is swept
+symmetrically towards and then away from resonance. The adiabatic
+Bloch-Siegert pulse preserves longitudinal magnetisation and imparts
+a phase to transverse magnetisation that depends on the square of B1
+(Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013). Acquisitions with
+opposite frequency sweep signs provide a phase difference for B1 mapping.
+<code class="docutils literal notranslate"><span class="pre">duration</span></code> is rounded to the nearest even number of RF samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – RF amplitude where B1 is nominal, in T.</p></li>
+<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Nominal transmit B1 amplitude (T).</p></li>
 <li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Pulse duration, in s.</p></li>
-<li><p><strong>k</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=42.0</em>) – Sweep shape; larger keeps the sweep further from resonance.</p></li>
-<li><p><strong>frequency_sign</strong> (<em>{1</em><em>, </em><em>-1}</em><em>, </em><em>default=1</em>) – Which side of resonance the sweep runs on; the phase changes sign
-with it.</p></li>
+<li><p><strong>k</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=42.0</em>) – Frequency sweep parameter; larger values increase the minimum detuning.</p></li>
+<li><p><strong>frequency_sign</strong> (<em>{1</em><em>, </em><em>-1}</em><em>, </em><em>default=1</em>) – Sign of the off-resonance frequency, which determines the sign of
+the induced phase.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

@@ -23,7 +23,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The course progresses from a 2D Cartesian gradient echo to a 3D radial MPRAGE. Each lesson develops part of a complete sequence from /sequences, beginning with gre2D_sequence.">
 
 .. only:: html
 
@@ -40,7 +40,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo.">
+    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo time was determined by the order and duration of the blocks. To prescribe a particular TE and TR, calculate the minimum timing of the readout, then insert raster-aligned delays. A partial echo shortens the minimum TE by omitting samples before the readout centre, as in LineReadout2D.">
 
 .. only:: html
 
@@ -57,7 +57,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes.">
+    <div class="sphx-glr-thumbcontainer" tooltip="At TR = 20 ms, residual transverse magnetisation may persist until the next excitation. Coherence pathways involving successive RF pulses modify the steady-state signal, making it depend on T2 as well as T1 and flip angle. Gradient and RF spoiling aim to suppress these contributions and approximate the ideally spoiled steady state.">
 
 .. only:: html
 
@@ -74,7 +74,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions.">
 
 .. only:: html
 
@@ -91,7 +91,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A radial acquisition replaces parallel Cartesian lines with spokes through the in-plane k-space origin at different angles. Central redundancy can reduce some motion artefacts, while angular undersampling generally produces streaking.">
 
 .. only:: html
 
@@ -108,7 +108,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion pulse flips the longitudinal magnetisation; while it recovers, at a speed set by each tissue&#x27;s T1, a fast train of gradient echoes reads it out; then the magnetisation recovers before the next inversion. White and grey matter recover at different speeds, and the train catches them while they differ.">
+    <div class="sphx-glr-thumbcontainer" tooltip="MPRAGE produces T1-weighted contrast by acquiring a fast gradient-echo train during longitudinal recovery after an inversion pulse, followed by a recovery delay. Tissues with different T1 values have different longitudinal magnetisation at the start and throughout the train.">
 
 .. only:: html
 
@@ -125,7 +125,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A sequence that passes check_timing is one the scanner can play, block by block. Whether it should is a question about the whole scan: does any gradient exceed the amplitude or slew-rate limit once it is rotated, does the switching stimulate peripheral nerves, does the gradient waveform drive the coil at one of its mechanical resonances, how much RF power does the subject absorb. pypulseqpp computes each of these from the sequence, and this lesson runs them on your MPRAGE.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Timing checks establish whether event timing satisfies the configured rasters and dead times. They do not determine the acceptability of a sequence on a scanner. The full sequence also requires gradient amplitude, slew-rate and continuity checks, peripheral nerve stimulation estimates, mechanical-resonance checks and SAR estimates. The lesson applies these checks to the radial MPRAGE. A passing check does not establish that a sequence is safe to run on a scanner or on a subject. The PNS, mechanical-resonance and SAR models used here are synthetic demonstrations. Scanner-specific checks and hardware monitoring are separate.">
 
 .. only:: html
 
@@ -142,7 +142,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters.">
 
 .. only:: html
 
@@ -159,7 +159,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the balanced spoke, the partition encoding. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The inversion preparation, slab-selective excitation, radial readout and partition encoding of lesson 8 are reusable components. A sequence module designs its RF and gradient events from physical parameters and provides the corresponding block layout and timing reference.">
 
 .. only:: html
 
@@ -176,7 +176,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Extend the sequence-module interface with a T2 preparation: RF pulses transfer longitudinal magnetisation into the transverse plane, refocus it during a prescribed echo time and restore the T2-weighted magnetisation along z.">
 
 .. only:: html
 

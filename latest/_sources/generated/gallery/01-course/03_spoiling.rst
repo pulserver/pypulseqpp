@@ -22,17 +22,16 @@
 3. Spoiling
 ===========
 
-With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still
-has transverse magnetisation when the next pulse arrives. That pulse refocuses
-part of it, and the leftover from one repetition adds to the signal of the
-next: the signal settles into a steady state that depends on T2 as well as on
-T1 and the flip angle. A *spoiled* gradient echo removes that leftover, so the
-steady state is the simple one that every T1-weighted protocol assumes.
+At TR = 20 ms, residual transverse magnetisation may persist until the
+next excitation. Coherence pathways involving successive RF pulses
+modify the steady-state signal, making it depend on T2 as well as T1
+and flip angle. Gradient and RF spoiling aim to suppress these
+contributions and approximate the ideally spoiled steady state.
 
-In this lesson you spoil your sequence as
-:func:`~pypulseqpp.sequences.gre2D_sequence` does: a spoiler on the readout
-axis, joined to the readout, and a quadratic cycle of the RF phase. You then
-play dummy repetitions so the first line is already in the steady state.
+This lesson implements the Cartesian spoiled gradient echo used by
+:func:`~pypulseqpp.sequences.gre2D_sequence`: a fixed readout-axis
+spoiler, a phase-encoding rewinder and quadratic RF phase cycling.
+Dummy repetitions establish the reference steady state before acquisition.
 
 **Learning objectives**
 
@@ -48,7 +47,7 @@ play dummy repetitions so the first line is already in the steady state.
 Previous: :doc:`02_echo_and_repetition_time`. Next: :doc:`04_labels_and_metadata`,
 where you tell the reconstruction what each readout is.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-43
+.. GENERATED FROM PYTHON SOURCE LINES 31-42
 
 
 
@@ -57,14 +56,14 @@ where you tell the reconstruction what each readout is.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-48
+.. GENERATED FROM PYTHON SOURCE LINES 43-47
 
 Events
 ------
 
 The scanner, the protocol and the events of lesson 2, with the echo at 8 ms.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-105
+.. GENERATED FROM PYTHON SOURCE LINES 47-113
 
 .. code-block:: Python
 
@@ -73,7 +72,16 @@ The scanner, the protocol and the events of lesson 2, with the echo at 8 ms.
     import pypulseqpp as pp
     from pypulseqpp import sequences
 
-    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+    )
     raster = system.block_duration_raster
 
     FOV = 220e-3
@@ -132,27 +140,23 @@ The scanner, the protocol and the events of lesson 2, with the echo at 8 ms.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-123
+.. GENERATED FROM PYTHON SOURCE LINES 114-127
 
 Rewinder and spoiler
 --------------------
 
-A spoiler is a gradient played after the readout. It winds the phase of the
-transverse magnetisation across each voxel, so that what is left integrates
-to (nearly) nothing over the voxel. You prescribe it by what it does, the
-number of cycles it winds across a voxel: 4 cycles across the 1.7 mm pixel
-is an area of :math:`4/\Delta x`.
+A spoiler gradient dephases transverse magnetisation across a voxel.
+Four phase cycles across a voxel of width :math:`\Delta x` require
+a net gradient moment of :math:`4/\Delta x` in 1/m.
 
-The end of the repetition already has two jobs on two axes. On y, a
-*rewinder*, the phase encoding negated, takes k-space back to
-:math:`k_y = 0`, so every repetition ends at the same point whatever line it
-read. On x, the rest of the line after the echo, ``n_post`` samples and the
-readout's ramp down, still has to be unwound. The spoiler goes on x, added
-to that unwinding: one gradient does both, so the end of every repetition
-sits at the same k-space point, :math:`4/\Delta x` along x. ``align(left=)``
-starts the two gradients with their block.
+The phase-encoding rewinder cancels the y gradient moment. On x,
+the post-readout moment combines the moment that rewinds the remainder
+of the trajectory and the prescribed spoiling moment. The residual
+gradient moment after each excitation is therefore independent of the
+phase-encoding line. Left alignment starts both events at the block
+boundary.
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-135
+.. GENERATED FROM PYTHON SOURCE LINES 127-139
 
 .. code-block:: Python
 
@@ -176,12 +180,12 @@ starts the two gradients with their block.
 
  .. code-block:: none
 
-    rewinder block 1.44 ms
+    rewinder block 1.20 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-150
+.. GENERATED FROM PYTHON SOURCE LINES 140-154
 
 Joined readout and spoiler
 --------------------------
@@ -198,7 +202,7 @@ k-space of its own, which the spoiler takes back.
 :func:`~pypulseqpp.make_extended_trapezoid_area` returns the shortest
 gradient from one amplitude to another with a given area.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-168
+.. GENERATED FROM PYTHON SOURCE LINES 154-172
 
 .. code-block:: Python
 
@@ -228,29 +232,25 @@ gradient from one amplitude to another with a given area.
 
  .. code-block:: none
 
-    rewinder block 1.42 ms
+    rewinder block 1.15 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 169-185
+.. GENERATED FROM PYTHON SOURCE LINES 173-185
 
 RF spoiling
 -----------
 
-The spoiler winds every repetition by the same phase. The leftover a pulse
-refocuses has been wound and unwound by the same amount, and can come back
-coherent. The second tool breaks that: the phase of the RF pulse.
+A fixed gradient spoiler does not eliminate all coherence pathways;
+subsequent RF pulses may refocus residual transverse magnetisation.
+RF spoiling uses a quadratic phase sequence (the phase increment grows
+by a constant :math:`\Delta\varphi` each repetition) to alter the relative
+phases of those pathways and suppress their coherent sum.
 
-Every RF and ADC event has a ``phase_offset``, in radians, which you change
-from one repetition to the next without designing a new event. *RF
-spoiling* advances the phase by an increment that itself grows by
-:math:`\Delta\varphi` every repetition, a quadratic phase. The leftover a
-pulse refocuses was created some repetitions earlier, and with this phase
-each earlier repetition comes back at a different phase, so their sum
-averages out. The ADC gets the same phase as the pulse, so the signal you
-want is not affected. :func:`~pypulseqpp.make_rf_spoiling_schedule` returns
-the phases:
+Set the matched RF and ADC phase offsets in radians to maintain the
+receiver reference phase for the desired signal. Use
+:func:`~pypulseqpp.make_rf_spoiling_schedule` to generate the schedule.
 
 .. GENERATED FROM PYTHON SOURCE LINES 185-192
 
@@ -317,13 +317,14 @@ TE and TR are those of your sequence, in milliseconds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 221-224
+.. GENERATED FROM PYTHON SOURCE LINES 221-225
 
 First the phase increment, from 0 to 180 degrees, at three flip angles. The
-signal is divided by the ideally spoiled one, so 1 is perfect spoiling, and
+signal magnitude is divided by the ideally spoiled magnitude; a ratio of 1
+indicates equal magnitudes, and
 an increment of 0 is the spoiler alone.
 
-.. GENERATED FROM PYTHON SOURCE LINES 224-254
+.. GENERATED FROM PYTHON SOURCE LINES 225-255
 
 .. code-block:: Python
 
@@ -349,18 +350,17 @@ an increment of 0 is the spoiler alone.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 255-265
+.. GENERATED FROM PYTHON SOURCE LINES 256-265
 
-With the spoiler alone, at 0 degrees, the signal sits well above the ideally
-spoiled one at the larger flip angles: no spoiler area removes this. The
-curve is spiky. An increment that brings the phase back to a few values,
-like 0 or 180 degrees, leaves the leftover as coherent as no cycle at all,
-and each flip angle has a few bad increments of its own. 117 degrees is
-close to the ideal at all three flip angles, which is why it is the common
-choice; its good neighbourhood is narrow.
+For these simulation parameters, gradient spoiling alone (0° phase
+increment) can yield substantially larger signals than ideal spoiling,
+particularly at high flip angles. The deviation depends strongly on the
+RF phase increment and on the flip angle. The conventional 117° increment
+gives a close approximation for these simulated conditions; it is not
+universally optimal.
 
-Then the steady state against the flip angle, with the spoiler alone and
-with the 117 degree cycle:
+Compare signal magnitude as a function of flip angle for gradient-only,
+combined gradient/RF and ideal spoiling:
 
 .. GENERATED FROM PYTHON SOURCE LINES 265-282
 
@@ -385,7 +385,7 @@ with the 117 degree cycle:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 283-298
+.. GENERATED FROM PYTHON SOURCE LINES 283-297
 
 With the spoiler alone, the curve peaks far from the Ernst angle, by an
 amount that depends on T2. With the phase cycle it follows the ideally
@@ -396,14 +396,13 @@ this signal with the ideal model.
 Dummy repetitions
 -----------------
 
-The steady state is reached after a number of repetitions; the lines read
-before it would be weighted differently from the rest. So the scan starts
-with *dummy* repetitions: the same blocks, phase encoding at zero, without
-the ADC. :func:`~pypulseqpp.sequences.steady_state_dummies` counts how many
+Transient signal evolves towards steady state. To reduce transient
+weighting of acquired lines, repeat the same RF and gradient pattern,
+with zero phase encoding and no ADC, for the dummy repetitions. :func:`~pypulseqpp.sequences.steady_state_dummies` counts how many
 bring the longitudinal magnetisation within 1 % of its steady state, for a
 reference T1:
 
-.. GENERATED FROM PYTHON SOURCE LINES 298-301
+.. GENERATED FROM PYTHON SOURCE LINES 297-300
 
 .. code-block:: Python
 
@@ -423,13 +422,13 @@ reference T1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 302-305
+.. GENERATED FROM PYTHON SOURCE LINES 301-304
 
 At a 20 ms TR and 12 degrees the approach is slow, and the dummies take
 longer than the 128 lines. The shipped gradient echo defaults to a TR of
 250 ms, where 36 suffice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-313
+.. GENERATED FROM PYTHON SOURCE LINES 306-312
 
 Scan loop
 ---------
@@ -438,23 +437,31 @@ The RF spoiling schedule counts every excitation, dummies included, and each
 repetition sets the phase of the one pulse and the one ADC before it plays
 them. A line of ``None`` is a dummy.
 
-.. GENERATED FROM PYTHON SOURCE LINES 313-354
+.. GENERATED FROM PYTHON SOURCE LINES 312-375
 
 .. code-block:: Python
 
     wait_te_span = (
         TE
-        - (pp.calc_duration(rf, gz) - rf.delay - pp.calc_rf_center(rf)[0])
+        - (
+            pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+            - rf.delay
+            - pp.calc_rf_center(rf)[0]
+        )
         - pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
         - adc.delay
         - n_pre * dwell
     )
     wait_te = pp.make_delay(pp.round_to_raster(wait_te_span, raster))
     gx_pre, gy_pre = pp.align(
-        right=[gx_pre, gy_pre, pp.make_delay(pp.calc_duration(gx_pre, gy_pre))]
+        right=[
+            gx_pre,
+            gy_pre,
+            pp.make_delay(pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)),
+        ]
     )[:2]
     played = (
-        pp.calc_duration(rf, gz)
+        pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
         + pp.calc_duration(wait_te)
         + pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
         + pp.ceil_to_raster(pp.calc_duration(gx, adc), raster)
@@ -467,19 +474,33 @@ them. A line of ``None`` is a dummy.
         len(lines), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
     )
 
+    phase_gradients = {
+        line: (
+            pp.scale_grad(
+                gy_pre, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+            ),
+            pp.scale_grad(
+                gy_rew, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+            ),
+        )
+        for line in dict.fromkeys(lines)
+    }
+
     seq = pp.Sequence(system)
     for line, phase in zip(lines, phases, strict=True):
         rf.phase_offset = phase
         adc.phase_offset = phase
-        ky = 0.0 if line is None else (line - MATRIX // 2) / (MATRIX / 2)
+
         seq.add_block(rf, gz)
         seq.add_block(wait_te, gz_reph)
-        seq.add_block(gx_pre, pp.scale_grad(gy_pre, ky))
+        seq.add_block(gx_pre, phase_gradients[line][0])
         seq.add_block(*([gx] if line is None else [gx, adc]))
-        seq.add_block(gx_spoil, pp.scale_grad(gy_rew, ky))
+        seq.add_block(gx_spoil, phase_gradients[line][1])
         seq.add_block(wait_tr)
 
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
     seq.paper_plot(tr=n_dummy + 1)
 
@@ -501,12 +522,12 @@ them. A line of ``None`` is a dummy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 355-357
+.. GENERATED FROM PYTHON SOURCE LINES 376-378
 
 The phases are stored in the blocks, where the scanner and the
 reconstruction read them. The first six, read back from the sequence:
 
-.. GENERATED FROM PYTHON SOURCE LINES 357-364
+.. GENERATED FROM PYTHON SOURCE LINES 378-385
 
 .. code-block:: Python
 
@@ -530,7 +551,7 @@ reconstruction read them. The first six, read back from the sequence:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 365-372
+.. GENERATED FROM PYTHON SOURCE LINES 386-393
 
 Shipped sequence
 ----------------
@@ -540,7 +561,7 @@ joins the spoiler to the readout the same way, and
 :func:`~pypulseqpp.sequences.gre2D_sequence` plays the same dummies and the
 same phase schedule:
 
-.. GENERATED FROM PYTHON SOURCE LINES 372-395
+.. GENERATED FROM PYTHON SOURCE LINES 393-416
 
 .. code-block:: Python
 
@@ -582,7 +603,7 @@ same phase schedule:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 396-417
+.. GENERATED FROM PYTHON SOURCE LINES 417-438
 
 How the phase cycle and the spoiler act on the magnetisation, and the
 configuration states blochsim follows, are explained in blochsim's
@@ -591,7 +612,7 @@ explanations.
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
@@ -609,7 +630,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 31.709 seconds)
+   **Total running time of the script:** (0 minutes 24.985 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_03_spoiling.py:

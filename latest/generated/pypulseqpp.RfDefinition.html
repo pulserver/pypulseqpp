@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.waveform"><code class="docutils literal notranslate"><span class="pre">RfDefinition.waveform</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.peak_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.peak_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.time"><code class="docutils literal notranslate"><span class="pre">RfDefinition.time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.delay"><code class="docutils literal notranslate"><span class="pre">RfDefinition.delay</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.center"><code class="docutils literal notranslate"><span class="pre">RfDefinition.center</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.use"><code class="docutils literal notranslate"><span class="pre">RfDefinition.use</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.flip_deg"><code class="docutils literal notranslate"><span class="pre">RfDefinition.flip_deg</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -523,29 +532,94 @@
 <dt class="sig sig-object py" id="pypulseqpp.RfDefinition">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">RfDefinition</span></span><a class="reference internal" href="../_modules/pypulseqpp/_results.html#RfDefinition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.RfDefinition" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>One RF pulse as the instances of a sequence play it, at unit peak magnitude.</p>
-<p>An instance plays the RF amplitude <code class="docutils literal notranslate"><span class="pre">amplitude</span> <span class="pre">*</span> <span class="pre">peak_hz</span> <span class="pre">*</span> <span class="pre">waveform</span></code> on
-its transmit channels, in Hz, at the sample times <code class="docutils literal notranslate"><span class="pre">time</span></code>; see
+<p>Unit-peak complex RF waveform with timing and use for a distinct RF definition.</p>
+<p>The transmit-channel waveform of an instance is
+<code class="docutils literal notranslate"><span class="pre">amplitude</span> <span class="pre">*</span> <span class="pre">peak_hz</span> <span class="pre">*</span> <span class="pre">waveform</span></code> in Hz, evaluated at <code class="docutils literal notranslate"><span class="pre">time</span></code>; see
 <a class="reference internal" href="pypulseqpp.Sequence.rf_instances.html#pypulseqpp.Sequence.rf_instances" title="pypulseqpp.Sequence.rf_instances"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.rf_instances()</span></code></a>.</p>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.waveform">
+<span class="sig-name descname"><span class="pre">waveform</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.waveform" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">samples)</span></code> complex RF waveform per transmit channel, unit peak
+magnitude, block RF shim applied.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Attributes<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>waveform</strong> (<em>NDArray[np.complex128]</em>) – <code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">samples)</span></code> complex RF waveform per transmit channel, unit peak
-magnitude, block RF shim applied.</p></li>
-<li><p><strong>peak_hz</strong> (<em>float</em>) – The peak magnitude, over all channels and samples, of the RF
-amplitude of the base instance, in Hz.</p></li>
-<li><p><strong>time</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(samples,)</span></code>: the sample times in s from the start of the RF event,
-its delay excluded. The channels share one time base.</p></li>
-<li><p><strong>delay</strong> (<em>float</em>) – The delay of the RF event within its block, in s.</p></li>
-<li><p><strong>center</strong> (<em>float</em>) – The RF pulse centre in s from the start of the RF event, as the event
-states it.</p></li>
-<li><p><strong>use</strong> (<em>str</em>) – The RF use: <code class="docutils literal notranslate"><span class="pre">'excitation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'refocusing'</span></code>, <code class="docutils literal notranslate"><span class="pre">'inversion'</span></code>,
-<code class="docutils literal notranslate"><span class="pre">'saturation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'preparation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'other'</span></code> or <code class="docutils literal notranslate"><span class="pre">'undefined'</span></code>.</p></li>
-<li><p><strong>flip_deg</strong> (<em>float</em>) – The flip angle of the base instance’s RF event in degrees, as
-<a class="reference internal" href="pypulseqpp.Sequence.rf_flip_angles.html#pypulseqpp.Sequence.rf_flip_angles" title="pypulseqpp.Sequence.rf_flip_angles"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.rf_flip_angles()</span></code></a> gives it, so without the RF shim.</p></li>
-</ul>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NDArray[np.complex128]</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.peak_hz">
+<span class="sig-name descname"><span class="pre">peak_hz</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.peak_hz" title="Link to this definition">#</a></dt>
+<dd><p>The peak magnitude, over all channels and samples, of the RF
+amplitude of the base instance, in Hz.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.time">
+<span class="sig-name descname"><span class="pre">time</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.time" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(samples,)</span></code>: the sample times in s from the start of the RF event,
+its delay excluded. The channels share one time base.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NDArray[np.float64]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.delay">
+<span class="sig-name descname"><span class="pre">delay</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.delay" title="Link to this definition">#</a></dt>
+<dd><p>The delay of the RF event within its block, in s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.center">
+<span class="sig-name descname"><span class="pre">center</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.center" title="Link to this definition">#</a></dt>
+<dd><p>The RF pulse centre in s from the start of the RF event, as the event
+states it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.use">
+<span class="sig-name descname"><span class="pre">use</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.use" title="Link to this definition">#</a></dt>
+<dd><p>The RF use: <code class="docutils literal notranslate"><span class="pre">'excitation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'refocusing'</span></code>, <code class="docutils literal notranslate"><span class="pre">'inversion'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'saturation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'preparation'</span></code>, <code class="docutils literal notranslate"><span class="pre">'other'</span></code> or <code class="docutils literal notranslate"><span class="pre">'undefined'</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfDefinition.flip_deg">
+<span class="sig-name descname"><span class="pre">flip_deg</span></span><a class="headerlink" href="#pypulseqpp.RfDefinition.flip_deg" title="Link to this definition">#</a></dt>
+<dd><p>The flip angle of the base instance’s RF event in degrees, as
+<a class="reference internal" href="pypulseqpp.Sequence.rf_flip_angles.html#pypulseqpp.Sequence.rf_flip_angles" title="pypulseqpp.Sequence.rf_flip_angles"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.rf_flip_angles()</span></code></a> gives it, so without the RF shim.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">waveform</span></code>: a single-transmit pulse has one row, a dynamic pTx pulse one per
 channel, and a single-transmit pulse under an RF shim one per shim weight. The RF
@@ -565,30 +639,6 @@ event’s frequency and phase offsets are playout parameters and are not applied
 </div>
 </dd></dl>
 
-<p class="rubric">Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.waveform.html#pypulseqpp.RfDefinition.waveform" title="pypulseqpp.RfDefinition.waveform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">waveform</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.peak_hz.html#pypulseqpp.RfDefinition.peak_hz" title="pypulseqpp.RfDefinition.peak_hz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">peak_hz</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.time.html#pypulseqpp.RfDefinition.time" title="pypulseqpp.RfDefinition.time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.delay.html#pypulseqpp.RfDefinition.delay" title="pypulseqpp.RfDefinition.delay"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delay</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.use.html#pypulseqpp.RfDefinition.use" title="pypulseqpp.RfDefinition.use"><code class="xref py py-obj docutils literal notranslate"><span class="pre">use</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.RfDefinition.flip_deg.html#pypulseqpp.RfDefinition.flip_deg" title="pypulseqpp.RfDefinition.flip_deg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flip_deg</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-</div>
 </section>
 
 
@@ -620,7 +670,16 @@ event’s frequency and phase offsets are playout parameters and are not applied
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.waveform"><code class="docutils literal notranslate"><span class="pre">RfDefinition.waveform</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.peak_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.peak_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.time"><code class="docutils literal notranslate"><span class="pre">RfDefinition.time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.delay"><code class="docutils literal notranslate"><span class="pre">RfDefinition.delay</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.center"><code class="docutils literal notranslate"><span class="pre">RfDefinition.center</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.use"><code class="docutils literal notranslate"><span class="pre">RfDefinition.use</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfDefinition.flip_deg"><code class="docutils literal notranslate"><span class="pre">RfDefinition.flip_deg</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

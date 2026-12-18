@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -521,13 +521,13 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="command-line">
 <h1>Command line<a class="headerlink" href="#command-line" title="Link to this heading">#</a></h1>
-<p>Every shipped sequence is a module of <code class="docutils literal notranslate"><span class="pre">pypulseqpp.sequences</span></code> and a command-line
-program, with one option per protocol parameter:</p>
+<p>Each built-in sequence can run from the command line. Supply protocol
+parameters as options to the sequence module:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pypulseqpp.sequences.sequence.gre2D_sequence<span class="w"> </span>--n-x<span class="w"> </span><span class="m">64</span><span class="w"> </span>--n-y<span class="w"> </span><span class="m">64</span><span class="w"> </span>-o<span class="w"> </span>gre_2d.seq
 python<span class="w"> </span>-m<span class="w"> </span>pypulseqpp.sequences.sequence.gre2D_sequence<span class="w"> </span>--help
 </pre></div>
 </div>
-<p>The same call from Python:</p>
+<p>To design and save the sequence from Python:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">gre2D_sequence</span><span class="p">(</span><span class="n">n_x</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">n_y</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">signature</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"gre_2d.seq"</span><span class="p">)</span>
@@ -552,20 +552,20 @@ python<span class="w"> </span>-m<span class="w"> </span>pypulseqpp.sequences.seq
 <td><p>Write the binary form instead of signed text</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--max-grad-mtm</span></code></p></td>
-<td><p>Gradient amplitude ceiling, mT/m</p></td>
+<td><p>Maximum gradient amplitude (mT/m)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--max-slew-tm-s</span></code></p></td>
-<td><p>Slew rate ceiling, T/m/s</p></td>
+<td><p>Maximum slew rate (T/m/s)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--&lt;parameter&gt;</span></code></p></td>
-<td><p>One option per keyword parameter of the sequence function, from its signature; the help text is the parameter’s description</p></td>
+<td><p>An option for each keyword parameter of the sequence function, with help text from its docstring</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The parameters of each shipped sequence, with units and defaults, are in the
-<a class="reference internal" href="../sequences.html"><span class="doc">sequence catalogue</span></a>. A sequence function of one’s own gets the same
-interface with <code class="docutils literal notranslate"><span class="pre">pypulseqpp.cli.run</span></code>, as in
+<a class="reference internal" href="../sequences.html"><span class="doc">sequence catalogue</span></a>. To provide the same command-line interface for a custom sequence function, use
+<code class="docutils literal notranslate"><span class="pre">pypulseqpp.cli.run</span></code>; see
 <a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a>.</p>
 </section>
 </section>

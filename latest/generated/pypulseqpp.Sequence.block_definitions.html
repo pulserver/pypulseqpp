@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,15 +522,14 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.block_definitions">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">block_definitions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.block_definitions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.block_definitions" title="Link to this definition">#</a></dt>
-<dd><p>Return the definition each block was deduplicated onto.</p>
-<p>Entry <code class="docutils literal notranslate"><span class="pre">i</span></code> is block <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">1</span></code>, and the value is a definition id
-counted from 1. Blocks sharing a definition play the same events for
-the same duration; the per-playout parameters are what separate them.</p>
-<p>The events a block plays and its duration make the definition. The ADC
-does not, so a block playing an imaging block’s gradients with the ADC
-absent shares its definition; neither do labels or a rotation. A block
-that plays nothing is one definition whatever its duration, but a
-block carrying a trigger or a digital output is not.</p>
+<dd><p>Return the definition ID of each block.</p>
+<p>Entry <code class="docutils literal notranslate"><span class="pre">i</span></code> corresponds to block <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">1</span></code> and stores a 1-based
+definition ID. A block definition is determined by the constituent event
+definitions and block duration, except that ADC events, labels and
+rotations do not distinguish definitions. Thus, an imaging block and
+an otherwise identical block without ADC share a definition. All pure
+delay blocks share one definition regardless of duration; a block
+containing a trigger or a digital-output event is not a pure delay.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code>, by block.</p>

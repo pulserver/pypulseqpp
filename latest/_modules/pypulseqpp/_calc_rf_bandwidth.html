@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -627,16 +627,16 @@
 <span class="sd">    interpolation between bins. This is a small-tip approximation, not a Bloch</span>
 <span class="sd">    simulation. Frequency offsets shift the returned axis without changing</span>
 <span class="sd">    the measured width; ppm offsets use the default system's gamma and B0. A</span>
-<span class="sd">    dynamic pTx pulse is measured as the sum of its channels over their shared</span>
-<span class="sd">    time base: the pulse a location equally and in-phase sensitive to every</span>
-<span class="sd">    channel sees, as its flip angle is counted.</span>
+<span class="sd">    dynamic pTx pulse is evaluated as the sum of the channel waveforms over</span>
+<span class="sd">    their shared time base, corresponding to unit, in-phase transmit</span>
+<span class="sd">    sensitivities, as in the flip-angle calculation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf : SimpleNamespace or RfEvent</span>
 <span class="sd">        The RF event.</span>
 <span class="sd">    cutoff : float, default=0.5</span>
-<span class="sd">        Fraction of the peak the flanks are measured at.</span>
+<span class="sd">        Spectral magnitude threshold as a fraction of the global peak.</span>
 <span class="sd">    return_axis : bool, default=False</span>
 <span class="sd">        Also return the frequency axis.</span>
 <span class="sd">    return_spectrum : bool, default=False</span>
@@ -647,28 +647,29 @@
 <span class="sd">        Sampling step, in seconds. The default system's RF raster when</span>
 <span class="sd">        omitted.</span>
 <span class="sd">    compat : bool, default=True</span>
-<span class="sd">        Return upstream's values; False returns an `RfBandwidth`.</span>
+<span class="sd">        Use the PyPulseq return convention; False returns an `RfBandwidth`.</span>
 <span class="sd">    band_cutoff : float, default=0.3</span>
-<span class="sd">        Fraction of the peak above which a run of spectral bins is a band.</span>
-<span class="sd">        Read only when ``compat`` is False.</span>
+<span class="sd">        Relative spectral magnitude threshold defining contiguous bands; used</span>
+<span class="sd">        only with ``compat=False``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    bw : float</span>
-<span class="sd">        The bandwidth, in Hz. A scalar, where upstream hands back the</span>
-<span class="sd">        one-element array its flank search indexes with.</span>
+<span class="sd">        Bandwidth in Hz, returned as a scalar rather than PyPulseq's</span>
+<span class="sd">        one-element array.</span>
 <span class="sd">    spectrum : numpy.ndarray, optional</span>
 <span class="sd">        Present when ``return_spectrum``, second.</span>
 <span class="sd">    w : numpy.ndarray, optional</span>
-<span class="sd">        Present when ``return_axis``: second on its own, third alongside a</span>
-<span class="sd">        spectrum. Centred on where the pulse is tuned.</span>
+<span class="sd">        Frequency axis in Hz, centred on the RF carrier. Returned second if</span>
+<span class="sd">        only ``return_axis`` is enabled, third if spectrum is also returned.</span>
 <span class="sd">    RfBandwidth</span>
 <span class="sd">        In place of the above when ``compat`` is False.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``compat``: false returns an `RfBandwidth` carrying the bandwidth, the spectrum, its</span>
-<span class="sd">    axis and the bands, whatever ``return_axis`` and ``return_spectrum`` say.</span>
+<span class="sd">    With ``compat=False``, `RfBandwidth` includes the bandwidth, spectrum,</span>
+<span class="sd">    frequency axis and band properties irrespective of ``return_axis`` and</span>
+<span class="sd">    ``return_spectrum``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

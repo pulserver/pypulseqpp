@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -478,18 +478,19 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Make a dynamic pTx pulse from one waveform per transmit channel.</span>
 
-<span class="sd">    The channels are stored one after another in a single arbitrary RF event</span>
-<span class="sd">    over a shared time base, so the time shape restarts once per channel</span>
-<span class="sd">    (Roos et al., Magn Reson Med 2025, doi:10.1002/mrm.30601). ``shape_dur``</span>
-<span class="sd">    is one channel's duration, so an interpreter unaware of the layout still</span>
-<span class="sd">    reads the right pulse length.</span>
+<span class="sd">    Channel waveforms are concatenated in a single arbitrary RF event</span>
+<span class="sd">    with a repeated common time base (Roos et al., Magn Reson Med 2025,</span>
+<span class="sd">    doi:10.1002/mrm.30601). ``shape_dur`` is the duration of one channel,</span>
+<span class="sd">    so the RF event has the correct duration even if an interpreter does</span>
+<span class="sd">    not support this multichannel representation.</span>
 
 <span class="sd">    Parameters not listed below are as in :func:`make_arbitrary_rf`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    signal : array_like</span>
-<span class="sd">        Complex waveforms, ``(num_channels, num_samples)``, in Hz, played unscaled.</span>
+<span class="sd">        Complex RF waveforms of shape ``(num_channels, num_samples)`` in Hz,</span>
+<span class="sd">        without amplitude normalization.</span>
 <span class="sd">    dwell : float, default=0.0</span>
 <span class="sd">        Sample spacing, in s; ``system.rf_raster_time`` when zero.</span>
 <span class="sd">    center : float, default=None</span>
@@ -504,12 +505,13 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``signal`` is not two-dimensional or holds no samples.</span>
+<span class="sd">        If ``signal`` is not two-dimensional or contains no samples.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``signal``: nothing is scaled to a flip angle, since with several channels the flip</span>
-<span class="sd">    depends on each channel's B1 map.</span>
+<span class="sd">    With multiple transmit channels, the local flip angle depends on the</span>
+<span class="sd">    channel B1 maps. The supplied waveforms are therefore not normalized</span>
+<span class="sd">    to a nominal flip angle.</span>
 
 <span class="sd">    ``center``: the peak is found as :func:`calc_rf_center` finds one.</span>
 
@@ -613,9 +615,11 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return per-channel weights whose combined B1 field has magnitude ``target``.</span>
 
-<span class="sd">    Magnitude least squares over ``mask``: the combined field</span>
-<span class="sd">    ``sum_c w[c] * b1_maps[c]`` has free phase. The fit starts from the channel</span>
-<span class="sd">    combination that delivers the most field over the mask.</span>
+<span class="sd">    The magnitude least-squares fit minimizes the field magnitude error</span>
+<span class="sd">    over ``mask``, with free phase of the combined transmit field</span>
+<span class="sd">    ``sum_c w[c] * b1_maps[c]``. Initialization uses the leading eigenvector of the normal matrix of</span>
+<span class="sd">    the masked transmit sensitivities, maximising squared field magnitude</span>
+<span class="sd">    for a fixed norm of the channel weights.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -623,11 +627,11 @@
 <span class="sd">        Complex B1+ per channel, ``(num_channels, *grid)``, in any unit shared</span>
 <span class="sd">        by all channels.</span>
 <span class="sd">    mask : array_like of bool, default=None</span>
-<span class="sd">        Where the magnitude is fitted, shaped like the grid. Defaults to every</span>
-<span class="sd">        point where any map is non-zero.</span>
+<span class="sd">        Spatial optimization mask, with the grid shape. Defaults to points</span>
+<span class="sd">        at which at least one transmit map is nonzero.</span>
 <span class="sd">    target : float or array_like, default=1.0</span>
-<span class="sd">        Magnitude wanted, in the unit of ``b1_maps``: a scalar or one value per</span>
-<span class="sd">        grid point.</span>
+<span class="sd">        Target B1 magnitude in the unit of ``b1_maps``, scalar or one value</span>
+<span class="sd">        per grid point.</span>
 <span class="sd">    regularization : float, default=0.0</span>
 <span class="sd">        Tikhonov weight on ``sum |w|^2``.</span>
 <span class="sd">    tolerance : float, default=1e-06</span>
@@ -638,7 +642,7 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    numpy.ndarray</span>
-<span class="sd">        ``(num_channels,)`` complex weights, as :func:`make_rf_shim` takes them.</span>
+<span class="sd">        ``(num_channels,)`` complex weights for :func:`make_rf_shim`.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -733,30 +737,31 @@
     <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">use</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"excitation"</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Design a spokes pTx pulse, exciting one slice at several in-plane k positions.</span>
+<span class="w">    </span><span class="sd">"""Design a slice-selective spokes pTx RF pulse.</span>
 
-<span class="sd">    Each spoke is a small-tip SLR sub-pulse on one lobe of an alternating</span>
-<span class="sd">    slice gradient; in-plane blips between lobes move it through excitation</span>
-<span class="sd">    k-space. Spoke positions are chosen greedily from a grid, and each</span>
-<span class="sd">    channel's weight on each spoke by magnitude least squares against a</span>
-<span class="sd">    uniform ``flip_angle`` over the mask (Grissom et al., Magn Reson Med</span>
+<span class="sd">    Each spoke consists of a small-tip SLR subpulse on one lobe of the</span>
+<span class="sd">    alternating slice-selection gradient. In-plane gradient blips connect</span>
+<span class="sd">    the spoke locations in excitation k-space. A greedy search selects spoke</span>
+<span class="sd">    positions from a grid, and magnitude least squares estimates the complex</span>
+<span class="sd">    weight of each transmit channel and spoke to fit a uniform</span>
+<span class="sd">    ``flip_angle`` over the mask (Grissom et al., Magn Reson Med</span>
 <span class="sd">    68:1553, 2012).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    flip_angle : float</span>
-<span class="sd">        Flip wanted over the mask, in rad, in the small-tip model.</span>
+<span class="sd">        Target flip angle (rad) over the mask in the small-tip approximation.</span>
 <span class="sd">    b1_maps : array_like</span>
 <span class="sd">        Complex B1+ per channel in the slice, ``(num_channels, nx, ny)``,</span>
 <span class="sd">        relative: a map of ones reaches every point at nominal amplitude.</span>
 <span class="sd">    fov : float or (float, float)</span>
-<span class="sd">        In-plane extent the maps cover, in m, centred on the isocentre.</span>
+<span class="sd">        In-plane field of view of the maps (m), centred on the isocentre.</span>
 <span class="sd">    slice_thickness : float</span>
 <span class="sd">        Thickness of the excited slice, in m.</span>
 <span class="sd">    n_spokes : int, default=3</span>
 <span class="sd">        Number of spokes, one of them at the k-space centre.</span>
 <span class="sd">    mask : array_like of bool, default=None</span>
-<span class="sd">        Where the flip is fitted, ``(nx, ny)``; everywhere by default.</span>
+<span class="sd">        Spatial optimization mask, ``(nx, ny)``; all grid points by default.</span>
 <span class="sd">    resolution : float, default=None</span>
 <span class="sd">        Finest in-plane scale the spokes may encode (m); an eighth of the smaller FOV by</span>
 <span class="sd">        default.</span>

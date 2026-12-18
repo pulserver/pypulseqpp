@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,33 +523,34 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_adiabatic_pulse">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_adiabatic_pulse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_adiabatic.html#make_adiabatic_pulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_adiabatic_pulse" title="Link to this definition">#</a></dt>
-<dd><p>Construct an adiabatic RF pulse, a frequency sweep insensitive to B1.</p>
-<p>Four sweeps:</p>
+<dd><p>Construct an adiabatic RF pulse with the specified sweep and envelope.</p>
+<p>Supported adiabatic pulse types:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code>: hyperbolic-secant inversion (Baum, Tycko and Pines 1985).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;wurst&quot;</span></code>: WURST inversion, a uniform-rate sweep under a smoothly
 truncated envelope (Kupce and Freeman 1995).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code>: a B1-insensitive rotation by <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>: two BIR-1
-halves back to back, the flip set by the phase jumps between their
-quarters (Staewen et al. 1990). Selects no slice.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code>: a slice-selective inversion whose gradient is
-modulated with the sweep, so every position in the slice sees the same
-adiabaticity (Andronesi et al. 2010). Returned with that gradient.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code>: non-selective B1-insensitive rotation by <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>, using
+two BIR-1 halves with rotation angle determined by the phase jumps
+between quarters (Staewen et al. 1990).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code>: slice-selective inversion with a gradient modulated
+in concert with the frequency sweep to maintain adiabaticity across
+the slice (Andronesi et al. 2010). Returns the selection gradient.</p></li>
 </ul>
-<p>The first two are built by PyPulseq’s factory. For every sweep the
-amplitude meets <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code> where the frequency sweep crosses zero:
-<code class="docutils literal notranslate"><span class="pre">(gamma</span> <span class="pre">B1)^2</span> <span class="pre">=</span> <span class="pre">adiabaticity</span> <span class="pre">*</span> <span class="pre">|d</span> <span class="pre">omega</span> <span class="pre">/</span> <span class="pre">dt|</span></code> there, in rad/s. BIR-4
-and GOIA-WURST are referenced to zero phase at that crossing, and use a
-multiple of four samples, zero-padded to <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
+<p>The hyperbolic-secant and WURST inversion pulses use PyPulseq’s factory.
+For each sweep, the RF amplitude at the zero-frequency crossing is set by
+<code class="docutils literal notranslate"><span class="pre">(gamma</span> <span class="pre">B1)^2</span> <span class="pre">=</span> <span class="pre">adiabaticity</span> <span class="pre">*</span> <span class="pre">|d</span> <span class="pre">omega</span> <span class="pre">/</span> <span class="pre">dt|</span></code>, where <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">B1</span></code> and
+angular frequency <code class="docutils literal notranslate"><span class="pre">omega</span></code> are in rad/s. BIR-4 and GOIA-WURST use zero
+phase at that crossing, with a sample count that is a multiple of four
+and zero padding to <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>pulse_type</strong> (<em>{&quot;hypsec&quot;</em><em>, </em><em>&quot;wurst&quot;</em><em>, </em><em>&quot;bir4&quot;</em><em>, </em><em>&quot;goia_wurst&quot;}</em>) – Which sweep.</p></li>
+<li><p><strong>pulse_type</strong> (<em>{&quot;hypsec&quot;</em><em>, </em><em>&quot;wurst&quot;</em><em>, </em><em>&quot;bir4&quot;</em><em>, </em><em>&quot;goia_wurst&quot;}</em>) – Adiabatic pulse type.</p></li>
 <li><p><strong>adiabaticity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4</em>) – Margin over the adiabatic condition at the sweep’s zero crossing.</p></li>
 <li><p><strong>bandwidth</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=40000</em>) – Full frequency sweep, in Hz. Unused by <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code>, whose sweep is
 <code class="docutils literal notranslate"><span class="pre">mu</span> <span class="pre">*</span> <span class="pre">beta</span></code>.</p></li>
-<li><p><strong>beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Envelope parameter: in 1/s for <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code> (800 by default), and dimensionless
-for <code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code>, where it sets how steep the tanh quarters are (10 by default).</p></li>
+<li><p><strong>beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Envelope parameter: 1/s for <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code> (default 800); dimensionless
+steepness of the BIR-4 tanh quarters (default 10).</p></li>
 <li><p><strong>delay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Delay before the pulse, in s. A <code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code> pulse starts no
 earlier than its gradient’s ramp ends, so its delay can be longer.</p></li>
 <li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.01</em>) – Pulse duration, in s.</p></li>
@@ -561,15 +562,15 @@ earlier than its gradient’s ramp ends, so its delay can be longer.</p></li>
 <li><p><strong>n_fac</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Order of the envelope’s truncation, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">|cos(pi</span> <span class="pre">t</span> <span class="pre">/</span> <span class="pre">T)|^n_fac</span></code>:
 40 for <code class="docutils literal notranslate"><span class="pre">&quot;wurst&quot;</span></code> and 16 for <code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code> by default.</p></li>
 <li><p><strong>mu</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.9</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code> sweep amplitude, in units of <code class="docutils literal notranslate"><span class="pre">beta</span></code>.</p></li>
-<li><p><strong>return_gz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Also return the slice-selection gradient and its rephaser. Required
-by <code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code>, refused by <code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code>.</p></li>
+<li><p><strong>return_gz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Also return slice-selection gradient and rephaser. Required for
+<code class="docutils literal notranslate"><span class="pre">&quot;goia_wurst&quot;</span></code> and unsupported for <code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code>.</p></li>
 <li><p><strong>slice_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Slice thickness, in m, when <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a><em>, </em><em>default=None</em>) – System limits.</p></li>
-<li><p><strong>use</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='inversion'</em>) – What the pulse is for, as Pulseq records it.</p></li>
-<li><p><strong>freq_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Frequency and phase offsets in ppm of the Larmor frequency at the
-system’s <code class="docutils literal notranslate"><span class="pre">B0</span></code>, as in PyPulseq.</p></li>
-<li><p><strong>phase_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Frequency and phase offsets in ppm of the Larmor frequency at the
-system’s <code class="docutils literal notranslate"><span class="pre">B0</span></code>, as in PyPulseq.</p></li>
+<li><p><strong>use</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='inversion'</em>) – Pulseq RF use tag.</p></li>
+<li><p><strong>freq_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Frequency offset in ppm and phase offset in rad/MHz, scaled by the
+Larmor frequency at <code class="docutils literal notranslate"><span class="pre">B0</span></code>, as in PyPulseq.</p></li>
+<li><p><strong>phase_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Frequency offset in ppm and phase offset in rad/MHz, scaled by the
+Larmor frequency at <code class="docutils literal notranslate"><span class="pre">B0</span></code>, as in PyPulseq.</p></li>
 <li><p><strong>flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.pi / 2</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code> rotation, in rad.</p></li>
 <li><p><strong>kappa</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=math.atan</em><em>(</em><em>20.0</em><em>)</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;bir4&quot;</span></code> frequency-sweep shape: <code class="docutils literal notranslate"><span class="pre">tan(kappa</span> <span class="pre">*</span> <span class="pre">s)</span> <span class="pre">/</span> <span class="pre">tan(kappa)</span></code>
 over each quarter.</p></li>
@@ -586,9 +587,10 @@ for the first two sweeps, the modulated gradient for <code class="docutils liter
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> is unknown, a BIR-4 pulse is asked for a gradient,
-    a GOIA-WURST pulse is not or has no positive <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>, or a
-    BIR-4 or GOIA-WURST duration holds fewer than eight RF samples.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the pulse type is unrecognized, BIR-4 is requested with <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>,
+    GOIA-WURST is requested without <code class="docutils literal notranslate"><span class="pre">return_gz</span></code> or a positive
+    <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>, or a BIR-4 or GOIA-WURST duration contains fewer
+    than eight RF samples.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -612,10 +614,10 @@ for the first two sweeps, the modulated gradient for <code class="docutils liter
 
 <section id="examples-using-make-adiabatic-pulse">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_adiabatic_pulse</span></code><a class="headerlink" href="#examples-using-make-adiabatic-pulse" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion pulse flips the longitudinal magnetisation; while it recovers, at a speed set by each tissue&#x27;s T1, a fast train of gradient echoes reads it out; then the magnetisation recovers before the next inversion. White and grey matter recover at different speeds, and the train catches them while they differ."><img alt="" src="../_images/sphx_glr_06_radial_mprage_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="MPRAGE produces T1-weighted contrast by acquiring a fast gradient-echo train during longitudinal recovery after an inversion pulse, followed by a recovery delay. Tissues with different T1 values have different longitudinal magnetisation at the start and throughout the train."><img alt="" src="../_images/sphx_glr_06_radial_mprage_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/06_radial_mprage.html"><span class="doc">6. Radial MPRAGE</span></a></p>
   <div class="sphx-glr-thumbnail-title">6. Radial MPRAGE</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a></p>
   <div class="sphx-glr-thumbnail-title">8. Sequence functions</div>
 </div></div></section>

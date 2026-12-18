@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,11 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation.rf"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation.pulse_duration"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation.pulse_duration</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -536,14 +540,31 @@ k-space analysis.</p></li>
 <li><p><strong>phase_offset_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Transmit frequency (Hz) and phase (rad) offsets of the pulse.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – The pulse.</p></li>
-<li><p><strong>pulse_duration</strong> (<em>float</em>) – Duration the pulse is designed at (s): <code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, or longer where
-<code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code> requires.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonSelectiveExcitation.rf">
+<span class="sig-name descname"><span class="pre">rf</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonSelectiveExcitation.rf" title="Link to this definition">#</a></dt>
+<dd><p>The pulse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonSelectiveExcitation.pulse_duration">
+<span class="sig-name descname"><span class="pre">pulse_duration</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonSelectiveExcitation.pulse_duration" title="Link to this definition">#</a></dt>
+<dd><p>Achieved pulse duration (s), increased from <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> if required by
+<code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">duration_s</span></code>: lengthened when the pulse would peak above the derated
 <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>: to a whole number of two block rasters when <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is
@@ -592,11 +613,11 @@ is the transform of a rectangle:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonSelectiveExcitation.blocks.html#pypulseqpp.sequences.NonSelectiveExcitation.blocks" title="pypulseqpp.sequences.NonSelectiveExcitation.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonSelectiveExcitation.duration.html#pypulseqpp.sequences.NonSelectiveExcitation.duration" title="pypulseqpp.sequences.NonSelectiveExcitation.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -638,7 +659,11 @@ is the transform of a rectangle:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation.rf"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonSelectiveExcitation.pulse_duration"><code class="docutils literal notranslate"><span class="pre">NonSelectiveExcitation.pulse_duration</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

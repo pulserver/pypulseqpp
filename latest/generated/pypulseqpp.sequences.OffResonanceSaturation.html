@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.rf_prep"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.prep_labels"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.prep_labels</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -523,7 +530,7 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">OffResonanceSaturation</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_preparation/saturation.html#OffResonanceSaturation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences._excitation._base.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a></p>
-<p>Train of one off-resonance pulse, followed by an optional three-axis spoiler.</p>
+<p>Repeated off-resonance RF pulse train followed by an optional three-axis spoiler.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -532,18 +539,51 @@
 <li><p><strong>n_pulses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Pulses in the train.</p></li>
 <li><p><strong>spoiling_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Cycles of dephasing of the closing spoiler across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>.
 Zero omits the spoiler, for a pulse used for its phase effect.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Length the dephasing is counted over (m).</p></li>
-<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the first pulse’s block, to be changed per shot by
-the caller.</p></li>
+<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Reference length for the dephasing phase accrual (m).</p></li>
+<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels initialised to 0 in the first RF block, for per-shot updates by the
+caller.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf_prep</strong> (<em>RfEvent</em>) – The pulse, published once however many times it is played.</p></li>
-<li><p><strong>gx_spoil, gy_spoil, gz_spoil</strong> (<em>GradEvent</em>) – Spoiler gradient of each axis; absent when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is zero.</p></li>
-<li><p><strong>prep_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation.rf_prep">
+<span class="sig-name descname"><span class="pre">rf_prep</span></span><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation.rf_prep" title="Link to this definition">#</a></dt>
+<dd><p>RF event shared by every pulse in the train.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation.gx_spoil">
+<span class="sig-name descname"><span class="pre">gx_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation.gx_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation.gy_spoil">
+<span class="sig-name descname"><span class="pre">gy_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation.gy_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation.gz_spoil">
+<span class="sig-name descname"><span class="pre">gz_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation.gz_spoil" title="Link to this definition">#</a></dt>
+<dd><p>Spoiler gradient of each axis; absent when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.OffResonanceSaturation.prep_labels">
+<span class="sig-name descname"><span class="pre">prep_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.OffResonanceSaturation.prep_labels" title="Link to this definition">#</a></dt>
+<dd><p>One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>LabelSetEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of LabelSetEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_pulses</span></code> is below one, or a spoiling argument is out of range.</p>
 </dd>
@@ -600,11 +640,11 @@ leave across the spectrum:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.OffResonanceSaturation.blocks.html#pypulseqpp.sequences.OffResonanceSaturation.blocks" title="pypulseqpp.sequences.OffResonanceSaturation.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.OffResonanceSaturation.duration.html#pypulseqpp.sequences.OffResonanceSaturation.duration" title="pypulseqpp.sequences.OffResonanceSaturation.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -646,7 +686,14 @@ leave across the spectrum:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.rf_prep"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.OffResonanceSaturation.prep_labels"><code class="docutils literal notranslate"><span class="pre">OffResonanceSaturation.prep_labels</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

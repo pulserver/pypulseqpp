@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,15 +524,16 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_phase_blip">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_phase_blip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_gradients.html#make_phase_blip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_phase_blip" title="Link to this definition">#</a></dt>
 <dd><p>Create a phase-encode blip of area <code class="docutils literal notranslate"><span class="pre">steps</span> <span class="pre">/</span> <span class="pre">fov</span></code> for an echo train.</p>
-<p>One k-space line is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>, so <code class="docutils literal notranslate"><span class="pre">steps=R</span></code> advances <code class="docutils literal notranslate"><span class="pre">R</span></code> lines, as
-an acceleration of <code class="docutils literal notranslate"><span class="pre">R</span></code> needs. Negative <code class="docutils literal notranslate"><span class="pre">steps</span></code> blip backwards.</p>
+<p>The k-space line spacing is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>. For acceleration factor <code class="docutils literal notranslate"><span class="pre">R</span></code>,
+<code class="docutils literal notranslate"><span class="pre">steps=R</span></code> specifies an advance of <code class="docutils literal notranslate"><span class="pre">R</span></code> lines. Negative values reverse
+the direction of the phase-encoding blip.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>channel</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Gradient channel (<code class="docutils literal notranslate"><span class="pre">&quot;x&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;y&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;z&quot;</span></code>).</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Field of view along <code class="docutils literal notranslate"><span class="pre">channel</span></code> (m).</p></li>
-<li><p><strong>steps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – k-space lines the blip advances, in units of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>; non-zero,
-negative to move backwards.</p></li>
+<li><p><strong>steps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Displacement in units of the k-space line spacing <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>.
+Must be nonzero; negative for a reverse blip.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits.</p></li>
 <li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Force a duration (s); the default is the shortest feasible.</p></li>
 </ul>
@@ -564,10 +565,10 @@ negative to move backwards.</p></li>
 
 <section id="examples-using-make-phase-blip">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_phase_blip</span></code><a class="headerlink" href="#examples-using-make-phase-blip" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A gradient echo acquires one k-space line per excitation. Echo planar imaging (EPI) acquires the whole matrix after a single excitation. This Tour first follows the readout gradient with further readout gradients of alternating polarity, each forming an echo, and then adds a phase-encode blip between the echoes so that each echo acquires a different line."><img alt="" src="../_images/sphx_glr_03_epi_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Single-shot echo-planar imaging (EPI) acquires all phase-encode lines following one excitation. Alternating readout gradient polarity reverses the direction of alternate readouts; phase-encoding blips advance the trajectory to successive lines."><img alt="" src="../_images/sphx_glr_03_epi_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/03_epi.html"><span class="doc">Echo planar imaging</span></a></p>
   <div class="sphx-glr-thumbnail-title">Echo planar imaging</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A single-shot echo planar readout acquires the whole matrix after one excitation, and its long echo train distorts the image along the phase-encode direction. A segmented readout divides the phase-encode lines of the matrix over several excitations (shots). Each shot acquires an interleaved subset of the lines, with a phase-encode blip between its echoes, so a shot has a shorter echo train."><img alt="" src="../_images/sphx_glr_05_segmented_epi_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Segmented EPI distributes the phase-encode lines across multiple excitations. Each shot acquires an interleaved subset of lines; fewer echoes per shot reduce the off-resonance phase accumulated over the train. This example verifies k-space coverage for four shots and compares the phase-encoding bandwidth per pixel, geometric displacement and acquisition duration for different shot counts."><img alt="" src="../_images/sphx_glr_05_segmented_epi_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/05_segmented_epi.html"><span class="doc">Segmented echo planar imaging</span></a></p>
   <div class="sphx-glr-thumbnail-title">Segmented echo planar imaging</div>
 </div></div></section>

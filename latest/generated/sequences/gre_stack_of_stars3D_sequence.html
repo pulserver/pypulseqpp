@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,19 +545,19 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.gre_stack_of_stars3D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">gre_stack_of_stars3D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.gre_stack_of_stars3D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>RF-spoiled 3D stack of stars: radial spokes in-plane, Cartesian partitions along z.</p>
-<p>One spoke waveform serves every shot: its angle is a rotation extension
-and its partition an amplitude on the encode pair. The Nyquist set is
-<code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">n)</span></code> spokes spread evenly over half a turn; every
-<code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them is played, in order, each at every acquired partition
-before the next. Acquisitions carry the spoke as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and the partition
-as <code class="docutils literal notranslate"><span class="pre">PAR</span></code>.</p>
-<p>Under partition undersampling the central <code class="docutils literal notranslate"><span class="pre">n_acs_z</span></code> partitions are
-acquired in full at every tilt, ahead of the rest, and marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
+<p>All shots use the same radial waveform, with angle set by the block rotation
+extension and partition by scaling the phase-encoding gradient pair. The
+Nyquist angular sampling set consists of <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">n)</span></code> spokes
+uniformly spaced over 180 degrees; every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th spoke is acquired in
+order. All selected partitions are acquired for one spoke before advancing
+to the next. Spoke and partition indices are labelled <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>.</p>
+<p>Under partition undersampling, the central <code class="docutils literal notranslate"><span class="pre">n_acs_z</span></code> partitions are fully
+sampled at every angle before the imaging views, and are labelled <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Isotropic in-plane field of view (m).</p></li>
 <li><p><strong>n</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – In-plane matrix size; a spoke reads it edge to edge.</p></li>
 <li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.128</em>) – Field of view along the partitions (m). The slab excited is
@@ -611,7 +611,7 @@ every tilt ahead of the rest when <code class="docutils literal notranslate"><sp
 
 <section id="designed-and-drawn">
 <h3>Designed and drawn<a class="headerlink" href="#designed-and-drawn" title="Link to this heading">#</a></h3>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A slab-selective spoiled excitation is followed by one radial spoke with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR and flip angle primarily determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D structural and dynamic imaging."><img alt="" src="../../_images/sphx_glr_gre_stack_of_stars3D_sequence_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Each TR consists of slab-selective excitation and one radial spoke with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR and flip angle primarily determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D structural and dynamic imaging."><img alt="" src="../../_images/sphx_glr_gre_stack_of_stars3D_sequence_thumb.png" />
 <p><a class="reference internal" href="../gallery/10-gradient-echo/gre_stack_of_stars3D_sequence.html"><span class="doc">3D stack-of-stars gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">3D stack-of-stars gradient echo</div>
 </div></div></section>

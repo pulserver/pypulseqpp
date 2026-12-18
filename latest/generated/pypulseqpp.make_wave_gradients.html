@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,46 +524,48 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_wave_gradients">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_wave_gradients</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_gradients.html#make_wave_gradients"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_wave_gradients" title="Link to this definition">#</a></dt>
 <dd><p>Create self-balanced wave-encoding gradient events for one readout flat top.</p>
-<p>A sine on <code class="docutils literal notranslate"><span class="pre">sine_channel</span></code> and a cosine on <code class="docutils literal notranslate"><span class="pre">cosine_channel</span></code> run
-<code class="docutils literal notranslate"><span class="pre">cycles</span></code> periods across the flat top. Played with the readout gradient,
-the pair traces the corkscrew k-space trajectory of wave-CAIPI <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>; the
-events themselves are two sinusoidal gradient waveforms.</p>
-<p>Each sinusoid is tapered in and out by a raised-cosine envelope over a
-quarter period (rounded down to the raster) and offset under that envelope,
-so it starts and ends at zero amplitude with zero net area: scaling either
-event, including to zero, leaves every rewinder unchanged.</p>
+<p>Sinusoidal gradients in quadrature on <code class="docutils literal notranslate"><span class="pre">sine_channel</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cosine_channel</span></code> complete <code class="docutils literal notranslate"><span class="pre">cycles</span></code> periods over the readout flat top.
+In combination with the readout gradient, they produce the corkscrew
+k-space trajectory of wave-CAIPI <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+<p>Each sinusoid is tapered at both ends with a raised-cosine envelope over
+one quarter period (rounded down to the gradient raster). An offset
+inside the envelope enforces zero net gradient area while preserving
+zero endpoint amplitudes. Amplitude scaling, including to zero, therefore
+does not change the required rewinder areas.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>flat_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Readout flat-top duration (s), rounded to the gradient raster; the
-waveforms span it exactly.</p></li>
+<li><p><strong>flat_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Readout flat-top duration (s), rounded to the nearest gradient raster
+interval (ties to even). The waveforms span this duration.</p></li>
 <li><p><strong>cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Sinusoid periods across the flat top.</p></li>
-<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Upper bound on the sinusoid amplitude, in <strong>T/m</strong> (not Hz/m).</p></li>
+<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Upper bound on the nominal sinusoid amplitude, in <strong>T/m</strong> (not Hz/m).</p></li>
 <li><p><strong>sine_channel</strong> (<em>{&quot;x&quot;</em><em>, </em><em>&quot;y&quot;</em><em>, </em><em>&quot;z&quot;}</em><em> or </em><em>None</em><em>, </em><em>default='y'</em>) – Channel of the sine; <code class="docutils literal notranslate"><span class="pre">None</span></code> omits it.</p></li>
 <li><p><strong>cosine_channel</strong> (<em>{&quot;x&quot;</em><em>, </em><em>&quot;y&quot;</em><em>, </em><em>&quot;z&quot;}</em><em> or </em><em>None</em><em>, </em><em>default='z'</em>) – Channel of the cosine; <code class="docutils literal notranslate"><span class="pre">None</span></code> omits it.</p></li>
 <li><p><strong>delay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Start of the flat top within the block (s), normally the readout
 lobe’s rise time.</p></li>
-<li><p><strong>return_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Also return the amplitude built.</p></li>
+<li><p><strong>return_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Also return the nominal sinusoid amplitude after limit adjustment.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a><em>, </em><em>default=None</em>) – System limits.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>sine, cosine</strong> (<em>GradEvent or None</em>) – Arbitrary gradients, <code class="docutils literal notranslate"><span class="pre">None</span></code> for an omitted channel.</p></li>
-<li><p><strong>amplitude</strong> (<em>float</em>) – Amplitude built, in T/m. Only with <code class="docutils literal notranslate"><span class="pre">return_amplitude</span></code>.</p></li>
+<li><p><strong>amplitude</strong> (<em>float</em>) – Adjusted nominal sinusoid amplitude (T/m), only with <code class="docutils literal notranslate"><span class="pre">return_amplitude</span></code>.</p></li>
 </ul>
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If neither channel is given or both name the same one, if <code class="docutils literal notranslate"><span class="pre">cycles</span></code>
-    or <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> is not positive, or if the flat top holds fewer than
+    or <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> is not positive, or if the flat top contains fewer than
     <code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">*</span> <span class="pre">cycles</span></code> gradient raster periods.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code>: the amplitude built is lowered as needed to keep the played waveforms
-within <code class="docutils literal notranslate"><span class="pre">system.max_slew</span></code> and <code class="docutils literal notranslate"><span class="pre">system.max_grad</span></code>. The balancing offset can lift a
-played peak a few percent above it.</p>
+<p>The nominal sinusoid amplitude is reduced when necessary to satisfy
+<code class="docutils literal notranslate"><span class="pre">system.max_slew</span></code> and <code class="docutils literal notranslate"><span class="pre">system.max_grad</span></code> on the individual channels.
+The balancing offset can increase an actual waveform peak slightly above
+the nominal sinusoid amplitude.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
@@ -588,7 +590,7 @@ DOI 10.1002/mrm.25347.</p>
 
 <section id="examples-using-make-wave-gradients">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_wave_gradients</span></code><a class="headerlink" href="#examples-using-make-wave-gradients" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="At 7 T the RF wavelength in tissue is comparable to the head, and a single transmit mode leaves a bright centre and dark periphery. A parallel-transmit (pTx) array drives each channel with its own weight (static RF shimming) or its own waveform (dynamic pTx). This Tour shims an illustrative eight-channel array, designs a spokes pulse, and then designs two gradient shapes that the trapezoid of the course cannot: the shortest lobe that starts from a non-zero amplitude, and the wave-CAIPI corkscrew."><img alt="" src="../_images/sphx_glr_13_ptx_and_gradient_tools_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Parallel-transmit (pTx) arrays provide additional degrees of freedom for RF excitation through independent channel weights or waveforms. This Tour compares static RF shimming with circularly polarised transmission using synthetic 7 T coil maps, then designs a dynamic spokes pulse. It also examines a minimum-duration gradient with nonzero endpoint amplitude and a pair of wave-encoding gradients. An illustrative 50 mT/m, 200 T/m/s system uses 2 µs RF and ADC rasters and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_13_ptx_and_gradient_tools_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html"><span class="doc">Parallel transmit and gradient tools</span></a></p>
   <div class="sphx-glr-thumbnail-title">Parallel transmit and gradient tools</div>
 </div></div></section>

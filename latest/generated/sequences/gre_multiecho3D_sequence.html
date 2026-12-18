@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,23 +545,23 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.gre_multiecho3D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">gre_multiecho3D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.gre_multiecho3D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>RF-spoiled multi-echo 3D Cartesian gradient echo.</p>
-<p>One line per repetition, read at <code class="docutils literal notranslate"><span class="pre">n_echoes</span></code> echo times: monopolar, with a
-flyback rewinder after every echo but the last, or bipolar, with even
-echoes read backwards. Each acquisition carries its echo index as <code class="docutils literal notranslate"><span class="pre">ECO</span></code>,
-and every echo but the first <code class="docutils literal notranslate"><span class="pre">NOPRESCAN</span></code>: the receive-gain prescan
-calibrates on the first, the strongest.
-Lines are phase-encoded along y and z over a CAIPIRINHA lattice that always
-holds the centre of k-space, or a Poisson-disc draw, optionally cropped to
-an ellipse. Under
-undersampling the fully sampled calibration region, a rectangle or an
-ellipse, leads, marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>; under wave-CAIPI it is first acquired
-wave-free and marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>. Lines are played in order, each line’s
-partitions one after another.</p>
+<p>Each repetition acquires one line at <code class="docutils literal notranslate"><span class="pre">n_echoes</span></code> echo times. Monopolar
+readouts use a flyback rewinder between echoes; bipolar readouts reverse the
+polarity of every even-numbered echo. The label <code class="docutils literal notranslate"><span class="pre">ECO</span></code> identifies each
+echo. All echoes except the first are marked <code class="docutils literal notranslate"><span class="pre">NOPRESCAN</span></code>, so receive-gain
+calibration uses only the first echo, expected to have the strongest signal.</p>
+<p>Lines are phase-encoded along y and z using a CAIPIRINHA lattice containing
+the centre of k-space or a Poisson-disc sampling pattern, optionally
+restricted to an elliptical support. For undersampled acquisitions, the
+fully sampled rectangular or elliptical calibration region is acquired first
+and marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>. In wave-CAIPI acquisitions, calibration is acquired
+without wave encoding and marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>. For each line, its selected
+partitions are acquired consecutively.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout (m).</p></li>
 <li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the phase encode (m).</p></li>
 <li><p><strong>fov_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.128</em>) – Field of view along the partition encode (m). The slab excited is

@@ -27,6 +27,11 @@ followed by a Cartesian ``(line, partition)`` readout. Spoilers suppress
 unwanted coherence before the next TR. TE and TR determine T2 and longitudinal
 recovery weighting. 3D spin echo supports high-resolution structural imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Design a fully sampled 3D spin echo with the shipped function.
@@ -34,7 +39,7 @@ recovery weighting. 3D spin echo supports high-resolution structural imaging.
 - Read the order in which k-space is sampled.
 - Accelerate it along both encoded axes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 18-26
+.. GENERATED FROM PYTHON SOURCE LINES 23-31
 
 
 
@@ -43,15 +48,15 @@ recovery weighting. 3D spin echo supports high-resolution structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 32-37
 
 Fully sampled acquisition
 -------------------------
 
-Every ``(line, partition)`` view inside the ellipse inscribed in the
-phase-encode plane is acquired.
+The design acquires every ``(line, partition)`` view within the elliptical
+sampling region of the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-40
+.. GENERATED FROM PYTHON SOURCE LINES 37-59
 
 .. code-block:: Python
 
@@ -59,7 +64,21 @@ phase-encode plane is acquired.
     import pypulseqpp as pp
     from pypulseqpp.sequences import se3D_sequence
 
-    baseline = se3D_sequence(n_x=160, n_y=160, n_z=32, te=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = se3D_sequence(system, n_x=160, n_y=160, n_z=32, te=None, tr=None, n_dummy=0)
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
 
@@ -71,17 +90,17 @@ phase-encode plane is acquired.
 
  .. code-block:: none
 
-    31960 blocks, 48.74 s
+    31960 blocks, 44.31 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-43
+.. GENERATED FROM PYTHON SOURCE LINES 60-62
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-46
+.. GENERATED FROM PYTHON SOURCE LINES 62-65
 
 .. code-block:: Python
 
@@ -100,14 +119,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-51
+.. GENERATED FROM PYTHON SOURCE LINES 66-70
 
 Sampling order
 --------------
 
 Colour encodes acquisition order in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-54
+.. GENERATED FROM PYTHON SOURCE LINES 70-73
 
 .. code-block:: Python
 
@@ -126,7 +145,7 @@ Colour encodes acquisition order in the phase-encode plane.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-61
+.. GENERATED FROM PYTHON SOURCE LINES 74-80
 
 Acceleration on both encoded axes
 ---------------------------------
@@ -135,13 +154,13 @@ Subsampling lines and partitions by two each reduces the number of
 repetitions approximately fourfold outside the calibration region. Each
 acquired view has the prescribed echo time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-75
+.. GENERATED FROM PYTHON SOURCE LINES 80-94
 
 .. code-block:: Python
 
 
     alternative = se3D_sequence(
-        n_x=160, n_y=160, n_z=32, ry=2, rz=2, te=None, tr=None, n_dummy=0
+        system, n_x=160, n_y=160, n_z=32, ry=2, rz=2, te=None, tr=None, n_dummy=0
     )
 
 
@@ -154,13 +173,13 @@ acquired view has the prescribed echo time.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                31960         48.74          3995
-    2 x 2               10232         15.60          1279
+    full                31960         44.31          3995
+    2 x 2               10232         14.19          1279
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-78
+.. GENERATED FROM PYTHON SOURCE LINES 95-97
 
 .. code-block:: Python
 
@@ -181,7 +200,7 @@ acquired view has the prescribed echo time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.574 seconds)
+   **Total running time of the script:** (0 minutes 15.094 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se3D_sequence.py:

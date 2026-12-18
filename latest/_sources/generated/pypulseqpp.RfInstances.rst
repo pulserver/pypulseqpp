@@ -11,14 +11,5 @@
 
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~RfInstances.definitions
-   ~RfInstances.definition
-   ~RfInstances.amplitude
 
 

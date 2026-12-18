@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -537,8 +537,8 @@ density factor. The closed trajectory requires no separate rephaser.</p>
 field of view by default.</p></li>
 <li><p><strong>target</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a><em>, </em><em>default=None</em>) – Complex desired profile on the <code class="docutils literal notranslate"><span class="pre">(matrix,</span> <span class="pre">matrix)</span></code> grid, instead of a
 disc.</p></li>
-<li><p><strong>n_interleaves</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Spiral arms; default covers excitation k-space at the Nyquist spacing.</p></li>
-<li><p><strong>axes</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=</em><em>(</em><em>'x'</em><em>, </em><em>'y'</em><em>)</em>) – The two gradient channels the trajectory runs on.</p></li>
+<li><p><strong>n_interleaves</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Number of interleaves; the default provides Nyquist excitation k-space coverage.</p></li>
+<li><p><strong>axes</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=</em><em>(</em><em>'x'</em><em>, </em><em>'y'</em><em>)</em>) – Two gradient channels defining the excitation plane.</p></li>
 <li><p><strong>b1_maps</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – Complex relative B1+ per channel, <code class="docutils literal notranslate"><span class="pre">(num_channels,</span> <span class="pre">matrix,</span> <span class="pre">matrix)</span></code>; given, a
 pTx pulse is designed.</p></li>
 <li><p><strong>off_resonance</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – Off-resonance map, <code class="docutils literal notranslate"><span class="pre">(matrix,</span> <span class="pre">matrix)</span></code>, in Hz, for the spatial-domain
@@ -569,12 +569,13 @@ spiral trajectory.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">n_interleaves</span></code>: fewer arms shorten the pulse and reduce the alias-free excitation
-field of view.</p>
-<p><code class="docutils literal notranslate"><span class="pre">b1_maps</span></code>: the pulse is designed in the spatial domain against the maps (Grissom
-et al., Magn Reson Med 56:620, 2006) and returned with one waveform per channel,
-whose small-tip flip is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> times the target; a single channel gives a
-pulse tailored to that channel’s B1.</p>
+<p>Reducing <code class="docutils literal notranslate"><span class="pre">n_interleaves</span></code> shortens the pulse and reduces the alias-free
+excitation field of view.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code>, the spatial-domain RF optimization uses the supplied
+transmit maps (Grissom et al., Magn Reson Med 56:620, 2006) to fit a
+small-tip excitation of <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> times the target, returning one
+waveform per channel. A single map yields a single-channel pulse
+adapted to its B1 distribution.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

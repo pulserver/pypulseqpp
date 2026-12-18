@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,17 +524,15 @@
 <dt class="sig sig-object py" id="pypulseqpp.io.write">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.io.</span></span><span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/io.html#write"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.io.write" title="Link to this definition">#</a></dt>
 <dd><p>Write a sequence, or a chain of sequences, as Pulseq files.</p>
-<p>One sequence is written at <code class="docutils literal notranslate"><span class="pre">file_path</span></code>. A chain is a list of sequences
-played in order, prescans first and the main sequence last, as a sequence
-function returns it: the first is written at <code class="docutils literal notranslate"><span class="pre">file_path</span></code> and each later
-one beside it as <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;.seq</span></code>, where <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;</span></code> is the sequence’s
-<code class="docutils literal notranslate"><span class="pre">Name</span></code> definition, or its position in the chain, counted from 0 at the
-first, when it has none. A later file whose name an earlier file has taken
-is written as <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq</span></code>, so every sequence has a
-file of its own. Each file but the last records the next file’s name as
-its <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> definition, so an interpreter plays the chain as one
-scan while every file stays one repeating unit. The definition is recorded
-in the file and not on the sequence.</p>
+<p>A single sequence is written at <code class="docutils literal notranslate"><span class="pre">file_path</span></code>. For a sequence chain in execution
+order (prescans first, main sequence last), the first file uses <code class="docutils literal notranslate"><span class="pre">file_path</span></code> and
+subsequent files are written in the same directory as <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;.seq</span></code>. The
+name is taken from each sequence’s <code class="docutils literal notranslate"><span class="pre">Name</span></code> definition, or its zero-based position
+in the chain if that definition is absent. If the name is already in use,
+<code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq</span></code> is used instead. Every file except the last
+contains a <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> definition naming the next file. An interpreter can
+execute the chain as one scan while each file remains a separate repeating unit.
+This definition is stored in the file without modifying the input sequence.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -558,7 +556,7 @@ recording <code class="docutils literal notranslate"><span class="pre">TotalDura
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="pypulseqpp.io.read.html#pypulseqpp.io.read" title="pypulseqpp.io.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a></dt><dd><p>The other direction.</p>
+<dt><a class="reference internal" href="pypulseqpp.io.read.html#pypulseqpp.io.read" title="pypulseqpp.io.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a></dt><dd><p>Read a Pulseq sequence file.</p>
 </dd>
 <dt><a class="reference internal" href="pypulseqpp.io.read_chain.html#pypulseqpp.io.read_chain" title="pypulseqpp.io.read_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_chain</span></code></a></dt><dd><p>Read the files of a chain in play order.</p>
 </dd>
@@ -588,10 +586,10 @@ recording <code class="docutils literal notranslate"><span class="pre">TotalDura
 
 <section id="examples-using-write">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">write</span></code><a class="headerlink" href="#examples-using-write" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a></p>
   <div class="sphx-glr-thumbnail-title">8. Sequence functions</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="An EPI readout switches its gradient at a few hundred hertz to a few kilohertz, where the gradient coil has mechanical resonances and where its sound is loudest. A shipped sequence is also often more than one file: a calibration or noise scan played before the main scan. This Tour checks a 2D EPI against a forbidden gradient band and an acoustic response, moves the switching frequency out of the band through the receiver bandwidth, and writes and reads the EPI&#x27;s chain of files."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="EPI gradient switching can excite mechanical resonances in a gradient coil and generate acoustic noise. This Tour compares gradient spectra at two receiver bandwidths against an illustrative forbidden frequency band, and estimates sound pressure level using a synthetic acoustic transfer function. It also writes and reads the chain of sequences returned by the EPI sequence function. The illustrative system uses 50 mT/m and 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, with no RF/ADC dead times or RF ringdown. The example is not a scanner-specific safety assessment."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html"><span class="doc">Acoustic checks and chains of sequences</span></a></p>
   <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
 </div></div></section>

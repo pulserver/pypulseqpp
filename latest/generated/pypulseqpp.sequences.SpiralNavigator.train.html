@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,10 +523,10 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.SpiralNavigator.train">
 <span class="sig-prename descclassname"><span class="pre">SpiralNavigator.</span></span><span class="sig-name descname"><span class="pre">train</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/navigator.html#SpiralNavigator.train"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.SpiralNavigator.train" title="Link to this definition">#</a></dt>
 <dd><p>Return the blocks of <code class="docutils literal notranslate"><span class="pre">count</span></code> navigators played back to back, then <code class="docutils literal notranslate"><span class="pre">rest</span></code> s of silence.</p>
-<p>The silence lengthens the delay that clears <code class="docutils literal notranslate"><span class="pre">NAV</span></code> after the last
-navigator, so the navigators end on one pure delay rather than on two
-in a row, which a playout that cuts its segments where <code class="docutils literal notranslate"><span class="pre">NAV</span></code> changes
-waits through as one.</p>
+<p>The quiet interval extends the delay that clears <code class="docutils literal notranslate"><span class="pre">NAV</span></code> after the final
+navigator. This produces a single delay block instead of two consecutive delays,
+so an interpreter that segments sequences at changes in <code class="docutils literal notranslate"><span class="pre">NAV</span></code> executes the
+interval as one delay.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

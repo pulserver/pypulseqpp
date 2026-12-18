@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -536,8 +536,8 @@
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>is_ok</strong> (<em>bool</em>) – True when the largest per-axis slew rate does not exceed <code class="docutils literal notranslate"><span class="pre">max_slew</span></code>.
 Always True when <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> is not positive.</p></li>
-<li><p><strong>report</strong> (<em>SimpleNamespace</em>) – <code class="docutils literal notranslate"><span class="pre">limit</span></code>; the <code class="docutils literal notranslate"><span class="pre">per_axis</span></code> and <code class="docutils literal notranslate"><span class="pre">vector</span></code> slew-rate peaks in Hz/m/s; and
-<code class="docutils literal notranslate"><span class="pre">axes</span></code>, the peak of each of x, y and z on its own.</p></li>
+<li><p><strong>report</strong> (<em>SimpleNamespace</em>) – <code class="docutils literal notranslate"><span class="pre">limit</span></code>, maximum per-axis and vector peaks (<code class="docutils literal notranslate"><span class="pre">per_axis</span></code>, <code class="docutils literal notranslate"><span class="pre">vector</span></code>),
+and separate x, y and z peaks (<code class="docutils literal notranslate"><span class="pre">axes</span></code>), all in Hz/m/s.</p></li>
 </ul>
 </p>
 </dd>
@@ -568,7 +568,7 @@ transitions between blocks.</p>
 
 <section id="examples-using-check-max-slew">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">check_max_slew</span></code><a class="headerlink" href="#examples-using-check-max-slew" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A sequence that passes check_timing is one the scanner can play, block by block. Whether it should is a question about the whole scan: does any gradient exceed the amplitude or slew-rate limit once it is rotated, does the switching stimulate peripheral nerves, does the gradient waveform drive the coil at one of its mechanical resonances, how much RF power does the subject absorb. pypulseqpp computes each of these from the sequence, and this lesson runs them on your MPRAGE."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Timing checks establish whether event timing satisfies the configured rasters and dead times. They do not determine the acceptability of a sequence on a scanner. The full sequence also requires gradient amplitude, slew-rate and continuity checks, peripheral nerve stimulation estimates, mechanical-resonance checks and SAR estimates. The lesson applies these checks to the radial MPRAGE. A passing check does not establish that a sequence is safe to run on a scanner or on a subject. The PNS, mechanical-resonance and SAR models used here are synthetic demonstrations. Scanner-specific checks and hardware monitoring are separate."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html"><span class="doc">7. Hardware and safety checks</span></a></p>
   <div class="sphx-glr-thumbnail-title">7. Hardware and safety checks</div>
 </div></div></section>

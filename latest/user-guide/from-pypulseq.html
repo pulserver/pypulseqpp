@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -521,7 +521,8 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="pypulseq-compatibility">
 <h1>PyPulseq compatibility<a class="headerlink" href="#pypulseq-compatibility" title="Link to this heading">#</a></h1>
-<p>A PyPulseq script runs after its import changes:</p>
+<p>To use pypulseqpp in an existing PyPulseq script, replace the PyPulseq import.
+The compatible subset of the PyPulseq API requires no other changes:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>  <span class="c1"># in place of: import pypulseq as pp</span>
 </pre></div>
 </div>
@@ -530,7 +531,7 @@
 <p>The event factories (<code class="docutils literal notranslate"><span class="pre">make_sinc_pulse</span></code>, <code class="docutils literal notranslate"><span class="pre">make_trapezoid</span></code>, <code class="docutils literal notranslate"><span class="pre">make_adc</span></code>,
 <code class="docutils literal notranslate"><span class="pre">make_delay</span></code>, <code class="docutils literal notranslate"><span class="pre">make_label</span></code>), <code class="docutils literal notranslate"><span class="pre">calc_duration</span></code>, <code class="docutils literal notranslate"><span class="pre">Opts</span></code> and the <code class="docutils literal notranslate"><span class="pre">Sequence</span></code> methods
 (<code class="docutils literal notranslate"><span class="pre">add_block</span></code>, <code class="docutils literal notranslate"><span class="pre">check_timing</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code>, <code class="docutils literal notranslate"><span class="pre">calculate_kspace</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code>,
-<code class="docutils literal notranslate"><span class="pre">write</span></code>, <code class="docutils literal notranslate"><span class="pre">read</span></code>) keep PyPulseq’s signatures and units. The
+<code class="docutils literal notranslate"><span class="pre">write</span></code>, <code class="docutils literal notranslate"><span class="pre">read</span></code>) preserve PyPulseq’s signatures and units. The
 <a class="reference internal" href="../api/index.html"><span class="doc">API reference</span></a> lists what is implemented.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -540,10 +541,10 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Default rasters</p></td>
-<td><p>20 µs for gradients and blocks, 2 µs for RF and ADC; importing pypulseqpp makes them PyPulseq’s defaults too. A script that relies on PyPulseq’s rasters sets them in <code class="docutils literal notranslate"><span class="pre">Opts</span></code>.</p></td>
+<td><p>20 µs for gradients and blocks; 2 µs for RF and ADC. Importing pypulseqpp also changes the defaults in PyPulseq. Set the raster periods explicitly in <code class="docutils literal notranslate"><span class="pre">Opts</span></code> if a script requires different values.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Event objects</p></td>
-<td><p>Compiled events with the PyPulseq field names; PyPulseq functions receive them converted and return converted events.</p></td>
+<td><p>Events are compiled objects with PyPulseq field names. The interoperability wrappers convert them to PyPulseq event namespaces before calling upstream functions and convert the returned events back.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">add_ramps</span></code>, <code class="docutils literal notranslate"><span class="pre">add_custom_label</span></code></p></td>
 <td><p>Not implemented; use <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> and <code class="docutils literal notranslate"><span class="pre">make_label</span></code>.</p></td>
@@ -554,7 +555,7 @@
 </tbody>
 </table>
 </div>
-<p>Turning a script into a sequence function is lesson 8 of the Course,
+<p>To convert an existing script into a sequence function, follow lesson 8 of the Course,
 <a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a>.</p>
 </section>
 </section>

@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,10 +522,10 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="timing-and-rasterization">
 <h1>Timing and rasterization<a class="headerlink" href="#timing-and-rasterization" title="Link to this heading">#</a></h1>
-<p>ADC dwell times and acquisition durations compatible with both the ADC and the
-gradient raster, and the quantization of a time to a raster. Times are in s.
+<p>ADC dwell-time selection with ADC and gradient raster constraints, and
+time quantisation to a specified raster. Times are in s.
 Receiver bandwidth is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> in Hz; bandwidth per pixel is
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(num_samples</span> <span class="pre">*</span> <span class="pre">dwell)</span></code>. <a class="reference internal" href="../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(num_samples</span> <span class="pre">*</span> <span class="pre">dwell)</span></code>. <a class="reference internal" href="../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a>
 describes the four rasters and the coupling between the ADC and gradient
 rasters.</p>
 <section id="adc-timing">
@@ -547,7 +547,7 @@ rasters.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_adc_timing</span></code></a></p></td>
 <td><p>Samples, target dwell or receiver bandwidth, gradient and ADC rasters</p></td>
 <td><p>Dwell (s); acquisition duration (s)</p></td>
-<td><p>Dwell on the ADC raster, from a dwell or a receiver bandwidth; duration on the gradient raster.</p></td>
+<td><p>Search for a common-raster duration given a target dwell or bandwidth. If the bounded search fails, the duration may be off the gradient raster.</p></td>
 </tr>
 </tbody>
 </table>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,19 +522,19 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_half_passages">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_half_passages</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_rf_pulses.html#make_half_passages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_half_passages" title="Link to this definition">#</a></dt>
-<dd><p>Make a pair of adiabatic half passages, tipping magnetisation into the transverse plane and back.</p>
-<p><code class="docutils literal notranslate"><span class="pre">down</span></code> is the first half of a full adiabatic sweep (far off-resonance to
-on-resonance), taking <code class="docutils literal notranslate"><span class="pre">+z</span></code> to the transverse plane independently of B1
-above the adiabatic threshold. <code class="docutils literal notranslate"><span class="pre">up</span></code> is <code class="docutils literal notranslate"><span class="pre">down</span></code> time-reversed and
-conjugated, which returns the magnetisation to <code class="docutils literal notranslate"><span class="pre">+z</span></code>. Both play at their
-designed amplitude.</p>
+<dd><p>Construct a pair of adiabatic half-passage RF pulses.</p>
+<p><code class="docutils literal notranslate"><span class="pre">down</span></code> contains the first half of an adiabatic sweep, from far
+off-resonance to resonance, to rotate longitudinal magnetisation along
+<code class="docutils literal notranslate"><span class="pre">+z</span></code> into the transverse plane above the B1-dependent adiabatic threshold.
+<code class="docutils literal notranslate"><span class="pre">up</span></code> is its time-reversed complex conjugate, for the inverse rotation
+to <code class="docutils literal notranslate"><span class="pre">+z</span></code>. Neither waveform is area-normalized.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Duration of each half passage, in s.</p></li>
 <li><p><strong>adiabaticity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=8</em>) – Sweep-rate margin over the adiabatic condition.</p></li>
 <li><p><strong>dwell</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1e-05</em>) – RF raster, in s.</p></li>
-<li><p><strong>pulse_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='hypsec'</em>) – Sweep family, as <a class="reference internal" href="pypulseqpp.make_adiabatic_pulse.html#pypulseqpp.make_adiabatic_pulse" title="pypulseqpp.make_adiabatic_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_adiabatic_pulse()</span></code></a> names them.</p></li>
+<li><p><strong>pulse_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='hypsec'</em>) – Adiabatic sweep family; see <a class="reference internal" href="pypulseqpp.make_adiabatic_pulse.html#pypulseqpp.make_adiabatic_pulse" title="pypulseqpp.make_adiabatic_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_adiabatic_pulse()</span></code></a>.</p></li>
 <li><p><strong>beta</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code> envelope parameter of the full sweep (1/s); 800 by
 default.</p></li>
 <li><p><strong>mu</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.9</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;hypsec&quot;</span></code> sweep amplitude, in units of <code class="docutils literal notranslate"><span class="pre">beta</span></code>.</p></li>
@@ -550,8 +550,8 @@ default.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code>: the default is twice an inversion’s, because a half passage has
-only half a sweep to converge in.</p>
+<p>The default adiabaticity parameter is twice that of an inversion,
+because the half passage traverses only half of the full sweep.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

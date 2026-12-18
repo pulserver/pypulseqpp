@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -444,7 +444,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.plot._rf</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""RF pulse envelope beside the magnetisation profile it produces."""</span>
+<span></span><span class="sd">"""RF pulse envelopes and simulated magnetisation profiles."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -677,7 +677,7 @@
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">plot_now</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Draw an RF pulse's ``|B1|`` envelope beside the profile it produces.</span>
+<span class="w">    </span><span class="sd">"""Plot an RF pulse's ``|B1|`` envelope and simulated magnetisation profile.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -685,8 +685,8 @@
 <span class="sd">        Source of the pulse. For a sequence, only the pulse's own block is</span>
 <span class="sd">        simulated unless a range is given; a module is simulated in full.</span>
 <span class="sd">    pulse : RF event or str, default=None</span>
-<span class="sd">        Which pulse of ``source``: an event, or the ``use`` it is tagged with</span>
-<span class="sd">        (``"refocusing"`` finds a spin echo's refocusing pulse).</span>
+<span class="sd">        RF event or its Pulseq ``use`` tag (e.g. ``"refocusing"`` for a refocusing</span>
+<span class="sd">        pulse).</span>
 <span class="sd">    time_range, block_range : sequence, default=None</span>
 <span class="sd">        Range to simulate over, for a sequence source: two times (s), or the</span>
 <span class="sd">        first and last block (1-based, inclusive). At most one.</span>
@@ -699,13 +699,13 @@
 <span class="sd">        Limits of the first and second axis of ``plane``: a half-width about zero or a</span>
 <span class="sd">        ``(low, high)`` pair, in mm for a position and Hz for off-resonance.</span>
 <span class="sd">    samples : int, default=401</span>
-<span class="sd">        Points per axis; a plane caps at 91 a side.</span>
+<span class="sd">        Number of samples per axis, limited to 91 per axis for a plane.</span>
 <span class="sd">    dt : float, default=8e-06</span>
 <span class="sd">        Integration step (s) where the window is integrated rather than the</span>
 <span class="sd">        pulse alone.</span>
 <span class="sd">    whole : bool, default=False</span>
-<span class="sd">        Integrate everything in the window -- every pulse, gradient and the precession</span>
-<span class="sd">        between them -- rather than the pulse alone.</span>
+<span class="sd">        Simulate the complete selected time window, including all RF pulses, gradients</span>
+<span class="sd">        and free precession, instead of only the selected pulse.</span>
 <span class="sd">    title : str, default=None</span>
 <span class="sd">        Figure title.</span>
 <span class="sd">    plot_now : bool, default=True</span>
@@ -728,15 +728,15 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    A single pulse against one axis is :func:`pypulseqpp.sim_rf`, which</span>
-<span class="sd">    ignores the gradient: a position axis is its frequency axis over the</span>
-<span class="sd">    selection gradient at the pulse centre. Everything else integrates</span>
-<span class="sd">    :func:`pypulseqpp.sim_bloch` over the window without relaxation.</span>
+<span class="sd">    For a single RF pulse and one profile axis, :func:`pypulseqpp.sim_rf` computes the</span>
+<span class="sd">    off-resonance response without gradients. A position axis is obtained by dividing</span>
+<span class="sd">    the frequency axis by the selection gradient amplitude at the RF pulse centre. Other</span>
+<span class="sd">    configurations use :func:`pypulseqpp.sim_bloch` to simulate the selected window</span>
+<span class="sd">    without relaxation.</span>
 
 <span class="sd">    ``pulse``: the first pulse by default.</span>
 
-<span class="sd">    ``plane``: when ``None``, the axis the pulse is selective along, or ``f`` without a</span>
-<span class="sd">    gradient.</span>
+<span class="sd">    ``plane``: when ``None``, the selection axis for a spatially selective pulse, otherwise ``f``.</span>
 
 <span class="sd">    ``extent``: derived from the pulse when ``None``.</span>
 

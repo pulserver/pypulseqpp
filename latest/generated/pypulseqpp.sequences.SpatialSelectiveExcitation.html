@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.rf"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz_reph"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.gz_reph</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.selection_amplitude"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.selection_amplitude</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.slice_thickness"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.slice_thickness</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.pulse_duration"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.pulse_duration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.stopband_edge"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.stopband_edge</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-spatialselectiveexcitation">Examples using <code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a></li>
 </ul>
             </nav>
@@ -525,9 +534,10 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">SpatialSelectiveExcitation</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_excitation/selective.html#SpatialSelectiveExcitation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences._excitation._base.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a></p>
 <p>SLR excitation with a selection gradient and optional rephasing.</p>
-<p>A slice plays <code class="docutils literal notranslate"><span class="pre">gz</span></code> and <code class="docutils literal notranslate"><span class="pre">gz_reph</span></code> in two blocks. With <code class="docutils literal notranslate"><span class="pre">is_slab=True</span></code>
-the rephaser is merged into <code class="docutils literal notranslate"><span class="pre">gz</span></code> in one block. <code class="docutils literal notranslate"><span class="pre">rephase=False</span></code> omits
-it, for a readout that includes the rephaser’s moment.</p>
+<p>For slice selection, <code class="docutils literal notranslate"><span class="pre">gz</span></code> and <code class="docutils literal notranslate"><span class="pre">gz_reph</span></code> occupy separate blocks. With
+<code class="docutils literal notranslate"><span class="pre">is_slab=True</span></code>, the selection and rephasing lobes are merged into one gradient
+event. Set <code class="docutils literal notranslate"><span class="pre">rephase=False</span></code> when the readout module includes the rephasing gradient
+moment.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -535,8 +545,8 @@ it, for a readout that includes the rephaser’s moment.</p>
 <li><p><strong>flip_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Flip angle (degrees).</p></li>
 <li><p><strong>thickness_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Slice or slab thickness (m), set by the selection gradient plateau
 against the pulse’s measured bandwidth.</p></li>
-<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.003</em>) – Pulse duration (s); lengthened, flip angle and time-bandwidth product
-held, when the pulse would peak above the derated <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>.</p></li>
+<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.003</em>) – Pulse duration (s); increased at fixed flip angle and time-bandwidth product
+when required by the derated <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>.</p></li>
 <li><p><strong>is_slab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Merge the rephaser into the selection gradient.</p></li>
 <li><p><strong>rephase</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Include the slice rephaser.</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Time-bandwidth product; a higher value gives a squarer profile and a
@@ -548,21 +558,90 @@ longer pulse at the same bandwidth.</p></li>
 <li><p><strong>stopband_ripple</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.01</em>) – Ripple allowed in each band of the slice profile.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – The pulse. Its <code class="docutils literal notranslate"><span class="pre">delay</span></code> already places it on the gradient’s flat top.</p></li>
-<li><p><strong>gz</strong> (<em>TrapEvent or GradEvent</em>) – The selection gradient; under <code class="docutils literal notranslate"><span class="pre">is_slab</span></code> the rephaser is part of it.</p></li>
-<li><p><strong>gz_reph</strong> (<em>TrapEvent</em>) – The rephaser. Only when not <code class="docutils literal notranslate"><span class="pre">is_slab</span></code> and <code class="docutils literal notranslate"><span class="pre">rephase</span></code>.</p></li>
-<li><p><strong>selection_amplitude</strong> (<em>float</em>) – Plateau amplitude of the selection lobe (Hz/m), which a slice offset
-is converted against: <code class="docutils literal notranslate"><span class="pre">freq_offset</span> <span class="pre">=</span> <span class="pre">selection_amplitude</span> <span class="pre">*</span> <span class="pre">position</span></code>.</p></li>
-<li><p><strong>slice_thickness</strong> (<em>float</em>) – The thickness selected (m), the pulse’s measured bandwidth over
-<code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code>: <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code> to rounding.</p></li>
-<li><p><strong>pulse_duration</strong> (<em>float</em>) – Duration the pulse is designed at (s): <code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, or longer where
-<code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code> requires.</p></li>
-<li><p><strong>stopband_edge</strong> (<em>float</em>) – Where the profile reaches its stopband, as a multiple of the selected
-half-width: tissue beyond <code class="docutils literal notranslate"><span class="pre">stopband_edge</span> <span class="pre">*</span> <span class="pre">slice_thickness</span></code> is not excited.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.rf">
+<span class="sig-name descname"><span class="pre">rf</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.rf" title="Link to this definition">#</a></dt>
+<dd><p>The pulse. Its <code class="docutils literal notranslate"><span class="pre">delay</span></code> already places it on the gradient’s flat top.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.gz">
+<span class="sig-name descname"><span class="pre">gz</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz" title="Link to this definition">#</a></dt>
+<dd><p>The selection gradient; under <code class="docutils literal notranslate"><span class="pre">is_slab</span></code> the rephaser is part of it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent or GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.gz_reph">
+<span class="sig-name descname"><span class="pre">gz_reph</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz_reph" title="Link to this definition">#</a></dt>
+<dd><p>The rephaser. Only when not <code class="docutils literal notranslate"><span class="pre">is_slab</span></code> and <code class="docutils literal notranslate"><span class="pre">rephase</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.selection_amplitude">
+<span class="sig-name descname"><span class="pre">selection_amplitude</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.selection_amplitude" title="Link to this definition">#</a></dt>
+<dd><p>Selection-gradient plateau amplitude (Hz/m). Slice displacement is converted to
+frequency as <code class="docutils literal notranslate"><span class="pre">freq_offset</span> <span class="pre">=</span> <span class="pre">selection_amplitude</span> <span class="pre">*</span> <span class="pre">position</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.slice_thickness">
+<span class="sig-name descname"><span class="pre">slice_thickness</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.slice_thickness" title="Link to this definition">#</a></dt>
+<dd><p>The thickness selected (m), the pulse’s measured bandwidth over
+<code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code>: <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code> to rounding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.pulse_duration">
+<span class="sig-name descname"><span class="pre">pulse_duration</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.pulse_duration" title="Link to this definition">#</a></dt>
+<dd><p>Achieved pulse duration (s), increased from <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> if required by
+<code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.SpatialSelectiveExcitation.stopband_edge">
+<span class="sig-name descname"><span class="pre">stopband_edge</span></span><a class="headerlink" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.stopband_edge" title="Link to this definition">#</a></dt>
+<dd><p>Where the profile reaches its stopband, as a multiple of the selected
+half-width: tissue beyond <code class="docutils literal notranslate"><span class="pre">stopband_edge</span> <span class="pre">*</span> <span class="pre">slice_thickness</span></code> is not excited.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">thickness_m</span></code> or <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is not positive, or <code class="docutils literal notranslate"><span class="pre">axis</span></code> is
     not a gradient channel.</p>
@@ -615,11 +694,11 @@ RF event and selection gradient:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.SpatialSelectiveExcitation.blocks.html#pypulseqpp.sequences.SpatialSelectiveExcitation.blocks" title="pypulseqpp.sequences.SpatialSelectiveExcitation.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.SpatialSelectiveExcitation.duration.html#pypulseqpp.sequences.SpatialSelectiveExcitation.duration" title="pypulseqpp.sequences.SpatialSelectiveExcitation.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -632,31 +711,31 @@ RF event and selection gradient:</p>
 </div>
 <section id="examples-using-spatialselectiveexcitation">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code><a class="headerlink" href="#examples-using-spatialselectiveexcitation" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course progresses from a 2D Cartesian gradient echo to a 3D radial MPRAGE. Each lesson develops part of a complete sequence from /sequences, beginning with gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the balanced spoke, the partition encoding. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours."><img alt="" src="../_images/sphx_glr_09_sequence_modules_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="The inversion preparation, slab-selective excitation, radial readout and partition encoding of lesson 8 are reusable components. A sequence module designs its RF and gradient events from physical parameters and provides the corresponding block layout and timing reference."><img alt="" src="../_images/sphx_glr_09_sequence_modules_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/09_sequence_modules.html"><span class="doc">9. Sequence modules</span></a></p>
   <div class="sphx-glr-thumbnail-title">9. Sequence modules</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Extend the sequence-module interface with a T2 preparation: RF pulses transfer longitudinal magnetisation into the transverse plane, refocus it during a prescribed echo time and restore the T2-weighted magnetisation along z."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/10_custom_sequence_module.html"><span class="doc">10. Custom sequence module</span></a></p>
   <div class="sphx-glr-thumbnail-title">10. Custom sequence module</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A slice-selective pulse is played together with a selection gradient, so that only the spins within a slab of the chosen thickness are on resonance. Three numbers specify it: the flip angle, the slice thickness and the time-bandwidth product. This Tour designs excitations with the excitation module, simulates their slice profiles, and measures how the time-bandwidth product and the duration affect the profile, the selection gradient and the peak B_1, and which combinations the gradient system admits."><img alt="" src="../_images/sphx_glr_02_slice_selective_excitation_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Slice-selective excitation combines a frequency-selective RF pulse with a slice-selection gradient. At a fixed slice thickness, the time-bandwidth product (TBW) and RF duration determine the required gradient amplitude. The Tour compares simulated slice profiles and the corresponding gradient and peak RF amplitudes."><img alt="" src="../_images/sphx_glr_02_slice_selective_excitation_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/02_slice_selective_excitation.html"><span class="doc">Slice-selective excitation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Slice-selective excitation</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and this Tour uses the module only for the arms it designs."><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="The amplitude and slew-rate limits of a gradient system constrain the duration of a spiral interleaf. Receiver bandwidth imposes an additional amplitude constraint: at dwell time \Delta t (s), the maximum k-space sample spacing for an isotropic FOV (m) is 1/\mathrm{FOV} (1/m). With gyromagnetic ratio \gamma (Hz/T), the corresponding gradient amplitude limit (T/m) is"><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/06_spiral.html"><span class="doc">Spiral readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Spiral readout</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. This Tour writes a Cartesian readout module that samples through the ramps, compares its duration with the flat-top design at the same resolution, and measures the sample spacing along the line from the k-space analysis."><img alt="" src="../_images/sphx_glr_07_ramp_sampled_readout_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sampling during the rising and falling ramps of a Cartesian readout reduces the plateau duration needed to cover a given k-space extent. At constant ADC dwell, however, the sampling locations no longer form a uniform grid. This Tour implements ramp sampling in a custom Cartesian readout module, compares gradient lobe durations with flat-top sampling and measures the spacing and extent of the ADC locations."><img alt="" src="../_images/sphx_glr_07_ramp_sampled_readout_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/07_ramp_sampled_readout.html"><span class="doc">Ramp-sampled readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Ramp-sampled readout</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A radial spoke samples the centre of k-space far more densely than the periphery: at radius k, adjacent spokes of an N-interleaf set are 2\pi k / N apart, which exceeds the Nyquist spacing 1/\mathrm{FOV} beyond a transition radius"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The shipped excitation modules design linear-phase SLR pulses, whose energy is symmetric about the middle of the pulse. A minimum-phase design concentrates RF energy near the end of the waveform, so that at a fixed duration and time-bandwidth product the interval from the pulse to the echo is shorter. The peak B_1 is larger, and the phase of the slice profile is not linear."><img alt="" src="../_images/sphx_glr_09_minimum_phase_excitation_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Linear-phase slice-selective SLR pulses have symmetric RF energy deposition in time. A minimum-phase design concentrates RF energy towards the end of the waveform and has a nonlinear phase response. The effective RF centre is therefore chosen near the end of the pulse to shorten the subsequent echo time."><img alt="" src="../_images/sphx_glr_09_minimum_phase_excitation_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/09_minimum_phase_excitation.html"><span class="doc">Minimum-phase excitation</span></a></p>
   <div class="sphx-glr-thumbnail-title">Minimum-phase excitation</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This Tour compares the simulated magnetisation profiles of single-slice, simultaneous multi-slice and spectral-spatial excitation pulses, fat-selective saturation and inversion preparations, and an off-resonant magnetisation-transfer pulse. The comparison includes integrated RF power and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a></p>
   <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
 </div></div></section>
@@ -691,7 +770,16 @@ RF event and selection gradient:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.rf"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.gz_reph"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.gz_reph</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.selection_amplitude"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.selection_amplitude</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.slice_thickness"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.slice_thickness</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.pulse_duration"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.pulse_duration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.SpatialSelectiveExcitation.stopband_edge"><code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation.stopband_edge</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-spatialselectiveexcitation">Examples using <code class="docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a></li>
 </ul>
   </nav></div>

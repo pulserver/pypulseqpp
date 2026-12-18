@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -705,17 +705,17 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">NonCartesianGradient</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Base interleaf of a non-Cartesian trajectory, independent of its acquisition schedule.</span>
 
-<span class="sd">    A prewinder moves k-space from k = 0, at zero gradient amplitude, to the</span>
-<span class="sd">    start of the readout; a rewinder returns it from the end of the readout to</span>
-<span class="sd">    k = 0 at zero amplitude. Both play in blocks of their own, so ``duration``</span>
-<span class="sd">    is the longest prewinder plus ``read_duration`` plus the longest rewinder</span>
-<span class="sd">    (s). The subclasses design an interleaf; this class wraps events designed</span>
-<span class="sd">    elsewhere.</span>
+<span class="sd">    Prewinding gradients connect the k-space origin at zero gradient amplitude to the</span>
+<span class="sd">    start of the readout. Rewinding gradients return the trajectory to k = 0 at zero</span>
+<span class="sd">    gradient amplitude. The prewinder and rewinder occupy separate blocks, so</span>
+<span class="sd">    ``duration`` is the sum of the maximum prewinder duration, ``read_duration`` and</span>
+<span class="sd">    maximum rewinder duration (s). This base class wraps predesigned events; subclasses</span>
+<span class="sd">    design the interleaf.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system : pypulseqpp.Opts</span>
-<span class="sd">        System limits the events were designed under.</span>
+<span class="sd">        System limits used to design the events.</span>
 <span class="sd">    gradients : sequence of GradEvent</span>
 <span class="sd">        The readout waveform, one event per channel it drives.</span>
 <span class="sd">    adc : AdcEvent</span>
@@ -893,11 +893,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">rotated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">angle</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonCartesianGradient</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return this interleaf rotated in its own plane, with unchanged timing.</span>
 
-<span class="sd">        The readout waveforms and trajectory turn from the first channel</span>
-<span class="sd">        towards the second. Prewinders stay right-aligned and rewinders</span>
-<span class="sd">        left-aligned, each set resampled on the union of its vertex times.</span>
-<span class="sd">        The ADC object is shared with the source. Subclass attributes are</span>
-<span class="sd">        copied, and ``design_trajectory`` turns with the path.</span>
+<span class="sd">        The rotation is applied to the readout gradients and k-space trajectory from the</span>
+<span class="sd">        first channel towards the second. Prewinders remain right-aligned and rewinders</span>
+<span class="sd">        left-aligned; each set is resampled at the union of the original gradient vertex</span>
+<span class="sd">        times. The ADC event is shared with the source. Subclass attributes are copied</span>
+<span class="sd">        and ``design_trajectory`` is rotated as well.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1017,16 +1017,14 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Arbitrary</span><span class="p">(</span><span class="n">NonCartesianGradient</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base interleaf from a caller-supplied 2D or 3D k-space path.</span>
 
-<span class="sd">    A path not starting at k = 0 gets prewinders, and one not ending there</span>
-<span class="sd">    gets rewinders. The dwell is ``1 / readout_bandwidth_hz`` floored to the ADC</span>
-<span class="sd">    raster, or one raster step where that is longer, and the gradient</span>
-<span class="sd">    amplitude is capped at the k-space speed that keeps adjacent samples</span>
-<span class="sd">    within ``1 / (oversampling * fov)`` at that dwell, the field of view being</span>
-<span class="sd">    ``matrix / (2 kmax)``; the cap slows only the stretches that would exceed</span>
-<span class="sd">    it. The readout lasts at least ``round(matrix * oversampling)`` dwells. Where</span>
-<span class="sd">    those samples, spread over the readout, would stay within the step, they</span>
-<span class="sd">    are what the ADC takes; a longer path, such as a spiral, is sampled at</span>
-<span class="sd">    the capped dwell over its whole length instead.</span>
+<span class="sd">    Prewinders and rewinders are added for nonzero initial and final k-space</span>
+<span class="sd">    coordinates, respectively. The target dwell is ``1 / readout_bandwidth_hz``</span>
+<span class="sd">    rounded down to the ADC raster, with a minimum of one raster period.</span>
+<span class="sd">    The gradient solver limits k-space speed to keep adjacent ADC samples</span>
+<span class="sd">    within ``1 / (oversampling * fov)``, where ``fov = matrix / (2 kmax)``.</span>
+<span class="sd">    The readout is stretched if necessary to accommodate the nominal count</span>
+<span class="sd">    of ``round(matrix * oversampling)`` samples. Longer trajectories require</span>
+<span class="sd">    more samples to cover their length at the target spacing.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1036,8 +1034,8 @@
 <span class="sd">        K-space path ``(n, 2)`` or ``(n, 3)`` (1/m), with ``n &gt;= 4``. Its</span>
 <span class="sd">        samples set the geometry; the solver sets the timing.</span>
 <span class="sd">    matrix : int</span>
-<span class="sd">        Matrix size. The ADC takes at least ``round(matrix * oversampling)``</span>
-<span class="sd">        samples, rounded down to a multiple of ``system.adc_samples_divisor``.</span>
+<span class="sd">        Matrix size sets the FOV and nominal sample count. The ADC count is</span>
+<span class="sd">        rounded down to a multiple of ``system.adc_samples_divisor``.</span>
 <span class="sd">    readout_bandwidth_hz : float, default=250000.0</span>
 <span class="sd">        Requested ADC sampling rate ``1 / dwell`` (Hz).</span>
 <span class="sd">    oversampling : float, default=1.0</span>
@@ -1292,13 +1290,12 @@
 <span class="sd">    ``"in_out"`` arm is designed for twice the interleaf counts, so one arm</span>
 <span class="sd">    samples like two outward ones.</span>
 
-<span class="sd">    The dwell is ``1 / readout_bandwidth_hz`` floored to the ADC raster, or one</span>
-<span class="sd">    raster step where that is longer. Adjacent samples stay within</span>
-<span class="sd">    ``1 / (oversampling * fov)`` of each other at that dwell: the arm is designed</span>
-<span class="sd">    with its gradient amplitude capped at ``1 / (dwell * oversampling * fov)``</span>
-<span class="sd">    (Hz/m), which slows only the stretches the time-optimal arm would play</span>
-<span class="sd">    faster, rather than raising the bandwidth. The ADC fills the arm with</span>
-<span class="sd">    whole samples.</span>
+<span class="sd">    The nominal dwell is ``1 / readout_bandwidth_hz`` rounded down to the ADC</span>
+<span class="sd">    raster, with a minimum of one raster period. The gradient solver caps</span>
+<span class="sd">    k-space speed at ``1 / (dwell * oversampling * fov)`` (Hz/m) to maintain the</span>
+<span class="sd">    target spacing of ``1 / (oversampling * fov)`` between ADC samples.</span>
+<span class="sd">    The sample count is calculated from the complete dwell intervals within</span>
+<span class="sd">    the acquisition window and the ADC sample divisor.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1539,12 +1536,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Rosette</span><span class="p">(</span><span class="n">NonCartesianGradient</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Multi-petal rosette base interleaf, starting and ending at k = 0.</span>
 
-<span class="sd">    The readout needs neither a prewinder nor a rewinder. ``trajectory`` is</span>
-<span class="sd">    the k-space at the ADC</span>
-<span class="sd">    samples and ``design_trajectory`` the polyline the gradient was solved</span>
-<span class="sd">    from; ``echo_spacing_s`` is the realised mean petal duration and</span>
-<span class="sd">    ``requested_echo_spacing_s`` the request. The ADC takes the same number</span>
-<span class="sd">    of samples in every petal, the total rounded down to</span>
+<span class="sd">    No prewinder or rewinder is required. ``trajectory`` contains the k-space locations</span>
+<span class="sd">    at the ADC sample times; ``design_trajectory`` is the polyline used for gradient</span>
+<span class="sd">    design. The achieved mean petal duration is ``echo_spacing_s``; the requested</span>
+<span class="sd">    duration is ``requested_echo_spacing_s``. Each petal contains the same number of ADC</span>
+<span class="sd">    samples, with the total rounded down to a multiple of</span>
 <span class="sd">    ``system.adc_samples_divisor``.</span>
 
 <span class="sd">    Parameters</span>

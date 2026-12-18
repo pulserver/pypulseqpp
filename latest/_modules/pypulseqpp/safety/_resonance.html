@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -501,11 +501,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_forbidden_bands</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ForbiddenBand</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Read forbidden bands from a Siemens ``.asc`` hardware description.</span>
 
-<span class="sd">    The file is read with upstream PyPulseq's ``readasc``. Its acoustic</span>
-<span class="sd">    resonances are a centre and a bandwidth, with no axis and no tolerance, so</span>
-<span class="sd">    every band guards every axis with tolerance 0. Bands from any other table</span>
-<span class="sd">    are passed to :func:`~pypulseqpp.safety.check_mech_resonance` as</span>
-<span class="sd">    :class:`ForbiddenBand` values.</span>
+<span class="sd">    The file is parsed with upstream PyPulseq's ``readasc``. Acoustic resonances are</span>
+<span class="sd">    specified by centre frequency and bandwidth, without axis restrictions or amplitude</span>
+<span class="sd">    tolerances. The resulting bands therefore apply to all axes and have zero tolerance.</span>
+<span class="sd">    Bands from other sources can be supplied to</span>
+<span class="sd">    :func:`~pypulseqpp.safety.check_mech_resonance` as :class:`ForbiddenBand` values.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -606,9 +606,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the gradient amplitude spectrum of one window, per physical axis.</span>
 
-<span class="sd">    The window is sampled, tapered and padded as :func:`check_mech_resonance`</span>
-<span class="sd">    reads it, so a diagram of a band and the verdict on it read the same</span>
-<span class="sd">    amplitudes.</span>
+<span class="sd">    Sampling, tapering and zero-padding follow :func:`check_mech_resonance`, so a</span>
+<span class="sd">    diagnostic spectrum uses the same amplitudes as the check.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -732,15 +731,15 @@
 <span class="sd">    frequency_oversampling : int, default=3</span>
 <span class="sd">        Zero-padded transform length, in window lengths.</span>
 <span class="sd">    min_threshold : float, default=10.0</span>
-<span class="sd">        Threshold (mT/m) for a band whose tolerance is 0.</span>
+<span class="sd">        Amplitude threshold (mT/m) for a band with zero tolerance.</span>
 <span class="sd">    tolerance_limits : {"line", "gradient"}, default="line"</span>
-<span class="sd">        What a positive tolerance limits.</span>
+<span class="sd">        Interpret positive tolerance as a spectral line or gradient amplitude limit.</span>
 <span class="sd">    min_line : float, default=6.0</span>
-<span class="sd">        Line amplitude (mT/m) a band with ``tolerance_limits="gradient"``</span>
-<span class="sd">        must hold before its tolerance is compared with the gradient.</span>
+<span class="sd">        Spectral line threshold (mT/m) that triggers a gradient amplitude comparison in</span>
+<span class="sd">        ``tolerance_limits="gradient"`` mode.</span>
 <span class="sd">    reread : bool, default=True</span>
-<span class="sd">        Read each window that exceeds a band again over a window four times longer,</span>
-<span class="sd">        centred on it.</span>
+<span class="sd">        Re-evaluate each threshold-exceeding window using a centred window four times as</span>
+<span class="sd">        long.</span>
 <span class="sd">    rotation : array_like, default=None</span>
 <span class="sd">        3x3 prescription rotation from logical to physical axes, applied after</span>
 <span class="sd">        each block's own rotation; identity (axial) by default.</span>
@@ -774,24 +773,26 @@
 <span class="sd">    ``tolerance_limits="gradient"``, a positive tolerance limits the gradient</span>
 <span class="sd">    and the threshold is ``min_line``.</span>
 
-<span class="sd">    A wide band is read only up to the frequency the gradient can reach its</span>
-<span class="sd">    threshold at: a window's reading at f is at most</span>
-<span class="sd">    ``3 V / (sum(w) sin(pi f dt))``, with V the total variation of the axis's</span>
-<span class="sd">    gradient over the window and dt the gradient raster. This leaves every</span>
-<span class="sd">    verdict as it is and bounds the cost of a band open towards the raster's</span>
-<span class="sd">    Nyquist frequency. A band's ``peak`` is the largest reading of the</span>
-<span class="sd">    frequencies read.</span>
+<span class="sd">    For a wide band, the spectrum is evaluated only up to the highest frequency at which</span>
+<span class="sd">    its amplitude could exceed the threshold. At frequency f, the windowed spectral</span>
+<span class="sd">    amplitude is bounded by ``3 V / (sum(w) sin(pi f dt))``, where V is the total</span>
+<span class="sd">    variation of the gradient along the corresponding axis over the window, w is the</span>
+<span class="sd">    window function and dt is the gradient raster interval. This bound limits</span>
+<span class="sd">    computation near the Nyquist frequency without changing the check outcome. The</span>
+<span class="sd">    reported ``peak`` is the maximum amplitude among the evaluated frequencies.</span>
 
 <span class="sd">    The FFT is MKL's when the ``mkl`` package is installed, and pocketfft</span>
 <span class="sd">    otherwise.</span>
 
 <span class="sd">    ``tolerance_limits``: ``"line"``: the amplitude of any line inside the band.</span>
-<span class="sd">    ``"gradient"``: the gradient amplitude on the guarded axis, as echo-spacing lockout</span>
-<span class="sd">    tables state it; a window then violates the band when the band holds a line above</span>
-<span class="sd">    ``min_line`` and the axis's gradient over the window exceeds the tolerance.</span>
+<span class="sd">    ``"gradient"``: the gradient amplitude on the specified axis, as in echo-spacing</span>
+<span class="sd">    lockout tables. A violation occurs when a spectral line within the band exceeds</span>
+<span class="sd">    ``min_line`` and the peak gradient amplitude on that axis over the window exceeds</span>
+<span class="sd">    the tolerance.</span>
 
-<span class="sd">    ``reread``: the excess is leakage, and no violation, when the strongest line there</span>
-<span class="sd">    lies outside the band and keeps 80 % of the amplitude it read at.</span>
+<span class="sd">    ``reread``: the excess is classified as spectral leakage rather than a violation if</span>
+<span class="sd">    the strongest spectral line in the longer window lies outside the band and retains</span>
+<span class="sd">    at least 80 % of the original peak amplitude.</span>
 
 <span class="sd">    ``report``: ``report`` fields: ``window_width``, ``stride`` (as sampled, s),</span>
 <span class="sd">    ``frequency_step`` (Hz), ``windows``, the FFT ``backend``</span>

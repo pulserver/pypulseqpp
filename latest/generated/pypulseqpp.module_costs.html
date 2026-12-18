@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,25 +523,23 @@
 <dt class="sig sig-object py" id="pypulseqpp.module_costs">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">module_costs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_module_costs.html#module_costs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.module_costs" title="Link to this definition">#</a></dt>
 <dd><p>Return the RF and gradient load of <code class="docutils literal notranslate"><span class="pre">sequence</span></code>, split by module role.</p>
-<p>Each RF and gradient event of every block is attributed to the role of
-the module that made an event of the same timing and normalised shape,
-so events the sequence rescaled, such as phase-encoding steps or a flip
-angle, keep their role. A module constructed with another module’s events,
-such as a readout given its excitation, does not take them over. Where
-modules of several roles made such an event
-its load is shared equally between them; an event no module made is
-entered under <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>Each RF or gradient event is attributed to the module role that generated
+an event with matching timing and normalised shape. Amplitude scaling,
+for example by phase-encoding step or flip angle, preserves attribution.
+Events reused by a different module remain attributed to the original
+role. If several roles generated matching events, the load is divided
+equally among those roles. Unmatched events are assigned to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sequence</strong> (<a class="reference internal" href="pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><em>Sequence</em></a>) – What is costed, typically one repetition.</p></li>
+<li><p><strong>sequence</strong> (<a class="reference internal" href="pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><em>Sequence</em></a>) – Sequence to analyse, typically one repetition.</p></li>
 <li><p><strong>modules</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences.SequenceModule"><em>SequenceModule</em></a>) – The modules <code class="docutils literal notranslate"><span class="pre">sequence</span></code> was built from, as
 <a class="reference internal" href="pypulseqpp.sequences.record_modules.html#pypulseqpp.sequences.record_modules" title="pypulseqpp.sequences.record_modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.sequences.record_modules()</span></code></a> collects them.</p></li>
 <li><p><strong>block_range</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – First and last block, 1-based and inclusive; all by default.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>One <a class="reference internal" href="pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost" title="pypulseqpp.ModuleCost"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModuleCost</span></code></a> per role that plays at least one event.</p>
+<dd class="field-even"><p>One <a class="reference internal" href="pypulseqpp.ModuleCost.html#pypulseqpp.ModuleCost" title="pypulseqpp.ModuleCost"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModuleCost</span></code></a> per role with at least one attributed event.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>

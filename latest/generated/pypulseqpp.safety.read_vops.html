@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,15 +524,15 @@
 <dt class="sig sig-object py" id="pypulseqpp.safety.read_vops">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.safety.</span></span><span class="sig-name descname"><span class="pre">read_vops</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/safety/_sar.html#read_vops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.safety.read_vops" title="Link to this definition">#</a></dt>
 <dd><p>Read VOPs and the global SAR matrices from a <code class="docutils literal notranslate"><span class="pre">.mat</span></code> or <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file.</p>
-<p>The VOPs are the array named <code class="docutils literal notranslate"><span class="pre">VOP</span></code>, <code class="docutils literal notranslate"><span class="pre">VOPm</span></code>, <code class="docutils literal notranslate"><span class="pre">vops</span></code>, <code class="docutils literal notranslate"><span class="pre">VOPs</span></code>,
-<code class="docutils literal notranslate"><span class="pre">VOP_matrices</span></code>, <code class="docutils literal notranslate"><span class="pre">Q10g</span></code> or <code class="docutils literal notranslate"><span class="pre">Q</span></code>, a stack of one <code class="docutils literal notranslate"><span class="pre">Nc</span></code> by <code class="docutils literal notranslate"><span class="pre">Nc</span></code> matrix
-per point: MARIE’s <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">Nc,</span> <span class="pre">Nc)</span></code> and MATLAB’s <code class="docutils literal notranslate"><span class="pre">(Nc,</span> <span class="pre">Nc,</span> <span class="pre">N)</span></code> are both
-read, and a lone matrix is read as one point. The global SAR matrices are
-the array named <code class="docutils literal notranslate"><span class="pre">Sglobal</span></code>, <code class="docutils literal notranslate"><span class="pre">global_matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">Qglobal</span></code> or
-<code class="docutils literal notranslate"><span class="pre">Q_global</span></code>, a single matrix or one per body model as mariepy’s
-<code class="docutils literal notranslate"><span class="pre">vop.write</span></code> stores a population’s. An <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file’s <code class="docutils literal notranslate"><span class="pre">metadata</span></code>, a
-JSON string, is read onto the model; its <code class="docutils literal notranslate"><span class="pre">safety_factor</span></code> multiplies every
-local SAR and its <code class="docutils literal notranslate"><span class="pre">global_safety_factor</span></code> every global SAR. MATLAB v7.3 (HDF5) files are not read.</p>
+<p>VOP matrices are stored in the array named <code class="docutils literal notranslate"><span class="pre">VOP</span></code>, <code class="docutils literal notranslate"><span class="pre">VOPm</span></code>, <code class="docutils literal notranslate"><span class="pre">vops</span></code>, <code class="docutils literal notranslate"><span class="pre">VOPs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">VOP_matrices</span></code>, <code class="docutils literal notranslate"><span class="pre">Q10g</span></code> or <code class="docutils literal notranslate"><span class="pre">Q</span></code>, with one square matrix per virtual observation
+point. Both MARIE’s <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">Nc,</span> <span class="pre">Nc)</span></code> and MATLAB’s <code class="docutils literal notranslate"><span class="pre">(Nc,</span> <span class="pre">Nc,</span> <span class="pre">N)</span></code> layouts are
+supported; a single <code class="docutils literal notranslate"><span class="pre">(Nc,</span> <span class="pre">Nc)</span></code> matrix represents one point. Global SAR matrices
+are stored in <code class="docutils literal notranslate"><span class="pre">Sglobal</span></code>, <code class="docutils literal notranslate"><span class="pre">global_matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">Qglobal</span></code> or <code class="docutils literal notranslate"><span class="pre">Q_global</span></code>, either as
+a single matrix or one per body model (as in mariepy’s <code class="docutils literal notranslate"><span class="pre">vop.write</span></code>). JSON-encoded
+<code class="docutils literal notranslate"><span class="pre">metadata</span></code> in an <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file is stored on the model. Its <code class="docutils literal notranslate"><span class="pre">safety_factor</span></code>
+scales local SAR and its <code class="docutils literal notranslate"><span class="pre">global_safety_factor</span></code> scales global SAR. MATLAB v7.3
+(HDF5) files are not supported.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – <code class="docutils literal notranslate"><span class="pre">.mat</span></code> or <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file to read.</p>
@@ -568,7 +568,7 @@ metadata, for <a class="reference internal" href="pypulseqpp.safety.check_sar.ht
 
 <section id="examples-using-read-vops">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">read_vops</span></code><a class="headerlink" href="#examples-using-read-vops" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A sequence that passes check_timing is one the scanner can play, block by block. Whether it should is a question about the whole scan: does any gradient exceed the amplitude or slew-rate limit once it is rotated, does the switching stimulate peripheral nerves, does the gradient waveform drive the coil at one of its mechanical resonances, how much RF power does the subject absorb. pypulseqpp computes each of these from the sequence, and this lesson runs them on your MPRAGE."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Timing checks establish whether event timing satisfies the configured rasters and dead times. They do not determine the acceptability of a sequence on a scanner. The full sequence also requires gradient amplitude, slew-rate and continuity checks, peripheral nerve stimulation estimates, mechanical-resonance checks and SAR estimates. The lesson applies these checks to the radial MPRAGE. A passing check does not establish that a sequence is safe to run on a scanner or on a subject. The PNS, mechanical-resonance and SAR models used here are synthetic demonstrations. Scanner-specific checks and hardware monitoring are separate."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html"><span class="doc">7. Hardware and safety checks</span></a></p>
   <div class="sphx-glr-thumbnail-title">7. Hardware and safety checks</div>
 </div></div></section>

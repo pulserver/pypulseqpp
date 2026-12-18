@@ -29,13 +29,18 @@ sample occurs one TE later. The ordering assigns recovery times within each
 inversion cycle to ``(line, partition)`` views. MPRAGE is used for
 high-resolution 3D T1-weighted structural imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Read the timing of one inversion of a Cartesian MPRAGE.
 - Read the order in which k-space is sampled.
 - Accelerate the sampling.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-78
+.. GENERATED FROM PYTHON SOURCE LINES 24-83
 
 
 
@@ -44,26 +49,41 @@ high-resolution 3D T1-weighted structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-88
+.. GENERATED FROM PYTHON SOURCE LINES 84-93
 
 Timing structure
 ----------------
 
 Each cycle comprises inversion, crusher, inversion delay, spoiled
-gradient-echo train and recovery interval. ``ti=None`` and ``tr=None`` take the
-shortest inversion time and recovery supported by the modules. Trains of four
+gradient-echo train and recovery interval. ``ti=None`` and ``tr=None`` select the
+minimum achievable inversion time and inversion-cycle duration. Trains of four
 views provide a compact timing diagram. Clinical matrices typically
 require inversion times of several hundred milliseconds and much
 longer readout trains.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-98
+.. GENERATED FROM PYTHON SOURCE LINES 93-118
 
 .. code-block:: Python
 
 
+    import pypulseqpp as pp
     from pypulseqpp.sequences import mprage3D_sequence
 
-    compact = mprage3D_sequence(n_x=128, n_y=4, n_z=4, ti=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    compact = mprage3D_sequence(system, n_x=128, n_y=4, n_z=4, ti=None, tr=None, n_dummy=0)
     print(
         f"{compact.num_blocks} blocks, {compact.duration()[0]:.2f} s, "
         f"TI {compact.get_definition('TI')[0] * 1e3:.0f} ms, "
@@ -78,12 +98,12 @@ longer readout trains.
 
  .. code-block:: none
 
-    60 blocks, 0.12 s, TI 8 ms, TR 41 ms
+    60 blocks, 0.10 s, TI 8 ms, TR 33 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-101
+.. GENERATED FROM PYTHON SOURCE LINES 119-121
 
 .. code-block:: Python
 
@@ -101,27 +121,27 @@ longer readout trains.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-114
+.. GENERATED FROM PYTHON SOURCE LINES 122-132
 
 Sampling order
 --------------
 
 At a protocol matrix, every inversion cycle acquires a train of
-``ceil(n_y / ry)`` views. The radial ordering deals the trains as angular
-wedges of the ky-kz plane, each read centre-out: the index within the train
-grows with the distance from the centre, and one train starts at the centre
-of k-space. ``TI`` is measured from the inversion-pulse centre to that view's
+``ceil(n_y / ry)`` views. Radial ordering assigns views to angular sectors of the ky-kz plane.
+Each train traverses progressively larger k-space radii, and one train
+begins at the origin. ``TI`` is measured from the inversion-pulse centre to that view's
 excitation-pulse centre; the central ADC sample occurs one echo time later,
-at ``TI + TE``. Peripheral views are acquired later in the recovery. The
-sampled views are filled to a whole number of trains with the unsampled
-views nearest the centre, so every train has the same length.
+at ``TI + TE``. Peripheral views are acquired later in the recovery. Additional unsampled views nearest the origin complete the last train,
+so all inversion cycles contain the same number of readouts.
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-127
+.. GENERATED FROM PYTHON SOURCE LINES 132-147
 
 .. code-block:: Python
 
 
-    protocol = mprage3D_sequence(n_x=192, n_y=128, n_z=24, ti=0.9, tr=2.3, n_dummy=0)
+    protocol = mprage3D_sequence(
+        system, n_x=192, n_y=128, n_z=24, ti=0.9, tr=2.3, n_dummy=0
+    )
     print(
         f"{protocol.duration()[0]:.1f} s, "
         f"{int(_places(protocol, 'inversion').max()) + 1} "
@@ -143,12 +163,12 @@ views nearest the centre, so every train has the same length.
 
  .. code-block:: none
 
-    43.7 s, 128 readouts per train, central ADC at 904.0 ms
+    43.7 s, 128 readouts per train, central ADC at 902.8 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-137
+.. GENERATED FROM PYTHON SOURCE LINES 148-157
 
 Accelerated sampling
 --------------------
@@ -160,13 +180,22 @@ the range of inversion-recovery weighting; ``rz`` reduces the number of
 trains. Scan duration equals the number of inversion cycles multiplied by TR;
 the fully sampled calibration region adds views at every undersampling.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-153
+.. GENERATED FROM PYTHON SOURCE LINES 157-182
 
 .. code-block:: Python
 
 
     accelerated = mprage3D_sequence(
-        n_x=192, n_y=128, n_z=24, ry=2, rz=2, caipi_shift=1, ti=0.9, tr=2.3, n_dummy=0
+        system,
+        n_x=192,
+        n_y=128,
+        n_z=24,
+        ry=2,
+        rz=2,
+        caipi_shift=1,
+        ti=0.9,
+        tr=2.3,
+        n_dummy=0,
     )
 
 
@@ -193,7 +222,7 @@ the fully sampled calibration region adds views at every undersampling.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.569 seconds)
+   **Total running time of the script:** (0 minutes 0.575 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_12-mprage_mprage3D_sequence.py:

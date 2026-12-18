@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,17 +524,16 @@
 <dt class="sig sig-object py" id="pypulseqpp.apply_system_derates">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">apply_system_derates</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_opts.html#apply_system_derates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.apply_system_derates" title="Link to this definition">#</a></dt>
 <dd><p>Return a copy with gradient, slew and peak-B1 limits scaled from their base values.</p>
-<p>Base limits are retained on the copy, so repeated derating does not compound,
-and a ceiling <a class="reference internal" href="pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a> puts on a derated copy holds when it is
-derated again.</p>
+<p>The copy retains the original limits, so applying derating repeatedly
+does not compound the scaling. Absolute ceilings applied by
+<a class="reference internal" href="pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a> are preserved when derating is repeated.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>opts</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a>) – System limits. Not modified.</p></li>
 <li><p><strong>grad_derate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=MAX_GRAD_DERATE</em>) – Fraction of the base <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> to allow.</p></li>
 <li><p><strong>slew_derate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=MAX_SLEW_DERATE</em>) – Fraction of the base <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> to allow.</p></li>
-<li><p><strong>b1_derate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=MAX_B1_DERATE</em>) – Fraction of the base <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> to allow; a system without a
-<code class="docutils literal notranslate"><span class="pre">max_b1</span></code> keeps none.</p></li>
+<li><p><strong>b1_derate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=MAX_B1_DERATE</em>) – Fraction of the base <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> to allow; an absent limit remains absent.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -586,9 +585,12 @@ modules fit their pulses to it whether or not the system was derated.</p>
 
 <section id="examples-using-apply-system-derates">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">apply_system_derates</span></code><a class="headerlink" href="#examples-using-apply-system-derates" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and this Tour uses the module only for the arms it designs."><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The amplitude and slew-rate limits of a gradient system constrain the duration of a spiral interleaf. Receiver bandwidth imposes an additional amplitude constraint: at dwell time \Delta t (s), the maximum k-space sample spacing for an isotropic FOV (m) is 1/\mathrm{FOV} (1/m). With gyromagnetic ratio \gamma (Hz/T), the corresponding gradient amplitude limit (T/m) is"><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/06_spiral.html"><span class="doc">Spiral readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Spiral readout</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
 </div></div></section>
 </section>
 

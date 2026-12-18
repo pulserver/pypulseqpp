@@ -22,13 +22,11 @@
 8. Sequence functions
 =====================
 
-Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the
-top, and changing the inversion time means editing the file. In this lesson
-you turn it into a *sequence function*, a function of the scanner and the
-protocol that returns the sequence. That is the form every sequence shipped
-with pypulseqpp takes, and the form a scanner console or a command line can
-drive: they read the protocol from the function's signature and docstring,
-and call it with the values the user prescribes.
+Convert the radial MPRAGE script of lesson 6 into a sequence function
+with system parameters and an explicit acquisition protocol. This is
+the interface of the shipped sequence functions. A console or command-line
+interface obtains the protocol fields from the function signature and
+docstring, and calls the function with the prescribed parameters.
 
 **Learning objectives**
 
@@ -43,23 +41,22 @@ Previous: :doc:`07_hardware_and_safety_checks`. Next:
 :doc:`09_sequence_modules`, where the same function is built from sequence
 modules.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-42
+.. GENERATED FROM PYTHON SOURCE LINES 27-39
 
 Sequence function
 -----------------
 
-The scanner comes first, as ``system``; everything after it is the
-protocol, as keyword parameters with defaults. The docstring's
-``Parameters`` section gives each one a description a user can read in a
-protocol editor, with its unit in parentheses.
+The first argument is the system configuration. Keyword arguments
+specify the protocol and have documented defaults and units in the
+NumPy-style Parameters section.
 
-The body is lesson 6, with the constants replaced by the parameters. Like
-every shipped function, it takes ``system=None`` as ``pp.Opts()``, holds it
-under its own gradient ceilings, designs every event once, before the loop,
-and checks what only it can check: whether TI and TR hold the inversion and
-the train.
+Replace lesson 6's constants with these parameters, preserving the
+order of the blocks. Apply the sequence-specific gradient limits,
+precompute the events and check that TI and TR can accommodate the
+inversion and readout train. If no system is supplied, use the package
+defaults; the course examples supply their illustrative system explicitly.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-312
+.. GENERATED FROM PYTHON SOURCE LINES 39-309
 
 .. code-block:: Python
 
@@ -252,7 +249,7 @@ the train.
         gy = pp.scale_grad(gx, 0.0)
         gy.channel = "y"
         gz_spoil = pp.scale_grad(
-            pp.make_crusher(SPOILING_CYCLES, fov / n, "z", system=system)[0], -1.0
+            pp.make_crusher(SPOILING_CYCLES, fov_z / n_z, "z", system=system)[0], -1.0
         )
         rf_block = pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
         esp = (
@@ -265,14 +262,14 @@ the train.
         n_nyquist = math.ceil(np.pi / 2 * n)
         angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
         spokes = pp.make_loop_order(len(angles), "golden").tolist()
-        rotations = {}
-
-        def rotation(spoke, partition):
-            angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
-            key = round(angle, 12)
-            if key not in rotations:
-                rotations[key] = pp.make_rotation(angle)
-            return rotations[key]
+        rotations = [
+            [
+                pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+                for angle in angles
+            ]
+            for z in range(n_z)
+        ]
+        encoding = [pp.scale_grad(gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)]
 
         # Inversion time and recovery.
         ti_floor = inversion_span - (rf_inv.delay + rf_inv.center) + rf.delay + rf.center
@@ -298,7 +295,7 @@ the train.
         seq, labels = pp.Sequence(system), sequences.Labels()
         for partition, phases in zip(played, schedule, strict=True):
             z = n_z // 2 if partition is None else partition
-            encode = pp.scale_grad(gz_enc, (z - n_z // 2) / (n_z / 2))
+            encode = encoding[z]
             if partition is None:
                 flags = {"ONCE": 1}
             else:
@@ -311,10 +308,10 @@ the train.
                 adc.phase_offset = phase
                 seq.add_block(rf, gz)
                 if partition is None:
-                    seq.add_block(gx, gy, encode, rotation(spoke, z))
+                    seq.add_block(gx, gy, encode, rotations[z][spoke])
                 else:
                     seq.add_block(
-                        gx, gy, encode, adc, *labels(LIN=spoke), rotation(spoke, z)
+                        gx, gy, encode, adc, *labels(LIN=spoke), rotations[z][spoke]
                     )
                 seq.add_block(gz_spoil)
             seq.add_block(wait_recovery)
@@ -324,7 +321,7 @@ the train.
             "Matrix": [n, n, n_z],
             "Name": NAME,
             "TE": rf_block - (rf.delay + rf.center) + lead + 0.5 * readout_time,
-            "TR": tr,
+            "TR": body + wait_recovery.delay,
             "TI": ti_floor + wait_ti.delay,
             "NumSpokes": len(angles),
         }
@@ -340,21 +337,34 @@ the train.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 313-319
+.. GENERATED FROM PYTHON SOURCE LINES 310-316
 
 Function call
 -------------
 
 The scanner is a separate argument because the same protocol runs on
-different scanners, and the same scanner runs many protocols. Left out, it
-is the default system:
+different scanners, and one scanner supports many protocols. The lesson-1
+system is passed explicitly; if omitted, the function uses pp.Opts().
 
-.. GENERATED FROM PYTHON SOURCE LINES 319-322
+.. GENERATED FROM PYTHON SOURCE LINES 316-332
 
 .. code-block:: Python
 
-    seq = radial_mprage(ry=3)
-    print(f"timing ok: {seq.check_timing()[0]}, scan time {seq.duration()[0]:.1f} s")
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+    )
+    seq = radial_mprage(system, ry=3)
+    ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
+    print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 
 
@@ -369,17 +379,29 @@ is the default system:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-324
+.. GENERATED FROM PYTHON SOURCE LINES 333-334
 
 And on the system you settled on in lesson 7, with another protocol:
 
-.. GENERATED FROM PYTHON SOURCE LINES 324-328
+.. GENERATED FROM PYTHON SOURCE LINES 334-350
 
 .. code-block:: Python
 
-    system = pp.cap_system(pp.Opts(), max_slew=150.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=150.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+    )
     seq = radial_mprage(system, ti=1.1, tr=3.5, n_z=8, ry=3)
-    print(f"timing ok: {seq.check_timing()[0]}, scan time {seq.duration()[0]:.1f} s")
+    ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
+    print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 
 
@@ -394,12 +416,12 @@ And on the system you settled on in lesson 7, with another protocol:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 329-331
+.. GENERATED FROM PYTHON SOURCE LINES 351-353
 
-A protocol the function cannot play is an error, and the message says why,
-in the units the user wrote:
+Requests shorter than the minimum duration raise a ValueError that
+reports the limiting interval:
 
-.. GENERATED FROM PYTHON SOURCE LINES 331-336
+.. GENERATED FROM PYTHON SOURCE LINES 353-358
 
 .. code-block:: Python
 
@@ -416,23 +438,22 @@ in the units the user wrote:
 
  .. code-block:: none
 
-    the requested TR of 1500.000 ms is shorter than the 2596.260 ms one shot takes
+    the requested TR of 1500.000 ms is shorter than the 2104.188 ms one shot takes
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 337-345
+.. GENERATED FROM PYTHON SOURCE LINES 359-366
 
 Protocol
 --------
 
 :func:`~pypulseqpp.sequences.protocol_parameters` reads the protocol of a sequence
 function: the type and default of each parameter from the signature, its
-unit and description from the docstring. This is all a protocol editor
-needs to show your sequence, with no list of parameters written anywhere
-else.
+unit and description from the docstring. A protocol editor can therefore
+generate its form from the same interface used to design the sequence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 345-350
+.. GENERATED FROM PYTHON SOURCE LINES 366-371
 
 .. code-block:: Python
 
@@ -462,7 +483,7 @@ else.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 351-366
+.. GENERATED FROM PYTHON SOURCE LINES 372-387
 
 Command-line interface
 ----------------------
@@ -480,7 +501,7 @@ that ends with
 runs as ``python radial_mprage.py --ti 1.1 -o mprage.seq``. Its help
 text:
 
-.. GENERATED FROM PYTHON SOURCE LINES 366-373
+.. GENERATED FROM PYTHON SOURCE LINES 387-394
 
 .. code-block:: Python
 
@@ -536,7 +557,7 @@ text:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 374-382
+.. GENERATED FROM PYTHON SOURCE LINES 395-403
 
 File output
 -----------
@@ -547,7 +568,7 @@ sequences, prescans first and the main sequence last; ``write`` then
 writes one file each, linked in order through the ``NextSequence``
 definition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 382-389
+.. GENERATED FROM PYTHON SOURCE LINES 403-410
 
 .. code-block:: Python
 
@@ -571,7 +592,7 @@ definition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 390-397
+.. GENERATED FROM PYTHON SOURCE LINES 411-418
 
 Shipped sequences
 -----------------
@@ -581,7 +602,7 @@ module of ``pypulseqpp.sequences``, and the module itself is callable as the
 function. Your function is the shipped radial MPRAGE with fewer
 parameters, and for the same protocol it plays the same scan:
 
-.. GENERATED FROM PYTHON SOURCE LINES 397-410
+.. GENERATED FROM PYTHON SOURCE LINES 418-431
 
 .. code-block:: Python
 
@@ -612,12 +633,12 @@ parameters, and for the same protocol it plays the same scan:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 411-413
+.. GENERATED FROM PYTHON SOURCE LINES 432-434
 
 Its other parameters, from partial Fourier to the excitation pulse, are
 read the same way:
 
-.. GENERATED FROM PYTHON SOURCE LINES 413-416
+.. GENERATED FROM PYTHON SOURCE LINES 434-437
 
 .. code-block:: Python
 
@@ -637,7 +658,7 @@ read the same way:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 417-437
+.. GENERATED FROM PYTHON SOURCE LINES 438-458
 
 Pulserver, which runs these sequences on a scanner, builds its protocol
 editor from the same record, and calls the function with what the user
@@ -646,7 +667,7 @@ prescribed.
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
@@ -663,7 +684,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.045 seconds)
+   **Total running time of the script:** (0 minutes 0.061 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_08_sequence_functions.py:

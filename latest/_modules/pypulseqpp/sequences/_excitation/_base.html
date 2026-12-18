@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -800,8 +800,7 @@
 <span class="sd">    *args, **kwargs</span>
 <span class="sd">        As for the module's own class.</span>
 <span class="sd">    role : str, default=None</span>
-<span class="sd">        Role the module's events are costed under; the class name when</span>
-<span class="sd">        ``None``.</span>
+<span class="sd">        Module-specific limit identifier; the class name when ``None``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -832,7 +831,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple</span>
-<span class="sd">            MATLAB's six answers: ``mz_z``, ``mz_xy``, the frequency axis,</span>
+<span class="sd">            Six results in MATLAB-compatible order: ``mz_z``, ``mz_xy``, frequency axis,</span>
 <span class="sd">            ``ref_eff``, ``mx_xy`` and ``my_xy``.</span>
 
 <span class="sd">        Examples</span>

@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -562,12 +562,13 @@
     <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">use</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"excitation"</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Design a B1-selective RF pulse, excited only where the transmit amplitude lies in a band.</span>
+<span class="w">    </span><span class="sd">"""Design an RF pulse selective to a prescribed band of B1 amplitudes.</span>
 
-<span class="sd">    Constant-magnitude RF whose frequency is swept: in the frame tilted onto</span>
-<span class="sd">    the RF field, the local B1 plays the part of a gradient and the sweep that</span>
-<span class="sd">    of the RF, so the selection is along B1 rather than along space (Grissom,</span>
-<span class="sd">    Cao and Does, J Magn Reson 242:189, 2014). No gradient is played.</span>
+<span class="sd">    The pulse has constant RF magnitude and a modulated frequency. In the</span>
+<span class="sd">    frame aligned with the RF field, local B1 determines the resonance</span>
+<span class="sd">    frequency and the frequency modulation provides the selective drive,</span>
+<span class="sd">    analogous to spatial selection by an RF pulse under a gradient (Grissom,</span>
+<span class="sd">    Cao and Does, J Magn Reson 242:189, 2014). No gradient event is required.</span>
 
 <span class="sd">    ``flip_angle``, ``time_bw_product``, the ripples, ``dwell``, ``delay``,</span>
 <span class="sd">    ``system`` and ``use`` are as in :func:`make_slr_pulse`, except the</span>
@@ -576,17 +577,17 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    amplitude : float</span>
-<span class="sd">        RF amplitude the pulse plays at (T): the nominal B1.</span>
+<span class="sd">        Nominal transmit B1 amplitude (T).</span>
 <span class="sd">    passband_center : float, default=1.0</span>
 <span class="sd">        Centre of the selected B1 band, relative to ``amplitude``.</span>
 <span class="sd">    passband_width : float, default=0.2</span>
 <span class="sd">        Width of the selected B1 band, relative to ``amplitude``.</span>
 <span class="sd">    pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'</span>
-<span class="sd">        Only maps the ripples onto the filter, as in :func:`make_slr_pulse`;</span>
-<span class="sd">        the flip is ``flip_angle``.</span>
+<span class="sd">        Selects the ripple transformation for the filter, as in</span>
+<span class="sd">        :func:`make_slr_pulse`; the nominal flip angle is ``flip_angle``.</span>
 <span class="sd">    split_and_reflect : bool, default=True</span>
-<span class="sd">        Split the sweep and reflect it about the pulse's centre, which keeps</span>
-<span class="sd">        the selectivity at large tip.</span>
+<span class="sd">        Split and reflect the sweep about the RF centre to retain selectivity</span>
+<span class="sd">        at large flip angles.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -600,8 +601,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in</span>
-<span class="sd">    Hz, that is over ``passband_width * amplitude * gamma``.</span>
+<span class="sd">    The approximate pulse duration is ``2 * time_bw_product / bandwidth``,</span>
+<span class="sd">    where the B1 passband width in Hz is</span>
+<span class="sd">    ``bandwidth = passband_width * amplitude * gamma``.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_b1_selective</span><span class="p">(</span>
         <span class="k">lambda</span> <span class="n">n</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">:</span> <span class="n">_least_squares</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">time_bw_product</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">),</span>
@@ -811,24 +813,25 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Design an adiabatic Bloch-Siegert encoding pulse.</span>
 
-<span class="sd">    Constant amplitude, its frequency swept from far off resonance towards</span>
-<span class="sd">    it and back, symmetric about the centre. Longitudinal magnetisation stays</span>
-<span class="sd">    along z; transverse magnetisation gains a phase proportional to the</span>
-<span class="sd">    square of its B1 (Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013).</span>
-<span class="sd">    Playing the sweep on either side of resonance and differencing the phases</span>
-<span class="sd">    maps B1. ``duration`` is rounded to an even number of RF samples.</span>
+<span class="sd">    The RF amplitude is constant and the off-resonance frequency is swept</span>
+<span class="sd">    symmetrically towards and then away from resonance. The adiabatic</span>
+<span class="sd">    Bloch-Siegert pulse preserves longitudinal magnetisation and imparts</span>
+<span class="sd">    a phase to transverse magnetisation that depends on the square of B1</span>
+<span class="sd">    (Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013). Acquisitions with</span>
+<span class="sd">    opposite frequency sweep signs provide a phase difference for B1 mapping.</span>
+<span class="sd">    ``duration`` is rounded to the nearest even number of RF samples.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    amplitude : float</span>
-<span class="sd">        RF amplitude where B1 is nominal, in T.</span>
+<span class="sd">        Nominal transmit B1 amplitude (T).</span>
 <span class="sd">    duration : float</span>
 <span class="sd">        Pulse duration, in s.</span>
 <span class="sd">    k : float, default=42.0</span>
-<span class="sd">        Sweep shape; larger keeps the sweep further from resonance.</span>
+<span class="sd">        Frequency sweep parameter; larger values increase the minimum detuning.</span>
 <span class="sd">    frequency_sign : {1, -1}, default=1</span>
-<span class="sd">        Which side of resonance the sweep runs on; the phase changes sign</span>
-<span class="sd">        with it.</span>
+<span class="sd">        Sign of the off-resonance frequency, which determines the sign of</span>
+<span class="sd">        the induced phase.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

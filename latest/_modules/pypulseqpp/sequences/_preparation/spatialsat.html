@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -477,14 +477,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialSaturation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Slab-selective saturation pulse in the physical frame, followed by a three-axis spoiler.</span>
 
-<span class="sd">    The selection gradient points along ``normal`` and is split over the</span>
-<span class="sd">    gradient channels in proportion to its components. The slab is centred</span>
-<span class="sd">    ``position`` from the isocentre along ``normal``. ``NOPOS`` and ``NOROT``</span>
-<span class="sd">    are set on the pulse block and cleared on the spoiler block, so neither a</span>
-<span class="sd">    :class:`~pypulseqpp.TransformFOV` offset nor the prescription rotation</span>
-<span class="sd">    moves the band, which stays where it is placed in the physical frame.</span>
-<span class="sd">    The pulse block lasts at least ``RF_TAIL_S`` (220 us) past the end of the</span>
-<span class="sd">    pulse.</span>
+<span class="sd">    The selection gradient is decomposed into physical gradient-channel components</span>
+<span class="sd">    according to ``normal``. The slab centre is ``position`` along this normal from</span>
+<span class="sd">    isocentre. The ``NOPOS`` and ``NOROT`` labels are set in the RF block and cleared in</span>
+<span class="sd">    the spoiler block. Thus :class:`~pypulseqpp.TransformFOV` translation and</span>
+<span class="sd">    prescription rotation leave the band fixed in the physical frame. The RF block</span>
+<span class="sd">    extends for at least ``RF_TAIL_S`` (220 us) after the pulse.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -508,7 +506,7 @@
 <span class="sd">    spoiling_cycles : float, default=4.0</span>
 <span class="sd">        Cycles of dephasing of each spoiler across ``voxel_size_m``.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    labels : sequence of str, default=None</span>
 <span class="sd">        Labels set to 0 on the pulse block, to be changed per shot by the</span>
 <span class="sd">        caller.</span>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,12 +522,12 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.gradient_sound">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">gradient_sound</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sound.html#gradient_sound"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.gradient_sound" title="Link to this definition">#</a></dt>
-<dd><p>Return the stereo audio of the gradient waveforms of the three axes.</p>
+<dd><p>Convert three gradient waveforms to stereo audio.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>waveforms</strong> (<em>sequence</em><em> of </em><em>array_like</em>) – Three <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">n)</span></code> arrays of time (s) over gradient amplitude (Hz/m), for the x, y
-and z axes, as <a class="reference internal" href="pypulseqpp.Sequence.waveforms.html#pypulseqpp.Sequence.waveforms" title="pypulseqpp.Sequence.waveforms"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.waveforms()</span></code></a> returns them.</p></li>
+<li><p><strong>waveforms</strong> (<em>sequence</em><em> of </em><em>array_like</em>) – Three <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">n)</span></code> arrays with time (s) and amplitude (Hz/m) rows,
+along the x, y and z axes after block rotations (<a class="reference internal" href="pypulseqpp.Sequence.waveforms.html#pypulseqpp.Sequence.waveforms" title="pypulseqpp.Sequence.waveforms"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.waveforms()</span></code></a>).</p></li>
 <li><p><strong>num_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of audio samples.</p></li>
 <li><p><strong>first_sample</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Index of the first sample. Sample <code class="docutils literal notranslate"><span class="pre">k</span></code> is at <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">/</span> <span class="pre">sample_rate</span></code> s on
 the waveforms’ time axis.</p></li>
@@ -550,18 +550,19 @@ default the largest magnitude among the samples returned.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The window is applied to the waveforms beyond the samples returned, up to
-<code class="docutils literal notranslate"><span class="pre">round(sample_rate</span> <span class="pre">/</span> <span class="pre">6000)</span></code> samples either side. Calls over consecutive
-sample ranges with one <code class="docutils literal notranslate"><span class="pre">peak</span></code> therefore return the samples of one call
-over their union, provided each call’s waveforms cover its range widened
-by that margin.</p>
+<p>Filtering uses an additional <code class="docutils literal notranslate"><span class="pre">round(sample_rate</span> <span class="pre">/</span> <span class="pre">6000)</span></code> samples
+on both sides of the requested interval. If consecutive calls use the
+same <code class="docutils literal notranslate"><span class="pre">peak</span></code> and the input waveforms cover each interval with this
+margin, concatenating the results reproduces a single call over the
+combined interval.</p>
 <p><code class="docutils literal notranslate"><span class="pre">waveforms</span></code>: the amplitude is linear between an axis’s corners and zero outside
 them; an axis may be empty.</p>
-<p>Return value: the first channel carries the x axis and the second the y
-axis, each weighted, and both carry half the weighted z axis. Both are smoothed with
-MATLAB’s <code class="docutils literal notranslate"><span class="pre">gausswin</span></code> window of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">round(sample_rate</span> <span class="pre">/</span> <span class="pre">6000)</span> <span class="pre">+</span> <span class="pre">1</span></code> samples,
-normalised to unit sum, and scaled by <code class="docutils literal notranslate"><span class="pre">0.95</span> <span class="pre">/</span> <span class="pre">peak</span></code>. Samples beyond <code class="docutils literal notranslate"><span class="pre">peak</span></code> are
-not clipped, and a signal that is zero throughout is returned as zeros.</p>
+<p>The first and second audio channels contain the weighted x and y
+gradient waveforms, respectively, and each includes half of the weighted
+z waveform. Both are convolved with MATLAB’s <code class="docutils literal notranslate"><span class="pre">gausswin</span></code> window of
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">round(sample_rate</span> <span class="pre">/</span> <span class="pre">6000)</span> <span class="pre">+</span> <span class="pre">1</span></code> samples, normalized to unit sum,
+and scaled by <code class="docutils literal notranslate"><span class="pre">0.95</span> <span class="pre">/</span> <span class="pre">peak</span></code>. Samples exceeding <code class="docutils literal notranslate"><span class="pre">peak</span></code> are not clipped;
+an identically zero signal remains zero.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

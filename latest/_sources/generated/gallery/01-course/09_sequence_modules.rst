@@ -22,16 +22,14 @@
 9. Sequence modules
 ===================
 
-Most of your MPRAGE function designs events: the inversion and its crusher,
-the slab-selective pulse, the balanced spoke, the partition encoding. The
-same parts appear in many sequences, and pypulseqpp ships them as *sequence
-modules*. A module designs one part of the repetition from a few physical
-parameters, publishes its events under fixed names, lays them out in blocks,
-and tells you its timing. The loop stays yours.
+The inversion preparation, slab-selective excitation, radial readout and
+partition encoding of lesson 8 are reusable components. A sequence
+module designs its RF and gradient events from physical parameters and
+provides the corresponding block layout and timing reference.
 
-In this lesson you rebuild the MPRAGE with three modules: an inversion, a
-slab excitation and a stack-of-stars readout. Your sequence function shrinks
-to its protocol and its loop.
+Rebuild the MPRAGE with an inversion preparation, a slab excitation
+and a stack-of-stars readout. The sequence function assembles those
+blocks according to the required sampling order.
 
 **Learning objectives**
 
@@ -47,7 +45,7 @@ to its protocol and its loop.
 Previous: :doc:`08_sequence_functions`. Next:
 :doc:`10_custom_sequence_module`, where you write a module of your own.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-38
+.. GENERATED FROM PYTHON SOURCE LINES 29-36
 
 
 
@@ -56,26 +54,24 @@ Previous: :doc:`08_sequence_functions`. Next:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-55
+.. GENERATED FROM PYTHON SOURCE LINES 37-51
 
 Modules
 -------
 
-Each module takes the scanner first, then what it needs to know: the
-inversion its crusher's voxel, the excitation its flip angle and slab, and
-the readout the pulse it follows, the field of view and the matrix in
-plane and along z. Each designs what you designed by hand in lesson 6:
+The modules take the system limits and their own design parameters.
+The inversion uses the crusher voxel dimension, the excitation uses
+flip angle and slab thickness, and the readout uses the excitation,
+FOV and matrix size along each encoded dimension.
 
-- :class:`~pypulseqpp.sequences.InversionPreparation`: the 10 ms
-  hyperbolic secant and the 4-cycle crusher;
-- :class:`~pypulseqpp.sequences.SpatialSelectiveExcitation`: the two-pass
-  SLR pulse, with ``is_slab=True`` its rephaser joined to the selection
-  gradient;
-- :class:`~pypulseqpp.sequences.RadialStackReadout`: the balanced spoke,
-  the partition encoding and its rewinder around the plateau, and the z
-  spoiler.
+- :class:`~pypulseqpp.sequences.InversionPreparation`: 10 ms hyperbolic
+  secant inversion pulse and four-cycle crusher.
+- :class:`~pypulseqpp.sequences.SpatialSelectiveExcitation`: two-pass
+  SLR excitation with slab rephaser included in the selection gradient.
+- :class:`~pypulseqpp.sequences.RadialStackReadout`: balanced spoke,
+  partition encode and rewinder, and fixed-axis z spoiler.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-83
+.. GENERATED FROM PYTHON SOURCE LINES 51-89
 
 .. code-block:: Python
 
@@ -86,7 +82,16 @@ plane and along z. Each designs what you designed by hand in lesson 6:
     import pypulseqpp as pp
     from pypulseqpp import sequences
 
-    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=150.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=150.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+    )
     FOV, N, FOV_Z, N_Z = 220e-3, 128, 80e-3, 16
 
     inversion = sequences.InversionPreparation(
@@ -105,6 +110,7 @@ plane and along z. Each designs what you designed by hand in lesson 6:
         matrix_z=N_Z,
         oversampling=2.0,
         spoiling_cycles=4.0,
+        voxel_size_m=FOV_Z / N_Z,
     )
 
 
@@ -114,18 +120,17 @@ plane and along z. Each designs what you designed by hand in lesson 6:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-92
+.. GENERATED FROM PYTHON SOURCE LINES 90-97
 
 Module interface
 ----------------
 
-A module publishes its events as attributes, and lays them out in
-``blocks``, the blocks you add to your sequence in order. ``duration`` is
-the length of the layout and ``center`` the instant the rest of the
-sequence is timed against: the centre of the pulse for the inversion and
-the excitation, the echo for the readout.
+Modules expose their events as named attributes and the corresponding
+ordered layout as ``blocks``. The ``duration`` is the elapsed block
+time; ``center`` is a module-specific timing reference, such as the RF
+centre for excitation and inversion or the echo for the readout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-103
+.. GENERATED FROM PYTHON SOURCE LINES 97-108
 
 .. code-block:: Python
 
@@ -148,21 +153,21 @@ the excitation, the echo for the readout.
 
  .. code-block:: none
 
-    inversion  events designed, gz_spoil, rf_prep                   2 blocks, 11.66 ms, center at  5.00 ms
-    excitation events gz, rf                                        1 blocks,  3.20 ms, center at  1.52 ms
-    readout    events adc, gx, gy, gz, gz_enc, gz_spoil, rf         3 blocks,  8.38 ms, center at  4.96 ms
+    inversion  events designed, gz_spoil, rf_prep                   2 blocks, 11.43 ms, center at  5.00 ms
+    excitation events gz, rf                                        1 blocks,  3.14 ms, center at  1.50 ms
+    readout    events adc, gx, gy, gz, gz_enc, gz_spoil, rf         3 blocks,  5.94 ms, center at  4.18 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-108
+.. GENERATED FROM PYTHON SOURCE LINES 109-113
 
 The readout's blocks open with the pulse it was given, so one spoke of your
 train is exactly ``readout.blocks``: the excitation; the spoke with its ADC
 and, on z, ``gz_enc``, the partition encoding before the plateau and its
 rewinder after it; and the spoiler. It also reports what it achieved:
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-114
+.. GENERATED FROM PYTHON SOURCE LINES 113-119
 
 .. code-block:: Python
 
@@ -185,12 +190,12 @@ rewinder after it; and the spoiler. It also reports what it achieved:
 
  .. code-block:: none
 
-    TE 3.44 ms, spoke spacing 8.38 ms, sampling rate 100 kHz
+    TE 2.68 ms, spoke spacing 5.94 ms, sampling rate 250 kHz
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-131
+.. GENERATED FROM PYTHON SOURCE LINES 120-135
 
 ``gz_enc`` encodes the outermost partition and rewinds it. You scale it to
 each partition with :func:`~pypulseqpp.scale_grad`, as you scaled the phase
@@ -201,15 +206,14 @@ rotation extension of lesson 5.
 Sequence function
 -----------------
 
-The function from lesson 8, with the modules in place of the design. The
-loop plays ``readout.blocks[1:]`` after each excitation as the module laid
-them out, and changes three things per shot: ``gz_enc`` scaled to the
-partition, the ADC left out of a dummy, and the rotation added to every
-block that plays an in-plane gradient. The inversion time is placed from
-the modules: from the inversion's centre to the end of its layout, then the
-wait, then the excitation up to its centre.
+The sequence function now uses three modules. After each excitation,
+assemble the remaining readout blocks in their specified order:
+substitute the precomputed partition-encoding event, omit the ADC
+for dummy excitations and apply the precomputed rotation to blocks
+containing in-plane gradients only. Calculate TI from the inversion
+reference centre and duration, the wait and the excitation centre.
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-288
+.. GENERATED FROM PYTHON SOURCE LINES 135-295
 
 .. code-block:: Python
 
@@ -292,19 +296,22 @@ wait, then the excitation up to its centre.
             matrix_z=n_z,
             oversampling=2.0,
             spoiling_cycles=4.0,
+            voxel_size_m=fov_z / n_z,
         )
 
         n_nyquist = math.ceil(np.pi / 2 * n)
         angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
         spokes = pp.make_loop_order(len(angles), "golden").tolist()
-        rotations = {}
-
-        def rotation(spoke, partition):
-            angle = float((angles[spoke] + partition * GOLDEN_SHIFT * np.pi) % np.pi)
-            key = round(angle, 12)
-            if key not in rotations:
-                rotations[key] = pp.make_rotation(angle)
-            return rotations[key]
+        rotations = [
+            [
+                pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+                for angle in angles
+            ]
+            for z in range(n_z)
+        ]
+        encoding = [
+            pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)
+        ]
 
         inversion_tail = inv.duration - (inv.rf_prep.delay + inv.rf_prep.center)
         ti_floor = inversion_tail + ro.rf.delay + ro.rf.center
@@ -331,7 +338,7 @@ wait, then the excitation up to its centre.
         for partition, phases in zip(played, schedule, strict=True):
             acquire = partition is not None
             z = partition if acquire else n_z // 2
-            encoded = {id(ro.gz_enc): pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2))}
+            encoded = {id(ro.gz_enc): encoding[z]}
             if acquire:
                 flags = {"ONCE": 0, "PAR": z, "IMA": False} if n_dummy else {"PAR": z}
             else:
@@ -352,7 +359,7 @@ wait, then the excitation up to its centre.
                     if acquire and any(event is ro.adc for event in block):
                         events += labels(LIN=spoke)
                     if any(getattr(e, "channel", None) in ("x", "y") for e in events):
-                        events.append(rotation(spoke, z))
+                        events.append(rotations[z][spoke])
                     seq.add_block(*events)
             seq.add_block(wait_recovery)
 
@@ -361,7 +368,7 @@ wait, then the excitation up to its centre.
             "Matrix": [n, n, n_z],
             "Name": NAME,
             "TE": ro.echo_time,
-            "TR": tr,
+            "TR": body + wait_recovery.delay,
             "TI": ti_floor + wait_ti.delay,
             "NumSpokes": len(angles),
         }
@@ -377,18 +384,19 @@ wait, then the excitation up to its centre.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-292
+.. GENERATED FROM PYTHON SOURCE LINES 296-298
 
-The design is now three module calls, and what remains is what makes this
-sequence an MPRAGE: the order of the blocks, the inversion time, and how
-the spokes and the partitions are walked.
+The sequence function specifies the inversion-to-excitation timing and
+the order of partitions and spokes; event design is delegated to the modules.
 
-.. GENERATED FROM PYTHON SOURCE LINES 292-306
+.. GENERATED FROM PYTHON SOURCE LINES 298-314
 
 .. code-block:: Python
 
     seq = radial_mprage(system, ry=3)
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
     start = (
@@ -419,7 +427,7 @@ the spokes and the partitions are walked.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-318
+.. GENERATED FROM PYTHON SOURCE LINES 315-326
 
 Shipped MPRAGE
 --------------
@@ -433,7 +441,7 @@ partitions' angles by a choice of fraction, plays navigators in the
 recovery, and writes the definitions a reconstruction reads. Its loop is
 yours, and for the same protocol it plays the same scan:
 
-.. GENERATED FROM PYTHON SOURCE LINES 318-337
+.. GENERATED FROM PYTHON SOURCE LINES 326-345
 
 .. code-block:: Python
 
@@ -471,7 +479,7 @@ yours, and for the same protocol it plays the same scan:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 338-362
+.. GENERATED FROM PYTHON SOURCE LINES 346-370
 
 Reading its source is the next step from here:
 
@@ -484,14 +492,14 @@ Reading its source is the next step from here:
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
    Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
    sequence modules: InversionPreparation (crusher voxel = smallest voxel
    side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
-   RadialStackReadout (2x oversampling, spoiling_cycles=4). Play the
+   RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
    readout's blocks[1:] per spoke with gz_enc scaled to the partition,
    the ADC dropped from dummies, LIN on the ADC block and the spoke's
    rotation on every in-plane block; place TI and the recovery from the
@@ -501,7 +509,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.161 seconds)
+   **Total running time of the script:** (0 minutes 0.190 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_09_sequence_modules.py:

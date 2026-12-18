@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,14 +523,14 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.ZteReadout.shell">
 <span class="sig-prename descclassname"><span class="pre">ZteReadout.</span></span><span class="sig-name descname"><span class="pre">shell</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/zte.html#ZteReadout.shell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.ZteReadout.shell" title="Link to this definition">#</a></dt>
 <dd><p>Return the gradients of the shell turned by <code class="docutils literal notranslate"><span class="pre">rotation</span></code>, in the logical frame.</p>
-<p>Each view holds its gradient under the pulse and the acquisition, then
-turns onto the next view. On every axis the held gradient is rounded to
-the geometric grid of <code class="docutils literal notranslate"><span class="pre">turn_step</span></code>, so the direction a view plays is
-within about <code class="docutils literal notranslate"><span class="pre">turn_step</span></code> of its own, and each turn is one of a few
-shapes scaled by its larger end.</p>
+<p>The gradient amplitude on each axis is constant during excitation and readout,
+followed by a transition to the next direction. Each constant-amplitude
+component is quantised onto the geometric grid defined by <code class="docutils literal notranslate"><span class="pre">turn_step</span></code>,
+approximating the target direction within about <code class="docutils literal notranslate"><span class="pre">turn_step</span></code>. Transitions reuse
+a small set of shapes scaled by the larger endpoint amplitude.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>rotation</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – 3x3 rotation applied to <code class="xref py py-attr docutils literal notranslate"><span class="pre">directions</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the
+<dd class="field-odd"><p><strong>rotation</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – 3x3 rotation applied to <a class="reference internal" href="pypulseqpp.sequences.ZteReadout.html#pypulseqpp.sequences.ZteReadout.directions" title="pypulseqpp.sequences.ZteReadout.directions"><code class="xref py py-attr docutils literal notranslate"><span class="pre">directions</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> is the
 identity.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

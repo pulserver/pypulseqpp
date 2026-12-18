@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,20 +524,19 @@
 <dt class="sig sig-object py" id="pypulseqpp.cli.run">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.cli.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/cli.html#run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.cli.run" title="Link to this definition">#</a></dt>
 <dd><p>Run a sequence function, or a sequence script’s <code class="docutils literal notranslate"><span class="pre">main</span></code>, from the command line.</p>
-<p>Every keyword parameter of <code class="docutils literal notranslate"><span class="pre">main</span></code> annotated with a scalar becomes an
-option, described by what <code class="docutils literal notranslate"><span class="pre">main</span></code>’s own docstring says about it. Five
-names are answered here instead: <code class="docutils literal notranslate"><span class="pre">plot</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code>, <code class="docutils literal notranslate"><span class="pre">write_seq</span></code>
-and <code class="docutils literal notranslate"><span class="pre">seq_filename</span></code>, which are the calling convention rather than the
-prescription, and <code class="docutils literal notranslate"><span class="pre">system</span></code>, which is built from the limit options.</p>
+<p>Scalar-annotated parameters of <code class="docutils literal notranslate"><span class="pre">main</span></code> become command-line options, with help text
+derived from its docstring. The parameters <code class="docutils literal notranslate"><span class="pre">plot</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code>, <code class="docutils literal notranslate"><span class="pre">write_seq</span></code>
+and <code class="docutils literal notranslate"><span class="pre">seq_filename</span></code> are reserved for invocation and output rather than the scan
+protocol. The <code class="docutils literal notranslate"><span class="pre">system</span></code> parameter is constructed from the system-limit options.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>main</strong> (<em>callable</em>) – A sequence function <code class="docutils literal notranslate"><span class="pre">main(system,</span> <span class="pre">**protocol)</span></code>, or the script’s entry point.</p></li>
 <li><p><strong>argv</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – The arguments, without the program name. <code class="docutils literal notranslate"><span class="pre">sys.argv[1:]</span></code> when
 omitted.</p></li>
-<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – What <code class="docutils literal notranslate"><span class="pre">--help</span></code> says the script does. The first line of <code class="docutils literal notranslate"><span class="pre">main</span></code>’s
-docstring when omitted.</p></li>
-<li><p><strong>default_output</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='sequence.seq'</em>) – Where to write when <code class="docutils literal notranslate"><span class="pre">--output</span></code> is not given.</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Program description shown by <code class="docutils literal notranslate"><span class="pre">--help</span></code>; defaults to the first line of the
+docstring of <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
+<li><p><strong>default_output</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='sequence.seq'</em>) – Output path when <code class="docutils literal notranslate"><span class="pre">--output</span></code> is omitted.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -608,7 +607,7 @@ keyword parameters:</p>
 
 <section id="examples-using-run">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">run</span></code><a class="headerlink" href="#examples-using-run" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a></p>
   <div class="sphx-glr-thumbnail-title">8. Sequence functions</div>
 </div></div></section>

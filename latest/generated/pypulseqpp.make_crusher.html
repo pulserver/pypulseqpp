@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,16 +523,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_crusher">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_crusher</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_gradients.html#make_crusher"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_crusher" title="Link to this definition">#</a></dt>
-<dd><p>Create a crusher winding <code class="docutils literal notranslate"><span class="pre">dephasing_cycles</span></code> of phase across a voxel.</p>
-<p>The area <code class="docutils literal notranslate"><span class="pre">dephasing_cycles</span> <span class="pre">/</span> <span class="pre">voxel_size</span></code> (1/m) goes to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">make_extended_trapezoid_area()</span></code>, whose return this keeps.
-Non-zero <code class="docutils literal notranslate"><span class="pre">grad_start</span></code> or <code class="docutils literal notranslate"><span class="pre">grad_end</span></code> joins the crusher to a gradient
-already playing, such as the slice-select lobe around a refocusing pulse.</p>
+<dd><p>Construct a crusher gradient with the specified dephasing across a voxel.</p>
+<p>The crusher has area <code class="docutils literal notranslate"><span class="pre">dephasing_cycles</span> <span class="pre">/</span> <span class="pre">voxel_size</span></code> (1/m). Its
+construction and return values follow
+<code class="xref py py-func docutils literal notranslate"><span class="pre">make_extended_trapezoid_area()</span></code>. Nonzero <code class="docutils literal notranslate"><span class="pre">grad_start</span></code>
+or <code class="docutils literal notranslate"><span class="pre">grad_end</span></code> permit continuity with an adjacent gradient event,
+for example a slice-selection gradient during a refocusing pulse.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dephasing_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Cycles of phase to accrue across <code class="docutils literal notranslate"><span class="pre">voxel_size</span></code>.</p></li>
-<li><p><strong>voxel_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Length over which the dephasing is counted (m).</p></li>
+<li><p><strong>dephasing_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Phase dispersion across <code class="docutils literal notranslate"><span class="pre">voxel_size</span></code>, in cycles.</p></li>
+<li><p><strong>voxel_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Voxel dimension along the gradient channel (m).</p></li>
 <li><p><strong>channel</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Gradient channel (<code class="docutils literal notranslate"><span class="pre">&quot;x&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;y&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;z&quot;</span></code>).</p></li>
 <li><p><strong>grad_start</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Amplitudes to begin and end at (Hz/m).</p></li>
 <li><p><strong>grad_end</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Amplitudes to begin and end at (Hz/m).</p></li>
@@ -577,22 +578,22 @@ already playing, such as the slice-select lobe around a refocusing pulse.</p>
 
 <section id="examples-using-make-crusher">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_crusher</span></code><a class="headerlink" href="#examples-using-make-crusher" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A radial acquisition replaces parallel Cartesian lines with spokes through the in-plane k-space origin at different angles. Central redundancy can reduce some motion artefacts, while angular undersampling generally produces streaking."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a></p>
   <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion pulse flips the longitudinal magnetisation; while it recovers, at a speed set by each tissue&#x27;s T1, a fast train of gradient echoes reads it out; then the magnetisation recovers before the next inversion. White and grey matter recover at different speeds, and the train catches them while they differ."><img alt="" src="../_images/sphx_glr_06_radial_mprage_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="MPRAGE produces T1-weighted contrast by acquiring a fast gradient-echo train during longitudinal recovery after an inversion pulse, followed by a recovery delay. Tissues with different T1 values have different longitudinal magnetisation at the start and throughout the train."><img alt="" src="../_images/sphx_glr_06_radial_mprage_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/06_radial_mprage.html"><span class="doc">6. Radial MPRAGE</span></a></p>
   <div class="sphx-glr-thumbnail-title">6. Radial MPRAGE</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters."><img alt="" src="../_images/sphx_glr_08_sequence_functions_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a></p>
   <div class="sphx-glr-thumbnail-title">8. Sequence functions</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Extend the sequence-module interface with a T2 preparation: RF pulses transfer longitudinal magnetisation into the transverse plane, refocus it during a prescribed echo time and restore the T2-weighted magnetisation along z."><img alt="" src="../_images/sphx_glr_10_custom_sequence_module_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/10_custom_sequence_module.html"><span class="doc">10. Custom sequence module</span></a></p>
   <div class="sphx-glr-thumbnail-title">10. Custom sequence module</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The simplest acquirable signal is the free induction decay (FID): a pulse tips the magnetisation into the transverse plane and the receiver records what the precessing magnetisation emits. This Tour builds that sequence, checks the flip angle of its pulses with a Bloch simulation, and then adds a refocusing pulse and a pair of crusher gradients so that the acquisition is centred on a spin echo at the prescribed echo time."><img alt="" src="../_images/sphx_glr_01_fid_and_spin_echo_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This Tour compares a non-selective free induction decay (FID) acquisition with a spin echo. A Bloch simulation relates the excitation flip angle to transverse magnetisation. A refocusing pulse and crusher gradients are then added to form a spin echo. The example determines the echo time from RF pulse centres and ADC sampling times, and examines how crusher area constrains the minimum echo time."><img alt="" src="../_images/sphx_glr_01_fid_and_spin_echo_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/01_fid_and_spin_echo.html"><span class="doc">FID and spin echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">FID and spin echo</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A multi-echo gradient echo follows the first readout gradient with further readout gradients of alternating polarity, each with its own ADC event. Each gradient traverses the same k-space line, in the opposite direction to the one before it, so the train forms one echo per gradient and needs no rewinder between them. The echoes sample the line at increasing echo times, which is what allows T_2^* to be mapped from a single repetition."><img alt="" src="../_images/sphx_glr_04_multi_echo_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="A bipolar multi-echo gradient-echo repetition acquires the same phase-encode line at several echo times. The readout gradients alternate in polarity, so every second ADC event samples the line in reverse order. The echoes provide samples of the T_2^* signal decay."><img alt="" src="../_images/sphx_glr_04_multi_echo_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/04_multi_echo.html"><span class="doc">Multi-echo gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">Multi-echo gradient echo</div>
 </div></div></section>

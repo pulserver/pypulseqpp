@@ -20,7 +20,8 @@
 
 
 
-.. rubric:: Attributes
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -34,3 +35,6 @@
    ~NonCartesianGradient.has_rewinder
 
 
+
+.. minigallery:: pypulseqpp.sequences.NonCartesianGradient
+   :add-heading: Examples using ``NonCartesianGradient``

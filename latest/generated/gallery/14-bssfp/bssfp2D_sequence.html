@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -531,12 +531,16 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-14-bssfp-bssfp2d-sequence-py"></span><h1>2D balanced SSFP<a class="headerlink" href="#d-balanced-ssfp" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/14-bssfp/bssfp2D_sequence.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat
-with alternating RF phase. Zero net gradient moment in every TR preserves
+<p>A balanced SSFP acquisition repeats excitation and a balanced Cartesian
+readout with alternating RF phase. Zero net gradient moment in every TR preserves
 transverse coherence and establishes a steady state governed by T2/T1 and
-off-resonance. A catalyst that ramps the flip angle over the first dummy
-repetitions damps the transient oscillation. 2D bSSFP
+off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient
+oscillations. 2D bSSFP
 is widely used for cardiac cine and dynamic cardiac imaging.</p>
+<p>The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Design a fully sampled balanced SSFP with the shipped function.</p></li>
@@ -550,7 +554,22 @@ is widely used for cardiac cine and dynamic cardiac imaging.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="nn">.</span><span class="nn">sequences</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence" title="pypulseqpp.sequences.bssfp2D_sequence"><span class="n">bssfp2D_sequence</span></a><span class="w">
 </span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">diagram</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence" title="pypulseqpp.sequences.bssfp2D_sequence"><span class="n">bssfp2D_sequence</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">n_x</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_y</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
@@ -560,13 +579,13 @@ is widely used for cardiac cine and dynamic cardiac imaging.</p>
 </span>    <span class="n">n_dummy</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">baseline</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence" title="pypulseqpp.sequences.bssfp2D_sequence"><span class="n">bssfp2D_sequence</span></a><span class="p">(</span><span class="w">
-</span>    <span class="n">n_x</span><span class="o">=</span><span class="mi">192</span><span class="p">,</span> <span class="n">n_y</span><span class="o">=</span><span class="mi">192</span><span class="p">,</span> <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_phases</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">tr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_dummy</span><span class="o">=</span><span class="mi">0</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">n_x</span><span class="o">=</span><span class="mi">192</span><span class="p">,</span> <span class="n">n_y</span><span class="o">=</span><span class="mi">192</span><span class="p">,</span> <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_phases</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">tr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_dummy</span><span class="o">=</span><span class="mi">0</span><span class="w">
 </span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">baseline</span></a><span class="o">.</span><span class="n">num_blocks</span><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">baseline</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-attribute reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence.num_blocks" title="pypulseqpp.Sequence.num_blocks"><span class="n">baseline</span><span class="o">.</span><span class="n">num_blocks</span></a><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">baseline</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">TR </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.get_definition.html#pypulseqpp.Sequence.get_definition" title="pypulseqpp.Sequence.get_definition"><span class="n">baseline</span><span class="o">.</span><span class="n">get_definition</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">TR</span><span class="s1">'</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>576 blocks, 0.68 s
-TR 3.56 ms
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>576 blocks, 0.47 s
+TR 2.43 ms
 </pre></div>
 </div>
 </section>
@@ -584,11 +603,13 @@ segments of <code class="docutils literal notranslate"><span class="pre">views_p
 <img src="../../../_images/sphx_glr_bssfp2D_sequence_002.png" srcset="../../../_images/sphx_glr_bssfp2D_sequence_002.png" alt="bssfp2D sequence" class = "sphx-glr-single-img"/></section>
 <section id="cine">
 <h2>Cine<a class="headerlink" href="#cine" title="Link to this heading">#</a></h2>
-<p>Prospective gating acquires each segment once per requested cardiac phase
-after a trigger. Retrospective gating cycles the segment throughout one
-heartbeat and records the cycle index in <code class="docutils literal notranslate"><span class="pre">PHS</span></code> for later cardiac binning.
+<p>With prospective gating, each segment is acquired once per requested cardiac
+phase after a trigger. With retrospective gating, the segment is acquired
+repeatedly throughout the heartbeat and the acquisition index is stored in
+<code class="docutils literal notranslate"><span class="pre">PHS</span></code> for subsequent cardiac binning.
 Segment length sets the temporal footprint of each cardiac phase.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">prospective</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence" title="pypulseqpp.sequences.bssfp2D_sequence"><span class="n">bssfp2D_sequence</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">n_x</span><span class="o">=</span><span class="mi">96</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_y</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
@@ -599,6 +620,7 @@ Segment length sets the temporal footprint of each cardiac phase.</p>
 </span>    <span class="n">n_dummy</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">retrospective</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/bssfp2D_sequence.html#pypulseqpp.sequences.bssfp2D_sequence" title="pypulseqpp.sequences.bssfp2D_sequence"><span class="n">bssfp2D_sequence</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">n_x</span><span class="o">=</span><span class="mi">96</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_y</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span><span class="w">
 </span>    <span class="n">n_slices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
@@ -610,14 +632,14 @@ Segment length sets the temporal footprint of each cardiac phase.</p>
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>                   blocks  duration (s)  acquisitions
-ungated               576          0.68           192
-prospective          6501          5.11           288
-retrospective        9216          7.25          3072
+ungated               576          0.47           192
+prospective          8295          5.09           288
+retrospective       11808          7.24          3936
 </pre></div>
 </div>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-plot sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.plot.plot_kspace.html#pypulseqpp.plot.plot_kspace" title="pypulseqpp.plot.plot_kspace"><span class="n">pp</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">plot_kspace</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">prospective</span></a><span class="p">,</span> <span class="n">color_by</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">order</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">xy</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">show_trajectory</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_bssfp2D_sequence_003.png" srcset="../../../_images/sphx_glr_bssfp2D_sequence_003.png" alt="bssfp2D sequence" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.804 seconds)</p>
+<img src="../../../_images/sphx_glr_bssfp2D_sequence_003.png" srcset="../../../_images/sphx_glr_bssfp2D_sequence_003.png" alt="bssfp2D sequence" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.929 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-14-bssfp-bssfp2d-sequence-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/387a9c7e784fe58bb06f16ce95748b42/bssfp2D_sequence.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">bssfp2D_sequence.ipynb</span></code></a></p>

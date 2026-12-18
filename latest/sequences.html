@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
@@ -526,13 +526,13 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-catalogue">
 <h1>Sequence catalogue<a class="headerlink" href="#sequence-catalogue" title="Link to this heading">#</a></h1>
-<p>Shipped sequences by family, each a sequence function with a reference page.
+<p>Sequence functions included in pypulseqpp, grouped by acquisition family.
 See also: <a class="reference internal" href="examples/built-in-sequences/index.html"><span class="doc">Built-in sequences</span></a> (executed designs),
 <a class="reference internal" href="api/sequence-functions.html"><span class="doc">Sequence functions</span></a> (the function contract).</p>
 <section id="gradient-echo">
 <h2>Gradient echo<a class="headerlink" href="#gradient-echo" title="Link to this heading">#</a></h2>
-<p>One excitation per repetition with no refocusing pulse, spoiled between
-repetitions.</p>
+<p>One excitation per repetition, with no refocusing pulse. Residual
+transverse magnetisation is spoiled between repetitions.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />
@@ -665,10 +665,11 @@ acquired per echo.</p>
 </section>
 <section id="mprage">
 <h2>MPRAGE<a class="headerlink" href="#mprage" title="Link to this heading">#</a></h2>
-<p>An inversion followed by a spoiled gradient-echo train. Each shot inverts once
-and then acquires every sampled in-plane view of a single partition, so the
-partition encode is constant within a shot and the number of shots is the
-number of sampled partitions.</p>
+<p>An inversion pulse followed by a spoiled gradient-echo train. Cartesian
+MPRAGE groups selected views in the ky-kz plane into centre-out radial
+wedges, so the partition index can vary within a shot. The stack-of-stars
+and stack-of-spirals implementations acquire the in-plane spokes or
+interleaves of a single partition per inversion.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />
@@ -705,8 +706,8 @@ number of sampled partitions.</p>
 </section>
 <section id="balanced-ssfp">
 <h2>Balanced SSFP<a class="headerlink" href="#balanced-ssfp" title="Link to this heading">#</a></h2>
-<p>Every gradient axis returns to zero moment within each repetition, so the
-steady state depends on the off-resonance accumulated over one repetition time.</p>
+<p>The net gradient moment is zero on every axis over each repetition. The
+steady-state signal depends on the off-resonance phase accumulated over TR.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />

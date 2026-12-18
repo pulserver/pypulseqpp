@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -528,8 +528,8 @@
 <span class="sd">        True when the largest per-axis amplitude does not exceed ``max_grad``.</span>
 <span class="sd">        Always True when ``max_grad`` is not positive.</span>
 <span class="sd">    report : SimpleNamespace</span>
-<span class="sd">        ``limit``; the ``per_axis`` and ``vector`` peaks; and ``axes``, the peak of each</span>
-<span class="sd">        of x, y and z on its own.</span>
+<span class="sd">        ``limit``, largest individual-axis peak (``per_axis``), simultaneous vector peak</span>
+<span class="sd">        (``vector``) and individual x, y and z peaks (``axes``).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -544,8 +544,7 @@
 <span class="sd">    magnitude over the three axes; it is reported but not compared</span>
 <span class="sd">    with a limit, and it is not the norm of independently attained axis peaks.</span>
 
-<span class="sd">    ``report``: each peak carries ``value`` in Hz/m, the 1-based ``block`` containing</span>
-<span class="sd">    it, and its ``axis`` (``'x'``, ``'y'`` or ``'z'``).</span>
+<span class="sd">    ``report``: each peak has a ``value`` in Hz/m, a 1-based ``block`` index and an ``axis`` (``'x'``, ``'y'`` or ``'z'``).</span>
 
 
 <span class="sd">    Examples</span>
@@ -592,8 +591,8 @@
 <span class="sd">        True when the largest per-axis slew rate does not exceed ``max_slew``.</span>
 <span class="sd">        Always True when ``max_slew`` is not positive.</span>
 <span class="sd">    report : SimpleNamespace</span>
-<span class="sd">        ``limit``; the ``per_axis`` and ``vector`` slew-rate peaks in Hz/m/s; and</span>
-<span class="sd">        ``axes``, the peak of each of x, y and z on its own.</span>
+<span class="sd">        ``limit``, maximum per-axis and vector peaks (``per_axis``, ``vector``),</span>
+<span class="sd">        and separate x, y and z peaks (``axes``), all in Hz/m/s.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -648,14 +647,14 @@
 <span class="sd">    seq : Sequence</span>
 <span class="sd">        The sequence to check.</span>
 <span class="sd">    system : pypulseqpp.Opts, default=None</span>
-<span class="sd">        Source of ``max_slew`` (Hz/m/s), which a discontinuity is compared</span>
-<span class="sd">        with, and ``grad_raster_time`` (s); ``seq.system`` when ``None``.</span>
+<span class="sd">        Source of the slew-rate limit ``max_slew`` (Hz/m/s) and gradient raster</span>
+<span class="sd">        ``grad_raster_time`` (s); ``seq.system`` when ``None``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    is_ok : bool</span>
-<span class="sd">        True when no discontinuity is found and every gradient waveform ends</span>
-<span class="sd">        at zero amplitude.</span>
+<span class="sd">        True when no block-boundary discontinuity is detected and the final</span>
+<span class="sd">        gradient amplitude is zero on every axis.</span>
 <span class="sd">    report : SimpleNamespace</span>
 <span class="sd">        ``limit``, ``discontinuities`` and ``ends_at_zero``.</span>
 

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,8 +523,7 @@
 <dt class="sig sig-object py" id="pypulseqpp.safety.read_safe_model">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.safety.</span></span><span class="sig-name descname"><span class="pre">read_safe_model</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/safety/_pns.html#read_safe_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.safety.read_safe_model" title="Link to this definition">#</a></dt>
 <dd><p>Read a SAFE nerve model from a Siemens <code class="docutils literal notranslate"><span class="pre">.asc</span></code> hardware description.</p>
-<p>Reading is upstream PyPulseq’s <code class="docutils literal notranslate"><span class="pre">readasc</span></code> and <code class="docutils literal notranslate"><span class="pre">asc_to_hw</span></code>. The result
-is shaped like <code class="docutils literal notranslate"><span class="pre">pypulseq.utils.safe_pns_prediction.safe_example_hw()</span></code>:
+<p>The file is parsed using upstream PyPulseq’s <code class="docutils literal notranslate"><span class="pre">readasc</span></code> and <code class="docutils literal notranslate"><span class="pre">asc_to_hw</span></code>. The returned structure matches <code class="docutils literal notranslate"><span class="pre">pypulseq.utils.safe_pns_prediction.safe_example_hw()</span></code>:
 <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code>, each with <code class="docutils literal notranslate"><span class="pre">a1</span></code>-<code class="docutils literal notranslate"><span class="pre">a3</span></code>, <code class="docutils literal notranslate"><span class="pre">tau1</span></code>-<code class="docutils literal notranslate"><span class="pre">tau3</span></code> (ms),
 <code class="docutils literal notranslate"><span class="pre">stim_limit</span></code> (T/m/s) and <code class="docutils literal notranslate"><span class="pre">g_scale</span></code>.</p>
 <dl class="field-list simple">

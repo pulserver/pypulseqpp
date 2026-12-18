@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,10 +524,11 @@
 <dt class="sig sig-object py" id="pypulseqpp.safety.read_acoustic_response">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.safety.</span></span><span class="sig-name descname"><span class="pre">read_acoustic_response</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/safety/_acoustic.html#read_acoustic_response"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.safety.read_acoustic_response" title="Link to this definition">#</a></dt>
 <dd><p>Read a gradient coil’s acoustic transfer function from an HDF5 file.</p>
-<p>The file holds the response of each physical axis to a gradient in G/cm,
-and an A-weighting filter, each as the <code class="docutils literal notranslate"><span class="pre">N</span></code> bins of the discrete Fourier
-transform of a waveform sampled every <code class="docutils literal notranslate"><span class="pre">sampling_interval</span></code>: two rows,
-real and imaginary part. The bins below the Nyquist frequency are kept.</p>
+<p>The HDF5 file contains one acoustic response per physical gradient axis (for
+gradients in G/cm) and an A-weighting filter. Each response is an array of <code class="docutils literal notranslate"><span class="pre">N</span></code>
+discrete Fourier transform bins for a waveform sampled every <code class="docutils literal notranslate"><span class="pre">sampling_interval</span></code>,
+with separate real and imaginary rows. Only the bins below the Nyquist frequency are
+retained.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -537,23 +538,23 @@ real and imaginary part. The bins below the Nyquist frequency are kept.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The response in Pa per mT/m, for
-<a class="reference internal" href="pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a> to take as its <code class="docutils literal notranslate"><span class="pre">response</span></code>.</p>
+<dd class="field-even"><p>Acoustic transfer function in Pa per mT/m, accepted by
+<a class="reference internal" href="pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="pypulseqpp.safety.AcousticResponse.html#pypulseqpp.safety.AcousticResponse" title="pypulseqpp.safety.AcousticResponse">AcousticResponse</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">sampling_interval</span></code> is not positive, or the file lacks an axis or
-    holds one of another shape than the others.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the sampling interval is not positive, an axis is missing, or the response
+    arrays have different shapes.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#OSError" title="(in Python v3.15)"><strong>OSError</strong></a> – If the file cannot be read.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Warns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>UserWarning</strong> – If the file’s A-weighting departs from the IEC 61672 curve on the
-frequency axis <code class="docutils literal notranslate"><span class="pre">sampling_interval</span></code> sets, which is then likely not
-the interval the file was tabulated at.</p>
+<dd class="field-odd"><p><strong>UserWarning</strong> – If the A-weighting filter differs from the IEC 61672 curve at the frequencies
+determined by <code class="docutils literal notranslate"><span class="pre">sampling_interval</span></code>, indicating a possible incorrect sampling
+interval.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -578,7 +579,7 @@ the interval the file was tabulated at.</p>
 
 <section id="examples-using-read-acoustic-response">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">read_acoustic_response</span></code><a class="headerlink" href="#examples-using-read-acoustic-response" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="An EPI readout switches its gradient at a few hundred hertz to a few kilohertz, where the gradient coil has mechanical resonances and where its sound is loudest. A shipped sequence is also often more than one file: a calibration or noise scan played before the main scan. This Tour checks a 2D EPI against a forbidden gradient band and an acoustic response, moves the switching frequency out of the band through the receiver bandwidth, and writes and reads the EPI&#x27;s chain of files."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="EPI gradient switching can excite mechanical resonances in a gradient coil and generate acoustic noise. This Tour compares gradient spectra at two receiver bandwidths against an illustrative forbidden frequency band, and estimates sound pressure level using a synthetic acoustic transfer function. It also writes and reads the chain of sequences returned by the EPI sequence function. The illustrative system uses 50 mT/m and 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, with no RF/ADC dead times or RF ringdown. The example is not a scanner-specific safety assessment."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html"><span class="doc">Acoustic checks and chains of sequences</span></a></p>
   <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
 </div></div></section>

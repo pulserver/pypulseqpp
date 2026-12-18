@@ -11,16 +11,6 @@
 
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~ForbiddenBand.axis
-   ~ForbiddenBand.f_max
-   ~ForbiddenBand.f_min
-   ~ForbiddenBand.tolerance
 
 
 

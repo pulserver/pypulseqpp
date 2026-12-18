@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,13 +523,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_view_trains">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_view_trains</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_ordering.html#make_view_trains"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_view_trains" title="Link to this definition">#</a></dt>
-<dd><p>Deal Cartesian views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> into echo or inversion trains.</p>
+<dd><p>Assign Cartesian views <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">z)</span></code> to echo or inversion trains.</p>
 <p>The views are grid indices on a <code class="docutils literal notranslate"><span class="pre">shape</span></code> grid whose k-space centre is
 <code class="docutils literal notranslate"><span class="pre">(n_y</span> <span class="pre">//</span> <span class="pre">2,</span> <span class="pre">n_z</span> <span class="pre">//</span> <span class="pre">2)</span></code>. <code class="docutils literal notranslate"><span class="pre">ordering</span></code> names the echo-train ordering
 applied: <a class="reference internal" href="pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>, <a class="reference internal" href="pypulseqpp.make_centric_order.html#pypulseqpp.make_centric_order" title="pypulseqpp.make_centric_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_centric_order()</span></code></a> and
 <a class="reference internal" href="pypulseqpp.make_pclo_order.html#pypulseqpp.make_pclo_order" title="pypulseqpp.make_pclo_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_pclo_order()</span></code></a> on the views centred and scaled by <code class="docutils literal notranslate"><span class="pre">shape</span></code>
 (cycles of the FOV), and <a class="reference internal" href="pypulseqpp.make_complementary_order.html#pypulseqpp.make_complementary_order" title="pypulseqpp.make_complementary_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_complementary_order()</span></code></a> on the centred
-integer views. The trains hold the views themselves, not indices.</p>
+integer views. The output contains view coordinates rather than row indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -570,7 +570,7 @@ padded echo. An empty <code class="docutils literal notranslate"><span class="pr
 
 <section id="examples-using-make-view-trains">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_view_trains</span></code><a class="headerlink" href="#examples-using-make-view-trains" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Three-dimensional Cartesian acquisition selects views in the ky-kz plane and specifies their order, whereas non-Cartesian acquisition selects trajectory interleaves and rotation angles. This Tour compares accelerated Cartesian sampling masks, echo-train traversal orders, radial rotation-angle schemes and the gradient waveforms for different non-Cartesian trajectories. The illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, without RF/ADC dead times or RF ringdown."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html"><span class="doc">Sampling, view order and non-Cartesian paths</span></a></p>
   <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
 </div></div></section>

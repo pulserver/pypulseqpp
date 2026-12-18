@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Pulseq file &#8212; pypulseqpp documentation</title>
+    <title>Pulseq representation &#8212; pypulseqpp documentation</title>
   
   
   
@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Pulseq file</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
@@ -499,7 +499,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Pulseq file</h1>
+    <h1>Pulseq representation</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -510,15 +510,17 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blocks-and-channels">Blocks and channels</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-duration-echo-time-and-repetition-time">Block duration, echo time and repetition time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#events-libraries-and-shapes">Events, libraries and shapes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amplitudes-in-hz">Amplitudes in Hz</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rasters">Rasters</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-a-gradient-echo-block-table">Worked example: a gradient-echo block table</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition">Repetition</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#labels-and-extensions">Labels and extensions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-timing">Block timing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#events-libraries-and-shapes">Events, libraries and shapes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amplitude-units">Amplitude units</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rasters-and-receiver-bandwidth">Rasters and receiver bandwidth</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-two-cartesian-gradient-echo-repetitions">Example: two Cartesian gradient-echo repetitions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition-and-rotation">Repetition and rotation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definitions-and-extensions">Definitions and extensions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -530,372 +532,320 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="pulseq-file">
-<h1>Pulseq file<a class="headerlink" href="#pulseq-file" title="Link to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="pulseq-representation">
+<h1>Pulseq representation<a class="headerlink" href="#pulseq-representation" title="Link to this heading">#</a></h1>
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A Pulseq file is a flat list of blocks; each names at most one event per channel from shared libraries.</p></li>
-<li><p>Block durations, on the block raster, add to the echo and repetition times.</p></li>
-<li><p>Every time lies on a hardware raster, which constrains dwell times and sample counts.</p></li>
+<li><p>Pulseq represents a sequence as an ordered list of timed blocks that reference shared event and waveform libraries.</p></li>
+<li><p>The echo and repetition times follow from the block durations and event timing.</p></li>
+<li><p>The hardware rasters constrain event timing, including the combinations of ADC dwell time and sample count that can be used.</p></li>
 </ul>
 </div>
-<p>The gradient echo is a loop of 512 blocks. A scanner plays it as waveforms on a few hardware channels, and the design has to reach it as a finite table of numbers. The Pulseq file is that table: a list of blocks, the events they play and the sample shapes those events scale. This page derives what the table holds, how an echo time, a repetition time and a receiver bandwidth are read from it, and why every time in it lies on a raster.</p>
-<div class="admonition-gradient-echo-events admonition">
-<p class="admonition-title">Gradient-echo events</p>
-<p>The excitation of <a class="reference internal" href="rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a> and the readout of <a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a>, with the repetition time filled to 20 ms:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">max_grad</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">grad_unit</span><span class="o">=</span><span class="s2">"mT/m"</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mi">130</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"T/m/s"</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span> <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span> <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">,</span> <span class="n">gz_reph</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">flip_angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">slice_thickness</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">apodization</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">time_bw_product</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">rf_dead_time</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">use</span><span class="o">=</span><span class="s2">"excitation"</span><span class="p">,</span> <span class="n">return_gz</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fov</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="mf">220e-3</span><span class="p">,</span> <span class="mi">128</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dwell</span><span class="p">,</span> <span class="n">readout_time</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">n</span><span class="p">,</span> <span class="mf">26e-6</span><span class="p">,</span> <span class="n">grad_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">,</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">gx</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">flat_area</span><span class="o">=</span><span class="n">n</span> <span class="o">/</span> <span class="n">fov</span><span class="p">,</span> <span class="n">flat_time</span><span class="o">=</span><span class="n">readout_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">gx</span><span class="o">.</span><span class="n">rise_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">gx_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="n">gx</span><span class="o">.</span><span class="n">area</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">gy_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">fov</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">gradient_echo</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
-<span class="gp">... </span>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
-<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">)</span>
-<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx_pre</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">gy_pre</span><span class="p">,</span> <span class="n">step</span><span class="p">),</span> <span class="n">gz_reph</span><span class="p">)</span>
-<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx</span><span class="p">,</span> <span class="n">adc</span><span class="p">)</span>
-<span class="gp">... </span>        <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="mf">12.9e-3</span><span class="p">))</span>
-<span class="gp">... </span>    <span class="k">return</span> <span class="n">seq</span>
-</pre></div>
-</div>
-</div>
+<p><a class="reference external" href="https://pulseq.github.io">Pulseq</a> is an open, hardware-independent
+representation of MR pulse sequences (Layton et al., 2017). A sequence
+specifies the timing and waveforms of RF, gradient and acquisition events,
+as well as metadata such as field of view and k-space labels. The
+<a class="reference external" href="https://pulseq.github.io/specification.pdf">Pulseq specification</a> defines
+the file format.</p>
 <section id="blocks-and-channels">
 <h2>Blocks and channels<a class="headerlink" href="#blocks-and-channels" title="Link to this heading">#</a></h2>
-<p>An MR pulse sequence is a set of waveforms played on a small number of
-hardware channels: the radiofrequency (RF) transmitter, the three gradient axes
-<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span> and <span class="math notranslate nohighlight">\(z\)</span>, and the analog-to-digital converter (ADC) that samples the
-signal. Pulseq orders them into <em>blocks</em>. A block has a duration and at most
-one <em>event</em> on each channel: one RF pulse, one gradient on each axis, one ADC
-window, and a chain of extensions. The events of a block start together, each
-after its own <em>event delay</em>, and run concurrently. Consecutive blocks follow one
-another with no gap.</p>
-<p>The unit of design is therefore the set of events that must overlap in time. A
-slice-selective excitation is one block, because the RF pulse and the
-slice-selection gradient play together. The slice rephaser, the prewinder and
-the phase encode can share a second block, and the readout gradient with its
-ADC window a third. Which events share a block follows from when they must
-coincide, not from their function.</p>
+<p>A Pulseq sequence consists of consecutive <em>blocks</em>, each with its own
+duration. A block can contain at most one RF event, one gradient event per
+channel (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span> and <span class="math notranslate nohighlight">\(z\)</span>) and one ADC event, as well as a chain of
+extensions. Events on different channels can occur concurrently, with
+individual event delays measured from the start of the block. The next block
+begins immediately at the end of the current block.</p>
+<p>For example, consider a Cartesian gradient-echo sequence. The excitation
+pulse and simultaneous slice-selection gradient occupy one block. The
+slice rephaser, prewinder and phase-encoding gradient can be assigned to
+a second block, and the readout gradient and ADC event to a third.
+The remaining time before the next excitation may be assigned to a
+separate delay block.</p>
 </section>
-<section id="block-duration-echo-time-and-repetition-time">
-<h2>Block duration, echo time and repetition time<a class="headerlink" href="#block-duration-echo-time-and-repetition-time" title="Link to this heading">#</a></h2>
-<p>Write <span class="math notranslate nohighlight">\(D_n\)</span> for the duration of block <span class="math notranslate nohighlight">\(n\)</span>. A block lasts at least as long as
-the latest end of its events, and the excess is a delay. A block with no event
-on any channel is a pure delay. The start of block <span class="math notranslate nohighlight">\(n\)</span> is</p>
+<section id="block-timing">
+<h2>Block timing<a class="headerlink" href="#block-timing" title="Link to this heading">#</a></h2>
+<p>For block <span class="math notranslate nohighlight">\(n\)</span>, numbered from 1, the absolute start time <span class="math notranslate nohighlight">\(t_n\)</span> (s) is
+determined by the durations <span class="math notranslate nohighlight">\(D_m\)</span> (s) of all preceding blocks:</p>
 <div class="math notranslate nohighlight">
 \[t_n = \sum_{m=1}^{n-1} D_m .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(t_n\)</span> is the start time of block <span class="math notranslate nohighlight">\(n\)</span> (s), measured from the start of the
-sequence.</p></li>
-<li><p><span class="math notranslate nohighlight">\(D_m\)</span> is the duration of block <span class="math notranslate nohighlight">\(m\)</span> (s).</p></li>
-</ul>
-<p>Intervals are not fields of the file; they are differences of times that the
-block durations fix. With <span class="math notranslate nohighlight">\(t_\mathrm{RF}\)</span> the centre time of the excitation
-pulse and <span class="math notranslate nohighlight">\(t_\mathrm{ADC}\)</span> the time of the centre of the acquisition window,</p>
+<p>An event must fit within its block, including its event delay and applicable
+dead times. Extending a block beyond the duration of its events inserts
+a delay; a block without events is a pure delay.</p>
+<p>For an excitation followed by a symmetric gradient-echo readout whose
+k-space centre coincides with the middle of the ADC window, the echo time
+<span class="math notranslate nohighlight">\(T_E\)</span> and the repetition time <span class="math notranslate nohighlight">\(T_R\)</span> (s) are</p>
 <div class="math notranslate nohighlight">
 \[T_E = t_\mathrm{ADC} - t_\mathrm{RF},
 \qquad
 T_R = \sum_{n \in \text{repetition}} D_n .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(T_E\)</span> is the echo time (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(t_\mathrm{RF}\)</span> is the absolute time of the RF centre (s): the start of its
-block plus its event delay plus its centre time within the pulse.</p></li>
-<li><p><span class="math notranslate nohighlight">\(t_\mathrm{ADC}\)</span> is the absolute time of the middle of the ADC window (s):
-the start of its block plus its event delay plus half of <code class="docutils literal notranslate"><span class="pre">num_samples</span> <span class="pre">*</span> <span class="pre">dwell</span></code>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(T_R\)</span> is the repetition time (s), the summed durations of the blocks of one
-repetition.</p></li>
-<li><p><span class="math notranslate nohighlight">\(D_n\)</span> is the duration of block <span class="math notranslate nohighlight">\(n\)</span> (s).</p></li>
-</ul>
-<p>A delay is therefore how an echo time or a repetition time is written: a block
-is lengthened until the interval it closes has the prescribed value.</p>
+<p>Here <span class="math notranslate nohighlight">\(t_\mathrm{RF}\)</span> is the absolute time of the RF centre (s), including
+its block start time and event delay, and <span class="math notranslate nohighlight">\(t_\mathrm{ADC}\)</span> is the absolute
+time of the ADC window midpoint (s), including the start time of its block
+and its event delay. In an asymmetric acquisition, the time of the
+k-space centre crossing need not correspond to the ADC window midpoint.
+Echo and repetition times are realized by the schedule itself, rather than
+defined by separate timing instructions.</p>
+<figure class="align-default" id="id1">
+<img alt="../_images/pulseq_file_worked_example.png" src="../_images/pulseq_file_worked_example.png" />
+<figcaption>
+<p><span class="caption-text">Illustrative four-block gradient echo. The second block includes a delay
+after the prewinder and slice rephaser, and the fourth block is a pure delay.
+The arrow marks the interval from the excitation RF centre to the middle
+of the ADC window.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="events-libraries-and-shapes">
 <h2>Events, libraries and shapes<a class="headerlink" href="#events-libraries-and-shapes" title="Link to this heading">#</a></h2>
-<p>A waveform that is played many times is stored once. The file keeps one
-<em>library</em> per kind of event (RF, gradient, ADC), and the block table refers to a
-library row by its integer id; ids are counted from one and an id of zero means
-no event on that channel. A phase-encoded Cartesian scan of 256 lines plays one
-readout gradient 256 times: the gradient library holds one row for it and 256
-blocks point at that row.</p>
-<p>Sampled waveforms sit in a further library of <em>shapes</em>. An RF event refers to a
-magnitude shape, a phase shape and optionally a time shape; an arbitrary
-gradient refers to one shape for its samples. A shape is a normalized array,
-stored by run-length encoding its first difference, so that a constant stretch
-or a linear ramp of any length is a few numbers. The scalar that scales the
-shape belongs to the event: two pulses of one waveform at different flip angles
-share a shape and differ in an amplitude. A trapezoid needs no shape; it is an
-amplitude with rise, flat and fall times.</p>
-<figure class="align-default" id="id1">
+<p>An event that occurs in multiple blocks need not be stored repeatedly.
+The block table references entries by integer identifiers in shared RF,
+gradient and ADC libraries. For example, 256 Cartesian phase-encoding
+lines can use the same readout gradient event, which needs only one
+gradient library entry.</p>
+<p>Sampled waveforms are stored in the shape library. RF events reference
+normalized magnitude and phase shapes, and arbitrary gradient events
+reference a normalized waveform shape; optional time shapes encode sample
+timing. Event amplitudes and offsets are stored separately. Consequently,
+two pulses with the same shape but different nominal flip angles can
+reference the same magnitude and phase shapes. Trapezoidal gradient
+events are described by their amplitude, rise time, flat time and fall
+time without a sampled waveform shape.</p>
+<figure class="align-default" id="id2">
 <img alt="../_images/block_table_and_libraries.png" src="../_images/block_table_and_libraries.png" />
 <figcaption>
-<p><span class="caption-text">The block table of a written eight-line gradient-echo file, the libraries its
-cells index, and the shape library the RF and gradient rows index in turn. Each
-library holds one row per distinct event, however many blocks play it, so the
-tables below the block table are far shorter than it is.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+<p><span class="caption-text">Block table and referenced libraries of a written eight-line gradient-echo
+sequence. Repeated event identifiers in different blocks reference the
+same underlying library row.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>Two integrals connect the stored numbers to physics. An RF event with envelope
-<span class="math notranslate nohighlight">\(b_1(t) = A\,m(t)\)</span> tips the magnetization through</p>
+<section id="amplitude-units">
+<h3>Amplitude units<a class="headerlink" href="#amplitude-units" title="Link to this heading">#</a></h3>
+<p>Pulseq expresses RF amplitude in Hz and gradient amplitude in Hz/m.
+With gyromagnetic ratio <span class="math notranslate nohighlight">\(\bar{\gamma} = \gamma/(2\pi)\)</span> (Hz/T), the
+corresponding magnetic field amplitudes are</p>
 <div class="math notranslate nohighlight">
-\[\alpha = 2\pi \int b_1(t)\,\mathrm{d}t ,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\alpha\)</span> is the flip angle (rad).</p></li>
-<li><p><span class="math notranslate nohighlight">\(b_1(t)\)</span> is the complex RF envelope expressed as a frequency (Hz), the
-product of the event amplitude <span class="math notranslate nohighlight">\(A\)</span> (Hz) and the normalized magnitude shape
-<span class="math notranslate nohighlight">\(m(t)\)</span> (dimensionless, peak 1).</p></li>
-<li><p><span class="math notranslate nohighlight">\(t\)</span> is time (s).</p></li>
-<li><p>The factor <span class="math notranslate nohighlight">\(2\pi\)</span> converts the precession frequency in Hz to the angular
-frequency in rad/s.</p></li>
-</ul>
-<p>and a gradient event with amplitude <span class="math notranslate nohighlight">\(G(t)\)</span> moves the position in k-space by</p>
-<div class="math notranslate nohighlight">
-\[\Delta k = \int G(t)\,\mathrm{d}t .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\Delta k\)</span> is the gradient area (1/m), the change of the k-space coordinate
-along the channel axis.</p></li>
-<li><p><span class="math notranslate nohighlight">\(G(t)\)</span> is the gradient amplitude (Hz/m).</p></li>
-</ul>
-<p>A trapezoid of amplitude <span class="math notranslate nohighlight">\(A\)</span>, rise time <span class="math notranslate nohighlight">\(\tau_\mathrm{r}\)</span>, flat time
-<span class="math notranslate nohighlight">\(\tau_\mathrm{f}\)</span> and fall time <span class="math notranslate nohighlight">\(\tau_\mathrm{d}\)</span> has the area
-<span class="math notranslate nohighlight">\(A\,[\tau_\mathrm{f} + (\tau_\mathrm{r}+\tau_\mathrm{d})/2]\)</span>.</p>
-</section>
-<section id="amplitudes-in-hz">
-<h2>Amplitudes in Hz<a class="headerlink" href="#amplitudes-in-hz" title="Link to this heading">#</a></h2>
-<p>Amplitudes are stored as frequencies, in Hz for RF and Hz/m for gradients,
-rather than as field strengths. The Larmor relation is <span class="math notranslate nohighlight">\(f = \bar\gamma B\)</span>,
-with <span class="math notranslate nohighlight">\(\bar\gamma = \gamma/2\pi\)</span> the gyromagnetic ratio in Hz/T
-(<span class="math notranslate nohighlight">\(42.576\ \mathrm{MHz/T}\)</span> for <span class="math notranslate nohighlight">\(^1\)</span>H), and <code class="docutils literal notranslate"><span class="pre">Opts.gamma</span></code> holds <span class="math notranslate nohighlight">\(\bar\gamma\)</span>. A
-file in these units describes the same precession whatever the nucleus, and
-<span class="math notranslate nohighlight">\(\bar\gamma\)</span> enters only where a field strength is reported:</p>
-<div class="math notranslate nohighlight">
-\[B_1 = \frac{A}{\bar\gamma},
+\[B_1 = \frac{A_{\mathrm{RF}}}{\bar{\gamma}},
 \qquad
-G_\mathrm{T/m} = \frac{G_\mathrm{Hz/m}}{\bar\gamma} .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(B_1\)</span> is the RF amplitude as a flux density (T).</p></li>
-<li><p><span class="math notranslate nohighlight">\(A\)</span> is the stored RF amplitude (Hz).</p></li>
-<li><p><span class="math notranslate nohighlight">\(G_\mathrm{T/m}\)</span> is the gradient amplitude in T/m, and <span class="math notranslate nohighlight">\(G_\mathrm{Hz/m}\)</span> the
-stored amplitude in Hz/m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\bar\gamma\)</span> is the gyromagnetic ratio in Hz/T.</p></li>
-</ul>
-</section>
-<section id="rasters">
-<h2>Rasters<a class="headerlink" href="#rasters" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">[DEFINITIONS]</span></code> section holds named values that apply to the whole
-sequence: the field of view, the name, the total duration and the rasters. A
-<em>raster</em> is the time grid of one subsystem. The RF, the gradient, the ADC and
-the block durations each have one, and every event time is an integer multiple
-of the raster of its channel: a waveform sample, a ramp time or a dwell time
-that falls between two ticks cannot be played by the hardware.
-<a class="reference internal" href="../generated/pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_timing()</span></code></a> reports it.</p>
-<p>The ADC window is bound to two rasters at once. With <span class="math notranslate nohighlight">\(N\)</span> samples at dwell time
-<span class="math notranslate nohighlight">\(\Delta t\)</span>, the window lasts <span class="math notranslate nohighlight">\(N\,\Delta t\)</span>. The dwell is a multiple of the ADC
-raster, <span class="math notranslate nohighlight">\(\Delta t = k\,a\)</span>, and the window has to end on the gradient raster <span class="math notranslate nohighlight">\(g\)</span>
-so that the samples are taken on the flat top of the readout gradient:
-<span class="math notranslate nohighlight">\(N k a = j g\)</span> for an integer <span class="math notranslate nohighlight">\(j\)</span>. With <span class="math notranslate nohighlight">\(r = g/a\)</span> an integer, this requires
-<span class="math notranslate nohighlight">\(N k\)</span> to be a multiple of <span class="math notranslate nohighlight">\(r\)</span>, which holds exactly when <span class="math notranslate nohighlight">\(k\)</span> is a multiple of
-<span class="math notranslate nohighlight">\(r/\gcd(N, r)\)</span>. The smallest dwell is</p>
+G_{\mathrm{T/m}} = \frac{G_{\mathrm{Hz/m}}}{\bar{\gamma}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(A_{\mathrm{RF}}\)</span> is the RF amplitude (Hz), <span class="math notranslate nohighlight">\(B_1\)</span> the corresponding
+RF magnetic field amplitude (T), and <span class="math notranslate nohighlight">\(G_{\mathrm{Hz/m}}\)</span> and
+<span class="math notranslate nohighlight">\(G_{\mathrm{T/m}}\)</span> are the gradient amplitudes in their respective units.
+The stored gradient amplitudes refer to the channel axes before any
+block rotation.</p>
+<p>An on-resonance RF pulse with constant phase and envelope magnitude
+<span class="math notranslate nohighlight">\(b_1(t)\)</span> (Hz) produces the nominal flip angle <span class="math notranslate nohighlight">\(\alpha\)</span> (rad)</p>
 <div class="math notranslate nohighlight">
-\[\Delta t_{\min} = \frac{a\,r}{\gcd(N, r)},
+\[\alpha = 2\pi \int b_1(t)\,\mathrm{d}t,\]</div>
+<p>where <span class="math notranslate nohighlight">\(t\)</span> is time (s). The integrated gradient waveform <span class="math notranslate nohighlight">\(G(t)\)</span> (Hz/m)
+along a channel axis gives the gradient area and associated increment in
+k-space along that axis:</p>
+<div class="math notranslate nohighlight">
+\[\Delta k = \int G(t)\,\mathrm{d}t ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Delta k\)</span> in 1/m. A trapezoid of amplitude <span class="math notranslate nohighlight">\(A\)</span> (Hz/m), rise time
+<span class="math notranslate nohighlight">\(\tau_\mathrm{r}\)</span>, flat time <span class="math notranslate nohighlight">\(\tau_\mathrm{f}\)</span> and fall time
+<span class="math notranslate nohighlight">\(\tau_\mathrm{d}\)</span> (all in seconds) has area
+<span class="math notranslate nohighlight">\(A[\tau_\mathrm{f}+(\tau_\mathrm{r}+\tau_\mathrm{d})/2]\)</span>.</p>
+</section>
+</section>
+<section id="rasters-and-receiver-bandwidth">
+<h2>Rasters and receiver bandwidth<a class="headerlink" href="#rasters-and-receiver-bandwidth" title="Link to this heading">#</a></h2>
+<p>The RF, gradient, ADC and block-duration rasters define discrete time
+grids for waveform and event timing. Pulseq records these raster
+periods in the <code class="docutils literal notranslate"><span class="pre">[DEFINITIONS]</span></code> section of the file. The physical units of
+time in the Python API are seconds.</p>
+<p>For a conventional readout with <span class="math notranslate nohighlight">\(N\)</span> ADC samples spanning the flat
+portion of a trapezoidal gradient, the ADC dwell time <span class="math notranslate nohighlight">\(\Delta t\)</span>
+must be a multiple of the ADC raster <span class="math notranslate nohighlight">\(a\)</span>, while the duration
+<span class="math notranslate nohighlight">\(N\Delta t\)</span> must be a multiple of the gradient raster <span class="math notranslate nohighlight">\(g\)</span> (all in
+seconds). For an integer ratio <span class="math notranslate nohighlight">\(r=g/a\)</span> and <span class="math notranslate nohighlight">\(\Delta t=k a\)</span>,
+with <span class="math notranslate nohighlight">\(k\)</span> a positive integer, satisfying both rasters requires <span class="math notranslate nohighlight">\(Nk\)</span> to be
+divisible by <span class="math notranslate nohighlight">\(r\)</span>. Thus</p>
+<div class="math notranslate nohighlight">
+\[\Delta t_{\min} = \frac{a\,r}{\gcd(N,r)},
 \qquad
-\mathrm{BW}_{\max} = \frac{1}{\Delta t_{\min}} .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\Delta t_{\min}\)</span> is the shortest admissible dwell time (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(a\)</span> is the ADC raster (s), and <span class="math notranslate nohighlight">\(g\)</span> the gradient raster (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(r = g/a\)</span> is the ratio of the rasters, an integer.</p></li>
-<li><p><span class="math notranslate nohighlight">\(N\)</span> is the number of ADC samples.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\gcd(N, r)\)</span> is the greatest common divisor of <span class="math notranslate nohighlight">\(N\)</span> and <span class="math notranslate nohighlight">\(r\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\mathrm{BW}_{\max}\)</span> is the highest receiver bandwidth (Hz) the sample count
-admits; the receiver bandwidth of a dwell is <span class="math notranslate nohighlight">\(1/\Delta t\)</span>.</p></li>
-</ul>
-<p>The bandwidth that a readout can reach therefore depends on its sample count.
-At <span class="math notranslate nohighlight">\(a = 2\ \mu\mathrm{s}\)</span> and <span class="math notranslate nohighlight">\(g = 20\ \mu\mathrm{s}\)</span> (<span class="math notranslate nohighlight">\(r = 10\)</span>), 128 samples
-have <span class="math notranslate nohighlight">\(\gcd(128, 10) = 2\)</span> and admit no dwell below <span class="math notranslate nohighlight">\(10\ \mu\mathrm{s}\)</span>, which is
-100 kHz. 100 samples have <span class="math notranslate nohighlight">\(\gcd(100, 10) = 10\)</span> and admit <span class="math notranslate nohighlight">\(2\ \mu\mathrm{s}\)</span>,
-500 kHz. A request for 250 kHz is met at 100 samples, with a dwell of
-<span class="math notranslate nohighlight">\(4\ \mu\mathrm{s}\)</span>, and at 128 samples is met only at 100 kHz.</p>
-<figure class="align-default" id="id2">
+\mathrm{BW}_{\max} = \frac{1}{\Delta t_{\min}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\gcd\)</span> denotes the greatest common divisor,
+<span class="math notranslate nohighlight">\(\Delta t_{\min}\)</span> is the minimum dwell time (s) permitted by the
+two rasters for this readout, and <span class="math notranslate nohighlight">\(\mathrm{BW}_{\max}\)</span> is the
+corresponding full receiver bandwidth (Hz). Additional hardware
+constraints are not represented by this expression. The bandwidth
+per pixel is <span class="math notranslate nohighlight">\(1/(N\Delta t)\)</span> (Hz).</p>
+<p>Consider an ADC raster of 2 µs and a gradient raster of 20 µs.
+For <span class="math notranslate nohighlight">\(N=128\)</span>, the minimum dwell is 10 µs, corresponding to 100 kHz,
+whereas for <span class="math notranslate nohighlight">\(N=100\)</span> it is 2 µs, corresponding to 500 kHz.
+A 250 kHz request (4 µs dwell) can therefore be realized for 100
+samples, but the shortest permitted dwell for the 128-sample
+readout is 10 µs.</p>
+<figure class="align-default" id="id3">
 <img alt="../_images/bandwidth_against_sample_count.png" src="../_images/bandwidth_against_sample_count.png" />
 <figcaption>
-<p><span class="caption-text">The highest receiver bandwidth each sample count admits at the default rasters.
-The four levels are the four values <span class="math notranslate nohighlight">\(\gcd(N, r)\)</span> takes for <span class="math notranslate nohighlight">\(r = 10\)</span>; a request
-is met only where the ceiling reaches it.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+<p><span class="caption-text">The maximum full receiver bandwidth permitted by both rasters as a function
+of the sample count, using the default raster periods. The four discrete
+levels correspond to the common divisors of the sample count and the
+raster ratio of 10.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
+<p>The ADC timing utility selects a dwell time consistent with the
+sampling duration and the supplied rasters. Timing checks identify raster
+violations, insufficient event dead times and gradient discontinuities,
+among other constraints.</p>
 </section>
-<section id="worked-example-a-gradient-echo-block-table">
-<h2>Worked example: a gradient-echo block table<a class="headerlink" href="#worked-example-a-gradient-echo-block-table" title="Link to this heading">#</a></h2>
-<p>The first two lines of the gradient echo, written to a file, and three of its sections:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">gradient_echo</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">signature</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"gre.seq"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"gre.seq"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">section</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">start</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">text</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">start</span><span class="p">)])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">section</span><span class="p">(</span><span class="s2">"BLOCKS"</span><span class="p">)</span>
-<span class="go">[BLOCKS]</span>
-<span class="go">1 109   1   0   0   1  0  0</span>
-<span class="go">2  50   0   2   3   4  0  0</span>
-<span class="go">3 196   0   5   0   0  1  0</span>
-<span class="go">4 645   0   0   0   0  0  0</span>
-<span class="go">5 109   1   0   0   1  0  0</span>
-<span class="go">6  50   0   2   6   4  0  0</span>
-<span class="go">7 196   0   5   0   0  1  0</span>
-<span class="go">8 645   0   0   0   0  0  0</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">section</span><span class="p">(</span><span class="s2">"TRAP"</span><span class="p">)</span>
-<span class="go">[TRAP]</span>
-<span class="go"> 1       400000  80 2000  80  20</span>
-<span class="go"> 2      -386762 240  520 240   0</span>
-<span class="go"> 3      -382775 240  520 240   0</span>
-<span class="go"> 4     -1.3e+06 240   80 240   0</span>
-<span class="go"> 5       151515  40 3840  40   0</span>
-<span class="go"> 6            0 240  520 240   0</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">section</span><span class="p">(</span><span class="s2">"ADC"</span><span class="p">)</span>
-<span class="go">[ADC]</span>
-<span class="go">1 128 30000 40 0 0 0 0 0</span>
+<section id="example-two-cartesian-gradient-echo-repetitions">
+<h2>Example: two Cartesian gradient-echo repetitions<a class="headerlink" href="#example-two-cartesian-gradient-echo-repetitions" title="Link to this heading">#</a></h2>
+<p>The following three sections of a text Pulseq file describe the first
+two repetitions of a 128-sample gradient-echo acquisition.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[BLOCKS]
+1 109   1   0   0   1  0  0
+2  50   0   2   3   4  0  0
+3 196   0   5   0   0  1  0
+4 645   0   0   0   0  0  0
+5 109   1   0   0   1  0  0
+6  50   0   2   6   4  0  0
+7 196   0   5   0   0  1  0
+8 645   0   0   0   0  0  0
+
+[TRAP]
+ 1       400000  80 2000  80  20
+ 2      -386762 240  520 240   0
+ 3      -382775 240  520 240   0
+ 4     -1.3e+06 240   80 240   0
+ 5       151515  40 3840  40   0
+ 6            0 240  520 240   0
+
+[ADC]
+1 128 30000 40 0 0 0 0 0
 </pre></div>
 </div>
-<p>Read column by column:</p>
-<ul class="simple">
-<li><p><strong>Durations.</strong> The second column counts ticks of the 20 µs block raster: 109, 50, 196 and 645 ticks are 2.18, 1.00, 3.92 and 12.90 ms. Their sum, 1000 ticks, is the repetition time of 20 ms.</p></li>
-<li><p><strong>Events.</strong> Each block names at most one event per channel by library id, 0 for none. Block 1 plays RF event 1 with trapezoid 1 on <span class="math notranslate nohighlight">\(z\)</span>, the slice gradient of 400 000 Hz/m with 80 µs ramps around a 2000 µs flat top and a 20 µs delay, which places it under the RF dead time.</p></li>
-<li><p><strong>Shared events.</strong> Blocks 2 and 6 differ only in their GY id: trapezoid 3 is the phase encoder scaled by <span class="math notranslate nohighlight">\(-1\)</span>, trapezoid 6 the same encoder at zero amplitude. Every other event of the second line reuses the rows of the first.</p></li>
-<li><p><strong>Readout.</strong> ADC event 1 has 128 samples of 30 000 ns after a 40 µs delay, the end of the readout ramp of trapezoid 5.</p></li>
-<li><p><strong>Echo time.</strong> The RF centre is at 0.1 + 1.0 = 1.1 ms into block 1. The readout reaches the origin 40 µs + 64 × 30 µs = 1.96 ms into block 3, which starts at 3.18 ms: <span class="math notranslate nohighlight">\(T_E = 3.18 + 1.96 - 1.1 = 4.04\)</span> ms, the value <a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a> found from the trajectory.</p></li>
-</ul>
-<p>The full scan of 128 lines has 512 blocks, one RF event, one ADC event and 132 trapezoids: 128 phase encoders and the four gradients every line shares.</p>
-<figure class="align-default" id="id3">
-<img alt="../_images/pulseq_file_worked_example.png" src="../_images/pulseq_file_worked_example.png" />
-<figcaption>
-<p><span class="caption-text">The four blocks of one repetition of a gradient echo, with the durations of the blocks above.
-Block 2 outlasts its gradients and block 4 contains no event; the lengthening
-is <span class="math notranslate nohighlight">\(T_E\)</span> and <span class="math notranslate nohighlight">\(T_R\)</span>. The arrow runs from the RF centre to the middle of the ADC
-window.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
+<p>The columns of <code class="docutils literal notranslate"><span class="pre">[BLOCKS]</span></code> specify the block identifier, duration
+in block-raster periods and the RF, GX, GY, GZ, ADC and extension
+identifiers. The duration raster is 20 µs. Therefore the four block
+durations of one repetition are 2.18, 1.00, 3.92 and 12.90 ms,
+summing to <span class="math notranslate nohighlight">\(T_R=20\)</span> ms.</p>
+<p>The two repetitions differ only in their phase-encoding gradient
+identifiers: block 2 uses trapezoid 3 on the <span class="math notranslate nohighlight">\(y\)</span> channel, and block 6
+uses trapezoid 6, with zero amplitude. The other events are shared.
+ADC event 1 specifies 128 samples at a dwell of 30 000 ns and a delay
+of 40 µs, at the end of the readout gradient’s rising ramp.</p>
+<p>The centre of the excitation is at 1.10 ms, including its RF delay.
+The midpoint of the ADC window is at
+<span class="math notranslate nohighlight">\(3.18 + 0.04 + 64 \times 0.03 = 5.14\)</span> ms,
+giving <span class="math notranslate nohighlight">\(T_E=4.04\)</span> ms. This numerical example illustrates the relationship
+between file entries and sequence timing; the construction of the
+corresponding RF and gradient events is covered in the Course.</p>
 </section>
-<section id="repetition">
-<h2>Repetition<a class="headerlink" href="#repetition" title="Link to this heading">#</a></h2>
-<p>The file is a flat list. It has no loops, branches or nested blocks: a scan
-that repeats a readout for each of many phase-encoding lines is written as all
-the blocks of all the lines, and the loop belongs to the program that wrote it.
-What an analysis wants is the unit that repeats. The lines of a Cartesian scan
-differ only in the amplitude of an event, not in its timing or its shape, so
-splitting each event into a <em>definition</em> (timing and shapes) and an <em>instance</em>
-(amplitude and offsets) gives every line the same sequence of block
-definitions. The <em>repetition</em> is the period of that sequence: the block count
-of one <span class="math notranslate nohighlight">\(T_R\)</span> for a gradient echo, one shot for an echo-planar or spiral
-readout. The gradient echo has a repetition of four blocks that
-starts at block 1, which <a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> returns as
-<code class="docutils literal notranslate"><span class="pre">(4,</span> <span class="pre">1)</span></code>; the SAR check averages over the repetitions it finds.</p>
-<p>A non-Cartesian scan plays one waveform at many orientations. A rotation
-extension on each block, which attaches a rotation to the block’s gradients,
-lets one interleaf serve every shot, so the shape library holds the size of one
-repetition rather than one waveform pair per shot. Any evaluation of the played
-gradients applies the rotation of each block first.</p>
+<section id="repetition-and-rotation">
+<h2>Repetition and rotation<a class="headerlink" href="#repetition-and-rotation" title="Link to this heading">#</a></h2>
+<p>A conventional Pulseq block table explicitly lists every block of
+the sequence; scan-loop logic resides in the sequence design program.
+The repeated blocks in a Cartesian scan may differ in gradient
+amplitudes and RF or ADC offsets while sharing their timing and
+waveform shapes. Pypulseqpp can thus analyse a sequence as a stream
+of <em>block definitions</em>, grouping events with the same underlying
+timing and shapes, and determine its repetition period in blocks.</p>
+<p>In a non-Cartesian acquisition, an additional source of reuse is the
+rotation extension. For instance, each rotated spiral interleaf can
+reference the same gradient events and carry a separate rotation.
+This avoids storing separately rotated waveforms for every shot.
+The rotation transforms the stored channel axes into the logical
+axes of the design. A prescription rotation can subsequently
+map the logical axes to physical scanner axes.</p>
 <figure class="align-default" id="id4">
 <img alt="../_images/rotation_against_materialised_shapes.png" src="../_images/rotation_against_materialised_shapes.png" />
 <figcaption>
-<p><span class="caption-text">The same spiral acquisition written both ways, at interleaf counts from 8 to
-64. A rotation extension per block leaves the shape library the size of one
-interleaf; a rotated waveform per shot adds a pair of shapes each time, except
-where a rotation carries one axis onto another and the two files deduplicate as
-they are written.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+<p><span class="caption-text">Shape-library size and file size for a spiral acquisition represented using
+block rotation extensions or separately rotated gradient waveforms.
+Rotation extensions allow reuse of the unrotated waveform shapes across
+interleaves.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
-<section id="labels-and-extensions">
-<h2>Labels and extensions<a class="headerlink" href="#labels-and-extensions" title="Link to this heading">#</a></h2>
-<p>A block may carry extensions, typed rows that attach information to it. Labels
-are counters and flags such as the line, partition, slice, echo and average
-indices, which a reconstruction needs to sort the samples into k-space. A label
-is sticky: it stays in force until it is set or incremented again, so a counter
-that advances every block costs one row where it changes. Other extensions
-carry rotations, triggers, RF shims and soft delays.</p>
+<section id="definitions-and-extensions">
+<h2>Definitions and extensions<a class="headerlink" href="#definitions-and-extensions" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">[DEFINITIONS]</span></code> section records sequence-wide metadata, such as FOV,
+total duration and the four raster periods. For example, a Cartesian
+acquisition can record its field of view in the FOV definition, in metres.
+These definitions are separate from the labels associated with individual
+blocks.</p>
+<p>Labels identify acquisition indices and flags, such as the line, partition,
+slice, echo and average number, allowing acquired samples to be organized
+independently of their acquisition order. Label values persist from
+block to block until set or incremented by a label extension. For example,
+the LIN label identifies the phase-encoding line of an acquired readout. Other
+extension types include gradient rotations, triggers, RF shims and
+adjustable delays.</p>
 </section>
 <section id="conventions">
 <h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Quantity</p></th>
-<th class="head"><p>In the file</p></th>
-<th class="head"><p>In the Python API</p></th>
+<th class="head"><p>Pulseq text file</p></th>
+<th class="head"><p>Python API</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Time, delay, dwell</p></td>
-<td><p>µs in <code class="docutils literal notranslate"><span class="pre">[RF]</span></code>, <code class="docutils literal notranslate"><span class="pre">[TRAP]</span></code> and <code class="docutils literal notranslate"><span class="pre">[ADC]</span></code> delays, ns for the dwell</p></td>
+<tr class="row-even"><td><p>Event delays and ramp durations</p></td>
+<td><p>µs</p></td>
 <td><p>s</p></td>
 </tr>
-<tr class="row-odd"><td><p>Block duration</p></td>
+<tr class="row-odd"><td><p>ADC dwell</p></td>
+<td><p>ns</p></td>
+<td><p>s</p></td>
+</tr>
+<tr class="row-even"><td><p>Block duration</p></td>
 <td><p>integer multiple of the block-duration raster</p></td>
 <td><p>s</p></td>
 </tr>
-<tr class="row-even"><td><p>RF amplitude</p></td>
+<tr class="row-odd"><td><p>RF amplitude</p></td>
 <td><p>Hz</p></td>
 <td><p>Hz</p></td>
 </tr>
-<tr class="row-odd"><td><p>Gradient amplitude</p></td>
+<tr class="row-even"><td><p>Gradient amplitude</p></td>
 <td><p>Hz/m</p></td>
 <td><p>Hz/m</p></td>
 </tr>
-<tr class="row-even"><td><p>Gradient area, k-space</p></td>
-<td><p>1/m</p></td>
+<tr class="row-odd"><td><p>Gradient area and k-space</p></td>
+<td><p>1/m (derived from events)</p></td>
 <td><p>1/m</p></td>
 </tr>
-<tr class="row-odd"><td><p>RF phase shape</p></td>
+<tr class="row-even"><td><p>RF phase shape</p></td>
 <td><p>cycles</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p>RF and ADC phase offset</p></td>
+<tr class="row-odd"><td><p>RF and ADC phase offset</p></td>
 <td><p>rad</p></td>
 <td><p>rad</p></td>
 </tr>
-<tr class="row-odd"><td><p>Ids</p></td>
-<td><p>counted from 1; 0 is no event</p></td>
+<tr class="row-even"><td><p>Block and library identifiers</p></td>
+<td><p>1-based; 0 indicates an absent event</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>A shape is normalized, so the amplitude belongs to the event. A block
-duration, event delay or dwell that is not a multiple of its raster is
-reported by <code class="docutils literal notranslate"><span class="pre">check_timing</span></code>. A gradient that ends at a nonzero amplitude
-before its block ends is reported as well, because the amplitude over the
-remaining interval is undefined.</p>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>The file of the gradient echo is correct, and it is also the end of a chain of arithmetic: the slice gradient from the bandwidth, the rephaser from the slice gradient, the prewinder from the readout, the delay from the echo and repetition times, all rounded to rasters. Every sequence repeats that chain for its own events, and a change of one parameter, the slice thickness or the matrix, has to propagate through all of it. <a class="reference internal" href="sequence-modules.html"><span class="doc">Sequence modules and functions</span></a> packages the chain once.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_block()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write" title="pypulseqpp.Sequence.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_timing()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries" title="pypulseqpp.io.SequenceLibraries"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceLibraries</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.io.Shape.html#pypulseqpp.io.Shape" title="pypulseqpp.io.Shape"><code class="xref py py-class docutils literal notranslate"><span class="pre">Shape</span></code></a>, <a class="reference internal" href="../api/sequence.html"><span class="doc">Sequence and system limits</span></a>. Rules and formulas: <a class="reference internal" href="../developer-guide/internals/pulseq-file.html"><span class="doc">Pulseq file format internals</span></a>.</p>
+<p>API: <a class="reference internal" href="../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_block()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_timing()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> and
+<a class="reference internal" href="../api/io.html"><span class="doc">Reading and writing files</span></a>. The library layout and file-format details
+are described in <a class="reference internal" href="../developer-guide/internals/pulseq-file.html"><span class="doc">Pulseq file format internals</span></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Gallery: <a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a>, <a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a>.</p>
+<p>Course: <a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a> and
+<a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a>.</p>
 </div>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p>Layton KJ, Kroboth S, Jia F, et al. (2017). Pulseq: A rapid and
+hardware-independent pulse sequence prototyping framework. <em>Magn Reson
+Med</em>, 77(4), 1544–1552.
+<a class="reference external" href="https://doi.org/10.1002/mrm.26235">doi:10.1002/mrm.26235</a>.</p>
 </section>
 </section>
 
@@ -947,15 +897,17 @@ remaining interval is undefined.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blocks-and-channels">Blocks and channels</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-duration-echo-time-and-repetition-time">Block duration, echo time and repetition time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#events-libraries-and-shapes">Events, libraries and shapes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amplitudes-in-hz">Amplitudes in Hz</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rasters">Rasters</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-a-gradient-echo-block-table">Worked example: a gradient-echo block table</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition">Repetition</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#labels-and-extensions">Labels and extensions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#block-timing">Block timing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#events-libraries-and-shapes">Events, libraries and shapes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amplitude-units">Amplitude units</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rasters-and-receiver-bandwidth">Rasters and receiver bandwidth</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-two-cartesian-gradient-echo-repetitions">Example: two Cartesian gradient-echo repetitions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition-and-rotation">Repetition and rotation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definitions-and-extensions">Definitions and extensions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 

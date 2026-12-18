@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,25 +522,24 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.adc_echoes">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">adc_echoes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.adc_echoes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.adc_echoes" title="Link to this definition">#</a></dt>
-<dd><p>Return, per readout, the axes its k-space moves along and the samples nearest the k-space centre.</p>
-<p>One entry per block that acquires, in play order. k-space is integrated
-as <a class="reference internal" href="pypulseqpp.Sequence.adc_kspace.html#pypulseqpp.Sequence.adc_kspace" title="pypulseqpp.Sequence.adc_kspace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">adc_kspace()</span></code></a> integrates it, after each block’s rotation:
-excitations, and pulses with no use recorded, reset it, and refocusing
-pulses invert it.</p>
+<dd><p>Identify the k-space encoding axes and samples nearest the k-space centre for each readout.</p>
+<p>One entry per ADC block in sequence order. As in <a class="reference internal" href="pypulseqpp.Sequence.adc_kspace.html#pypulseqpp.Sequence.adc_kspace" title="pypulseqpp.Sequence.adc_kspace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">adc_kspace()</span></code></a>,
+k-space integration applies each block rotation, resets at excitations
+and RF pulses with undefined use, and inverts at refocusing pulses.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">moving</span></code> is true along an axis where the readout’s k-space spans more than
-1e-6 of its widest span.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">moving</span></code> is true for each axis whose k-space extent during the readout
+exceeds 1e-6 times the largest extent across the three axes.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>AdcEchoes</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Return value: the fields <code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code>, <code class="docutils literal notranslate"><span class="pre">paths</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code> and
-<code class="docutils literal notranslate"><span class="pre">rotations</span></code> are None when an RF pulse that excites or refocuses, or has no use
-recorded, plays in a block that acquires, or when more than one readout in 16
-has a path of its own.</p>
+<p>The fields <code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code>, <code class="docutils literal notranslate"><span class="pre">paths</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code> and <code class="docutils literal notranslate"><span class="pre">rotations</span></code>
+are None if an ADC block contains an excitation, a refocusing pulse or
+an RF pulse with undefined use, or if there is more than one distinct
+readout path per 16 readouts.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">())</span>

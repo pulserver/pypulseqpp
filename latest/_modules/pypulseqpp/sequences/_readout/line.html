@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -479,21 +479,21 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_LineReadout</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Cartesian line readout from the supplied RF event to the end of the TR.</span>
 
-<span class="sd">    An excitation gives a gradient echo; a refocusing pulse gives the readout</span>
-<span class="sd">    half of a spin echo. The phase encodes are templates at their largest step,</span>
-<span class="sd">    which the caller scales per shot.</span>
+<span class="sd">    An excitation RF event produces a gradient-echo repetition; a refocusing RF event</span>
+<span class="sd">    produces the readout half of a spin echo. Phase-encoding gradients are generated at</span>
+<span class="sd">    their maximum encoding moment and scaled by the caller for each shot.</span>
 
-<span class="sd">    Zero spoiling balances every axis. Positive spoiling after the acquisition</span>
-<span class="sd">    gives SSFP-FID, before it SSFP-Echo; in the latter case the FID trajectory</span>
-<span class="sd">    of ``calculate_kspace`` need not cross k = 0, and ``echo_time`` is still</span>
-<span class="sd">    the timing interval.</span>
+<span class="sd">    Zero spoiling balances every axis. Positive spoiling after</span>
+<span class="sd">    acquisition corresponds to SSFP-FID and before acquisition to SSFP-Echo. In the</span>
+<span class="sd">    latter case the excitation-referenced trajectory returned by ``calculate_kspace``</span>
+<span class="sd">    need not cross k = 0; ``echo_time`` still denotes the timing interval.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system : pypulseqpp.Opts</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        Pulse that opens the repetition.</span>
+<span class="sd">        RF event at the start of the repetition.</span>
 <span class="sd">    gz : GradEvent, default=None</span>
 <span class="sd">        Selection gradient played with ``rf``; ``None`` for a hard pulse.</span>
 <span class="sd">    gz_reph : GradEvent, default=None</span>
@@ -523,7 +523,7 @@
 <span class="sd">        Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.</span>
 <span class="sd">        Zero balances the TR.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Length the spoiling is counted over (m); ``None`` is the readout</span>
+<span class="sd">        Reference length (m) for the spoiling phase accrual; ``None`` is the readout</span>
 <span class="sd">        resolution ``fov[0] / matrix[0]``.</span>
 <span class="sd">    spoiling_position : {'post', 'pre'}, default='post'</span>
 <span class="sd">        Side of the acquisition on which the spoiler is played.</span>
@@ -547,7 +547,7 @@
 <span class="sd">        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may</span>
 <span class="sd">        lower it.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
+<span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    trigger : TriggerEvent or DigitalOutputEvent, default=None</span>
 <span class="sd">        Event armed on the prewinder block.</span>
@@ -555,11 +555,11 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        The pulse the module was given.</span>
+<span class="sd">        Input RF event.</span>
 <span class="sd">    gz : GradEvent</span>
-<span class="sd">        Its selection gradient, if one was given.</span>
+<span class="sd">        Selection gradient, if supplied.</span>
 <span class="sd">    gz_reph : GradEvent</span>
-<span class="sd">        Its rephaser, if one was given.</span>
+<span class="sd">        Rephasing gradient, if supplied.</span>
 <span class="sd">    gx_pre : GradEvent</span>
 <span class="sd">        Readout prephaser, right-aligned in the prewinder block; includes the</span>
 <span class="sd">        spoiler area under ``spoiling_position='pre'``.</span>
@@ -569,19 +569,19 @@
 <span class="sd">        Read-axis rewinder after the echo (plus spoiler with ``'post'``), left-aligned</span>
 <span class="sd">        with ``gy_rew``.</span>
 <span class="sd">    gy_pre, gz_pre : TrapEvent</span>
-<span class="sd">        Phase encodes at their largest step, to be scaled per shot.</span>
+<span class="sd">        Maximum-moment phase-encoding gradients, scaled per shot.</span>
 <span class="sd">    gy_rew, gz_rew : TrapEvent</span>
-<span class="sd">        The negated encodes that unwind them.</span>
+<span class="sd">        Phase-encoding rewinders with opposite gradient moments.</span>
 <span class="sd">    gx_flyback : TrapEvent</span>
 <span class="sd">        Rewinder played after every echo but the last of a monopolar train.</span>
 <span class="sd">    gz_blip : TrapEvent</span>
 <span class="sd">        Step of ``echo_blip`` partitions within the flyback, scaled per echo;</span>
 <span class="sd">        only with ``echo_blip``.</span>
 <span class="sd">    gx_rev : GradEvent</span>
-<span class="sd">        Negated lobe that reads the even echoes of a bipolar train.</span>
+<span class="sd">        Reversed-polarity readout lobe for even echoes of a bipolar train.</span>
 <span class="sd">    gy_wave, gz_wave : GradEvent</span>
-<span class="sd">        Wave gradients under the readout flat top, each self-balanced so that scaling</span>
-<span class="sd">        one to zero changes nothing else.</span>
+<span class="sd">        Wave-encoding gradients during the readout plateau, each with zero net moment so</span>
+<span class="sd">        that independent amplitude scaling preserves balance.</span>
 <span class="sd">    adc : AdcEvent</span>
 <span class="sd">        The acquisition window, shared by every echo.</span>
 <span class="sd">    adc_labels : LabelSetEvent or list of LabelSetEvent</span>
@@ -612,8 +612,8 @@
 <span class="sd">    readout_duration : float</span>
 <span class="sd">        Duration of the sampled flat top (s).</span>
 <span class="sd">    wave_amplitude : float</span>
-<span class="sd">        Peak wave gradient amplitude built (T/m), below the requested one where</span>
-<span class="sd">        the slew rate binds; zero without ``wave``.</span>
+<span class="sd">        Achieved peak wave-encoding gradient amplitude (T/m), reduced if slew-rate</span>
+<span class="sd">        limited; zero without ``wave``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -639,10 +639,10 @@
 <span class="sd">    ``wave_amplitude``: the module's ``wave_amplitude`` attribute is the amplitude</span>
 <span class="sd">    built.</span>
 
-<span class="sd">    ``gx``: with a single echo and a spoiler, the spoiler is joined to the lobe, which</span>
-<span class="sd">    then lacks the ramp on that side. A spoiler joined at the end leaves from a plateau</span>
-<span class="sd">    held to the end of the acquisition block, past the last sample by the ADC dead time,</span>
-<span class="sd">    and ``gx_spoil`` has correspondingly less area.</span>
+<span class="sd">    ``gx``: for a single echo with spoiling, the spoiler is joined to the readout lobe</span>
+<span class="sd">    without an intervening ramp to zero. A spoiler joined after acquisition extends the</span>
+<span class="sd">    flat top through the ADC dead time to the end of the acquisition block. The spoiler</span>
+<span class="sd">    area in ``gx_spoil`` is reduced accordingly.</span>
 
 <span class="sd">    ``gy_pre``: ``gz_pre`` is 3D only. Right-aligned in the prewinder block, except</span>
 <span class="sd">    under ``spoiling_position='pre'``, where they start it.</span>
@@ -654,7 +654,6 @@
 
 <span class="sd">    ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do</span>
 <span class="sd">    not end in silence.</span>
-
 <span class="sd">    """</span>
 
     <span class="c1">#: 2 or 3. The only thing that separates the two shipped line readouts.</span>

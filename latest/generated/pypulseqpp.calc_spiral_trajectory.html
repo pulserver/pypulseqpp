@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,9 +524,9 @@
 <dt class="sig sig-object py" id="pypulseqpp.calc_spiral_trajectory">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">calc_spiral_trajectory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_trajectories.html#calc_spiral_trajectory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.calc_spiral_trajectory" title="Link to this definition">#</a></dt>
 <dd><p>Return one spiral-out interleaf, from the centre to <code class="docutils literal notranslate"><span class="pre">kmax</span></code>.</p>
-<p>The pitch between neighbouring turns is set so that
-<code class="docutils literal notranslate"><span class="pre">design_interleaves</span></code> rotated copies of this path sample the disc at the
-Nyquist rate for <code class="docutils literal notranslate"><span class="pre">fov</span></code>. The caller may acquire a different number.</p>
+<p>The nominal pitch is the radial spacing for which <code class="docutils literal notranslate"><span class="pre">design_interleaves</span></code>
+rotated copies sample the disc at the Nyquist rate for <code class="docutils literal notranslate"><span class="pre">fov</span></code>. The actual
+number of acquired interleaves may differ from this design count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -544,8 +544,7 @@ variable density, and is required for dual density.</p></li>
 dual-density spiral changes pitch.</p></li>
 <li><p><strong>transition_speed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=12.0</em>) – Steepness of that change: the logistic rate per unit normalised
 radius.</p></li>
-<li><p><strong>num_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1024</em>) – Samples along the polyline. Sets how finely the curve is described,
-not how many ADC samples the readout takes.</p></li>
+<li><p><strong>num_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1024</em>) – Number of geometric samples defining the curve, not the ADC sample count.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -576,7 +575,7 @@ variable-density spiral undersamples the edge.</p>
 
 <section id="examples-using-calc-spiral-trajectory">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">calc_spiral_trajectory</span></code><a class="headerlink" href="#examples-using-calc-spiral-trajectory" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Three-dimensional Cartesian acquisition selects views in the ky-kz plane and specifies their order, whereas non-Cartesian acquisition selects trajectory interleaves and rotation angles. This Tour compares accelerated Cartesian sampling masks, echo-train traversal orders, radial rotation-angle schemes and the gradient waveforms for different non-Cartesian trajectories. The illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, without RF/ADC dead times or RF ringdown."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html"><span class="doc">Sampling, view order and non-Cartesian paths</span></a></p>
   <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
 </div></div></section>

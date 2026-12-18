@@ -11,14 +11,6 @@
 
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~AcousticResponse.frequency_step
-   ~AcousticResponse.transfer
 
 
 

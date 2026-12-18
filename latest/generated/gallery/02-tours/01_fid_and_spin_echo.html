@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -515,7 +515,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crusher-gradients">Crusher gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-timing">Echo timing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#minimum-echo-time">Minimum echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -536,15 +535,12 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-01-fid-and-spin-echo-py"></span><h1>FID and spin echo<a class="headerlink" href="#fid-and-spin-echo" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/01_fid_and_spin_echo.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>The simplest acquirable signal is the free induction decay (FID): a
-pulse tips the magnetisation into the transverse plane and the receiver records
-what the precessing magnetisation emits. This Tour builds that sequence, checks
-the flip angle of its pulses with a Bloch simulation, and then adds a
-refocusing pulse and a pair of crusher gradients so that the acquisition is
-centred on a spin echo at the prescribed echo time.</p>
-<p>The Tour shows how the flip angle sets the FID amplitude, how the echo time is
-timed from pulse centres rather than block edges, and how the crusher
-dephasing sets the shortest echo time.</p>
+<p>This Tour compares a non-selective free induction decay (FID) acquisition
+with a spin echo. A Bloch simulation relates the excitation flip angle to
+transverse magnetisation. A refocusing pulse and crusher gradients are then
+added to form a spin echo. The example determines the echo time from RF
+pulse centres and ADC sampling times, and examines how crusher area
+constrains the minimum echo time.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Build an FID acquisition and check its flip angle with a Bloch simulation.</p></li>
@@ -553,13 +549,13 @@ dephasing sets the shortest echo time.</p>
 </ul>
 <p><strong>Prerequisites:</strong> lesson 1 of the <a class="reference internal" href="../../../examples/course.html"><span class="doc">course</span></a>.</p>
 <p>The representation these objects belong to is described in
-<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
+<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a>.</p>
 <section id="free-induction-decay">
 <h2>Free induction decay<a class="headerlink" href="#free-induction-decay" title="Link to this heading">#</a></h2>
-<p>A free induction decay needs two things: an RF pulse and an acquisition
-window. The scanner limits, the dead times and the rasters the events are
-designed against are in the <code class="docutils literal notranslate"><span class="pre">system</span></code> object, as in
-<a class="reference internal" href="../01-course/01_first_gradient_echo.html"><span class="doc">lesson 1</span></a>.</p>
+<p>A non-selective FID acquisition requires an excitation pulse and an ADC
+event. The system specifies the gradient amplitude and slew-rate limits, RF
+and ADC dead times, and event rasters. See <a class="reference internal" href="../01-course/01_first_gradient_echo.html"><span class="doc">lesson 1</span></a>. This example uses 2
+µs RF and ADC rasters and 20 µs gradient and block-duration rasters.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
@@ -569,17 +565,20 @@ designed against are in the <code class="docutils literal notranslate"><span cla
 </span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">130.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>The pulse is a <em>block pulse</em>, a rectangle of constant amplitude, 200 µs long.
-The flip angle is prescribed and pypulseqpp computes the amplitude. Four
-pulses are made, at 10, 30, 60 and 90 degrees, to show how the signal
-follows the flip angle. The <code class="docutils literal notranslate"><span class="pre">delay</span></code> starts each pulse after the RF dead time, and
-<code class="docutils literal notranslate"><span class="pre">use=&quot;excitation&quot;</span></code> tells an interpreter and the k-space analysis what the
-pulse is for.</p>
+<p>A block pulse has constant RF amplitude; the duration here is 200 µs. Four
+flip angles (10°, 30°, 60° and 90°) determine the corresponding RF
+amplitudes. The RF delay accounts for the specified RF dead time.
+<code class="docutils literal notranslate"><span class="pre">use=&quot;excitation&quot;</span></code> identifies the excitation for the interpreter and
+k-space analysis.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">FLIP_ANGLES_DEG</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">pulses</span></a> <span class="o">=</span> <span class="p">[</span><span class="w">
@@ -593,10 +592,10 @@ pulse is for.</p>
 </span>    <span class="k">for</span> <span class="n">flip_angle</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">FLIP_ANGLES_DEG</span></a><span class="w">
 </span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<p>The ADC window records 8192 samples. The time between two samples is the
-<em>dwell time</em>, and its inverse is the receiver bandwidth. A dwell of 32 µs is
-prescribed; <a class="reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> moves it onto the ADC raster
-and makes the window end on the gradient raster.</p>
+<p>The ADC event specifies 8192 samples with a requested dwell time of 32 µs.
+The receiver bandwidth is the reciprocal of the dwell time.
+<a class="reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_adc_timing()</span></code></a> chooses an ADC-raster dwell for which
+the acquisition duration is a multiple of the gradient raster.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">dwell</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">acquisition</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span></a><span class="p">(</span><span class="w">
 </span>    <span class="mi">8192</span><span class="p">,</span><span class="w">
 </span>    <span class="mf">32e-6</span><span class="p">,</span><span class="w">
@@ -615,16 +614,16 @@ and makes the window end on the gradient raster.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>dwell 40 us, receiver bandwidth 25.0 kHz, acquisition 327.7 ms
 </pre></div>
 </div>
-<p>One repetition is two blocks: the pulse, then the acquisition. The 500 ms
-delay in the acquisition block is longer than the ADC window, so it sets the
-block duration and with it the repetition time.</p>
+<p>Each repetition comprises the RF block and the ADC block. The latter is
+extended to 500 ms with a delay event; repetition duration includes the RF
+block as well.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="o">=</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
 </span><span class="k">for</span> <span class="n">pulse</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">pulses</span></a><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pulse</span><span class="p">)</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">adc</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.make_delay.html#pypulseqpp.make_delay" title="pypulseqpp.make_delay"><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span></a><span class="p">(</span><span class="mf">500e-3</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><span class="n">seq</span><span class="o">.</span><span class="n">check_timing</span></a><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">num_blocks</span><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-attribute reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence.num_blocks" title="pypulseqpp.Sequence.num_blocks"><span class="n">seq</span><span class="o">.</span><span class="n">num_blocks</span></a><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>timing True, 8 blocks, 2.00 s
 </pre></div>
@@ -636,30 +635,28 @@ the other three, which differ only in the pulse amplitude.</p>
 <img src="../../../_images/sphx_glr_01_fid_and_spin_echo_001.png" srcset="../../../_images/sphx_glr_01_fid_and_spin_echo_001.png" alt="01 fid and spin echo" class = "sphx-glr-single-img"/></section>
 <section id="flip-angle">
 <h2>Flip angle<a class="headerlink" href="#flip-angle" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_rf()</span></code></a> runs a Bloch simulation of each pulse as it is
-stored in the sequence. On resonance, a block pulse rotates the magnetisation
-by its flip angle <span class="math notranslate nohighlight">\(\alpha\)</span>, so the transverse magnetisation is
-<span class="math notranslate nohighlight">\(|M_{xy}| = \sin\alpha\)</span>:</p>
+<p><a class="reference internal" href="../../pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_rf()</span></code></a> simulates each stored RF event using the Bloch
+equations. For an on-resonance spin initially at equilibrium, the
+normalised transverse magnetisation after a block pulse of flip angle
+<span class="math notranslate nohighlight">\(\alpha\)</span> is <span class="math notranslate nohighlight">\(|M_{xy}| = \sin\alpha\)</span> for these angles:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">on_resonance</span></a> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
 </span><span class="k">for</span> <span class="n">pulse</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">pulses</span></a><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">mxy</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">frequency</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><span class="n">pp</span><span class="o">.</span><span class="n">sim_rf</span></a><span class="p">(</span><span class="n">pulse</span><span class="p">)</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">on_resonance</span></a><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">mxy</span></a><span class="p">[</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.argmin.html#numpy.argmin" title="numpy.argmin"><span class="n">np</span><span class="o">.</span><span class="n">argmin</span></a><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">frequency</span></a><span class="p">)</span><span class="p">)</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_01_fid_and_spin_echo_002.png" srcset="../../../_images/sphx_glr_01_fid_and_spin_echo_002.png" alt="01 fid and spin echo" class = "sphx-glr-single-img"/><p>The four simulated pulses sit on the curve: the 90 degree pulse puts all the
-magnetisation in the transverse plane, and the others a fraction
-<span class="math notranslate nohighlight">\(\sin\alpha\)</span> of it.</p>
+<img src="../../../_images/sphx_glr_01_fid_and_spin_echo_002.png" srcset="../../../_images/sphx_glr_01_fid_and_spin_echo_002.png" alt="01 fid and spin echo" class = "sphx-glr-single-img"/><p>The four simulated values agree with the analytical sine dependence.</p>
 </section>
 <section id="spin-echo">
 <h2>Spin echo<a class="headerlink" href="#spin-echo" title="Link to this heading">#</a></h2>
-<p>A FID starts decaying as soon as the pulse ends, and it decays faster than
-<span class="math notranslate nohighlight">\(T_2\)</span> because spins at different positions precess at slightly
-different frequencies. A 180 degree <em>refocusing pulse</em> at <span class="math notranslate nohighlight">\(\mathrm{TE}/2\)</span>
-reverses the phase each spin has accumulated, so the spins are in phase again
-at <span class="math notranslate nohighlight">\(\mathrm{TE}\)</span>, and the ADC is centred there.</p>
-<p>The refocusing pulse is rectangular like the excitation and has the same
-duration, so twice the flip angle is twice the amplitude. The <code class="docutils literal notranslate"><span class="pre">use</span></code> tag
-lets the k-space analysis invert the accumulated gradient integral at the
-pulse centre, and lets an interpreter identify the pulse.</p>
+<p>Static off-resonance causes transverse spins to accumulate different phases
+after excitation; the FID therefore decays with <span class="math notranslate nohighlight">\(T_2^*\)</span>, which can be
+shorter than <span class="math notranslate nohighlight">\(T_2\)</span>. An ideal 180° refocusing pulse applied at
+<span class="math notranslate nohighlight">\(\mathrm{TE}/2\)</span> reverses the relative phase evolution from static
+off-resonance. The spins rephase at <span class="math notranslate nohighlight">\(\mathrm{TE}\)</span>, where the
+acquisition is centred.</p>
+<p>The refocusing pulse has twice the amplitude of the 90° excitation at the
+same duration. Its <code class="docutils literal notranslate"><span class="pre">use</span></code> tag identifies refocusing for the interpreter
+and k-space analysis.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ECHO_TIME</span></a> <span class="o">=</span> <span class="mf">24e-3</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">VOXEL</span></a> <span class="o">=</span> <span class="mf">5e-3</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">CRUSHER_CYCLES</span></a> <span class="o">=</span> <span class="mf">4.0</span><span class="w">
@@ -690,19 +687,14 @@ pulse centre, and lets an interpreter identify the pulse.</p>
 </section>
 <section id="crusher-gradients">
 <h2>Crusher gradients<a class="headerlink" href="#crusher-gradients" title="Link to this heading">#</a></h2>
-<p>A refocusing pulse with a flip angle that is not exactly 180 degrees also
-produces a FID, which would overlap the echo. Two <em>crusher</em> gradients of equal
-area and equal polarity, one before and one after the refocusing pulse, remove
-it. The pulse inverts the phase accumulated in the refocused pathway, so the
-second crusher unwinds what the first wound. A pathway that crosses the pulse
-without being inverted, such as that FID, sees the two areas add, and is left
-wound through <code class="docutils literal notranslate"><span class="pre">CRUSHER_CYCLES</span></code> cycles across a voxel, which integrates to
-nothing over it.</p>
-<p>So a crusher is prescribed by the phase it winds across a voxel: an area
-<span class="math notranslate nohighlight">\(A\)</span> turns the magnetisation through <span class="math notranslate nohighlight">\(A\,\Delta x\)</span> cycles across an
-extent <span class="math notranslate nohighlight">\(\Delta x\)</span>. <a class="reference internal" href="../../pypulseqpp.make_crusher.html#pypulseqpp.make_crusher" title="pypulseqpp.make_crusher"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_crusher()</span></code></a> takes the dephasing
-and the voxel and solves the shortest gradient that delivers it within the
-amplitude and slew limits.</p>
+<p>Imperfect refocusing generates unwanted transverse coherence. Two crusher
+gradients of equal area and polarity surround the refocusing pulse. Their
+gradient moments cancel for the refocused pathway; unwanted pathways
+experience residual spatial phase dispersion.</p>
+<p>A gradient area <span class="math notranslate nohighlight">\(A\)</span> (1/m) produces <span class="math notranslate nohighlight">\(A\,\Delta x\)</span> cycles of
+phase dispersion across a voxel of width <span class="math notranslate nohighlight">\(\Delta x\)</span> (m).
+<a class="reference internal" href="../../pypulseqpp.make_crusher.html#pypulseqpp.make_crusher" title="pypulseqpp.make_crusher"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_crusher()</span></code></a> designs the minimum-duration gradient for
+the specified area within the gradient amplitude and slew-rate limits.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">crusher</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.make_crusher.html#pypulseqpp.make_crusher" title="pypulseqpp.make_crusher"><span class="n">pp</span><span class="o">.</span><span class="n">make_crusher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">CRUSHER_CYCLES</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">VOXEL</span></a><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">z</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="o">=</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
 </span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="w">
@@ -716,15 +708,12 @@ amplitude and slew limits.</p>
 </section>
 <section id="echo-timing">
 <h2>Echo timing<a class="headerlink" href="#echo-timing" title="Link to this heading">#</a></h2>
-<p>The echo time is measured between pulse centres, not block edges. A block
-longer than the events in it is a delay, and the two delays below absorb
-whatever the pulses, their dead and ringdown times and the crushers do not
-occupy: the refocusing pulse centre goes at <span class="math notranslate nohighlight">\(\mathrm{TE}/2\)</span> and the
-acquisition centre at <span class="math notranslate nohighlight">\(\mathrm{TE}\)</span>. Each delay is put on the
-block-duration raster with <a class="reference internal" href="../../pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster" title="pypulseqpp.round_to_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">round_to_raster()</span></code></a>; a duration off
-the raster is rounded up when the block is added, which moves the echo by up
-to one raster period. The rasters are described in
-<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.</p>
+<p>TE is measured from the excitation RF centre to the echo. The two delays
+compensate for the RF and crusher block durations and position the
+refocusing pulse at TE/2 and the ADC midpoint at TE.
+<a class="reference internal" href="../../pypulseqpp.round_to_raster.html#pypulseqpp.round_to_raster" title="pypulseqpp.round_to_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">round_to_raster()</span></code></a> quantises each delay to the nearest
+block-duration raster period. The rasters are described in
+<a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SAMPLES</span></a> <span class="o">=</span> <span class="mi">512</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">dwell</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">acquisition</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_adc_timing.html#pypulseqpp.calc_adc_timing" title="pypulseqpp.calc_adc_timing"><span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span></a><span class="p">(</span><span class="w">
@@ -790,17 +779,15 @@ to one raster period. The rasters are described in
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <span class="n">spin_echo</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ECHO_TIME</span></a><span class="p">,</span> <span class="n">crusher</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><span class="n">seq</span><span class="o">.</span><span class="n">check_timing</span></a><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">num_blocks</span><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-attribute reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence.num_blocks" title="pypulseqpp.Sequence.num_blocks"><span class="n">seq</span><span class="o">.</span><span class="n">num_blocks</span></a><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>dwell 20 us, acquisition 10.24 ms, half of it 5.12 ms
 timing True, 7 blocks, 29.34 ms
 </pre></div>
 </div>
-<p>To check the timing, read the pulse centres back from the k-space analysis:
-the refocusing pulse should be at half the echo time after the excitation, and
-the midpoint of the acquisition window at the echo time. The analysis returns
-the time of each ADC sample, so the midpoint of the window is the mean of the
-first and the last of them.</p>
+<p>The k-space analysis returns RF centre times and individual ADC sample
+times. The acquisition midpoint is the average of the first and last sample
+times; it should be TE after the excitation centre.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">_</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">_</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">t_excitation</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">t_refocusing</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">t_adc</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.calculate_kspace.html#pypulseqpp.Sequence.calculate_kspace" title="pypulseqpp.Sequence.calculate_kspace"><span class="n">seq</span><span class="o">.</span><span class="n">calculate_kspace</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-attribute reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.float64" title="numpy.float64"><span class="n">window_centre</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">t_adc</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">t_adc</span></a><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="w">
 </span><span class="w">
@@ -815,23 +802,18 @@ first and the last of them.</p>
 prescribed TE   24.000 ms, acquisition midpoint 24.010 ms
 </pre></div>
 </div>
-<p>The refocusing pulse lands on the prescription and the acquisition midpoint
-lands half a block-raster period from it. Rounding a delay to the raster moves
-what follows it by at most half a period, so the echo time is realizable only
-to that resolution.</p>
-<p>The sequence diagram shows the crushers on the slice axis, which carries no
-other gradient in this non-selective experiment:</p>
+<p>The difference between prescribed and achieved TE is limited by the raster
+quantisation of the delays. The sequence diagram shows both crusher
+gradients on the z channel, which is otherwise unused in this non-selective
+acquisition.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.paper_plot.html#pypulseqpp.Sequence.paper_plot" title="pypulseqpp.Sequence.paper_plot"><span class="n">seq</span><span class="o">.</span><span class="n">paper_plot</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_01_fid_and_spin_echo_003.png" srcset="../../../_images/sphx_glr_01_fid_and_spin_echo_003.png" alt="01 fid and spin echo" class = "sphx-glr-single-img"/></section>
 <section id="minimum-echo-time">
 <h2>Minimum echo time<a class="headerlink" href="#minimum-echo-time" title="Link to this heading">#</a></h2>
-<p>Both delays shrink as the echo time is shortened, and the first of them to
-reach zero sets the shortest echo time. The crusher pair is the term in that
-budget that is adjustable: more dephasing is a longer gradient at the same amplitude
-limit, on both sides of the refocusing pulse. The shortest echo time is found
-for each dephasing, and the sequence built at that echo time is checked to
-pass the timing check.</p>
+<p>The minimum TE occurs when either delay reaches zero. Increasing crusher
+area increases gradient duration and therefore the minimum TE. The example
+evaluates this relationship and checks the sequence timing at each minimum.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">CYCLES</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -865,31 +847,34 @@ pass the timing check.</p>
     32      4.96 ms       20.40 ms     True
 </pre></div>
 </div>
-<p>Half of the acquisition window sits between the refocusing pulse and the echo,
-so the shortest echo time is bounded below by the acquisition duration
-whatever the crushers do, and the crusher pair is added to that floor. The
-duration of the pair grows as the square root of the dephasing while it is
-slew-limited and in proportion to it once the amplitude limit is reached, so
-the last doublings add the most to the echo time.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated as a request to an agent:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp pulse-acquire sequence for a scanner with
-32 mT/m and 130 T/m/s, 100 us RF dead time, 20 us ringdown and
-10 us ADC dead time. Play four 200 us block pulses at 10, 30, 60
-and 90 degrees, each followed by an 8192-sample ADC at 32 us dwell,
-with a TR of 500 ms, and verify the flip angles with sim_rf against
-sin(alpha). Then write a spin echo: a 90 degree excitation and a
-180 degree refocusing block pulse of 200 us, a z crusher of 4
-cycles across 5 mm on either side of the refocusing pulse, and a
-512-sample ADC at about 20 us dwell centred on TE = 24 ms. Put the
-two delays on the block raster, check the timing, read the pulse
-centres back with calculate_kspace, and find the shortest TE for
-1 to 32 crusher cycles.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.203 seconds)</p>
+<p>The time from the refocusing pulse centre to the echo must accommodate the
+second crusher and half the acquisition duration. For a slew-limited
+triangular crusher, its duration increases with the square root of the
+area; once the gradient amplitude limit is reached, duration increases
+linearly with area. The increase in minimum TE is consequently larger at
+high crusher areas.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Specification</span><span class="w">
+</span><span class="c1"># -------------</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># Design specification for reproducing this example:</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># .. code-block:: text</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1">#    Write a pypulseqpp pulse-acquire sequence for a scanner with</span><span class="w">
+</span><span class="c1">#    32 mT/m and 130 T/m/s, 100 us RF dead time, 20 us ringdown and</span><span class="w">
+</span><span class="c1">#    10 us ADC dead time. Play four 200 us block pulses at 10, 30, 60</span><span class="w">
+</span><span class="c1">#    and 90 degrees, each followed by an 8192-sample ADC with a</span><span class="w">
+</span><span class="c1">#    requested 32 us dwell,</span><span class="w">
+</span><span class="c1">#    with an acquisition block of 500 ms, and verify the flip angles with sim_rf against</span><span class="w">
+</span><span class="c1">#    sin(alpha). Then write a spin echo: a 90 degree excitation and a</span><span class="w">
+</span><span class="c1">#    180 degree refocusing block pulse of 200 us, a z crusher of 4</span><span class="w">
+</span><span class="c1">#    cycles across 5 mm on either side of the refocusing pulse, and a</span><span class="w">
+</span><span class="c1">#    512-sample ADC at about 20 us dwell centred on TE = 24 ms. Put the</span><span class="w">
+</span><span class="c1">#    two delays on the block raster, check the timing, read the pulse</span><span class="w">
+</span><span class="c1">#    centres back with calculate_kspace, and find the shortest TE for</span><span class="w">
+</span><span class="c1">#    1 to 32 crusher cycles.</span><span class="w">
+</span></pre></div></div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.227 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-01-fid-and-spin-echo-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/be06f48e49a1c52ed5407927f4f17182/01_fid_and_spin_echo.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">01_fid_and_spin_echo.ipynb</span></code></a></p>
@@ -958,7 +943,6 @@ centres back with calculate_kspace, and find the shortest TE for
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crusher-gradients">Crusher gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-timing">Echo timing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#minimum-echo-time">Minimum echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

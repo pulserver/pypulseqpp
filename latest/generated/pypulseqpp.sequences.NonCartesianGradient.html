@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,15 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.trajectory"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.trajectory</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.design_interleaves"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.design_interleaves</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.recommended_rotations"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.recommended_rotations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.kind"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.kind</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-noncartesiangradient">Examples using <code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -524,16 +532,16 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">NonCartesianGradient</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/_trajectories.html#NonCartesianGradient"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Base interleaf of a non-Cartesian trajectory, independent of its acquisition schedule.</p>
-<p>A prewinder moves k-space from k = 0, at zero gradient amplitude, to the
-start of the readout; a rewinder returns it from the end of the readout to
-k = 0 at zero amplitude. Both play in blocks of their own, so <code class="docutils literal notranslate"><span class="pre">duration</span></code>
-is the longest prewinder plus <code class="docutils literal notranslate"><span class="pre">read_duration</span></code> plus the longest rewinder
-(s). The subclasses design an interleaf; this class wraps events designed
-elsewhere.</p>
+<p>Prewinding gradients connect the k-space origin at zero gradient amplitude to the
+start of the readout. Rewinding gradients return the trajectory to k = 0 at zero
+gradient amplitude. The prewinder and rewinder occupy separate blocks, so
+<code class="docutils literal notranslate"><span class="pre">duration</span></code> is the sum of the maximum prewinder duration, <code class="docutils literal notranslate"><span class="pre">read_duration</span></code> and
+maximum rewinder duration (s). This base class wraps predesigned events; subclasses
+design the interleaf.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits the events were designed under.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits used to design the events.</p></li>
 <li><p><strong>gradients</strong> (<em>sequence</em><em> of </em><em>GradEvent</em>) – The readout waveform, one event per channel it drives.</p></li>
 <li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition window under <code class="docutils literal notranslate"><span class="pre">gradients</span></code>.</p></li>
 <li><p><strong>trajectory</strong> (<em>array_like</em>) – K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m).</p></li>
@@ -546,18 +554,65 @@ k = 0, one event per channel.</p></li>
 <li><p><strong>kind</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Name of the interleaf family.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>trajectory</strong> (<em>numpy.ndarray</em>) – K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m): the design polyline, or
-for <a class="reference internal" href="pypulseqpp.sequences.Rosette.html#pypulseqpp.sequences.Rosette" title="pypulseqpp.sequences.Rosette"><code class="xref py py-class docutils literal notranslate"><span class="pre">Rosette</span></code></a> the k-space at the ADC samples.</p></li>
-<li><p><strong>bandwidth_hz</strong> (<em>float</em>) – Sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">adc.dwell</span></code> (Hz); not the bandwidth per pixel.</p></li>
-<li><p><strong>design_interleaves</strong> (<em>int or None</em>) – Interleaf count the spiral pitch was designed for.</p></li>
-<li><p><strong>recommended_rotations</strong> (<em>int or None</em>) – For a radial spoke, <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">2)</span></code> full spokes for Nyquist
-sampling at <code class="docutils literal notranslate"><span class="pre">kmax</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p></li>
-<li><p><strong>kind</strong> (<em>str or None</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;arbitrary&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code> (radial), <code class="docutils literal notranslate"><span class="pre">&quot;spiral&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;rosette&quot;</span></code>.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonCartesianGradient.trajectory">
+<span class="sig-name descname"><span class="pre">trajectory</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient.trajectory" title="Link to this definition">#</a></dt>
+<dd><p>K-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m): the design polyline, or
+for <a class="reference internal" href="pypulseqpp.sequences.Rosette.html#pypulseqpp.sequences.Rosette" title="pypulseqpp.sequences.Rosette"><code class="xref py py-class docutils literal notranslate"><span class="pre">Rosette</span></code></a> the k-space at the ADC samples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonCartesianGradient.bandwidth_hz">
+<span class="sig-name descname"><span class="pre">bandwidth_hz</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient.bandwidth_hz" title="Link to this definition">#</a></dt>
+<dd><p>Sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">adc.dwell</span></code> (Hz); not the bandwidth per pixel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonCartesianGradient.design_interleaves">
+<span class="sig-name descname"><span class="pre">design_interleaves</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient.design_interleaves" title="Link to this definition">#</a></dt>
+<dd><p>Interleaf count the spiral pitch was designed for.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonCartesianGradient.recommended_rotations">
+<span class="sig-name descname"><span class="pre">recommended_rotations</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient.recommended_rotations" title="Link to this definition">#</a></dt>
+<dd><p>For a radial spoke, <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">*</span> <span class="pre">matrix</span> <span class="pre">/</span> <span class="pre">2)</span></code> full spokes for Nyquist
+sampling at <code class="docutils literal notranslate"><span class="pre">kmax</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.NonCartesianGradient.kind">
+<span class="sig-name descname"><span class="pre">kind</span></span><a class="headerlink" href="#pypulseqpp.sequences.NonCartesianGradient.kind" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;arbitrary&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code> (radial), <code class="docutils literal notranslate"><span class="pre">&quot;spiral&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;rosette&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp.sequences</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">design</span>
@@ -588,7 +643,7 @@ same arm turned a quarter turn:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.NonCartesianGradient.axes.html#pypulseqpp.sequences.NonCartesianGradient.axes" title="pypulseqpp.sequences.NonCartesianGradient.axes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">axes</span></code></a></p></td>
@@ -612,6 +667,12 @@ same arm turned a quarter turn:</p>
 </tbody>
 </table>
 </div>
+<section id="examples-using-noncartesiangradient">
+<h2>Examples using <code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code><a class="headerlink" href="#examples-using-noncartesiangradient" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
+</div></div></section>
 </section>
 
 
@@ -643,7 +704,15 @@ same arm turned a quarter turn:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.trajectory"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.trajectory</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.design_interleaves"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.design_interleaves</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.recommended_rotations"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.recommended_rotations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.NonCartesianGradient.kind"><code class="docutils literal notranslate"><span class="pre">NonCartesianGradient.kind</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-noncartesiangradient">Examples using <code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></li>
 </ul>
   </nav></div>
 

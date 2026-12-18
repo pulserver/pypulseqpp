@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -529,8 +529,9 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="rf-and-gradient-design-internals">
 <h1>RF and gradient design internals<a class="headerlink" href="#rf-and-gradient-design-internals" title="Link to this heading">#</a></h1>
-<p>The rules, units and algorithms behind the designers. The concepts are in
-<a class="reference internal" href="../../explanations/rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a>.</p>
+<p>This page describes the RF and gradient design algorithms, their units and
+implementation conventions. For the conceptual overview, see
+<a class="reference internal" href="../../explanations/rf-and-gradient-design.html"><span class="doc">RF and gradient design</span></a>.</p>
 <figure class="align-default" id="id1">
 <img alt="../../_images/designed_pulse_and_gradient.png" src="../../_images/designed_pulse_and_gradient.png" />
 <figcaption>
@@ -542,11 +543,10 @@ duration 3 ms, their profiles from <code class="docutils literal notranslate"><s
 <section id="units-and-rasters">
 <h2>Units and rasters<a class="headerlink" href="#units-and-rasters" title="Link to this heading">#</a></h2>
 <p>RF amplitudes are in Hz, frequency offsets in Hz, phase offsets in rad, flip
-angles in rad and durations in s. B1 amplitudes that are inputs of the B1
-designers are in T, and the returned events are in Hz. Gradient amplitudes are
-in Hz/m, slew rates in Hz/m/s and k-space in 1/m, on the channel axes. RF
-samples lie on the RF raster (<code class="docutils literal notranslate"><span class="pre">dwell</span></code>, the system’s <code class="docutils literal notranslate"><span class="pre">rf_raster_time</span></code> when
-zero) and gradient waveforms on the gradient raster. <code class="docutils literal notranslate"><span class="pre">make_wave_gradients</span></code>
+angles in rad and durations in s. The B1-selective and B1-encoding design routines take B1 amplitudes in T and
+return RF events in Hz. Gradient amplitudes are
+in Hz/m, slew rates in Hz/m/s and k-space in 1/m, on the channel axes. RF sampling uses <code class="docutils literal notranslate"><span class="pre">dwell</span></code>, which defaults to the system’s
+<code class="docutils literal notranslate"><span class="pre">rf_raster_time</span></code> when zero. Gradient waveforms use the gradient raster. <code class="docutils literal notranslate"><span class="pre">make_wave_gradients</span></code>
 takes its amplitude in T/m. The solver behind <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> works internally in
 Hz per pixel and its output is converted before it is returned.</p>
 </section>
@@ -577,28 +577,31 @@ filter is designed: <code class="docutils literal notranslate"><span class="pre"
 <span class="math notranslate nohighlight">\(\delta_2 \to \delta_2/\sqrt{2}\)</span>, <code class="docutils literal notranslate"><span class="pre">se</span></code> <span class="math notranslate nohighlight">\(\delta_1/4\)</span> and <span class="math notranslate nohighlight">\(\sqrt{\delta_2}\)</span>,
 <code class="docutils literal notranslate"><span class="pre">inv</span></code> <span class="math notranslate nohighlight">\(\delta_1/8\)</span> and <span class="math notranslate nohighlight">\(\sqrt{\delta_2/2}\)</span>, and <code class="docutils literal notranslate"><span class="pre">sat</span></code> <span class="math notranslate nohighlight">\(\delta_1/2\)</span> and
 <span class="math notranslate nohighlight">\(\sqrt{\delta_2}\)</span>. A duration that spans fewer than four RF samples is refused.</p>
-<p><strong>Effective centre.</strong> <code class="docutils literal notranslate"><span class="pre">center_pos</span></code>, in <span class="math notranslate nohighlight">\([0, 1]\)</span> of the duration, is the centre
-the event records and the point the slice-select rephaser refocuses from. It
-defaults to the magnitude peak of the designed waveform, as
-<a class="reference internal" href="../../generated/pypulseqpp.calc_rf_center.html#pypulseqpp.calc_rf_center" title="pypulseqpp.calc_rf_center"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rf_center()</span></code></a> finds it. A minimum-phase pulse is used at
-<code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>, its own end. The rephaser area follows from the centre, and
-so does the echo time a readout module measures from it. The rephaser rule is
-small-tip: at a 90 degree flip a residual phase curvature remains across the
-slice (see the rephasing section of the RF and gradient design explanation).</p>
+<p><strong>Effective centre.</strong> <code class="docutils literal notranslate"><span class="pre">center_pos</span></code> specifies the RF centre as a fraction of
+the RF duration in <span class="math notranslate nohighlight">\([0, 1]\)</span>. It determines both the recorded RF centre and
+the reference for slice-select rephasing. By default, the centre is the
+magnitude peak of the designed waveform, as determined by
+<a class="reference internal" href="../../generated/pypulseqpp.calc_rf_center.html#pypulseqpp.calc_rf_center" title="pypulseqpp.calc_rf_center"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rf_center()</span></code></a>. For a minimum-phase pulse, use
+<code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code> to place the centre at the end of the pulse. The RF centre
+determines the slice-rephaser area and the reference time for TE in a readout
+module. The rephasing rule assumes the small-tip approximation; at a 90°
+flip angle, residual phase curvature remains across the slice (see the
+rephasing section of the RF and gradient design explanation).</p>
 <p><strong>Root flipping.</strong> With <code class="docutils literal notranslate"><span class="pre">root_flip=True</span></code> the roots of the SLR beta polynomial
 are flipped to minimise the peak B1 for the same profile magnitude (Sharma,
 Lustig and Grissom, 2016); the profile phase is then no longer linear.</p>
 <ul class="simple">
-<li><p>It needs a <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> with a nominal flip, so a small-tip pulse is refused.</p></li>
-<li><p>It is refused together with <code class="docutils literal notranslate"><span class="pre">cancel_alpha_phase</span></code>.</p></li>
-<li><p>It visits every subset of the passband’s roots, <span class="math notranslate nohighlight">\(2^n\)</span> patterns, and refuses
-a passband with more than 30 candidates.</p></li>
-<li><p>The compiled search selects the pattern an exhaustive NumPy search selects,
-and does not depend on the number of threads sharing it.</p></li>
+<li><p>Root flipping requires a <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> with a nominal flip angle, excluding small-tip pulses.</p></li>
+<li><p>Root flipping cannot be combined with <code class="docutils literal notranslate"><span class="pre">cancel_alpha_phase</span></code>.</p></li>
+<li><p>The search evaluates all <span class="math notranslate nohighlight">\(2^n\)</span> subsets of the candidate passband roots
+and rejects designs with more than 30 candidates.</p></li>
+<li><p>The compiled and exhaustive NumPy searches select the same pattern,
+independently of the number of threads.</p></li>
 <li><p>The roots are Leja-ordered, a permutation that starts from the largest.</p></li>
-<li><p>The pulse plays at its designed amplitude scaled by <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> over the
-nominal flip, not by area. A design of more than 256 samples is searched
-at 256 samples and resampled, so it keeps the coarse design’s profile.</p></li>
+<li><p>RF amplitude is scaled from the designed amplitude by the ratio of
+<code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> to the nominal flip angle, without area normalisation. For
+designs longer than 256 samples, the search uses 256 samples and resamples
+the result, preserving the profile of the coarser design.</p></li>
 </ul>
 <p><strong>Related designs.</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -609,13 +612,13 @@ at 256 samples and resampled, so it keeps the coarse design’s profile.</p></li
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../../generated/pypulseqpp.make_recursive_slr_pulses.html#pypulseqpp.make_recursive_slr_pulses" title="pypulseqpp.make_recursive_slr_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_recursive_slr_pulses()</span></code></a></p></td>
-<td><p>One pulse per segment with flips that grow to 90 degrees at the last, so each excites the same transverse magnetisation of non-recovering magnetisation; with <code class="docutils literal notranslate"><span class="pre">use_mz</span></code> each is designed against the longitudinal profile the earlier ones left (SigPy’s <code class="docutils literal notranslate"><span class="pre">dz_recursive_rf</span></code>). The SLR core spans about <code class="docutils literal notranslate"><span class="pre">duration</span> <span class="pre">/</span> <span class="pre">1.75</span></code>, a Blackman taper fills the rest. The pulses play at their designed amplitude.</p></td>
+<td><p>One pulse per segment, with flip angles increasing to 90° for the final pulse. Each generates the same transverse magnetisation in the absence of longitudinal recovery. With <code class="docutils literal notranslate"><span class="pre">use_mz</span></code>, the design uses the longitudinal profile remaining after previous pulses (SigPy’s <code class="docutils literal notranslate"><span class="pre">dz_recursive_rf</span></code>). The SLR core spans about <code class="docutils literal notranslate"><span class="pre">duration</span> <span class="pre">/</span> <span class="pre">1.75</span></code>; a Blackman taper fills the remaining duration. The events retain their designed amplitudes.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../generated/pypulseqpp.make_sms_pulse.html#pypulseqpp.make_sms_pulse" title="pypulseqpp.make_sms_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_sms_pulse()</span></code></a></p></td>
-<td><p>The envelope is multiplied by <span class="math notranslate nohighlight">\(\sum_b w_b e^{2\pi i f_b t}\)</span> with <span class="math notranslate nohighlight">\(t\)</span> from the start of the shape, so band phases are referenced to the start, not the centre. Offsets always include 0 Hz; for an even band count the unpaired band is on the positive side. Sideband power is power: weights take its square root. Phase schedules: <code class="docutils literal notranslate"><span class="pre">quadratic</span></code> (Grissom), <code class="docutils literal notranslate"><span class="pre">wong</span></code> (3 to 16 bands), <code class="docutils literal notranslate"><span class="pre">malik</span></code> (4 to 12 bands, which makes the modulation of symmetric bands real).</p></td>
+<td><p>The envelope is multiplied by <span class="math notranslate nohighlight">\(\sum_b w_b e^{2\pi i f_b t}\)</span> with <span class="math notranslate nohighlight">\(t\)</span> from the start of the shape, so band phases are referenced to the start, not the centre. Offsets always include 0 Hz; for an even band count the unpaired band is on the positive side. The band amplitude weights are the square roots of the specified relative sideband powers. Phase schedules: <code class="docutils literal notranslate"><span class="pre">quadratic</span></code> (Grissom), <code class="docutils literal notranslate"><span class="pre">wong</span></code> (3 to 16 bands), <code class="docutils literal notranslate"><span class="pre">malik</span></code> (4 to 12 bands, which makes the modulation of symmetric bands real).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../../generated/pypulseqpp.make_spsp_pulse.html#pypulseqpp.make_spsp_pulse" title="pypulseqpp.make_spsp_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_spsp_pulse()</span></code></a></p></td>
-<td><p>An SLR envelope on an alternating gradient that ends balanced; a slab too thin for the slew lengthens its ramps only as far as the slew needs, and one the hardware cannot do is refused.</p></td>
+<td><p>An SLR envelope on an alternating gradient with zero net area. For thin slabs, the gradient ramps are lengthened as necessary to meet the slew-rate limit. The design raises an error if the requested slab cannot be achieved under the system limits.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../../generated/pypulseqpp.make_2d_selective_pulse.html#pypulseqpp.make_2d_selective_pulse" title="pypulseqpp.make_2d_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_2d_selective_pulse()</span></code></a></p></td>
 <td><p>Small-tip design on a centre-out spiral, each interleaf followed by an RF-off retrace to the origin, arc-length weighting without a radial density factor, so no rephaser is needed. <code class="docutils literal notranslate"><span class="pre">fov</span></code> is square and the profile repeats with period <code class="docutils literal notranslate"><span class="pre">fov</span></code>.</p></td>
@@ -629,79 +632,77 @@ at 256 samples and resampled, so it keeps the coarse design’s profile.</p></li
 <p><a class="reference internal" href="../../generated/pypulseqpp.make_adiabatic_pulse.html#pypulseqpp.make_adiabatic_pulse" title="pypulseqpp.make_adiabatic_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_adiabatic_pulse()</span></code></a> builds <code class="docutils literal notranslate"><span class="pre">hypsec</span></code> (Baum, Tycko and
 Pines 1985) and <code class="docutils literal notranslate"><span class="pre">wurst</span></code> (Kupce and Freeman 1995) through PyPulseq’s factory,
 and <code class="docutils literal notranslate"><span class="pre">bir4</span></code> (Staewen et al. 1990) and <code class="docutils literal notranslate"><span class="pre">goia_wurst</span></code> (Andronesi et al. 2010)
-itself. For every sweep the amplitude meets <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code> where the frequency
-sweep crosses zero:</p>
+itself. For each pulse, RF amplitude is chosen to achieve the specified <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code>
+at the zero crossing of the frequency sweep:</p>
 <div class="math notranslate nohighlight">
 \[(\gamma B_1)^2 = \mathtt{adiabaticity}\,\left|\frac{d\omega}{dt}\right|
 \quad (\text{rad/s}).\]</div>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">bir4</span></code> rotates by <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> through the phase jumps between the quarters of two
 BIR-1 halves, with <code class="docutils literal notranslate"><span class="pre">kappa</span></code> shaping <span class="math notranslate nohighlight">\(\tan(\kappa s)/\tan\kappa\)</span> over each
-quarter; it selects no slice and refuses a gradient.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">goia_wurst</span></code> modulates its gradient with the sweep, so every position in the
-slice sees the same adiabaticity:
+quarter; it is non-selective and does not support a selection gradient.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">goia_wurst</span></code> modulates its gradient with the sweep, to maintain the same adiabaticity across the slice:
 <span class="math notranslate nohighlight">\(G/G_{\max} = (1 - m) + m\,|\cos(\pi t/T)|^{p}\)</span> with
 <span class="math notranslate nohighlight">\(G_{\max} = \mathtt{bandwidth}/\mathtt{slice\_thickness}\)</span>, <span class="math notranslate nohighlight">\(m\)</span> =
 <code class="docutils literal notranslate"><span class="pre">gradient_modulation</span></code> and <span class="math notranslate nohighlight">\(p\)</span> = <code class="docutils literal notranslate"><span class="pre">gradient_order</span></code>. It requires <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>
-and a positive <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>, and starts no earlier than its gradient’s
-ramp ends.</p></li>
+and a positive <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>, and begins the RF waveform after the gradient ramp-up.</p></li>
 <li><p>BIR-4 and GOIA-WURST are referenced to zero phase at the crossing and use a
 multiple of four samples, zero-padded to <code class="docutils literal notranslate"><span class="pre">duration</span></code>; fewer than eight
 samples is refused. The WURST truncation <span class="math notranslate nohighlight">\(1 - |\cos(\pi t/T)|^{n}\)</span> has
 <span class="math notranslate nohighlight">\(n\)</span> = 40 for <code class="docutils literal notranslate"><span class="pre">wurst</span></code> and 16 for <code class="docutils literal notranslate"><span class="pre">goia_wurst</span></code>.</p></li>
 <li><p><a class="reference internal" href="../../generated/pypulseqpp.make_half_passages.html#pypulseqpp.make_half_passages" title="pypulseqpp.make_half_passages"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_half_passages()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">down</span></code>, the first half of a
-sweep, and <code class="docutils literal notranslate"><span class="pre">up</span></code>, <code class="docutils literal notranslate"><span class="pre">down</span></code> time-reversed and conjugated, so the phase accrued
-on the way down unwinds on the way up. The default <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code> is 8,
-twice an inversion’s, because a half passage has half a sweep to converge in.</p></li>
+sweep, and <code class="docutils literal notranslate"><span class="pre">up</span></code>, <code class="docutils literal notranslate"><span class="pre">down</span></code> time-reversed and conjugated, so the second passage compensates the phase accrued during the first. The default <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code> is 8,
+twice an inversion’s, because a half passage spans only half the frequency sweep.</p></li>
 </ul>
 </section>
 <section id="b1-encoding-pulses">
 <h2>B1-encoding pulses<a class="headerlink" href="#b1-encoding-pulses" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../generated/pypulseqpp.make_bloch_siegert_pulse.html#pypulseqpp.make_bloch_siegert_pulse" title="pypulseqpp.make_bloch_siegert_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_bloch_siegert_pulse()</span></code></a> plays a constant amplitude with
-its frequency swept from far off resonance towards it and back, symmetric
-about the centre. Longitudinal magnetisation stays on <span class="math notranslate nohighlight">\(z\)</span> and transverse
+<p><a class="reference internal" href="../../generated/pypulseqpp.make_bloch_siegert_pulse.html#pypulseqpp.make_bloch_siegert_pulse" title="pypulseqpp.make_bloch_siegert_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_bloch_siegert_pulse()</span></code></a> generates a constant-amplitude RF waveform whose frequency sweeps towards
+and then away from resonance, symmetrically about the RF centre. Longitudinal magnetisation stays on <span class="math notranslate nohighlight">\(z\)</span> and transverse
 magnetisation gains a phase proportional to <span class="math notranslate nohighlight">\(B_1^2\)</span> (Khalighi, Rutt and Kerr,
-Magn Reson Med 70:829, 2013); playing the sweep on either side of resonance
-and differencing the phases maps B1. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is rounded to an even number
+Magn Reson Med 70:829, 2013); acquiring with sweeps on opposite sides of resonance and taking the phase
+difference yields a B1 map. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is rounded to an even number
 of RF samples. The sweep <span class="math notranslate nohighlight">\(\gamma B_1 t/k\)</span> must stay below one over half the
-pulse, or the design is refused. The preparation module plays it alone in its block, unspoiled. <a class="reference internal" href="../../generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse" title="pypulseqpp.make_b1_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_selective_pulse()</span></code></a> and the <code class="docutils literal notranslate"><span class="pre">selection=&quot;b1&quot;</span></code> form of
+pulse, or the design is refused. The preparation module places the pulse in its own block without spoiling. <a class="reference internal" href="../../generated/pypulseqpp.make_b1_selective_pulse.html#pypulseqpp.make_b1_selective_pulse" title="pypulseqpp.make_b1_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_b1_selective_pulse()</span></code></a> and the <code class="docutils literal notranslate"><span class="pre">selection=&quot;b1&quot;</span></code> form of
 <a class="reference internal" href="../../generated/pypulseqpp.make_gslider_pulse.html#pypulseqpp.make_gslider_pulse" title="pypulseqpp.make_gslider_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_gslider_pulse()</span></code></a> and <a class="reference internal" href="../../generated/pypulseqpp.make_hadamard_pulse.html#pypulseqpp.make_hadamard_pulse" title="pypulseqpp.make_hadamard_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_hadamard_pulse()</span></code></a>
 take the amplitude in T and a relative passband.</p>
 </section>
 <section id="parallel-transmit">
 <h2>Parallel transmit<a class="headerlink" href="#parallel-transmit" title="Link to this heading">#</a></h2>
-<p>A dynamic pTx pulse is one arbitrary RF event holding every transmit channel’s
-waveform one after another over a shared time base, so its time shape restarts
-once per channel (Roos et al., Magn Reson Med 2025,
+<p>A dynamic pTx pulse is represented by a single arbitrary RF event containing
+the concatenated channel waveforms. The time shape repeats the same time base
+for each transmit channel (Roos et al., Magn Reson Med 2025,
 doi:10.1002/mrm.30601).</p>
 <ul class="simple">
-<li><p>The channel count is the number of samples at the first sample time, as the
-reference interpreter reads it, and is accepted only when the times are that
-many identical copies; anything else is one channel. The rule is
+<li><p>Following the reference interpreter, the reader determines the channel count
+from the number of occurrences of the first sample time. It recognises multiple
+channels only if the time shape consists of that number of identical copies;
+otherwise it interprets the event as single-channel. The rule is
 <code class="docutils literal notranslate"><span class="pre">rf_channels</span></code> in <code class="docutils literal notranslate"><span class="pre">src/cpp/pulseq/channels.hpp</span></code>.</p></li>
-<li><p><a class="reference internal" href="../../generated/pypulseqpp.make_ptx_pulse.html#pypulseqpp.make_ptx_pulse" title="pypulseqpp.make_ptx_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_ptx_pulse()</span></code></a> writes the layout from <code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">samples)</span></code> complex waveforms in Hz, played as given: nothing is scaled to a
-flip angle, since with several channels the flip depends on each channel’s
-B1 map. <a class="reference internal" href="../../generated/pypulseqpp.split_ptx_pulse.html#pypulseqpp.split_ptx_pulse" title="pypulseqpp.split_ptx_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_ptx_pulse()</span></code></a> reads it back.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">shape_dur</span></code> is one channel’s duration, so an interpreter unaware of the
-layout reads the right length, and the core’s timing check judges one
-channel’s time base. A waveform that is not two-dimensional, holds no
+<li><p><a class="reference internal" href="../../generated/pypulseqpp.make_ptx_pulse.html#pypulseqpp.make_ptx_pulse" title="pypulseqpp.make_ptx_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_ptx_pulse()</span></code></a> constructs an event from an array of complex waveforms with shape
+<code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">samples)</span></code>, in Hz. The waveforms are not amplitude-normalised to
+a prescribed flip angle, because the local flip angle depends on the B1 map
+of each transmit channel. <a class="reference internal" href="../../generated/pypulseqpp.split_ptx_pulse.html#pypulseqpp.split_ptx_pulse" title="pypulseqpp.split_ptx_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_ptx_pulse()</span></code></a> reads it back.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">shape_dur</span></code> is one channel’s duration, so an interpreter unaware of the pTx layout still obtains the correct pulse
+duration. The native timing check evaluates a single channel’s time base. A waveform that is not two-dimensional, holds no
 samples or has a time base that does not repeat is refused.</p></li>
-<li><p>Flip-angle integrals take each channel on its own time base and sum them,
-the flip where every channel has unit, in-phase sensitivity. RF power sums
+<li><p>The flip-angle calculation sums the integral of each channel on its own
+time base, corresponding to unit, in-phase transmit sensitivity on all
+channels. RF power sums
 <span class="math notranslate nohighlight">\(|b_c|^2\)</span> over the channels at each time.</p></li>
 <li><p>The pulse centre defaults to the peak of the root sum square of the channels’
 magnitudes. The bandwidth is that of the sum of the channels.</p></li>
 <li><p>The layout survives writing and reading, and upstream reads the same
 channels.</p></li>
 </ul>
-<p><strong>RF shim.</strong> <a class="reference internal" href="../../generated/pypulseqpp.make_rf_shim.html#pypulseqpp.make_rf_shim" title="pypulseqpp.make_rf_shim"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_rf_shim()</span></code></a> creates the <code class="docutils literal notranslate"><span class="pre">rf_shim</span></code> extension
-event, complex weights one per channel, stored as <code class="docutils literal notranslate"><span class="pre">complex128</span></code>; a block
-carries at most one, and blocks shimmed alike share one library row.
+<p><strong>RF shim.</strong> <a class="reference internal" href="../../generated/pypulseqpp.make_rf_shim.html#pypulseqpp.make_rf_shim" title="pypulseqpp.make_rf_shim"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_rf_shim()</span></code></a> creates the <code class="docutils literal notranslate"><span class="pre">rf_shim</span></code> extension event, containing one complex transmit
+weight per channel, stored as <code class="docutils literal notranslate"><span class="pre">complex128</span></code>. Each block may contain at most
+one shim. Blocks with identical shim weights share a library entry.
 <a class="reference internal" href="../../generated/pypulseqpp.calc_rf_shim.html#pypulseqpp.calc_rf_shim" title="pypulseqpp.calc_rf_shim"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rf_shim()</span></code></a> fits magnitude least squares of
 <span class="math notranslate nohighlight">\(\sum_c w_c b_{1,c}\)</span> over a mask with free phase, with optional Tikhonov
-weight on <span class="math notranslate nohighlight">\(\sum|w|^2\)</span>, starting from the channel combination that delivers the
-most field over the mask and stopping at a relative cost change of
-<code class="docutils literal notranslate"><span class="pre">tolerance</span></code> or after <code class="docutils literal notranslate"><span class="pre">rounds</span></code> phase exchanges. The B1+ maps may be in any unit
+weight on <span class="math notranslate nohighlight">\(\sum|w|^2\)</span>, initialised using the channel combination that maximises field amplitude over
+the mask. The optimisation stops when the relative cost change meets
+<code class="docutils literal notranslate"><span class="pre">tolerance</span></code> or after <code class="docutils literal notranslate"><span class="pre">rounds</span></code> phase updates. The B1+ maps may be in any unit
 shared by all channels.</p>
 <p><strong>Spokes and 2D-selective pTx.</strong> The design kernels, in
 <code class="docutils literal notranslate"><span class="pre">src/cpp/bindings/ptx.cpp</span></code>, follow SigPy’s <code class="docutils literal notranslate"><span class="pre">sigpy.mri.rf.ptx</span></code> and shim
@@ -710,9 +711,9 @@ shared by all channels.</p>
 updates, and greedy spoke selection (Grissom et al., Magn Reson Med 68:1553,
 2012). <a class="reference internal" href="../../generated/pypulseqpp.make_spokes_pulse.html#pypulseqpp.make_spokes_pulse" title="pypulseqpp.make_spokes_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_spokes_pulse()</span></code></a> plays one small-tip SLR
 sub-pulse per lobe of an alternating slice gradient, with in-plane blips
-between lobes; one spoke sits at the k-space centre, candidate positions span
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">resolution</span></code> at a pitch of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>, and the per-channel weight of each
-spoke is fitted to a uniform <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> over the mask. The <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code> are
+between lobes; One spoke is at the k-space centre. Candidate positions span
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">resolution</span></code> with spacing <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fov</span></code>. The design fits the transmit-channel
+weights of each spoke to a uniform <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> over the mask. The <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code> are
 relative, a map of ones being nominal amplitude; the model is the small-tip
 approximation.</p>
 </section>
@@ -720,10 +721,9 @@ approximation.</p>
 <h2>Bloch simulation<a class="headerlink" href="#bloch-simulation" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../../generated/pypulseqpp.sim_bloch.html#pypulseqpp.sim_bloch" title="pypulseqpp.sim_bloch"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_bloch()</span></code></a> rotates the magnetisation in each hard-pulse
 step right-handedly about <span class="math notranslate nohighlight">\((\mathrm{Re}\,b_1, \mathrm{Im}\,b_1, b_z)\)</span> by
-<span class="math notranslate nohighlight">\(2\pi\,\Delta t\)</span> times that vector’s length. There is no relaxation. Each
-position’s steps compose as SU(2) elements in <code class="docutils literal notranslate"><span class="pre">src/cpp/bindings/sim.cpp</span></code> and
-are converted to one rotation at the end, over a worker per chunk of
-positions.</p>
+<span class="math notranslate nohighlight">\(2\pi\,\Delta t\)</span> times that vector’s length. There is no relaxation. The implementation in <code class="docutils literal notranslate"><span class="pre">src/cpp/bindings/sim.cpp</span></code> composes the SU(2) elements
+for each position and converts the product to one rotation. Work is divided
+into chunks of positions, one per worker.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Argument</p></th>
@@ -757,18 +757,18 @@ A ppm offset on the pulse is read against the default system’s gamma and
 </section>
 <section id="arbitrary-gradients-from-a-k-space-path">
 <h2>Arbitrary gradients from a k-space path<a class="headerlink" href="#arbitrary-gradients-from-a-k-space-path" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a> takes a path as geometry, time last: shape
-<span class="math notranslate nohighlight">\((n,)\)</span>, <span class="math notranslate nohighlight">\((2, n)\)</span> or <span class="math notranslate nohighlight">\((3, n)\)</span> in 1/m, and returns the gradient in Hz/m and the
+<p><a class="reference internal" href="../../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a> takes a geometric k-space path in 1/m, with shape <span class="math notranslate nohighlight">\((n,)\)</span>, <span class="math notranslate nohighlight">\((2, n)\)</span> or
+<span class="math notranslate nohighlight">\((3, n)\)</span> (sample index on the last axis), and returns the gradient in Hz/m and the
 slew rate in Hz/m/s. By default MRArbGrad (Luo, Huang, Miao, Xu, Hu and Qi,
-IEEE Trans Biomed Eng 2026) finds the gradient that traces it in least time
-without leaving the vector amplitude and slew limits anywhere along it:</p>
+IEEE Trans Biomed Eng 2026) finds a minimum-time gradient waveform along the path, subject to the vector
+gradient amplitude and slew-rate limits:</p>
 <ul class="simple">
 <li><p>the output length differs from the input’s, and resampling the same path
 does not change the gradient;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">oversampling</span></code> is the path-resampling factor the solver works at, and
 <code class="docutils literal notranslate"><span class="pre">start_at_zero</span></code> and <code class="docutils literal notranslate"><span class="pre">end_at_zero</span></code> ramp the waveform from and to zero;</p></li>
-<li><p>the solver works in three dimensions, so a single axis rides in one of a
-pair and the requested dimensions are returned;</p></li>
+<li><p>the solver operates in three dimensions; a one-dimensional path is embedded
+in a pair of axes, and only the requested dimensions are returned;</p></li>
 <li><p>with <code class="docutils literal notranslate"><span class="pre">time_optimal=False</span></code> the samples already lie on the raster and are
 differentiated, as upstream does, with no limit enforced; the slew is
 averaged back onto the gradient samples and the output is one gradient
@@ -784,12 +784,11 @@ RyanShanghaitech’s MRArbGrad, MIT licensed, pinned to one commit. Three of
 its files are compiled (<code class="docutils literal notranslate"><span class="pre">mag/Mag.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">utility/global.cpp</span></code>,
 <code class="docutils literal notranslate"><span class="pre">utility/v3.cpp</span></code>) and the rest is headers pulled in by
 <code class="docutils literal notranslate"><span class="pre">src/cpp/bindings/arbgrad.cpp</span></code>, the binding <code class="docutils literal notranslate"><span class="pre">pypulseqpp._ext.arbgrad</span></code>; its own
-Python package is not built. The shot ordering and rotation a scan replays a
-base arm under are Python policy. A constant-pitch spiral needs no
+Python package is not built. The Python acquisition code determines the shot ordering and the rotation
+applied to the base interleaf for each shot. A constant-pitch spiral needs no
 separate trajectory, since the variable-density one reduces to
 <span class="math notranslate nohighlight">\(\rho = k_{\rho\phi}\,\phi\)</span> when its two shape parameters are equal.
-<code class="docutils literal notranslate"><span class="pre">tests/test_arbgrad_spiral.py</span></code> reports whether the waveforms moved after the
-submodule is bumped; see <code class="docutils literal notranslate"><span class="pre">external/NOTICE.md</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">tests/test_arbgrad_spiral.py</span></code> tests whether the gradient waveforms change after updating the submodule; see <code class="docutils literal notranslate"><span class="pre">external/NOTICE.md</span></code>.</p>
 <p>The designers compute events and profiles from a model, and the checks of
 <a class="reference internal" href="../../explanations/safety-checks.html"><span class="doc">Safety checks</span></a> read the events as played. A simulated
 profile does not establish how a pulse behaves on a scanner.</p>

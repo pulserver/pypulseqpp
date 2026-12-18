@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -525,14 +525,16 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""Read a diffusion table: one b-value and one direction per volume.</span>
 
-<span class="sd">    Three layouts are read, told apart by the file:</span>
+<span class="sd">    The input format is detected from the file or path:</span>
 
 <span class="sd">    - ``x y z b`` per row (MRtrix's layout), b in s/mm².</span>
-<span class="sd">    - An FSL pair, given as the ``.bvec`` path with the ``.bval`` beside it.</span>
-<span class="sd">    - A block direction table: one or more blocks, each a line holding a count</span>
-<span class="sd">      N followed by N rows ``x y z``. ``directions`` picks the block of that</span>
-<span class="sd">      count, and a row's b-value is ``b_value * (x² + y² + z²)``, so that</span>
-<span class="sd">      shorter vectors make lower shells and a zero row a b = 0 volume.</span>
+<span class="sd">    - An FSL pair, specified by the ``.bvec`` path with the corresponding</span>
+<span class="sd">      ``.bval`` file in the same directory.</span>
+<span class="sd">    - A block direction table: one or more blocks with a header specifying</span>
+<span class="sd">      the row count N, followed by N direction vectors ``x y z``.</span>
+<span class="sd">      ``directions`` selects the block by row count. The b-value of a vector</span>
+<span class="sd">      is ``b_value * (x² + y² + z²)``; vectors with smaller norms define lower</span>
+<span class="sd">      b-value shells and a zero vector defines a b = 0 volume.</span>
 
 <span class="sd">    ``#`` starts a comment, and values are separated by any whitespace.</span>
 
@@ -541,8 +543,8 @@
 <span class="sd">    path</span>
 <span class="sd">        The table file.</span>
 <span class="sd">    b_value : float, default=None</span>
-<span class="sd">        Largest b-value (s/mm²), which a block direction table's unit vectors</span>
-<span class="sd">        reach. Required for that layout and ignored otherwise.</span>
+<span class="sd">        b-value (s/mm²) associated with a unit direction vector. Required for</span>
+<span class="sd">        block direction tables and ignored for other formats.</span>
 <span class="sd">    directions : int, default=None</span>
 <span class="sd">        Count of the block to read from a block direction table; may be</span>
 <span class="sd">        omitted when the file holds one block.</span>
@@ -563,8 +565,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``g``: those channels turn with the prescription, so the directions are in its</span>
-<span class="sd">    logical frame.</span>
+<span class="sd">    Gradient directions are represented in the logical encoding frame,</span>
+<span class="sd">    before prescription rotation to the physical scanner axes.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -663,16 +665,16 @@
 <div class="viewcode-block" id="record_diffusion_table">
 <a class="viewcode-back" href="../../generated/pypulseqpp.io.record_diffusion_table.html#pypulseqpp.io.record_diffusion_table">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">record_diffusion_table</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">g</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Record a diffusion table in a sequence's definitions, value by value.</span>
+<span class="w">    </span><span class="sd">"""Store diffusion table values directly in the sequence definitions.</span>
 
-<span class="sd">    ``DiffusionBValues`` holds the b-values and ``DiffusionVectors`` the</span>
-<span class="sd">    directions, x, y and z of each volume in turn, so that</span>
-<span class="sd">    :func:`get_diffusion_table` reads the table from the file alone.</span>
+<span class="sd">    ``DiffusionBValues`` stores the b-values and ``DiffusionVectors`` the</span>
+<span class="sd">    directions (x, y and z in volume order). This allows</span>
+<span class="sd">    :func:`get_diffusion_table` to recover the table without an external file.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    seq : Sequence</span>
-<span class="sd">        The sequence that plays the table, one volume per row.</span>
+<span class="sd">        Sequence acquiring the volumes specified by the table.</span>
 <span class="sd">    b : numpy.ndarray</span>
 <span class="sd">        ``(volumes,)``, s/mm².</span>
 <span class="sd">    g : numpy.ndarray</span>
@@ -701,16 +703,17 @@
     <span class="n">b_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">directions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""Read a diffusion table and record where it is in a sequence's definitions.</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Read a diffusion table and store its external reference in the sequence definitions.</span>
 
-<span class="sd">    The table is not copied: ``DiffusionTable`` records the path,</span>
-<span class="sd">    ``DiffusionBValue`` and ``DiffusionDirections`` the arguments given, so</span>
-<span class="sd">    that :func:`get_diffusion_table` reads the same table back from the file.</span>
+<span class="sd">    Only the reference is stored, not the table values. ``DiffusionTable``</span>
+<span class="sd">    records the file path, and ``DiffusionBValue`` and ``DiffusionDirections``</span>
+<span class="sd">    record the supplied arguments. :func:`get_diffusion_table` subsequently</span>
+<span class="sd">    reads the referenced file.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    seq : Sequence</span>
-<span class="sd">        The sequence that plays the table, one volume per row.</span>
+<span class="sd">        Sequence acquiring the volumes specified by the table.</span>
 <span class="sd">    path, b_value, directions</span>
 <span class="sd">        As for :func:`read_diffusion_table`.</span>
 
@@ -743,11 +746,10 @@
 <div class="viewcode-block" id="get_diffusion_table">
 <a class="viewcode-back" href="../../generated/pypulseqpp.io.get_diffusion_table.html#pypulseqpp.io.get_diffusion_table">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_diffusion_table</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Read the diffusion table a sequence's definitions record.</span>
+<span class="w">    </span><span class="sd">"""Retrieve the diffusion table specified by the sequence definitions.</span>
 
-<span class="sd">    A table recorded value by value with :func:`record_diffusion_table` is</span>
-<span class="sd">    read from the definitions; one recorded by path with</span>
-<span class="sd">    :func:`set_diffusion_table` is read from its file.</span>
+<span class="sd">    Read directly stored values if :func:`record_diffusion_table` was used,</span>
+<span class="sd">    or the referenced file if defined by :func:`set_diffusion_table`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

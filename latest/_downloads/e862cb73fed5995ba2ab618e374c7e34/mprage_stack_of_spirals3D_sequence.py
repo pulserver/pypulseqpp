@@ -9,6 +9,11 @@ partition order determine the recovery time of the acquired data within and
 between inversion cycles. Stack-of-spirals MPRAGE provides rapid T1-weighted
 3D structural imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Read the timing of one inversion of a stack-of-spirals MPRAGE.
@@ -86,8 +91,22 @@ def order_figure(seq, n_z):
 import pypulseqpp as pp
 from pypulseqpp.sequences import mprage_stack_of_spirals3D_sequence
 
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
 compact = mprage_stack_of_spirals3D_sequence(
-    n=96, n_z=4, n_shots=4, ti=None, tr=None, n_dummy=0
+    system, n=96, n_z=4, n_shots=4, ti=None, tr=None, n_dummy=0
 )
 print(
     f"{compact.num_blocks} blocks, {compact.duration()[0]:.2f} s, "
@@ -102,14 +121,14 @@ compact.paper_plot()
 # Sampling order
 # --------------
 #
-# Each inversion cycle acquires the interleaves of one partition, so the cycle
-# is constant along each row. The interleaf train contains substantially fewer
+# Each inversion cycle acquires the interleaves of one partition. All readouts
+# within a row of the plot therefore share the same inversion-cycle index. The interleaf train contains substantially fewer
 # readouts than an equivalent Cartesian line train, reducing the range of
 # inversion-recovery weighting. ``TI`` ends at the first excitation-pulse
 # centre; the first interleaf reaches the centre of k-space at ``TI + TE``.
 
 protocol = mprage_stack_of_spirals3D_sequence(
-    n=192, n_z=16, n_shots=16, ti=0.9, tr=2.3, n_dummy=0
+    system, n=192, n_z=16, n_shots=16, ti=0.9, tr=2.3, n_dummy=0
 )
 
 # sphinx_gallery_start_ignore
@@ -120,9 +139,9 @@ order_figure(protocol, 16)
 # Trajectory
 # ----------
 #
-# The interleaves of every partition, over the three k-space axes, coloured by
-# shot. Each interleaf is the same spiral gradient waveform rotated to its own
-# angle; the rotated set covers the in-plane k-space disc.
+# The plot shows the three-dimensional ADC trajectories, colour-coded by shot.
+# The in-plane encoding waveforms are rotated to each interleaf orientation;
+# the complete set of rotations covers the in-plane k-space disc.
 
 pp.plot.plot_kspace(protocol, color_by="shot")
 

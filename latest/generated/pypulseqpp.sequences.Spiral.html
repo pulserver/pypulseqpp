@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -532,13 +532,12 @@ with rewinders), <code class="docutils literal notranslate"><span class="pre">&q
 <code class="docutils literal notranslate"><span class="pre">&quot;in_out&quot;</span></code> (edge through centre to edge, with both). Each half of an
 <code class="docutils literal notranslate"><span class="pre">&quot;in_out&quot;</span></code> arm is designed for twice the interleaf counts, so one arm
 samples like two outward ones.</p>
-<p>The dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code> floored to the ADC raster, or one
-raster step where that is longer. Adjacent samples stay within
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> of each other at that dwell: the arm is designed
-with its gradient amplitude capped at <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(dwell</span> <span class="pre">*</span> <span class="pre">oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>
-(Hz/m), which slows only the stretches the time-optimal arm would play
-faster, rather than raising the bandwidth. The ADC fills the arm with
-whole samples.</p>
+<p>The nominal dwell is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">readout_bandwidth_hz</span></code> rounded down to the ADC
+raster, with a minimum of one raster period. The gradient solver caps
+k-space speed at <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(dwell</span> <span class="pre">*</span> <span class="pre">oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> (Hz/m) to maintain the
+target spacing of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code> between ADC samples.
+The sample count is calculated from the complete dwell intervals within
+the acquisition window and the ADC sample divisor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -598,7 +597,7 @@ slew limit over the first turns and settles once a ceiling is reached:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.Spiral.axes.html#pypulseqpp.sequences.Spiral.axes" title="pypulseqpp.sequences.Spiral.axes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">axes</span></code></a></p></td>
@@ -624,7 +623,10 @@ slew limit over the first turns and settles once a ceiling is reached:</p>
 </div>
 <section id="examples-using-spiral">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">Spiral</span></code><a class="headerlink" href="#examples-using-spiral" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A radial spoke samples the centre of k-space far more densely than the periphery: at radius k, adjacent spokes of an N-interleaf set are 2\pi k / N apart, which exceeds the Nyquist spacing 1/\mathrm{FOV} beyond a transition radius"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The amplitude and slew-rate limits of a gradient system constrain the duration of a spiral interleaf. Receiver bandwidth imposes an additional amplitude constraint: at dwell time \Delta t (s), the maximum k-space sample spacing for an isotropic FOV (m) is 1/\mathrm{FOV} (1/m). With gyromagnetic ratio \gamma (Hz/T), the corresponding gradient amplitude limit (T/m) is"><img alt="" src="../_images/sphx_glr_06_spiral_thumb.png" />
+<p><a class="reference internal" href="gallery/02-tours/06_spiral.html"><span class="doc">Spiral readout</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Spiral readout</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is"><img alt="" src="../_images/sphx_glr_08_twisting_radial_readout_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/08_twisting_radial_readout.html"><span class="doc">Twisting radial readout</span></a></p>
   <div class="sphx-glr-thumbnail-title">Twisting radial readout</div>
 </div></div></section>

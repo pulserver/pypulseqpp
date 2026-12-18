@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -444,7 +444,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.io</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Reading a Pulseq file into a sequence that carries its system, writing one out, its tables, and diffusion tables."""</span>
+<span></span><span class="sd">"""Pulseq sequence and sequence-chain I/O, including system metadata and diffusion tables."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -507,19 +507,19 @@
     <span class="n">remove_duplicates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">verify</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Read a Pulseq file into a sequence whose system describes what is in it.</span>
+<span class="w">    </span><span class="sd">"""Read a Pulseq file and construct a sequence with file-derived system limits.</span>
 
-<span class="sd">    Unlike :meth:`~pypulseqpp.Sequence.read`, which keeps the system the</span>
-<span class="sd">    sequence was constructed with, this builds the system from the file, so</span>
-<span class="sd">    that the checks of :mod:`pypulseqpp.safety` compare the sequence with its</span>
-<span class="sd">    own limits. Text and binary files are detected from their contents.</span>
+<span class="sd">    Unlike :meth:`~pypulseqpp.Sequence.read`, which preserves the existing system, this</span>
+<span class="sd">    function constructs the system from the file. The checks in :mod:`pypulseqpp.safety`</span>
+<span class="sd">    can therefore use limits derived from the sequence. Text and binary formats are</span>
+<span class="sd">    identified automatically from the file contents.</span>
 
-<span class="sd">    The rasters come from the file. The gradient limit, slew-rate limit and</span>
-<span class="sd">    ``B0`` come from the ``MaxGrad``, ``MaxSlew`` and ``B0`` definitions when</span>
-<span class="sd">    the file states them, and from ``max_grad`` and ``max_slew`` when given,</span>
-<span class="sd">    which take precedence. A limit that neither supplies is the larger of the</span>
-<span class="sd">    :class:`~pypulseqpp.Opts` default and the largest value the file reaches.</span>
-<span class="sd">    Dead times are not recorded in a ``.seq`` file and keep their defaults.</span>
+<span class="sd">    Rasters are read from the file, as are the ``MaxGrad``, ``MaxSlew`` and ``B0``</span>
+<span class="sd">    definitions when present. Explicit arguments ``max_grad`` and ``max_slew`` take</span>
+<span class="sd">    precedence over the stored limits. When neither source specifies a gradient or</span>
+<span class="sd">    slew-rate limit, the larger of the default in :class:`~pypulseqpp.Opts` and the</span>
+<span class="sd">    maximum per-axis value in the sequence is used. Dead times are not stored in a</span>
+<span class="sd">    ``.seq`` file and retain their default values.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -527,8 +527,8 @@
 <span class="sd">        The file to read, or a binary file object whose ``read()`` returns its</span>
 <span class="sd">        contents.</span>
 <span class="sd">    max_grad : float, default=None</span>
-<span class="sd">        Gradient amplitude limit (Hz/m) for the system built. ``None`` takes</span>
-<span class="sd">        the file's own, or the larger of the default and what the file reaches.</span>
+<span class="sd">        Gradient amplitude limit (Hz/m). ``None`` uses the stored limit, or the larger</span>
+<span class="sd">        of the default and the peak per-axis amplitude.</span>
 <span class="sd">    max_slew : float, default=None</span>
 <span class="sd">        Slew-rate limit (Hz/m/s), resolved the same way.</span>
 <span class="sd">    detect_rf_use : bool, default=False</span>
@@ -537,8 +537,7 @@
 <span class="sd">    remove_duplicates : bool, default=True</span>
 <span class="sd">        Collapse identical library rows after reading.</span>
 <span class="sd">    verify : bool, default=False</span>
-<span class="sd">        Check the file against the signature it carries; a file without one</span>
-<span class="sd">        is refused.</span>
+<span class="sd">        Verify the stored file signature; reject unsigned files.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -557,7 +556,7 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    write : The other direction.</span>
+<span class="sd">    write : Write a sequence to a Pulseq file.</span>
 <span class="sd">    pypulseqpp.Sequence.read : Read into an existing sequence, keeping its system.</span>
 
 <span class="sd">    Notes</span>
@@ -628,11 +627,11 @@
     <span class="n">remove_duplicates</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">verify</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">_pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span> <span class="n">_typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Read a sequence file and every file its ``NextSequence`` definitions name, in play order.</span>
+<span class="w">    </span><span class="sd">"""Read a chain of Pulseq files linked by ``NextSequence`` definitions, in execution order.</span>
 
-<span class="sd">    A ``NextSequence`` name is relative to the directory of the file naming</span>
-<span class="sd">    it, as :func:`write` writes a scan with prescans.</span>
-<span class="sd">    Each file is read by :func:`read`.</span>
+<span class="sd">    Each ``NextSequence`` path is relative to the directory containing the current file,</span>
+<span class="sd">    as generated by :func:`write` for scans with prescans. Each file is loaded with</span>
+<span class="sd">    :func:`read`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -644,19 +643,19 @@
 <span class="sd">    remove_duplicates : bool, default=True</span>
 <span class="sd">        Collapse identical library rows of every file after reading.</span>
 <span class="sd">    verify : bool, default=False</span>
-<span class="sd">        Check every file against the signature it carries.</span>
+<span class="sd">        Verify the stored signature of every file.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of (pathlib.Path, pypulseqpp.Sequence)</span>
-<span class="sd">        Each file's path, joined as the chain names it, and its sequence.</span>
+<span class="sd">        Pairs of resolved file paths and their sequences in execution order.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    FileNotFoundError</span>
 <span class="sd">        If a file of the chain does not exist.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the chain names a file it has already played.</span>
+<span class="sd">        If the chain contains a cycle.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -723,17 +722,15 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Write a sequence, or a chain of sequences, as Pulseq files.</span>
 
-<span class="sd">    One sequence is written at ``file_path``. A chain is a list of sequences</span>
-<span class="sd">    played in order, prescans first and the main sequence last, as a sequence</span>
-<span class="sd">    function returns it: the first is written at ``file_path`` and each later</span>
-<span class="sd">    one beside it as ``&lt;stem&gt;_&lt;Name&gt;.seq``, where ``&lt;Name&gt;`` is the sequence's</span>
-<span class="sd">    ``Name`` definition, or its position in the chain, counted from 0 at the</span>
-<span class="sd">    first, when it has none. A later file whose name an earlier file has taken</span>
-<span class="sd">    is written as ``&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq``, so every sequence has a</span>
-<span class="sd">    file of its own. Each file but the last records the next file's name as</span>
-<span class="sd">    its ``NextSequence`` definition, so an interpreter plays the chain as one</span>
-<span class="sd">    scan while every file stays one repeating unit. The definition is recorded</span>
-<span class="sd">    in the file and not on the sequence.</span>
+<span class="sd">    A single sequence is written at ``file_path``. For a sequence chain in execution</span>
+<span class="sd">    order (prescans first, main sequence last), the first file uses ``file_path`` and</span>
+<span class="sd">    subsequent files are written in the same directory as ``&lt;stem&gt;_&lt;Name&gt;.seq``. The</span>
+<span class="sd">    name is taken from each sequence's ``Name`` definition, or its zero-based position</span>
+<span class="sd">    in the chain if that definition is absent. If the name is already in use,</span>
+<span class="sd">    ``&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq`` is used instead. Every file except the last</span>
+<span class="sd">    contains a ``NextSequence`` definition naming the next file. An interpreter can</span>
+<span class="sd">    execute the chain as one scan while each file remains a separate repeating unit.</span>
+<span class="sd">    This definition is stored in the file without modifying the input sequence.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -759,7 +756,7 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    read : The other direction.</span>
+<span class="sd">    read : Read a Pulseq sequence file.</span>
 <span class="sd">    read_chain : Read the files of a chain in play order.</span>
 
 <span class="sd">    Examples</span>

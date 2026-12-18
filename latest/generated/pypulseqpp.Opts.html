@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -528,44 +528,47 @@
 for the gradient and block duration rasters, 2 us for the RF and ADC
 rasters, and zero for the RF and ADC dead times and the RF ringdown time.
 Set the actual hardware timings before checking a sequence.</p>
-<p>Gradient amplitude and slew-rate limits are stored in Hz/m and Hz/m/s after
-conversion from <code class="docutils literal notranslate"><span class="pre">grad_unit</span></code> and <code class="docutils literal notranslate"><span class="pre">slew_unit</span></code>; <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is in Hz/T and
-<code class="docutils literal notranslate"><span class="pre">B0</span></code> in T. <code class="docutils literal notranslate"><span class="pre">max_b1</span></code>, the peak B1 the transmit chain allows, is stored in
-Hz (gamma B1) after conversion from <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code>, one of <code class="docutils literal notranslate"><span class="pre">Hz</span></code>, <code class="docutils literal notranslate"><span class="pre">T</span></code>,
-<code class="docutils literal notranslate"><span class="pre">mT</span></code>, <code class="docutils literal notranslate"><span class="pre">uT</span></code> (the default) and <code class="docutils literal notranslate"><span class="pre">G</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> sets no limit. The
-excitation and refocusing modules lengthen a pulse that would exceed
-<a class="reference internal" href="pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a> of it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code> are the scanner’s
-dead time at the start of a stored segment and ringdown at its end, in s,
-as pge2 names them. <code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> are the
-shortest distance, in s, the scanner keeps between an RF pulse or a
-readout sample and an SSP-bearing sequencer event (a segment edge, a variable delay, a
-trigger output). Unlike <code class="docutils literal notranslate"><span class="pre">rf_dead_time</span></code>, <code class="docutils literal notranslate"><span class="pre">rf_ringdown_time</span></code> and
-<code class="docutils literal notranslate"><span class="pre">adc_dead_time</span></code>, which every block must leave, they bind only next to
-such an event. The modules end each repetition, and each shell of a ZTE
-readout, on the segment silence: no gradient in its last
-<code class="docutils literal notranslate"><span class="pre">segment_dead_time</span> <span class="pre">+</span> <span class="pre">segment_ringdown_time</span></code>, no RF pulse within
-<code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> more and no readout sample within <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> more.
-A scanner that plays stored segments back to back needs it at their
-joins, and the modules’ shortest TR includes it; under it, a 3D
-fast-spin-echo train is also marked as one packed section
-(<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). Zero, the default, asks for none.</p>
-<p><code class="docutils literal notranslate"><span class="pre">pns_model</span></code> (a <a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a> or a SAFE
-description, as <a class="reference internal" href="pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a> takes it), its
-<code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> (largest response, as a fraction of threshold) and
-<code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code> (<a class="reference internal" href="pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForbiddenBand</span></code></a> values) are
-the scanner’s nerve model and mechanical resonances. Modules that play a
-periodic gradient train choose its period and ramp slew rate from them;
-with neither, every module designs to the gradient and slew limits alone.</p>
+<p>Gradient amplitude and slew-rate limits are converted from <code class="docutils literal notranslate"><span class="pre">grad_unit</span></code>
+and <code class="docutils literal notranslate"><span class="pre">slew_unit</span></code> to Hz/m and Hz/m/s. The gyromagnetic ratio <code class="docutils literal notranslate"><span class="pre">gamma</span></code>
+is in Hz/T and <code class="docutils literal notranslate"><span class="pre">B0</span></code> in T. The peak RF amplitude limit <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> is
+stored in Hz (gamma B1), after conversion from <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code> (<code class="docutils literal notranslate"><span class="pre">Hz</span></code>,
+<code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">mT</span></code>, <code class="docutils literal notranslate"><span class="pre">uT</span></code> by default, or <code class="docutils literal notranslate"><span class="pre">G</span></code>). None indicates no RF limit.
+Excitation and refocusing modules adapt pulse duration to a design limit
+of <a class="reference internal" href="pypulseqpp.MAX_B1_DERATE.html#pypulseqpp.MAX_B1_DERATE" title="pypulseqpp.MAX_B1_DERATE"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code></a> times the base <code class="docutils literal notranslate"><span class="pre">max_b1</span></code>.</p>
+<p>Segment timing parameters describe the constraints of a segmented scanner
+interpreter. In the pge2 terminology, <code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> is dead time
+at the start of a stored segment and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code> is ringdown
+at its end. The <code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> parameters
+specify minimum temporal separation between an RF pulse or ADC sample
+and an SSP-bearing sequencer event (a segment boundary, variable delay,
+or trigger output). Unlike per-block RF and ADC dead/ringdown times,
+these constraints apply only adjacent to such events.</p>
+<p>Modules enforce a quiet interval at the end of each repetition and each
+ZTE readout shell, with no gradients over the final
+<code class="docutils literal notranslate"><span class="pre">segment_dead_time</span> <span class="pre">+</span> <span class="pre">segment_ringdown_time</span></code>, no RF for an additional
+<code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> and no ADC samples for an additional
+<code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code>. The minimum TR includes these intervals to allow
+consecutive segments to execute without interruption. With these constraints,
+a 3D fast-spin-echo train is also marked as a single packed section
+(<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sequence.pack_sections()</span></code></a>). All four segment timing parameters
+default to zero, imposing no additional timing constraints.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pns_model</span></code> specifies the PNS model (<a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChronaxieModel</span></code></a>
+or a SAFE description accepted by <a class="reference internal" href="pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a>),
+<code class="docutils literal notranslate"><span class="pre">pns_limit</span></code> its response threshold fraction, and <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>
+the scanner’s mechanical resonance constraints
+(<a class="reference internal" href="pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForbiddenBand</span></code></a>). Modules designing periodic
+gradient trains use these constraints to select their period and ramp
+slew rate. Without either, the gradient design uses amplitude and
+slew-rate limits alone.</p>
 <p>Importing pypulseqpp installs these defaults for PyPulseq factories.
 Constructing Opts alone does not change the shared default; use
 set_as_default or reset_default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>adc_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
-<li><p><strong>rf_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
-<li><p><strong>rf_ringdown_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead and ringdown times the blocks leave (s).</p></li>
+<li><p><strong>adc_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – RF and ADC dead times and RF ringdown time (s), per block.</p></li>
+<li><p><strong>rf_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – RF and ADC dead times and RF ringdown time (s), per block.</p></li>
+<li><p><strong>rf_ringdown_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – RF and ADC dead times and RF ringdown time (s), per block.</p></li>
 <li><p><strong>adc_raster_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-6</em>) – ADC and RF rasters (s).</p></li>
 <li><p><strong>rf_raster_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-6</em>) – ADC and RF rasters (s).</p></li>
 <li><p><strong>block_duration_raster</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2e-5</em>) – Block-duration and gradient rasters (s).</p></li>
@@ -581,15 +584,13 @@ set_as_default or reset_default.</p>
 <li><p><strong>B0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Main field (T).</p></li>
 <li><p><strong>max_b1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Peak B1 the transmit chain allows, in <code class="docutils literal notranslate"><span class="pre">b1_unit</span></code>.</p></li>
 <li><p><strong>b1_unit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='uT'</em>) – Unit of <code class="docutils literal notranslate"><span class="pre">max_b1</span></code>.</p></li>
-<li><p><strong>adc_samples_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Most samples one ADC event may hold, and the divisor its count must
-be a multiple of.</p></li>
-<li><p><strong>adc_samples_divisor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Most samples one ADC event may hold, and the divisor its count must
-be a multiple of.</p></li>
+<li><p><strong>adc_samples_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Maximum ADC sample count per event and required divisor of the count.</p></li>
+<li><p><strong>adc_samples_divisor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Maximum ADC sample count per event and required divisor of the count.</p></li>
 <li><p><strong>segment_dead_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead time at the start and ringdown at the end of a stored segment (s).</p></li>
 <li><p><strong>segment_ringdown_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dead time at the start and ringdown at the end of a stored segment (s).</p></li>
-<li><p><strong>rf_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Shortest distance (s) the RF pulses and readout samples keep from an
+<li><p><strong>rf_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Minimum temporal separation (s) of RF pulses and ADC samples from an
 SSP-bearing event.</p></li>
-<li><p><strong>adc_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Shortest distance (s) the RF pulses and readout samples keep from an
+<li><p><strong>adc_ssp_clearance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Minimum temporal separation (s) of RF pulses and ADC samples from an
 SSP-bearing event.</p></li>
 <li><p><strong>pns_model</strong> (<a class="reference internal" href="pypulseqpp.safety.ChronaxieModel.html#pypulseqpp.safety.ChronaxieModel" title="pypulseqpp.safety.ChronaxieModel"><em>ChronaxieModel</em></a><em> or </em><em>SAFE description</em><em>, </em><em>default=None</em>) – Nerve model of the scanner.</p></li>
 <li><p><strong>pns_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Largest nerve response, as a fraction of threshold.</p></li>
@@ -626,7 +627,7 @@ SSP-bearing event.</p></li>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.Opts.default.html#pypulseqpp.Opts.default" title="pypulseqpp.Opts.default"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default</span></code></a></p></td>

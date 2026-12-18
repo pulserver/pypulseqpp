@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,15 +523,16 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.calc_caipi_shift">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">calc_caipi_shift</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_masks.html#calc_caipi_shift"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.calc_caipi_shift" title="Link to this definition">#</a></dt>
-<dd><p>Return the CAIPI shift whose lattice keeps its aliases furthest apart.</p>
-<p>The sampled lattice is spanned by <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">rz)</span></code> and <code class="docutils literal notranslate"><span class="pre">(ry,</span> <span class="pre">shift)</span></code>, in
-lines and partitions. Its aliases form the dual lattice, which in two
-dimensions is the same lattice turned and scaled, so the shift that
-lengthens the sampling vectors also spreads the aliases most. Shifts are
-compared on the lengths of their two shortest primitive vectors; a tie on
-the shortest is settled by the next, and then by the smaller shift. The
-rule reproduces the patterns Stirnberg and Stöcker (Magn Reson Med 2021,
-doi:10.1002/mrm.28486) found best, such as 2x2z1, 3x2z1, 2x4z2 and 1x6z2.</p>
+<dd><p>Select the CAIPI shift maximizing alias separation.</p>
+<p>The sampling lattice has basis vectors <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">rz)</span></code> and <code class="docutils literal notranslate"><span class="pre">(ry,</span> <span class="pre">shift)</span></code>
+in line and partition coordinates. Aliases form its dual lattice, which
+in two dimensions is the sampling lattice rotated and scaled. For fixed
+acceleration, maximising the shortest primitive lattice vector therefore
+maximises alias separation. Candidate shifts are ranked first by the
+length of their shortest primitive vector, then by the second-shortest,
+and finally by smaller shift. The rule reproduces patterns identified by
+Stirnberg and Stöcker (Magn Reson Med 2021, doi:10.1002/mrm.28486),
+including 2x2z1, 3x2z1, 2x4z2 and 1x6z2.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -558,7 +559,7 @@ slice) axis; the shift is chosen among <code class="docutils literal notranslate
 
 <section id="examples-using-calc-caipi-shift">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">calc_caipi_shift</span></code><a class="headerlink" href="#examples-using-calc-caipi-shift" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them in an order; a non-Cartesian scan acquires interleaves of a trajectory at a sequence of angles. pypulseqpp designs each of these from a few numbers. This Tour builds an accelerated ky-kz pattern, deals it into echo trains in three orders, compares how angle schemes cover the circle as spokes accumulate, and turns radial, spiral and rosette paths into gradients within the system limits."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Three-dimensional Cartesian acquisition selects views in the ky-kz plane and specifies their order, whereas non-Cartesian acquisition selects trajectory interleaves and rotation angles. This Tour compares accelerated Cartesian sampling masks, echo-train traversal orders, radial rotation-angle schemes and the gradient waveforms for different non-Cartesian trajectories. The illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, without RF/ADC dead times or RF ringdown."><img alt="" src="../_images/sphx_glr_11_sampling_and_view_order_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/11_sampling_and_view_order.html"><span class="doc">Sampling, view order and non-Cartesian paths</span></a></p>
   <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
 </div></div></section>

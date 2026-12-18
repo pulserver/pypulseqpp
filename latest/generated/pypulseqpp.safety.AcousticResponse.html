@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,11 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse"><code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse"><code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse.transfer"><code class="docutils literal notranslate"><span class="pre">AcousticResponse.transfer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse.frequency_step"><code class="docutils literal notranslate"><span class="pre">AcousticResponse.frequency_step</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-acousticresponse">Examples using <code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></li>
 </ul>
             </nav>
@@ -525,15 +529,30 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.safety.</span></span><span class="sig-name descname"><span class="pre">AcousticResponse</span></span><a class="reference internal" href="../_modules/pypulseqpp/safety/_acoustic.html#AcousticResponse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.safety.AcousticResponse" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></a></p>
 <p>A gradient coil’s acoustic transfer function, per physical axis.</p>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.safety.AcousticResponse.transfer">
+<span class="sig-name descname"><span class="pre">transfer</span></span><a class="headerlink" href="#pypulseqpp.safety.AcousticResponse.transfer" title="Link to this definition">#</a></dt>
+<dd><p>Complex <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">bins)</span></code> sound pressure (Pa) per mT/m of gradient on x, y and z,
+at frequencies <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">frequency_step</span></code>, <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">0</span> <span class="pre">..</span> <span class="pre">bins</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Attributes<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>transfer</strong> (<em>numpy.ndarray</em>) – Complex <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">bins)</span></code> sound pressure (Pa) per mT/m of gradient on x, y and z,
-at frequencies <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">frequency_step</span></code>, <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">0</span> <span class="pre">..</span> <span class="pre">bins</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p></li>
-<li><p><strong>frequency_step</strong> (<em>float</em>) – Bin spacing (Hz).</p></li>
-</ul>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.safety.AcousticResponse.frequency_step">
+<span class="sig-name descname"><span class="pre">frequency_step</span></span><a class="headerlink" href="#pypulseqpp.safety.AcousticResponse.frequency_step" title="Link to this definition">#</a></dt>
+<dd><p>Bin spacing (Hz).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
@@ -544,21 +563,9 @@ at frequencies <code class="docutils literal notranslate"><span class="pre">k</s
 </div>
 </dd></dl>
 
-<p class="rubric">Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.safety.AcousticResponse.frequency_step.html#pypulseqpp.safety.AcousticResponse.frequency_step" title="pypulseqpp.safety.AcousticResponse.frequency_step"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frequency_step</span></code></a></p></td>
-<td><p>Alias for field number 1</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.safety.AcousticResponse.transfer.html#pypulseqpp.safety.AcousticResponse.transfer" title="pypulseqpp.safety.AcousticResponse.transfer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transfer</span></code></a></p></td>
-<td><p>Alias for field number 0</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <section id="examples-using-acousticresponse">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code><a class="headerlink" href="#examples-using-acousticresponse" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="An EPI readout switches its gradient at a few hundred hertz to a few kilohertz, where the gradient coil has mechanical resonances and where its sound is loudest. A shipped sequence is also often more than one file: a calibration or noise scan played before the main scan. This Tour checks a 2D EPI against a forbidden gradient band and an acoustic response, moves the switching frequency out of the band through the receiver bandwidth, and writes and reads the EPI&#x27;s chain of files."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="EPI gradient switching can excite mechanical resonances in a gradient coil and generate acoustic noise. This Tour compares gradient spectra at two receiver bandwidths against an illustrative forbidden frequency band, and estimates sound pressure level using a synthetic acoustic transfer function. It also writes and reads the chain of sequences returned by the EPI sequence function. The illustrative system uses 50 mT/m and 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, with no RF/ADC dead times or RF ringdown. The example is not a scanner-specific safety assessment."><img alt="" src="../_images/sphx_glr_14_acoustics_and_chains_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/14_acoustics_and_chains.html"><span class="doc">Acoustic checks and chains of sequences</span></a></p>
   <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
 </div></div></section>
@@ -593,7 +600,11 @@ at frequencies <code class="docutils literal notranslate"><span class="pre">k</s
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse"><code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse"><code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse.transfer"><code class="docutils literal notranslate"><span class="pre">AcousticResponse.transfer</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.safety.AcousticResponse.frequency_step"><code class="docutils literal notranslate"><span class="pre">AcousticResponse.frequency_step</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-acousticresponse">Examples using <code class="docutils literal notranslate"><span class="pre">AcousticResponse</span></code></a></li>
 </ul>
   </nav></div>

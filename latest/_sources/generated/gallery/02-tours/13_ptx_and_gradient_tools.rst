@@ -22,13 +22,14 @@
 Parallel transmit and gradient tools
 ====================================
 
-At 7 T the RF wavelength in tissue is comparable to the head, and a single
-transmit mode leaves a bright centre and dark periphery. A parallel-transmit
-(pTx) array drives each channel with its own weight (static RF shimming) or
-its own waveform (dynamic pTx). This Tour shims an illustrative eight-channel
-array, designs a spokes pulse, and then designs two gradient shapes that
-the trapezoid of the course cannot: the shortest lobe that starts from a
-non-zero amplitude, and the wave-CAIPI corkscrew.
+Parallel-transmit (pTx) arrays provide additional degrees of freedom for RF
+excitation through independent channel weights or waveforms. This Tour
+compares static RF shimming with circularly polarised transmission using
+synthetic 7 T coil maps, then designs a dynamic spokes pulse. It also
+examines a minimum-duration gradient with nonzero endpoint amplitude and a
+pair of wave-encoding gradients. An illustrative 50 mT/m, 200 T/m/s system
+uses 2 µs RF and ADC rasters and 4 µs gradient and block rasters; RF and ADC
+dead times and RF ringdown are omitted.
 
 **Learning objectives**
 
@@ -42,7 +43,7 @@ non-zero amplitude, and the wave-CAIPI corkscrew.
 Pulse and gradient design is described in
 :doc:`/explanations/rf-and-gradient-design`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-42
+.. GENERATED FROM PYTHON SOURCE LINES 27-56
 
 .. code-block:: Python
 
@@ -51,7 +52,20 @@ Pulse and gradient design is described in
 
     import pypulseqpp as pp
 
-    system = pp.cap_system(pp.Opts(B0=7.0), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        B0=7.0,
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
 
 
 
@@ -60,18 +74,19 @@ Pulse and gradient design is described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-51
+.. GENERATED FROM PYTHON SOURCE LINES 57-66
 
 Transmit field maps
 -------------------
 
-The B1+ maps of a real array come from a calibration scan. Here each of
-eight loops on a 13 cm radius contributes a field that falls with distance
-and advances in phase by :math:`2\pi d / \lambda` over a 12 cm wavelength,
-with the loop's azimuth added as the phase of a circularly polarised array.
-The maps are relative, on a 24 cm grid; the mask is an elliptical head.
+The synthetic B1+ maps model eight loops on a 13 cm radius. Field magnitude
+decreases with distance and the phase increases by :math:`2\pi d/\lambda`,
+with distance :math:`d` and wavelength :math:`\lambda=12` cm. The
+additional azimuthal phase models circular polarisation. The 24 cm grid and
+elliptical mask approximate a head cross-section; these maps are not
+measured coil maps.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-69
+.. GENERATED FROM PYTHON SOURCE LINES 66-84
 
 .. code-block:: Python
 
@@ -100,18 +115,18 @@ The maps are relative, on a 24 cm grid; the mask is an elliptical head.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-78
+.. GENERATED FROM PYTHON SOURCE LINES 85-93
 
 RF shimming
 -----------
 
-The circularly polarised (CP) mode drives every channel at equal amplitude
-with the phase that aligns all loops at the centre. :func:`~pypulseqpp.calc_rf_shim`
-fits per-channel complex weights whose combined field has a uniform
-magnitude over the mask; a static shim is played with
-:func:`~pypulseqpp.make_rf_shim` as an extension of the pulse's block.
+In the circularly polarised (CP) mode, equal-amplitude channel weights
+align the fields at the centre. :func:`~pypulseqpp.calc_rf_shim` estimates
+complex weights to improve combined magnitude uniformity over the mask.
+:func:`~pypulseqpp.make_rf_shim` represents the static shim as an extension
+of the RF block.
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-105
+.. GENERATED FROM PYTHON SOURCE LINES 93-120
 
 .. code-block:: Python
 
@@ -144,27 +159,26 @@ magnitude over the mask; a static shim is played with
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-110
+.. GENERATED FROM PYTHON SOURCE LINES 121-124
 
-The CP mode concentrates the field at the centre; the shim spreads it
-across the head with one complex weight per channel. A static shim cannot
-flatten the field completely, because eight weights cannot match an
-arbitrary map.
+The synthetic CP field is strongest at the centre. The optimised shim
+reduces spatial variation with eight independent complex weights, but does
+not produce a perfectly uniform magnitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-122
+.. GENERATED FROM PYTHON SOURCE LINES 126-136
 
 Spokes
 ------
 
-:func:`~pypulseqpp.make_spokes_pulse` adds degrees of freedom in time: a
-train of slice-selective sub-pulses, each at its own in-plane k-space
-position reached by blips, with its own weight on every channel. It returns
-one pTx RF event holding every channel's waveform on a shared time base,
-the slice lobes and blips for the pulse's block, and the rephasers for the
-block after. :func:`~pypulseqpp.split_ptx_pulse` reads the waveforms back,
-one row per channel.
+:func:`~pypulseqpp.make_spokes_pulse` generates slice-selective subpulses
+applied at distinct in-plane k-space locations, with independent complex
+weights for every transmit channel and subpulse. It returns an RF event
+containing all channel waveforms on a common time base, the selection and
+in-plane gradient events, and the rephasing gradients.
+:func:`~pypulseqpp.split_ptx_pulse` recovers the individual channel
+waveforms as one row per channel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-145
+.. GENERATED FROM PYTHON SOURCE LINES 136-159
 
 .. code-block:: Python
 
@@ -195,28 +209,28 @@ one row per channel.
 
  .. code-block:: none
 
-    8 channels of 1440 samples, 2.88 ms; timing True
+    8 channels of 1302 samples, 2.60 ms; timing True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-148
+.. GENERATED FROM PYTHON SOURCE LINES 160-162
 
-Each spoke carries a different amplitude and phase per channel; four of the
-eight channels are drawn.
+The subpulse amplitudes and phases vary by channel. The plot shows four of
+the eight transmit waveforms.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-158
+.. GENERATED FROM PYTHON SOURCE LINES 164-172
 
 Shortest gradient between two amplitudes
 ----------------------------------------
 
-A gradient that follows a readout often starts at the readout's amplitude.
-Ramping to zero and then playing a trapezoid wastes the ramp:
-:func:`~pypulseqpp.make_hexagon_gradient_area` designs the shortest
-waveform from ``grad_start`` to ``grad_end`` that encloses ``area``,
-returned as an extended trapezoid with its corner times and amplitudes.
+A gradient following another gradient may begin at a nonzero amplitude.
+:func:`~pypulseqpp.make_hexagon_gradient_area` computes a minimum-duration
+waveform with prescribed initial amplitude, final amplitude and integral
+area, returned as an extended trapezoid. Compare it with a separate ramp to
+zero followed by a conventional trapezoid.
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-172
+.. GENERATED FROM PYTHON SOURCE LINES 172-186
 
 .. code-block:: Python
 
@@ -242,25 +256,25 @@ returned as an extended trapezoid with its corner times and amplitudes.
 
  .. code-block:: none
 
-    hexagon 760 us, ramp then trapezoid 918 us
+    hexagon 648 us, ramp then trapezoid 804 us
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-183
+.. GENERATED FROM PYTHON SOURCE LINES 187-197
 
 Wave encoding
 -------------
 
-Wave-CAIPI plays a sine and a cosine on the two phase-encoding axes during
-the readout, so that each readout traces a corkscrew and spreads the
-aliasing of an accelerated 3D scan along the readout.
-:func:`~pypulseqpp.make_wave_gradients` designs the pair for one flat top,
-tapered and balanced so that scaling either to zero leaves the rewinders
-unchanged; it is made once and scaled per line. The readout below is
-played without its prephaser, so kx runs from zero.
+Wave-CAIPI combines approximately sinusoidal waveforms in quadrature on the
+two phase-encoding axes during readout, yielding a corkscrew trajectory and
+spreading the aliasing of an accelerated 3D scan across the readout axis.
+:func:`~pypulseqpp.make_wave_gradients` generates balanced wave-encoding
+gradients with tapering. Scaling the pair down does not change the required
+net rephasing gradient area. This demonstration omits the readout
+prephaser, so kx begins near zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-214
+.. GENERATED FROM PYTHON SOURCE LINES 197-228
 
 .. code-block:: Python
 
@@ -290,7 +304,7 @@ played without its prephaser, so kx runs from zero.
 
  .. code-block:: none
 
-    corkscrew radius 79 1/m along y
+    corkscrew radius 77 1/m along y
 
 
 
@@ -298,7 +312,7 @@ played without its prephaser, so kx runs from zero.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.293 seconds)
+   **Total running time of the script:** (0 minutes 0.327 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_13_ptx_and_gradient_tools.py:

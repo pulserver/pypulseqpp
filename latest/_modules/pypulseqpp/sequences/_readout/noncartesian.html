@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -521,21 +521,21 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_RadialReadout</span><span class="p">(</span><span class="n">_ArmedReadout</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Radial repetition with spoke, prephaser and rewinder in one waveform.</span>
 
-<span class="sd">    The prephaser and rewinder each cancel half the plateau area, so the spoke</span>
-<span class="sd">    leaves no in-plane moment at any angle and the ADC samples the plateau. A</span>
-<span class="sd">    stack plays its partition encode and rewinder as one z waveform in the</span>
-<span class="sd">    same block, and the spoiler, when asked for, in a block of its own on a</span>
-<span class="sd">    fixed axis. A slice rephaser may share an axis left invariant by the shot</span>
-<span class="sd">    rotation. With ``explicit=True`` the spokes are</span>
-<span class="sd">    written out, one per entry of ``angles``; otherwise the caller rotates one</span>
-<span class="sd">    base spoke per shot.</span>
+<span class="sd">    The prephaser and rewinder each cancel half the readout plateau moment. Thus each</span>
+<span class="sd">    spoke has zero net in-plane gradient moment at any angle, and ADC samples are</span>
+<span class="sd">    acquired on the plateau. Stack acquisitions combine the partition phase-encoding</span>
+<span class="sd">    gradient and rewinder into one z waveform within that block. An optional spoiler</span>
+<span class="sd">    occupies a separate block on a fixed axis. A slice rephaser is permitted on an axis</span>
+<span class="sd">    invariant under the shot rotation. With ``explicit=True``, one spoke layout is</span>
+<span class="sd">    generated for each angle in ``angles``; otherwise, the caller rotates one base spoke</span>
+<span class="sd">    for each shot.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system : pypulseqpp.Opts</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        Pulse that opens the repetition.</span>
+<span class="sd">        RF event at the start of the repetition.</span>
 <span class="sd">    gz : GradEvent, default=None</span>
 <span class="sd">        Selection gradient played with ``rf``.</span>
 <span class="sd">    gz_reph : GradEvent, default=None</span>
@@ -561,7 +561,7 @@
 <span class="sd">        Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.</span>
 <span class="sd">        Zero leaves the spoke rewound.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Length the spoiling is counted over (m); ``None`` is ``fov / matrix``.</span>
+<span class="sd">        Reference length (m) for the spoiling phase accrual; ``None`` is ``fov / matrix``.</span>
 <span class="sd">    spoiling_axis : {'z', 'x', 'y'}, default='z'</span>
 <span class="sd">        Gradient channel of the spoiler.</span>
 <span class="sd">    n_echoes : int, default=1</span>
@@ -573,7 +573,7 @@
 <span class="sd">        In-plane spoke rotations (rad). Required with ``explicit`` and rejected</span>
 <span class="sd">        without it.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
+<span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    trigger : TriggerEvent or DigitalOutputEvent, default=None</span>
 <span class="sd">        Event armed on the block that opens the readout.</span>
@@ -581,11 +581,11 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        The pulse the module was given.</span>
+<span class="sd">        Input RF event.</span>
 <span class="sd">    gz : GradEvent</span>
-<span class="sd">        Its selection gradient, if one was given.</span>
+<span class="sd">        Selection gradient, if supplied.</span>
 <span class="sd">    gz_reph : GradEvent</span>
-<span class="sd">        Its rephaser, if one was given.</span>
+<span class="sd">        Rephasing gradient, if supplied.</span>
 <span class="sd">    gx, gy : GradEvent</span>
 <span class="sd">        The spoke from prephaser through rewinder.</span>
 <span class="sd">    gz_enc : GradEvent</span>
@@ -598,7 +598,7 @@
 <span class="sd">    adc_labels : LabelSetEvent or list of LabelSetEvent</span>
 <span class="sd">        One per name in ``labels``.</span>
 <span class="sd">    wait_te, wait_tr : DelayEvent</span>
-<span class="sd">        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.</span>
+<span class="sd">        TE and TR delays when ``te`` or ``tr`` exceed their minimum values.</span>
 <span class="sd">    echo_time : float</span>
 <span class="sd">        Echo time from the RF centre to the centre crossing (s).</span>
 <span class="sd">    echo_spacing : float</span>
@@ -612,7 +612,8 @@
 <span class="sd">    readout_duration : float</span>
 <span class="sd">        Duration of the readout plateau (s).</span>
 <span class="sd">    n_arms : int</span>
-<span class="sd">        Number of arm layouts: the angles when ``explicit``, else 1.</span>
+<span class="sd">        Number of interleaf or spoke layouts: one per angle with ``explicit``, otherwise</span>
+<span class="sd">        1.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -633,7 +634,6 @@
 
 <span class="sd">    ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet</span>
 <span class="sd">    time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.</span>
-
 <span class="sd">    """</span>
 
     <span class="c1">#: Set by the stack variants to the axis they encode partitions on.</span>
@@ -954,19 +954,20 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">NonCartesianReadout</span><span class="p">(</span><span class="n">_ArmedReadout</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A solved interleaf with its prewinder, rewinder and repetition-time budget.</span>
 
-<span class="sd">    The prewinder, interleaf and rewinder play as one waveform per in-plane</span>
-<span class="sd">    axis, so every interleaf ends at k = 0 whatever its rotation. A stack plays</span>
-<span class="sd">    its partition encode and rewinder as one z waveform in the same block, and</span>
-<span class="sd">    the spoiler, when asked for, in a block of its own on a fixed axis. ``trajectory`` is any two-channel :class:`NonCartesianGradient`;</span>
-<span class="sd">    the spiral and rosette readouts design theirs. The caller sets the</span>
-<span class="sd">    orientation of each shot.</span>
+<span class="sd">    The prewinder, interleaf and rewinder form one gradient waveform per in-plane axis,</span>
+<span class="sd">    with zero final k-space coordinate independent of rotation. For stack acquisitions,</span>
+<span class="sd">    one z gradient waveform combines the partition encode and rewinder in the same</span>
+<span class="sd">    block. An optional spoiler occupies a separate block on a fixed axis. The input</span>
+<span class="sd">    ``trajectory`` may be any two-channel :class:`NonCartesianGradient`; spiral and</span>
+<span class="sd">    rosette subclasses design their own trajectories. The caller specifies each shot</span>
+<span class="sd">    orientation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system : pypulseqpp.Opts</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        Pulse that opens the repetition.</span>
+<span class="sd">        RF pulse at the start of the repetition.</span>
 <span class="sd">    gz : GradEvent, default=None</span>
 <span class="sd">        Selection gradient played with ``rf``.</span>
 <span class="sd">    gz_reph : GradEvent, default=None</span>
@@ -987,7 +988,7 @@
 <span class="sd">        Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.</span>
 <span class="sd">        Zero leaves the path rewound.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Length the spoiling is counted over (m); ``None`` is the resolution of</span>
+<span class="sd">        Reference length (m) for the spoiling phase accrual; ``None`` is the resolution of</span>
 <span class="sd">        the trajectory.</span>
 <span class="sd">    spoiling_axis : {'z', 'x', 'y'}, default='z'</span>
 <span class="sd">        Gradient channel of the spoiler.</span>
@@ -1000,7 +1001,7 @@
 <span class="sd">        In-plane interleaf rotations (rad). Required with ``explicit`` and</span>
 <span class="sd">        rejected without it.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
+<span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    trigger : TriggerEvent or DigitalOutputEvent, default=None</span>
 <span class="sd">        Event armed on the block that opens the readout.</span>
@@ -1009,11 +1010,11 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf : RfEvent</span>
-<span class="sd">        The pulse the module was given.</span>
+<span class="sd">        Input RF event.</span>
 <span class="sd">    gz : GradEvent</span>
-<span class="sd">        Its selection gradient, if one was given.</span>
+<span class="sd">        Selection gradient, if supplied.</span>
 <span class="sd">    gz_reph : GradEvent</span>
-<span class="sd">        Its rephaser, if one was given.</span>
+<span class="sd">        Rephasing gradient, if supplied.</span>
 <span class="sd">    gx, gy : GradEvent</span>
 <span class="sd">        The prewinder, interleaf and rewinder as one waveform per axis, sampled at the</span>
 <span class="sd">        gradient raster centres.</span>
@@ -1027,7 +1028,7 @@
 <span class="sd">    adc_labels : LabelSetEvent or list of LabelSetEvent</span>
 <span class="sd">        One per name in ``labels``.</span>
 <span class="sd">    wait_te, wait_tr : DelayEvent</span>
-<span class="sd">        TE and TR fills, present when ``te`` or ``tr`` exceed their minimum.</span>
+<span class="sd">        TE and TR delays when ``te`` or ``tr`` exceed their minimum values.</span>
 <span class="sd">    trajectory : NonCartesianGradient</span>
 <span class="sd">        The interleaf, for its k-space path and timings.</span>
 <span class="sd">    echo_time : float</span>
@@ -1041,7 +1042,8 @@
 <span class="sd">    center_sample : int</span>
 <span class="sd">        Index of the ADC sample nearest k = 0, clipped to the window.</span>
 <span class="sd">    n_arms : int</span>
-<span class="sd">        Number of arm layouts: the angles when ``explicit``, else 1.</span>
+<span class="sd">        Number of interleaf or spoke layouts: one per angle with ``explicit``, otherwise</span>
+<span class="sd">        1.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1353,11 +1355,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SpiralReadout2D</span><span class="p">(</span><span class="n">_SpiralReadout</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One spiral arm in a plane.</span>
 
-<span class="sd">    ``design_interleaves`` sets the pitch of the arm and is not the number of</span>
-<span class="sd">    arms the caller plays. Where the time-optimal traversal would space</span>
-<span class="sd">    adjacent samples further apart than ``1 / (oversampling * fov)`` at the</span>
-<span class="sd">    requested ``readout_bandwidth_hz``, the waveform is stretched; read</span>
-<span class="sd">    ``bandwidth_hz`` for the sampling rate achieved.</span>
+<span class="sd">    ``design_interleaves`` specifies the spiral pitch independently of the number of</span>
+<span class="sd">    acquired interleaves. Where a time-optimal traversal would exceed the maximum</span>
+<span class="sd">    k-space sample spacing ``1 / (oversampling * fov)`` at the requested</span>
+<span class="sd">    ``readout_bandwidth_hz``, the gradient waveform is lengthened. The achieved ADC</span>
+<span class="sd">    sampling rate is ``bandwidth_hz``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

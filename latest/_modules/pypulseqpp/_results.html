@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -518,7 +518,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The gradient channels as upstream returns them: a list, with RF appended."""</span>
+<span class="w">        </span><span class="sd">"""List of gradient channels with the RF waveform appended if present (PyPulseq format)."""</span>
         <span class="n">channels</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">gx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gy</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gz</span><span class="p">]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">channels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rf</span><span class="p">)</span>
@@ -593,7 +593,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tfp</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""``(3, n)``: time over frequency over phase, upstream's packing."""</span>
+<span class="w">        </span><span class="sd">"""``(3, n)`` array of time, frequency and phase in separate rows (PyPulseq format)."""</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq_offset</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">phase_offset</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -636,7 +636,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fp</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""``(n_windows, 2)``: frequency over phase, upstream's ``fp_adc``."""</span>
+<span class="w">        </span><span class="sd">"""``(n_windows, 2)`` array of frequency and phase offsets (PyPulseq ``fp_adc``)."""</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">freq_offset</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">phase_offset</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -659,23 +659,23 @@
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfBandwidth</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""RF bandwidth, the spectrum it was measured on, and the bands in it.</span>
+<span class="w">    </span><span class="sd">"""RF bandwidth, complex spectrum and passband properties.</span>
 
-<span class="sd">    Frequencies are in Hz. ``frequency`` is centred on where the pulse is</span>
-<span class="sd">    tuned; ``band_offsets`` are relative to that tuning, the pulse's own</span>
-<span class="sd">    frequency offset, so a single-band pulse has one band at zero. The</span>
-<span class="sd">    PyPulseq-compatible tuple is ``(bandwidth, spectrum, frequency)``.</span>
+<span class="sd">    All frequencies are in Hz. The spectrum frequency axis is centred on</span>
+<span class="sd">    the RF pulse carrier, while ``band_offsets`` are relative to that carrier.</span>
+<span class="sd">    A single passband centred there has zero band offset. The PyPulseq-compatible</span>
+<span class="sd">    tuple is ``(bandwidth, spectrum, frequency)``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    bandwidth : float</span>
-<span class="sd">        Width between the outermost crossings at ``cutoff`` of the peak, over</span>
-<span class="sd">        every band.</span>
+<span class="sd">        Interval between the outermost threshold crossings at ``cutoff`` times</span>
+<span class="sd">        the global spectral peak, including all bands.</span>
 <span class="sd">    spectrum : numpy.ndarray</span>
 <span class="sd">        Complex Fourier transform of the envelope, one value per ``frequency``.</span>
 <span class="sd">    frequency : numpy.ndarray</span>
-<span class="sd">        Frequency of each bin of ``spectrum``. Upstream's axis, which the</span>
-<span class="sd">        compatible tuple returns, labels every bin one bin low.</span>
+<span class="sd">        Frequency of each spectral bin. The PyPulseq-compatible tuple uses the</span>
+<span class="sd">        upstream frequency axis, shifted down by one bin.</span>
 <span class="sd">    band_offsets : numpy.ndarray</span>
 <span class="sd">        Magnitude-weighted centre of each band, lowest first.</span>
 <span class="sd">    band_bandwidths : numpy.ndarray</span>
@@ -696,9 +696,9 @@
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AdcEchoes</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Per readout, the axes its k-space moves along and the samples nearest the centre.</span>
+<span class="w">    </span><span class="sd">"""K-space encoding axes, echo sample indices and compact trajectory representation.</span>
 
-<span class="sd">    One entry per block that acquires, in play order; see</span>
+<span class="sd">    One entry per ADC block, in block order; see</span>
 <span class="sd">    :meth:`pypulseqpp.Sequence.adc_echoes`.</span>
 
 <span class="sd">    Attributes</span>
@@ -706,40 +706,45 @@
 <span class="sd">    block : NDArray[np.int32]</span>
 <span class="sd">        ``(n,)``: the 1-based block.</span>
 <span class="sd">    num_samples : NDArray[np.int32]</span>
-<span class="sd">        ``(n,)``: the samples it acquires.</span>
+<span class="sd">        ``(n,)``: ADC sample counts.</span>
 <span class="sd">    first_sample : NDArray[np.int64]</span>
 <span class="sd">        ``(n,)``: the column of its first sample in</span>
 <span class="sd">        :meth:`pypulseqpp.Sequence.adc_kspace`.</span>
 <span class="sd">    moving : NDArray[np.bool_]</span>
-<span class="sd">        ``(n, 3)``: whether its k-space moves along x, y and z.</span>
+<span class="sd">        ``(n, 3)``: flags for non-negligible k-space extent along each rotated axis.</span>
 <span class="sd">    echo : NDArray[np.int32]</span>
-<span class="sd">        ``(n, 2)``: the first and last 0-based sample no further from the</span>
-<span class="sd">        centre of k-space, over the moving axes, than the nearest sample plus</span>
-<span class="sd">        1% of the larger k step beside it; -1 for a readout that does not move</span>
-<span class="sd">        or has fewer than two samples.</span>
+<span class="sd">        ``(n, 2)``: first and last 0-based echo sample indices (see Notes);</span>
+<span class="sd">        -1 for a stationary readout or one with fewer than two samples.</span>
 <span class="sd">    start : NDArray[np.float64] or None</span>
-<span class="sd">        ``(n, 3)``: k-space at its first sample, in 1/m.</span>
+<span class="sd">        ``(n, 3)``: k-space location of the first ADC sample after block rotation, in 1/m.</span>
 <span class="sd">    path : NDArray[np.int32] or None</span>
-<span class="sd">        ``(n,)``: the entry of :attr:`paths` it plays.</span>
+<span class="sd">        ``(n,)``: index of each readout path in :attr:`paths`.</span>
 <span class="sd">    paths : tuple of NDArray[np.float64] or None</span>
-<span class="sd">        Each distinct ``(3, samples)`` path from a readout's first sample to</span>
-<span class="sd">        each of its samples, in 1/m, along the axes before the block's</span>
-<span class="sd">        rotation, so that readout ``r`` is sampled at</span>
-<span class="sd">        ``start[r, :, None] + R @ paths[path[r]]``, as</span>
-<span class="sd">        :meth:`pypulseqpp.Sequence.adc_kspace` places it, ``R`` being</span>
-<span class="sd">        ``rotations[rotation[r]]``, or the identity where that is -1.</span>
-<span class="sd">        Readouts whose gradients differ only before their first sample, or</span>
-<span class="sd">        only in their rotation, share one.</span>
+<span class="sd">        Distinct ``(3, samples)`` k-space trajectories relative to their first</span>
+<span class="sd">        ADC sample, in 1/m along the channel axes before block rotation.</span>
 <span class="sd">    rotation : NDArray[np.int32] or None</span>
-<span class="sd">        ``(n,)``: the entry of :attr:`rotations` it plays under, -1 for none.</span>
+<span class="sd">        ``(n,)``: index of each readout rotation in :attr:`rotations` (-1 if absent).</span>
 <span class="sd">    rotations : NDArray[np.float64] or None</span>
-<span class="sd">        ``(m, 3, 3)``: each distinct block rotation a readout plays under.</span>
+<span class="sd">        ``(m, 3, 3)``: distinct readout block rotation matrices.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Echo indices span the first and last samples whose distance to the</span>
+<span class="sd">    k-space centre, evaluated over the moving axes, is no greater than</span>
+<span class="sd">    the nearest sample's distance plus 1% of the larger adjacent k-space</span>
+<span class="sd">    sample step.</span>
+
+<span class="sd">    For readout ``r``, the ADC sampling locations returned by</span>
+<span class="sd">    :meth:`pypulseqpp.Sequence.adc_kspace` are</span>
+<span class="sd">    ``start[r, :, None] + R @ paths[path[r]]``, where ``R`` is</span>
+<span class="sd">    ``rotations[rotation[r]]`` or the identity if the rotation index is -1.</span>
+<span class="sd">    Readouts with identical trajectories up to their starting location or</span>
+<span class="sd">    block rotation share a path.</span>
 
 <span class="sd">    :attr:`start`, :attr:`path`, :attr:`paths`, :attr:`rotation` and</span>
-<span class="sd">    :attr:`rotations` are None when an RF pulse</span>
-<span class="sd">    plays in a block that acquires, unless its use is recorded as neither</span>
-<span class="sd">    excitation nor refocusing, and when more than one readout in 16 has a</span>
-<span class="sd">    path of its own.</span>
+<span class="sd">    :attr:`rotations` are None if an ADC block contains an excitation,</span>
+<span class="sd">    a refocusing pulse or a pulse of undefined use, or if there is more</span>
+<span class="sd">    than one distinct path per 16 readouts.</span>
 <span class="sd">    """</span>
 
     <span class="n">block</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -756,7 +761,7 @@
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfGradients</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The gradient each RF pulse plays under, along the channel axes.</span>
+<span class="w">    </span><span class="sd">"""Gradient amplitudes and constancy flags during each RF pulse on the channel axes.</span>
 
 <span class="sd">    One entry per block with RF, in play order; see</span>
 <span class="sd">    :meth:`pypulseqpp.Sequence.rf_gradients`.</span>
@@ -766,8 +771,8 @@
 <span class="sd">    block : NDArray[np.int32]</span>
 <span class="sd">        ``(n,)``: the 1-based block.</span>
 <span class="sd">    steady : NDArray[np.bool_]</span>
-<span class="sd">        ``(n, 3)``: whether the gradient along x, y and z holds one value from the</span>
-<span class="sd">        pulse's first sample to its last; an axis without a gradient is steady at zero.</span>
+<span class="sd">        ``(n, 3)``: whether x, y and z gradient amplitudes are constant between</span>
+<span class="sd">        the first and last RF samples; absent gradients are constant at zero.</span>
 <span class="sd">    gradient : NDArray[np.float64]</span>
 <span class="sd">        ``(n, 3)``: the gradient along x, y and z at the pulse's centre, in</span>
 <span class="sd">        Hz/m.</span>
@@ -780,13 +785,13 @@
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">EventDefinitions</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The definition each event of a sequence was deduplicated onto.</span>
+<span class="w">    </span><span class="sd">"""Mapping from event IDs to definition IDs.</span>
 
-<span class="sd">    Entry ``i`` is event id ``i + 1``, and the value is a definition id</span>
-<span class="sd">    counted from 1. Events sharing a definition play the same thing at</span>
-<span class="sd">    different amplitudes, offsets or phases: the per-playout parameters are</span>
-<span class="sd">    what separates them, so a pulse generator materialises memory once per</span>
-<span class="sd">    definition rather than once per event. See</span>
+<span class="sd">    Entry ``i`` corresponds to event ID ``i + 1`` and stores a 1-based</span>
+<span class="sd">    definition ID. Definitions specify fixed waveform and timing properties;</span>
+<span class="sd">    instance-specific parameters, such as amplitude, frequency offset and</span>
+<span class="sd">    phase offset, do not distinguish them. This separation allows pulse</span>
+<span class="sd">    generators to reuse fixed data across events. See</span>
 <span class="sd">    :meth:`pypulseqpp.Sequence.event_definitions`.</span>
 
 <span class="sd">    Attributes</span>
@@ -801,15 +806,16 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``rf``: magnitude, phase and time shapes, delay, centre and use make the definition;</span>
-<span class="sd">    the amplitude and the frequency and phase offsets, ppm offsets included, do not.</span>
+<span class="sd">    RF definitions comprise the magnitude, phase and time shapes, delay,</span>
+<span class="sd">    centre and use. Amplitude, frequency and phase offsets (including ppm terms)</span>
+<span class="sd">    are instance parameters.</span>
 
-<span class="sd">    ``gradient``: a trapezoid's rise, flat and fall times and delay make the definition,</span>
-<span class="sd">    an arbitrary gradient's time shape and delay do; neither amplitude does, and an</span>
-<span class="sd">    arbitrary gradient's waveform belongs to the playout.</span>
+<span class="sd">    Trapezoid definitions comprise rise, flat and fall times and delay; arbitrary</span>
+<span class="sd">    gradient definitions comprise time shape and delay. Amplitude and the</span>
+<span class="sd">    arbitrary gradient waveform are instance parameters.</span>
 
-<span class="sd">    ``adc``: sample count, dwell and delay make the definition; the frequency and phase</span>
-<span class="sd">    offsets and the phase modulation do not.</span>
+<span class="sd">    ADC definitions comprise sample count, dwell time and delay. Frequency and</span>
+<span class="sd">    phase offsets and phase modulation are instance parameters.</span>
 <span class="sd">    """</span>
 
     <span class="n">rf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -821,10 +827,10 @@
 <a class="viewcode-back" href="../../generated/pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfDefinition</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One RF pulse as the instances of a sequence play it, at unit peak magnitude.</span>
+<span class="w">    </span><span class="sd">"""Unit-peak complex RF waveform with timing and use for a distinct RF definition.</span>
 
-<span class="sd">    An instance plays the RF amplitude ``amplitude * peak_hz * waveform`` on</span>
-<span class="sd">    its transmit channels, in Hz, at the sample times ``time``; see</span>
+<span class="sd">    The transmit-channel waveform of an instance is</span>
+<span class="sd">    ``amplitude * peak_hz * waveform`` in Hz, evaluated at ``time``; see</span>
 <span class="sd">    :meth:`pypulseqpp.Sequence.rf_instances`.</span>
 
 <span class="sd">    Attributes</span>
@@ -884,7 +890,7 @@
 <a class="viewcode-back" href="../../generated/pypulseqpp.RfInstances.html#pypulseqpp.RfInstances">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfInstances</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The RF events a sequence plays, and the distinct RF pulses they play.</span>
+<span class="w">    </span><span class="sd">"""RF instances mapped to distinct pulse definitions.</span>
 
 <span class="sd">    One instance per block that contains an RF event, in block order; see</span>
 <span class="sd">    :meth:`pypulseqpp.Sequence.rf_instances`.</span>
@@ -892,19 +898,17 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    definitions : tuple[RfDefinition, ...]</span>
-<span class="sd">        The distinct pulses, numbered in order of first play.</span>
+<span class="sd">        Distinct pulse definitions in order of first occurrence.</span>
 <span class="sd">    definition : NDArray[np.intp]</span>
-<span class="sd">        ``(n,)``: the index into ``definitions`` of the pulse each instance</span>
-<span class="sd">        plays.</span>
+<span class="sd">        ``(n,)``: index of each instance's pulse definition in ``definitions``.</span>
 <span class="sd">    amplitude : NDArray[np.float64]</span>
-<span class="sd">        ``(n,)`` RF amplitude of each instance over that of its definition's base</span>
-<span class="sd">        instance.</span>
+<span class="sd">        ``(n,)``: RF amplitude relative to each definition's base instance.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    ``amplitude``: the base instance is the first with a nonzero RF amplitude, so its</span>
-<span class="sd">    amplitude is 1. A definition played only at amplitude zero has amplitude 1 for every</span>
-<span class="sd">    instance and a zero ``peak_hz``.</span>
+<span class="sd">    amplitude is 1. For a definition whose instances all have zero RF amplitude, the relative</span>
+<span class="sd">    amplitudes are 1 and ``peak_hz`` is zero.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

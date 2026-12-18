@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,17 +523,15 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.fit_busse_schedule">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">fit_busse_schedule</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_busse_opt.html#fit_busse_schedule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.fit_busse_schedule" title="Link to this definition">#</a></dt>
-<dd><p>Fit a Busse train’s angle controls for low RF energy and a narrow point-spread function.</p>
-<p>The objective is the train’s RF energy plus the mean RMS radius of the
-point-spread function the view order <code class="docutils literal notranslate"><span class="pre">echo_map</span></code> gives over the tissue
-and B1 ensemble, each relative to the prescribed train’s, by forward EPG
-differentiated with blochsim. Each control moves at most 20 degrees from
-its prescription, the maximum only down. The fit holds the centre echo’s
-contrast-equivalent TE within the smaller of 0.1 ms and 5 % of the echo
-spacing of <code class="docutils literal notranslate"><span class="pre">effective_te</span></code> (the prescribed train’s where <code class="docutils literal notranslate"><span class="pre">None</span></code>), the
-RF energy within the prescribed train’s, and the magnitude of each B1
-case’s signed contrast at the centre echo within 4.5 % of the prescribed
-train’s. The startup count, centre echo and initial decay stay fixed.</p>
+<dd><p>Optimise Busse refocusing angle controls for RF energy and point-spread-function width.</p>
+<p>The objective is the sum of two normalized quantities: RF energy
+(approximated by the sum of squared flip angles) and the mean RMS radius
+of the point-spread function for <code class="docutils literal notranslate"><span class="pre">echo_map</span></code>, evaluated over the tissue
+and B1 ensemble. Both are normalized to the prescribed train. Forward
+EPG and its derivatives are computed with blochsim. Each angle control
+can deviate by at most 20 degrees from its prescribed value, and the
+maximum angle may only decrease. Startup count, centre echo and initial
+decay are fixed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -555,7 +553,8 @@ whose signed contrast the fit preserves.</p></li>
 <code class="docutils literal notranslate"><span class="pre">None</span></code> is the middle of the acquired echoes.</p></li>
 <li><p><strong>startup_echoes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=6</em>) – Leading unacquired pulses.</p></li>
 <li><p><strong>initial_decay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.3</em>) – Initial exponential time constant (echoes).</p></li>
-<li><p><strong>effective_te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Contrast-equivalent TE (s) to hold at the centre echo.</p></li>
+<li><p><strong>effective_te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Target contrast-equivalent TE (s) at the centre echo; None uses the
+value of the prescribed train.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -571,10 +570,16 @@ whose signed contrast the fit preserves.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The optimized centre-echo contrast-equivalent TE must differ from the
+target by at most the smaller of 0.1 ms and 5% of the echo spacing. The
+RF energy cannot exceed the prescribed train’s energy. For each B1 scale,
+the signed contrast (bright minus dark) at the centre echo cannot decrease
+by more than 4.5% of the magnitude of the prescribed contrast.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_busse_schedule</span></code></a></dt><dd><p>the prescribed train the fit starts from.</p>
+<dt><a class="reference internal" href="pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_busse_schedule</span></code></a></dt><dd><p>the prescribed train used as the optimization reference.</p>
 </dd>
 </dl>
 </div>

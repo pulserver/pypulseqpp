@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,20 +523,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.gain_calibration_readouts">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">gain_calibration_readouts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_prescan.html#gain_calibration_readouts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.gain_calibration_readouts" title="Link to this definition">#</a></dt>
-<dd><p>Return the readouts from the first block to the end of the prescan’s last imaging repetition.</p>
-<p>A receive-gain prescan plays the sequence from its first block and stops
-after the <code class="docutils literal notranslate"><span class="pre">NumGainCalibrationReadouts</span></code> definition’s count of readouts,
-so a count it plays through whole repetitions of
-<a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, found on the sequence as it is
-written, its duplicate events merged, sets the gain on the signal the
-scan acquires. An imaging repetition is one that acquires a readout
-flagged neither <code class="docutils literal notranslate"><span class="pre">NAV</span></code> nor <code class="docutils literal notranslate"><span class="pre">PHASECORR</span></code>; the dummy repetitions before it
-play and their readouts, navigators and phase-correction references
-included, are counted with it. A readout flagged
-<code class="docutils literal notranslate"><span class="pre">NOPRESCAN</span></code> plays in the prescan without being acquired, and is not
-counted. The prescan plays the fewest
-imaging repetitions that last <code class="docutils literal notranslate"><span class="pre">duration</span></code> together, or all of a shorter
-scan’s, unless <code class="docutils literal notranslate"><span class="pre">repetitions</span></code> names how many.</p>
+<dd><p>Return the number of ADC events to acquire during the receive-gain prescan.</p>
+<p>A receive-gain prescan executes the sequence from block 1 until it has acquired the
+number of readouts specified by <code class="docutils literal notranslate"><span class="pre">NumGainCalibrationReadouts</span></code>. This function
+determines a count encompassing complete structural repetitions, as identified by
+<a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> after deduplication. An imaging repetition
+contains a readout marked neither <code class="docutils literal notranslate"><span class="pre">NAV</span></code> nor <code class="docutils literal notranslate"><span class="pre">PHASECORR</span></code>. Preceding dummy
+repetitions execute during the prescan, and their acquisitions (including navigators
+and phase-correction references) also contribute to the count. Readouts marked
+<code class="docutils literal notranslate"><span class="pre">NOPRESCAN</span></code> execute without acquisition and are excluded. Unless <code class="docutils literal notranslate"><span class="pre">repetitions</span></code>
+is specified, the count includes the fewest complete imaging repetitions whose total
+duration reaches <code class="docutils literal notranslate"><span class="pre">duration</span></code>, or all repetitions if the scan is shorter.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -569,7 +566,7 @@ as many as <code class="docutils literal notranslate"><span class="pre">duration
 
 <section id="examples-using-gain-calibration-readouts">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">gain_calibration_readouts</span></code><a class="headerlink" href="#examples-using-gain-calibration-readouts" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a></p>
   <div class="sphx-glr-thumbnail-title">4. Labels and metadata</div>
 </div></div></section>

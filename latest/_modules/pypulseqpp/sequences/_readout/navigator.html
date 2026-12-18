@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -478,12 +478,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SpiralNavigator</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Three orthogonal thick-slab spiral navigators.</span>
 
-<span class="sd">    One excitation and readout are played under axial, sagittal and coronal</span>
-<span class="sd">    rotations. The first block sets the ``NAV`` label to 1, so every block of</span>
-<span class="sd">    the navigator, its first excitation included, is played under it, and the</span>
-<span class="sd">    delay that paces the last plane, or a final block where ``navigator_tr``</span>
-<span class="sd">    is None, sets it to 0. The navigator excitations perturb the</span>
-<span class="sd">    longitudinal magnetisation of the host sequence.</span>
+<span class="sd">    One excitation and readout are used for each of the axial, sagittal and coronal</span>
+<span class="sd">    orientations. The ``NAV`` label is set to 1 in the first block, including the first</span>
+<span class="sd">    excitation, and remains set throughout all three planes. It is reset to 0 in the</span>
+<span class="sd">    final plane's pacing delay or, when ``navigator_tr`` is None, in a separate final</span>
+<span class="sd">    block. Navigator excitations perturb the longitudinal magnetisation of the host</span>
+<span class="sd">    sequence.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -637,10 +637,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rest</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the blocks of ``count`` navigators played back to back, then ``rest`` s of silence.</span>
 
-<span class="sd">        The silence lengthens the delay that clears ``NAV`` after the last</span>
-<span class="sd">        navigator, so the navigators end on one pure delay rather than on two</span>
-<span class="sd">        in a row, which a playout that cuts its segments where ``NAV`` changes</span>
-<span class="sd">        waits through as one.</span>
+<span class="sd">        The quiet interval extends the delay that clears ``NAV`` after the final</span>
+<span class="sd">        navigator. This produces a single delay block instead of two consecutive delays,</span>
+<span class="sd">        so an interpreter that segments sequences at changes in ``NAV`` executes the</span>
+<span class="sd">        interval as one delay.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

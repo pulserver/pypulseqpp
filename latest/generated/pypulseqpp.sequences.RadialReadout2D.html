@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,27 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.rf"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_reph"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_reph</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gx"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gy"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_enc"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_enc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_spoil"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.adc"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.adc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.adc_labels"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.adc_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.wait_te"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.wait_te</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.wait_tr"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.wait_tr</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.echo_time"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.echo_time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.echo_spacing"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.echo_spacing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.n_samples"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.n_samples</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.center_sample"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.center_sample</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.readout_duration"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.readout_duration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.n_arms"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.n_arms</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-radialreadout2d">Examples using <code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a></li>
 </ul>
             </nav>
@@ -525,21 +545,21 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">RadialReadout2D</span></span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_readout/noncartesian.html#RadialReadout2D"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences._module.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p>
 <p>A full radial spoke through the centre of a plane.</p>
-<p>The prephaser and rewinder each cancel half the plateau area, so the spoke
-leaves no in-plane moment at any angle and the ADC samples the plateau. A
-stack plays its partition encode and rewinder as one z waveform in the
-same block, and the spoiler, when asked for, in a block of its own on a
-fixed axis. A slice rephaser may share an axis left invariant by the shot
-rotation. With <code class="docutils literal notranslate"><span class="pre">explicit=True</span></code> the spokes are
-written out, one per entry of <code class="docutils literal notranslate"><span class="pre">angles</span></code>; otherwise the caller rotates one
-base spoke per shot.</p>
+<p>The prephaser and rewinder each cancel half the readout plateau moment. Thus each
+spoke has zero net in-plane gradient moment at any angle, and ADC samples are
+acquired on the plateau. Stack acquisitions combine the partition phase-encoding
+gradient and rewinder into one z waveform within that block. An optional spoiler
+occupies a separate block on a fixed axis. A slice rephaser is permitted on an axis
+invariant under the shot rotation. With <code class="docutils literal notranslate"><span class="pre">explicit=True</span></code>, one spoke layout is
+generated for each angle in <code class="docutils literal notranslate"><span class="pre">angles</span></code>; otherwise, the caller rotates one base spoke
+for each shot.</p>
 <p>A compact layout holds one base arm, which the caller rotates per shot; an
 explicit layout holds each rotated arm.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits.</p></li>
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – Pulse that opens the repetition.</p></li>
+<li><p><strong>rf</strong> (<em>RfEvent</em>) – RF event at the start of the repetition.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient played with <code class="docutils literal notranslate"><span class="pre">rf</span></code>.</p></li>
 <li><p><strong>gz_reph</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Rephaser of <code class="docutils literal notranslate"><span class="pre">gz</span></code>, left-aligned in the first block after the pulse (the TE wait
 if there is one, else the prephaser block).</p></li>
@@ -555,39 +575,203 @@ if there is one, else the prephaser block).</p></li>
 achieved on the ADC raster.</p></li>
 <li><p><strong>spoiling_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Cycles of dephasing across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code> left at the end of the TR.
 Zero leaves the spoke rewound.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Length the spoiling is counted over (m); <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">fov</span> <span class="pre">/</span> <span class="pre">matrix</span></code>.</p></li>
+<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Reference length (m) for the spoiling phase accrual; <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">fov</span> <span class="pre">/</span> <span class="pre">matrix</span></code>.</p></li>
 <li><p><strong>spoiling_axis</strong> (<em>{'z'</em><em>, </em><em>'x'</em><em>, </em><em>'y'}</em><em>, </em><em>default='z'</em>) – Gradient channel of the spoiler.</p></li>
 <li><p><strong>n_echoes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Traversals of the spoke per repetition, each retracing the same
 k-space coordinates with its own <code class="docutils literal notranslate"><span class="pre">ECO</span></code> label.</p></li>
 <li><p><strong>explicit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Write out one spoke per entry of <code class="docutils literal notranslate"><span class="pre">angles</span></code>.</p></li>
 <li><p><strong>angles</strong> (<em>array_like</em><em>, </em><em>default=None</em>) – In-plane spoke rotations (rad). Required with <code class="docutils literal notranslate"><span class="pre">explicit</span></code> and rejected
 without it.</p></li>
-<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
+<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels initialised to 0 in the acquisition block, for per-shot updates by the
 caller.</p></li>
 <li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the block that opens the readout.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – The pulse the module was given.</p></li>
-<li><p><strong>gz</strong> (<em>GradEvent</em>) – Its selection gradient, if one was given.</p></li>
-<li><p><strong>gz_reph</strong> (<em>GradEvent</em>) – Its rephaser, if one was given.</p></li>
-<li><p><strong>gx, gy</strong> (<em>GradEvent</em>) – The spoke from prephaser through rewinder.</p></li>
-<li><p><strong>gz_enc</strong> (<em>GradEvent</em>) – Stacks only: partition encode and rewinder at <code class="docutils literal notranslate"><span class="pre">+kmax</span></code>, net area zero; scale by
-<code class="docutils literal notranslate"><span class="pre">kz</span> <span class="pre">/</span> <span class="pre">kmax</span></code>.</p></li>
-<li><p><strong>gz_spoil</strong> (<em>GradEvent</em>) – End-of-TR spoiler; present when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is nonzero.</p></li>
-<li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition window, delayed onto the readout plateau.</p></li>
-<li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
-<li><p><strong>wait_te, wait_tr</strong> (<em>DelayEvent</em>) – TE and TR fills, present when <code class="docutils literal notranslate"><span class="pre">te</span></code> or <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceed their minimum.</p></li>
-<li><p><strong>echo_time</strong> (<em>float</em>) – Echo time from the RF centre to the centre crossing (s).</p></li>
-<li><p><strong>echo_spacing</strong> (<em>float</em>) – Time between consecutive echoes (s); zero for a single echo.</p></li>
-<li><p><strong>bandwidth_hz</strong> (<em>float</em>) – Achieved ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p></li>
-<li><p><strong>n_samples</strong> (<em>int</em>) – ADC samples per traversal.</p></li>
-<li><p><strong>center_sample</strong> (<em>int</em>) – Index of the ADC sample at the k-space centre.</p></li>
-<li><p><strong>readout_duration</strong> (<em>float</em>) – Duration of the readout plateau (s).</p></li>
-<li><p><strong>n_arms</strong> (<em>int</em>) – Number of arm layouts: the angles when <code class="docutils literal notranslate"><span class="pre">explicit</span></code>, else 1.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.rf">
+<span class="sig-name descname"><span class="pre">rf</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.rf" title="Link to this definition">#</a></dt>
+<dd><p>Input RF event.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gz">
+<span class="sig-name descname"><span class="pre">gz</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gz" title="Link to this definition">#</a></dt>
+<dd><p>Selection gradient, if supplied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gz_reph">
+<span class="sig-name descname"><span class="pre">gz_reph</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gz_reph" title="Link to this definition">#</a></dt>
+<dd><p>Rephasing gradient, if supplied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gx">
+<span class="sig-name descname"><span class="pre">gx</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gx" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gy">
+<span class="sig-name descname"><span class="pre">gy</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gy" title="Link to this definition">#</a></dt>
+<dd><p>The spoke from prephaser through rewinder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gz_enc">
+<span class="sig-name descname"><span class="pre">gz_enc</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gz_enc" title="Link to this definition">#</a></dt>
+<dd><p>Stacks only: partition encode and rewinder at <code class="docutils literal notranslate"><span class="pre">+kmax</span></code>, net area zero; scale by
+<code class="docutils literal notranslate"><span class="pre">kz</span> <span class="pre">/</span> <span class="pre">kmax</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.gz_spoil">
+<span class="sig-name descname"><span class="pre">gz_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.gz_spoil" title="Link to this definition">#</a></dt>
+<dd><p>End-of-TR spoiler; present when <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is nonzero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.adc">
+<span class="sig-name descname"><span class="pre">adc</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.adc" title="Link to this definition">#</a></dt>
+<dd><p>The acquisition window, delayed onto the readout plateau.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>AdcEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.adc_labels">
+<span class="sig-name descname"><span class="pre">adc_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.adc_labels" title="Link to this definition">#</a></dt>
+<dd><p>One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>LabelSetEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of LabelSetEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.wait_te">
+<span class="sig-name descname"><span class="pre">wait_te</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.wait_te" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.wait_tr">
+<span class="sig-name descname"><span class="pre">wait_tr</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.wait_tr" title="Link to this definition">#</a></dt>
+<dd><p>TE and TR delays when <code class="docutils literal notranslate"><span class="pre">te</span></code> or <code class="docutils literal notranslate"><span class="pre">tr</span></code> exceed their minimum values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DelayEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.echo_time">
+<span class="sig-name descname"><span class="pre">echo_time</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.echo_time" title="Link to this definition">#</a></dt>
+<dd><p>Echo time from the RF centre to the centre crossing (s).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.echo_spacing">
+<span class="sig-name descname"><span class="pre">echo_spacing</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.echo_spacing" title="Link to this definition">#</a></dt>
+<dd><p>Time between consecutive echoes (s); zero for a single echo.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.bandwidth_hz">
+<span class="sig-name descname"><span class="pre">bandwidth_hz</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.bandwidth_hz" title="Link to this definition">#</a></dt>
+<dd><p>Achieved ADC sampling rate <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">dwell</span></code> (Hz).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.n_samples">
+<span class="sig-name descname"><span class="pre">n_samples</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.n_samples" title="Link to this definition">#</a></dt>
+<dd><p>ADC samples per traversal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.center_sample">
+<span class="sig-name descname"><span class="pre">center_sample</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.center_sample" title="Link to this definition">#</a></dt>
+<dd><p>Index of the ADC sample at the k-space centre.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.readout_duration">
+<span class="sig-name descname"><span class="pre">readout_duration</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.readout_duration" title="Link to this definition">#</a></dt>
+<dd><p>Duration of the readout plateau (s).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.RadialReadout2D.n_arms">
+<span class="sig-name descname"><span class="pre">n_arms</span></span><a class="headerlink" href="#pypulseqpp.sequences.RadialReadout2D.n_arms" title="Link to this definition">#</a></dt>
+<dd><p>Number of interleaf or spoke layouts: one per angle with <code class="docutils literal notranslate"><span class="pre">explicit</span></code>, otherwise
+1.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a count is out of range, <code class="docutils literal notranslate"><span class="pre">angles</span></code> and <code class="docutils literal notranslate"><span class="pre">explicit</span></code> disagree, or
     <code class="docutils literal notranslate"><span class="pre">te</span></code> or <code class="docutils literal notranslate"><span class="pre">tr</span></code> is shorter than the module can achieve.</p>
@@ -642,11 +826,11 @@ caller.</p></li>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.RadialReadout2D.blocks.html#pypulseqpp.sequences.RadialReadout2D.blocks" title="pypulseqpp.sequences.RadialReadout2D.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.RadialReadout2D.duration.html#pypulseqpp.sequences.RadialReadout2D.duration" title="pypulseqpp.sequences.RadialReadout2D.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -659,7 +843,7 @@ caller.</p></li>
 </div>
 <section id="examples-using-radialreadout2d">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code><a class="headerlink" href="#examples-using-radialreadout2d" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A radial acquisition replaces parallel Cartesian lines with spokes through the in-plane k-space origin at different angles. Central redundancy can reduce some motion artefacts, while angular undersampling generally produces streaking."><img alt="" src="../_images/sphx_glr_05_radial_sampling_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a></p>
   <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
 </div></div></section>
@@ -694,7 +878,27 @@ caller.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.rf"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_reph"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_reph</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gx"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gy"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_enc"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_enc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.gz_spoil"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.adc"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.adc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.adc_labels"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.adc_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.wait_te"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.wait_te</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.wait_tr"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.wait_tr</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.echo_time"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.echo_time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.echo_spacing"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.echo_spacing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.n_samples"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.n_samples</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.center_sample"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.center_sample</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.readout_duration"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.readout_duration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.RadialReadout2D.n_arms"><code class="docutils literal notranslate"><span class="pre">RadialReadout2D.n_arms</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-radialreadout2d">Examples using <code class="docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a></li>
 </ul>
   </nav></div>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,18 +523,18 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_slice_packets">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_slice_packets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_ordering.html#make_slice_packets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_slice_packets" title="Link to this definition">#</a></dt>
-<dd><p>Deal slices round-robin into packets, even slices of each packet first.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">ceil(n_slices</span> <span class="pre">/</span> <span class="pre">per_packet)</span></code> packets take slices <code class="docutils literal notranslate"><span class="pre">p,</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">P,</span>
-<span class="pre">p</span> <span class="pre">+</span> <span class="pre">2P,</span> <span class="pre">...</span></code> for packet <code class="docutils literal notranslate"><span class="pre">p</span></code> of <code class="docutils literal notranslate"><span class="pre">P</span></code>, so the slices of one packet sit
-<code class="docutils literal notranslate"><span class="pre">P</span></code> apart, and each packet plays the first, third, fifth … of its
-slices before the second, fourth … (interleaved). Packet sizes differ
-by one at most.</p>
+<dd><p>Partition slices into packets with interleaved excitation order.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">ceil(n_slices</span> <span class="pre">/</span> <span class="pre">per_packet)</span></code> packets, packet <code class="docutils literal notranslate"><span class="pre">p</span></code> contains
+slice indices <code class="docutils literal notranslate"><span class="pre">p,</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">P,</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">2P,</span> <span class="pre">...</span></code>. Consecutive slices within a
+packet are thus separated by <code class="docutils literal notranslate"><span class="pre">P</span></code> positions in the prescription.
+Within each packet, even local indices precede odd indices (interleaved
+excitation order). Packet sizes differ by at most one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_slices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Slices of the prescription, indexed <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">n_slices</span> <span class="pre">-</span> <span class="pre">1</span></code> in position
 order.</p></li>
-<li><p><strong>per_packet</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Most slices one packet holds: the shots one TR fits.</p></li>
+<li><p><strong>per_packet</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum slices in a packet (shots within one TR).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -559,7 +559,7 @@ order.</p></li>
 
 <section id="examples-using-make-slice-packets">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_slice_packets</span></code><a class="headerlink" href="#examples-using-make-slice-packets" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a></p>
   <div class="sphx-glr-thumbnail-title">4. Labels and metadata</div>
 </div></div></section>

@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -488,11 +488,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_EpiReadout</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One RF event followed by an EPI train with a fixed phase-encode pattern.</span>
 
-<span class="sd">    The caller sets the shot origin by scaling the prewinders. Blips step</span>
-<span class="sd">    between the lines of ``order`` and share the readout ramps; with</span>
-<span class="sd">    ``flyback`` they play in the rewind gaps instead. TE is timed to the line</span>
-<span class="sd">    ``te_line`` (the first by default), because which line samples the centre</span>
-<span class="sd">    of k-space depends on the shot origin the caller sets.</span>
+<span class="sd">    The caller scales the prewinders to set the starting k-space coordinates of a shot.</span>
+<span class="sd">    Phase-encoding blips specify the offsets between consecutive lines of ``order`` and</span>
+<span class="sd">    are concurrent with the readout ramps (or flyback rewinders when ``flyback`` is</span>
+<span class="sd">    enabled). TE is defined at line ``te_line`` (the first by default), because the line</span>
+<span class="sd">    sampling the centre of k-space depends on the shot origin.</span>
 
 <span class="sd">    Navigator lines are read after the read prewinder and before the</span>
 <span class="sd">    phase-encode prewinder, without blips, so they sample the centre line at</span>
@@ -517,20 +517,20 @@
 <span class="sd">        Integer offsets from the shot origin, ``(etl,)`` or ``(etl, 2)``, one row per</span>
 <span class="sd">        line.</span>
 <span class="sd">    etl : int, default=None</span>
-<span class="sd">        Lines per repetition. ``None`` is what one shot of ``scheme`` needs to</span>
-<span class="sd">        cross the phase-encode matrix.</span>
+<span class="sd">        Lines per repetition. ``None`` selects the count required for one shot of</span>
+<span class="sd">        ``scheme`` to traverse the phase-encoding matrix.</span>
 <span class="sd">    scheme : {'linear', 'caipi', 'zigzag'}, default='linear'</span>
 <span class="sd">        Ordering to generate.</span>
 <span class="sd">    acceleration : int, default=1</span>
 <span class="sd">        Phase-encode undersampling ``Ry``: the number of lines a blip steps.</span>
 <span class="sd">    segments : int, default=1</span>
-<span class="sd">        Shots ``S`` the lattice is interleaved across. The blip becomes</span>
-<span class="sd">        ``S * Ry``, which shortens the train.</span>
+<span class="sd">        Number of interleaved shots S. The phase-encoding step increases to ``S * Ry``,</span>
+<span class="sd">        shortening each train.</span>
 <span class="sd">    partition_acceleration : int, default=1</span>
 <span class="sd">        Partition undersampling ``Rz``, the height of the CAIPI cycle.</span>
 <span class="sd">        ``'caipi'`` only.</span>
 <span class="sd">    caipi_shift : int, default=1</span>
-<span class="sd">        Partitions the pattern climbs per acquired line. ``'caipi'`` only.</span>
+<span class="sd">        Partition offset per acquired line. ``'caipi'`` only.</span>
 <span class="sd">    extent : int, default=None</span>
 <span class="sd">        Phase-encode lines one pass spans. Required by ``'zigzag'`` and</span>
 <span class="sd">        rejected by the other schemes.</span>
@@ -565,7 +565,7 @@
 <span class="sd">        Cycles of read-axis dephasing across ``voxel_size_m`` left at the end</span>
 <span class="sd">        of the repetition.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Length the spoiling is counted over (m); ``None`` is the readout</span>
+<span class="sd">        Reference length (m) for the spoiling phase accrual; ``None`` is the readout</span>
 <span class="sd">        resolution.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
 <span class="sd">        Names of the labels holding the shot origin of each encoded axis,</span>
@@ -579,7 +579,7 @@
 <span class="sd">    rf : RfEvent</span>
 <span class="sd">        The excitation.</span>
 <span class="sd">    gz : GradEvent</span>
-<span class="sd">        Its selection gradient, if one was given.</span>
+<span class="sd">        Selection gradient, if supplied.</span>
 <span class="sd">    gz_reph : GradEvent</span>
 <span class="sd">        Its rephaser, if one was given, left-aligned in whichever block follows</span>
 <span class="sd">        the pulse.</span>
@@ -614,8 +614,8 @@
 <span class="sd">        ``SET`` events on the prewinder block, one per name in ``labels``, for the</span>
 <span class="sd">        caller to set to the shot origin.</span>
 <span class="sd">    line_labels : tuple of tuple of LabelIncEvent</span>
-<span class="sd">        Per line, the ``INC`` events that step from the previous line to this</span>
-<span class="sd">        one; empty for the first line, which ``shot_labels`` places.</span>
+<span class="sd">        Per-line ``INC`` events specifying the offset from the previous line; empty for</span>
+<span class="sd">        the first line, initialised by ``shot_labels``.</span>
 <span class="sd">    order : numpy.ndarray</span>
 <span class="sd">        Integer ``(etl, 2)`` ``(ky, kz)`` offsets from the shot origin.</span>
 <span class="sd">    wait_te : DelayEvent</span>
@@ -624,8 +624,8 @@
 <span class="sd">        Echo-shift delay before the first train line, one block raster long; present</span>
 <span class="sd">        only with ``echo_shifts`` above 1.</span>
 <span class="sd">    wait_tr : DelayEvent</span>
-<span class="sd">        TR fill; also holds the longest echo shift and any quiet time the system asks</span>
-<span class="sd">        for.</span>
+<span class="sd">        TR delay accommodating the maximum echo shift and required system quiet</span>
+<span class="sd">        interval.</span>
 <span class="sd">    etl : int</span>
 <span class="sd">        Lines per repetition.</span>
 <span class="sd">    esp : float</span>
@@ -671,20 +671,22 @@
 <span class="sd">    ``te``: ``None`` is as short as possible. Consecutive echoes are ``esp`` apart;</span>
 <span class="sd">    ``echo_times`` lists them.</span>
 
-<span class="sd">    ``echo_shifts``: the module plays no shift: the caller lengthens ``wait_shift``.</span>
+<span class="sd">    ``echo_shifts``: the module does not apply the echo shift; the caller sets the</span>
+<span class="sd">    duration of ``wait_shift``.</span>
 
 <span class="sd">    ``oversampling``: the sample count may increase to cover the gradient-limited</span>
 <span class="sd">    acquisition window at the requested dwell time. The k-space extent is unchanged.</span>
 
-<span class="sd">    ``blip_span``: ``None`` is the shortest the widest step of ``order`` admits; a</span>
-<span class="sd">    longer one, such as another train's ``blip_span``, gives this train that train's</span>
-<span class="sd">    read lobe and echo spacing.</span>
+<span class="sd">    ``blip_span``: ``None`` selects the minimum duration required by the largest</span>
+<span class="sd">    encoding step in ``order``. Supplying a longer span, for example from another train,</span>
+<span class="sd">    allows matching readout lobes and echo spacing.</span>
 
 <span class="sd">    ``flyback``: adds a rewind per line and removes the odd-even echo inconsistency of a</span>
 <span class="sd">    bipolar train.</span>
 
-<span class="sd">    ``gx_settle``: the first lobe after the prewinder can echo away from where the</span>
-<span class="sd">    steady train does, which would bias the odd-even phase the navigator measures.</span>
+<span class="sd">    ``gx_settle``: the echo of the first readout lobe after prephasing may differ from</span>
+<span class="sd">    the echoes in the established train, biasing odd-even phase estimation if used as a</span>
+<span class="sd">    navigator.</span>
 
 <span class="sd">    ``gy_blips``: in a blipped train an entry carries the second half of the step into</span>
 <span class="sd">    the line and the first half of the step to the next line out of it; in a flyback</span>
@@ -708,7 +710,6 @@
 <span class="sd">    ``wait_tr``: present when ``tr`` exceeds the minimum, when ``echo_shifts`` is above</span>
 <span class="sd">    1, or where the system's quiet time (:class:`~pypulseqpp.Opts`) asks for silence the</span>
 <span class="sd">    blocks do not end on.</span>
-
 <span class="sd">    """</span>
 
     <span class="c1">#: 2 or 3. The only thing that separates the two shipped EPI readouts.</span>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -529,12 +529,12 @@ shot.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_views</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Spokes in the base shell, at least three.</p></li>
-<li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of rotated replays of the base shell, at least one.</p></li>
-<li><p><strong>scheme</strong> (<em>{'spiral'</em><em>, </em><em>'quiet'</em><em>, </em><em>'meridian'}</em><em>, </em><em>default='spiral'</em>) – <code class="docutils literal notranslate"><span class="pre">'spiral'</span></code> winds pole to pole across equal-area rings, so the shell alone is
-already near-uniform.</p></li>
+<li><p><strong>n_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of rotated copies of the base shell, at least one.</p></li>
+<li><p><strong>scheme</strong> (<em>{'spiral'</em><em>, </em><em>'quiet'</em><em>, </em><em>'meridian'}</em><em>, </em><em>default='spiral'</em>) – <code class="docutils literal notranslate"><span class="pre">'spiral'</span></code> follows a pole-to-pole spiral across equal-area rings
+for approximately uniform coverage.</p></li>
 <li><p><strong>ordering</strong> (<em>{'sequential'</em><em>, </em><em>'golden'</em><em>, </em><em>'raga'}</em><em>, </em><em>default='sequential'</em>) – Order of the shots.</p></li>
-<li><p><strong>tiny_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Tiny-golden index <code class="docutils literal notranslate"><span class="pre">N</span></code> of the golden step: 1 is the golden ratio,
-larger indices turn consecutive shots by less.</p></li>
+<li><p><strong>tiny_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Tiny-golden index <code class="docutils literal notranslate"><span class="pre">N</span></code>: 1 selects the golden-angle increment; larger
+values reduce the increment between shots.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -552,22 +552,24 @@ z axis by <code class="docutils literal notranslate"><span class="pre">2*pi*k/n_
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">scheme</span></code>: <code class="docutils literal notranslate"><span class="pre">'quiet'</span></code> keeps the spiral’s rings and the directions the shots sample
-on them, but moves each ring’s spoke by whole shot turns to the one nearest its
-predecessor: the shell becomes a near-meridian whose steps are about one ring gap,
-instead of a stride across many rings’ worth of azimuth. <code class="docutils literal notranslate"><span class="pre">'meridian'</span></code> is a half
-great circle in the x-z plane at equal polar steps, which is simpler and oversamples
-the poles.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ordering</span></code>: <code class="docutils literal notranslate"><span class="pre">'sequential'</span></code> turns each shot <code class="docutils literal notranslate"><span class="pre">2*pi/n_shots</span></code> past the one before.
-<code class="docutils literal notranslate"><span class="pre">'golden'</span></code> plays the same set of turns with shot <code class="docutils literal notranslate"><span class="pre">j</span></code> on the grid turn ranked as
-<code class="docutils literal notranslate"><span class="pre">frac(j</span> <span class="pre">/</span> <span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">tiny_index</span> <span class="pre">-</span> <span class="pre">1))</span></code>, so the first shots, or any run of consecutive
-ones, spread near-uniformly in azimuth. <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> is the rational approximation of
-the same golden step, as in <a class="reference internal" href="pypulseqpp.calc_raga_angles.html#pypulseqpp.calc_raga_angles" title="pypulseqpp.calc_raga_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_angles()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> must be a
-generalized Fibonacci number of <code class="docutils literal notranslate"><span class="pre">tiny_index</span></code> (see <a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_size()</span></code></a>), the
-grid is visited in steps of the preceding Fibonacci number, and the order is cyclic,
-so a run of consecutive shots that wraps past the last one into a repetition of the
-set is as uniform as any other. On such an <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> the first pass is the
-<code class="docutils literal notranslate"><span class="pre">'golden'</span></code> order.</p>
+<p><code class="docutils literal notranslate"><span class="pre">scheme</span></code>: <code class="docutils literal notranslate"><span class="pre">'quiet'</span></code> preserves the rings and combined sampling directions
+of the spiral scheme while changing the azimuth of each base-shell direction
+by integer multiples of the inter-shot rotation, selecting the direction
+nearest its predecessor. The resulting near-meridional trajectory has
+angular steps approximately equal to the polar ring spacing, instead of
+large azimuth steps. <code class="docutils literal notranslate"><span class="pre">'meridian'</span></code> uses equally spaced polar angles on
+a half great circle in the x-z plane and oversamples the poles.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ordering</span></code>: <code class="docutils literal notranslate"><span class="pre">'sequential'</span></code> increases the shot azimuth by
+<code class="docutils literal notranslate"><span class="pre">2*pi/n_shots</span></code> per shot. <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> permutes the same azimuth grid
+by the rank of <code class="docutils literal notranslate"><span class="pre">frac(j</span> <span class="pre">/</span> <span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">tiny_index</span> <span class="pre">-</span> <span class="pre">1))</span></code> for shot <code class="docutils literal notranslate"><span class="pre">j</span></code>;
+consecutive shots therefore provide approximately uniform azimuth
+coverage. <code class="docutils literal notranslate"><span class="pre">'raga'</span></code> uses the rational approximation of the same
+increment (<a class="reference internal" href="pypulseqpp.calc_raga_angles.html#pypulseqpp.calc_raga_angles" title="pypulseqpp.calc_raga_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_angles()</span></code></a>). It requires <code class="docutils literal notranslate"><span class="pre">n_shots</span></code> to be a
+generalized Fibonacci number for <code class="docutils literal notranslate"><span class="pre">tiny_index</span></code> (see
+<a class="reference internal" href="pypulseqpp.calc_raga_size.html#pypulseqpp.calc_raga_size" title="pypulseqpp.calc_raga_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_raga_size()</span></code></a>), and increments the azimuth grid index by the
+preceding Fibonacci number. The order is cyclic, preserving the coverage
+properties of consecutive shots across repetitions. For such an
+<code class="docutils literal notranslate"><span class="pre">n_shots</span></code>, the first cycle is identical to <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> order.</p>
 <p><code class="docutils literal notranslate"><span class="pre">rotations</span></code>: each maps the whole base shell to the directions that shot samples.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

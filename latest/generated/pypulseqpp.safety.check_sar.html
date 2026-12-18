@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -555,32 +555,30 @@ with a global matrix, its global SAR within <code class="docutils literal notran
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a reference sequence plays nothing to compare with, the model has
-    no global matrices to compare it through, a shim weighs a different
-    number of channels than the model has, or a safety factor is below
-    1.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the reference sequence has no nonzero global SAR for comparison, the model
+    lacks global SAR matrices, the number of shim weights differs from the model’s
+    channel count, or a safety factor is below 1.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>SAR is averaged over each window: each repetition
-<a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> returns, from block 1, and the
-blocks after the last full repetition as a shorter last window; or the
-whole sequence when it does not repeat.
-Every window is compared with the limits. A pulse drives channel <code class="docutils literal notranslate"><span class="pre">c</span></code> with
-<code class="docutils literal notranslate"><span class="pre">drive_c</span> <span class="pre">*</span> <span class="pre">s_c</span> <span class="pre">*</span> <span class="pre">b_c(t)</span></code>: <code class="docutils literal notranslate"><span class="pre">b</span></code> its waveform in Hz, resampled every
-microsecond as <a class="reference internal" href="pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a> does (one channel’s waveform
-on every channel for a single-channel pulse), and <code class="docutils literal notranslate"><span class="pre">s</span></code> its block’s RF shim,
-<code class="docutils literal notranslate"><span class="pre">default_shim</span></code> or equal weights whose squares sum to 1.</p>
-<p>A window’s local SAR is the largest over the VOPs, an upper bound on its
-peak local SAR, times the safety factor. Where the reference is played at
-the global limit, <code class="docutils literal notranslate"><span class="pre">local_to_head</span></code> times that limit is the sequence’s
-local SAR at the same drive scale. The scale of <code class="docutils literal notranslate"><span class="pre">drive_per_hz</span></code> and of
-the matrices cancels in the reference ratios; relative channel gains do
-not, and neither do the two safety factors, which multiply only the
-sequence’s side: a factor on global SAR therefore enters as
-<code class="docutils literal notranslate"><span class="pre">global_safety_factor</span></code>, never as a scale on the global matrices. With a reference lasting its minimum TR, the energy ratios scale
-that minimum TR to this sequence’s repetition, at the energy each
-repetition deposits.</p>
+<p>SAR is averaged and compared against the limits separately for each structural
+repetition identified by <a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, starting at block
+1. Any blocks remaining after the last complete repetition form a shorter final
+window. Without a repetition, the entire sequence forms one window. The RF drive on
+channel <code class="docutils literal notranslate"><span class="pre">c</span></code> is <code class="docutils literal notranslate"><span class="pre">drive_c</span> <span class="pre">*</span> <span class="pre">s_c</span> <span class="pre">*</span> <span class="pre">b_c(t)</span></code>, where <code class="docutils literal notranslate"><span class="pre">b_c</span></code> is the RF waveform (Hz),
+resampled at 1 us intervals as in <a class="reference internal" href="pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a>. A single-channel
+RF waveform is used on every transmit channel. The weights <code class="docutils literal notranslate"><span class="pre">s_c</span></code> are the block’s
+RF shim, <code class="docutils literal notranslate"><span class="pre">default_shim</span></code> or equal weights with unit squared norm.</p>
+<p>Local SAR for a window is the maximum VOP SAR, an upper bound on peak local SAR,
+multiplied by the safety factor. If the reference sequence operates at the global
+SAR limit, <code class="docutils literal notranslate"><span class="pre">local_to_head</span></code> multiplied by that limit gives the evaluated sequence’s
+local SAR at the same RF drive scale. Common scaling of <code class="docutils literal notranslate"><span class="pre">drive_per_hz</span></code> and of the
+SAR matrices cancels in the reference ratios. Relative channel gains and the two
+safety factors do not cancel because the latter apply only to the evaluated
+sequence. Consequently, a global safety factor must be supplied as
+<code class="docutils literal notranslate"><span class="pre">global_safety_factor</span></code> rather than by scaling the global matrices. When a
+reference is evaluated at its minimum TR, the energy ratios scale this minimum TR
+according to the energy deposited per evaluated repetition.</p>
 <p><code class="docutils literal notranslate"><span class="pre">model</span></code>: with one global matrix per body model, a window’s global SAR is the
 largest over the models.</p>
 <p><code class="docutils literal notranslate"><span class="pre">default_shim</span></code>: the equal weights have magnitude <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">sqrt(channels)</span></code>, whose
@@ -613,7 +611,7 @@ and <code class="docutils literal notranslate"><span class="pre">global_ratio</s
 
 <section id="examples-using-check-sar">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">check_sar</span></code><a class="headerlink" href="#examples-using-check-sar" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A sequence that passes check_timing is one the scanner can play, block by block. Whether it should is a question about the whole scan: does any gradient exceed the amplitude or slew-rate limit once it is rotated, does the switching stimulate peripheral nerves, does the gradient waveform drive the coil at one of its mechanical resonances, how much RF power does the subject absorb. pypulseqpp computes each of these from the sequence, and this lesson runs them on your MPRAGE."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Timing checks establish whether event timing satisfies the configured rasters and dead times. They do not determine the acceptability of a sequence on a scanner. The full sequence also requires gradient amplitude, slew-rate and continuity checks, peripheral nerve stimulation estimates, mechanical-resonance checks and SAR estimates. The lesson applies these checks to the radial MPRAGE. A passing check does not establish that a sequence is safe to run on a scanner or on a subject. The PNS, mechanical-resonance and SAR models used here are synthetic demonstrations. Scanner-specific checks and hardware monitoring are separate."><img alt="" src="../_images/sphx_glr_07_hardware_and_safety_checks_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/07_hardware_and_safety_checks.html"><span class="doc">7. Hardware and safety checks</span></a></p>
   <div class="sphx-glr-thumbnail-title">7. Hardware and safety checks</div>
 </div></div></section>

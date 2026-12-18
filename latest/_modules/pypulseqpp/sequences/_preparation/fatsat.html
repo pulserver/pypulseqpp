@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -604,21 +604,22 @@
 <span class="sd">    system : pypulseqpp.Opts</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    freq_offset_ppm : float, default=FAT_SHIFT_PPM</span>
-<span class="sd">        Fat offset from water (ppm), carried on the pulse as a ppm offset,</span>
-<span class="sd">        which an interpreter resolves against the field of the scan.</span>
+<span class="sd">        Fat chemical shift from water (ppm), stored as an RF ppm offset and converted to</span>
+<span class="sd">        Hz by the interpreter at the scan field strength.</span>
 <span class="sd">    flip_angle_deg : float, default=110.0</span>
 <span class="sd">        Saturation flip angle (degrees).</span>
 <span class="sd">    bandwidth_hz : float or None, default=None</span>
 <span class="sd">        Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0`` when not</span>
 <span class="sd">        given.</span>
 <span class="sd">    min_bandwidth_hz : float or None, default=None</span>
-<span class="sd">        Narrowest passband (Hz) a peak-B1 limit lengthens the pulse to.</span>
+<span class="sd">        Minimum spectral passband (Hz) permitted during peak-B1-constrained pulse</span>
+<span class="sd">        lengthening.</span>
 <span class="sd">    time_bw_product : float, default=2.0</span>
 <span class="sd">        Time-bandwidth product.</span>
 <span class="sd">    spoiling_cycles : float, default=4.0</span>
 <span class="sd">        Cycles of dephasing of each spoiler across ``voxel_size_m``.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -751,13 +752,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">FatInversion</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Spectrally selective adiabatic inversion of fat (SPAIR), with a three-axis spoiler.</span>
 
-<span class="sd">    A hyperbolic secant without gradient sweeps a band of</span>
-<span class="sd">    ``bandwidth_ppm`` centred ``freq_offset_ppm`` from water, so it inverts</span>
-<span class="sd">    fat over the whole transmit volume, every fat peak in the band alike, and</span>
-<span class="sd">    the inversion holds while B1 stays above the adiabatic threshold. The</span>
-<span class="sd">    caller places the excitation :func:`fat_null_inversion_time` after the</span>
-<span class="sd">    pulse's centre. A pulse whose peak exceeds the derated ``system.max_b1``</span>
-<span class="sd">    is lengthened as :class:`InversionPreparation` lengthens one.</span>
+<span class="sd">    A non-spatially-selective hyperbolic secant pulse sweeps a spectral band of width</span>
+<span class="sd">    ``bandwidth_ppm`` centred at ``freq_offset_ppm`` relative to water. Every fat</span>
+<span class="sd">    resonance within the band is inverted throughout the transmit volume where B1</span>
+<span class="sd">    exceeds the adiabatic threshold. The caller schedules the subsequent excitation at</span>
+<span class="sd">    :func:`fat_null_inversion_time` after the inversion pulse centre. If the peak RF</span>
+<span class="sd">    amplitude exceeds the derated ``system.max_b1``, the pulse is lengthened using the</span>
+<span class="sd">    procedure of :class:`InversionPreparation`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -776,7 +777,7 @@
 <span class="sd">    spoiling_cycles : float, default=4.0</span>
 <span class="sd">        Cycles of dephasing of each spoiler across ``voxel_size_m``.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -785,9 +786,9 @@
 <span class="sd">    gx_spoil, gy_spoil, gz_spoil : GradEvent</span>
 <span class="sd">        Spoiler gradient of each axis.</span>
 <span class="sd">    pulse_duration : float</span>
-<span class="sd">        Duration the pulse was designed at (s).</span>
+<span class="sd">        Achieved RF pulse duration (s).</span>
 <span class="sd">    adiabaticity : float</span>
-<span class="sd">        Adiabaticity the pulse was designed at.</span>
+<span class="sd">        Achieved adiabaticity.</span>
 <span class="sd">    freq_offset_ppm : float</span>
 <span class="sd">        Centre of the band (ppm).</span>
 <span class="sd">    bandwidth_hz : float</span>

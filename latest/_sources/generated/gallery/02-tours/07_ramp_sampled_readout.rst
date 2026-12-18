@@ -22,13 +22,12 @@
 Ramp-sampled readout
 ====================
 
-The Cartesian readouts used so far sample on the flat top of the
-readout lobe, so the area under the ramps is not sampled. Sampling through the
-ramps as well covers the same extent of k-space in a shorter lobe, at the cost
-of sample positions that are not evenly spaced. This Tour writes a
-Cartesian readout module that samples through the ramps, compares its duration
-with the flat-top design at the same resolution, and measures the sample
-spacing along the line from the k-space analysis.
+Sampling during the rising and falling ramps of a Cartesian readout reduces
+the plateau duration needed to cover a given k-space extent. At constant ADC
+dwell, however, the sampling locations no longer form a uniform grid. This
+Tour implements ramp sampling in a custom Cartesian readout module, compares
+gradient lobe durations with flat-top sampling and measures the spacing and
+extent of the ADC locations.
 
 **Learning objectives**
 
@@ -41,7 +40,7 @@ spacing along the line from the k-space analysis.
 The module interface, and the events a module publishes, are described in
 :doc:`/explanations/sequence-modules`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-55
+.. GENERATED FROM PYTHON SOURCE LINES 24-54
 
 
 
@@ -50,38 +49,31 @@ The module interface, and the events a module publishes, are described in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-84
+.. GENERATED FROM PYTHON SOURCE LINES 55-76
 
 Ramp sampling
 -------------
 
-A readout lobe of area :math:`N/\mathrm{FOV}` resolves an :math:`N`-point
-matrix over the field of view. A flat-top design samples only the plateau,
-which has to carry the whole area, so the lobe is as long as the plateau plus
-its two ramps. A ramp-sampled design puts the ADC window across the whole
-lobe: the plateau is shorter and the lobe with it, at the same gradient
-amplitude and slew rate.
-
-The ADC samples at a fixed dwell time. Where the gradient changes, equal steps
-in time are unequal steps in k, so the sample positions are denser on the
-ramps and the data need regridding before a Fourier transform.
+A Cartesian readout for an :math:`N`-point matrix over a field of view (m)
+requires a sampled k-space extent of approximately :math:`N/\mathrm{FOV}`
+(1/m). Flat-top acquisition requires the plateau to cover that extent. Ramp
+sampling can include the gradient moments accrued during the ramps,
+reducing the required plateau duration. The ADC locations are nonuniform
+because gradient amplitude varies during the ramps; reconstruction must
+account for the actual sample locations.
 
 Readout module
 --------------
 
-This is the same kind of class written in lesson 10. ``init_module``
-assigns ``self.seq``, adds the blocks of the layout to it and sets
-``self.center``, which for a readout is
-the interval from the start of the module to the echo. Events bound to local
-variables are published under those names, so a scan loop reaches the phase
-encode as ``readout.gy_pre`` without the module returning anything.
+The custom :class:`~pypulseqpp.sequences.SequenceModule` implements
+``init_module``, constructs ``self.seq`` and sets the echo centre
+``self.center`` relative to the module start. The public event attributes
+are available to the scan loop. The readout prewinder has minus half the
+total gradient area, so the echo occurs at the middle of the symmetric
+readout lobe. The ADC window is centred and excludes the specified ADC dead
+times.
 
-The prephaser has half the area of the whole lobe, ramps included, so the
-echo lands at the middle of the lobe rather than the middle of its flat top.
-The acquisition window is centred on the lobe, clears the ADC dead time at
-both ends, and is sampled at the requested rate.
-
-.. GENERATED FROM PYTHON SOURCE LINES 84-197
+.. GENERATED FROM PYTHON SOURCE LINES 76-189
 
 .. code-block:: Python
 
@@ -205,18 +197,19 @@ both ends, and is sampled at the requested rate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 198-206
+.. GENERATED FROM PYTHON SOURCE LINES 190-199
 
 Readout duration
 ----------------
 
-Both designs sample the same extent of k-space, so both resolve the same
-matrix over the same field of view. The flat-top design covers that extent
-on its plateau alone, and its ramps add duration without adding samples.
-Here is a 192-point line over 220 mm, at the same gradient amplitude in both
-lobes:
+The ramp-sampled gradient covers the nominal k-space extent in its plateau
+and ramps together, whereas the flat-top gradient must cover the extent
+during its plateau. The ADC dead times mean the actual sampled extent is
+slightly smaller than the full lobe area for the ramp-sampled design.
+Compare both lobes at the same gradient amplitude for a nominal 192-point
+line over a 220 mm FOV.
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-236
+.. GENERATED FROM PYTHON SOURCE LINES 199-233
 
 .. code-block:: Python
 
@@ -226,6 +219,10 @@ lobes:
         grad_unit="mT/m",
         max_slew=150.0,
         slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=20e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=20e-6,
         rf_dead_time=100e-6,
         rf_ringdown_time=30e-6,
         adc_dead_time=10e-6,
@@ -264,16 +261,16 @@ lobes:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-243
+.. GENERATED FROM PYTHON SOURCE LINES 234-240
 
 Repetition
 ----------
 
-The module follows a slice-selective excitation, from which it takes the
-pulse, the selection gradient and the rephaser. The printout lists the
-events it publishes, its sample count and bandwidth, and its timing:
+The module uses the excitation RF event, slice-selection gradient and
+slice-rephasing gradient. The output reports the achieved ADC sampling
+rate, sample count and echo time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 243-266
+.. GENERATED FROM PYTHON SOURCE LINES 240-263
 
 .. code-block:: Python
 
@@ -315,21 +312,19 @@ events it publishes, its sample count and bandwidth, and its timing:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 267-278
+.. GENERATED FROM PYTHON SOURCE LINES 264-273
 
 Sample spacing along the line
 -----------------------------
 
-``calculate_kspace`` is one of the analyses a module forwards to the sequence
-it built, so the sample positions come from the events themselves rather than
-from the design arithmetic. The spacing is finest on the ramps, where the
-gradient is weakest, and largest on the plateau, where it remains below the
-Nyquist spacing :math:`1/\mathrm{FOV}`. Consecutive samples at the start and
-at the end of the window, taken while the gradient is near zero, are almost
-coincident in k, so these edge samples are redundant. The nonuniform sample
-positions require regridding during reconstruction.
+The module's k-space analysis gives the actual ADC sampling locations in
+logical readout coordinates. Along the ramps, the reduced gradient
+amplitude produces smaller k-space intervals than on the plateau. The
+maximum interval is compared with the nominal Nyquist interval
+:math:`1/\mathrm{FOV}`; reconstruction requires nonuniform sampling support
+or regridding.
 
-.. GENERATED FROM PYTHON SOURCE LINES 278-291
+.. GENERATED FROM PYTHON SOURCE LINES 273-286
 
 .. code-block:: Python
 
@@ -361,26 +356,30 @@ positions require regridding during reconstruction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 292-297
+.. GENERATED FROM PYTHON SOURCE LINES 287-293
 
 Scan loop
 ---------
 
-The loop scales the published phase encode per line and labels the
-acquisition; the rest of the layout is played as the module laid it out.
+Each repetition uses a phase-encode prewinder and corresponding rewinder
+with the prescribed ky moment. The readout gradient and ADC are unchanged
+across lines.
 
-.. GENERATED FROM PYTHON SOURCE LINES 297-310
+.. GENERATED FROM PYTHON SOURCE LINES 293-309
 
 .. code-block:: Python
 
 
     seq = pp.Sequence(system=system)
-    for line in range(MATRIX):
-        ky = (line - MATRIX // 2) / (MATRIX / 2)
-        seq.add_block(excitation.rf, excitation.gz, pp.make_label("LIN", "SET", line))
-        seq.add_block(readout.gx_pre, pp.scale_grad(readout.gy_pre, ky), excitation.gz_reph)
+    scales = (np.arange(MATRIX) - MATRIX // 2) / (MATRIX / 2)
+    encodes = [pp.scale_grad(readout.gy_pre, scale) for scale in scales]
+    rewinds = [pp.scale_grad(readout.gy_rew, scale) for scale in scales]
+    labels = [pp.make_label("LIN", "SET", line) for line in range(MATRIX)]
+    for encode, rewind, label in zip(encodes, rewinds, labels, strict=True):
+        seq.add_block(excitation.rf, excitation.gz, label)
+        seq.add_block(readout.gx_pre, encode, excitation.gz_reph)
         seq.add_block(readout.gx, readout.adc)
-        seq.add_block(readout.gx_spoil, pp.scale_grad(readout.gy_rew, ky))
+        seq.add_block(readout.gx_spoil, rewind)
 
     print(
         f"{seq.num_blocks} blocks, {seq.duration()[0]:.2f} s, timing {seq.check_timing()[0]}"
@@ -399,9 +398,10 @@ acquisition; the rest of the layout is played as the module laid it out.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 311-312
+.. GENERATED FROM PYTHON SOURCE LINES 310-312
 
-The diagram shows one repetition.
+One repetition illustrates the positions of the ADC event, readout gradient
+and phase-encoding gradients.
 
 .. GENERATED FROM PYTHON SOURCE LINES 312-315
 
@@ -427,7 +427,7 @@ The diagram shows one repetition.
 Specification
 -------------
 
-What this Tour built, stated as a request to an agent:
+Design specification for reproducing this example:
 
 .. code-block:: text
 
@@ -446,7 +446,7 @@ What this Tour built, stated as a request to an agent:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.153 seconds)
+   **Total running time of the script:** (0 minutes 0.170 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_07_ramp_sampled_readout.py:

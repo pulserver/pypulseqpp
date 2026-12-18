@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -465,9 +465,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SpatialSelectiveExcitation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""SLR excitation with a selection gradient and optional rephasing.</span>
 
-<span class="sd">    A slice plays ``gz`` and ``gz_reph`` in two blocks. With ``is_slab=True``</span>
-<span class="sd">    the rephaser is merged into ``gz`` in one block. ``rephase=False`` omits</span>
-<span class="sd">    it, for a readout that includes the rephaser's moment.</span>
+<span class="sd">    For slice selection, ``gz`` and ``gz_reph`` occupy separate blocks. With</span>
+<span class="sd">    ``is_slab=True``, the selection and rephasing lobes are merged into one gradient</span>
+<span class="sd">    event. Set ``rephase=False`` when the readout module includes the rephasing gradient</span>
+<span class="sd">    moment.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -479,8 +480,8 @@
 <span class="sd">        Slice or slab thickness (m), set by the selection gradient plateau</span>
 <span class="sd">        against the pulse's measured bandwidth.</span>
 <span class="sd">    duration_s : float, default=0.003</span>
-<span class="sd">        Pulse duration (s); lengthened, flip angle and time-bandwidth product</span>
-<span class="sd">        held, when the pulse would peak above the derated ``system.max_b1``.</span>
+<span class="sd">        Pulse duration (s); increased at fixed flip angle and time-bandwidth product</span>
+<span class="sd">        when required by the derated ``system.max_b1``.</span>
 <span class="sd">    is_slab : bool, default=False</span>
 <span class="sd">        Merge the rephaser into the selection gradient.</span>
 <span class="sd">    rephase : bool, default=True</span>
@@ -506,14 +507,14 @@
 <span class="sd">    gz_reph : TrapEvent</span>
 <span class="sd">        The rephaser. Only when not ``is_slab`` and ``rephase``.</span>
 <span class="sd">    selection_amplitude : float</span>
-<span class="sd">        Plateau amplitude of the selection lobe (Hz/m), which a slice offset</span>
-<span class="sd">        is converted against: ``freq_offset = selection_amplitude * position``.</span>
+<span class="sd">        Selection-gradient plateau amplitude (Hz/m). Slice displacement is converted to</span>
+<span class="sd">        frequency as ``freq_offset = selection_amplitude * position``.</span>
 <span class="sd">    slice_thickness : float</span>
 <span class="sd">        The thickness selected (m), the pulse's measured bandwidth over</span>
 <span class="sd">        ``selection_amplitude``: ``thickness_m`` to rounding.</span>
 <span class="sd">    pulse_duration : float</span>
-<span class="sd">        Duration the pulse is designed at (s): ``duration_s``, or longer where</span>
-<span class="sd">        ``system.max_b1`` requires.</span>
+<span class="sd">        Achieved pulse duration (s), increased from ``duration_s`` if required by</span>
+<span class="sd">        ``system.max_b1``.</span>
 <span class="sd">    stopband_edge : float</span>
 <span class="sd">        Where the profile reaches its stopband, as a multiple of the selected</span>
 <span class="sd">        half-width: tissue beyond ``stopband_edge * slice_thickness`` is not excited.</span>
@@ -640,17 +641,17 @@
 <span class="sd">    flip_angle_deg : float, default=180.0</span>
 <span class="sd">        Flip angle (degrees).</span>
 <span class="sd">    duration_s : float, default=0.003</span>
-<span class="sd">        Pulse duration (s); lengthened, flip angle and time-bandwidth product</span>
-<span class="sd">        held, when the pulse would peak above the derated ``system.max_b1``.</span>
+<span class="sd">        Pulse duration (s); increased at fixed flip angle and time-bandwidth product</span>
+<span class="sd">        when required by the derated ``system.max_b1``.</span>
 <span class="sd">    spoiling_cycles : float, default=4.0</span>
 <span class="sd">        Cycles of dephasing each crusher produces across ``voxel_size_m``.</span>
 <span class="sd">        Zero leaves the bare selection lobe.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    time_bw_product : float, default=4.0</span>
 <span class="sd">        Time-bandwidth product.</span>
 <span class="sd">    axis : {'z', 'x', 'y'}, default='z'</span>
-<span class="sd">        Selection axis; the crushers share it.</span>
+<span class="sd">        Common axis of the selection gradient and the crushers.</span>
 <span class="sd">    phase_offset_rad : float, default=np.pi / 2</span>
 <span class="sd">        RF phase (rad); the default is the CPMG quarter turn relative to a</span>
 <span class="sd">        zero-phase excitation.</span>
@@ -669,11 +670,11 @@
 <span class="sd">    gz : GradEvent</span>
 <span class="sd">        Crusher, selection plateau and crusher, as one gradient.</span>
 <span class="sd">    selection_amplitude : float</span>
-<span class="sd">        Plateau amplitude of the selection lobe (Hz/m), which a slice offset</span>
-<span class="sd">        is converted against; ``gz.amplitude`` is the crushers' peak.</span>
+<span class="sd">        Selection-gradient plateau amplitude (Hz/m) used for slice frequency offsets;</span>
+<span class="sd">        ``gz.amplitude`` instead gives the crusher peak.</span>
 <span class="sd">    pulse_duration : float</span>
-<span class="sd">        Duration the pulse is designed at (s): ``duration_s``, or longer where</span>
-<span class="sd">        ``system.max_b1`` requires.</span>
+<span class="sd">        Achieved pulse duration (s), increased from ``duration_s`` if required by</span>
+<span class="sd">        ``system.max_b1``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>

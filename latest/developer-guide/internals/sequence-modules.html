@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -536,13 +536,14 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-module-and-function-internals">
 <h1>Sequence module and function internals<a class="headerlink" href="#sequence-module-and-function-internals" title="Link to this heading">#</a></h1>
-<p>The contracts of sequence modules and sequence functions. The concepts are in
+<p>Implementation details and interfaces of sequence modules and sequence
+functions. For the conceptual overview, see
 <a class="reference internal" href="../../explanations/sequence-modules.html"><span class="doc">Sequence modules and functions</span></a>.</p>
 <section id="sequence-modules">
 <h2>Sequence modules<a class="headerlink" href="#sequence-modules" title="Link to this heading">#</a></h2>
-<p>A <a class="reference internal" href="../../generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a> solves a reusable block layout
-independently of the acquisition loop. It holds block tuples, named mutable
-event templates and a timing reference.</p>
+<p>A <a class="reference internal" href="../../generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a> designs a reusable group of blocks independently of the acquisition loop.
+Each module contains block tuples, named mutable event templates and a timing
+reference.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>SequenceModule
 ├── blocks: [(event, ...), ...]
 ├── events: named mutable event templates
@@ -581,41 +582,43 @@ in block order.</p>
 <p>A subclass implements <code class="docutils literal notranslate"><span class="pre">init_module</span></code>, assigns <code class="docutils literal notranslate"><span class="pre">self.seq</span></code> (a
 <a class="reference internal" href="../../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">pypulseqpp.Sequence</span></code></a>; an upstream <code class="docutils literal notranslate"><span class="pre">Sequence</span></code> is refused), adds blocks to
 it, and sets <code class="docutils literal notranslate"><span class="pre">center</span></code> when the module is timed against something other than its
-start. Assigning <code class="docutils literal notranslate"><span class="pre">seq</span></code> makes it record the event identities and block tuples
-added to it. A module that assigns no <code class="docutils literal notranslate"><span class="pre">seq</span></code>, or adds no blocks, raises
+start. Assigning <code class="docutils literal notranslate"><span class="pre">seq</span></code> enables recording of the identities of events and the block
+tuples added during construction. A module that assigns no <code class="docutils literal notranslate"><span class="pre">seq</span></code>, or adds no blocks, raises
 <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. The constructor forwards its arguments to <code class="docutils literal notranslate"><span class="pre">init_module</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">inspect.signature</span></code> and the class docstring report that method’s parameters,
-with the keywords a subclass forwards to its parent’s <code class="docutils literal notranslate"><span class="pre">init_module</span></code> spelt out.
-A family states its parameters once, and a variant narrows them.</p>
+including the explicit keyword parameters forwarded to the parent class’s
+<code class="docutils literal notranslate"><span class="pre">init_module</span></code>. Define common parameters in the base module; subclasses can
+restrict that interface.</p>
 </section>
 <section id="publication">
 <h3>Publication<a class="headerlink" href="#publication" title="Link to this heading">#</a></h3>
-<p>After <code class="docutils literal notranslate"><span class="pre">init_module</span></code> returns, the locals of every <code class="docutils literal notranslate"><span class="pre">init_module</span></code> frame in the
-chain of subclasses are scanned; a local that names an event a block played is
-published as an attribute of the module and on <code class="docutils literal notranslate"><span class="pre">events</span></code>. The innermost frame
-is read first, so where a subclass and its base bind one name, the subclass’s
-meaning is published.</p>
+<p>After <code class="docutils literal notranslate"><span class="pre">init_module</span></code> returns, the constructor inspects the local variables of
+each <code class="docutils literal notranslate"><span class="pre">init_module</span></code> call in the class hierarchy. A local variable referring to
+an event added to a block becomes an attribute of the module and of
+<code class="docutils literal notranslate"><span class="pre">events</span></code>. The innermost frame is processed first; a subclass’s binding has
+precedence when both a subclass and its base class use the same name.</p>
 <ul class="simple">
 <li><p>Repeated references are deduplicated by identity: one distinct object
 becomes a scalar event, several become a list in first-seen order.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">register(name=event)</span></code> publishes events no block played and preserves the
+<li><p><code class="docutils literal notranslate"><span class="pre">register(name=event)</span></code> publishes events not added to a block and preserves the
 supplied structure, including one-element lists; it takes precedence over
 automatic names.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">publish()</span></code> publishes the caller’s locals, for construction helpers whose
 locals are not captured automatically.</p></li>
-<li><p>A module that publishes nothing warns. A published name that is also a
-module attribute warns, and the event stays reachable as <code class="docutils literal notranslate"><span class="pre">events.&lt;name&gt;</span></code>; the
-module’s own attribute wins.</p></li>
+<li><p>A module with no published events emits a warning. A name collision between
+a published event and a module attribute emits a warning as well. The
+existing module attribute takes precedence, and the event remains accessible
+as <code class="docutils literal notranslate"><span class="pre">events.&lt;name&gt;</span></code>.</p></li>
 </ul>
 </section>
 <section id="module-interface">
 <h3>Module interface<a class="headerlink" href="#module-interface" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">blocks</span></code> returns a copy of the block tuples in play order, holding the
-original event objects. Mutating those objects changes the published
-templates and what the loop adds afterwards; it does not rewrite the stored
-sequence, so the analyses forwarded to <code class="docutils literal notranslate"><span class="pre">seq</span></code> (<code class="docutils literal notranslate"><span class="pre">calculate_kspace</span></code>,
-<code class="docutils literal notranslate"><span class="pre">check_timing</span></code>, <code class="docutils literal notranslate"><span class="pre">paper_plot</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code>, <code class="docutils literal notranslate"><span class="pre">waveforms_and_times</span></code>) answer for
-the layout as constructed. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is summed from the blocks unless the
+original event objects. Modifying the event objects changes the templates used in subsequent
+<code class="docutils literal notranslate"><span class="pre">add_block</span></code> calls, not the events already stored in the sequence. Therefore,
+methods forwarded to <code class="docutils literal notranslate"><span class="pre">seq</span></code> (<code class="docutils literal notranslate"><span class="pre">calculate_kspace</span></code>, <code class="docutils literal notranslate"><span class="pre">check_timing</span></code>,
+<code class="docutils literal notranslate"><span class="pre">paper_plot</span></code>, <code class="docutils literal notranslate"><span class="pre">test_report</span></code>, <code class="docutils literal notranslate"><span class="pre">waveforms_and_times</span></code>) analyse the original
+module layout. <code class="docutils literal notranslate"><span class="pre">duration</span></code> is summed from the blocks unless the
 module derived its timing analytically and assigned it. An unknown attribute
 raises <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> naming the module.</p>
 </section>
@@ -623,7 +626,7 @@ raises <code class="docutils literal notranslate"><span class="pre">AttributeErr
 <h3>Representation boundary<a class="headerlink" href="#representation-boundary" title="Link to this heading">#</a></h3>
 <p>Module construction separates the fixed waveform and timing design from the
 per-view encoding. This mirrors the Pulseq distinction between event
-definitions and playout instances, described in <a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>.
+definitions and playout instances, described in <a class="reference internal" href="../../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a>.
 Sampling order and repetition structure belong to the sequence function.</p>
 </section>
 </section>
@@ -631,17 +634,17 @@ Sampling order and repetition structure belong to the sequence function.</p>
 <h2>Sequence functions<a class="headerlink" href="#sequence-functions" title="Link to this heading">#</a></h2>
 <p>A complete sequence is designed from the system limits and a prescription: the
 field of view, matrix, timing, flip angle and sampling order of the
-acquisition. A sequence function is that design as a callable, from which a
-script, the command line and a protocol editor obtain the sequence and the
-prescription.</p>
+acquisition. A sequence function exposes this design through a callable shared by
+Python scripts, command-line tools and protocol editors.</p>
 <p>The signature is <code class="docutils literal notranslate"><span class="pre">sequence(system,</span> <span class="pre">**protocol)</span></code>. <code class="docutils literal notranslate"><span class="pre">system</span></code> is the
-<a class="reference internal" href="../../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a> the sequence is designed under. A function designed
-for lower gradient or slew limits lowers <code class="docutils literal notranslate"><span class="pre">system</span></code> to them with
+<a class="reference internal" href="../../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a> used for sequence design. If the sequence requires lower gradient or slew-rate limits, it caps
+<code class="docutils literal notranslate"><span class="pre">system</span></code> using
 <a class="reference internal" href="../../generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>, which never raises a limit. The keyword
 parameters after <code class="docutils literal notranslate"><span class="pre">system</span></code> are the protocol, and each states its unit in its
 description. The function returns a <a class="reference internal" href="../../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>, or, for a
 scan with prescans, a list of sequences in play order. A new example module
-exposes the function as <code class="docutils literal notranslate"><span class="pre">main</span></code>, which makes the module callable as it.</p>
+exposes the sequence function as <code class="docutils literal notranslate"><span class="pre">main</span></code>, which also allows the module
+itself to be called.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Concern</p></th>
@@ -677,44 +680,50 @@ exposes the function as <code class="docutils literal notranslate"><span class="
 constants <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (T/m/s). Changing one redesigns the
 gradient waveforms and may alter echo spacing, acquisition duration and the
 constraint estimates.</p>
-<p>A pulse duration constant, such as <code class="docutils literal notranslate"><span class="pre">PULSE_DURATION</span></code>, is the duration a pulse is
-designed at while its peak is within <code class="docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code> of <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>, the
-peak B1 the transmit chain allows (of <code class="docutils literal notranslate"><span class="pre">max_b1</span></code> itself on a system
-<code class="docutils literal notranslate"><span class="pre">apply_system_derates</span></code> has derated). Above it, the selective and non-selective
-excitation and refocusing modules lengthen the pulse, flip angle and
-time-bandwidth product held, until its peak fits; the module’s <code class="docutils literal notranslate"><span class="pre">pulse_duration</span></code>, blocks and centre
-carry the lengthened pulse, and a sequence solves its TE and TR from them.
-Spectral, two-dimensional and multiband pulses are designed as given, since
-their duration sets what they select.</p>
-<p>A system’s <code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> plus <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code>, the pge2 names
-for the scanner’s dead time at a stored segment’s start and ringdown at its
-end, is the silence a readout module ends each repetition on: no gradient for
-that long before its end, no RF pulse within
-<code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> more and no sample within <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code> more. A scanner that
-pauses between the stored segments it plays back to back needs it at their
-joins. The line, EPI, non-Cartesian and FSE readouts add what their blocks
-leave short of it to <code class="docutils literal notranslate"><span class="pre">wait_tr</span></code>, so their shortest TR and their <code class="docutils literal notranslate"><span class="pre">duration</span></code>
-include it; a sequence function that closes a shot with a delay of its own
-plays it in that delay. A balanced SSFP readout ends its rewinders that long
-before the next excitation and lengthens the encode window by as much, so
-that TE stays TR/2 and its shortest TR grows by twice that silence where
-the rewinders set it. A ZTE readout ends each shell on it with <code class="docutils literal notranslate"><span class="pre">wait_close</span></code>.</p>
-<p>An adiabatic pulse’s duration sets its sweep rate instead. At a fixed swept
-bandwidth the peak that meets its adiabaticity at the sweep’s centre falls as
+<p>A pulse duration constant such as <code class="docutils literal notranslate"><span class="pre">PULSE_DURATION</span></code> specifies the nominal
+design duration. The applicable peak B1 limit is <code class="docutils literal notranslate"><span class="pre">MAX_B1_DERATE</span></code> times
+<code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code>, or <code class="docutils literal notranslate"><span class="pre">system.max_b1</span></code> itself if the system has already been
+derated by <code class="docutils literal notranslate"><span class="pre">apply_system_derates</span></code>. If a pulse exceeds that limit, the
+selective and non-selective excitation and refocusing modules lengthen it
+while preserving its flip angle and time-bandwidth product. The module
+reports the achieved <code class="docutils literal notranslate"><span class="pre">pulse_duration</span></code>, blocks and RF centre, which the
+sequence uses to calculate feasible TE and TR. The spectral, two-dimensional
+and multiband designs preserve the requested duration, since duration
+determines their selectivity.</p>
+<p>The sum of <code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code> defines the
+gradient-free interval required at the end of a readout repetition. These
+are the pge2 names for the dead time at the beginning of a stored segment
+and the ringdown time at its end. RF pulses and ADC samples must also end
+<code class="docutils literal notranslate"><span class="pre">rf_ssp_clearance</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code>, respectively, before this
+interval. A scanner that requires these idle intervals at segment boundaries
+needs them when executing consecutive segments. The line, EPI, non-Cartesian
+and FSE readout modules extend <code class="docutils literal notranslate"><span class="pre">wait_tr</span></code> as necessary to meet the requirement,
+so their minimum TR and <code class="docutils literal notranslate"><span class="pre">duration</span></code> include it. If the sequence function
+uses its own terminal delay for each shot, that delay includes the required
+interval. Balanced SSFP readouts end the rewinding gradients this interval
+before the next excitation and extend the encoding window by the same amount,
+maintaining TE = TR/2. When the rewinding gradients determine minimum TR,
+that minimum increases by twice the required interval. ZTE readouts use
+<code class="docutils literal notranslate"><span class="pre">wait_close</span></code> at the end of each shell.</p>
+<p>For adiabatic pulses, duration determines sweep rate. At fixed sweep
+bandwidth, the peak B1 required for the specified adiabaticity at the centre
+of the sweep scales as
 <span class="math notranslate nohighlight">\(\sqrt{\mathtt{adiabaticity}/\mathtt{duration}}\)</span>, so
 <code class="docutils literal notranslate"><span class="pre">InversionPreparation</span></code> and <code class="docutils literal notranslate"><span class="pre">T2Preparation</span></code> lengthen a pulse above the limit
-with its adiabaticity and bandwidth held (a hyperbolic secant with <code class="docutils literal notranslate"><span class="pre">beta</span></code>
-divided and <code class="docutils literal notranslate"><span class="pre">mu</span></code> multiplied by the stretch), which leaves its inversion across
-B1 and off-resonance where it was. Relaxation during the sweep, which
-<a class="reference internal" href="../../generated/pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_rf()</span></code></a> does not model, grows with the duration, and so do
-the shortest TI and preparation echo time, so the stretch stops at
-<code class="docutils literal notranslate"><span class="pre">ADIABATIC_MAX_STRETCH</span></code> times the design duration. Past it the adiabaticity
-is lowered, to no less than <code class="docutils literal notranslate"><span class="pre">ADIABATICITY_FLOOR</span></code> of the design’s; at 0.7 of
-the nominal B1 an inversion at the floor leaves its band far better inverted
-than one at half the adiabaticity. A pulse that does not fit there is refused.
-<code class="docutils literal notranslate"><span class="pre">InversionPreparation</span></code> publishes the <code class="docutils literal notranslate"><span class="pre">pulse_duration</span></code> and <code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code> it
-designed at, and <code class="docutils literal notranslate"><span class="pre">T2Preparation</span></code> one of each for its half passages and its
-refocusing pulse.</p>
+with its adiabaticity and bandwidth held (for a hyperbolic-secant pulse, divide <code class="docutils literal notranslate"><span class="pre">beta</span></code> by the stretch factor and
+multiply <code class="docutils literal notranslate"><span class="pre">mu</span></code> by it). This preserves the inversion profile across B1 and
+off-resonance. Relaxation during the sweep, which
+<a class="reference internal" href="../../generated/pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_rf()</span></code></a> does not model, increases with pulse duration, as do the achievable minimum TI and
+preparation echo time. The duration is therefore capped at
+<code class="docutils literal notranslate"><span class="pre">ADIABATIC_MAX_STRETCH</span></code> times the nominal design duration. If the peak B1
+limit still cannot be met, adiabaticity is reduced, but not below
+<code class="docutils literal notranslate"><span class="pre">ADIABATICITY_FLOOR</span></code> times the nominal adiabaticity. At 0.7 times nominal B1,
+the example below shows better inversion across the passband at the floor
+than at half the nominal adiabaticity. If neither adjustment suffices, the
+module rejects the requested design.
+<code class="docutils literal notranslate"><span class="pre">InversionPreparation</span></code> publishes the achieved <code class="docutils literal notranslate"><span class="pre">pulse_duration</span></code> and
+<code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code>. <code class="docutils literal notranslate"><span class="pre">T2Preparation</span></code> publishes both quantities for the half
+passages and the refocusing pulse.</p>
 <figure class="align-default" id="id2">
 <img alt="../../_images/adiabatic_inversion_under_b1_limit.png" src="../../_images/adiabatic_inversion_under_b1_limit.png" />
 <figcaption>
@@ -728,13 +737,13 @@ shaded.</span><a class="headerlink" href="#id2" title="Link to this image">#</a>
 <section id="protocol">
 <h3>Protocol<a class="headerlink" href="#protocol" title="Link to this heading">#</a></h3>
 <p>A parameter’s type and default come from its annotation and default value, and
-its unit, choices and description from the NumPy-style Parameters section. The
-unit is the parenthesised group in the first sentence of a description,
-<code class="docutils literal notranslate"><span class="pre">Echo</span> <span class="pre">time</span> <span class="pre">(s).</span></code>, and the choices of a string parameter are the values its
-documented type lists in braces. An annotation that admits <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves the
-value to the design. <a class="reference internal" href="../../generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters" title="pypulseqpp.sequences.protocol_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">protocol_parameters()</span></code></a> returns one
+its unit, choices and description from the NumPy-style Parameters section.
+Write the unit in parentheses in the first sentence of a parameter
+description, as in <code class="docutils literal notranslate"><span class="pre">Echo</span> <span class="pre">time</span> <span class="pre">(s).</span></code>. List permitted string values in braces in
+the documented parameter type. For parameters that accept <code class="docutils literal notranslate"><span class="pre">None</span></code>, the design can determine the value. <a class="reference internal" href="../../generated/pypulseqpp.sequences.protocol_parameters.html#pypulseqpp.sequences.protocol_parameters" title="pypulseqpp.sequences.protocol_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">protocol_parameters()</span></code></a> returns one
 <a class="reference internal" href="../../generated/pypulseqpp.sequences.ProtocolParameter.html#pypulseqpp.sequences.ProtocolParameter" title="pypulseqpp.sequences.ProtocolParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProtocolParameter</span></code></a> per keyword parameter, in
-signature order, which is what a protocol editor presents.</p>
+signature order for presentation by a protocol editor. For a built-in sequence
+module, pass its <code class="docutils literal notranslate"><span class="pre">main</span></code> function to the metadata extractor.</p>
 <p><a class="reference internal" href="../../generated/pypulseqpp.cli.run.html#pypulseqpp.cli.run" title="pypulseqpp.cli.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.cli.run()</span></code></a> derives one command-line option from each scalar
 keyword parameter and takes its help text from the first sentence of the
 parameter’s description. The limit options <code class="docutils literal notranslate"><span class="pre">--max-grad-mtm</span></code> (mT/m) and
@@ -744,12 +753,11 @@ is written with <a class="reference internal" href="../../generated/pypulseqpp.i
 <section id="encoding-labels">
 <span id="id1"></span><h3>Encoding labels<a class="headerlink" href="#encoding-labels" title="Link to this heading">#</a></h3>
 <p>A loop records encoding indices with Pulseq label extensions. The principal
-labels are <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, <code class="docutils literal notranslate"><span class="pre">PAR</span></code>, <code class="docutils literal notranslate"><span class="pre">ECO</span></code>, <code class="docutils literal notranslate"><span class="pre">SEG</span></code>, <code class="docutils literal notranslate"><span class="pre">REP</span></code> and <code class="docutils literal notranslate"><span class="pre">SET</span></code>. A label keeps its value
-across blocks until an event changes it, so a block carries the events of the
-labels it changes and no others. <a class="reference internal" href="../../generated/pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a> holds
+labels are <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, <code class="docutils literal notranslate"><span class="pre">PAR</span></code>, <code class="docutils literal notranslate"><span class="pre">ECO</span></code>, <code class="docutils literal notranslate"><span class="pre">SEG</span></code>, <code class="docutils literal notranslate"><span class="pre">REP</span></code> and <code class="docutils literal notranslate"><span class="pre">SET</span></code>. Label values persist across blocks until a label event changes them. The
+sequence therefore only needs label events for values that change. <a class="reference internal" href="../../generated/pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a> holds
 that state: calling it with the new value of each label returns the events to
-add to the block. An unchanged value writes nothing, a change equal to the
-label’s previous change is an INC, and any other change is a SET.
+add to the block. An unchanged value produces no event. A change equal to the label’s previous
+change produces an INC event, and any other change produces a SET event.
 <a class="reference internal" href="../../generated/pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a> recovers the ADC order directly
 from the sequence, so sampling figures can use the implemented acquisition
 order rather than reconstructing it from the prescription.</p>
@@ -761,7 +769,7 @@ acquisition. <a class="reference internal" href="../../generated/pypulseqpp.io.w
 files: the first at the given path, and each later one beside it as
 <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;.seq</span></code>, where <code class="docutils literal notranslate"><span class="pre">Name</span></code> is the sequence’s <code class="docutils literal notranslate"><span class="pre">Name</span></code> definition, or its
 position in the list, counted from 0 at the first, when it has none. A later
-file whose name an earlier file has taken is written as
+file with a name already used in the chain is written as
 <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq</span></code>, so every sequence has a file of its own. Each
 file but the last names the next with <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>. The chain represents one
 acquisition while each file keeps one period for
@@ -772,11 +780,11 @@ sequences in the chain.</p>
 <section id="prescription-checks">
 <h3>Prescription checks<a class="headerlink" href="#prescription-checks" title="Link to this heading">#</a></h3>
 <p>Calling a sequence function designs every block, and the number of blocks grows
-with the matrix. A prescription the design cannot meet, such as an echo time
-shorter than the readout admits, raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. The call does not
+with the matrix. An infeasible prescription, such as an echo time shorter than the minimum
+allowed by the readout timing, raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. The call does not
 evaluate the waveforms against gradient, PNS or SAR limits, which take the
 designed sequence (<a class="reference internal" href="../../explanations/safety-checks.html"><span class="doc">Safety checks</span></a>).</p>
-<p>The function records the prescription as designed in the definitions it sets
+<p>The function stores the achieved prescription in the Pulseq definitions
 after the loop. A value the design chooses, such as the shortest echo time for
 <code class="docutils literal notranslate"><span class="pre">te=None</span></code>, is recorded as <code class="docutils literal notranslate"><span class="pre">TE</span></code>, and prescribing the recorded value as <code class="docutils literal notranslate"><span class="pre">te</span></code>
 designs a sequence that records the same <code class="docutils literal notranslate"><span class="pre">TE</span></code>. The receiver bandwidth as

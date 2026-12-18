@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,16 +545,16 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.gre_radial2D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">gre_radial2D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.gre_radial2D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>RF-spoiled, multi-slice 2D radial gradient echo: one full spoke per repetition.</p>
-<p>One spoke waveform is turned per shot by a rotation extension. The Nyquist
-set is <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">n)</span></code> spokes spread evenly over half a turn, and
-every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them is played, in order. Slices are dealt into packets,
-and ordered within one, as <code class="xref py py-mod docutils literal notranslate"><span class="pre">gre2D_sequence</span></code> deals them. Every
-acquisition carries its spoke as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and its slice as <code class="docutils literal notranslate"><span class="pre">SLC</span></code>.</p>
+<p>Each shot uses the same radial waveform, rotated by its block rotation
+extension. The Nyquist angular sampling set consists of <code class="docutils literal notranslate"><span class="pre">ceil(pi</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">n)</span></code>
+spokes uniformly spaced over 180 degrees; every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th spoke is acquired
+in order. Slice packet allocation and ordering follow <code class="xref py py-mod docutils literal notranslate"><span class="pre">gre2D_sequence</span></code>.
+Spoke and slice indices are labelled <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">SLC</span></code>, respectively.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Isotropic in-plane field of view (m).</p></li>
 <li><p><strong>n</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – In-plane matrix size; a spoke reads it edge to edge.</p></li>
 <li><p><strong>n_slices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of slices.</p></li>
@@ -582,7 +582,7 @@ is played.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">tr</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as possible, and puts every slice in one packet.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tr</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> selects the minimum TR with all slices in one packet.</p>
 <p><code class="docutils literal notranslate"><span class="pre">n_dummy</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many as bring the steady state within 1 %
 (<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p>
 <p class="rubric">Examples</p>
@@ -596,7 +596,7 @@ is played.</p></li>
 
 <section id="designed-and-drawn">
 <h3>Designed and drawn<a class="headerlink" href="#designed-and-drawn" title="Link to this heading">#</a></h3>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and undersampling it leaves streaks rather than fold-over."><img alt="" src="../../_images/sphx_glr_05_radial_sampling_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A radial acquisition replaces parallel Cartesian lines with spokes through the in-plane k-space origin at different angles. Central redundancy can reduce some motion artefacts, while angular undersampling generally produces streaking."><img alt="" src="../../_images/sphx_glr_05_radial_sampling_thumb.png" />
 <p><a class="reference internal" href="../gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a></p>
   <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="A spoiled low-flip-angle excitation is followed by one radial spoke through k-space centre. Gradient and RF spoiling suppress residual transverse coherence before the next TR. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. Radial SPGR is used for motion-robust dynamic and structural imaging."><img alt="" src="../../_images/sphx_glr_gre_radial2D_sequence_thumb.png" />

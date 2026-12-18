@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,13 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV"><code class="docutils literal notranslate"><span class="pre">TransformFOV</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV"><code class="docutils literal notranslate"><span class="pre">TransformFOV</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.quaternion"><code class="docutils literal notranslate"><span class="pre">TransformFOV.quaternion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.reflected_axis"><code class="docutils literal notranslate"><span class="pre">TransformFOV.reflected_axis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.block_k_origin"><code class="docutils literal notranslate"><span class="pre">TransformFOV.block_k_origin</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.swept_k"><code class="docutils literal notranslate"><span class="pre">TransformFOV.swept_k</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -527,8 +533,7 @@
 <p>Scales gradient amplitudes per channel axis, translates the field of view
 in metres along the channel axes, or the logical axes with
 <code class="docutils literal notranslate"><span class="pre">through_rotation</span></code>, and composes a rotation after each block’s own
-rotation. A rotation given with a translation does not turn the
-translation. The field of view scales inversely with gradient amplitude,
+rotation. A simultaneously specified rotation does not rotate the translation vector. The field of view scales inversely with gradient amplitude,
 so halving an axis’s scale doubles the field of view along it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -546,25 +551,62 @@ by the rotated gradients <code class="docutils literal notranslate"><span class=
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a><em>, </em><em>default=None</em>) – Stored for compatibility; not used to validate transformed events.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>quaternion</strong> (<em>NDArray[np.float64] | None</em>) – Scalar-first unit quaternion of the prescription’s rotation.</p></li>
-<li><p><strong>reflected_axis</strong> (<em>int | None</em>) – Channel axis whose gradient is negated to play an improper
-<code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 2, for z. None for a proper one.</p></li>
-<li><p><strong>block_k_origin</strong> (<em>tuple[float, float, float]</em>) – k-space position entering the next processed range, in 1/m, in the frame of the
-translation.</p></li>
-<li><p><strong>swept_k</strong> (<em>tuple[float, float, float]</em>) – Cumulative gradient area, in 1/m, in the frame of the translation,
-without RF resets. RF and ADC shift phases share this reference.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.TransformFOV.quaternion">
+<span class="sig-name descname"><span class="pre">quaternion</span></span><a class="headerlink" href="#pypulseqpp.TransformFOV.quaternion" title="Link to this definition">#</a></dt>
+<dd><p>Scalar-first unit quaternion of the prescription’s rotation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NDArray[np.float64] | None</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.TransformFOV.reflected_axis">
+<span class="sig-name descname"><span class="pre">reflected_axis</span></span><a class="headerlink" href="#pypulseqpp.TransformFOV.reflected_axis" title="Link to this definition">#</a></dt>
+<dd><p>Channel axis negated to implement an improper <code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 2 for z.
+None for a proper rotation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.TransformFOV.block_k_origin">
+<span class="sig-name descname"><span class="pre">block_k_origin</span></span><a class="headerlink" href="#pypulseqpp.TransformFOV.block_k_origin" title="Link to this definition">#</a></dt>
+<dd><p>k-space position entering the next processed range, in 1/m, in the frame of the
+translation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.TransformFOV.swept_k">
+<span class="sig-name descname"><span class="pre">swept_k</span></span><a class="headerlink" href="#pypulseqpp.TransformFOV.swept_k" title="Link to this definition">#</a></dt>
+<dd><p>Cumulative gradient area, in 1/m, in the frame of the translation,
+without RF resets. RF and ADC shift phases share this reference.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Notes</p>
 <p>A nonzero translation updates <code class="docutils literal notranslate"><span class="pre">block_k_origin</span></code> and <code class="docutils literal notranslate"><span class="pre">swept_k</span></code> on each
 application. A block range does not integrate the blocks before it, so
 ranges must be applied consecutively with the same object, or the two
 attributes set to the state entering the first block of the range.</p>
 <p><code class="docutils literal notranslate"><span class="pre">rotation</span></code>: composed after the rotation already attached to each block. A matrix
-with determinant -1 is played as the rotation <code class="docutils literal notranslate"><span class="pre">rotation</span> <span class="pre">&#64;</span> <span class="pre">diag(1,</span> <span class="pre">1,</span> <span class="pre">-1)</span></code> after
+with determinant -1 is implemented by the proper rotation <code class="docutils literal notranslate"><span class="pre">rotation</span> <span class="pre">&#64;</span> <span class="pre">diag(1,</span> <span class="pre">1,</span> <span class="pre">-1)</span></code> after
 negating the gradient on channel axis z, with each block’s own rotation conjugated
 by that reflection; see <code class="docutils literal notranslate"><span class="pre">reflected_axis</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">transform</span></code>: its translation is in the output frame and is converted into the
@@ -632,7 +674,13 @@ centre.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV"><code class="docutils literal notranslate"><span class="pre">TransformFOV</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV"><code class="docutils literal notranslate"><span class="pre">TransformFOV</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.quaternion"><code class="docutils literal notranslate"><span class="pre">TransformFOV.quaternion</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.reflected_axis"><code class="docutils literal notranslate"><span class="pre">TransformFOV.reflected_axis</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.block_k_origin"><code class="docutils literal notranslate"><span class="pre">TransformFOV.block_k_origin</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.TransformFOV.swept_k"><code class="docutils literal notranslate"><span class="pre">TransformFOV.swept_k</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

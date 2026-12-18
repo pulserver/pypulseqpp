@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,13 +523,13 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.noise_scan">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">noise_scan</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/sequences/_prescan.html#noise_scan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.sequences.noise_scan" title="Link to this definition">#</a></dt>
 <dd><p>Design a noise scan: readouts with the RF and gradients off.</p>
-<p>Every readout is flagged <code class="docutils literal notranslate"><span class="pre">NOISE</span></code> (set once, on the first readout) and
-played at <code class="docutils literal notranslate"><span class="pre">dwell</span></code> and <code class="docutils literal notranslate"><span class="pre">n_samples</span></code>, so a reconstruction whitens the
-imaging readouts with a noise covariance measured at their own bandwidth.
-One ADC event is created and played in every block; a block lasts the
-readout and <code class="docutils literal notranslate"><span class="pre">Opts.adc_dead_time</span></code>, then the segment silence the readout
-modules end a repetition on (<code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code>, <code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code>
-and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code>), on the block raster.</p>
+<p>All noise acquisitions use <code class="docutils literal notranslate"><span class="pre">dwell</span></code> and <code class="docutils literal notranslate"><span class="pre">n_samples</span></code> and are labelled <code class="docutils literal notranslate"><span class="pre">NOISE</span></code>
+(set once on the first readout). Matching the imaging receiver bandwidth permits
+noise covariance estimation for prewhitening. One ADC event is reused in every
+block. The acquisition duration is followed by <code class="docutils literal notranslate"><span class="pre">Opts.adc_dead_time</span></code> and the
+segment quiet interval required by the readout modules (<code class="docutils literal notranslate"><span class="pre">adc_ssp_clearance</span></code>,
+<code class="docutils literal notranslate"><span class="pre">segment_dead_time</span></code> and <code class="docutils literal notranslate"><span class="pre">segment_ringdown_time</span></code>), rounded to the block-duration
+raster.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -468,7 +468,7 @@
 <div class="viewcode-block" id="OffResonanceSaturation">
 <a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.OffResonanceSaturation.html#pypulseqpp.sequences.OffResonanceSaturation">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OffResonanceSaturation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Train of one off-resonance pulse, followed by an optional three-axis spoiler.</span>
+<span class="w">    </span><span class="sd">"""Repeated off-resonance RF pulse train followed by an optional three-axis spoiler.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -482,15 +482,15 @@
 <span class="sd">        Cycles of dephasing of the closing spoiler across ``voxel_size_m``.</span>
 <span class="sd">        Zero omits the spoiler, for a pulse used for its phase effect.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the first pulse's block, to be changed per shot by</span>
-<span class="sd">        the caller.</span>
+<span class="sd">        Labels initialised to 0 in the first RF block, for per-shot updates by the</span>
+<span class="sd">        caller.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    rf_prep : RfEvent</span>
-<span class="sd">        The pulse, published once however many times it is played.</span>
+<span class="sd">        RF event shared by every pulse in the train.</span>
 <span class="sd">    gx_spoil, gy_spoil, gz_spoil : GradEvent</span>
 <span class="sd">        Spoiler gradient of each axis; absent when ``spoiling_cycles`` is zero.</span>
 <span class="sd">    prep_labels : LabelSetEvent or list of LabelSetEvent</span>
@@ -717,8 +717,8 @@
 <span class="sd">    flip_angle_deg : float, default=500.0</span>
 <span class="sd">        Flip angle (degrees) of the matched single-offset pulse.</span>
 <span class="sd">    freq_offset_hz : float, default=1500.0</span>
-<span class="sd">        Offset of each band from water (Hz), positive; bands are placed at</span>
-<span class="sd">        both signs.</span>
+<span class="sd">        Positive magnitude of the frequency offset from water (Hz); bands occur at both</span>
+<span class="sd">        positive and negative offsets.</span>
 <span class="sd">    duration_s : float, default=0.008</span>
 <span class="sd">        Pulse duration (s).</span>
 <span class="sd">    time_bw_product : float, default=4.0</span>

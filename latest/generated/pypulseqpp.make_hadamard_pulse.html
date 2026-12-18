@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,17 +522,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_hadamard_pulse">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_hadamard_pulse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_slice_encoding.html#make_hadamard_pulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_hadamard_pulse" title="Link to this definition">#</a></dt>
-<dd><p>Design a pulse whose sub-bands are signed by row <code class="docutils literal notranslate"><span class="pre">row</span></code> of a Hadamard matrix.</p>
+<dd><p>Design an RF pulse with Hadamard encoding of its sub-bands.</p>
 <p>Acquiring every row of an <code class="docutils literal notranslate"><span class="pre">order</span></code> x <code class="docutils literal notranslate"><span class="pre">order</span></code> Hadamard matrix and
 combining the images resolves the slab into <code class="docutils literal notranslate"><span class="pre">order</span></code> sub-slices (Souza
 et al., J Comput Assist Tomogr 12:1026, 1988). Rows are those of
-<code class="docutils literal notranslate"><span class="pre">scipy.linalg.hadamard(order)</span></code> and row 0 is the plain band. The SLR
-design is exact for <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>, so the pulse plays at its designed
-amplitude.</p>
-<p><code class="docutils literal notranslate"><span class="pre">selection='position'</span></code> splits the slab along the selection gradient;
-<code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> splits a band of B1 into sub-bands, counted from the
-lowest, and plays without a gradient. Arguments the other selection uses
-raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when changed from their default.</p>
+<code class="docutils literal notranslate"><span class="pre">scipy.linalg.hadamard(order)</span></code> and row 0 has uniform sign. The SLR
+design uses the specified <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> and retains its design amplitude.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">selection='position'</span></code>, encoding is spatial along the slice-
+selection gradient. With <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code>, encoding instead divides
+a B1 passband into sub-bands ordered by increasing B1, without a gradient.
+Changing a parameter specific to the other selection mode from its default
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <p>Parameters not listed below are as in <a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -540,18 +540,17 @@ raise <code class="docutils literal notranslate"><span class="pre">ValueError</s
 <li><p><strong>flip_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Flip angle (rad).</p></li>
 <li><p><strong>order</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Order of the Hadamard matrix, which is the number of sub-slices or
 sub-bands.</p></li>
-<li><p><strong>row</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Row of the matrix to play, in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">order)</span></code>.</p></li>
-<li><p><strong>selection</strong> (<em>{'position'</em><em>, </em><em>'b1'}</em><em>, </em><em>default='position'</em>) – Quantity the sub-slices split.</p></li>
-<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only, required: the RF amplitude the pulse plays
-at (T), the nominal B1.</p></li>
+<li><p><strong>row</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Hadamard row index in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">order)</span></code>.</p></li>
+<li><p><strong>selection</strong> (<em>{'position'</em><em>, </em><em>'b1'}</em><em>, </em><em>default='position'</em>) – Encoding domain: spatial position or B1 amplitude.</p></li>
+<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only, required: nominal transmit B1 amplitude (T).</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Time-bandwidth product; 12 for <code class="docutils literal notranslate"><span class="pre">selection='position'</span></code>, 16 for
 <code class="docutils literal notranslate"><span class="pre">'b1'</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>passband_center</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: centre of the selected B1 band, relative to
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>.</p></li>
 <li><p><strong>passband_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: width of the selected B1 band, relative to
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>; 1.0 when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>pulse_type</strong> (<em>{'st'</em><em>, </em><em>'ex'</em><em>, </em><em>'se'</em><em>, </em><em>'inv'</em><em>, </em><em>'sat'}</em><em>, </em><em>default='st'</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: maps the ripples onto the filter, as in
-<a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>; the flip is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>.</p></li>
+<li><p><strong>pulse_type</strong> (<em>{'st'</em><em>, </em><em>'ex'</em><em>, </em><em>'se'</em><em>, </em><em>'inv'</em><em>, </em><em>'sat'}</em><em>, </em><em>default='st'</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: filter ripple transformation (see
+<a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>); the nominal flip angle is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>.</p></li>
 <li><p><strong>split_and_reflect</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: split the sweep and reflect it about the
 pulse’s centre.</p></li>
 <li><p><strong>slice_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – <code class="docutils literal notranslate"><span class="pre">selection='position'</span></code> only: whole slab, in m; required when
@@ -559,8 +558,8 @@ pulse’s centre.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The pulse; under <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>, <code class="docutils literal notranslate"><span class="pre">(rf,</span> <span class="pre">gz,</span> <span class="pre">gzr)</span></code>: the pulse, its
-selection gradient and its rephaser.</p>
+<dd class="field-even"><p>RF event, or <code class="docutils literal notranslate"><span class="pre">(rf,</span> <span class="pre">gz,</span> <span class="pre">gzr)</span></code> including the slice-selection gradient
+and its rephaser if <code class="docutils literal notranslate"><span class="pre">return_gz=True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>RfEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>

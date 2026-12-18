@@ -20,7 +20,8 @@
 
 
 
-.. rubric:: Attributes
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -34,6 +35,3 @@
    ~Arbitrary.has_rewinder
 
 
-
-.. minigallery:: pypulseqpp.sequences.Arbitrary
-   :add-heading: Examples using ``Arbitrary``

@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -512,8 +512,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arm-design">Arm design</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-space">Design space</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#waveform-regimes">Waveform regimes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interleaves-against-arm-duration">Interleaves against arm duration</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interleaf-count-and-readout-duration">Interleaf count and readout duration</a></li>
 </ul>
             </nav>
         </div>
@@ -534,24 +533,18 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-06-spiral-py"></span><h1>Spiral readout<a class="headerlink" href="#spiral-readout" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/06_spiral.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>A spiral readout acquires k-space along a spiral arm instead of along
-straight lines or spokes. The waveform of an arm is not a trapezoid: it is
-solved numerically against the system limits by
-<a class="reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></a>, and this Tour uses the
-module only for the arms it designs.</p>
-<p>Three limits bound the traversal of an arm. Two belong to the gradient
-system, the maximum amplitude and the maximum slew rate. The third follows
-from the receiver: with a dwell time <span class="math notranslate nohighlight">\(\Delta t\)</span> the trajectory may not
-advance further than <span class="math notranslate nohighlight">\(1/\mathrm{FOV}\)</span> between samples, which caps the
-gradient amplitude at</p>
+<p>The amplitude and slew-rate limits of a gradient system constrain the
+duration of a spiral interleaf. Receiver bandwidth imposes an additional
+amplitude constraint: at dwell time <span class="math notranslate nohighlight">\(\Delta t\)</span> (s), the maximum
+k-space sample spacing for an isotropic FOV (m) is <span class="math notranslate nohighlight">\(1/\mathrm{FOV}\)</span>
+(1/m). With gyromagnetic ratio <span class="math notranslate nohighlight">\(\gamma\)</span> (Hz/T), the corresponding
+gradient amplitude limit (T/m) is</p>
 <div class="math notranslate nohighlight">
-\[G_\mathrm{bw} = \frac{1}{\gamma\, \Delta t\, \mathrm{FOV}}\]</div>
-<p>whatever the gradient system could deliver. The solver applies the lowest of
-the three, so the readout duration depends on the slew rate over part of the
-design space and not over the rest. The binding limit of each design is read
-from the waveform it produces, over a range of slew limits and sampling
-rates, and the interleaf count is then related to the duration of an arm and to
-the duration of a full set of interleaves.</p>
+\[G_\mathrm{bw} = \frac{1}{\gamma\, \Delta t\, \mathrm{FOV}}.\]</div>
+<p>This Tour uses <a class="reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></a> to compare
+readout duration across slew-rate limits and requested ADC sampling rates.
+It also examines how the number of interleaves changes the readout duration
+per shot and the total duration for complete coverage.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Design spiral arms with the spiral readout module.</p></li>
@@ -568,11 +561,11 @@ the duration of a full set of interleaves.</p>
 </span></pre></div></div>
 <section id="arm-design">
 <h2>Arm design<a class="headerlink" href="#arm-design" title="Link to this heading">#</a></h2>
-<p>The readout module designs the arm from the prescription and the system
-limits it is given, and stores the resulting gradient waveform as
-an attribute. <code class="docutils literal notranslate"><span class="pre">design_interleaves</span></code> sets the pitch of the
-spiral, against which the readout duration is measured. It is not the number
-of arms a scan plays.</p>
+<p>The readout module designs the waveform for one interleaf.
+<code class="docutils literal notranslate"><span class="pre">design_interleaves</span></code> specifies the pitch required for the intended number
+of rotated interleaves; the acquisition loop independently determines the
+number actually acquired. The illustrative system uses 2 µs RF and ADC
+rasters and 20 µs gradient and block rasters.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
@@ -586,31 +579,40 @@ of arms a scan plays.</p>
 </span>        <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>        <span class="n">max_slew</span><span class="o">=</span><span class="n">max_slew</span><span class="p">,</span><span class="w">
 </span>        <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>        <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
+</span>        <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>        <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
 </span>        <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span><span class="w">
 </span>        <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">30e-6</span><span class="p">,</span><span class="w">
 </span>        <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">excitation</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SpatialSelectiveExcitation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="mf">15.0</span><span class="p">,</span> <span class="mf">5e-3</span><span class="p">)</span><span class="w">
-</span>    <span class="c1"># The module solves against the package's derated limits, so those are the</span><span class="w">
-</span>    <span class="c1"># ceilings a measurement of the waveform has to be read against.</span><span class="w">
+</span>    <span class="n">excitation</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SpatialSelectiveExcitation</span></a><span class="p">(</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">flip_angle_deg</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">thickness_m</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">3e-3</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="c1"># Compare the waveform with the limits used by the design.</span><span class="w">
 </span>    <span class="k">return</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><span class="n">pp</span><span class="o">.</span><span class="n">apply_system_derates</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><span class="n">sequences</span><span class="o">.</span><span class="n">SpiralReadout2D</span></a><span class="p">(</span><span class="w">
 </span>        <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
 </span>        <span class="n">excitation</span><span class="o">.</span><span class="n">rf</span><span class="p">,</span><span class="w">
 </span>        <span class="n">excitation</span><span class="o">.</span><span class="n">gz</span><span class="p">,</span><span class="w">
+</span>        <span class="n">excitation</span><span class="o">.</span><span class="n">gz_reph</span><span class="p">,</span><span class="w">
 </span>        <span class="n">fov</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV</span></a><span class="p">,</span><span class="w">
 </span>        <span class="n">matrix</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">MATRIX</span></a><span class="p">,</span><span class="w">
 </span>        <span class="n">design_interleaves</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">interleaves</span></a><span class="p">,</span><span class="w">
 </span>        <span class="n">readout_bandwidth_hz</span><span class="o">=</span><span class="n">sampling_rate_hz</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>The amplitude and slew the design reached are measured on the waveform it
-wrote, on its own raster and along the vector rather than per axis, because
-the two in-plane axes play at once.</p>
+<p>Gradient amplitude and slew rate are evaluated using the two-dimensional
+vector magnitude of the readout-only waveform, excluding the rewinder and
+other repetition events. Sample times correspond to the gradient raster
+centres. The analysis uses the achieved ADC dwell, which may differ from
+the requested value.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><span class="n">arm</span></a><span class="p">)</span><span class="p">:</span><span class="w">
 </span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Duration, waveform and the ceilings the design was bounded by.&quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">x</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">arm</span><span class="o">.</span><span class="n">gx</span><span class="o">.</span><span class="n">waveform</span></a><span class="p">)</span><span class="w">
-</span>    <span class="n">y</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">arm</span><span class="o">.</span><span class="n">gy</span><span class="o">.</span><span class="n">waveform</span></a><span class="p">)</span><span class="w">
-</span>    <span class="n">times</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">arm</span><span class="o">.</span><span class="n">gx</span><span class="o">.</span><span class="n">tt</span></a><span class="p">)</span><span class="w">
+</span>    <span class="n">trajectory</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.Spiral.html#pypulseqpp.sequences.Spiral" title="pypulseqpp.sequences.Spiral"><span class="n">arm</span><span class="o">.</span><span class="n">trajectory</span></a><span class="w">
+</span>    <span class="n">x</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><span class="n">trajectory</span><span class="o">.</span><span class="n">gx</span><span class="o">.</span><span class="n">waveform</span><span class="p">)</span><span class="w">
+</span>    <span class="n">y</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><span class="n">trajectory</span><span class="o">.</span><span class="n">gy</span><span class="o">.</span><span class="n">waveform</span><span class="p">)</span><span class="w">
+</span>    <span class="n">times</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.asarray.html#numpy.asarray" title="numpy.asarray"><span class="n">np</span><span class="o">.</span><span class="n">asarray</span></a><span class="p">(</span><span class="n">trajectory</span><span class="o">.</span><span class="n">gx</span><span class="o">.</span><span class="n">tt</span><span class="p">)</span><span class="w">
 </span>    <span class="n">raster</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span>    <span class="k">return</span> <span class="p">{</span><span class="w">
 </span>        <span class="s2">&quot;</span><span class="s2">readout</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">arm</span><span class="o">.</span><span class="n">n_samples</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">arm</span><span class="o">.</span><span class="n">bandwidth_hz</span></a><span class="p">,</span><span class="w">
@@ -626,9 +628,8 @@ the two in-plane axes play at once.</p>
 </span><span class="k">def</span><span class="w"> </span><span class="nf">limiting_ceiling</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">measured</span></a><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Which ceiling caps the arm's amplitude, or ``'slew'`` if none of them does.
 
-    An arm is at its slew limit wherever it is turning, so reaching that limit
-    says nothing on its own. What decides whether more slew rate would shorten
-    the traversal is whether the amplitude has reached a ceiling.
+    Classify from the maximum sampled vector amplitude. Reaching the slew
+    limit locally does not exclude reaching an amplitude limit elsewhere.
     &quot;&quot;&quot;</span><span class="w">
 </span>    <span class="n">cap</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">measured</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">ceiling_grad</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">measured</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">ceiling_bw</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span>    <span class="k">if</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">measured</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">magnitude</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tolerance</span><span class="p">)</span> <span class="o">*</span> <span class="n">cap</span><span class="p">:</span><span class="w">
@@ -642,9 +643,10 @@ the two in-plane axes play at once.</p>
 </section>
 <section id="design-space">
 <h2>Design space<a class="headerlink" href="#design-space" title="Link to this heading">#</a></h2>
-<p>The slew limit is swept over the range a body gradient system covers, and the
-sampling rate over a range whose receiver cap runs from well below the
-gradient amplitude limit to above it.</p>
+<p>The slew-rate limit and requested ADC sampling rate vary independently. At
+low rates, the receiver-based gradient amplitude limit can be more
+restrictive than the hardware amplitude limit. The requested 600 kHz rate
+exceeds the 500 kHz maximum on the 2 µs ADC raster.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">SLEWS</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">,</span> <span class="mf">150.0</span><span class="p">,</span> <span class="mf">180.0</span><span class="p">,</span> <span class="mf">210.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">RATES</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">100e3</span><span class="p">,</span> <span class="mf">250e3</span><span class="p">,</span> <span class="mf">600e3</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -669,40 +671,28 @@ gradient amplitude limit to above it.</p>
  210     8.12 ms band     3.62 ms band     3.26 ms ampl
 </pre></div>
 </div>
-<p>The three rates behave differently. At the lowest, the receiver’s cap is so
-far below the gradient amplitude limit that the arm reaches it within the
-first turn, and the duration is the same across the whole slew range. At the
-middle rate the amplitude climbs at the slew limit until it meets the receiver’s
-cap, after which raising the limit changes the duration by about a percent.
-At the highest rate the receiver’s cap is above the gradient amplitude limit,
-so the amplitude the arm settles at is the hardware’s, and it is only reached
-at the top of the slew range; below that the arm is still climbing when it
-ends.</p>
-<p>The flat part of the middle curve is not exactly flat, and the reason is that
-an arm at constant amplitude is still turning. Holding <span class="math notranslate nohighlight">\(|G|\)</span> while the
-direction rotates requires slew rate of its own, and the tighter the turn the
-more of it, so the slew limit continues to govern the first turns of an arm
-whose amplitude has already stopped growing.</p>
+<p>A low ADC sampling rate imposes a low gradient amplitude limit, so
+increased slew rate may reduce only the duration of the initial turns of
+the spiral. At higher sampling rates, the hardware amplitude and slew-rate
+limits have a larger effect. Even at constant gradient magnitude, changing
+gradient direction requires nonzero slew; the higher curvature near the
+origin increases that requirement.</p>
 </section>
 <section id="waveform-regimes">
 <h2>Waveform regimes<a class="headerlink" href="#waveform-regimes" title="Link to this heading">#</a></h2>
-<p>One design from each regime, with the ceilings drawn on the axes they bound.</p>
-<img src="../../../_images/sphx_glr_06_spiral_002.png" srcset="../../../_images/sphx_glr_06_spiral_002.png" alt="slew-limited, receiver cap, amplitude cap" class = "sphx-glr-single-img"/><p>In the slew-limited design the amplitude is still climbing when the arm ends.
-In the other two it reaches a ceiling part way out and stays there, and the
-slew falls away from its limit once it does: the remaining traversal is at
-constant speed, and the only turning left is the angular one. The slew rate
-is at its limit early in every one of them, so reaching the slew limit does
-not by itself distinguish the three.</p>
-<p>The ceilings are drawn at the system’s derated limits rather than at the
-numbers passed in. A design whose two in-plane axes play together is solved
-against a per-axis limit reduced by <span class="math notranslate nohighlight">\(\sqrt{2}\)</span>, so that the vector
-magnitude drawn here respects the scalar limit.</p>
+<p>The example plots gradient amplitude and slew magnitude for three
+representative designs, together with the corresponding limits.</p>
+<img src="../../../_images/sphx_glr_06_spiral_002.png" srcset="../../../_images/sphx_glr_06_spiral_002.png" alt="slew-limited, receiver cap, amplitude cap" class = "sphx-glr-single-img"/><p>The amplitude reaches its limiting value only in part of the readout for
+some designs. A high slew rate near the centre is required by the curvature
+of the path, even if a gradient amplitude constraint becomes dominant
+later. The figure compares amplitudes and slew rates with the system limits
+after the package’s design derates and the receiver-based limit.</p>
 </section>
-<section id="interleaves-against-arm-duration">
-<h2>Interleaves against arm duration<a class="headerlink" href="#interleaves-against-arm-duration" title="Link to this heading">#</a></h2>
-<p>Within one regime the pitch is the remaining free parameter: more interleaves
-cover k-space with shorter arms, and the set of them takes correspondingly
-longer to play.</p>
+<section id="interleaf-count-and-readout-duration">
+<h2>Interleaf count and readout duration<a class="headerlink" href="#interleaf-count-and-readout-duration" title="Link to this heading">#</a></h2>
+<p>For complete coverage of the same k-space extent, a higher interleaf count
+permits a wider spiral pitch and shorter readouts. The total duration is
+computed for one repetition per interleaf.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">interleaves</span></a> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">count</span></a> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">48</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><span class="n">arm</span></a> <span class="o">=</span> <span class="n">spiral_arm</span><span class="p">(</span><span class="mf">150.0</span><span class="p">,</span> <span class="mf">250e3</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">interleaves</span></a><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">count</span></a><span class="p">)</span><span class="w">
@@ -715,35 +705,36 @@ longer to play.</p>
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_06_spiral_003.png" srcset="../../../_images/sphx_glr_06_spiral_003.png" alt="06 spiral" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>arms      readout      per arm     full set
-   4     15.46 ms     19.30 ms     0.077 s
-   8      7.78 ms     11.64 ms     0.093 s
-  16      3.95 ms      7.82 ms     0.125 s
-  32      2.05 ms      5.90 ms     0.189 s
-  48      1.44 ms      5.42 ms     0.260 s
+   4     15.46 ms     19.82 ms     0.079 s
+   8      7.78 ms     12.16 ms     0.097 s
+  16      3.95 ms      8.34 ms     0.133 s
+  32      2.05 ms      6.42 ms     0.205 s
+  48      1.44 ms      5.94 ms     0.285 s
 </pre></div>
 </div>
-<p>The arm duration falls almost as the reciprocal of the interleaf count while
-the time for a full set rises less than proportionally, because each
-repetition contains an excitation and a rewind whose duration does not depend
-on the pitch. Off-resonance and <span class="math notranslate nohighlight">\(T_2^*\)</span> act over the readout duration,
-so the interleaf count is the remaining way to shorten it once the slew rate
-no longer does.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated as a request to an agent:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128
-matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation
-of 5 ms followed by SpiralReadout2D with design_interleaves=16.
-Measure the vector amplitude and slew rate of the arm's waveform
-against the derated limits and the receiver cap 1 / (gamma * dwell
-* FOV). Sweep the slew limit from 40 to 210 T/m/s at 100, 250 and
-600 kHz sampling and report which limit binds. Then sweep the
-design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report
-the readout duration and the time of a full set of arms.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.478 seconds)</p>
+<p>Increasing the interleaf count reduces the readout duration, which limits
+the time available for off-resonance phase accrual and <span class="math notranslate nohighlight">\(T_2^*\)</span> decay
+during acquisition. The total duration for all interleaves increases
+because excitation and other non-acquisition intervals are repeated more
+frequently.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Specification</span><span class="w">
+</span><span class="c1"># -------------</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># Design specification for reproducing this example:</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># .. code-block:: text</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1">#    With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128</span><span class="w">
+</span><span class="c1">#    matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation</span><span class="w">
+</span><span class="c1">#    of 5 mm thickness and 3 ms duration followed by SpiralReadout2D with design_interleaves=16.</span><span class="w">
+</span><span class="c1">#    Measure the vector amplitude and slew rate of the arm's waveform</span><span class="w">
+</span><span class="c1">#    against the derated limits and the receiver cap 1 / (gamma * dwell</span><span class="w">
+</span><span class="c1">#    * FOV). Sweep the slew limit from 40 to 210 T/m/s at 100, 250 and</span><span class="w">
+</span><span class="c1">#    600 kHz sampling and report which limit binds. Then sweep the</span><span class="w">
+</span><span class="c1">#    design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report</span><span class="w">
+</span><span class="c1">#    the readout duration and the time of a full set of arms.</span><span class="w">
+</span></pre></div></div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.550 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-06-spiral-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/167e20c7e3d389d0fb20d8e12e79b61a/06_spiral.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">06_spiral.ipynb</span></code></a></p>
@@ -809,8 +800,7 @@ the readout duration and the time of a full set of arms.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arm-design">Arm design</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-space">Design space</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#waveform-regimes">Waveform regimes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interleaves-against-arm-duration">Interleaves against arm duration</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interleaf-count-and-readout-duration">Interleaf count and readout duration</a></li>
 </ul>
   </nav></div>
 

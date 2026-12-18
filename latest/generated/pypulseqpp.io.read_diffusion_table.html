@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,22 +523,24 @@
 <dt class="sig sig-object py" id="pypulseqpp.io.read_diffusion_table">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.io.</span></span><span class="sig-name descname"><span class="pre">read_diffusion_table</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_diffusion.html#read_diffusion_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.io.read_diffusion_table" title="Link to this definition">#</a></dt>
 <dd><p>Read a diffusion table: one b-value and one direction per volume.</p>
-<p>Three layouts are read, told apart by the file:</p>
+<p>The input format is detected from the file or path:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span> <span class="pre">b</span></code> per row (MRtrix’s layout), b in s/mm².</p></li>
-<li><p>An FSL pair, given as the <code class="docutils literal notranslate"><span class="pre">.bvec</span></code> path with the <code class="docutils literal notranslate"><span class="pre">.bval</span></code> beside it.</p></li>
-<li><p>A block direction table: one or more blocks, each a line holding a count
-N followed by N rows <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span></code>. <code class="docutils literal notranslate"><span class="pre">directions</span></code> picks the block of that
-count, and a row’s b-value is <code class="docutils literal notranslate"><span class="pre">b_value</span> <span class="pre">*</span> <span class="pre">(x²</span> <span class="pre">+</span> <span class="pre">y²</span> <span class="pre">+</span> <span class="pre">z²)</span></code>, so that
-shorter vectors make lower shells and a zero row a b = 0 volume.</p></li>
+<li><p>An FSL pair, specified by the <code class="docutils literal notranslate"><span class="pre">.bvec</span></code> path with the corresponding
+<code class="docutils literal notranslate"><span class="pre">.bval</span></code> file in the same directory.</p></li>
+<li><p>A block direction table: one or more blocks with a header specifying
+the row count N, followed by N direction vectors <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span></code>.
+<code class="docutils literal notranslate"><span class="pre">directions</span></code> selects the block by row count. The b-value of a vector
+is <code class="docutils literal notranslate"><span class="pre">b_value</span> <span class="pre">*</span> <span class="pre">(x²</span> <span class="pre">+</span> <span class="pre">y²</span> <span class="pre">+</span> <span class="pre">z²)</span></code>; vectors with smaller norms define lower
+b-value shells and a zero vector defines a b = 0 volume.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">#</span></code> starts a comment, and values are separated by any whitespace.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> – The table file.</p></li>
-<li><p><strong>b_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Largest b-value (s/mm²), which a block direction table’s unit vectors
-reach. Required for that layout and ignored otherwise.</p></li>
+<li><p><strong>b_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – b-value (s/mm²) associated with a unit direction vector. Required for
+block direction tables and ignored for other formats.</p></li>
 <li><p><strong>directions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Count of the block to read from a block direction table; may be
 omitted when the file holds one block.</p></li>
 </ul>
@@ -557,8 +559,8 @@ and z, and zero where <code class="docutils literal notranslate"><span class="pr
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">g</span></code>: those channels turn with the prescription, so the directions are in its
-logical frame.</p>
+<p>Gradient directions are represented in the logical encoding frame,
+before prescription rotation to the physical scanner axes.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

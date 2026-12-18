@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -530,9 +530,9 @@
 <li><p><strong>channel</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – One of <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p></li>
 <li><p><strong>grad_start</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Amplitude at each end, in Hz/m.</p></li>
 <li><p><strong>grad_end</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Amplitude at each end, in Hz/m.</p></li>
-<li><p><strong>area</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The area to enclose, in 1/m.</p></li>
-<li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a><em>, </em><em>default=None</em>) – System limits. The gradients are designed against 99 percent of them,
-so the waveform that comes back is inside them rather than on them.</p></li>
+<li><p><strong>area</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Required signed gradient area (1/m).</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a><em>, </em><em>default=None</em>) – System limits. The gradient design uses 99% of the specified gradient
+amplitude and slew-rate limits.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -544,8 +544,8 @@ so the waveform that comes back is inside them rather than on them.</p></li>
 </p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – When either end amplitude is already over the limit, or when no
-    waveform found encloses the area.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If either endpoint amplitude exceeds its limit or no feasible waveform
+    with the prescribed area is found.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -570,7 +570,7 @@ so the waveform that comes back is inside them rather than on them.</p></li>
 
 <section id="examples-using-make-hexagon-gradient-area">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_hexagon_gradient_area</span></code><a class="headerlink" href="#examples-using-make-hexagon-gradient-area" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="At 7 T the RF wavelength in tissue is comparable to the head, and a single transmit mode leaves a bright centre and dark periphery. A parallel-transmit (pTx) array drives each channel with its own weight (static RF shimming) or its own waveform (dynamic pTx). This Tour shims an illustrative eight-channel array, designs a spokes pulse, and then designs two gradient shapes that the trapezoid of the course cannot: the shortest lobe that starts from a non-zero amplitude, and the wave-CAIPI corkscrew."><img alt="" src="../_images/sphx_glr_13_ptx_and_gradient_tools_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Parallel-transmit (pTx) arrays provide additional degrees of freedom for RF excitation through independent channel weights or waveforms. This Tour compares static RF shimming with circularly polarised transmission using synthetic 7 T coil maps, then designs a dynamic spokes pulse. It also examines a minimum-duration gradient with nonzero endpoint amplitude and a pair of wave-encoding gradients. An illustrative 50 mT/m, 200 T/m/s system uses 2 µs RF and ADC rasters and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_13_ptx_and_gradient_tools_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/13_ptx_and_gradient_tools.html"><span class="doc">Parallel transmit and gradient tools</span></a></p>
   <div class="sphx-glr-thumbnail-title">Parallel transmit and gradient tools</div>
 </div></div></section>

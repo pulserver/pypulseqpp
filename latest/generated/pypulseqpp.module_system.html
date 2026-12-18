@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,19 +522,18 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.module_system">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">module_system</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_opts.html#module_system"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.module_system" title="Link to this definition">#</a></dt>
-<dd><p>Return the limits the sequence modules of <code class="docutils literal notranslate"><span class="pre">role</span></code> are designed under.</p>
+<dd><p>Return the system limits for sequence modules of the specified role.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>opts</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a>) – System limits, with the ceilings <a class="reference internal" href="pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-func docutils literal notranslate"><span class="pre">with_module_caps()</span></code></a> put on them,
-if any.</p></li>
+<li><p><strong>opts</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>Opts</em></a>) – System limits, possibly including <a class="reference internal" href="pypulseqpp.with_module_caps.html#pypulseqpp.with_module_caps" title="pypulseqpp.with_module_caps"><code class="xref py py-func docutils literal notranslate"><span class="pre">with_module_caps()</span></code></a> ceilings.</p></li>
 <li><p><strong>role</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The module’s role: its class name, or the <code class="docutils literal notranslate"><span class="pre">role</span></code> it was constructed
 with.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">opts</span></code> itself where it holds no ceilings for <code class="docutils literal notranslate"><span class="pre">role</span></code>; otherwise a copy capped
-by them (<a class="reference internal" href="pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>), which keeps the ceilings of every role.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">opts</span></code> if no ceiling is defined for <code class="docutils literal notranslate"><span class="pre">role</span></code>; otherwise a copy capped
+by <a class="reference internal" href="pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>, retaining ceilings for every role.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts">Opts</a></p>

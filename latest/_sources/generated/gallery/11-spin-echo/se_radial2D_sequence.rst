@@ -28,6 +28,11 @@ coherence before the next TR. TE controls T2 weighting and TR controls
 longitudinal recovery. Radial spin echo supports motion-robust structural
 imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Design a radial spin echo with Nyquist angular sampling.
@@ -35,7 +40,7 @@ imaging.
 - Read the order in which k-space is sampled.
 - Undersample the angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-27
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -44,15 +49,15 @@ imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-33
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Nyquist angular sampling
 ------------------------
 
-``ceil(pi / 2 * n)`` spokes over half a turn, which sample the outer
-radius at the Nyquist spacing.
+A set of ``ceil(pi / 2 * n)`` uniformly spaced full spokes over a half turn
+provides approximately Nyquist angular sampling at the outer radius.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-41
+.. GENERATED FROM PYTHON SOURCE LINES 38-60
 
 .. code-block:: Python
 
@@ -60,7 +65,21 @@ radius at the Nyquist spacing.
     import pypulseqpp as pp
     from pypulseqpp.sequences import se_radial2D_sequence
 
-    baseline = se_radial2D_sequence(n=192, n_slices=1, te=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = se_radial2D_sequence(system, n=192, n_slices=1, te=None, tr=None, n_dummy=0)
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
 
@@ -72,17 +91,17 @@ radius at the Nyquist spacing.
 
  .. code-block:: none
 
-    1812 blocks, 5.16 s
+    1812 blocks, 4.22 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-44
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-47
+.. GENERATED FROM PYTHON SOURCE LINES 63-66
 
 .. code-block:: Python
 
@@ -101,14 +120,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-52
+.. GENERATED FROM PYTHON SOURCE LINES 67-71
 
 Sampling order
 --------------
 
 Colour encodes spoke acquisition order.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-55
+.. GENERATED FROM PYTHON SOURCE LINES 71-74
 
 .. code-block:: Python
 
@@ -127,7 +146,7 @@ Colour encodes spoke acquisition order.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-61
+.. GENERATED FROM PYTHON SOURCE LINES 75-80
 
 Angular undersampling
 ---------------------
@@ -135,12 +154,14 @@ Angular undersampling
 Retaining one spoke angle in three reduces peripheral angular sampling;
 every acquired spoke still crosses the k-space origin.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-73
+.. GENERATED FROM PYTHON SOURCE LINES 80-94
 
 .. code-block:: Python
 
 
-    alternative = se_radial2D_sequence(n=192, n_slices=1, ry=3, te=None, tr=None, n_dummy=0)
+    alternative = se_radial2D_sequence(
+        system, n=192, n_slices=1, ry=3, te=None, tr=None, n_dummy=0
+    )
 
 
 
@@ -152,13 +173,13 @@ every acquired spoke still crosses the k-space origin.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    Nyquist              1812          5.16           302
-    ry = 3                606          1.73           101
+    Nyquist              1812          4.22           302
+    ry = 3                606          1.41           101
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-76
+.. GENERATED FROM PYTHON SOURCE LINES 95-97
 
 .. code-block:: Python
 
@@ -179,7 +200,7 @@ every acquired spoke still crosses the k-space origin.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.653 seconds)
+   **Total running time of the script:** (0 minutes 1.882 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se_radial2D_sequence.py:

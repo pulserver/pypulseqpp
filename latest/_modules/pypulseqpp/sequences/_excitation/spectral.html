@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -586,11 +586,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SpspExcitation</span><span class="p">(</span><span class="n">RfModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Spectral-spatial excitation of SLR subpulses on an alternating gradient.</span>
 
-<span class="sd">    The spectral bandwidth and time-bandwidth product set the total duration,</span>
-<span class="sd">    and the subpulse count sets the spacing of the spectral repetitions. Under</span>
-<span class="sd">    alternating gradient lobes a slice offset is a phase that follows the</span>
-<span class="sd">    gradient's area, not a frequency offset: move the slice with</span>
-<span class="sd">    :meth:`shift`.</span>
+<span class="sd">    The spectral bandwidth and time-bandwidth product determine the total pulse</span>
+<span class="sd">    duration. The number of subpulses determines the spacing of replicated spectral</span>
+<span class="sd">    bands. Slice displacement on alternating selection-gradient lobes requires phase</span>
+<span class="sd">    modulation proportional to the gradient moment rather than a constant frequency</span>
+<span class="sd">    offset; use :meth:`shift`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -772,7 +772,7 @@
 <div class="viewcode-block" id="SpspExcitation.shift">
 <a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.SpspExcitation.shift.html#pypulseqpp.sequences.SpspExcitation.shift">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shift</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">phase</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Move the selected slice to ``position`` (m) and return the pulse.</span>
+<span class="w">        </span><span class="sd">"""Shift the selected slice to ``position`` (m) by RF phase modulation and return the pulse.</span>
 
 <span class="sd">        The designed waveform is modulated by ``2π position (K(t) - K(t_c))``,</span>
 <span class="sd">        with ``K`` the selection gradient's area since the pulse began and</span>

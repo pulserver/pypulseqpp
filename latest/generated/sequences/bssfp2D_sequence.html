@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,61 +545,64 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.bssfp2D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">bssfp2D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.bssfp2D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>Balanced SSFP 2D Cartesian: one complete train per slice, optionally cardiac-gated.</p>
-<p>Every axis returns to k = 0 between pulse centres and TE is TR/2
-(<a class="reference internal" href="../pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D" title="pypulseqpp.sequences.BssfpReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">BssfpReadout2D</span></code></a>). Excitations alternate between phase pi and 0,
-the ADC following, and the first <code class="docutils literal notranslate"><span class="pre">min(CATALYST_RAMP,</span> <span class="pre">n_dummy)</span></code> of a
-slice ramp the flip angle linearly up to <code class="docutils literal notranslate"><span class="pre">flip_angle_deg</span></code>, a catalyst
-that damps the oscillating transient. <code class="docutils literal notranslate"><span class="pre">ONCE</span></code> marks the slice’s first
-excitation (1), the train (0) and the closing rewind (2), so the whole
-slice is one repetition of the scan. Slices play one after another, since
-a steady state does not survive interleaving.</p>
-<p>Without gating, each slice’s lines are played <code class="docutils literal notranslate"><span class="pre">n_phases</span></code> times in a
-row, the steady state carried from one frame into the next with no
-dummies between them, the frame counted in <code class="docutils literal notranslate"><span class="pre">PHS</span></code>. With gating, the
-phase-encode lines are played <code class="docutils literal notranslate"><span class="pre">views_per_segment</span></code> at a time. Under
-<code class="docutils literal notranslate"><span class="pre">retrospective</span></code> gating each segment is cycled for
-<code class="docutils literal notranslate"><span class="pre">RETROSPECTIVE_WINDOW</span></code> nominal heartbeats, the same number of cycles
-for every segment, so each line spans a whole beat even when it runs
-longer than the nominal one; the interpreter’s ECG log bins the cycles
-into cardiac phases. Under <code class="docutils literal notranslate"><span class="pre">prospective</span></code> gating each slice’s first excitation waits
-for one trigger event on <code class="docutils literal notranslate"><span class="pre">trigger_channel</span></code>, and the slice then runs free
-at the nominal heart rate: every heartbeat plays its segment once per
-cardiac phase, and repetitions that do not acquire fill the rest of it
-and the trigger delay (<code class="xref py py-func docutils literal notranslate"><span class="pre">prospective_starts()</span></code>), so the steady state
-is kept from one heartbeat into the next and a heart rate away from the
-nominal one drifts against the phases. With a <code class="docutils literal notranslate"><span class="pre">trigger_window</span></code>, every
-heartbeat instead waits for a trigger of its own and opens with the
-catalyst ramp and dummies again (<code class="xref py py-func docutils literal notranslate"><span class="pre">triggered_starts()</span></code>), the
-acquisition held within the heartbeat less the window, so a heartbeat
-shorter than the nominal one by up to the window still finds its next
-trigger and the phases stay locked to the trigger at any heart rate; a
-respiratory trigger is used this way, one segment per breath. A slice
-held in one heartbeat is a triggered single shot. Under <code class="docutils literal notranslate"><span class="pre">golden</span></code>
-ordering, a free-running series visits every line of the full grid once
-a frame in the order of <a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">'golden'</span></code>, so any window of
-consecutive readouts is an undersampled frame with no calibration lines,
-for a real-time reconstruction or a binning by a recorded physiological
-signal. Under <code class="docutils literal notranslate"><span class="pre">interleaved</span></code> ordering, the real-time cine of the
-scanner, a free-running series acquires the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code>
-of the lines, frame <code class="docutils literal notranslate"><span class="pre">f</span></code> every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th of them from the <code class="docutils literal notranslate"><span class="pre">f</span> <span class="pre">mod</span> <span class="pre">ry</span></code>-th,
-so <code class="docutils literal notranslate"><span class="pre">ry</span></code> consecutive frames sample each line once and a reconstruction
-unfolds each frame by the coil sensitivities those frames calibrate. A gated slice’s blocks join on the slice axis
-(<code class="docutils literal notranslate"><span class="pre">bridge</span></code>), so the gated train has no rest in it and its timing against
-the heartbeat is the designed one. Without gating, every repetition
-opens from rest and closes to it, so a scanner that prepares a segment
-between blocks at rest plays one repetition per segment and adds the same
-preparation time to every repetition time. With dummies, each such slice
-is two files, its catalyst and dummies and then its frames, each
-repeating one repetition. Acquisitions carry <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, <code class="docutils literal notranslate"><span class="pre">SLC</span></code>, the segment as
-<code class="docutils literal notranslate"><span class="pre">SEG</span></code> and the frame, the cardiac phase or the cycle within the
-heartbeat as <code class="docutils literal notranslate"><span class="pre">PHS</span></code>; calibration lines are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
+<p>All axes have zero net gradient moment between RF pulse centres, and TE =
+TR/2 (<a class="reference internal" href="../pypulseqpp.sequences.BssfpReadout2D.html#pypulseqpp.sequences.BssfpReadout2D" title="pypulseqpp.sequences.BssfpReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">BssfpReadout2D</span></code></a>). Excitation phases alternate between pi and
+zero; ADC phases follow the alternation. In the first <code class="docutils literal notranslate"><span class="pre">min(CATALYST_RAMP,</span>
+<span class="pre">n_dummy)</span></code> repetitions of each slice, the flip angle increases linearly to
+<code class="docutils literal notranslate"><span class="pre">flip_angle_deg</span></code>, reducing oscillatory transient magnetisation. The
+<code class="docutils literal notranslate"><span class="pre">ONCE</span></code> label distinguishes initial excitation (1), the acquisition train
+(0) and final rewinding (2), such that one slice constitutes a structural
+repetition. Slices are acquired sequentially to preserve their steady
+states.</p>
+<p>For ungated acquisition, each slice’s phase-encode lines are acquired
+<code class="docutils literal notranslate"><span class="pre">n_phases</span></code> times consecutively without intervening dummy repetitions, with
+frames labelled <code class="docutils literal notranslate"><span class="pre">PHS</span></code>. For gated acquisition, each segment contains
+<code class="docutils literal notranslate"><span class="pre">views_per_segment</span></code> lines. Retrospective gating cycles each segment for
+<code class="docutils literal notranslate"><span class="pre">RETROSPECTIVE_WINDOW</span></code> nominal heartbeats, giving the same number of
+cycles per segment and coverage of beats longer than nominal. The
+interpreter’s ECG log is used to bin acquisitions into cardiac phases.</p>
+<p>Prospective gating with a zero <code class="docutils literal notranslate"><span class="pre">trigger_window</span></code> uses one trigger on
+<code class="docutils literal notranslate"><span class="pre">trigger_channel</span></code> per slice. The ensuing acquisition is timed at the
+nominal heart rate. Each nominal heartbeat acquires one segment per cardiac
+phase, with non-acquiring repetitions maintaining the steady state during
+the remaining interval and trigger delay (<code class="xref py py-func docutils literal notranslate"><span class="pre">prospective_starts()</span></code>).
+Cardiac phase alignment can drift if the actual heart rate differs from
+nominal.</p>
+<p>With a positive <code class="docutils literal notranslate"><span class="pre">trigger_window</span></code>, each heartbeat uses a separate trigger
+and begins with the catalyst ramp and dummy repetitions
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">triggered_starts()</span></code>). Acquisition is limited to the nominal heartbeat
+duration minus the trigger window. Heartbeats shorter than nominal by up to
+the window can therefore be synchronised to the next trigger. The same
+mechanism supports respiratory triggering, with one segment per breath. If
+all of a slice’s lines are acquired in one heartbeat, the acquisition is a
+triggered single shot.</p>
+<p>Ungated golden ordering acquires the full phase-encoding grid once per frame
+in the <code class="docutils literal notranslate"><span class="pre">'golden'</span></code> order of <a class="reference internal" href="../pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>.
+Consecutive subsets of readouts sample the phase-encoding extent
+without separately sampled calibration lines, for real-time reconstruction
+or binning by a recorded physiological signal. Interleaved ordering
+(real-time cine) acquires the central <code class="docutils literal notranslate"><span class="pre">phase_resolution</span></code> fraction of the
+lines, selecting every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th line starting at offset <code class="docutils literal notranslate"><span class="pre">f</span> <span class="pre">mod</span> <span class="pre">ry</span></code> in
+frame <code class="docutils literal notranslate"><span class="pre">f</span></code>. Consecutive groups of <code class="docutils literal notranslate"><span class="pre">ry</span></code> frames sample each selected line
+once, allowing coil sensitivity calibration from those frames and parallel
+imaging reconstruction of each frame.</p>
+<p>For gated acquisition, gradient events are continuous across consecutive
+repetitions on the slice axis (<code class="docutils literal notranslate"><span class="pre">bridge</span></code>), so no intervening rest period
+changes the designed cardiac timing. Without gating, each repetition begins
+and ends at zero gradient amplitude. An interpreter that prepares segments
+at such boundaries adds its segment preparation time to each repetition.
+With dummy repetitions, each such slice is represented by two files
+(catalyst and dummy repetitions, then imaging frames), each repeating one
+repetition. Acquisitions are labelled <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, <code class="docutils literal notranslate"><span class="pre">SLC</span></code>, <code class="docutils literal notranslate"><span class="pre">SEG</span></code> for segment
+and <code class="docutils literal notranslate"><span class="pre">PHS</span></code> for frame, cardiac phase or cycle within the heartbeat.
+Calibration lines are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
-<li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.3</em>) – Field of view along the readout and the phase encode (m).</p></li>
-<li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.3</em>) – Field of view along the readout and the phase encode (m).</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.3</em>) – Field of view along the readout and phase-encoding axes (m).</p></li>
+<li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.3</em>) – Field of view along the readout and phase-encoding axes (m).</p></li>
 <li><p><strong>n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=192</em>) – Readout matrix size.</p></li>
 <li><p><strong>n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=192</em>) – Phase-encode matrix size.</p></li>
 <li><p><strong>n_slices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of slices, each acquired as its own complete train.</p></li>
@@ -612,8 +615,8 @@ heartbeat as <code class="docutils literal notranslate"><span class="pre">PHS</s
 energy at the same flip angle and lengthens the repetition.</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Time-bandwidth product of the selective pulse; a higher value gives a
 squarer slice profile at more RF energy.</p></li>
-<li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Phase-encode undersampling: one line in every <code class="docutils literal notranslate"><span class="pre">ry</span></code> is acquired,
-the centre line among them.</p></li>
+<li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Phase-encoding acceleration factor. Every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th line is acquired, including
+the centre line.</p></li>
 <li><p><strong>partial_fourier_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode extent acquired, in <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>.</p></li>
 <li><p><strong>n_phases</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=25</em>) – Frames.</p></li>
 <li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Repetitions played without acquiring at the start of each slice, the first
@@ -682,7 +685,7 @@ unused.</p>
 
 <section id="designed-and-drawn">
 <h3>Designed and drawn<a class="headerlink" href="#designed-and-drawn" title="Link to this heading">#</a></h3>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A catalyst that ramps the flip angle over the first dummy repetitions damps the transient oscillation. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging."><img alt="" src="../../_images/sphx_glr_bssfp2D_sequence_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A balanced SSFP acquisition repeats excitation and a balanced Cartesian readout with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient oscillations. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging."><img alt="" src="../../_images/sphx_glr_bssfp2D_sequence_thumb.png" />
 <p><a class="reference internal" href="../gallery/14-bssfp/bssfp2D_sequence.html"><span class="doc">2D balanced SSFP</span></a></p>
   <div class="sphx-glr-thumbnail-title">2D balanced SSFP</div>
 </div></div></section>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Slice excitation &#8212; pypulseqpp documentation</title>
+    <title>RF and gradient design &#8212; pypulseqpp documentation</title>
   
   
   
@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Slice excitation</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
@@ -499,7 +499,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Slice excitation</h1>
+    <h1>RF and gradient design</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -509,27 +509,22 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-2d-gradient-echo">A 2D gradient echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rotation-by-an-rf-field">Rotation by an RF field</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slice-selective-excitation">Slice-selective excitation</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slice-selection">Slice selection</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rephasing">Rephasing</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-a-5-mm-slice">Worked example: a 5 mm slice</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-excitation-of-a-5-mm-slice">Example: excitation of a 5 mm slice</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spinors-and-cayley-klein-parameters">Spinors and Cayley-Klein parameters</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-one-hard-pulse">Worked example: one hard pulse</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shinnar-le-roux-transform">Shinnar-Le Roux transform</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-phase-and-minimum-phase">Linear phase and minimum phase</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finite-rotations-and-slr-design">Finite rotations and SLR design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#shinnarle-roux-transform">Shinnar–Le Roux transform</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adiabatic-pulses">Adiabatic pulses</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multiband-spectral-spatial-and-2d-selective-pulses">Multiband, spectral-spatial and 2D-selective pulses</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-optimal-gradient-from-a-k-space-path">Time-optimal gradient from a k-space path</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multidimensional-selectivity">Multidimensional selectivity</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-optimal-gradients">Time-optimal gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parallel-transmission">Parallel transmission</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-conventions">Package conventions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -541,20 +536,51 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="slice-excitation">
-<h1>Slice excitation<a class="headerlink" href="#slice-excitation" title="Link to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="rf-and-gradient-design">
+<h1>RF and gradient design<a class="headerlink" href="#rf-and-gradient-design" title="Link to this heading">#</a></h1>
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>An RF pulse rotates the magnetisation; under a gradient its spectrum maps to a slice, <span class="math notranslate nohighlight">\(\Delta z = \mathrm{BW}/(\bar\gamma G)\)</span>.</p></li>
-<li><p>The small-tip Fourier relation fails at large flip angles; SLR designs from the exact rotation, adiabatic pulses tolerate <span class="math notranslate nohighlight">\(B_1\)</span> variation.</p></li>
-<li><p>A rephaser cancels the phase accrued after the pulse centre; gradients for arbitrary k-space paths come from the time-optimal solver.</p></li>
+<li><p>Slice selectivity follows from the RF bandwidth and selection gradient; a rephasing gradient compensates the phase accrued during excitation.</p></li>
+<li><p>The small-tip Fourier approximation is useful at low flip angles. Shinnar–Le Roux (SLR) design accounts for finite rotations, and adiabatic pulses reduce sensitivity to transmit-field variations above an amplitude threshold.</p></li>
+<li><p>Arbitrary k-space trajectories can be converted into gradient waveforms subject to amplitude and slew-rate limits.</p></li>
 </ul>
 </div>
-<p>An MR scan starts by tipping the magnetisation of a chosen region away from <span class="math notranslate nohighlight">\(B_0\)</span>. This page derives how the envelope of an RF pulse and the gradient played under it decide which spins are tipped and by how much: the rotation produced by a hard pulse, slice selection and its rephasing, the Shinnar-Le Roux (SLR), adiabatic and multidimensional pulses, and the time-optimal gradient that traces a prescribed k-space path. A <em>hard pulse</em> is a rectangular RF pulse short enough that off-resonance acts as a small perturbation; a <em>selective</em> pulse is played under a gradient so that its profile maps to position.</p>
-<section id="a-2d-gradient-echo">
-<h2>A 2D gradient echo<a class="headerlink" href="#a-2d-gradient-echo" title="Link to this heading">#</a></h2>
-<p>The numbers on these pages are those of the RF-spoiled 2D gradient echo of <a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html"><span class="doc">lesson 1 of the Course</span></a>. One repetition excites a 5 mm slice with a 12° pulse, encodes one line of k-space with a phase-encoding gradient, reads it out under a readout gradient, and waits for the rest of a 20 ms repetition time; 128 repetitions fill a 128 × 128 image of a 220 mm field of view. It is not an ideal scan: it runs on a gradient system limited to 32 mT/m and 130 T/m/s, and its short repetition time leaves magnetisation behind from one repetition to the next.</p>
+<p>An RF pulse rotates the magnetisation in the rotating frame. Spatially selective excitation combines this rotation with a gradient, which makes the local resonance frequency depend on position. For a prescribed spatial or spectral profile, RF design determines the waveform that produces the required rotation; gradient design determines the field variation in space and time.</p>
+<section id="rotation-by-an-rf-field">
+<h2>Rotation by an RF field<a class="headerlink" href="#rotation-by-an-rf-field" title="Link to this heading">#</a></h2>
+<p>Neglecting relaxation during the pulse, the motion of the magnetisation is a rotation about the effective field:</p>
+<div class="math notranslate nohighlight">
+\[\frac{d\mathbf{M}}{dt} = 2\pi\,\mathbf{b}_{\mathrm{eff}}(t)\times\mathbf{M},
+\qquad
+\mathbf{b}_{\mathrm{eff}} = \bigl(\operatorname{Re} b_1,\ \operatorname{Im} b_1,\ b_z\bigr).\]</div>
+<p>The complex RF envelope <span class="math notranslate nohighlight">\(b_1(t)\)</span> and the longitudinal field <span class="math notranslate nohighlight">\(b_z(t)\)</span> are expressed in Hz. In the presence of a physical gradient <span class="math notranslate nohighlight">\(G\)</span> (T/m), <span class="math notranslate nohighlight">\(b_z=\Delta f+\bar\gamma G z\)</span>, where <span class="math notranslate nohighlight">\(\Delta f\)</span> denotes off-resonance (Hz), <span class="math notranslate nohighlight">\(z\)</span> is position (m) and <span class="math notranslate nohighlight">\(\bar\gamma=\gamma/(2\pi)=42.576\)</span> MHz/T is the proton gyromagnetic ratio in Hz/T. The time <span class="math notranslate nohighlight">\(t\)</span> is in seconds.</p>
+<p>For an on-resonance pulse of constant phase, the flip angle is</p>
+<div class="math notranslate nohighlight">
+\[\theta = 2\pi\int_0^T |b_1(t)|\,dt ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\theta\)</span> is in radians and <span class="math notranslate nohighlight">\(T\)</span> is the pulse duration in seconds. A rectangular pulse (hard pulse) of amplitude 250 Hz and duration 1 ms therefore rotates the magnetisation by 90°. In the right-handed rotation convention used by <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code>, a real positive <span class="math notranslate nohighlight">\(b_1\)</span> rotates <span class="math notranslate nohighlight">\(+z\)</span> towards <span class="math notranslate nohighlight">\(-y\)</span>, and a positive <span class="math notranslate nohighlight">\(b_z\)</span> rotates <span class="math notranslate nohighlight">\(+x\)</span> towards <span class="math notranslate nohighlight">\(+y\)</span>. A hard pulse does not provide spatial selectivity in the absence of a gradient. Off-resonance tilts its rotation axis and changes the resulting magnetisation.</p>
+</section>
+<section id="slice-selection">
+<h2>Slice selection<a class="headerlink" href="#slice-selection" title="Link to this heading">#</a></h2>
+<p>A constant gradient along <span class="math notranslate nohighlight">\(z\)</span> maps position to resonance frequency, <span class="math notranslate nohighlight">\(\Delta f(z)=\bar\gamma Gz\)</span>. In the small-tip approximation, <span class="math notranslate nohighlight">\(M_z\approx M_0\)</span>, the equilibrium magnetisation, and the rotation equation becomes linear in <span class="math notranslate nohighlight">\(b_1\)</span>. With <span class="math notranslate nohighlight">\(M_{xy}=M_x+iM_y\)</span> and initially longitudinal magnetisation,</p>
+<div class="math notranslate nohighlight">
+\[M_{xy}(z,T)\approx -i\,2\pi M_0 \int_0^T b_1(t)\,e^{\,i\gamma Gz(T-t)}\,dt .\]</div>
+<p>This is a Fourier relation between the RF envelope and the spatial profile. Here <span class="math notranslate nohighlight">\(\gamma=2\pi\bar\gamma\)</span> (rad/s/T), <span class="math notranslate nohighlight">\(G\)</span> is in T/m and <span class="math notranslate nohighlight">\(z\)</span> is in metres. The phase factor accounts for the time between excitation at <span class="math notranslate nohighlight">\(t\)</span> and the end of the pulse. An ideal sinc envelope produces a rectangular profile; truncation and apodization modify the passband and transition. For a pulse of bandwidth <span class="math notranslate nohighlight">\(\mathrm{BW}\)</span> (Hz) and time-bandwidth product <span class="math notranslate nohighlight">\(\mathrm{TBW}=T\,\mathrm{BW}\)</span>, the slice thickness <span class="math notranslate nohighlight">\(\Delta z\)</span> (m) determines the selection gradient:</p>
+<div class="math notranslate nohighlight">
+\[\Delta z = \frac{\mathrm{BW}}{\bar\gamma G},
+\qquad
+G = \frac{\mathrm{TBW}}{T\,\bar\gamma\,\Delta z}.\]</div>
+<p>Increasing the time-bandwidth product at fixed duration narrows the relative transition width but increases the bandwidth and therefore the required gradient at fixed slice thickness.</p>
+<section id="rephasing">
+<h3>Rephasing<a class="headerlink" href="#rephasing" title="Link to this heading">#</a></h3>
+<p>Spins excited at different positions acquire different phases during the selection gradient. For a symmetric small-tip pulse the effective excitation occurs at its centre. A gradient lobe of opposite sign compensates the gradient area between that centre and the end of the selection gradient:</p>
+<div class="math notranslate nohighlight">
+\[A_{\mathrm{reph}} = -\bigl[A_{\mathrm{flat}}(1-c)+A_{\mathrm{fall}}\bigr].\]</div>
+<p>The flat-top area is <span class="math notranslate nohighlight">\(A_{\mathrm{flat}}=\bar\gamma GT\)</span>, the falling-ramp area is <span class="math notranslate nohighlight">\(A_{\mathrm{fall}}\)</span>, and <span class="math notranslate nohighlight">\(c\)</span> is the effective RF centre as a fraction of the pulse duration (<code class="docutils literal notranslate"><span class="pre">center_pos</span></code>). The areas are in 1/m; <span class="math notranslate nohighlight">\(c=1/2\)</span> for a symmetric pulse.</p>
+</section>
+<section id="example-excitation-of-a-5-mm-slice">
+<h3>Example: excitation of a 5 mm slice<a class="headerlink" href="#example-excitation-of-a-5-mm-slice" title="Link to this heading">#</a></h3>
+<p>Consider a 12° sinc excitation with a duration of 2 ms and <span class="math notranslate nohighlight">\(\mathrm{TBW}=4\)</span>, prescribed on a system with a gradient limit of 32 mT/m and a slew-rate limit of 130 T/m/s. Its bandwidth is 2000 Hz, giving a selection gradient of 9.39 mT/m (400 000 Hz/m) for a 5 mm slice. The returned event accounts for the system’s hardware timing and gradient limits.</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">(</span>
@@ -565,76 +591,6 @@
 <span class="go">1362432 Hz/m, 5.53e+09 Hz/m/s</span>
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>Pulseq states a gradient as the frequency offset it adds per metre, so 32 mT/m is <span class="math notranslate nohighlight">\(32\times10^{-3}\cdot42.576\times10^{6}=1\,362\,432\)</span> Hz/m.</p></li>
-<li><p>The dead and ringdown times are the intervals the RF and ADC hardware need around each event; every design below respects them.</p></li>
-</ul>
-<p>This page designs the excitation: which spins the pulse tips, and by how much.</p>
-</section>
-<section id="rotation-by-an-rf-field">
-<h2>Rotation by an RF field<a class="headerlink" href="#rotation-by-an-rf-field" title="Link to this heading">#</a></h2>
-<p>On the rotating frame, magnetisation <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> precesses about the effective field, a vector of three components in Hz: the RF field in the transverse plane and the off-resonance along <span class="math notranslate nohighlight">\(z\)</span>. Relaxation during a pulse of a few milliseconds is neglected, since the duration is small against <span class="math notranslate nohighlight">\(T_1\)</span> and, for most tissues, against <span class="math notranslate nohighlight">\(T_2\)</span>. The Bloch equation is then a rotation:</p>
-<div class="math notranslate nohighlight">
-\[\frac{d\mathbf{M}}{dt} = 2\pi\,\mathbf{b}_{\mathrm{eff}}(t)\times\mathbf{M},
-\qquad
-\mathbf{b}_{\mathrm{eff}} = \bigl(\operatorname{Re} b_1,\ \operatorname{Im} b_1,\ b_z\bigr).\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\mathbf{M}\)</span> is the magnetisation, in units of the equilibrium magnetisation <span class="math notranslate nohighlight">\(M_0\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(b_1(t)\)</span> is the complex RF envelope, in Hz; <span class="math notranslate nohighlight">\(\operatorname{Re}\)</span> and <span class="math notranslate nohighlight">\(\operatorname{Im}\)</span> are its components along <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(b_z\)</span> is the field along <span class="math notranslate nohighlight">\(z\)</span>, in Hz: the off-resonance <span class="math notranslate nohighlight">\(\Delta f\)</span> plus, under a gradient <span class="math notranslate nohighlight">\(G\)</span>, the term <span class="math notranslate nohighlight">\((\gamma/2\pi)\,G z\)</span> at position <span class="math notranslate nohighlight">\(z\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\gamma/2\pi = 42.576\)</span> MHz/T is the proton gyromagnetic ratio over <span class="math notranslate nohighlight">\(2\pi\)</span>, so <span class="math notranslate nohighlight">\(\gamma = 2\pi\times 42.576\times10^{6}\)</span> rad/s/T.</p></li>
-<li><p><span class="math notranslate nohighlight">\(t\)</span> is time, in s.</p></li>
-</ul>
-<p>The sense is right-handed about the effective field, so <span class="math notranslate nohighlight">\(b_1 = 250\)</span> Hz along <span class="math notranslate nohighlight">\(x\)</span> turns <span class="math notranslate nohighlight">\(+z\)</span> towards <span class="math notranslate nohighlight">\(-y\)</span>. A pulse of constant <span class="math notranslate nohighlight">\(b_1\)</span> and duration <span class="math notranslate nohighlight">\(T\)</span> on resonance rotates <span class="math notranslate nohighlight">\(\mathbf{M}\)</span> by the flip angle</p>
-<div class="math notranslate nohighlight">
-\[\theta = 2\pi \int_0^T |b_1(t)|\,dt ,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\theta\)</span> is the flip angle, in rad.</p></li>
-<li><p><span class="math notranslate nohighlight">\(|b_1|\)</span> is the envelope magnitude, in Hz, and <span class="math notranslate nohighlight">\(T\)</span> the pulse duration, in s.</p></li>
-</ul>
-<p>so 250 Hz held for 1 ms is a 90° flip (<span class="math notranslate nohighlight">\(2\pi\cdot250\cdot10^{-3}=\pi/2\)</span>). With off-resonance <span class="math notranslate nohighlight">\(\Delta f\)</span> the axis tilts towards <span class="math notranslate nohighlight">\(z\)</span> and the angle grows to <span class="math notranslate nohighlight">\(\varphi = 2\pi T\sqrt{b_1^2+\Delta f^2}\)</span>.</p>
-<p>A hard pulse rotates every spin inside the transmit coil by nearly the same angle. It has no spatial selectivity, and a 2D gradient echo needs a 5 mm slice.</p>
-</section>
-<section id="slice-selective-excitation">
-<h2>Slice-selective excitation<a class="headerlink" href="#slice-selective-excitation" title="Link to this heading">#</a></h2>
-<p>Under a gradient <span class="math notranslate nohighlight">\(G\)</span> along <span class="math notranslate nohighlight">\(z\)</span>, a spin at position <span class="math notranslate nohighlight">\(z\)</span> is off resonance by <span class="math notranslate nohighlight">\(\Delta f(z)=(\gamma/2\pi)\,G z\)</span>, so a pulse that excites a band of frequencies excites a slab, the slice. For small flip angles the Bloch equation is linear in <span class="math notranslate nohighlight">\(b_1\)</span>, and with <span class="math notranslate nohighlight">\(G\)</span> constant the transverse magnetisation after the pulse is a Fourier transform of the envelope:</p>
-<div class="math notranslate nohighlight">
-\[M_{xy}(z) \approx i\,2\pi M_0 \int_0^T b_1(t)\,e^{\,i\gamma G z (t - T)}\,dt .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(M_0\)</span> is the equilibrium magnetisation.</p></li>
-<li><p><span class="math notranslate nohighlight">\(b_1(t)\)</span> is the RF envelope, in Hz, and <span class="math notranslate nohighlight">\(T\)</span> the pulse duration, in s.</p></li>
-<li><p><span class="math notranslate nohighlight">\(G\)</span> is the selection gradient, in T/m, and <span class="math notranslate nohighlight">\(z\)</span> the position along it, in m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\gamma\)</span> is in rad/s/T, so the exponent is the phase, in rad, accrued from time <span class="math notranslate nohighlight">\(t\)</span> to the end of the pulse.</p></li>
-</ul>
-<p>A sinc envelope has a rectangular spectrum and therefore a rectangular profile. The <em>time-bandwidth product</em> <span class="math notranslate nohighlight">\(\mathrm{TBW}=T\cdot\mathrm{BW}\)</span> measures the sharpness of the profile: for a given duration it fixes the bandwidth, and a larger product gives a narrower transition relative to the slab. The slice thickness and the selection gradient follow from the bandwidth:</p>
-<div class="math notranslate nohighlight">
-\[\Delta z = \frac{\mathrm{BW}}{(\gamma/2\pi)\,G},
-\qquad
-G = \frac{\mathrm{TBW}}{T\,(\gamma/2\pi)\,\Delta z}.\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\Delta z\)</span> is the slice thickness, in m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\mathrm{BW}\)</span> is the pulse bandwidth, in Hz, and <span class="math notranslate nohighlight">\(\mathrm{TBW}\)</span> the dimensionless time-bandwidth product.</p></li>
-<li><p><span class="math notranslate nohighlight">\(G\)</span> is the selection gradient amplitude, in T/m.</p></li>
-</ul>
-<section id="rephasing">
-<h3>Rephasing<a class="headerlink" href="#rephasing" title="Link to this heading">#</a></h3>
-<p>While <span class="math notranslate nohighlight">\(b_1\)</span> acts, spins at different <span class="math notranslate nohighlight">\(z\)</span> accrue different phases. For a small flip angle, the transverse magnetisation of a symmetric pulse is dephased as if it had been excited at the pulse centre, so a gradient lobe of opposite sign, whose area cancels the phase accrued from the centre to the end of the selection gradient, rephases the slice:</p>
-<div class="math notranslate nohighlight">
-\[A_{\mathrm{reph}} = -\bigl(A_{\mathrm{flat}}\,(1-c) + A_{\mathrm{fall}}\bigr).\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(A_{\mathrm{reph}}\)</span> is the rephaser area, in 1/m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(A_{\mathrm{flat}} = (\gamma/2\pi)\,G\,T\)</span> is the area of the flat top, in 1/m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(c\in[0,1]\)</span> is the effective centre as a fraction of the pulse duration (<code class="docutils literal notranslate"><span class="pre">center_pos</span></code>), so <span class="math notranslate nohighlight">\(c=\tfrac12\)</span> for a symmetric pulse.</p></li>
-<li><p><span class="math notranslate nohighlight">\(A_{\mathrm{fall}}\)</span> is the area of the falling ramp of the selection gradient, in 1/m.</p></li>
-</ul>
-</section>
-<section id="worked-example-a-5-mm-slice">
-<h3>Worked example: a 5 mm slice<a class="headerlink" href="#worked-example-a-5-mm-slice" title="Link to this heading">#</a></h3>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">,</span> <span class="n">gz_reph</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">flip_angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">slice_thickness</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="n">apodization</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">time_bw_product</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">rf_dead_time</span><span class="p">,</span>
@@ -646,173 +602,112 @@ G = \frac{\mathrm{TBW}}{T\,(\gamma/2\pi)\,\Delta z}.\]</div>
 <span class="go">rephaser -416 1/m at -30.5 mT/m</span>
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>The selection gradient follows from the bandwidth and the slice thickness, as the equation above states.</p></li>
-<li><p>The rephaser cancels half the flat top plus the falling ramp.</p></li>
-<li><p>It is played as fast as the limits allow, and its amplitude, 30.5 mT/m, is close to the 32 mT/m limit; <a class="reference internal" href="safety-checks.html"><span class="doc">Safety checks</span></a> returns to it.</p></li>
-</ul>
-<p>The sinc pulse has <span class="math notranslate nohighlight">\(\mathrm{TBW}=4\)</span> and <span class="math notranslate nohighlight">\(T=2\)</span> ms, so <span class="math notranslate nohighlight">\(\mathrm{BW}=4/2\ \mathrm{ms}=2000\)</span> Hz. A 5 mm slice needs <span class="math notranslate nohighlight">\(G=2000/(42.576\times10^6\cdot0.005)=9.39\)</span> mT/m, which is 400 000 Hz/m. <code class="docutils literal notranslate"><span class="pre">make_sinc_pulse(...,</span> <span class="pre">return_gz=True)</span></code> returns exactly this gradient with 80 µs ramps, so the flat top has area <span class="math notranslate nohighlight">\(A_{\mathrm{flat}}=400\,000\cdot2\times10^{-3}=800\)</span> 1/m and each ramp <span class="math notranslate nohighlight">\(\tfrac12\cdot80\ \mu\mathrm{s}\cdot400\,000=16\)</span> 1/m. The rephaser is <span class="math notranslate nohighlight">\(-(400+16)=-416\)</span> 1/m, the area of the returned rephasing lobe. Played in 240 µs of ramps and 80 µs of flat top, it reaches 30.5 mT/m, close to the 32 mT/m limit; <a class="reference internal" href="safety-checks.html"><span class="doc">Safety checks</span></a> returns to this lobe.</p>
-<p>The relation is small-tip. A 3 ms SLR pulse with the same flat-top area of 800 1/m shows where it fails: at 10 degrees, <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code> gives a phase slope of 400.3 cycles/m, half the flat-top area; at 90 degrees, the slope is 425.7 cycles/m: the rotation is not linear in <span class="math notranslate nohighlight">\(b_1\)</span>, the phase of the profile is not linear in time, and a residual of about 0.09 cycle across the 5 mm slice remains after the rephaser (figure, right). The profile magnitude is flat over the 5 mm with the transition bands outside it; with <code class="docutils literal notranslate"><span class="pre">cancel_alpha_phase=True</span></code> the slope of the 90 degree pulse becomes 397.0 cycles/m and the effective centre moves to 1.58 ms.</p>
+<p>The flat-top area is <span class="math notranslate nohighlight">\(400\,000\times 2\times10^{-3}=800\)</span> 1/m. Each 80 µs ramp contributes 16 1/m, so the rephaser requires <span class="math notranslate nohighlight">\(-(400+16)=-416\)</span> 1/m. The rephasing lobe reaches 30.5 mT/m.</p>
+<p>At large flip angles the small-tip assumption fails and the phase across the passband need not be linear. The figure compares Bloch simulations of 3 ms SLR excitations with nominal flip angles of 10° and 90°. The small-tip rephaser produces a nearly flat phase for the 10° excitation; the 90° excitation retains residual phase variation and curvature. The phase profile is an additional design criterion for a finite-tip excitation.</p>
 <figure class="align-default" id="id1">
 <img alt="../_images/slice_profile_and_phase.png" src="../_images/slice_profile_and_phase.png" />
 <figcaption>
 <p><span class="caption-text">Left: <span class="math notranslate nohighlight">\(|M_{xy}|\)</span> of a 90 degree excitation of <span class="math notranslate nohighlight">\(\mathrm{TBW}=4\)</span> and 3 ms under 6.26 mT/m, from <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code>; the lines mark <span class="math notranslate nohighlight">\(\pm2.5\)</span> mm. Right: the phase across the central part of the slice before (dashed) and after (solid) the rephasing lobe. The 10 degree pulse is rephased to a flat phase; the 90 degree pulse keeps a residual curvature.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The Fourier relation between envelope and profile holds only while the flip angle is small. Beyond it the rotation is not linear in <span class="math notranslate nohighlight">\(b_1\)</span>, and a design for a 90° or 180° pulse needs a description of the rotation itself.</p>
 </section>
 </section>
-<section id="spinors-and-cayley-klein-parameters">
-<h2>Spinors and Cayley-Klein parameters<a class="headerlink" href="#spinors-and-cayley-klein-parameters" title="Link to this heading">#</a></h2>
-<p>A rotation of the magnetisation vector is described by a <span class="math notranslate nohighlight">\(2\times2\)</span> unitary matrix of unit determinant, a <em>spinor</em> (an element of SU(2)). A rotation by <span class="math notranslate nohighlight">\(\varphi\)</span> about the unit axis <span class="math notranslate nohighlight">\(\mathbf{n}=(n_x,n_y,n_z)\)</span> has the matrix with entries</p>
+<section id="finite-rotations-and-slr-design">
+<h2>Finite rotations and SLR design<a class="headerlink" href="#finite-rotations-and-slr-design" title="Link to this heading">#</a></h2>
+<p>A three-dimensional rotation can be represented using the Cayley–Klein parameters <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\beta\)</span> of a spinor. For a rotation of angle <span class="math notranslate nohighlight">\(\varphi\)</span> about a unit vector <span class="math notranslate nohighlight">\(\mathbf n=(n_x,n_y,n_z)\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[\alpha = \cos\tfrac{\varphi}{2} - i\,n_z\sin\tfrac{\varphi}{2},
+\[\alpha=\cos\tfrac{\varphi}{2}-i n_z\sin\tfrac{\varphi}{2},
 \qquad
-\beta = -i\,(n_x + i\,n_y)\sin\tfrac{\varphi}{2},
-\qquad |\alpha|^2+|\beta|^2 = 1 ,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\alpha,\beta\)</span> are the Cayley-Klein parameters, dimensionless and complex.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\varphi\)</span> is the rotation angle, in rad, and <span class="math notranslate nohighlight">\(n_x,n_y,n_z\)</span> are the components of the rotation axis.</p></li>
-</ul>
-<p>For magnetisation starting on <span class="math notranslate nohighlight">\(+z\)</span>, the result is read from the parameters:</p>
+\beta=-i(n_x+i n_y)\sin\tfrac{\varphi}{2},
+\qquad |\alpha|^2+|\beta|^2=1.\]</div>
+<p>These dimensionless complex parameters specify the action of the rotation. For initially longitudinal magnetisation,</p>
 <div class="math notranslate nohighlight">
-\[M_{xy} = M_x + iM_y = 2\,\alpha^{*}\beta\,M_0,
+\[M_{xy}=2\alpha^*\beta M_0,
 \qquad
-M_z = M_0\bigl(1-2|\beta|^2\bigr).\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(M_{xy}\)</span> is the transverse magnetisation, and <span class="math notranslate nohighlight">\(M_z\)</span> the longitudinal one, both in the units of <span class="math notranslate nohighlight">\(M_0\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\alpha^{*}\)</span> is the complex conjugate of <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></li>
-</ul>
-<p>A refocusing (spin-echo) pulse acts on transverse magnetisation through <span class="math notranslate nohighlight">\(\beta^2\)</span>, with a profile of magnitude <span class="math notranslate nohighlight">\(|\beta|^2\)</span>; an inversion leaves <span class="math notranslate nohighlight">\(M_z=1-2|\beta|^2\)</span> from the same expression.</p>
-<section id="worked-example-one-hard-pulse">
-<h3>Worked example: one hard pulse<a class="headerlink" href="#worked-example-one-hard-pulse" title="Link to this heading">#</a></h3>
-<p>Take <span class="math notranslate nohighlight">\(b_1=250\)</span> Hz for <span class="math notranslate nohighlight">\(T=1\)</span> ms and an off-resonance <span class="math notranslate nohighlight">\(\Delta f=250\)</span> Hz. The effective field has length <span class="math notranslate nohighlight">\(\sqrt{250^2+250^2}=353.55\)</span> Hz, so <span class="math notranslate nohighlight">\(\varphi = 2\pi(0.35355)=2.2214\)</span> rad (127.28 degrees), with <span class="math notranslate nohighlight">\(\mathbf{n}=(1,0,1)/\sqrt2\)</span>. Then <span class="math notranslate nohighlight">\(\cos\varphi=-0.6057\)</span>, <span class="math notranslate nohighlight">\(\sin\varphi=0.7957\)</span>, and</p>
-<div class="math notranslate nohighlight">
-\[\alpha = 0.4440 - 0.6336\,i,\qquad \beta = -0.6336\,i ,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\alpha,\beta\)</span> are the Cayley-Klein parameters of this pulse, dimensionless.</p></li>
-</ul>
-<p>so <span class="math notranslate nohighlight">\(M_{xy} = 2\alpha^{*}\beta = 0.8028 - 0.5626\,i\)</span> and <span class="math notranslate nohighlight">\(M_z = 1-2(0.4014) = 0.1972\)</span>. Rodrigues’ rotation formula gives the same vector directly: <span class="math notranslate nohighlight">\(M_x=\tfrac12(1-\cos\varphi)=0.8028\)</span>, <span class="math notranslate nohighlight">\(M_y=-\sin\varphi/\sqrt2=-0.5626\)</span>, <span class="math notranslate nohighlight">\(M_z=\tfrac12(1+\cos\varphi)=0.1972\)</span>. <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code> on a 250 Hz, 100-step, 1 ms pulse with a constant 250 Hz field returns <span class="math notranslate nohighlight">\((0.80285,\,-0.56264,\,0.19715)\)</span>, and on resonance exactly <span class="math notranslate nohighlight">\((0,-1,0)\)</span>. The figure shows the agreement for every offset.</p>
+M_z=M_0(1-2|\beta|^2).\]</div>
+<p>For refocusing of initially transverse magnetisation, the refocused component is proportional to <span class="math notranslate nohighlight">\(\beta^2\)</span>, with magnitude <span class="math notranslate nohighlight">\(|\beta|^2\)</span>. The same parameters describe excitation, refocusing and inversion.</p>
+<p>For example, the 250 Hz hard pulse of duration 1 ms at 250 Hz off-resonance has <span class="math notranslate nohighlight">\(\varphi=2\pi T\sqrt{250^2+250^2}=2.2214\)</span> rad and <span class="math notranslate nohighlight">\(\mathbf n=(1,0,1)/\sqrt2\)</span>. Substitution gives <span class="math notranslate nohighlight">\(\alpha=0.4440-0.6336i\)</span>, <span class="math notranslate nohighlight">\(\beta=-0.6336i\)</span> and <span class="math notranslate nohighlight">\((M_x,M_y,M_z)/M_0=(0.80285,-0.56264,0.19715)\)</span>, in agreement with Bloch simulation.</p>
 <figure class="align-default" id="id2">
 <img alt="../_images/hard_pulse_rotation_against_offset.png" src="../_images/hard_pulse_rotation_against_offset.png" />
 <figcaption>
 <p><span class="caption-text">The three components of the magnetisation after one hard pulse of 250 Hz and 1 ms, from the closed-form rotation (lines) and from <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code> (markers). On resonance the flip is 90 degrees and <span class="math notranslate nohighlight">\(M_y=-1\)</span>; away from it the axis tilts, the flip is incomplete and <span class="math notranslate nohighlight">\(M_z\)</span> does not reach zero.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The spinor composes rotations exactly, but it does not say which envelope produces a prescribed profile. That inverse problem is solved by the SLR transform.</p>
-</section>
-</section>
-<section id="shinnar-le-roux-transform">
-<h2>Shinnar-Le Roux transform<a class="headerlink" href="#shinnar-le-roux-transform" title="Link to this heading">#</a></h2>
-<p>The small-tip relation fails at large flip angles. A pulse of <span class="math notranslate nohighlight">\(N\)</span> hard-pulse steps of duration <span class="math notranslate nohighlight">\(\Delta t\)</span> is a product of <span class="math notranslate nohighlight">\(N\)</span> rotations of the kind above. Their product is a spinor whose parameters are polynomials <span class="math notranslate nohighlight">\(A(z)\)</span> and <span class="math notranslate nohighlight">\(B(z)\)</span> in <span class="math notranslate nohighlight">\(z=e^{-i2\pi f\Delta t}\)</span>, with <span class="math notranslate nohighlight">\(f\)</span> the frequency offset, in Hz; their values on the unit circle are <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\beta\)</span> at each offset. The SLR transform maps the <span class="math notranslate nohighlight">\(N\)</span> complex RF samples one to one onto the <span class="math notranslate nohighlight">\(N\)</span> coefficients of <span class="math notranslate nohighlight">\(B\)</span>, with <span class="math notranslate nohighlight">\(A\)</span> the minimum-phase polynomial fixed by</p>
+<section id="shinnarle-roux-transform">
+<h3>Shinnar–Le Roux transform<a class="headerlink" href="#shinnarle-roux-transform" title="Link to this heading">#</a></h3>
+<p>The Shinnar–Le Roux (SLR) transform represents a discretized RF pulse as a sequence of rotations. Their composition has Cayley–Klein parameters described by polynomials <span class="math notranslate nohighlight">\(A(z)\)</span> and <span class="math notranslate nohighlight">\(B(z)\)</span>, where <span class="math notranslate nohighlight">\(z=\exp(-i2\pi f\Delta t)\)</span>, <span class="math notranslate nohighlight">\(f\)</span> is off-resonance in Hz and <span class="math notranslate nohighlight">\(\Delta t\)</span> is the sample interval in seconds. For points on the unit circle,</p>
 <div class="math notranslate nohighlight">
-\[|A(z)|^2 = 1 - |B(z)|^2 .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(A(z)\)</span> and <span class="math notranslate nohighlight">\(B(z)\)</span> are the polynomials of the Cayley-Klein parameters, dimensionless.</p></li>
-<li><p><span class="math notranslate nohighlight">\(z\)</span> is the complex variable on the unit circle that encodes the frequency offset; it is not the position along the gradient.</p></li>
-</ul>
-<p>Pulse design is then filter design. <span class="math notranslate nohighlight">\(|B|\)</span> is specified as a finite impulse response filter with a passband (the slice), a stopband, a transition and ripples <span class="math notranslate nohighlight">\(\delta_1\)</span> and <span class="math notranslate nohighlight">\(\delta_2\)</span>, and the inverse transform returns the RF samples whose hard-pulse rotation has that profile at any flip angle. The ripples are converted per pulse type before the filter is designed, because the magnetisation depends on <span class="math notranslate nohighlight">\(\beta\)</span> differently for each pulse use. <code class="docutils literal notranslate"><span class="pre">make_slr_pulse</span></code> takes <code class="docutils literal notranslate"><span class="pre">time_bw_product</span></code>, <code class="docutils literal notranslate"><span class="pre">passband_ripple</span></code>, <code class="docutils literal notranslate"><span class="pre">stopband_ripple</span></code>, a <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> (<code class="docutils literal notranslate"><span class="pre">st</span></code> small-tip, <code class="docutils literal notranslate"><span class="pre">ex</span></code> excitation, <code class="docutils literal notranslate"><span class="pre">se</span></code> spin echo, <code class="docutils literal notranslate"><span class="pre">inv</span></code> inversion, <code class="docutils literal notranslate"><span class="pre">sat</span></code> saturation) and a <code class="docutils literal notranslate"><span class="pre">filter_type</span></code> (<code class="docutils literal notranslate"><span class="pre">ls</span></code> least squares, <code class="docutils literal notranslate"><span class="pre">pm</span></code> Parks-McClellan, <code class="docutils literal notranslate"><span class="pre">ms</span></code> windowed sinc, <code class="docutils literal notranslate"><span class="pre">min</span></code> minimum phase, <code class="docutils literal notranslate"><span class="pre">max</span></code> maximum phase).</p>
-<section id="linear-phase-and-minimum-phase">
-<h3>Linear phase and minimum phase<a class="headerlink" href="#linear-phase-and-minimum-phase" title="Link to this heading">#</a></h3>
-<p>A symmetric filter gives a <em>linear-phase</em> pulse, symmetric in time with its energy at the centre, which is where the echo time is measured from. A <em>minimum-phase</em> filter has all its roots inside the unit circle and puts the energy at the end of the pulse. The effective centre moves to the end (<code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>), the rephasing lobe shortens and the echo time can be shorter for the same slice; the profile phase is not linear in position. <code class="docutils literal notranslate"><span class="pre">max</span></code> is the time reverse of <code class="docutils literal notranslate"><span class="pre">min</span></code>.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">root_flip=True</span></code> roots of <span class="math notranslate nohighlight">\(B\)</span> are flipped between inside and outside the unit circle to lower the peak <span class="math notranslate nohighlight">\(|b_1|\)</span> for the same <span class="math notranslate nohighlight">\(|B|\)</span>, by a search over <span class="math notranslate nohighlight">\(2^n\)</span> patterns of <span class="math notranslate nohighlight">\(n\)</span> passband roots; the profile phase is then not linear either.</p>
+\[|A(z)|^2 = 1-|B(z)|^2.\]</div>
+<p>Designing the RF pulse reduces to specifying <span class="math notranslate nohighlight">\(B\)</span> as a finite impulse response filter with a passband, transition region and stopband, constructing the corresponding <span class="math notranslate nohighlight">\(A\)</span>, and applying the inverse transform to recover the RF samples (Pauly et al., 1991). The prescribed ripple in the magnetisation profile is converted to the corresponding ripple in the filter according to the pulse’s intended use.</p>
+<p>The temporal arrangement of the RF energy affects the pulse’s effective centre and the phase of its excitation profile. A linear-phase pulse is symmetric, whereas the minimum-phase design in pypulseqpp concentrates RF energy towards its end, reducing the time from the effective centre to the subsequent readout. A non-linear phase profile cannot in general be completely rephased by a single gradient lobe. Root flipping redistributes the RF energy to reduce peak amplitude while retaining the profile magnitude. A comparison of the envelopes and profiles appears together with an example of a gradient waveform in the figure below.</p>
 <figure class="align-default" id="id3">
 <img alt="../_images/designed_pulse_and_gradient.png" src="../_images/designed_pulse_and_gradient.png" />
 <figcaption>
 <p><span class="caption-text">A linear-phase and a minimum-phase SLR excitation of one time-bandwidth product, the transverse magnetisation <code class="docutils literal notranslate"><span class="pre">sim_bloch</span></code> gives for each across off-resonance, and the gradient magnitude <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> assigns to a spiral against <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>. The two profiles share their magnitude, the minimum-phase envelope has its energy at the end of the pulse, and the spiral ramps at the slew limit and then holds the amplitude limit.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>An SLR pulse reaches its flip angle only where <span class="math notranslate nohighlight">\(b_1\)</span> has its nominal value. At high field the transmit field varies across the head, and the flip angle varies with it.</p>
 </section>
 </section>
 <section id="adiabatic-pulses">
 <h2>Adiabatic pulses<a class="headerlink" href="#adiabatic-pulses" title="Link to this heading">#</a></h2>
-<p>A pulse whose frequency sweeps through resonance at large <span class="math notranslate nohighlight">\(b_1\)</span> makes the effective field rotate slowly enough for the magnetisation to follow it, and the rotation then does not depend on <span class="math notranslate nohighlight">\(b_1\)</span>. The condition at the crossing is</p>
+<p>In a frequency-swept pulse, the direction of the effective field changes as the frequency approaches and traverses resonance. When the sweep is sufficiently slow compared with precession about that field, the magnetisation approximately follows it. At resonance crossing a design condition is</p>
 <div class="math notranslate nohighlight">
-\[(\gamma B_1)^2 \ge K\,\left|\frac{d\omega}{dt}\right| ,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(B_1\)</span> is the RF amplitude at the crossing, in T.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\omega\)</span> is the instantaneous angular frequency of the sweep, in rad/s, so <span class="math notranslate nohighlight">\(d\omega/dt\)</span> is in rad/s<span class="math notranslate nohighlight">\(^2\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(K\)</span> is the adiabaticity factor (<code class="docutils literal notranslate"><span class="pre">adiabaticity</span></code>), dimensionless; it has to be well above 1, and below the threshold the rotation depends on <span class="math notranslate nohighlight">\(b_1\)</span>.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">make_adiabatic_pulse</span></code> builds <code class="docutils literal notranslate"><span class="pre">hypsec</span></code> (hyperbolic secant), <code class="docutils literal notranslate"><span class="pre">wurst</span></code>, <code class="docutils literal notranslate"><span class="pre">goia_wurst</span></code> (a gradient modulated with the sweep so every position sees the same adiabaticity) and <code class="docutils literal notranslate"><span class="pre">bir4</span></code>, a rotation by a chosen flip angle independent of <span class="math notranslate nohighlight">\(b_1\)</span>; <code class="docutils literal notranslate"><span class="pre">make_half_passages</span></code> builds half sweeps. The cost is a minimum peak <span class="math notranslate nohighlight">\(b_1\)</span>, high RF energy and a long duration.</p>
-<p>Adiabatic pulses buy that robustness with energy and duration. Other acquisitions need selectivity in more than one dimension instead: several slices at once, or position and frequency together.</p>
+\[(\gamma B_1)^2\ge K\left|\frac{d\omega}{dt}\right|,\]</div>
+<p>where the RF amplitude <span class="math notranslate nohighlight">\(B_1\)</span> is in T, <span class="math notranslate nohighlight">\(\omega\)</span> is instantaneous angular frequency (rad/s) and <span class="math notranslate nohighlight">\(K\)</span> is a dimensionless adiabaticity factor. The adiabatic regime requires <span class="math notranslate nohighlight">\(K\)</span> to be sufficiently greater than one (Baum, Tycko and Pines, 1985). Above the corresponding RF-amplitude threshold, the rotation is less sensitive to <span class="math notranslate nohighlight">\(B_1\)</span> variations than a conventional pulse. This robustness is obtained at the cost of RF amplitude, energy and duration.</p>
+<p>Different sweep shapes and combinations of adiabatic passages support inversion, refocusing and rotations by a prescribed angle. Gradient modulation during the sweep provides additional control of adiabaticity in a spatially selective pulse.</p>
 </section>
-<section id="multiband-spectral-spatial-and-2d-selective-pulses">
-<h2>Multiband, spectral-spatial and 2D-selective pulses<a class="headerlink" href="#multiband-spectral-spatial-and-2d-selective-pulses" title="Link to this heading">#</a></h2>
-<p>A <em>multiband</em> pulse multiplies a single-slice envelope by</p>
+<section id="multidimensional-selectivity">
+<h2>Multidimensional selectivity<a class="headerlink" href="#multidimensional-selectivity" title="Link to this heading">#</a></h2>
+<p>A multiband pulse is obtained from a single-band RF envelope by modulation with</p>
 <div class="math notranslate nohighlight">
-\[m(t)=\sum_b w_b\,e^{2\pi i f_b t},\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(w_b\)</span> is the complex weight of band <span class="math notranslate nohighlight">\(b\)</span>, dimensionless.</p></li>
-<li><p><span class="math notranslate nohighlight">\(f_b\)</span> is the frequency offset of band <span class="math notranslate nohighlight">\(b\)</span>, in Hz, which places the slice at <span class="math notranslate nohighlight">\(z_b = f_b/((\gamma/2\pi)G)\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(t\)</span> is time from the start of the pulse, in s.</p></li>
-</ul>
-<p>One gradient then excites several slices. In-phase bands raise the peak amplitude, and <code class="docutils literal notranslate"><span class="pre">make_sms_pulse</span></code> offers phase schedules (<code class="docutils literal notranslate"><span class="pre">quadratic</span></code>, <code class="docutils literal notranslate"><span class="pre">wong</span></code>, <code class="docutils literal notranslate"><span class="pre">malik</span></code>) that lower it. A <em>spectral-spatial</em> pulse (<code class="docutils literal notranslate"><span class="pre">make_spsp_pulse</span></code>) plays spatial subpulses on an alternating gradient under a spectral envelope, both SLR designs, selective in position and in frequency. A <em>2D-selective</em> pulse (<code class="docutils literal notranslate"><span class="pre">make_2d_selective_pulse</span></code>) follows a spiral k-space path, and in the small-tip regime its profile is the two-dimensional Fourier transform of the RF weighted by the path.</p>
-<p>A 2D-selective pulse needs its gradient to trace a prescribed k-space path, a waveform that trapezoids cannot express.</p>
+\[m(t)=\sum_b w_b e^{2\pi i f_b t},\]</div>
+<p>where <span class="math notranslate nohighlight">\(w_b\)</span> is a complex dimensionless weight and <span class="math notranslate nohighlight">\(f_b\)</span> is the frequency offset of band <span class="math notranslate nohighlight">\(b\)</span> in Hz. Under a constant selection gradient, these frequency offsets specify slices at <span class="math notranslate nohighlight">\(z_b=f_b/(\bar\gamma G)\)</span>. The phases of the weights affect the peak amplitude even when the magnitude of the excitation in each band is unchanged.</p>
+<p>Spectral-spatial excitation combines spatially selective subpulses with modulation over their sequence to select both a spatial region and a frequency band. Two-dimensional spatial excitation uses gradients along two axes; the corresponding small-tip design is based on the spatial Fourier relationship between RF and the excitation k-space trajectory.</p>
 </section>
-<section id="time-optimal-gradient-from-a-k-space-path">
-<h2>Time-optimal gradient from a k-space path<a class="headerlink" href="#time-optimal-gradient-from-a-k-space-path" title="Link to this heading">#</a></h2>
-<p>The transverse phase of a spin at <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> is <span class="math notranslate nohighlight">\(2\pi\,\mathbf{k}\cdot\mathbf{r}\)</span>, with</p>
+<section id="time-optimal-gradients">
+<h2>Time-optimal gradients<a class="headerlink" href="#time-optimal-gradients" title="Link to this heading">#</a></h2>
+<p>A physical gradient waveform <span class="math notranslate nohighlight">\(\mathbf G(t)\)</span> (T/m) determines the trajectory in k-space (1/m):</p>
 <div class="math notranslate nohighlight">
-\[\mathbf{k}(t) = \frac{\gamma}{2\pi}\int_0^t \mathbf{G}(\tau)\,d\tau ,
+\[\mathbf k(t)=\bar\gamma\int_0^t\mathbf G(\tau)\,d\tau ,
 \qquad
-\mathbf{G} = \frac{2\pi}{\gamma}\,\frac{d\mathbf{k}}{dt}.\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\mathbf{k}\)</span> is the k-space position, in 1/m.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\mathbf{G}\)</span> is the gradient vector, in T/m (the package stores it in Hz/m, which equals <span class="math notranslate nohighlight">\(d\mathbf{k}/dt\)</span>).</p></li>
-<li><p><span class="math notranslate nohighlight">\(\tau\)</span> and <span class="math notranslate nohighlight">\(t\)</span> are time, in s.</p></li>
-</ul>
-<p>A readout or a 2D pulse is specified as a path in 1/m, which carries no timing. The hardware bounds the amplitude and the slew rate:</p>
+\mathbf G(t)=\frac{1}{\bar\gamma}\frac{d\mathbf k(t)}{dt}.\]</div>
+<p>A geometric path by itself specifies no timing. Time-optimal gradient design determines a traversal that satisfies the vector amplitude and slew-rate limits,</p>
 <div class="math notranslate nohighlight">
-\[|\mathbf{G}|\le G_{\max},\qquad \left|\frac{d\mathbf{G}}{dt}\right|\le S_{\max}.\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(G_{\max}\)</span> is the amplitude limit, in T/m, and <span class="math notranslate nohighlight">\(S_{\max}\)</span> the slew limit, in T/m/s, applied to the vector magnitude.</p></li>
-</ul>
-<p>The shortest gradient traverses the path at the largest speed both limits allow, slew-limited where the path curves and amplitude-limited elsewhere; this is <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> with <code class="docutils literal notranslate"><span class="pre">time_optimal=True</span></code>. A ramp from rest to <span class="math notranslate nohighlight">\(G_{\max}\)</span> takes <span class="math notranslate nohighlight">\(G_{\max}/S_{\max}\)</span>: at 22 mT/m and 150 T/m/s, <span class="math notranslate nohighlight">\(22/150=0.147\)</span> ms, which is the initial ramp of the spiral in the figure. With <code class="docutils literal notranslate"><span class="pre">time_optimal=False</span></code> the samples are taken to lie on the gradient raster and are differentiated with no limit enforced.</p>
-<p>With a single transmit channel the pulse has the same shape everywhere, scaled by the coil sensitivity, which no design on that channel can undo.</p>
+\[|\mathbf G|\le G_{\max},\qquad
+\left|\frac{d\mathbf G}{dt}\right|\le S_{\max},\]</div>
+<p>where <span class="math notranslate nohighlight">\(G_{\max}\)</span> is in T/m and <span class="math notranslate nohighlight">\(S_{\max}\)</span> in T/m/s. The traversal speed may be limited by amplitude on relatively straight sections and by slew rate during acceleration, deceleration or along curved sections. A ramp from zero to 22 mT/m at 150 T/m/s takes approximately 0.147 ms.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> solver (Luo et al., 2026) determines the waveform from the supplied geometric path by default. When <code class="docutils literal notranslate"><span class="pre">time_optimal=False</span></code>, the input samples are interpreted as already spaced on the gradient raster, and differentiation does not itself enforce the limits. The returned gradient and slew rate use the Pulseq frequency-based units Hz/m and Hz/m/s.</p>
 </section>
 <section id="parallel-transmission">
 <h2>Parallel transmission<a class="headerlink" href="#parallel-transmission" title="Link to this heading">#</a></h2>
-<p>With <span class="math notranslate nohighlight">\(C\)</span> transmit channels of sensitivity <span class="math notranslate nohighlight">\(s_c(\mathbf r)\)</span>, the small-tip transverse magnetisation of an excitation under a path <span class="math notranslate nohighlight">\(\mathbf{k}(t)\)</span> is</p>
+<p>For <span class="math notranslate nohighlight">\(C\)</span> transmit channels with relative complex sensitivities <span class="math notranslate nohighlight">\(s_c(\mathbf r)\)</span>, the small-tip excitation response is</p>
 <div class="math notranslate nohighlight">
-\[M_{xy}(\mathbf r) \approx i\,2\pi M_0 \sum_{c=1}^{C} s_c(\mathbf r)\int_0^T b_c(t)\,e^{\,i2\pi\,\mathbf r\cdot\mathbf{k}(t)}\,dt .\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(b_c(t)\)</span> is the RF envelope of channel <span class="math notranslate nohighlight">\(c\)</span>, in Hz.</p></li>
-<li><p><span class="math notranslate nohighlight">\(s_c(\mathbf r)\)</span> is the relative transmit sensitivity of channel <span class="math notranslate nohighlight">\(c\)</span>, dimensionless, with a map of ones as nominal amplitude.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\mathbf r\)</span> is the position, in m, and <span class="math notranslate nohighlight">\(\mathbf{k}(t)\)</span> the excitation k-space path, in 1/m.</p></li>
-</ul>
-<p>A static <em>RF shim</em> applies one complex weight <span class="math notranslate nohighlight">\(w_c\)</span> per channel to a common waveform, fitted to give a uniform magnitude <span class="math notranslate nohighlight">\(|\sum_c w_c s_c|\)</span> over a mask with free phase. A <em>spokes</em> pulse plays one slice-selective sub-pulse per lobe of an alternating gradient, with in-plane blips between lobes, and fits the per-channel weight of each spoke. A <em>dynamic</em> pTx pulse carries an arbitrary waveform per channel. The designers compute events from this small-tip model and a simulated profile does not establish how a pulse behaves on a scanner.</p>
+\[M_{xy}(\mathbf r,T)\approx -i\,2\pi M_0
+\sum_{c=1}^C s_c(\mathbf r)\int_0^T b_c(t)
+  e^{\,i2\pi\,\mathbf r\cdot\mathbf k_{\mathrm{exc}}(t)}\,dt,
+\qquad
+\mathbf k_{\mathrm{exc}}(t)=\bar\gamma\int_t^T\mathbf G(\tau)\,d\tau .\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\mathbf r\)</span> is position (m), <span class="math notranslate nohighlight">\(b_c\)</span> is the complex RF envelope (Hz), <span class="math notranslate nohighlight">\(s_c\)</span> is dimensionless and <span class="math notranslate nohighlight">\(\mathbf k_{\mathrm{exc}}\)</span> (1/m) is the remaining gradient integral from the time of excitation to the end of the pulse. This definition neglects off-resonance in the spatial excitation model above. Unlike the trajectory of an acquisition, this integral references the end of the excitation.</p>
+<p>A static RF shim combines the transmit fields using one complex weight per channel applied to a common waveform. The weights may be fitted to make the magnitude of <span class="math notranslate nohighlight">\(\sum_c w_c s_c(\mathbf r)\)</span> uniform over a prescribed mask. In a spokes design, channel weights additionally vary between spatially selective subpulses, providing further spatial control (Grissom et al., 2006). Dynamic parallel transmission permits a distinct waveform on each channel. These designs and their simulations use a model of excitation; a simulated profile does not establish how a pulse behaves on a scanner.</p>
 </section>
-<section id="conventions">
-<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>RF amplitudes and frequency offsets are in Hz, phase offsets in rad, flip angles in rad and durations in s. B1 amplitudes given as inputs of the B1-encoding designers are in T; returned events are in Hz.</p></li>
-<li><p>Gradient amplitudes are in Hz/m, slew rates in Hz/m/s and k-space in 1/m, along the channel axes. <code class="docutils literal notranslate"><span class="pre">make_wave_gradients</span></code> takes its amplitude in T/m.</p></li>
-<li><p>Rotations are right-handed about <span class="math notranslate nohighlight">\((\operatorname{Re}b_1,\operatorname{Im}b_1,b_z)\)</span>; magnetisation starts on <span class="math notranslate nohighlight">\(+z\)</span> unless given.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">center_pos</span></code> is a fraction of the duration in <span class="math notranslate nohighlight">\([0,1]\)</span>; by default it is the magnitude peak of the designed waveform. A minimum-phase pulse is used at <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>.</p></li>
-</ul>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>After the rephaser, the slice of the gradient echo carries transverse magnetisation of uniform phase. All of it contributes to one signal: the excitation selects the slice but carries no information about position within it. <a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a> encodes that position with gradients.</p>
+<section id="package-conventions">
+<h2>Package conventions<a class="headerlink" href="#package-conventions" title="Link to this heading">#</a></h2>
+<p>RF and ADC frequency offsets are in Hz, RF amplitudes in Hz, flip angles and phase offsets in radians and durations in seconds. Some B1-encoding design functions take RF amplitudes in T. Gradients are represented in Hz/m and their areas in 1/m; the amplitude of <code class="docutils literal notranslate"><span class="pre">make_wave_gradients</span></code> is an input in T/m. The effective pulse centre is a fraction of the waveform duration and is determined by the designed waveform unless specified. In this implementation a minimum-phase pulse can be used with <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code> to reference its end. Bloch simulations use the right-handed convention stated above and neglect relaxation during the simulation.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_recursive_slr_pulses.html#pypulseqpp.make_recursive_slr_pulses" title="pypulseqpp.make_recursive_slr_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_recursive_slr_pulses()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_sms_pulse.html#pypulseqpp.make_sms_pulse" title="pypulseqpp.make_sms_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_sms_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_spsp_pulse.html#pypulseqpp.make_spsp_pulse" title="pypulseqpp.make_spsp_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_spsp_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_2d_selective_pulse.html#pypulseqpp.make_2d_selective_pulse" title="pypulseqpp.make_2d_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_2d_selective_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_adiabatic_pulse.html#pypulseqpp.make_adiabatic_pulse" title="pypulseqpp.make_adiabatic_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_adiabatic_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_half_passages.html#pypulseqpp.make_half_passages" title="pypulseqpp.make_half_passages"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_half_passages()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_bloch_siegert_pulse.html#pypulseqpp.make_bloch_siegert_pulse" title="pypulseqpp.make_bloch_siegert_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_bloch_siegert_pulse()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sim_bloch.html#pypulseqpp.sim_bloch" title="pypulseqpp.sim_bloch"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_bloch()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sim_rf.html#pypulseqpp.sim_rf" title="pypulseqpp.sim_rf"><code class="xref py py-func docutils literal notranslate"><span class="pre">sim_rf()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a>, <a class="reference internal" href="../api/rf.html"><span class="doc">RF pulse design</span></a>. Rules and formulas: <a class="reference internal" href="../developer-guide/internals/rf-and-gradient-design.html"><span class="doc">RF and gradient design internals</span></a>.</p>
+<p>API: <a class="reference internal" href="../api/rf.html"><span class="doc">RF pulse design</span></a>, <a class="reference internal" href="../api/gradients.html"><span class="doc">Gradient design</span></a>, <a class="reference internal" href="../api/trajectories.html"><span class="doc">Trajectory design</span></a> and <a class="reference internal" href="../api/modules.html"><span class="doc">Sequence modules</span></a>. Detailed design algorithms and conventions: <a class="reference internal" href="../developer-guide/internals/rf-and-gradient-design.html"><span class="doc">RF and gradient design internals</span></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Gallery: <a class="reference internal" href="../generated/gallery/02-tours/02_slice_selective_excitation.html"><span class="doc">Slice-selective excitation</span></a>, <a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html"><span class="doc">Minimum-phase excitation</span></a>.</p>
+<p>Examples: <a class="reference internal" href="../generated/gallery/02-tours/02_slice_selective_excitation.html"><span class="doc">Slice-selective excitation</span></a>, <a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html"><span class="doc">Minimum-phase excitation</span></a>, <a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a> and <a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html"><span class="doc">Parallel transmit and gradient tools</span></a>.</p>
 </div>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p>Pauly, J., Le Roux, P., Nishimura, D. and Macovski, A. (1991). Parameter relations for the Shinnar-Le Roux selective excitation pulse design algorithm. <em>IEEE Transactions on Medical Imaging</em>, 10(1), 53–65. <a class="reference external" href="https://doi.org/10.1109/42.75611">DOI</a>.</p>
+<p>Baum, J., Tycko, R. and Pines, A. (1985). Broadband and adiabatic inversion of a two-level system by phase-modulated pulses. <em>Physical Review A</em>, 32(6), 3435–3447. <a class="reference external" href="https://doi.org/10.1103/PhysRevA.32.3435">DOI</a>.</p>
+<p>Grissom, W. et al. (2006). Spatial domain method for the design of RF pulses in multicoil parallel excitation. <em>Magnetic Resonance in Medicine</em>, 56(3), 620–629. <a class="reference external" href="https://doi.org/10.1002/mrm.20978">DOI</a>.</p>
+<p>Luo, R. et al. (2026). Real-time gradient waveform design for arbitrary k-space trajectories. <em>IEEE Transactions on Biomedical Engineering</em>, 73(10), 3491–3502. <a class="reference external" href="https://doi.org/10.1109/TBME.2026.3654117">DOI</a>.</p>
 </section>
 </section>
 
@@ -863,27 +758,22 @@ M_z = M_0\bigl(1-2|\beta|^2\bigr).\]</div>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-2d-gradient-echo">A 2D gradient echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rotation-by-an-rf-field">Rotation by an RF field</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slice-selective-excitation">Slice-selective excitation</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slice-selection">Slice selection</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rephasing">Rephasing</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-a-5-mm-slice">Worked example: a 5 mm slice</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-excitation-of-a-5-mm-slice">Example: excitation of a 5 mm slice</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spinors-and-cayley-klein-parameters">Spinors and Cayley-Klein parameters</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-one-hard-pulse">Worked example: one hard pulse</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shinnar-le-roux-transform">Shinnar-Le Roux transform</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-phase-and-minimum-phase">Linear phase and minimum phase</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finite-rotations-and-slr-design">Finite rotations and SLR design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#shinnarle-roux-transform">Shinnar–Le Roux transform</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adiabatic-pulses">Adiabatic pulses</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multiband-spectral-spatial-and-2d-selective-pulses">Multiband, spectral-spatial and 2D-selective pulses</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-optimal-gradient-from-a-k-space-path">Time-optimal gradient from a k-space path</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multidimensional-selectivity">Multidimensional selectivity</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-optimal-gradients">Time-optimal gradients</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parallel-transmission">Parallel transmission</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#package-conventions">Package conventions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 

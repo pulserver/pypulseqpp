@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,41 +545,42 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.gre2D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">gre2D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.gre2D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>RF-spoiled, multi-slice 2D Cartesian gradient echo.</p>
-<p>One line per repetition. Slices one TR cannot hold are dealt round-robin
-into packets, played one after another; within a packet the even slices
-are excited before the odd ones. Every packet starts with its own dummy
-repetitions, and the last slice of a packet waits out the rest of the TR.
-Under undersampling the calibration lines are acquired first, marked
-<code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
-<p>Up to six spatial saturation bands (<code class="docutils literal notranslate"><span class="pre">sat1_*</span></code> to <code class="docutils literal notranslate"><span class="pre">sat6_*</span></code>) are played
-before every excitation, in that order. Each lies in the physical frame, centred
-<code class="docutils literal notranslate"><span class="pre">position</span></code> from the isocentre along its normal, and the field-of-view
-offset and rotation leave it there.</p>
+<p>One line is acquired per repetition. Slices are distributed round-robin
+among packets if they cannot all fit within one TR. Packets are acquired
+sequentially, with even slices preceding odd slices within each packet. Each
+packet begins with its own dummy repetitions. The delay after the final
+slice completes the prescribed TR. Under undersampling, calibration lines
+are acquired first and marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>.</p>
+<p>Up to six spatial saturation bands (<code class="docutils literal notranslate"><span class="pre">sat1_*</span></code> through <code class="docutils literal notranslate"><span class="pre">sat6_*</span></code>) precede
+each excitation, in the order specified. Each band is centred at its
+prescribed position along its normal relative to scanner isocentre. Band
+positions and orientations are defined in the physical coordinate frame and
+are unaffected by field-of-view translation or prescription rotation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
-<li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout and the phase encode (m).</p></li>
-<li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout and the phase encode (m).</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout and phase-encoding axes (m).</p></li>
+<li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.22</em>) – Field of view along the readout and phase-encoding axes (m).</p></li>
 <li><p><strong>n_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Readout matrix size.</p></li>
 <li><p><strong>n_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=128</em>) – Phase-encode matrix size.</p></li>
 <li><p><strong>n_slices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of slices.</p></li>
 <li><p><strong>slice_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.005</em>) – Slice thickness (m).</p></li>
 <li><p><strong>slice_spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Gap between adjacent slices (m); zero is contiguous.</p></li>
 <li><p><strong>flip_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=12.0</em>) – Excitation flip angle (degrees).</p></li>
-<li><p><strong>te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=0.008</em>) – Echo time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as the readout admits.</p></li>
+<li><p><strong>te</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=0.008</em>) – Echo time (s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as the readout permits.</p></li>
 <li><p><strong>tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>default=0.25</em>) – Repetition time between successive excitations of one slice (s).</p></li>
-<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested receiver bandwidth (Hz). What was achieved is the
-readout module’s <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code>.</p></li>
-<li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Phase-encode undersampling: one line in every <code class="docutils literal notranslate"><span class="pre">ry</span></code> is acquired,
-the centre line among them.</p></li>
+<li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested receiver bandwidth (Hz). The readout module reports the achieved
+<code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code>.</p></li>
+<li><p><strong>ry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Phase-encoding acceleration factor. Every <code class="docutils literal notranslate"><span class="pre">ry</span></code>-th line is acquired, including
+the centre line.</p></li>
 <li><p><strong>partial_fourier_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the echo acquired, in <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>. Truncates the
 samples before the echo, which shortens the minimum TE.</p></li>
 <li><p><strong>partial_fourier_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – Fraction of the phase-encode extent acquired, in <code class="docutils literal notranslate"><span class="pre">[0.75,</span> <span class="pre">1]</span></code>.
 Truncates the lines before the centre.</p></li>
-<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Non-acquiring repetitions before the first line of each packet.
-<code class="docutils literal notranslate"><span class="pre">None</span></code> plays as many as bring the steady state within 1 % (<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p></li>
+<li><p><strong>n_dummy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>, </em><em>default=None</em>) – Dummy repetitions per packet. <code class="docutils literal notranslate"><span class="pre">None</span></code> targets 1 % steady-state error
+(<a class="reference internal" href="../pypulseqpp.sequences.steady_state_dummies.html#pypulseqpp.sequences.steady_state_dummies" title="pypulseqpp.sequences.steady_state_dummies"><code class="xref py py-func docutils literal notranslate"><span class="pre">steady_state_dummies()</span></code></a>).</p></li>
 <li><p><strong>readout_oversampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Readout oversampling factor, at least one.</p></li>
 <li><p><strong>n_acs_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=24</em>) – Fully sampled calibration lines at the centre of k-space, acquired
 ahead of the rest when <code class="docutils literal notranslate"><span class="pre">ry</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>.</p></li>
@@ -587,7 +588,7 @@ ahead of the rest when <code class="docutils literal notranslate"><span class="p
 <li><p><strong>sat1_normal_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Normal of the first spatial saturation band along the physical gradient axes.</p></li>
 <li><p><strong>sat1_normal_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Normal of the first spatial saturation band along the physical gradient axes.</p></li>
 <li><p><strong>sat1_position</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Centre of the first band along its normal, from the isocentre (m).</p></li>
-<li><p><strong>sat1_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thickness of the first band (m). Zero plays no band.</p></li>
+<li><p><strong>sat1_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thickness of the first band (m). Zero disables the band.</p></li>
 <li><p><strong>sat2_normal_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Normals of the second to the sixth band, as for the first.</p></li>
 <li><p><strong>sat2_normal_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Normals of the second to the sixth band, as for the first.</p></li>
 <li><p><strong>sat2_normal_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Normals of the second to the sixth band, as for the first.</p></li>
@@ -613,11 +614,11 @@ the isocentre (m).</p></li>
 the isocentre (m).</p></li>
 <li><p><strong>sat6_position</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Centres of the second to the sixth band along their normals, from
 the isocentre (m).</p></li>
-<li><p><strong>sat2_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero plays no band.</p></li>
-<li><p><strong>sat3_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero plays no band.</p></li>
-<li><p><strong>sat4_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero plays no band.</p></li>
-<li><p><strong>sat5_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero plays no band.</p></li>
-<li><p><strong>sat6_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero plays no band.</p></li>
+<li><p><strong>sat2_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero disables the band.</p></li>
+<li><p><strong>sat3_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero disables the band.</p></li>
+<li><p><strong>sat4_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero disables the band.</p></li>
+<li><p><strong>sat5_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero disables the band.</p></li>
+<li><p><strong>sat6_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Thicknesses of the second to the sixth band (m). Zero disables the band.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -633,7 +634,7 @@ the isocentre (m).</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">tr</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> is as short as possible, and puts every slice in one packet.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tr</span></code>: <code class="docutils literal notranslate"><span class="pre">None</span></code> selects the minimum TR with all slices in one packet.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sat1_normal_x</span></code>: normalised; not the zero vector for a band with a thickness.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
@@ -648,16 +649,16 @@ the isocentre (m).</p></li>
 
 <section id="designed-and-drawn">
 <h3>Designed and drawn<a class="headerlink" href="#designed-and-drawn" title="Link to this heading">#</a></h3>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course progresses from a 2D Cartesian gradient echo to a 3D radial MPRAGE. Each lesson develops part of a complete sequence from /sequences, beginning with gre2D_sequence."><img alt="" src="../../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
 <p><a class="reference internal" href="../gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes."><img alt="" src="../../_images/sphx_glr_03_spoiling_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="At TR = 20 ms, residual transverse magnetisation may persist until the next excitation. Coherence pathways involving successive RF pulses modify the steady-state signal, making it depend on T2 as well as T1 and flip angle. Gradient and RF spoiling aim to suppress these contributions and approximate the ideally spoiled steady state."><img alt="" src="../../_images/sphx_glr_03_spoiling_thumb.png" />
 <p><a class="reference internal" href="../gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Spoiling</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header."><img alt="" src="../../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions."><img alt="" src="../../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
 <p><a class="reference internal" href="../gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a></p>
   <div class="sphx-glr-thumbnail-title">4. Labels and metadata</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="A spoiled gradient-echo (SPGR) acquisition applies one low-flip-angle slice-selective excitation before an unbalanced Cartesian readout in each TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted structural imaging."><img alt="" src="../../_images/sphx_glr_gre2D_sequence_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="A spoiled gradient-echo (SPGR) acquisition uses a low-flip-angle slice-selective excitation and one Cartesian readout per TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted structural imaging."><img alt="" src="../../_images/sphx_glr_gre2D_sequence_thumb.png" />
 <p><a class="reference internal" href="../gallery/10-gradient-echo/gre2D_sequence.html"><span class="doc">2D Cartesian gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">2D Cartesian gradient echo</div>
 </div></div></section>

@@ -22,18 +22,16 @@
 6. Radial MPRAGE
 ================
 
-MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion
-pulse flips the longitudinal magnetisation; while it recovers, at a speed set
-by each tissue's T1, a fast train of gradient echoes reads it out; then the
-magnetisation recovers before the next inversion. White and grey matter
-recover at different speeds, and the train catches them while they differ.
+MPRAGE produces T1-weighted contrast by acquiring a fast gradient-echo
+train during longitudinal recovery after an inversion pulse, followed
+by a recovery delay. Tissues with different T1 values have different
+longitudinal magnetisation at the start and throughout the train.
 
-In this lesson your radial gradient echo of lesson 5 becomes the readout
-train of the shipped
-:func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence`, a *stack of
-stars*: the spokes are in-plane, and a phase encoding along z picks the
-partition. Every spoke passes through the centre of k-space, so every part of
-the train carries the contrast of its own moment.
+Use the radial gradient echo of lesson 5 in a stack-of-stars acquisition,
+with in-plane spokes and Cartesian partition encoding along z, as in
+:func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence`.
+Each spoke crosses the centre of its partition plane, and its signal
+depends on the acquisition time after inversion.
 
 **Learning objectives**
 
@@ -49,7 +47,7 @@ the train carries the contrast of its own moment.
 Previous: :doc:`05_radial_sampling`. Next: :doc:`07_hardware_and_safety_checks`,
 where you check your MPRAGE against the scanner's limits.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-44
+.. GENERATED FROM PYTHON SOURCE LINES 31-42
 
 
 
@@ -58,7 +56,7 @@ where you check your MPRAGE against the scanner's limits.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-60
+.. GENERATED FROM PYTHON SOURCE LINES 43-58
 
 Inversion-recovery train
 ------------------------
@@ -76,7 +74,7 @@ Your protocol: a 220 mm field of view in-plane and a 128 matrix, a 80 mm
 slab of 16 partitions, a 9 degree flip angle, TI 900 ms and an inversion
 every 3 s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-85
+.. GENERATED FROM PYTHON SOURCE LINES 58-92
 
 .. code-block:: Python
 
@@ -87,7 +85,16 @@ every 3 s.
     import pypulseqpp as pp
     from pypulseqpp import sequences
 
-    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+    )
     raster = system.block_duration_raster
     grad = system.grad_raster_time
 
@@ -112,18 +119,18 @@ every 3 s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-94
+.. GENERATED FROM PYTHON SOURCE LINES 93-101
 
 Inversion pulse
 ---------------
 
-An adiabatic pulse inverts the magnetisation uniformly even where the
-transmit field is weaker or stronger than nominal, which a 180 degree pulse
-of fixed amplitude cannot. :func:`~pypulseqpp.make_adiabatic_pulse` designs
-a 10 ms hyperbolic secant, sweeping 40 kHz. The crusher after it is the
-spoiler of lesson 5, 4 cycles across the smallest voxel side, along z.
+Adiabatic inversion is less sensitive to B1 amplitude variations than
+a nominal 180° hard pulse when the adiabatic condition is satisfied. :func:`~pypulseqpp.make_adiabatic_pulse` designs
+a 10 ms hyperbolic secant, sweeping 40 kHz. The crusher after it is a
+4-cycle inversion crusher, designed for the smallest voxel side and
+played on z. The readout spoiler below instead uses the partition thickness.
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-108
+.. GENERATED FROM PYTHON SOURCE LINES 101-115
 
 .. code-block:: Python
 
@@ -148,18 +155,18 @@ spoiler of lesson 5, 4 cycles across the smallest voxel side, along z.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-117
+.. GENERATED FROM PYTHON SOURCE LINES 116-124
 
 Slab excitation
 ---------------
 
-The excitation selects the whole slab, ``FOV_Z`` thick, with the two-pass
-SLR design of lesson 1. A slab has no in-plane rotation to share a block
-with, so its rephaser is joined to the selection gradient:
+The excitation selects the slab of thickness ``FOV_Z`` using the
+two-pass SLR design of lesson 1. Join the slab rephaser to the selection
+gradient to leave the readout's z channel available for partition encoding:
 :func:`~pypulseqpp.add_gradients` adds the two, the rephaser delayed to
 start where the selection lobe ends, and the excitation is one block.
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-139
+.. GENERATED FROM PYTHON SOURCE LINES 124-146
 
 .. code-block:: Python
 
@@ -192,7 +199,7 @@ start where the selection lobe ends, and the excitation is one block.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-145
+.. GENERATED FROM PYTHON SOURCE LINES 147-152
 
 Spoke and partition encoding
 ----------------------------
@@ -200,7 +207,7 @@ Spoke and partition encoding
 The spoke is lesson 5's: one extended trapezoid, the prewinder climbing to
 the plateau and the rewinder leaving from it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-182
+.. GENERATED FROM PYTHON SOURCE LINES 152-189
 
 .. code-block:: Python
 
@@ -248,16 +255,16 @@ the plateau and the rewinder leaving from it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-189
+.. GENERATED FROM PYTHON SOURCE LINES 190-196
 
-Each partition :math:`p` sits at :math:`k_z = (p - P/2)\,\Delta k_z`, with
+Partition :math:`p` has coordinate :math:`k_z = (p - P/2)\,\Delta k_z`, with
 :math:`\Delta k_z = 1/\mathrm{FOV}_z`. The encoding is a z lobe at the
-largest :math:`k_z`, scaled per partition like the phase encoding of
-lesson 1. :func:`~pypulseqpp.make_trapezoid` designs it at 90 % of the slew
-rate, so it can overlap the spoke's ramps without the vector slew exceeding
-the limit.
+largest :math:`k_z`, scaled per partition as in lesson 1.
+:func:`~pypulseqpp.make_trapezoid` designs it at 90% of the slew-rate
+limit to allow for rescaling after interpolation onto the gradient raster.
+The simultaneous slew rates are assessed separately by the gradient checks.
 
-.. GENERATED FROM PYTHON SOURCE LINES 189-193
+.. GENERATED FROM PYTHON SOURCE LINES 196-200
 
 .. code-block:: Python
 
@@ -272,7 +279,7 @@ the limit.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 194-207
+.. GENERATED FROM PYTHON SOURCE LINES 201-214
 
 The lobe has to end before the spoke climbs to its plateau, and a rewinder
 of the opposite sign has to start after the spoke leaves it, so that
@@ -284,11 +291,11 @@ its guard rasters before the climb.
 The encoding and its rewinder are written as one gradient, sampled at the
 centres of the gradient raster with a zero sample at each end, so every
 partition scales one and the same waveform and its net area stays zero.
-Joining the samples linearly trims the lobe's corners, so the samples are
-rescaled until the encoding reaches the lobe's area by the first ADC
-sample.
+Piecewise-linear interpolation between the raster-centred samples changes
+the area relative to the trapezoid. Rescale the sampled waveform to recover
+the prescribed partition moment before acquisition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-245
+.. GENERATED FROM PYTHON SOURCE LINES 214-252
 
 .. code-block:: Python
 
@@ -337,22 +344,34 @@ sample.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-250
+.. GENERATED FROM PYTHON SOURCE LINES 253-258
 
-The y channel carries the spoke at zero amplitude for the rotation, as in
-lesson 5. The spoiler stays on z, never rotated; its sign matches the
+The zero-amplitude y gradient follows the shipped radial template
+convention. The spoiler stays on z, never rotated, and induces four
+phase cycles across one partition thickness. Its sign matches the
 rewinder at the largest :math:`k_z`, so the strongest switch of the scan,
 rewinder into spoiler of opposite sign, falls on the first partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 250-265
+.. GENERATED FROM PYTHON SOURCE LINES 258-284
 
 .. code-block:: Python
 
     gy = pp.scale_grad(gx, 0.0)
     gy.channel = "y"
     gz_spoil = pp.scale_grad(
-        pp.make_crusher(SPOILING_CYCLES, FOV / MATRIX, "z", system=system)[0], -1.0
+        pp.make_crusher(SPOILING_CYCLES, FOV_Z / PARTITIONS, "z", system=system)[0],
+        -1.0,
     )
+
+    # Net area of each in-plane spoke is zero, independent of its rotation.
+    np.testing.assert_allclose(np.trapezoid(gx.waveform, gx.tt), 0, atol=1e-3 / FOV)
+    np.testing.assert_allclose(gy.waveform, 0)
+    if gz_spoil.channel != "z":
+        raise AssertionError("Spoiler must be on the fixed z axis")
+    np.testing.assert_allclose(
+        np.trapezoid(gz_enc.waveform, gz_enc.tt), 0, atol=1e-3 / FOV_Z
+    )
+
 
     rf_block = pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
     esp = (
@@ -371,12 +390,12 @@ rewinder into spoiler of opposite sign, falls on the first partition.
 
  .. code-block:: none
 
-    TE 3.36 ms, spoke spacing 8.22 ms
+    TE 2.58 ms, spoke spacing 5.68 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 266-280
+.. GENERATED FROM PYTHON SOURCE LINES 285-298
 
 Stack of stars
 --------------
@@ -387,13 +406,12 @@ train would bunch on one side of the plane;
 :func:`~pypulseqpp.make_loop_order` with ``"golden"`` plays them in a golden
 order, so every run of consecutive spokes covers the plane nearly evenly.
 
-Each partition also turns its spokes a further golden fraction of a half
-turn past the previous one, so neighbouring partitions do not repeat the
-same angles. A rotation is made the first time its angle is played and
-reused after; with the golden shift every partition has angles of its own,
-and without a shift all partitions share the same set.
+Rotate successive partitions by a further golden fraction of a
+half-turn so neighbouring partitions have different spoke angles.
+Precompute the rotation events for all angles and partition
+encoding amplitudes before adding any sequence blocks.
 
-.. GENERATED FROM PYTHON SOURCE LINES 280-298
+.. GENERATED FROM PYTHON SOURCE LINES 298-312
 
 .. code-block:: Python
 
@@ -401,18 +419,14 @@ and without a shift all partitions share the same set.
     angles = np.pi * np.arange(n_nyquist) / n_nyquist
     spokes = pp.make_loop_order(len(angles), "golden").tolist()
     shift = 2 / (1 + math.sqrt(5)) * np.pi
-    rotations = {}
-
-
-    def rotation(spoke, partition):
-        """Rotation extension for ``spoke`` at ``partition``, made once per angle."""
-        angle = float((angles[spoke] + partition * shift) % np.pi)
-        key = round(angle, 12)
-        if key not in rotations:
-            rotations[key] = pp.make_rotation(angle)
-        return rotations[key]
-
-
+    rotations = [
+        [pp.make_rotation(float((angle + partition * shift) % np.pi)) for angle in angles]
+        for partition in range(PARTITIONS)
+    ]
+    encoding = [
+        pp.scale_grad(gz_enc, (z - PARTITIONS // 2) / (PARTITIONS / 2))
+        for z in range(PARTITIONS)
+    ]
     print(f"{len(spokes)} spokes per inversion, first {spokes[:6]}")
 
 
@@ -428,7 +442,7 @@ and without a shift all partitions share the same set.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 299-307
+.. GENERATED FROM PYTHON SOURCE LINES 313-321
 
 Inversion time
 --------------
@@ -439,7 +453,7 @@ block, the crusher and the excitation's lead-in do not fill; the recovery is
 what the inversion, the wait and the train leave of the TR. Both are made
 once.
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-316
+.. GENERATED FROM PYTHON SOURCE LINES 321-330
 
 .. code-block:: Python
 
@@ -460,12 +474,12 @@ once.
 
  .. code-block:: none
 
-    train 1660 ms, recovery 436 ms
+    train 1147 ms, recovery 950 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 317-324
+.. GENERATED FROM PYTHON SOURCE LINES 331-338
 
 Scan loop
 ---------
@@ -475,7 +489,7 @@ that reads nothing. The inversion block carries the partition labels,
 ``PAR``; the spoke block carries ``LIN``, the spoke. The RF spoiling
 schedule runs on across the whole scan.
 
-.. GENERATED FROM PYTHON SOURCE LINES 324-353
+.. GENERATED FROM PYTHON SOURCE LINES 338-375
 
 .. code-block:: Python
 
@@ -489,7 +503,7 @@ schedule runs on across the whole scan.
     labels = sequences.Labels()
     for partition, phases in zip(played, schedule, strict=True):
         z = PARTITIONS // 2 if partition is None else partition
-        encode = pp.scale_grad(gz_enc, (z - PARTITIONS // 2) / (PARTITIONS / 2))
+        encode = encoding[z]
         flags = {"ONCE": 1} if partition is None else {"ONCE": 0, "PAR": z, "IMA": False}
         seq.add_block(rf_inv, *labels(**flags))
         seq.add_block(gz_crush)
@@ -499,14 +513,22 @@ schedule runs on across the whole scan.
             adc.phase_offset = phase
             seq.add_block(rf, gz)
             if partition is None:
-                seq.add_block(gx, gy, encode, rotation(spoke, z))
+                seq.add_block(gx, gy, encode, rotations[z][spoke])
             else:
-                seq.add_block(gx, gy, encode, adc, *labels(LIN=spoke), rotation(spoke, z))
+                seq.add_block(gx, gy, encode, adc, *labels(LIN=spoke), rotations[z][spoke])
             seq.add_block(gz_spoil)
         seq.add_block(wait_recovery)
 
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
+
+    # RF inversion and its crusher precede the train. Within each train,
+    # the spoiler is the third block of every gradient-echo repetition.
+    rotation_ids = np.asarray(seq.block_rotations()).reshape(len(played), -1)
+    np.testing.assert_array_equal(rotation_ids[:, 5:-1:3], 0)
+    np.testing.assert_allclose(gz_spoil.area, -SPOILING_CYCLES * PARTITIONS / FOV_Z)
 
 
 
@@ -521,11 +543,11 @@ schedule runs on across the whole scan.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 354-355
+.. GENERATED FROM PYTHON SOURCE LINES 376-377
 
 One inversion period: the inversion, the wait, the train and the recovery.
 
-.. GENERATED FROM PYTHON SOURCE LINES 355-357
+.. GENERATED FROM PYTHON SOURCE LINES 377-379
 
 .. code-block:: Python
 
@@ -543,13 +565,13 @@ One inversion period: the inversion, the wait, the train and the recovery.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 358-361
+.. GENERATED FROM PYTHON SOURCE LINES 380-383
 
 And the first spokes of an acquired train, where you can see the slab
 rephaser, the partition encoding on z either side of the plateau, and the
 spoiler:
 
-.. GENERATED FROM PYTHON SOURCE LINES 361-364
+.. GENERATED FROM PYTHON SOURCE LINES 383-386
 
 .. code-block:: Python
 
@@ -568,61 +590,11 @@ spoiler:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 365-372
+.. GENERATED FROM PYTHON SOURCE LINES 387-388
 
-Signal evolution
-----------------
+Verify the readout labels and their k-space sampling coordinates:
 
-`blochsim <https://pulserver.github.io/blochsim/latest/>`_ simulates the
-longitudinal magnetisation of three tissues after an inversion from
-equilibrium, read by a spoiled gradient echo at every spoke: the signal of
-each spoke along the train.
-
-.. GENERATED FROM PYTHON SOURCE LINES 372-409
-
-.. code-block:: Python
-
-    from blochsim.simulators import MPRAGESimulator
-
-    TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-    train = MPRAGESimulator(
-        nshots=len(spokes),
-        flip=FLIP_ANGLE_DEG,
-        TR=1e3 * esp,
-        TI=1e3 * TI,
-        reference=0,
-        sampled="all",
-    )
-    signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
-
-
-
-
-
-.. image-sg:: /generated/gallery/01-course/images/sphx_glr_06_radial_mprage_003.png
-   :alt: 06 radial mprage
-   :srcset: /generated/gallery/01-course/images/sphx_glr_06_radial_mprage_003.png
-   :class: sphx-glr-single-img
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 410-421
-
-A Cartesian MPRAGE puts the centre of k-space in the middle of the train,
-and that single moment fixes the contrast of the image. Here every spoke
-passes through the centre, so each spoke has the contrast of its own
-moment. Cut the train into bins, as in the figure, and each bin is an image
-with its own inversion time. Because the spokes are in a golden order, the
-spokes of every bin cover the plane evenly, just more sparsely: each bin is
-an undersampled radial image, which a constrained or subspace
-reconstruction recovers.
-
-The labels tell the reconstruction which partition and which spoke each
-readout is:
-
-.. GENERATED FROM PYTHON SOURCE LINES 421-426
+.. GENERATED FROM PYTHON SOURCE LINES 388-411
 
 .. code-block:: Python
 
@@ -630,6 +602,24 @@ readout is:
     print(f"{len(counters['LIN'])} readouts")
     print("PAR of the first train:", np.unique(counters["PAR"][: len(spokes)]))
     print("LIN of the first train:", counters["LIN"][:6], "...")
+    np.testing.assert_array_equal(
+        counters["PAR"], np.repeat(np.arange(PARTITIONS), len(spokes))
+    )
+    np.testing.assert_array_equal(counters["LIN"], np.tile(spokes, PARTITIONS))
+    k = seq.adc_kspace().reshape(3, PARTITIONS, len(spokes), n_samples)
+    expected_kz = (np.arange(PARTITIONS) - PARTITIONS // 2) / FOV_Z
+    np.testing.assert_allclose(
+        k[2], np.broadcast_to(expected_kz[:, None, None], k[2].shape), atol=1e-3 / FOV_Z
+    )
+    theta = (
+        angles[np.asarray(spokes)][None, :] + np.arange(PARTITIONS)[:, None] * shift
+    ) % np.pi
+    expected = (np.arange(n_samples) + 0.5 - n_samples / 2) / (OVERSAMPLING * FOV)
+    np.testing.assert_allclose(k[0], np.cos(theta)[:, :, None] * expected, atol=1e-3 / FOV)
+    np.testing.assert_allclose(k[1], np.sin(theta)[:, :, None] * expected, atol=1e-3 / FOV)
+    np.testing.assert_allclose(
+        seq.duration()[0], len(played) * TR, atol=len(played) * raster
+    )
 
 
 
@@ -646,17 +636,16 @@ readout is:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 427-434
+.. GENERATED FROM PYTHON SOURCE LINES 412-418
 
 Shipped sequence
 ----------------
 
-Your scan is the shipped
-:func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence` for this
-protocol; it reads the same readouts with the same counters, over the same
-time:
+Compare the acquisition labels, duration and gradient waveforms with
+:func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence` at the same
+protocol and system limits:
 
-.. GENERATED FROM PYTHON SOURCE LINES 434-465
+.. GENERATED FROM PYTHON SOURCE LINES 418-454
 
 .. code-block:: Python
 
@@ -690,6 +679,11 @@ time:
         and getattr(seq.get_block(i), axis).type == "grad"
     )
     print("same gradient waveforms over the first acquired shot:", same)
+    if not same:
+        raise AssertionError("Gradient waveforms differ from the shipped sequence")
+    for name in ("PAR", "LIN"):
+        np.testing.assert_array_equal(counters[name], reference[name])
+    np.testing.assert_allclose(seq.duration()[0], shipped.duration()[0], atol=raster)
 
 
 
@@ -701,13 +695,63 @@ time:
 
     same counters: True
     scan time: yours 51.000 s, shipped 51.000 s
-    same gradient waveforms over the first acquired shot: False
+    same gradient waveforms over the first acquired shot: True
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 466-492
+.. GENERATED FROM PYTHON SOURCE LINES 455-463
 
+Signal evolution
+----------------
+
+`blochsim <https://pulserver.github.io/blochsim/latest/>`_ simulates the
+signal evolution of three idealised tissues during one inversion-recovery
+train from equilibrium. The MPRAGE model with every shot sampled uses ideal inversion and spoiled
+excitation, samples at excitation and omits T2* decay and inter-train
+recovery; this is not a full steady-state simulation of the ADC signal.
+
+.. GENERATED FROM PYTHON SOURCE LINES 463-500
+
+.. code-block:: Python
+
+    from blochsim.simulators import MPRAGESimulator
+
+    TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
+    train = MPRAGESimulator(
+        nshots=len(spokes),
+        flip=FLIP_ANGLE_DEG,
+        TR=1e3 * esp,
+        TI=1e3 * TI,
+        reference=0,
+        sampled="all",
+    )
+    signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
+
+
+
+
+
+.. image-sg:: /generated/gallery/01-course/images/sphx_glr_06_radial_mprage_003.png
+   :alt: 06 radial mprage
+   :srcset: /generated/gallery/01-course/images/sphx_glr_06_radial_mprage_003.png
+   :class: sphx-glr-single-img
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 501-537
+
+In Cartesian MPRAGE, contrast depends strongly on the timing of the central
+k-space encodes, although the entire train affects the image. Here the
+signal evolves at every spoke. Temporal bins group spokes acquired over
+successive intervals after inversion; the golden ordering distributes the
+spokes within each bin across the plane. Each bin is angularly undersampled
+and would require an appropriate constrained reconstruction, or all bins
+could be reconstructed jointly with a subspace model.
+
+%%
 The function also offers a non-selective or a water-selective excitation,
 undersampling along both axes, and navigators in the recovery. In lesson 9
 you rebuild it from modules.
@@ -715,7 +759,7 @@ you rebuild it from modules.
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
@@ -726,7 +770,8 @@ What this lesson built, stated the way you would ask an agent for it:
    balanced spoke, a z partition lobe at 90 % slew ending before the climb
    to the plateau and its rewinder after it, one raster clear of the ADC,
    sampled on the gradient raster centres and rescaled to the lobe area,
-   scaled per partition; a negated 4-cycle z spoiler. All ceil(pi/2 N)
+   scaled per partition; a negated 4-cycle z spoiler across the
+   partition thickness. All ceil(pi/2 N)
    spokes per inversion in make_loop_order golden order, each partition
    turned by a further golden fraction of a half turn, rotations made
    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
@@ -738,7 +783,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.766 seconds)
+   **Total running time of the script:** (0 minutes 5.552 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_06_radial_mprage.py:

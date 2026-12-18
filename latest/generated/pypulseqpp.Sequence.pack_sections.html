@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,44 +522,38 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.pack_sections">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">pack_sections</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.pack_sections"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.pack_sections" title="Link to this definition">#</a></dt>
-<dd><p>Return the packed sections the <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> and <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> labels mark.</p>
-<p>A packed section is a run of consecutive blocks an interpreter is to
-keep together: one that groups blocks into stored segments plays the
-section from one segment. The two labels are one-shot markers set to
-1 on a block. <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> opens a section at the start of its
-block and <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> closes the open section at the end of its
-block, so a section runs from the block setting one to the block
-setting the other, both included. A block setting both is a section
-of its own; <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> on one block and <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> on the next
-make two contiguous sections.</p>
-<p>Setting either to 0 marks nothing, so the value
-<a class="reference internal" href="pypulseqpp.Sequence.expand_repeats.html#pypulseqpp.Sequence.expand_repeats" title="pypulseqpp.Sequence.expand_repeats"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand_repeats()</span></code></a> sets every label back to at the head of a
-repetition leaves the sections as they were. The value a marker keeps
-in <a class="reference internal" href="pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a> afterwards carries no meaning, and
-<a class="reference internal" href="pypulseqpp.Sequence.label_blocks.html#pypulseqpp.Sequence.label_blocks" title="pypulseqpp.Sequence.label_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">label_blocks()</span></code></a> lists a block setting 0 as well: a marker is set
-on its block alone, not cleared, and not written through
-<a class="reference internal" href="pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a>, which omits an unchanged
-value. Both are custom labels, carried by name in text and binary
-files.</p>
+<dd><p>Return the inclusive block ranges marked by <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> and <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code>.</p>
+<p>A packed section is a consecutive block range intended for execution as a
+single stored segment. A <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> assignment of 1 marks the beginning
+of its block and a <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> assignment of 1 marks the end of its block.
+Both labels in the same block define a single-block section; an end marker
+immediately followed by a start marker defines two contiguous sections.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code>: the first and last 1-based block of each section, both included,
-in block order; empty when no block sets either label to 1.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code>: inclusive 1-based block indices of each section, in block
+order; empty if neither marker is set to 1 in any block.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>NDArray[np.int32]</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a block sets <code class="docutils literal notranslate"><span class="pre">PACK_START</span></code> while a section is open, sets
-    <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> while none is, sets either to a value other than 0 or
-    1 or increments either, or if a section is still open after the
-    last block.</p>
+    <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code> without an open section, sets either label to a value other
+    than 0 or 1 or increments either, or if a section remains open after
+    the last block.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Whether a boundary falls where an interpreter can cut the sequence,
-such as where every gradient is at rest, is the interpreter’s
-condition and is not checked here.</p>
+<p>The markers are discrete label assignments, not persistent label states.
+An assignment of 0 has no effect, including the label resets inserted by
+<a class="reference internal" href="pypulseqpp.Sequence.expand_repeats.html#pypulseqpp.Sequence.expand_repeats" title="pypulseqpp.Sequence.expand_repeats"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand_repeats()</span></code></a>. The persistent values from <a class="reference internal" href="pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a>
+therefore have no meaning for section detection, and <a class="reference internal" href="pypulseqpp.Sequence.label_blocks.html#pypulseqpp.Sequence.label_blocks" title="pypulseqpp.Sequence.label_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">label_blocks()</span></code></a>
+includes assignments of 0 as well as 1. Write each marker explicitly on
+its boundary block, without using <a class="reference internal" href="pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a>,
+which omits assignments that leave the label value unchanged. Both are
+custom labels represented by name in text and binary files.</p>
+<p>Whether a section boundary satisfies the interpreter’s segmentation
+constraints (e.g. zero gradient amplitude) is not checked here.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">())</span>

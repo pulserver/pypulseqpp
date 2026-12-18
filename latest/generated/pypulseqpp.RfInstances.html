@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,12 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances"><code class="docutils literal notranslate"><span class="pre">RfInstances</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances"><code class="docutils literal notranslate"><span class="pre">RfInstances</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.definitions"><code class="docutils literal notranslate"><span class="pre">RfInstances.definitions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.definition"><code class="docutils literal notranslate"><span class="pre">RfInstances.definition</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.amplitude"><code class="docutils literal notranslate"><span class="pre">RfInstances.amplitude</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -523,24 +528,47 @@
 <dt class="sig sig-object py" id="pypulseqpp.RfInstances">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">RfInstances</span></span><a class="reference internal" href="../_modules/pypulseqpp/_results.html#RfInstances"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.RfInstances" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>The RF events a sequence plays, and the distinct RF pulses they play.</p>
+<p>RF instances mapped to distinct pulse definitions.</p>
 <p>One instance per block that contains an RF event, in block order; see
 <a class="reference internal" href="pypulseqpp.Sequence.rf_instances.html#pypulseqpp.Sequence.rf_instances" title="pypulseqpp.Sequence.rf_instances"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.rf_instances()</span></code></a>.</p>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfInstances.definitions">
+<span class="sig-name descname"><span class="pre">definitions</span></span><a class="headerlink" href="#pypulseqpp.RfInstances.definitions" title="Link to this definition">#</a></dt>
+<dd><p>Distinct pulse definitions in order of first occurrence.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Attributes<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>definitions</strong> (<em>tuple[RfDefinition, …]</em>) – The distinct pulses, numbered in order of first play.</p></li>
-<li><p><strong>definition</strong> (<em>NDArray[np.intp]</em>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>: the index into <code class="docutils literal notranslate"><span class="pre">definitions</span></code> of the pulse each instance
-plays.</p></li>
-<li><p><strong>amplitude</strong> (<em>NDArray[np.float64]</em>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> RF amplitude of each instance over that of its definition’s base
-instance.</p></li>
-</ul>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference internal" href="pypulseqpp.RfDefinition.html#pypulseqpp.RfDefinition" title="pypulseqpp.RfDefinition">RfDefinition</a>, …]</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfInstances.definition">
+<span class="sig-name descname"><span class="pre">definition</span></span><a class="headerlink" href="#pypulseqpp.RfInstances.definition" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code>: index of each instance’s pulse definition in <code class="docutils literal notranslate"><span class="pre">definitions</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NDArray[np.intp]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.RfInstances.amplitude">
+<span class="sig-name descname"><span class="pre">amplitude</span></span><a class="headerlink" href="#pypulseqpp.RfInstances.amplitude" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code>: RF amplitude relative to each definition’s base instance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NDArray[np.float64]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code>: the base instance is the first with a nonzero RF amplitude, so its
-amplitude is 1. A definition played only at amplitude zero has amplitude 1 for every
-instance and a zero <code class="docutils literal notranslate"><span class="pre">peak_hz</span></code>.</p>
+amplitude is 1. For a definition whose instances all have zero RF amplitude, the relative
+amplitudes are 1 and <code class="docutils literal notranslate"><span class="pre">peak_hz</span></code> is zero.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
@@ -556,21 +584,6 @@ instance and a zero <code class="docutils literal notranslate"><span class="pre"
 </div>
 </dd></dl>
 
-<p class="rubric">Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.RfInstances.definitions.html#pypulseqpp.RfInstances.definitions" title="pypulseqpp.RfInstances.definitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">definitions</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.RfInstances.definition.html#pypulseqpp.RfInstances.definition" title="pypulseqpp.RfInstances.definition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">definition</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.RfInstances.amplitude.html#pypulseqpp.RfInstances.amplitude" title="pypulseqpp.RfInstances.amplitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">amplitude</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-</div>
 </section>
 
 
@@ -602,7 +615,12 @@ instance and a zero <code class="docutils literal notranslate"><span class="pre"
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances"><code class="docutils literal notranslate"><span class="pre">RfInstances</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances"><code class="docutils literal notranslate"><span class="pre">RfInstances</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.definitions"><code class="docutils literal notranslate"><span class="pre">RfInstances.definitions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.definition"><code class="docutils literal notranslate"><span class="pre">RfInstances.definition</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.RfInstances.amplitude"><code class="docutils literal notranslate"><span class="pre">RfInstances.amplitude</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -526,12 +526,13 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-modules">
 <h1>Sequence modules<a class="headerlink" href="#sequence-modules" title="Link to this heading">#</a></h1>
-<p>Reusable block layouts with their timing and gradient waveforms solved, and
-the non-Cartesian base interleaves the readout modules play. Every module takes
-the system limits, a <a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">pypulseqpp.Opts</span></code></a>, as its first argument; flip
-angles are in degrees (the factories of <a class="reference internal" href="rf.html"><span class="doc">RF pulse design</span></a> take rad), times in s, lengths in m and frequencies in Hz. The
-published encoding events are templates the scan loop scales before adding the
-blocks, as <a class="reference internal" href="../explanations/sequence-modules.html"><span class="doc">Sequence modules and functions</span></a> describes.</p>
+<p>Reusable excitation, preparation and readout modules, with precomputed event
+waveforms and timing, and gradient designs for non-Cartesian interleaves.
+Each module takes system limits (<a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">pypulseqpp.Opts</span></code></a>) as its first
+argument. Flip angles are in degrees (the RF factories in <a class="reference internal" href="rf.html"><span class="doc">RF pulse design</span></a> use rad),
+times in s, lengths in m and frequencies in Hz. The scan loop scales the
+encoding gradient templates exposed by these modules for each view before
+adding blocks to the sequence; see <a class="reference internal" href="../explanations/sequence-modules.html"><span class="doc">Sequence modules and functions</span></a>.</p>
 <section id="base-classes">
 <h2>Base classes<a class="headerlink" href="#base-classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -556,7 +557,7 @@ blocks, as <a class="reference internal" href="../explanations/sequence-modules.
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.record_modules.html#pypulseqpp.sequences.record_modules" title="pypulseqpp.sequences.record_modules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_modules</span></code></a></p></td>
 <td><p>None</p></td>
 <td><p>The modules constructed inside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block</p></td>
-<td><p>Collects the modules a design builds, for <a class="reference internal" href="../generated/pypulseqpp.module_costs.html#pypulseqpp.module_costs" title="pypulseqpp.module_costs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_costs</span></code></a>.</p></td>
+<td><p>Record modules constructed during sequence design for <a class="reference internal" href="../generated/pypulseqpp.module_costs.html#pypulseqpp.module_costs" title="pypulseqpp.module_costs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">module_costs</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -591,7 +592,7 @@ blocks, as <a class="reference internal" href="../explanations/sequence-modules.
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpatialSelectiveRefocusing.html#pypulseqpp.sequences.SpatialSelectiveRefocusing" title="pypulseqpp.sequences.SpatialSelectiveRefocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpatialSelectiveRefocusing</span></code></a></p></td>
 <td><p>Thickness, flip angle, duration, crusher cycles</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rf_ref</span></code>, crusher–plateau–crusher <code class="docutils literal notranslate"><span class="pre">gz</span></code>, <code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code> (Hz/m)</p></td>
-<td><p>SLR refocusing with crushers joined to the plateau.</p></td>
+<td><p>SLR refocusing with an integrated slice-selection and crusher gradient.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpatialSelective2DExcitation.html#pypulseqpp.sequences.SpatialSelective2DExcitation" title="pypulseqpp.sequences.SpatialSelective2DExcitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpatialSelective2DExcitation</span></code></a></p></td>
 <td><p>Flip angle, excitation FOV and matrix, disc or target</p></td>
@@ -656,7 +657,7 @@ blocks, as <a class="reference internal" href="../explanations/sequence-modules.
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion" title="pypulseqpp.sequences.FatInversion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FatInversion</span></code></a></p></td>
 <td><p>Band centre (ppm), band (ppm), adiabaticity</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rf_prep</span></code>, spoilers</p></td>
-<td><p>Spectrally selective adiabatic inversion of fat (SPAIR) of the whole transmit volume.</p></td>
+<td><p>Spectrally selective adiabatic fat inversion (SPAIR) over the whole transmit volume.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.IhMtPreparation.html#pypulseqpp.sequences.IhMtPreparation" title="pypulseqpp.sequences.IhMtPreparation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IhMtPreparation</span></code></a></p></td>
 <td><p>Flip angle, frequency offset, duration, pulse count</p></td>
@@ -676,7 +677,7 @@ blocks, as <a class="reference internal" href="../explanations/sequence-modules.
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpatialSaturation.html#pypulseqpp.sequences.SpatialSaturation" title="pypulseqpp.sequences.SpatialSaturation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpatialSaturation</span></code></a></p></td>
 <td><p>Normal, position and thickness (m) in the physical frame, flip angle, duration</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rf_prep</span></code>, <code class="docutils literal notranslate"><span class="pre">gx_sel</span></code>, <code class="docutils literal notranslate"><span class="pre">gy_sel</span></code>, <code class="docutils literal notranslate"><span class="pre">gz_sel</span></code>, spoilers</p></td>
-<td><p>Slab-selective saturation along any normal; exempt from the prescription (<code class="docutils literal notranslate"><span class="pre">NOPOS</span></code>, <code class="docutils literal notranslate"><span class="pre">NOROT</span></code>); its pulse block lasts <code class="docutils literal notranslate"><span class="pre">RF_TAIL_S</span></code> past the pulse.</p></td>
+<td><p>Slab-selective saturation along any normal; exempt from the prescription (<code class="docutils literal notranslate"><span class="pre">NOPOS</span></code>, <code class="docutils literal notranslate"><span class="pre">NOROT</span></code>); the RF block includes <code class="docutils literal notranslate"><span class="pre">RF_TAIL_S</span></code> after the pulse.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.T1T2Preparation.html#pypulseqpp.sequences.T1T2Preparation" title="pypulseqpp.sequences.T1T2Preparation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">T1T2Preparation</span></code></a></p></td>
 <td><p>Preparation echo time, refocusing count</p></td>
@@ -694,9 +695,9 @@ blocks, as <a class="reference internal" href="../explanations/sequence-modules.
 </section>
 <section id="cartesian-readouts">
 <h2>Cartesian readouts<a class="headerlink" href="#cartesian-readouts" title="Link to this heading">#</a></h2>
-<p>Each readout takes the excitation RF event with its selection gradient events,
-and a field of view and matrix per encoded axis, readout first; a fast
-spin-echo readout also takes the refocusing events.</p>
+<p>Readout modules take the excitation RF and selection gradient events and
+FOV and matrix sizes in encoding-axis order (readout first). Fast spin-echo
+modules also take refocusing events.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -762,9 +763,9 @@ spin-echo readout also takes the refocusing events.</p>
 </section>
 <section id="non-cartesian-readouts">
 <h2>Non-Cartesian readouts<a class="headerlink" href="#non-cartesian-readouts" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout" title="pypulseqpp.sequences.NonCartesianReadout"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCartesianReadout</span></code></a> takes a solved two-channel interleaf from
-<a class="reference internal" href="#non-cartesian-interleaves"><span class="std std-ref">Non-Cartesian interleaves</span></a>; the spiral and rosette readouts design theirs
-from the prescription.</p>
+<p><a class="reference internal" href="../generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout" title="pypulseqpp.sequences.NonCartesianReadout"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCartesianReadout</span></code></a> accepts a precomputed two-channel interleaf
+from <a class="reference internal" href="#non-cartesian-interleaves"><span class="std std-ref">Non-Cartesian interleaves</span></a>. The spiral and rosette readout modules
+design their interleaves from the prescription.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -777,7 +778,7 @@ from the prescription.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.NonCartesianReadout.html#pypulseqpp.sequences.NonCartesianReadout" title="pypulseqpp.sequences.NonCartesianReadout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NonCartesianReadout</span></code></a></p></td>
 <td><p>Excitation, a <code class="docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code>, TE, TR</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">adc</span></code>, <code class="docutils literal notranslate"><span class="pre">gx</span></code>, <code class="docutils literal notranslate"><span class="pre">gy</span></code>, prewinders, rewinders, <code class="docutils literal notranslate"><span class="pre">gz_spoil</span></code></p></td>
-<td><p>Readout of a solved interleaf with its TR budget.</p></td>
+<td><p>Readout of a precomputed interleaf within the specified TR.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.RadialReadout2D.html#pypulseqpp.sequences.RadialReadout2D" title="pypulseqpp.sequences.RadialReadout2D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RadialReadout2D</span></code></a></p></td>
 <td><p>Excitation, FOV, matrix, TE, TR, bandwidth</p></td>
@@ -797,17 +798,17 @@ from the prescription.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpiralReadout2D.html#pypulseqpp.sequences.SpiralReadout2D" title="pypulseqpp.sequences.SpiralReadout2D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></a></p></td>
 <td><p>Excitation, FOV, matrix, design interleaves, density</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">adc</span></code>, <code class="docutils literal notranslate"><span class="pre">gx</span></code>, <code class="docutils literal notranslate"><span class="pre">gy</span></code>, prewinders, rewinders, <code class="docutils literal notranslate"><span class="pre">trajectory</span></code></p></td>
-<td><p>One spiral arm in a plane.</p></td>
+<td><p>One planar spiral interleaf.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpiralStackReadout.html#pypulseqpp.sequences.SpiralStackReadout" title="pypulseqpp.sequences.SpiralStackReadout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpiralStackReadout</span></code></a></p></td>
 <td><p>As <code class="docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code>, plus <code class="docutils literal notranslate"><span class="pre">fov_z</span></code>, <code class="docutils literal notranslate"><span class="pre">matrix_z</span></code></p></td>
 <td><p>As <code class="docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code>, plus <code class="docutils literal notranslate"><span class="pre">gz_enc</span></code> (partition encode and rewinder, one waveform)</p></td>
-<td><p>Spiral arms with Cartesian partitions along z.</p></td>
+<td><p>Spiral interleaves with Cartesian partitions along z.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpiralProjectionReadout.html#pypulseqpp.sequences.SpiralProjectionReadout" title="pypulseqpp.sequences.SpiralProjectionReadout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpiralProjectionReadout</span></code></a></p></td>
 <td><p>As <code class="docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></p></td>
 <td><p>As <code class="docutils literal notranslate"><span class="pre">SpiralReadout2D</span></code></p></td>
-<td><p>Spiral arms rotated over a sphere.</p></td>
+<td><p>Spiral interleaves oriented in three dimensions.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.SpiralNavigator.html#pypulseqpp.sequences.SpiralNavigator" title="pypulseqpp.sequences.SpiralNavigator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpiralNavigator</span></code></a></p></td>
 <td><p>FOV, matrix, slab thickness, flip angle, navigator TR</p></td>
@@ -840,10 +841,11 @@ from the prescription.</p>
 </section>
 <section id="non-cartesian-interleaves">
 <span id="id1"></span><h2>Non-Cartesian interleaves<a class="headerlink" href="#non-cartesian-interleaves" title="Link to this heading">#</a></h2>
-<p>Each object holds one base interleaf: its readout <code class="docutils literal notranslate"><span class="pre">gradients</span></code>, its <code class="docutils literal notranslate"><span class="pre">adc</span></code>, and
-the <code class="docutils literal notranslate"><span class="pre">prewinders</span></code> and <code class="docutils literal notranslate"><span class="pre">rewinders</span></code> to and from k = 0 at zero gradient amplitude.
-<code class="docutils literal notranslate"><span class="pre">trajectory</span></code> is in 1/m. The scan loop rotates the interleaf per shot;
-<code class="docutils literal notranslate"><span class="pre">rotated</span></code> returns a copy rotated in its plane.</p>
+<p>Each object represents a base interleaf, comprising the readout <code class="docutils literal notranslate"><span class="pre">gradients</span></code>,
+<code class="docutils literal notranslate"><span class="pre">adc</span></code> event, and <code class="docutils literal notranslate"><span class="pre">prewinders</span></code> and <code class="docutils literal notranslate"><span class="pre">rewinders</span></code> that connect the readout to and
+from k = 0 at zero gradient amplitude. The <code class="docutils literal notranslate"><span class="pre">trajectory</span></code> is expressed in 1/m
+in the gradient channel frame. The scan loop rotates the interleaf for each
+shot; <code class="docutils literal notranslate"><span class="pre">rotated</span></code> returns a copy with an in-plane rotation.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -854,23 +856,23 @@ the <code class="docutils literal notranslate"><span class="pre">prewinders</spa
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.NonCartesianGradient.html#pypulseqpp.sequences.NonCartesianGradient" title="pypulseqpp.sequences.NonCartesianGradient"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NonCartesianGradient</span></code></a></p></td>
-<td><p>Designed gradient events, ADC event, k-space path</p></td>
-<td><p>The interleaf, as given</p></td>
-<td><p>Base interleaf from events designed elsewhere.</p></td>
+<td><p>Designed gradient events, ADC event, k-space trajectory</p></td>
+<td><p>Base interleaf with the supplied events</p></td>
+<td><p>Base interleaf from precomputed events.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.Arbitrary.html#pypulseqpp.sequences.Arbitrary" title="pypulseqpp.sequences.Arbitrary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Arbitrary</span></code></a></p></td>
-<td><p>k-space path <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m), matrix</p></td>
-<td><p>Solved interleaf, with prewinders and rewinders as needed</p></td>
-<td><p>Base interleaf from a caller-supplied path.</p></td>
+<td><p>k-space trajectory <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code> (1/m), matrix</p></td>
+<td><p>Interleaf with designed gradient events, including prewinders and rewinders as required</p></td>
+<td><p>Design gradient events for a supplied trajectory.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.Spiral.html#pypulseqpp.sequences.Spiral" title="pypulseqpp.sequences.Spiral"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Spiral</span></code></a></p></td>
 <td><p>FOV, matrix, design interleaves, direction, density</p></td>
-<td><p>Solved spiral interleaf</p></td>
+<td><p>Spiral interleaf with designed gradient events</p></td>
 <td><p>Constant-, variable- or dual-density spiral.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.sequences.Rosette.html#pypulseqpp.sequences.Rosette" title="pypulseqpp.sequences.Rosette"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Rosette</span></code></a></p></td>
 <td><p>FOV, matrix, petals, frequency ratio, echo spacing</p></td>
-<td><p>Solved interleaf from and to k = 0</p></td>
+<td><p>Interleaf beginning and ending at k = 0</p></td>
 <td><p>Multi-petal rosette.</p></td>
 </tr>
 </tbody>

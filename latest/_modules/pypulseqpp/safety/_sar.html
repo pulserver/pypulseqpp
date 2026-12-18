@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -575,15 +575,15 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_vops</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VopModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Read VOPs and the global SAR matrices from a ``.mat`` or ``.npz`` file.</span>
 
-<span class="sd">    The VOPs are the array named ``VOP``, ``VOPm``, ``vops``, ``VOPs``,</span>
-<span class="sd">    ``VOP_matrices``, ``Q10g`` or ``Q``, a stack of one ``Nc`` by ``Nc`` matrix</span>
-<span class="sd">    per point: MARIE's ``(N, Nc, Nc)`` and MATLAB's ``(Nc, Nc, N)`` are both</span>
-<span class="sd">    read, and a lone matrix is read as one point. The global SAR matrices are</span>
-<span class="sd">    the array named ``Sglobal``, ``global_matrix``, ``Qglobal`` or</span>
-<span class="sd">    ``Q_global``, a single matrix or one per body model as mariepy's</span>
-<span class="sd">    ``vop.write`` stores a population's. An ``.npz`` file's ``metadata``, a</span>
-<span class="sd">    JSON string, is read onto the model; its ``safety_factor`` multiplies every</span>
-<span class="sd">    local SAR and its ``global_safety_factor`` every global SAR. MATLAB v7.3 (HDF5) files are not read.</span>
+<span class="sd">    VOP matrices are stored in the array named ``VOP``, ``VOPm``, ``vops``, ``VOPs``,</span>
+<span class="sd">    ``VOP_matrices``, ``Q10g`` or ``Q``, with one square matrix per virtual observation</span>
+<span class="sd">    point. Both MARIE's ``(N, Nc, Nc)`` and MATLAB's ``(Nc, Nc, N)`` layouts are</span>
+<span class="sd">    supported; a single ``(Nc, Nc)`` matrix represents one point. Global SAR matrices</span>
+<span class="sd">    are stored in ``Sglobal``, ``global_matrix``, ``Qglobal`` or ``Q_global``, either as</span>
+<span class="sd">    a single matrix or one per body model (as in mariepy's ``vop.write``). JSON-encoded</span>
+<span class="sd">    ``metadata`` in an ``.npz`` file is stored on the model. Its ``safety_factor``</span>
+<span class="sd">    scales local SAR and its ``global_safety_factor`` scales global SAR. MATLAB v7.3</span>
+<span class="sd">    (HDF5) files are not supported.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -883,33 +883,31 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a reference sequence plays nothing to compare with, the model has</span>
-<span class="sd">        no global matrices to compare it through, a shim weighs a different</span>
-<span class="sd">        number of channels than the model has, or a safety factor is below</span>
-<span class="sd">        1.</span>
+<span class="sd">        If the reference sequence has no nonzero global SAR for comparison, the model</span>
+<span class="sd">        lacks global SAR matrices, the number of shim weights differs from the model's</span>
+<span class="sd">        channel count, or a safety factor is below 1.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    SAR is averaged over each window: each repetition</span>
-<span class="sd">    :meth:`~pypulseqpp.Sequence.repetition` returns, from block 1, and the</span>
-<span class="sd">    blocks after the last full repetition as a shorter last window; or the</span>
-<span class="sd">    whole sequence when it does not repeat.</span>
-<span class="sd">    Every window is compared with the limits. A pulse drives channel ``c`` with</span>
-<span class="sd">    ``drive_c * s_c * b_c(t)``: ``b`` its waveform in Hz, resampled every</span>
-<span class="sd">    microsecond as :func:`pypulseqpp.calc_rf_power` does (one channel's waveform</span>
-<span class="sd">    on every channel for a single-channel pulse), and ``s`` its block's RF shim,</span>
-<span class="sd">    ``default_shim`` or equal weights whose squares sum to 1.</span>
+<span class="sd">    SAR is averaged and compared against the limits separately for each structural</span>
+<span class="sd">    repetition identified by :meth:`~pypulseqpp.Sequence.repetition`, starting at block</span>
+<span class="sd">    1. Any blocks remaining after the last complete repetition form a shorter final</span>
+<span class="sd">    window. Without a repetition, the entire sequence forms one window. The RF drive on</span>
+<span class="sd">    channel ``c`` is ``drive_c * s_c * b_c(t)``, where ``b_c`` is the RF waveform (Hz),</span>
+<span class="sd">    resampled at 1 us intervals as in :func:`pypulseqpp.calc_rf_power`. A single-channel</span>
+<span class="sd">    RF waveform is used on every transmit channel. The weights ``s_c`` are the block's</span>
+<span class="sd">    RF shim, ``default_shim`` or equal weights with unit squared norm.</span>
 
-<span class="sd">    A window's local SAR is the largest over the VOPs, an upper bound on its</span>
-<span class="sd">    peak local SAR, times the safety factor. Where the reference is played at</span>
-<span class="sd">    the global limit, ``local_to_head`` times that limit is the sequence's</span>
-<span class="sd">    local SAR at the same drive scale. The scale of ``drive_per_hz`` and of</span>
-<span class="sd">    the matrices cancels in the reference ratios; relative channel gains do</span>
-<span class="sd">    not, and neither do the two safety factors, which multiply only the</span>
-<span class="sd">    sequence's side: a factor on global SAR therefore enters as</span>
-<span class="sd">    ``global_safety_factor``, never as a scale on the global matrices. With a reference lasting its minimum TR, the energy ratios scale</span>
-<span class="sd">    that minimum TR to this sequence's repetition, at the energy each</span>
-<span class="sd">    repetition deposits.</span>
+<span class="sd">    Local SAR for a window is the maximum VOP SAR, an upper bound on peak local SAR,</span>
+<span class="sd">    multiplied by the safety factor. If the reference sequence operates at the global</span>
+<span class="sd">    SAR limit, ``local_to_head`` multiplied by that limit gives the evaluated sequence's</span>
+<span class="sd">    local SAR at the same RF drive scale. Common scaling of ``drive_per_hz`` and of the</span>
+<span class="sd">    SAR matrices cancels in the reference ratios. Relative channel gains and the two</span>
+<span class="sd">    safety factors do not cancel because the latter apply only to the evaluated</span>
+<span class="sd">    sequence. Consequently, a global safety factor must be supplied as</span>
+<span class="sd">    ``global_safety_factor`` rather than by scaling the global matrices. When a</span>
+<span class="sd">    reference is evaluated at its minimum TR, the energy ratios scale this minimum TR</span>
+<span class="sd">    according to the energy deposited per evaluated repetition.</span>
 
 <span class="sd">    ``model``: with one global matrix per body model, a window's global SAR is the</span>
 <span class="sd">    largest over the models.</span>

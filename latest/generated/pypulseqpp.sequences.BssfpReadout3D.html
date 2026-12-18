@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,35 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.rf"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gx"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gx_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gx_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gy_pre"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gy_pre</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gy_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gy_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_pre"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_pre</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.bridged"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.bridged</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_open"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_open</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_close"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_close</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_partition</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_partition_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.adc"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.adc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.adc_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.adc_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.prep_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.prep_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.train_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.train_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.end_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.end_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.wait_prep"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.wait_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_prep"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.tr"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.tr</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.te"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.te</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.n_samples"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.n_samples</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.delta_kx"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.delta_kx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.readout_duration"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.readout_duration</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -529,15 +557,14 @@ partition encode to the slice rephaser whose window it shares
 (<code class="docutils literal notranslate"><span class="pre">gz_partition</span></code> to <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code>, <code class="docutils literal notranslate"><span class="pre">gz_partition_rew</span></code> to <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>), for
 example with <a class="reference internal" href="pypulseqpp.add_gradients.html#pypulseqpp.add_gradients" title="pypulseqpp.add_gradients"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.add_gradients()</span></code></a>, rather than playing it
 alone.</p>
-<p>Every axis is balanced between consecutive RF centres. The slice
-rephasers belong to that balance and are built here, so <code class="docutils literal notranslate"><span class="pre">rf</span></code> and <code class="docutils literal notranslate"><span class="pre">gz</span></code>
-come from an excitation built with <code class="docutils literal notranslate"><span class="pre">rephase=False</span></code>.</p>
-<p>The module’s blocks are excitation, acquisition, rewind. The caller plays
-each shot as the previous shot’s rewind, excitation and acquisition, and
-writes the transients: the half-flip pulse (<code class="docutils literal notranslate"><span class="pre">rf</span></code> at half amplitude,
-opposite in phase to the first excitation) followed by <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code> with
-<code class="docutils literal notranslate"><span class="pre">gz_prep</span></code> in place of the first rewind; and a last rewind block to ramp
-down.</p>
+<p>Each gradient axis has zero net moment between consecutive RF centres. Because the
+slice rephasers are generated by the readout module, <code class="docutils literal notranslate"><span class="pre">rf</span></code> and <code class="docutils literal notranslate"><span class="pre">gz</span></code> must come
+from an excitation module with <code class="docutils literal notranslate"><span class="pre">rephase=False</span></code>. The block layout consists of
+excitation, acquisition and rewinding. The caller assembles each shot from the
+preceding rewind, the current excitation and acquisition. For half-flip catalysis,
+use <code class="docutils literal notranslate"><span class="pre">rf</span></code> at half amplitude and opposite phase to the first excitation, followed by
+<code class="docutils literal notranslate"><span class="pre">wait_prep</span></code> with <code class="docutils literal notranslate"><span class="pre">gz_prep</span></code> instead of the initial rewind. A final rewind block
+ramps the gradients to zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -553,44 +580,240 @@ block; <code class="docutils literal notranslate"><span class="pre">None</span><
 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(oversampling</span> <span class="pre">*</span> <span class="pre">fov)</span></code>.</p></li>
 <li><p><strong>readout_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=250000.0</em>) – Requested ADC sampling rate (Hz); <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is the rate achieved
 on the ADC and gradient rasters.</p></li>
-<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels set to 0 on the acquisition block, to be changed per shot by the
+<li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels initialised to 0 in the acquisition block, for per-shot updates by the
 caller.</p></li>
 <li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the rewind block.</p></li>
-<li><p><strong>bridge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – 2D, trapezoidal <code class="docutils literal notranslate"><span class="pre">gz</span></code> only: keep the slice gradient off rest across block
-joins.</p></li>
+<li><p><strong>bridge</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – For 2D with trapezoidal <code class="docutils literal notranslate"><span class="pre">gz</span></code> only: maintain nonzero slice-gradient amplitude
+across block boundaries.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf</strong> (<em>RfEvent</em>) – The excitation, replayed every repetition with the phase and amplitude
-the loop sets.</p></li>
-<li><p><strong>gz</strong> (<em>GradEvent</em>) – Its selection gradient, if one was given.</p></li>
-<li><p><strong>gx, gx_rew</strong> (<em>GradEvent</em>) – <code class="docutils literal notranslate"><span class="pre">gx</span></code>: ramp-up, prephaser and readout plateau; <code class="docutils literal notranslate"><span class="pre">gx_rew</span></code>: ramp-down and read
-rewinder.</p></li>
-<li><p><strong>gy_pre, gy_rew</strong> (<em>TrapEvent</em>) – In-plane encode at its largest step, and the same negated, to be scaled
-per shot.</p></li>
-<li><p><strong>gz_pre, gz_rew</strong> (<em>TrapEvent</em>) – Slice rephasers: <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> in the acquisition block after the pulse, <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>
-in the rewind block before the next pulse.</p></li>
-<li><p><strong>bridged</strong> (<em>bool</em>) – Whether the blocks of a slice join on the slice axis.</p></li>
-<li><p><strong>gz_open, gz_close</strong> (<em>GradEvent</em>) – Bridged only: selection gradient opening from rest, and the rephaser closing to
-rest.</p></li>
-<li><p><strong>gz_partition, gz_partition_rew</strong> (<em>TrapEvent</em>) – Partition encode at its largest step, and the same negated, sharing
-the window of <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> and <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code> respectively. 3D only.</p></li>
-<li><p><strong>adc</strong> (<em>AdcEvent</em>) – The acquisition window, spanning the readout plateau.</p></li>
-<li><p><strong>adc_labels</strong> (<em>LabelSetEvent or list of LabelSetEvent</em>) – One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p></li>
-<li><p><strong>prep_labels, train_labels, end_labels</strong> (<em>list of LabelSetEvent</em>) – <code class="docutils literal notranslate"><span class="pre">ONCE</span></code> set to 1, 0 and 2, for the half-flip block, the block after
-it and the final rewind.</p></li>
-<li><p><strong>wait_prep</strong> (<em>DelayEvent</em>) – Delay after the half-flip block, which places the half-flip pulse half a
-repetition before the first excitation.</p></li>
-<li><p><strong>gz_prep</strong> (<em>TrapEvent</em>) – Both slice rephasers in one lobe, played with <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code>; balances the
-half-flip prep.</p></li>
-<li><p><strong>tr, te</strong> (<em>float</em>) – Repetition and echo time (s); <code class="docutils literal notranslate"><span class="pre">te</span></code> is always half of <code class="docutils literal notranslate"><span class="pre">tr</span></code>.</p></li>
-<li><p><strong>bandwidth_hz</strong> (<em>float</em>) – Achieved ADC sampling rate (Hz).</p></li>
-<li><p><strong>n_samples</strong> (<em>int</em>) – ADC samples per repetition.</p></li>
-<li><p><strong>delta_kx</strong> (<em>float</em>) – K-space sample spacing along the readout (1/m).</p></li>
-<li><p><strong>readout_duration</strong> (<em>float</em>) – Duration of the sampling window (s).</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.rf">
+<span class="sig-name descname"><span class="pre">rf</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.rf" title="Link to this definition">#</a></dt>
+<dd><p>The excitation, replayed every repetition with the phase and amplitude
+the loop sets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz">
+<span class="sig-name descname"><span class="pre">gz</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz" title="Link to this definition">#</a></dt>
+<dd><p>Selection gradient, if supplied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gx">
+<span class="sig-name descname"><span class="pre">gx</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gx" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gx_rew">
+<span class="sig-name descname"><span class="pre">gx_rew</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gx_rew" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">gx</span></code>: ramp-up, prephaser and readout plateau; <code class="docutils literal notranslate"><span class="pre">gx_rew</span></code>: ramp-down and read
+rewinder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gy_pre">
+<span class="sig-name descname"><span class="pre">gy_pre</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gy_pre" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gy_rew">
+<span class="sig-name descname"><span class="pre">gy_rew</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gy_rew" title="Link to this definition">#</a></dt>
+<dd><p>Maximum-moment in-plane phase-encoding gradient and its rewinder; scale both per
+shot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_pre">
+<span class="sig-name descname"><span class="pre">gz_pre</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_pre" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_rew">
+<span class="sig-name descname"><span class="pre">gz_rew</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_rew" title="Link to this definition">#</a></dt>
+<dd><p>Slice rephasers: <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> in the acquisition block after the pulse, <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>
+in the rewind block before the next pulse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.bridged">
+<span class="sig-name descname"><span class="pre">bridged</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.bridged" title="Link to this definition">#</a></dt>
+<dd><p>Whether slice-axis gradients are continuous and nonzero across repetition
+boundaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_open">
+<span class="sig-name descname"><span class="pre">gz_open</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_open" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_close">
+<span class="sig-name descname"><span class="pre">gz_close</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_close" title="Link to this definition">#</a></dt>
+<dd><p>Bridged only: selection gradient opening from rest, and the rephaser closing to
+rest.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_partition">
+<span class="sig-name descname"><span class="pre">gz_partition</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_partition_rew">
+<span class="sig-name descname"><span class="pre">gz_partition_rew</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition_rew" title="Link to this definition">#</a></dt>
+<dd><p>Maximum-moment partition phase-encoding gradient and its rewinder, concurrent
+with <code class="docutils literal notranslate"><span class="pre">gz_pre</span></code> and <code class="docutils literal notranslate"><span class="pre">gz_rew</span></code>, respectively. 3D only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.adc">
+<span class="sig-name descname"><span class="pre">adc</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.adc" title="Link to this definition">#</a></dt>
+<dd><p>The acquisition window, spanning the readout plateau.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>AdcEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.adc_labels">
+<span class="sig-name descname"><span class="pre">adc_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.adc_labels" title="Link to this definition">#</a></dt>
+<dd><p>One per name in <code class="docutils literal notranslate"><span class="pre">labels</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>LabelSetEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of LabelSetEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.prep_labels">
+<span class="sig-name descname"><span class="pre">prep_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.prep_labels" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.train_labels">
+<span class="sig-name descname"><span class="pre">train_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.train_labels" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.end_labels">
+<span class="sig-name descname"><span class="pre">end_labels</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.end_labels" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">ONCE</span></code> set to 1, 0 and 2, for the half-flip block, the block after
+it and the final rewind.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of LabelSetEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.wait_prep">
+<span class="sig-name descname"><span class="pre">wait_prep</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.wait_prep" title="Link to this definition">#</a></dt>
+<dd><p>Delay after the half-flip block, which places the half-flip pulse half a
+repetition before the first excitation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DelayEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.gz_prep">
+<span class="sig-name descname"><span class="pre">gz_prep</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.gz_prep" title="Link to this definition">#</a></dt>
+<dd><p>Both slice rephasers in one lobe, played with <code class="docutils literal notranslate"><span class="pre">wait_prep</span></code>; balances the
+half-flip prep.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>TrapEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.tr">
+<span class="sig-name descname"><span class="pre">tr</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.tr" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.te">
+<span class="sig-name descname"><span class="pre">te</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.te" title="Link to this definition">#</a></dt>
+<dd><p>Repetition and echo time (s); <code class="docutils literal notranslate"><span class="pre">te</span></code> is always half of <code class="docutils literal notranslate"><span class="pre">tr</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.bandwidth_hz">
+<span class="sig-name descname"><span class="pre">bandwidth_hz</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.bandwidth_hz" title="Link to this definition">#</a></dt>
+<dd><p>Achieved ADC sampling rate (Hz).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.n_samples">
+<span class="sig-name descname"><span class="pre">n_samples</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.n_samples" title="Link to this definition">#</a></dt>
+<dd><p>ADC samples per repetition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.delta_kx">
+<span class="sig-name descname"><span class="pre">delta_kx</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.delta_kx" title="Link to this definition">#</a></dt>
+<dd><p>K-space sample spacing along the readout (1/m).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.BssfpReadout3D.readout_duration">
+<span class="sig-name descname"><span class="pre">readout_duration</span></span><a class="headerlink" href="#pypulseqpp.sequences.BssfpReadout3D.readout_duration" title="Link to this definition">#</a></dt>
+<dd><p>Duration of the sampling window (s).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a size or rate is out of range, the <code class="docutils literal notranslate"><span class="pre">half_flip_prep</span></code> condition
     fails, the requested TR is shorter than the module can achieve, or
@@ -645,11 +868,11 @@ published separately and is not played in the layout drawn here:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.BssfpReadout3D.blocks.html#pypulseqpp.sequences.BssfpReadout3D.blocks" title="pypulseqpp.sequences.BssfpReadout3D.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.BssfpReadout3D.duration.html#pypulseqpp.sequences.BssfpReadout3D.duration" title="pypulseqpp.sequences.BssfpReadout3D.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -691,7 +914,35 @@ published separately and is not played in the layout drawn here:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.rf"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.rf</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gx"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gx_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gx_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gy_pre"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gy_pre</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gy_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gy_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_pre"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_pre</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.bridged"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.bridged</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_open"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_open</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_close"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_close</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_partition</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_partition_rew"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_partition_rew</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.adc"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.adc</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.adc_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.adc_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.prep_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.prep_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.train_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.train_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.end_labels"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.end_labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.wait_prep"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.wait_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.gz_prep"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.gz_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.tr"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.tr</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.te"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.te</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.n_samples"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.n_samples</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.delta_kx"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.delta_kx</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.BssfpReadout3D.readout_duration"><code class="docutils literal notranslate"><span class="pre">BssfpReadout3D.readout_duration</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

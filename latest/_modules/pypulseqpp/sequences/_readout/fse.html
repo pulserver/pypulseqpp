@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -474,22 +474,22 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_FseReadout</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""One excitation and a CPMG echo train, to the end of the TR.</span>
+<span class="w">    </span><span class="sd">"""Fast spin-echo repetition with one excitation and a CPMG echo train.</span>
 
 <span class="sd">    Each refocusing pulse is centred midway between the preceding RF centre</span>
 <span class="sd">    or echo and the following echo. The phase encodes and the refocusing</span>
 <span class="sd">    amplitude are templates that the caller may scale per echo; the sampling</span>
 <span class="sd">    order sets the effective TE.</span>
 
-<span class="sd">    A 2D train spaces its echoes uniformly from the excitation onward. A 3D</span>
-<span class="sd">    train is packed: the read prephaser shares the excitation block, and the</span>
-<span class="sd">    tail of the prephaser and of each echo's rewinders plays in the next</span>
-<span class="sd">    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is</span>
-<span class="sd">    shorter by twice that overlap. Under a system with a quiet time, from its</span>
-<span class="sd">    excitation block to its last rewinding block it is one packed section</span>
-<span class="sd">    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).</span>
-<span class="sd">    Its first interval may be longer than the others (``esp_first``); a</span>
-<span class="sd">    caller designing the refocusing angles models it.</span>
+<span class="sd">    In 2D, echoes are uniformly spaced from excitation. The packed 3D layout places the</span>
+<span class="sd">    readout prephaser in the excitation block and overlaps its tail and the tails of</span>
+<span class="sd">    each echo's rewinders with the following refocusing pulse's dead time, after</span>
+<span class="sd">    ringdown. This reduces the echo spacing by twice the overlap duration. If the system</span>
+<span class="sd">    requires a quiet interval, the entire train from excitation through the final rewind</span>
+<span class="sd">    forms one packed section (``PACK_START``, ``PACK_END``;</span>
+<span class="sd">    :meth:`~pypulseqpp.Sequence.pack_sections`). The first echo interval (``esp_first``)</span>
+<span class="sd">    can be longer than the remaining intervals and must be included in the refocusing</span>
+<span class="sd">    flip-angle design.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -533,10 +533,10 @@
 <span class="sd">        Cycles of read-axis crushing across ``voxel_size_m`` on each side of</span>
 <span class="sd">        every acquisition.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Length the crushing is counted over (m); ``None`` is the readout</span>
+<span class="sd">        Reference length (m) for the crusher phase accrual; ``None`` is the readout</span>
 <span class="sd">        resolution.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
+<span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    trigger : TriggerEvent or DigitalOutputEvent, default=None</span>
 <span class="sd">        Event armed on the prephaser block. 2D only: a 3D train's prephaser</span>
@@ -556,7 +556,7 @@
 <span class="sd">    rf : RfEvent</span>
 <span class="sd">        The excitation.</span>
 <span class="sd">    gz : GradEvent</span>
-<span class="sd">        Its selection gradient, if one was given.</span>
+<span class="sd">        Selection gradient, if supplied.</span>
 <span class="sd">    gz_reph : GradEvent</span>
 <span class="sd">        Its rephaser, if one was given, left-aligned in the prephaser block so</span>
 <span class="sd">        that it starts at the end of the selection lobe.</span>
@@ -576,11 +576,11 @@
 <span class="sd">        Phase encodes at their largest step, to be scaled per echo. ``gz_pre``</span>
 <span class="sd">        is 3D only.</span>
 <span class="sd">    gy_rew, gz_rew : TrapEvent</span>
-<span class="sd">        The encodes negated, unwinding each line before the next refocusing</span>
-<span class="sd">        pulse.</span>
+<span class="sd">        Phase-encoding rewinders of opposite gradient moment, applied before the next</span>
+<span class="sd">        refocusing pulse.</span>
 <span class="sd">    gy_wave, gz_wave : GradEvent</span>
-<span class="sd">        Wave gradients under the readout plateau, each self-balanced so that scaling one</span>
-<span class="sd">        to zero changes nothing else.</span>
+<span class="sd">        Wave-encoding gradients during the readout plateau, each with zero net moment so</span>
+<span class="sd">        that independent amplitude scaling preserves balance.</span>
 <span class="sd">    adc : AdcEvent</span>
 <span class="sd">        The acquisition window, shared by every echo.</span>
 <span class="sd">    adc_labels : LabelSetEvent or list of LabelSetEvent</span>
@@ -594,8 +594,8 @@
 <span class="sd">        Initial echo interval (s): ``esp`` in 2D, and in 3D wherever the</span>
 <span class="sd">        excitation and the read prephaser fit in half an echo spacing.</span>
 <span class="sd">    layout : RfOverlapLayout</span>
-<span class="sd">        The packed train's events, 3D only, each echo's played through</span>
-<span class="sd">        ``excitation``, ``refocusing``, ``encoding`` and ``rewinding``.</span>
+<span class="sd">        Packed train layout (3D only), with ``excitation``, ``refocusing``, ``encoding``</span>
+<span class="sd">        and ``rewinding`` block constructors.</span>
 <span class="sd">    echo_times : numpy.ndarray</span>
 <span class="sd">        Echo time of each echo (s) from the RF centre.</span>
 <span class="sd">    bandwidth_hz : float</span>
@@ -610,8 +610,8 @@
 <span class="sd">    readout_duration : float</span>
 <span class="sd">        Duration of the sampling window (s).</span>
 <span class="sd">    wave_amplitude : float</span>
-<span class="sd">        Peak wave gradient amplitude built (T/m), below the requested one where</span>
-<span class="sd">        the slew rate binds; zero without ``wave``.</span>
+<span class="sd">        Achieved peak wave-encoding gradient amplitude (T/m), reduced if slew-rate</span>
+<span class="sd">        limited; zero without ``wave``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -649,7 +649,6 @@
 
 <span class="sd">    ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do</span>
 <span class="sd">    not end in silence.</span>
-
 <span class="sd">    """</span>
 
     <span class="c1">#: 2 or 3. The only thing that separates the two shipped FSE readouts.</span>

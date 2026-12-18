@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,7 +524,8 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_phase_encoding">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_phase_encoding</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_gradients.html#make_phase_encoding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_phase_encoding" title="Link to this definition">#</a></dt>
 <dd><p>Create a positive phase-encode template of area <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">*</span> <span class="pre">resolution)</span></code>.</p>
-<p>This is the largest encode the resolution needs; scale it per view.</p>
+<p>This positive template has the magnitude of the maximum phase-encoding
+area required for the specified resolution. Scale the amplitude for each view.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -569,16 +570,16 @@ being the partition spacing:</p>
 
 <section id="examples-using-make-phase-encoding">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">make_phase_encoding</span></code><a class="headerlink" href="#examples-using-make-phase-encoding" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson, and each step is a part of a sequence shipped in /sequences. This lesson starts with the gradient echo of gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course progresses from a 2D Cartesian gradient echo to a 3D radial MPRAGE. Each lesson develops part of a complete sequence from /sequences, beginning with gre2D_sequence."><img alt="" src="../_images/sphx_glr_01_first_gradient_echo_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a></p>
   <div class="sphx-glr-thumbnail-title">1. Your first gradient echo</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo, as LineReadout2D does in the shipped gradient echo."><img alt="" src="../_images/sphx_glr_02_echo_and_repetition_time_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo time was determined by the order and duration of the blocks. To prescribe a particular TE and TR, calculate the minimum timing of the readout, then insert raster-aligned delays. A partial echo shortens the minimum TE by omitting samples before the readout centre, as in LineReadout2D."><img alt="" src="../_images/sphx_glr_02_echo_and_repetition_time_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a></p>
   <div class="sphx-glr-thumbnail-title">2. Echo and repetition time</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes."><img alt="" src="../_images/sphx_glr_03_spoiling_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="At TR = 20 ms, residual transverse magnetisation may persist until the next excitation. Coherence pathways involving successive RF pulses modify the steady-state signal, making it depend on T2 as well as T1 and flip angle. Gradient and RF spoiling aim to suppress these contributions and approximate the ideally spoiled steady state."><img alt="" src="../_images/sphx_glr_03_spoiling_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Spoiling</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, whether it is a calibration line, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions."><img alt="" src="../_images/sphx_glr_04_labels_and_metadata_thumb.png" />
 <p><a class="reference internal" href="gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a></p>
   <div class="sphx-glr-thumbnail-title">4. Labels and metadata</div>
 </div></div></section>

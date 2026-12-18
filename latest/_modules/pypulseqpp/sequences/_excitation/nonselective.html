@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -495,8 +495,8 @@
 <span class="sd">    rf : RfEvent</span>
 <span class="sd">        The pulse.</span>
 <span class="sd">    pulse_duration : float</span>
-<span class="sd">        Duration the pulse is designed at (s): ``duration_s``, or longer where</span>
-<span class="sd">        ``system.max_b1`` requires.</span>
+<span class="sd">        Achieved pulse duration (s), increased from ``duration_s`` if required by</span>
+<span class="sd">        ``system.max_b1``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -584,15 +584,15 @@
 <span class="sd">        Cycles of dephasing each crusher produces across ``voxel_size_m``.</span>
 <span class="sd">        Zero omits the crushers.</span>
 <span class="sd">    voxel_size_m : float, default=0.001</span>
-<span class="sd">        Length the dephasing is counted over (m).</span>
+<span class="sd">        Reference length for the dephasing phase accrual (m).</span>
 <span class="sd">    axis : {'z', 'x', 'y'}, default='z'</span>
 <span class="sd">        Gradient channel of the crushers.</span>
 <span class="sd">    phase_offset_rad : float, default=np.pi / 2</span>
 <span class="sd">        RF phase (rad); the default is the CPMG quarter turn relative to a</span>
 <span class="sd">        zero-phase excitation.</span>
 <span class="sd">    use : str, default='refocusing'</span>
-<span class="sd">        What the pulse is for; the trajectory core negates accumulated k at a</span>
-<span class="sd">        refocusing pulse, so this is not cosmetic.</span>
+<span class="sd">        Pulseq RF use tag. K-space analysis negates the accumulated k-space coordinate</span>
+<span class="sd">        at a refocusing pulse.</span>
 
 
 <span class="sd">    Attributes</span>
@@ -600,10 +600,10 @@
 <span class="sd">    rf_ref : RfEvent</span>
 <span class="sd">        The refocusing pulse.</span>
 <span class="sd">    pulse_duration : float</span>
-<span class="sd">        Duration the pulse is designed at (s): ``duration_s``, or longer where</span>
-<span class="sd">        ``system.max_b1`` requires.</span>
+<span class="sd">        Achieved pulse duration (s), increased from ``duration_s`` if required by</span>
+<span class="sd">        ``system.max_b1``.</span>
 <span class="sd">    gz_spoil : GradEvent</span>
-<span class="sd">        The crusher, published once because both sides play the same event.</span>
+<span class="sd">        Crusher gradient event, shared by both crushers.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>

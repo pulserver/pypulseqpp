@@ -22,12 +22,13 @@
 RF pulses and preparations
 ==========================
 
-The course excites one slice with an SLR pulse and inverts with an adiabatic
-hyperbolic secant. pypulseqpp ships further excitation and preparation
-modules, each built once from a prescription and played as a list of blocks
-like the modules of the course. This Tour designs the excitations that select
-several slices or a chemical species and the preparations that act on fat or
-on the bound pool, and simulates the profile each produces.
+This Tour compares the simulated magnetisation profiles of single-slice,
+simultaneous multi-slice and spectral-spatial excitation pulses,
+fat-selective saturation and inversion preparations, and an off-resonant
+magnetisation-transfer pulse. The comparison includes integrated RF power
+and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s
+limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and
+ADC dead times and RF ringdown are omitted.
 
 **Learning objectives**
 
@@ -40,7 +41,7 @@ on the bound pool, and simulates the profile each produces.
 
 The pulse designs are described in :doc:`/explanations/rf-and-gradient-design`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-35
+.. GENERATED FROM PYTHON SOURCE LINES 25-49
 
 .. code-block:: Python
 
@@ -50,7 +51,20 @@ The pulse designs are described in :doc:`/explanations/rf-and-gradient-design`.
     import pypulseqpp as pp
     from pypulseqpp import sequences
 
-    system = pp.cap_system(pp.Opts(B0=3.0), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        B0=3.0,
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
 
     #: Fat-water chemical shift at this field (Hz): 3.45 ppm of the proton frequency.
     FAT_SHIFT_HZ = 3.45e-6 * system.gamma * system.B0
@@ -62,16 +76,17 @@ The pulse designs are described in :doc:`/explanations/rf-and-gradient-design`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-42
+.. GENERATED FROM PYTHON SOURCE LINES 50-57
 
 Slice excitation
 ----------------
 
-:class:`~pypulseqpp.sequences.SpatialSelectiveExcitation` is the module of
-the course: a two-pass SLR pulse on a trapezoid, with its rephaser. Its
-profile along ``z`` is the selected slice.
+:class:`~pypulseqpp.sequences.SpatialSelectiveExcitation` creates a
+two-pass SLR excitation pulse, slice-selection gradient and slice-rephasing
+gradient. The plot shows transverse and longitudinal magnetisation versus
+position along z.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-46
+.. GENERATED FROM PYTHON SOURCE LINES 57-61
 
 .. code-block:: Python
 
@@ -91,18 +106,18 @@ profile along ``z`` is the selected slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-55
+.. GENERATED FROM PYTHON SOURCE LINES 62-70
 
 Simultaneous multi-slice
 ------------------------
 
-:class:`~pypulseqpp.sequences.SmsExcitation` sums copies of the same SLR
-pulse, each modulated to the frequency of one band, so ``n_bands`` slices
-``slice_gap_m`` apart are excited at once. Each band receives its own phase
-(``phases="quadratic"`` by default), which keeps the peak of the sum below
-``n_bands`` times the single-band peak.
+:class:`~pypulseqpp.sequences.SmsExcitation` sums frequency-shifted copies
+of a single-band SLR waveform. ``n_bands`` slices separated by
+``slice_gap_m`` are excited simultaneously. Per-band phase modulation
+(``phases="quadratic"`` by default) reduces peak RF amplitude relative to
+coherent summation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-61
+.. GENERATED FROM PYTHON SOURCE LINES 70-76
 
 .. code-block:: Python
 
@@ -124,19 +139,19 @@ pulse, each modulated to the frequency of one band, so ``n_bands`` slices
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-71
+.. GENERATED FROM PYTHON SOURCE LINES 77-86
 
 Spectral-spatial excitation
 ---------------------------
 
-:class:`~pypulseqpp.sequences.SpspExcitation` plays short SLR subpulses on a
-gradient that alternates sign, so the train is selective in position and in
-frequency at once. With ``spectral_bandwidth_hz`` equal to the fat-water
-shift, water at 0 Hz is excited to ``sin 20°`` and fat, one shift below, is
-left along ``z``. The subpulses are short, so for a given gradient amplitude the slab
-is thicker than a single SLR pulse of the same flip angle can select.
+:class:`~pypulseqpp.sequences.SpspExcitation` combines short SLR subpulses
+with alternating-polarity slice-selection gradients to provide both spatial
+and spectral selectivity. Setting ``spectral_bandwidth_hz`` to the
+fat-water shift targets water excitation while suppressing fat excitation.
+The short subpulses require more gradient amplitude for a given slice
+thickness.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-78
+.. GENERATED FROM PYTHON SOURCE LINES 86-93
 
 .. code-block:: Python
 
@@ -160,25 +175,26 @@ is thicker than a single SLR pulse of the same flip angle can select.
 
  .. code-block:: none
 
-    10 subpulses, module 7.16 ms
+    10 subpulses, module 7.11 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-89
+.. GENERATED FROM PYTHON SOURCE LINES 94-105
 
 Fat saturation and fat inversion
 --------------------------------
 
-Both preparations act on the whole transmit volume, with no selection
-gradient, at the fat frequency, and end with a three-axis spoiler.
-:class:`~pypulseqpp.sequences.FatSaturation` tips fat by
-``flip_angle_deg`` (110° by default, above 90° so that fat regrowing until
-the excitation is near zero then). :class:`~pypulseqpp.sequences.FatInversion`
-is SPAIR: an adiabatic inversion of fat, insensitive to :math:`B_1` above
-the adiabatic threshold, played an inversion time before the excitation.
+Both preparations apply a frequency-selective RF pulse without a
+slice-selection gradient, followed by three-axis gradient spoiling.
+:class:`~pypulseqpp.sequences.FatSaturation` uses a nominal 110° flip angle
+by default, producing negative longitudinal fat magnetisation that recovers
+towards zero before excitation. :class:`~pypulseqpp.sequences.FatInversion`
+implements spectrally selective adiabatic inversion (SPAIR); inversion is
+relatively insensitive to :math:`B_1` variation above the adiabatic
+threshold.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-95
+.. GENERATED FROM PYTHON SOURCE LINES 105-111
 
 .. code-block:: Python
 
@@ -212,27 +228,27 @@ the adiabatic threshold, played an inversion time before the excitation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-102
+.. GENERATED FROM PYTHON SOURCE LINES 112-117
 
-Both bands sit on the fat line, one fat-water shift below water, and leave
-water at 0 Hz along ``z``. The saturation band is as wide as its edges are
-soft: at its centre :math:`M_z = \cos 110^\circ`, and a :math:`B_0` offset
-of a few hundred hertz moves fat onto its flank. The adiabatic band is flat
-and steep-edged, which keeps SPAIR's inversion uniform across the
-:math:`B_0` and :math:`B_1` spread of a head at 3 T.
+Both simulated profiles target the fat resonance below water. At the centre
+of an ideal 110° saturation pulse, :math:`M_z = \cos(110^\circ)` for
+initially normalised longitudinal magnetisation. A resonance offset near
+the band edge reduces inversion or saturation efficiency. The adiabatic
+pulse has a more uniform inversion band in this simulation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-112
+.. GENERATED FROM PYTHON SOURCE LINES 119-128
 
 Magnetisation transfer
 ----------------------
 
-:class:`~pypulseqpp.sequences.MtPreparation` saturates the bound pool with a
-large flip angle far off-resonance (500° at -1.5 kHz by default). Free water
-lies outside the pulse's band and is untouched; the bound pool, whose line
-is kilohertz wide, absorbs it, and exchange carries the saturation to the
-free water.
+:class:`~pypulseqpp.sequences.MtPreparation` creates an RF pulse with a
+large flip angle and frequency offset (500° and -1.5 kHz by default). The
+broad absorption spectrum of the macromolecular pool permits saturation at
+offsets beyond the narrow free-water resonance. Exchange between the pools
+affects observable free-water magnetisation; the plotted single-pulse
+profile alone does not model this exchange.
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-116
+.. GENERATED FROM PYTHON SOURCE LINES 128-132
 
 .. code-block:: Python
 
@@ -252,17 +268,17 @@ free water.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-124
+.. GENERATED FROM PYTHON SOURCE LINES 133-140
 
 RF energy
 ---------
 
-:func:`pypulseqpp.calc_rf_power` integrates :math:`|B_1|^2` over a pulse.
-Its energy, multiplied by how often the pulse plays, is what the SAR
-monitor sums. The preparations name their pulse ``rf_prep`` among their
-``events``.
+:func:`pypulseqpp.calc_rf_power` returns the integrated squared RF
+amplitude in Hz²s and peak squared amplitude in Hz². These quantities
+characterise RF exposure but are not themselves a SAR estimate. The
+preparation modules expose their RF event as ``events.rf_prep``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-141
+.. GENERATED FROM PYTHON SOURCE LINES 140-157
 
 .. code-block:: Python
 
@@ -294,7 +310,7 @@ monitor sums. The preparations name their pulse ``rf_prep`` among their
               design    duration          energy     peak B1
                slice     3.00 ms       70.4 Hz²s      328 Hz
         SMS, 3 bands     3.00 ms      211.2 Hz²s      842 Hz
-                SPSP     6.80 ms        4.3 Hz²s      104 Hz
+                SPSP     6.80 ms        4.3 Hz²s      106 Hz
       fat saturation     7.83 ms       17.2 Hz²s       77 Hz
        fat inversion    46.26 ms      178.8 Hz²s      127 Hz
                   MT     8.00 ms      999.1 Hz²s      809 Hz
@@ -302,17 +318,19 @@ monitor sums. The preparations name their pulse ``rf_prep`` among their
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-146
+.. GENERATED FROM PYTHON SOURCE LINES 158-164
 
-The three-band pulse carries three times the energy of the single slice it
-is built from, so SMS trades scan time for SAR. The adiabatic fat inversion
-costs ten times the energy of the fat saturation it replaces, and the MT
-pulse, at 500°, deposits the most of the set.
+The integrated RF power increases for simultaneous multi-slice excitation
+relative to the single-slice pulse. Fat inversion uses more RF energy than
+fat saturation for these designs, and the large-flip-angle MT pulse
+requires the greatest energy in the comparison. The RF energy per pulse
+does not determine SAR without a repetition schedule and a suitable coil
+and subject model.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.370 seconds)
+   **Total running time of the script:** (0 minutes 1.469 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_10_rf_pulses_and_preparations.py:

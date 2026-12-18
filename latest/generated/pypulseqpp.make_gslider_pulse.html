@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,15 +522,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pypulseqpp.make_gslider_pulse">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_gslider_pulse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_slice_encoding.html#make_gslider_pulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_gslider_pulse" title="Link to this definition">#</a></dt>
-<dd><p>Design a gSlider pulse with <code class="docutils literal notranslate"><span class="pre">subslice</span></code> at <code class="docutils literal notranslate"><span class="pre">subslice_phase</span></code>.</p>
-<p>One pulse per sub-slice, combined across acquisitions, resolves the slab
+<dd><p>Design a gSlider RF pulse with phase encoding of a selected sub-slice.</p>
+<p>Combining one acquisition per phase-encoded sub-slice resolves the slab
 into <code class="docutils literal notranslate"><span class="pre">num_subslices</span></code> sub-slices (Setsompop et al., Magn Reson Med
-79:141, 2018). The SLR design is exact for <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>, so the pulse
-plays at its designed amplitude rather than being scaled by area.</p>
-<p><code class="docutils literal notranslate"><span class="pre">selection='position'</span></code> splits the slab along the selection gradient;
-<code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> splits a band of B1 into sub-bands, counted from the
-lowest, and plays without a gradient. Arguments the other selection uses
-raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when changed from their default.</p>
+79:141, 2018). The SLR design uses the specified <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>; the
+RF event retains the design amplitude rather than normalizing the
+waveform by area.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">selection='position'</span></code>, encoding is spatial along the slice-
+selection gradient. With <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code>, encoding instead divides
+a B1 passband into sub-bands ordered by increasing B1, without a gradient.
+Changing a parameter specific to the other selection mode from its default
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <p>Parameters not listed below are as in <a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -539,26 +541,25 @@ raise <code class="docutils literal notranslate"><span class="pre">ValueError</s
 <li><p><strong>num_subslices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of sub-slices or sub-bands.</p></li>
 <li><p><strong>subslice</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Encoded sub-slice in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">num_subslices)</span></code>, from the most negative position or
 lowest B1.</p></li>
-<li><p><strong>selection</strong> (<em>{'position'</em><em>, </em><em>'b1'}</em><em>, </em><em>default='position'</em>) – Quantity the sub-slices split.</p></li>
-<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only, required: the RF amplitude the pulse plays
-at (T), the nominal B1.</p></li>
+<li><p><strong>selection</strong> (<em>{'position'</em><em>, </em><em>'b1'}</em><em>, </em><em>default='position'</em>) – Encoding domain: spatial position or B1 amplitude.</p></li>
+<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only, required: nominal transmit B1 amplitude (T).</p></li>
 <li><p><strong>subslice_phase</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=np.pi</em>) – Phase of the encoded sub-slice relative to the rest, in rad.</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=12.0</em>) – Time-bandwidth product.</p></li>
 <li><p><strong>passband_center</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1.0</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: centre of the selected B1 band, relative to
 <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>.</p></li>
 <li><p><strong>passband_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: selected B1 band width relative to <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>; 0.5
 when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>pulse_type</strong> (<em>{'st'</em><em>, </em><em>'ex'</em><em>, </em><em>'se'</em><em>, </em><em>'inv'</em><em>, </em><em>'sat'}</em><em>, </em><em>default='st'</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: maps the ripples onto the filter, as in
-<a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>; the flip is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>.</p></li>
-<li><p><strong>split_and_reflect</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: split the sweep and reflect it about the
-pulse’s centre, which keeps the selectivity at large tip.</p></li>
+<li><p><strong>pulse_type</strong> (<em>{'st'</em><em>, </em><em>'ex'</em><em>, </em><em>'se'</em><em>, </em><em>'inv'</em><em>, </em><em>'sat'}</em><em>, </em><em>default='st'</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: filter ripple transformation (see
+<a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>); the nominal flip angle is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>.</p></li>
+<li><p><strong>split_and_reflect</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – <code class="docutils literal notranslate"><span class="pre">selection='b1'</span></code> only: split and reflect the sweep about the RF
+centre to retain selectivity at large flip angles.</p></li>
 <li><p><strong>slice_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – <code class="docutils literal notranslate"><span class="pre">selection='position'</span></code> only: whole slab, in m; required when
 <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The pulse; under <code class="docutils literal notranslate"><span class="pre">return_gz</span></code>, <code class="docutils literal notranslate"><span class="pre">(rf,</span> <span class="pre">gz,</span> <span class="pre">gzr)</span></code>: the pulse, its
-selection gradient and its rephaser.</p>
+<dd class="field-even"><p>RF event, or <code class="docutils literal notranslate"><span class="pre">(rf,</span> <span class="pre">gz,</span> <span class="pre">gzr)</span></code> including the slice-selection gradient
+and its rephaser if <code class="docutils literal notranslate"><span class="pre">return_gz=True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>RfEvent or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
@@ -571,8 +572,9 @@ selection gradient and its rephaser.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">subslice</span></code>: positions count under a positive selection gradient.</p>
-<p><code class="docutils literal notranslate"><span class="pre">passband_width</span></code>: the pulse lasts about <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">time_bw_product</span></code> over this width in
-Hz.</p>
+<p>For B1 selection, the approximate pulse duration is
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">time_bw_product</span> <span class="pre">/</span> <span class="pre">bandwidth</span></code>, where <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code> is the B1
+passband width in Hz.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_gslider_pulse</span><span class="p">(</span><span class="mf">1.5708</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>

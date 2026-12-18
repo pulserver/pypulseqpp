@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -525,16 +525,16 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="c-core-internals">
 <h1>C++ core internals<a class="headerlink" href="#c-core-internals" title="Link to this heading">#</a></h1>
-<p>The rules the native sequence store keeps and the binding conventions that
-preserve its cost. Concepts: <a class="reference internal" href="../../explanations/cpp-core.html"><span class="doc">C++ core</span></a>.</p>
+<p>The C++ sequence store, its invariants and the binding conventions that
+minimise per-block overhead. For the conceptual overview, see <a class="reference internal" href="../../explanations/cpp-core.html"><span class="doc">C++ core</span></a>.</p>
 <section id="language-layout-and-performance">
 <h2>Language, layout and performance<a class="headerlink" href="#language-layout-and-performance" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>Native code is C++17 and Python is 3.10 or later. The Python-independent
 core is in <code class="docutils literal notranslate"><span class="pre">src/cpp/pulseq/</span></code>; the CPython and pybind11 bindings for
 <code class="docutils literal notranslate"><span class="pre">pypulseqpp._ext</span></code> are in <code class="docutils literal notranslate"><span class="pre">src/cpp/bindings/</span></code>.</p></li>
-<li><p>Per-block loops stay in C++. Measure before adding an allocation on the
-million-block path.</p></li>
+<li><p>Keep per-block loops in C++. Benchmark any proposed allocation on the
+million-block hot path.</p></li>
 <li><p>Per-block binding calls use <code class="docutils literal notranslate"><span class="pre">METH_FASTCALL</span></code>, not pybind11 argument
 conversion. <code class="docutils literal notranslate"><span class="pre">add_block</span></code> registers all events in one native call and takes
 exactly seven arguments: RF, three gradients, ADC, extension and duration.
@@ -545,38 +545,40 @@ samples at their stored amplitude.</p></li>
 <li><p>Substantial native work, including deduplication, compression and writing,
 releases the GIL.</p></li>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">benchmarks/throughput.py</span></code> before and after changing bindings and report
-the measurements, not an assertion of improvement.</p></li>
+measured performance changes.</p></li>
 </ul>
 </section>
 <section id="block-table-snapshots">
 <h2>Block-table snapshots<a class="headerlink" href="#block-table-snapshots" title="Link to this heading">#</a></h2>
-<p>Block-table arrays are copy-on-write snapshots: a view owns a share of its
-buffer, and a write copies the buffer first while a view is out. The
-capacity-based fast-path ownership check is preserved. The <code class="docutils literal notranslate"><span class="pre">block_events</span></code> view
-exposes the six columns the file carries as a strided view, leaving the
-rotation column out.</p>
+<p>Block-table arrays are copy-on-write snapshots. Each view shares ownership of
+its buffer; if a view still exists, a mutation copies the buffer before
+writing to it. Preserve the capacity-based fast-path ownership check.
+<code class="docutils literal notranslate"><span class="pre">block_events</span></code> returns a strided view of the six file-format columns, excluding
+the rotation column.</p>
 </section>
 <section id="derived-analysis-and-the-revision-counter">
 <h2>Derived analysis and the revision counter<a class="headerlink" href="#derived-analysis-and-the-revision-counter" title="Link to this heading">#</a></h2>
-<p>Every native mutation increments a core edit counter (<code class="docutils literal notranslate"><span class="pre">Sequence</span></code> revision) that
-never decreases and is unrelated to the file-format revision. The Python cache
-guard is one comparison of counters, not a per-block Python attribute update. Compatibility
-flags such as <code class="docutils literal notranslate"><span class="pre">use_block_cache</span></code> do not control these caches or the native shape
-registrations, and decoded blocks are not cached.</p>
+<p>Every native mutation increments the core edit counter (the <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>
+revision), independently of the file-format revision. Python detects a stale
+analysis cache by comparing revision counters, rather than updating a Python
+attribute for every block. Compatibility flags such as <code class="docutils literal notranslate"><span class="pre">use_block_cache</span></code> do not
+control these caches or native shape registrations. Decoded blocks are not
+cached.</p>
 </section>
 <section id="facade-and-event-contracts">
 <h2>Facade and event contracts<a class="headerlink" href="#facade-and-event-contracts" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">pypulseqpp</span></code> re-exports upstream authoring vocabulary alongside its own
-implementations. Upstream imports and arithmetic helpers need not appear in
-<code class="docutils literal notranslate"><span class="pre">__all__</span></code>; they stay reachable. <code class="docutils literal notranslate"><span class="pre">block_to_events</span></code> is
-a function here where upstream names a module.</p>
+implementations. Upstream imports and arithmetic helpers remain accessible even if they are
+not listed in <code class="docutils literal notranslate"><span class="pre">__all__</span></code>. Unlike upstream, which exposes a module named
+<code class="docutils literal notranslate"><span class="pre">block_to_events</span></code>, pypulseqpp exposes a function.</p>
 <p>The interoperability decorator <code class="docutils literal notranslate"><span class="pre">interoperating</span></code> converts compiled events to
 namespaces for upstream functions and converts returned events back, recursively
 through arguments and results. This applies to event consumers such as
 <code class="docutils literal notranslate"><span class="pre">calc_duration</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">split_gradient</span></code> and <code class="docutils literal notranslate"><span class="pre">rotate</span></code>, not only to factories.
-A wrapped PyPulseq function’s docstring gets a note that its events go in as
-namespaces and come back with their fields in slots. Our own functions that
-build with upstream helpers pass through it too and keep their own docstrings.</p>
+The docstring of each wrapped PyPulseq function documents the conversion to
+PyPulseq namespaces on input and to compiled events on output. pypulseqpp
+functions that use upstream helpers also use the decorator, but retain their
+own docstrings.</p>
 <p>Withheld names resolve to an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> that states the reason:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -589,7 +591,7 @@ build with upstream helpers pass through it too and keep their own docstrings.</
 <td><p>Joins a trajectory to zero with <code class="docutils literal notranslate"><span class="pre">calc_ramp</span></code>, which raises on any join needing intermediate points; <code class="docutils literal notranslate"><span class="pre">traj_to_grad</span></code> solves the same problem.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">add_custom_label</span></code></p></td>
-<td><p>Nothing to register: <code class="docutils literal notranslate"><span class="pre">make_label</span></code> takes any name, which writing and reading round-trip.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">make_label</span></code> accepts arbitrary names, and the file writer and reader preserve them without prior registration.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compress_shape</span></code>, <code class="docutils literal notranslate"><span class="pre">decompress_shape</span></code></p></td>
 <td><p>A shape codec, not authoring vocabulary; import from <code class="docutils literal notranslate"><span class="pre">pypulseq</span></code>.</p></td>
@@ -599,26 +601,26 @@ build with upstream helpers pass through it too and keep their own docstrings.</
 </div>
 <p>Not implemented: automatic labelling and sequence tiling. Scanner-host
 integration, including an execution stream, belongs to Pulserver.</p>
-<p>A dynamic pTx pulse is one arbitrary RF event holding every transmit channel’s
-waveform one after another over a shared time base, so its time shape restarts
-once per channel (Roos et al., Magn Reson Med 2025,
-doi:10.1002/mrm.30601). The channel count is the number of samples at the first
-sample time, as the reference interpreter reads it. <code class="docutils literal notranslate"><span class="pre">make_ptx_pulse</span></code> writes the
-layout and <code class="docutils literal notranslate"><span class="pre">split_ptx_pulse</span></code> reads it. The core’s timing check judges one
-channel’s time base; flip-angle integrals take each channel on its own time
-base and sum them, which is the flip where every channel has unit, in-phase
-sensitivity. The rule is in <code class="docutils literal notranslate"><span class="pre">src/cpp/pulseq/channels.hpp</span></code>.</p>
-<p>Waveforms are normalised beside scalar amplitudes. Amplitude changes preserve
+<p>A dynamic pTx pulse is represented by a single arbitrary RF event. The
+channel waveforms are concatenated, and the time shape repeats the same time
+base for every transmit channel (Roos et al., Magn Reson Med 2025,
+doi:10.1002/mrm.30601). Following the reference interpreter, the reader determines the channel count
+from the number of occurrences of the first sample time. <code class="docutils literal notranslate"><span class="pre">make_ptx_pulse</span></code>
+constructs this representation and <code class="docutils literal notranslate"><span class="pre">split_ptx_pulse</span></code> decodes it. The native
+timing check evaluates a single channel’s time base. The flip-angle calculation
+sums the integral of each channel on its own time base, corresponding to unit
+in-phase transmit sensitivity on all channels. The rule is in <code class="docutils literal notranslate"><span class="pre">src/cpp/pulseq/channels.hpp</span></code>.</p>
+<p>Waveforms are stored as normalised samples and separate scalar amplitudes. Amplitude changes preserve
 shape registrations; waveform replacement invalidates them. Registration IDs
 are sequence-local. Decoded blocks are independent event snapshots.</p>
 </section>
 <section id="storage-invariants">
 <h2>Storage invariants<a class="headerlink" href="#storage-invariants" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>Libraries and block indices are 1-based; a zero event ID means absence.</p></li>
+<li><p>Libraries and block indices are 1-based; an event ID of zero denotes the absence of an event.</p></li>
 <li><p>Trapezoids and arbitrary gradients share file IDs but occupy separate tables.</p></li>
 <li><p>Shape roles are a bit mask recorded when events reference a shape;
-deduplication ORs the roles of merged shapes.</p></li>
+deduplication combines the role masks of merged shapes using bitwise OR.</p></li>
 <li><p>Event definitions separate fixed timing and shape data from playout
 parameters. RF magnitude, phase and time shapes belong to definitions;
 arbitrary gradient waveforms belong to instances. ADC and extension choices do
@@ -628,8 +630,8 @@ independent of duration; triggers and digital outputs are not pure delays.</p></
 renumbering shapes and events, so definition IDs are not stable across it.
 Before deduplication, equal separately registered shapes can yield distinct
 definitions, so the repetition found before and after it can differ.</p></li>
-<li><p>A block carries at most one rotation and one RF shim; <code class="docutils literal notranslate"><span class="pre">add_block</span></code> refuses a
-second. <code class="docutils literal notranslate"><span class="pre">add_block(None)</span></code> raises, as upstream does.</p></li>
+<li><p>A block may contain at most one rotation and one RF shim; <code class="docutils literal notranslate"><span class="pre">add_block</span></code>
+rejects duplicate extensions of either type. <code class="docutils literal notranslate"><span class="pre">add_block(None)</span></code> raises, as upstream does.</p></li>
 </ul>
 </section>
 </section>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,11 +523,12 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_recursive_slr_pulses">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_recursive_slr_pulses</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_rf_pulses.html#make_recursive_slr_pulses"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_recursive_slr_pulses" title="Link to this definition">#</a></dt>
 <dd><p>Design SLR pulses that each excite the same transverse magnetisation.</p>
-<p>For non-recovering (e.g. hyperpolarised) magnetisation: flips grow along
-the train to 90 degrees at the last pulse. With <code class="docutils literal notranslate"><span class="pre">use_mz</span></code> each pulse is
-designed against the longitudinal profile the earlier ones left, so the
-slice profile also holds across segments (SigPy’s <code class="docutils literal notranslate"><span class="pre">dz_recursive_rf</span></code>).
-The pulses are large-tip designs, played at their designed amplitude.</p>
+<p>For non-recovering magnetisation (e.g. hyperpolarised acquisitions),
+the flip angles increase to 90 degrees at the final pulse. With <code class="docutils literal notranslate"><span class="pre">use_mz</span></code>,
+each pulse is designed using the longitudinal magnetisation profile after
+the preceding pulses to maintain the transverse slice profile across
+segments (SigPy’s <code class="docutils literal notranslate"><span class="pre">dz_recursive_rf</span></code>). The large-tip RF waveforms are
+returned at their design amplitudes, without area normalization.</p>
 <p>Parameters not listed below are as in <a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -539,7 +540,8 @@ The pulses are large-tip designs, played at their designed amplitude.</p>
 <li><p><strong>t1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=math.inf</em>) – Longitudinal relaxation time, in s; <code class="docutils literal notranslate"><span class="pre">inf</span></code> is no recovery between
 pulses.</p></li>
 <li><p><strong>segment_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.06</em>) – Time between successive pulses, in s; read only for a finite <code class="docutils literal notranslate"><span class="pre">t1</span></code>.</p></li>
-<li><p><strong>use_mz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Design each pulse against the profile the earlier ones left.</p></li>
+<li><p><strong>use_mz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Design each pulse using the longitudinal magnetisation profile after
+preceding pulses.</p></li>
 <li><p><strong>return_gz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Return each pulse with its selection gradient and rephaser, as
 <a class="reference internal" href="pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a> does.</p></li>
 </ul>

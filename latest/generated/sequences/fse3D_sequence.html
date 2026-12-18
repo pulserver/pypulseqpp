@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -545,23 +545,23 @@
 <dt class="sig sig-object py" id="pypulseqpp.sequences.fse3D_sequence">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.sequences.</span></span><span class="sig-name descname"><span class="pre">fse3D_sequence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pypulseqpp.sequences.fse3D_sequence" title="Link to this definition">#</a></dt>
 <dd><p>3D Cartesian fast spin echo: one CPMG train per excitation over a (ky, kz) grid.</p>
-<p>Only views inside the inscribed ky-kz ellipse are sampled. <code class="docutils literal notranslate"><span class="pre">radial</span></code>
-reads the views in PCLO order, the centre of k-space at the TE echo.
-Every acquisition carries its line and partition as <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>;
-calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>; under
-wave-CAIPI the calibration region is first acquired wave-free in trains
-of its own, marked <code class="docutils literal notranslate"><span class="pre">REF</span></code>.</p>
-<p>The refocusing angle is constant, or, under <code class="docutils literal notranslate"><span class="pre">busse</span></code>, the train of
-<a class="reference internal" href="../pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_busse_schedule()</span></code></a>: prescribed PSS coherence and
-inverse EPG, with six unacquired startup echoes by default. Its centre is
-halfway through the acquired train unless explicitly prescribed. All
-trains have <code class="docutils literal notranslate"><span class="pre">etl</span></code> echoes: the unsampled views nearest the k-space
-centre are added until the views fill a whole number of trains.</p>
+<p>The ky-kz sampling support is an inscribed ellipse. With <code class="docutils literal notranslate"><span class="pre">radial</span></code> view
+ordering, views are acquired in PCLO order, with the k-space centre at the
+prescribed TE. Line and partition indices are labelled <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>.
+Calibration views are marked <code class="docutils literal notranslate"><span class="pre">IMA</span></code>; for wave-CAIPI, the calibration region
+is acquired first in separate trains without wave encoding, labelled
+<code class="docutils literal notranslate"><span class="pre">REF</span></code>.</p>
+<p>Refocusing flip angles are constant or prescribed by the Busse schedule
+(<a class="reference internal" href="../pypulseqpp.make_busse_schedule.html#pypulseqpp.make_busse_schedule" title="pypulseqpp.make_busse_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_busse_schedule()</span></code></a>), using a prescribed PSS coherence
+and inverse EPG design with six non-acquired startup echoes by default. The
+centre of the train is halfway through the acquired echoes unless specified
+otherwise. Every train has <code class="docutils literal notranslate"><span class="pre">etl</span></code> echoes. Additional unsampled views
+nearest the k-space centre are included as needed to form complete trains.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, held under the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and
-<code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code> (200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> is <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
+<li><p><strong>system</strong> (<a class="reference internal" href="../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits, capped at the module’s <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code> (80 mT/m) and <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>
+(200 T/m/s). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses <code class="docutils literal notranslate"><span class="pre">pypulseqpp.Opts()</span></code>.</p></li>
 <li><p><strong>fov_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.16</em>) – Fields of view along the readout, the phase encode and the partition
 encode, in that order (m). The slab excited is <code class="docutils literal notranslate"><span class="pre">fov_z</span></code> thick.</p></li>
 <li><p><strong>fov_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.16</em>) – Fields of view along the readout, the phase encode and the partition

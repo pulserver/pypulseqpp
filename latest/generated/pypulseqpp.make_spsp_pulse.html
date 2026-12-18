@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,9 +523,10 @@
 <dt class="sig sig-object py" id="pypulseqpp.make_spsp_pulse">
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">make_spsp_pulse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_rf_pulses.html#make_spsp_pulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.make_spsp_pulse" title="Link to this definition">#</a></dt>
 <dd><p>Design a spectral-spatial pulse on an alternating slice gradient.</p>
-<p>Both envelopes are SLR designs; each spatial subpulse is VERSEd onto its
-whole trapezoid lobe, ramps included. The pulse is scaled to
-<code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> by area.</p>
+<p>The spatial subpulses and spectral envelope use SLR designs. Each
+spatial subpulse is VERSE-modulated over an entire trapezoid lobe,
+including the ramps. RF amplitude is normalized by waveform area to
+the nominal flip angle.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -537,8 +538,8 @@ whole trapezoid lobe, ramps included. The pulse is scaled to
 <li><p><strong>spectral_time_bandwidth_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=3.0</em>) – Time-bandwidth product of the spectral envelope; sets the total
 duration as <code class="docutils literal notranslate"><span class="pre">spectral_time_bandwidth_product</span> <span class="pre">/</span> <span class="pre">spectral_bandwidth</span></code>.</p></li>
 <li><p><strong>n_subpulses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=10</em>) – Number of subpulses (&gt;= 4, rounded up to even).</p></li>
-<li><p><strong>timing_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Slice thickness (m) the lobe ramps are designed for; <code class="docutils literal notranslate"><span class="pre">None</span></code> designs for
-<code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>.</p></li>
+<li><p><strong>timing_thickness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Slice thickness (m) used to design the gradient ramps; if None,
+uses <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code>.</p></li>
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a><em>, </em><em>default=None</em>) – System limits.</p></li>
 <li><p><strong>use</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='excitation'</em>) – Pulseq <code class="docutils literal notranslate"><span class="pre">use</span></code> tag.</p></li>
 </ul>
@@ -558,9 +559,9 @@ the pulse’s centre, otherwise <code class="docutils literal notranslate"><span
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">timing_thickness</span></code>: the waveform is the same for every <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code> at or
-above it, only the gradient amplitude scaling; a thinner slice takes the ramps it
-needs itself.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">slice_thickness</span></code> greater than or equal to <code class="docutils literal notranslate"><span class="pre">timing_thickness</span></code>,
+RF waveform and gradient timing are unchanged; only the gradient amplitude
+is rescaled. Thinner slices require new gradient ramp timing.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

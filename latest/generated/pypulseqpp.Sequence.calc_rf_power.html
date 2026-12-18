@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,7 +522,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.calc_rf_power">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">calc_rf_power</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.calc_rf_power"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.calc_rf_power" title="Link to this definition">#</a></dt>
-<dd><p>Return the RF’s mean power, peak power, RMS amplitude and energy.</p>
+<dd><p>Calculate RF mean power, peak power, RMS amplitude and energy.</p>
 <p>As MATLAB Pulseq’s <code class="docutils literal notranslate"><span class="pre">calcRfPower</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -542,18 +542,18 @@
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Each pulse is read as <a class="reference internal" href="pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a> reads it, a
-dynamic pTx pulse as the root-sum-square of its channels. The values
-are relative: divide <code class="docutils literal notranslate"><span class="pre">rf_rms</span></code> by gamma for tesla and the powers by
-gamma squared. <a class="reference internal" href="pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.safety.check_sar()</span></code></a> gives SAR.</p>
-<p>A block that begins where a window ends is outside it, so a window of
-<code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions holds <code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions’ pulses; block durations are
-summed in whole picoseconds for that comparison. MATLAB Pulseq counts
-that block too whenever its floating-point sum of the durations does
-not exceed the window.</p>
-<p><code class="docutils literal notranslate"><span class="pre">window_duration</span></code>: energy, mean power and rms are then the largest over
-windows this long, each starting at a block and rounded up to the whole blocks
-it overlaps, and are divided by it.</p>
+<p>RF events are evaluated as in <a class="reference internal" href="pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a>, using the
+root-sum-square channel amplitude for dynamic pTx. Divide <code class="docutils literal notranslate"><span class="pre">rf_rms</span></code> by
+the gyromagnetic ratio (Hz/T) for tesla, and powers by its square. These
+quantities are not SAR; see <a class="reference internal" href="pypulseqpp.safety.check_sar.html#pypulseqpp.safety.check_sar" title="pypulseqpp.safety.check_sar"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.safety.check_sar()</span></code></a>.</p>
+<p>Each window starts at a block boundary and includes all blocks overlapping
+its half-open interval. Therefore a window of exactly <code class="docutils literal notranslate"><span class="pre">k</span></code> repetitions
+excludes the first block of the next repetition. Durations are summed as
+integer picoseconds for this comparison; MATLAB Pulseq can include that
+last block if its floating-point duration sum does not exceed the window.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">window_duration</span></code> is specified, the reported energy, mean power and
+RMS amplitude are the maximum over these windows, using the specified
+window duration for the power and RMS normalization.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

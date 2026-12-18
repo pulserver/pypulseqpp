@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -535,12 +535,13 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-10-rf-pulses-and-preparations-py"></span><h1>RF pulses and preparations<a class="headerlink" href="#rf-pulses-and-preparations" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/10_rf_pulses_and_preparations.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>The course excites one slice with an SLR pulse and inverts with an adiabatic
-hyperbolic secant. pypulseqpp ships further excitation and preparation
-modules, each built once from a prescription and played as a list of blocks
-like the modules of the course. This Tour designs the excitations that select
-several slices or a chemical species and the preparations that act on fat or
-on the bound pool, and simulates the profile each produces.</p>
+<p>This Tour compares the simulated magnetisation profiles of single-slice,
+simultaneous multi-slice and spectral-spatial excitation pulses,
+fat-selective saturation and inversion preparations, and an off-resonant
+magnetisation-transfer pulse. The comparison includes integrated RF power
+and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s
+limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and
+ADC dead times and RF ringdown are omitted.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Design simultaneous multi-slice and spectral-spatial excitations.</p></li>
@@ -549,33 +550,47 @@ on the bound pool, and simulates the profile each produces.</p>
 <li><p>Compare the RF energy the designs deposit.</p></li>
 </ul>
 <p><strong>Prerequisites:</strong> lessons 1, 6 and 9 of the <a class="reference internal" href="../../../examples/course.html"><span class="doc">course</span></a>.</p>
-<p>The pulse designs are described in <a class="reference internal" href="../../../explanations/rf-and-gradient-design.html"><span class="doc">Slice excitation</span></a>.</p>
+<p>The pulse designs are described in <a class="reference internal" href="../../../explanations/rf-and-gradient-design.html"><span class="doc">RF and gradient design</span></a>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="n">B0</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="p">,</span> <span class="n">max_grad</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">B0</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="c1">#: Fat-water chemical shift at this field (Hz): 3.45 ppm of the proton frequency.</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FAT_SHIFT_HZ</span></a> <span class="o">=</span> <span class="mf">3.45e-6</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">system</span><span class="o">.</span><span class="n">gamma</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">system</span><span class="o">.</span><span class="n">B0</span></a><span class="w">
 </span></pre></div></div>
 <section id="slice-excitation">
 <h2>Slice excitation<a class="headerlink" href="#slice-excitation" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a> is the module of
-the course: a two-pass SLR pulse on a trapezoid, with its rephaser. Its
-profile along <code class="docutils literal notranslate"><span class="pre">z</span></code> is the selected slice.</p>
+<p><a class="reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a> creates a
+two-pass SLR excitation pulse, slice-selection gradient and slice-rephasing
+gradient. The plot shows transverse and longitudinal magnetisation versus
+position along z.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">slice_</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SpatialSelectiveExcitation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">5e-3</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-plot sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><span class="n">pp</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">plot_rf</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">slice_</span></a><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">z</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">plot_now</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_001.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_001.png" alt="envelope, profile" class = "sphx-glr-single-img"/></section>
 <section id="simultaneous-multi-slice">
 <h2>Simultaneous multi-slice<a class="headerlink" href="#simultaneous-multi-slice" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation" title="pypulseqpp.sequences.SmsExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SmsExcitation</span></code></a> sums copies of the same SLR
-pulse, each modulated to the frequency of one band, so <code class="docutils literal notranslate"><span class="pre">n_bands</span></code> slices
-<code class="docutils literal notranslate"><span class="pre">slice_gap_m</span></code> apart are excited at once. Each band receives its own phase
-(<code class="docutils literal notranslate"><span class="pre">phases=&quot;quadratic&quot;</span></code> by default), which keeps the peak of the sum below
-<code class="docutils literal notranslate"><span class="pre">n_bands</span></code> times the single-band peak.</p>
+<p><a class="reference internal" href="../../pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation" title="pypulseqpp.sequences.SmsExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SmsExcitation</span></code></a> sums frequency-shifted copies
+of a single-band SLR waveform. <code class="docutils literal notranslate"><span class="pre">n_bands</span></code> slices separated by
+<code class="docutils literal notranslate"><span class="pre">slice_gap_m</span></code> are excited simultaneously. Per-band phase modulation
+(<code class="docutils literal notranslate"><span class="pre">phases=&quot;quadratic&quot;</span></code> by default) reduces peak RF amplitude relative to
+coherent summation.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation" title="pypulseqpp.sequences.SmsExcitation"><span class="n">sms</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation" title="pypulseqpp.sequences.SmsExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SmsExcitation</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="n">thickness_m</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span> <span class="n">slice_gap_m</span><span class="o">=</span><span class="mf">20e-3</span><span class="p">,</span> <span class="n">n_bands</span><span class="o">=</span><span class="mi">3</span><span class="w">
 </span><span class="p">)</span><span class="w">
@@ -584,31 +599,32 @@ pulse, each modulated to the frequency of one band, so <code class="docutils lit
 <img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_002.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_002.png" alt="envelope, profile" class = "sphx-glr-single-img"/></section>
 <section id="spectral-spatial-excitation">
 <h2>Spectral-spatial excitation<a class="headerlink" href="#spectral-spatial-excitation" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation" title="pypulseqpp.sequences.SpspExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpspExcitation</span></code></a> plays short SLR subpulses on a
-gradient that alternates sign, so the train is selective in position and in
-frequency at once. With <code class="docutils literal notranslate"><span class="pre">spectral_bandwidth_hz</span></code> equal to the fat-water
-shift, water at 0 Hz is excited to <code class="docutils literal notranslate"><span class="pre">sin</span> <span class="pre">20°</span></code> and fat, one shift below, is
-left along <code class="docutils literal notranslate"><span class="pre">z</span></code>. The subpulses are short, so for a given gradient amplitude the slab
-is thicker than a single SLR pulse of the same flip angle can select.</p>
+<p><a class="reference internal" href="../../pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation" title="pypulseqpp.sequences.SpspExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpspExcitation</span></code></a> combines short SLR subpulses
+with alternating-polarity slice-selection gradients to provide both spatial
+and spectral selectivity. Setting <code class="docutils literal notranslate"><span class="pre">spectral_bandwidth_hz</span></code> to the
+fat-water shift targets water excitation while suppressing fat excitation.
+The short subpulses require more gradient amplitude for a given slice
+thickness.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation" title="pypulseqpp.sequences.SpspExcitation"><span class="n">spsp</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation" title="pypulseqpp.sequences.SpspExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SpspExcitation</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">thickness_m</span><span class="o">=</span><span class="mf">20e-3</span><span class="p">,</span> <span class="n">spectral_bandwidth_hz</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FAT_SHIFT_HZ</span></a><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">spsp</span><span class="o">.</span><span class="n">n_subpulses</span></a><span class="si">}</span><span class="s2"> subpulses, module </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-property reference internal" href="../../pypulseqpp.sequences.SpspExcitation.duration.html#pypulseqpp.sequences.SpspExcitation.duration" title="pypulseqpp.sequences.SpspExcitation.duration"><span class="n">spsp</span><span class="o">.</span><span class="n">duration</span></a><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-plot sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><span class="n">pp</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">plot_rf</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpspExcitation.html#pypulseqpp.sequences.SpspExcitation" title="pypulseqpp.sequences.SpspExcitation"><span class="n">spsp</span></a><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">f</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">plot_now</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_003.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_003.png" alt="envelope, profile" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>10 subpulses, module 7.16 ms
+<img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_003.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_003.png" alt="envelope, profile" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>10 subpulses, module 7.11 ms
 </pre></div>
 </div>
 </section>
 <section id="fat-saturation-and-fat-inversion">
 <h2>Fat saturation and fat inversion<a class="headerlink" href="#fat-saturation-and-fat-inversion" title="Link to this heading">#</a></h2>
-<p>Both preparations act on the whole transmit volume, with no selection
-gradient, at the fat frequency, and end with a three-axis spoiler.
-<a class="reference internal" href="../../pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation" title="pypulseqpp.sequences.FatSaturation"><code class="xref py py-class docutils literal notranslate"><span class="pre">FatSaturation</span></code></a> tips fat by
-<code class="docutils literal notranslate"><span class="pre">flip_angle_deg</span></code> (110° by default, above 90° so that fat regrowing until
-the excitation is near zero then). <a class="reference internal" href="../../pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion" title="pypulseqpp.sequences.FatInversion"><code class="xref py py-class docutils literal notranslate"><span class="pre">FatInversion</span></code></a>
-is SPAIR: an adiabatic inversion of fat, insensitive to <span class="math notranslate nohighlight">\(B_1\)</span> above
-the adiabatic threshold, played an inversion time before the excitation.</p>
+<p>Both preparations apply a frequency-selective RF pulse without a
+slice-selection gradient, followed by three-axis gradient spoiling.
+<a class="reference internal" href="../../pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation" title="pypulseqpp.sequences.FatSaturation"><code class="xref py py-class docutils literal notranslate"><span class="pre">FatSaturation</span></code></a> uses a nominal 110° flip angle
+by default, producing negative longitudinal fat magnetisation that recovers
+towards zero before excitation. <a class="reference internal" href="../../pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion" title="pypulseqpp.sequences.FatInversion"><code class="xref py py-class docutils literal notranslate"><span class="pre">FatInversion</span></code></a>
+implements spectrally selective adiabatic inversion (SPAIR); inversion is
+relatively insensitive to <span class="math notranslate nohighlight">\(B_1\)</span> variation above the adiabatic
+threshold.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation" title="pypulseqpp.sequences.FatSaturation"><span class="n">fat_saturation</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation" title="pypulseqpp.sequences.FatSaturation"><span class="n">sequences</span><span class="o">.</span><span class="n">FatSaturation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion" title="pypulseqpp.sequences.FatInversion"><span class="n">fat_inversion</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.FatInversion.html#pypulseqpp.sequences.FatInversion" title="pypulseqpp.sequences.FatInversion"><span class="n">sequences</span><span class="o">.</span><span class="n">FatInversion</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-plot sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><span class="n">pp</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">plot_rf</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.FatSaturation.html#pypulseqpp.sequences.FatSaturation" title="pypulseqpp.sequences.FatSaturation"><span class="n">fat_saturation</span></a><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">f</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span> <span class="n">plot_now</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
@@ -618,30 +634,30 @@ the adiabatic threshold, played an inversion time before the excitation.</p>
 <li><img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_004.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_004.png" alt="envelope, profile" class = "sphx-glr-multi-img"/></li>
 <li><img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_005.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_005.png" alt="envelope, profile" class = "sphx-glr-multi-img"/></li>
 </ul>
-<p>Both bands sit on the fat line, one fat-water shift below water, and leave
-water at 0 Hz along <code class="docutils literal notranslate"><span class="pre">z</span></code>. The saturation band is as wide as its edges are
-soft: at its centre <span class="math notranslate nohighlight">\(M_z = \cos 110^\circ\)</span>, and a <span class="math notranslate nohighlight">\(B_0\)</span> offset
-of a few hundred hertz moves fat onto its flank. The adiabatic band is flat
-and steep-edged, which keeps SPAIR’s inversion uniform across the
-<span class="math notranslate nohighlight">\(B_0\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span> spread of a head at 3 T.</p>
+<p>Both simulated profiles target the fat resonance below water. At the centre
+of an ideal 110° saturation pulse, <span class="math notranslate nohighlight">\(M_z = \cos(110^\circ)\)</span> for
+initially normalised longitudinal magnetisation. A resonance offset near
+the band edge reduces inversion or saturation efficiency. The adiabatic
+pulse has a more uniform inversion band in this simulation.</p>
 </section>
 <section id="magnetisation-transfer">
 <h2>Magnetisation transfer<a class="headerlink" href="#magnetisation-transfer" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation" title="pypulseqpp.sequences.MtPreparation"><code class="xref py py-class docutils literal notranslate"><span class="pre">MtPreparation</span></code></a> saturates the bound pool with a
-large flip angle far off-resonance (500° at -1.5 kHz by default). Free water
-lies outside the pulse’s band and is untouched; the bound pool, whose line
-is kilohertz wide, absorbs it, and exchange carries the saturation to the
-free water.</p>
+<p><a class="reference internal" href="../../pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation" title="pypulseqpp.sequences.MtPreparation"><code class="xref py py-class docutils literal notranslate"><span class="pre">MtPreparation</span></code></a> creates an RF pulse with a
+large flip angle and frequency offset (500° and -1.5 kHz by default). The
+broad absorption spectrum of the macromolecular pool permits saturation at
+offsets beyond the narrow free-water resonance. Exchange between the pools
+affects observable free-water magnetisation; the plotted single-pulse
+profile alone does not model this exchange.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation" title="pypulseqpp.sequences.MtPreparation"><span class="n">mt</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation" title="pypulseqpp.sequences.MtPreparation"><span class="n">sequences</span><span class="o">.</span><span class="n">MtPreparation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-plot sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.plot.plot_rf.html#pypulseqpp.plot.plot_rf" title="pypulseqpp.plot.plot_rf"><span class="n">pp</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">plot_rf</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.MtPreparation.html#pypulseqpp.sequences.MtPreparation" title="pypulseqpp.sequences.MtPreparation"><span class="n">mt</span></a><span class="p">,</span> <span class="n">plane</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">f</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">plot_now</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_10_rf_pulses_and_preparations_006.png" srcset="../../../_images/sphx_glr_10_rf_pulses_and_preparations_006.png" alt="envelope, profile" class = "sphx-glr-single-img"/></section>
 <section id="rf-energy">
 <h2>RF energy<a class="headerlink" href="#rf-energy" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a> integrates <span class="math notranslate nohighlight">\(|B_1|^2\)</span> over a pulse.
-Its energy, multiplied by how often the pulse plays, is what the SAR
-monitor sums. The preparations name their pulse <code class="docutils literal notranslate"><span class="pre">rf_prep</span></code> among their
-<code class="docutils literal notranslate"><span class="pre">events</span></code>.</p>
+<p><a class="reference internal" href="../../pypulseqpp.calc_rf_power.html#pypulseqpp.calc_rf_power" title="pypulseqpp.calc_rf_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.calc_rf_power()</span></code></a> returns the integrated squared RF
+amplitude in Hz²s and peak squared amplitude in Hz². These quantities
+characterise RF exposure but are not themselves a SAR estimate. The
+preparation modules expose their RF event as <code class="docutils literal notranslate"><span class="pre">events.rf_prep</span></code>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">pulses</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">slice</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">slice_</span></a><span class="o">.</span><span class="n">rf</span><span class="p">,</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">SMS, 3 bands</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SmsExcitation.html#pypulseqpp.sequences.SmsExcitation" title="pypulseqpp.sequences.SmsExcitation"><span class="n">sms</span></a><span class="o">.</span><span class="n">rf</span><span class="p">,</span><span class="w">
@@ -661,17 +677,19 @@ monitor sums. The preparations name their pulse <code class="docutils literal no
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>        design    duration          energy     peak B1
          slice     3.00 ms       70.4 Hz²s      328 Hz
   SMS, 3 bands     3.00 ms      211.2 Hz²s      842 Hz
-          SPSP     6.80 ms        4.3 Hz²s      104 Hz
+          SPSP     6.80 ms        4.3 Hz²s      106 Hz
 fat saturation     7.83 ms       17.2 Hz²s       77 Hz
  fat inversion    46.26 ms      178.8 Hz²s      127 Hz
             MT     8.00 ms      999.1 Hz²s      809 Hz
 </pre></div>
 </div>
-<p>The three-band pulse carries three times the energy of the single slice it
-is built from, so SMS trades scan time for SAR. The adiabatic fat inversion
-costs ten times the energy of the fat saturation it replaces, and the MT
-pulse, at 500°, deposits the most of the set.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.370 seconds)</p>
+<p>The integrated RF power increases for simultaneous multi-slice excitation
+relative to the single-slice pulse. Fat inversion uses more RF energy than
+fat saturation for these designs, and the large-flip-angle MT pulse
+requires the greatest energy in the comparison. The RF energy per pulse
+does not determine SAR without a repetition schedule and a suitable coil
+and subject model.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.469 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-10-rf-pulses-and-preparations-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/c3da57d985df0ab4e760fd0753f64836/10_rf_pulses_and_preparations.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">10_rf_pulses_and_preparations.ipynb</span></code></a></p>

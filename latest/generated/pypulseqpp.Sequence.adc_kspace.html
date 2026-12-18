@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -523,9 +523,9 @@
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.adc_kspace">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">adc_kspace</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.adc_kspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.adc_kspace" title="Link to this definition">#</a></dt>
 <dd><p>Return the k-space location of each ADC sample, in 1/m.</p>
-<p>The first result of <a class="reference internal" href="pypulseqpp.Sequence.calculate_kspace.html#pypulseqpp.Sequence.calculate_kspace" title="pypulseqpp.Sequence.calculate_kspace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_kspace()</span></code></a>, integrated the same way
-with block rotations applied, without sampling the trajectory between
-the samples; excitations reset it and refocusing pulses invert it.</p>
+<p>Equivalent to the first result of <a class="reference internal" href="pypulseqpp.Sequence.calculate_kspace.html#pypulseqpp.Sequence.calculate_kspace" title="pypulseqpp.Sequence.calculate_kspace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_kspace()</span></code></a>, without
+evaluating the trajectory between ADC sample times. The integration
+applies block rotations, resets at excitation and inverts at refocusing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -548,13 +548,12 @@ of <a class="reference internal" href="pypulseqpp.Sequence.adc_echoes.html#pypul
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">readouts</span></code>, k-space is integrated from the last block before
-readout <code class="docutils literal notranslate"><span class="pre">first</span></code> that plays an excitation (or a pulse with no use
-recorded) and does not acquire. A trajectory delay that moves an
-earlier block’s gradient past that pulse’s centre is therefore not
-seen.</p>
-<p><code class="docutils literal notranslate"><span class="pre">readouts</span></code>: only those readouts’ samples are returned, at the positions the
-whole sequence gives them. Not with <code class="docutils literal notranslate"><span class="pre">block_range</span></code>; see Notes.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">readouts</span></code>, integration starts at the last non-ADC block containing
+an excitation (or RF pulse with undefined use) before readout <code class="docutils literal notranslate"><span class="pre">first</span></code>.
+Thus, a trajectory delay that shifts a gradient of an earlier block beyond
+that RF pulse centre is not accounted for. Only samples in the selected
+readouts are returned, retaining their k-space locations in the full
+sequence subject to this restriction.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>

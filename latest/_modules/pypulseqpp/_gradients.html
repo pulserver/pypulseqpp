@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -552,7 +552,8 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create a positive phase-encode template of area ``1 / (2 * resolution)``.</span>
 
-<span class="sd">    This is the largest encode the resolution needs; scale it per view.</span>
+<span class="sd">    This positive template has the magnitude of the maximum phase-encoding</span>
+<span class="sd">    area required for the specified resolution. Scale the amplitude for each view.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -611,8 +612,9 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create a phase-encode blip of area ``steps / fov`` for an echo train.</span>
 
-<span class="sd">    One k-space line is ``1 / fov``, so ``steps=R`` advances ``R`` lines, as</span>
-<span class="sd">    an acceleration of ``R`` needs. Negative ``steps`` blip backwards.</span>
+<span class="sd">    The k-space line spacing is ``1 / fov``. For acceleration factor ``R``,</span>
+<span class="sd">    ``steps=R`` specifies an advance of ``R`` lines. Negative values reverse</span>
+<span class="sd">    the direction of the phase-encoding blip.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -621,8 +623,8 @@
 <span class="sd">    fov : float</span>
 <span class="sd">        Field of view along ``channel`` (m).</span>
 <span class="sd">    steps : float, default=1.0</span>
-<span class="sd">        k-space lines the blip advances, in units of ``1 / fov``; non-zero,</span>
-<span class="sd">        negative to move backwards.</span>
+<span class="sd">        Displacement in units of the k-space line spacing ``1 / fov``.</span>
+<span class="sd">        Must be nonzero; negative for a reverse blip.</span>
 <span class="sd">    system : pypulseqpp.Opts, default=None</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    duration : float, default=None</span>
@@ -668,19 +670,20 @@
     <span class="n">convert_to_arbitrary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Create a crusher winding ``dephasing_cycles`` of phase across a voxel.</span>
+<span class="w">    </span><span class="sd">"""Construct a crusher gradient with the specified dephasing across a voxel.</span>
 
-<span class="sd">    The area ``dephasing_cycles / voxel_size`` (1/m) goes to</span>
-<span class="sd">    :func:`~pypulseq.make_extended_trapezoid_area`, whose return this keeps.</span>
-<span class="sd">    Non-zero ``grad_start`` or ``grad_end`` joins the crusher to a gradient</span>
-<span class="sd">    already playing, such as the slice-select lobe around a refocusing pulse.</span>
+<span class="sd">    The crusher has area ``dephasing_cycles / voxel_size`` (1/m). Its</span>
+<span class="sd">    construction and return values follow</span>
+<span class="sd">    :func:`~pypulseq.make_extended_trapezoid_area`. Nonzero ``grad_start``</span>
+<span class="sd">    or ``grad_end`` permit continuity with an adjacent gradient event,</span>
+<span class="sd">    for example a slice-selection gradient during a refocusing pulse.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    dephasing_cycles : float</span>
-<span class="sd">        Cycles of phase to accrue across ``voxel_size``.</span>
+<span class="sd">        Phase dispersion across ``voxel_size``, in cycles.</span>
 <span class="sd">    voxel_size : float</span>
-<span class="sd">        Length over which the dephasing is counted (m).</span>
+<span class="sd">        Voxel dimension along the gradient channel (m).</span>
 <span class="sd">    channel : str</span>
 <span class="sd">        Gradient channel (``"x"``, ``"y"`` or ``"z"``).</span>
 <span class="sd">    grad_start, grad_end : float, default=0.0</span>
@@ -793,25 +796,26 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create self-balanced wave-encoding gradient events for one readout flat top.</span>
 
-<span class="sd">    A sine on ``sine_channel`` and a cosine on ``cosine_channel`` run</span>
-<span class="sd">    ``cycles`` periods across the flat top. Played with the readout gradient,</span>
-<span class="sd">    the pair traces the corkscrew k-space trajectory of wave-CAIPI [1]_; the</span>
-<span class="sd">    events themselves are two sinusoidal gradient waveforms.</span>
+<span class="sd">    Sinusoidal gradients in quadrature on ``sine_channel`` and</span>
+<span class="sd">    ``cosine_channel`` complete ``cycles`` periods over the readout flat top.</span>
+<span class="sd">    In combination with the readout gradient, they produce the corkscrew</span>
+<span class="sd">    k-space trajectory of wave-CAIPI [1]_.</span>
 
-<span class="sd">    Each sinusoid is tapered in and out by a raised-cosine envelope over a</span>
-<span class="sd">    quarter period (rounded down to the raster) and offset under that envelope,</span>
-<span class="sd">    so it starts and ends at zero amplitude with zero net area: scaling either</span>
-<span class="sd">    event, including to zero, leaves every rewinder unchanged.</span>
+<span class="sd">    Each sinusoid is tapered at both ends with a raised-cosine envelope over</span>
+<span class="sd">    one quarter period (rounded down to the gradient raster). An offset</span>
+<span class="sd">    inside the envelope enforces zero net gradient area while preserving</span>
+<span class="sd">    zero endpoint amplitudes. Amplitude scaling, including to zero, therefore</span>
+<span class="sd">    does not change the required rewinder areas.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    flat_time : float</span>
-<span class="sd">        Readout flat-top duration (s), rounded to the gradient raster; the</span>
-<span class="sd">        waveforms span it exactly.</span>
+<span class="sd">        Readout flat-top duration (s), rounded to the nearest gradient raster</span>
+<span class="sd">        interval (ties to even). The waveforms span this duration.</span>
 <span class="sd">    cycles : int</span>
 <span class="sd">        Sinusoid periods across the flat top.</span>
 <span class="sd">    amplitude : float</span>
-<span class="sd">        Upper bound on the sinusoid amplitude, in **T/m** (not Hz/m).</span>
+<span class="sd">        Upper bound on the nominal sinusoid amplitude, in **T/m** (not Hz/m).</span>
 <span class="sd">    sine_channel : {"x", "y", "z"} or None, default='y'</span>
 <span class="sd">        Channel of the sine; ``None`` omits it.</span>
 <span class="sd">    cosine_channel : {"x", "y", "z"} or None, default='z'</span>
@@ -820,7 +824,7 @@
 <span class="sd">        Start of the flat top within the block (s), normally the readout</span>
 <span class="sd">        lobe's rise time.</span>
 <span class="sd">    return_amplitude : bool, default=False</span>
-<span class="sd">        Also return the amplitude built.</span>
+<span class="sd">        Also return the nominal sinusoid amplitude after limit adjustment.</span>
 <span class="sd">    system : Opts, default=None</span>
 <span class="sd">        System limits.</span>
 
@@ -829,20 +833,21 @@
 <span class="sd">    sine, cosine : GradEvent or None</span>
 <span class="sd">        Arbitrary gradients, ``None`` for an omitted channel.</span>
 <span class="sd">    amplitude : float</span>
-<span class="sd">        Amplitude built, in T/m. Only with ``return_amplitude``.</span>
+<span class="sd">        Adjusted nominal sinusoid amplitude (T/m), only with ``return_amplitude``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If neither channel is given or both name the same one, if ``cycles``</span>
-<span class="sd">        or ``amplitude`` is not positive, or if the flat top holds fewer than</span>
+<span class="sd">        or ``amplitude`` is not positive, or if the flat top contains fewer than</span>
 <span class="sd">        ``4 * cycles`` gradient raster periods.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``amplitude``: the amplitude built is lowered as needed to keep the played waveforms</span>
-<span class="sd">    within ``system.max_slew`` and ``system.max_grad``. The balancing offset can lift a</span>
-<span class="sd">    played peak a few percent above it.</span>
+<span class="sd">    The nominal sinusoid amplitude is reduced when necessary to satisfy</span>
+<span class="sd">    ``system.max_slew`` and ``system.max_grad`` on the individual channels.</span>
+<span class="sd">    The balancing offset can increase an actual waveform peak slightly above</span>
+<span class="sd">    the nominal sinusoid amplitude.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

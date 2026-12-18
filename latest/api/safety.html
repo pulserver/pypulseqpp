@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -533,11 +533,12 @@ patient-safety assessment. <a class="reference internal" href="../explanations/s
 one computes and the criterion it applies.</p>
 <section id="gradient-limits">
 <span id="module-pypulseqpp.safety"></span><h2>Gradient limits<a class="headerlink" href="#gradient-limits" title="Link to this heading">#</a></h2>
-<p>Gradient-derived: the checks evaluate the three gradient axes after each
-block’s rotation, against the limits of <code class="docutils literal notranslate"><span class="pre">system</span></code> or of the sequence’s own
-<a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">pypulseqpp.Opts</span></code></a>. They take no prescription rotation, so these are the
-physical axes only once <a class="reference internal" href="../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a> has composed one into
-the rotation extensions. Only the largest per-axis peak is compared with the
+<p>These checks compare gradient waveforms after applying each block’s rotation
+with limits from <code class="docutils literal notranslate"><span class="pre">system</span></code> or the sequence’s own <a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">pypulseqpp.Opts</span></code></a>.
+They do not apply a separate prescription rotation. The results are therefore
+in the logical frame, or in the physical frame if
+<a class="reference internal" href="../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a> has already composed the prescription
+rotation into the block rotation extensions. Only the largest per-axis peak is compared with the
 limit; the simultaneous vector magnitude is reported but not compared.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -569,9 +570,9 @@ limit; the simultaneous vector magnitude is reported but not compared.</p>
 </section>
 <section id="mechanical-resonance">
 <h2>Mechanical resonance<a class="headerlink" href="#mechanical-resonance" title="Link to this heading">#</a></h2>
-<p>Gradient-derived: the check evaluates the physical gradient axes after the block
-rotations and the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument, sampled on the sequence’s gradient
-raster. The forbidden bands are an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is read from
+<p>This check uses gradient waveforms sampled on the sequence’s gradient
+raster, in the physical frame obtained by applying each block rotation and
+then the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument. The forbidden bands are an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is read from
 <code class="docutils literal notranslate"><span class="pre">system</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -585,7 +586,7 @@ raster. The forbidden bands are an argument; only <code class="docutils literal 
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.safety.check_mech_resonance.html#pypulseqpp.safety.check_mech_resonance" title="pypulseqpp.safety.check_mech_resonance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_mech_resonance</span></code></a></p></td>
 <td><p>Sequence, forbidden bands, window width (s), <code class="docutils literal notranslate"><span class="pre">tolerance_limits</span></code>, <code class="docutils literal notranslate"><span class="pre">reread</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(is_ok,</span> <span class="pre">report)</span></code>; amplitudes in mT/m</p></td>
-<td><p>Windowed gradient spectrum against forbidden bands; exceeding windows read again for leakage.</p></td>
+<td><p>Compare windowed gradient spectra with forbidden-band limits; optionally reassess threshold exceedances with longer windows to identify leakage.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.safety.mech_resonance_spectrum.html#pypulseqpp.safety.mech_resonance_spectrum" title="pypulseqpp.safety.mech_resonance_spectrum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mech_resonance_spectrum</span></code></a></p></td>
 <td><p>Sequence, window index, window width (s), <code class="docutils literal notranslate"><span class="pre">rotation</span></code></p></td>
@@ -608,9 +609,9 @@ raster. The forbidden bands are an argument; only <code class="docutils literal 
 </section>
 <section id="nerve-stimulation">
 <h2>Nerve stimulation<a class="headerlink" href="#nerve-stimulation" title="Link to this heading">#</a></h2>
-<p>Gradient-derived: the check evaluates the slew of each physical gradient axis
-after the block rotations and the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument, sampled on the
-sequence’s gradient raster. The nerve model is an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is
+<p>This check uses the slew rate on each physical gradient axis after applying
+each block rotation and then the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument, on the sequence’s
+gradient raster. The nerve model is an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is
 read from <code class="docutils literal notranslate"><span class="pre">system</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -642,10 +643,10 @@ read from <code class="docutils literal notranslate"><span class="pre">system</s
 </section>
 <section id="train-design">
 <h2>Train design<a class="headerlink" href="#train-design" title="Link to this heading">#</a></h2>
-<p>A module that plays a periodic gradient train reads the scanner’s nerve model
-and forbidden bands from <code class="docutils literal notranslate"><span class="pre">Opts</span></code> (<code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code>, <code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>) and chooses the train’s period and
-ramp slew rate to keep within them. The whole-sequence checks above remain the
-verdict on the sequence the modules make.</p>
+<p>Periodic gradient train design uses the nerve model, PNS limit and
+forbidden bands specified by <code class="docutils literal notranslate"><span class="pre">Opts</span></code> (<code class="docutils literal notranslate"><span class="pre">pns_model</span></code>, <code class="docutils literal notranslate"><span class="pre">pns_limit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">forbidden_bands</span></code>) to adjust the train period and ramp slew rate. The module
+calculations do not replace the corresponding whole-sequence checks.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -658,12 +659,12 @@ verdict on the sequence the modules make.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.safety.allowed_frequency.html#pypulseqpp.safety.allowed_frequency" title="pypulseqpp.safety.allowed_frequency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">allowed_frequency</span></code></a></p></td>
 <td><p>Fundamental (Hz), bands, harmonics, amplitude (mT/m), margin (Hz)</p></td>
 <td><p>Frequency (Hz)</p></td>
-<td><p>Highest fundamental at or below the one given whose harmonics clear every band.</p></td>
+<td><p>Highest fundamental frequency at or below the requested value, accounting for forbidden bands, harmonic amplitudes and band tolerances.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.safety.pns_limited_slew.html#pypulseqpp.safety.pns_limited_slew" title="pypulseqpp.safety.pns_limited_slew"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pns_limited_slew</span></code></a></p></td>
 <td><p>Train builder, <code class="docutils literal notranslate"><span class="pre">Opts</span></code></p></td>
 <td><p>Slew rate (Hz/m/s)</p></td>
-<td><p>Highest slew rate at which a train’s nerve response stays under target.</p></td>
+<td><p>Estimate a slew-rate limit for a periodic train at a target nerve response. The lower search bound may still exceed the target.</p></td>
 </tr>
 </tbody>
 </table>
@@ -671,10 +672,10 @@ verdict on the sequence the modules make.</p>
 </section>
 <section id="acoustic-noise">
 <h2>Acoustic noise<a class="headerlink" href="#acoustic-noise" title="Link to this heading">#</a></h2>
-<p>Gradient-derived: the check evaluates the physical gradient axes after the block
-rotations and the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument, over the repetition of
-<a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> that carries the most gradient energy,
-as a periodic waveform. The transfer function is an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is
+<p>This check models the gradient waveforms of the repetition identified by
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> with the greatest gradient energy as
+periodic waveforms. The waveforms are evaluated in the physical frame by
+applying each block rotation and then the <code class="docutils literal notranslate"><span class="pre">rotation</span></code> argument. The transfer function is an argument; only <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is
 read from <code class="docutils literal notranslate"><span class="pre">system</span></code>. Levels are referred to 20 µPa; the default limits are the
 140 dB peak and 99 dB(A) average of IEC 60601-2-33.</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -712,9 +713,9 @@ read from <code class="docutils literal notranslate"><span class="pre">system</s
 </section>
 <section id="sar">
 <h2>SAR<a class="headerlink" href="#sar" title="Link to this heading">#</a></h2>
-<p>RF-derived: the check evaluates the RF waveforms and RF shims, and reads no
-gradient, rotation or <code class="docutils literal notranslate"><span class="pre">system</span></code>. It takes the VOPs as a <a class="reference internal" href="../generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">VopModel</span></code></a>, the
-channel drive calibration <code class="docutils literal notranslate"><span class="pre">drive_per_hz</span></code>, and <code class="docutils literal notranslate"><span class="pre">local_limit</span></code> and
+<p>This check uses RF waveforms and RF shims, independent of the gradients,
+rotations and <code class="docutils literal notranslate"><span class="pre">system</span></code>. Its inputs include a VOP model (<a class="reference internal" href="../generated/pypulseqpp.safety.VopModel.html#pypulseqpp.safety.VopModel" title="pypulseqpp.safety.VopModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">VopModel</span></code></a>),
+the channel drive calibration <code class="docutils literal notranslate"><span class="pre">drive_per_hz</span></code>, and <code class="docutils literal notranslate"><span class="pre">local_limit</span></code> and
 <code class="docutils literal notranslate"><span class="pre">global_limit</span></code> in W/kg.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>

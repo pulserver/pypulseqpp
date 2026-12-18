@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,15 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation"><code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation"><code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.rf_prep"><code class="docutils literal notranslate"><span class="pre">FatSaturation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.freq_offset_ppm"><code class="docutils literal notranslate"><span class="pre">FatSaturation.freq_offset_ppm</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.freq_offset_hz"><code class="docutils literal notranslate"><span class="pre">FatSaturation.freq_offset_hz</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-fatsaturation">Examples using <code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a></li>
 </ul>
             </nav>
@@ -531,26 +539,70 @@ applied afterwards does not change it.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>system</strong> (<a class="reference internal" href="pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><em>pypulseqpp.Opts</em></a>) – System limits.</p></li>
-<li><p><strong>freq_offset_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=FAT_SHIFT_PPM</em>) – Fat offset from water (ppm), carried on the pulse as a ppm offset,
-which an interpreter resolves against the field of the scan.</p></li>
+<li><p><strong>freq_offset_ppm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=FAT_SHIFT_PPM</em>) – Fat chemical shift from water (ppm), stored as an RF ppm offset and converted to
+Hz by the interpreter at the scan field strength.</p></li>
 <li><p><strong>flip_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=110.0</em>) – Saturation flip angle (degrees).</p></li>
 <li><p><strong>bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Spectral passband (Hz); <code class="docutils literal notranslate"><span class="pre">FAT_SAT_BANDWIDTH_PPM</span></code> of <code class="docutils literal notranslate"><span class="pre">system.B0</span></code> when not
 given.</p></li>
-<li><p><strong>min_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Narrowest passband (Hz) a peak-B1 limit lengthens the pulse to.</p></li>
+<li><p><strong>min_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Minimum spectral passband (Hz) permitted during peak-B1-constrained pulse
+lengthening.</p></li>
 <li><p><strong>time_bw_product</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Time-bandwidth product.</p></li>
 <li><p><strong>spoiling_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=4.0</em>) – Cycles of dephasing of each spoiler across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Length the dephasing is counted over (m).</p></li>
+<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.001</em>) – Reference length for the dephasing phase accrual (m).</p></li>
 </ul>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>rf_prep</strong> (<em>RfEvent</em>) – The saturation pulse.</p></li>
-<li><p><strong>gx_spoil, gy_spoil, gz_spoil</strong> (<em>GradEvent</em>) – Spoiler gradient of each axis.</p></li>
-<li><p><strong>freq_offset_ppm</strong> (<em>float</em>) – The fat offset the pulse carries (ppm).</p></li>
-<li><p><strong>freq_offset_hz</strong> (<em>float</em>) – The offset at <code class="docutils literal notranslate"><span class="pre">system.B0</span></code> (Hz); informational, the pulse carries
-<code class="docutils literal notranslate"><span class="pre">freq_offset_ppm</span></code>.</p></li>
-</ul>
+</dl>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.rf_prep">
+<span class="sig-name descname"><span class="pre">rf_prep</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.rf_prep" title="Link to this definition">#</a></dt>
+<dd><p>The saturation pulse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RfEvent</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.gx_spoil">
+<span class="sig-name descname"><span class="pre">gx_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.gx_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.gy_spoil">
+<span class="sig-name descname"><span class="pre">gy_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.gy_spoil" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.gz_spoil">
+<span class="sig-name descname"><span class="pre">gz_spoil</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.gz_spoil" title="Link to this definition">#</a></dt>
+<dd><p>Spoiler gradient of each axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GradEvent</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.freq_offset_ppm">
+<span class="sig-name descname"><span class="pre">freq_offset_ppm</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.freq_offset_ppm" title="Link to this definition">#</a></dt>
+<dd><p>The fat offset the pulse carries (ppm).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.sequences.FatSaturation.freq_offset_hz">
+<span class="sig-name descname"><span class="pre">freq_offset_hz</span></span><a class="headerlink" href="#pypulseqpp.sequences.FatSaturation.freq_offset_hz" title="Link to this definition">#</a></dt>
+<dd><p>The offset at <code class="docutils literal notranslate"><span class="pre">system.B0</span></code> (Hz); informational, the pulse carries
+<code class="docutils literal notranslate"><span class="pre">freq_offset_ppm</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a bandwidth, time-bandwidth product or voxel size is not positive,
     or <code class="docutils literal notranslate"><span class="pre">spoiling_cycles</span></code> is not positive.</p>
@@ -610,11 +662,11 @@ the module was designed at, and water at zero offset is untouched:</p>
 </tbody>
 </table>
 </div>
-<p class="rubric">Attributes</p>
+<p class="rubric">Other attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.sequences.FatSaturation.blocks.html#pypulseqpp.sequences.FatSaturation.blocks" title="pypulseqpp.sequences.FatSaturation.blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blocks</span></code></a></p></td>
-<td><p>Block tuples in play order, holding the original event objects.</p></td>
+<td><p>Block tuples in execution order, referencing the original event objects.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.sequences.FatSaturation.duration.html#pypulseqpp.sequences.FatSaturation.duration" title="pypulseqpp.sequences.FatSaturation.duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duration</span></code></a></p></td>
 <td><p>Duration of the module (s).</p></td>
@@ -627,7 +679,7 @@ the module was designed at, and water at zero offset is untouched:</p>
 </div>
 <section id="examples-using-fatsaturation">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code><a class="headerlink" href="#examples-using-fatsaturation" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This Tour compares the simulated magnetisation profiles of single-slice, simultaneous multi-slice and spectral-spatial excitation pulses, fat-selective saturation and inversion preparations, and an off-resonant magnetisation-transfer pulse. The comparison includes integrated RF power and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a></p>
   <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
 </div></div></section>
@@ -662,7 +714,15 @@ the module was designed at, and water at zero offset is untouched:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation"><code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation"><code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.rf_prep"><code class="docutils literal notranslate"><span class="pre">FatSaturation.rf_prep</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gx_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gx_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gy_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gy_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.gz_spoil"><code class="docutils literal notranslate"><span class="pre">FatSaturation.gz_spoil</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.freq_offset_ppm"><code class="docutils literal notranslate"><span class="pre">FatSaturation.freq_offset_ppm</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.sequences.FatSaturation.freq_offset_hz"><code class="docutils literal notranslate"><span class="pre">FatSaturation.freq_offset_hz</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-fatsaturation">Examples using <code class="docutils literal notranslate"><span class="pre">FatSaturation</span></code></a></li>
 </ul>
   </nav></div>

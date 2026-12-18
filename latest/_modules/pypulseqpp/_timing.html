@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -491,16 +491,17 @@
     <span class="n">adc_raster_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">min_readout_duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AdcTiming</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Choose an ADC dwell whose acquisition duration is a multiple of the gradient raster.</span>
+<span class="w">    </span><span class="sd">"""Select an ADC-raster dwell time to align the acquisition duration with the gradient raster.</span>
 
-<span class="sd">    Search upward from the nearest ADC-raster dwell that meets the duration</span>
-<span class="sd">    floor, and return the first whose acquisition duration is a whole number</span>
-<span class="sd">    of gradient raster periods. The receiver bandwidth achieved is</span>
-<span class="sd">    ``1 / dwell``.</span>
+<span class="sd">    The search starts at the requested dwell rounded to the nearest ADC</span>
+<span class="sd">    raster (ties to even), increased if necessary to meet the minimum</span>
+<span class="sd">    duration. Increasing the dwell by one ADC raster per step, it selects</span>
+<span class="sd">    the first for which the acquisition duration is an integer multiple</span>
+<span class="sd">    of the gradient raster. The resulting receiver bandwidth is ``1 / dwell``.</span>
 
-<span class="sd">    If the bounded search finds no common-raster solution, the returned</span>
-<span class="sd">    duration may be off the gradient raster; check it before constructing</span>
-<span class="sd">    events.</span>
+<span class="sd">    If no common-raster solution is found within the bounded search, the</span>
+<span class="sd">    initial dwell is returned instead. Its acquisition duration may not</span>
+<span class="sd">    be an integer multiple of the gradient raster.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -521,7 +522,7 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dwell : float</span>
-<span class="sd">        Feasible dwell time (s), a multiple of ``adc_raster_time``.</span>
+<span class="sd">        Selected dwell time (s), a multiple of ``adc_raster_time``.</span>
 <span class="sd">    duration : float</span>
 <span class="sd">        ``num_samples * dwell`` (s).</span>
 

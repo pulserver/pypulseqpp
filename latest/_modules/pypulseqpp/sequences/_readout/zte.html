@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../explanations/cpp-core.html">C++ core</a></li>
@@ -471,15 +471,15 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ZteReadout</span><span class="p">(</span><span class="n">SequenceModule</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Continuous-gradient ZTE shell, including its initial and final ramps.</span>
 
-<span class="sd">    Each view excites on a held gradient, then acquires while the gradient</span>
-<span class="sd">    slews toward the next direction. The final view ramps to zero. Each shot</span>
-<span class="sd">    plays ``shell(rotation)`` for one of ``shot_rotations``: the gradients of</span>
-<span class="sd">    the turned shell, with no rotation event, built from a few turn shapes</span>
-<span class="sd">    per axis scaled by their amplitudes.</span>
-
-<span class="sd">    Transmit ringdown and receiver dead time leave ``n_missing`` central</span>
-<span class="sd">    samples unacquired; the module reports them and does not fill them. A</span>
-<span class="sd">    longer TR lengthens the slew between views instead of adding a delay.</span>
+<span class="sd">    Each view uses a constant gradient during excitation and acquisition, followed by a</span>
+<span class="sd">    transition to the next gradient direction. The last view ramps to zero. Each shot</span>
+<span class="sd">    uses ``shell(rotation)`` with one of ``shot_rotations``, generating the rotated</span>
+<span class="sd">    shell directly as gradient events rather than using rotation extensions. The</span>
+<span class="sd">    transitions reuse a small set of waveform shapes per axis, scaled by amplitude.</span>
+<span class="sd">    Transmit ringdown and receiver dead time prevent acquisition of ``n_missing``</span>
+<span class="sd">    central k-space samples, which are reported but not acquired by the module.</span>
+<span class="sd">    Increasing TR lengthens the gradient transitions between views instead of inserting</span>
+<span class="sd">    a delay.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -518,7 +518,7 @@
 <span class="sd">        Receiver dead time after the pulse (s), at least ``system.adc_dead_time``</span>
 <span class="sd">        (the default); the transmit ringdown is added to it.</span>
 <span class="sd">    labels : sequence of str, default=None</span>
-<span class="sd">        Labels set to 0 on the acquisition block, to be changed per shot by the</span>
+<span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    turn_step : float, default=0.0078125</span>
 <span class="sd">        Relative step of the geometric amplitude grid view gradients lie on, per axis.</span>
@@ -850,11 +850,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">shell</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rotation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimpleNamespace</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the gradients of the shell turned by ``rotation``, in the logical frame.</span>
 
-<span class="sd">        Each view holds its gradient under the pulse and the acquisition, then</span>
-<span class="sd">        turns onto the next view. On every axis the held gradient is rounded to</span>
-<span class="sd">        the geometric grid of ``turn_step``, so the direction a view plays is</span>
-<span class="sd">        within about ``turn_step`` of its own, and each turn is one of a few</span>
-<span class="sd">        shapes scaled by its larger end.</span>
+<span class="sd">        The gradient amplitude on each axis is constant during excitation and readout,</span>
+<span class="sd">        followed by a transition to the next direction. Each constant-amplitude</span>
+<span class="sd">        component is quantised onto the geometric grid defined by ``turn_step``,</span>
+<span class="sd">        approximating the target direction within about ``turn_step``. Transitions reuse</span>
+<span class="sd">        a small set of shapes scaled by the larger endpoint amplitude.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

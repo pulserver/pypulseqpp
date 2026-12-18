@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -502,38 +502,39 @@
     <span class="n">gradient_modulation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="n">gradient_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Construct an adiabatic RF pulse, a frequency sweep insensitive to B1.</span>
+<span class="w">    </span><span class="sd">"""Construct an adiabatic RF pulse with the specified sweep and envelope.</span>
 
-<span class="sd">    Four sweeps:</span>
+<span class="sd">    Supported adiabatic pulse types:</span>
 
 <span class="sd">    - ``"hypsec"``: hyperbolic-secant inversion (Baum, Tycko and Pines 1985).</span>
 <span class="sd">    - ``"wurst"``: WURST inversion, a uniform-rate sweep under a smoothly</span>
 <span class="sd">      truncated envelope (Kupce and Freeman 1995).</span>
-<span class="sd">    - ``"bir4"``: a B1-insensitive rotation by ``flip_angle``: two BIR-1</span>
-<span class="sd">      halves back to back, the flip set by the phase jumps between their</span>
-<span class="sd">      quarters (Staewen et al. 1990). Selects no slice.</span>
-<span class="sd">    - ``"goia_wurst"``: a slice-selective inversion whose gradient is</span>
-<span class="sd">      modulated with the sweep, so every position in the slice sees the same</span>
-<span class="sd">      adiabaticity (Andronesi et al. 2010). Returned with that gradient.</span>
+<span class="sd">    - ``"bir4"``: non-selective B1-insensitive rotation by ``flip_angle``, using</span>
+<span class="sd">      two BIR-1 halves with rotation angle determined by the phase jumps</span>
+<span class="sd">      between quarters (Staewen et al. 1990).</span>
+<span class="sd">    - ``"goia_wurst"``: slice-selective inversion with a gradient modulated</span>
+<span class="sd">      in concert with the frequency sweep to maintain adiabaticity across</span>
+<span class="sd">      the slice (Andronesi et al. 2010). Returns the selection gradient.</span>
 
-<span class="sd">    The first two are built by PyPulseq's factory. For every sweep the</span>
-<span class="sd">    amplitude meets ``adiabaticity`` where the frequency sweep crosses zero:</span>
-<span class="sd">    ``(gamma B1)^2 = adiabaticity * |d omega / dt|`` there, in rad/s. BIR-4</span>
-<span class="sd">    and GOIA-WURST are referenced to zero phase at that crossing, and use a</span>
-<span class="sd">    multiple of four samples, zero-padded to ``duration``.</span>
+<span class="sd">    The hyperbolic-secant and WURST inversion pulses use PyPulseq's factory.</span>
+<span class="sd">    For each sweep, the RF amplitude at the zero-frequency crossing is set by</span>
+<span class="sd">    ``(gamma B1)^2 = adiabaticity * |d omega / dt|``, where ``gamma B1`` and</span>
+<span class="sd">    angular frequency ``omega`` are in rad/s. BIR-4 and GOIA-WURST use zero</span>
+<span class="sd">    phase at that crossing, with a sample count that is a multiple of four</span>
+<span class="sd">    and zero padding to ``duration``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    pulse_type : {"hypsec", "wurst", "bir4", "goia_wurst"}</span>
-<span class="sd">        Which sweep.</span>
+<span class="sd">        Adiabatic pulse type.</span>
 <span class="sd">    adiabaticity : float, default=4</span>
 <span class="sd">        Margin over the adiabatic condition at the sweep's zero crossing.</span>
 <span class="sd">    bandwidth : float, default=40000</span>
 <span class="sd">        Full frequency sweep, in Hz. Unused by ``"hypsec"``, whose sweep is</span>
 <span class="sd">        ``mu * beta``.</span>
 <span class="sd">    beta : float, default=None</span>
-<span class="sd">        Envelope parameter: in 1/s for ``"hypsec"`` (800 by default), and dimensionless</span>
-<span class="sd">        for ``"bir4"``, where it sets how steep the tanh quarters are (10 by default).</span>
+<span class="sd">        Envelope parameter: 1/s for ``"hypsec"`` (default 800); dimensionless</span>
+<span class="sd">        steepness of the BIR-4 tanh quarters (default 10).</span>
 <span class="sd">    delay : float, default=0.0</span>
 <span class="sd">        Delay before the pulse, in s. A ``"goia_wurst"`` pulse starts no</span>
 <span class="sd">        earlier than its gradient's ramp ends, so its delay can be longer.</span>
@@ -551,17 +552,17 @@
 <span class="sd">    mu : float, default=4.9</span>
 <span class="sd">        ``"hypsec"`` sweep amplitude, in units of ``beta``.</span>
 <span class="sd">    return_gz : bool, default=False</span>
-<span class="sd">        Also return the slice-selection gradient and its rephaser. Required</span>
-<span class="sd">        by ``"goia_wurst"``, refused by ``"bir4"``.</span>
+<span class="sd">        Also return slice-selection gradient and rephaser. Required for</span>
+<span class="sd">        ``"goia_wurst"`` and unsupported for ``"bir4"``.</span>
 <span class="sd">    slice_thickness : float, default=0.0</span>
 <span class="sd">        Slice thickness, in m, when ``return_gz``.</span>
 <span class="sd">    system : Opts, default=None</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    use : str, default='inversion'</span>
-<span class="sd">        What the pulse is for, as Pulseq records it.</span>
+<span class="sd">        Pulseq RF use tag.</span>
 <span class="sd">    freq_ppm, phase_ppm : float, default=0.0</span>
-<span class="sd">        Frequency and phase offsets in ppm of the Larmor frequency at the</span>
-<span class="sd">        system's ``B0``, as in PyPulseq.</span>
+<span class="sd">        Frequency offset in ppm and phase offset in rad/MHz, scaled by the</span>
+<span class="sd">        Larmor frequency at ``B0``, as in PyPulseq.</span>
 <span class="sd">    flip_angle : float, default=np.pi / 2</span>
 <span class="sd">        ``"bir4"`` rotation, in rad.</span>
 <span class="sd">    kappa : float, default=math.atan(20.0)</span>
@@ -583,9 +584,10 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``pulse_type`` is unknown, a BIR-4 pulse is asked for a gradient,</span>
-<span class="sd">        a GOIA-WURST pulse is not or has no positive ``slice_thickness``, or a</span>
-<span class="sd">        BIR-4 or GOIA-WURST duration holds fewer than eight RF samples.</span>
+<span class="sd">        If the pulse type is unrecognized, BIR-4 is requested with ``return_gz``,</span>
+<span class="sd">        GOIA-WURST is requested without ``return_gz`` or a positive</span>
+<span class="sd">        ``slice_thickness``, or a BIR-4 or GOIA-WURST duration contains fewer</span>
+<span class="sd">        than eight RF samples.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

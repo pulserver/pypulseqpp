@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -824,18 +824,16 @@
     <span class="n">initial_decay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.3</span><span class="p">,</span>
     <span class="n">effective_te</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Fit a Busse train's angle controls for low RF energy and a narrow point-spread function.</span>
+<span class="w">    </span><span class="sd">"""Optimise Busse refocusing angle controls for RF energy and point-spread-function width.</span>
 
-<span class="sd">    The objective is the train's RF energy plus the mean RMS radius of the</span>
-<span class="sd">    point-spread function the view order ``echo_map`` gives over the tissue</span>
-<span class="sd">    and B1 ensemble, each relative to the prescribed train's, by forward EPG</span>
-<span class="sd">    differentiated with blochsim. Each control moves at most 20 degrees from</span>
-<span class="sd">    its prescription, the maximum only down. The fit holds the centre echo's</span>
-<span class="sd">    contrast-equivalent TE within the smaller of 0.1 ms and 5 % of the echo</span>
-<span class="sd">    spacing of ``effective_te`` (the prescribed train's where ``None``), the</span>
-<span class="sd">    RF energy within the prescribed train's, and the magnitude of each B1</span>
-<span class="sd">    case's signed contrast at the centre echo within 4.5 % of the prescribed</span>
-<span class="sd">    train's. The startup count, centre echo and initial decay stay fixed.</span>
+<span class="sd">    The objective is the sum of two normalized quantities: RF energy</span>
+<span class="sd">    (approximated by the sum of squared flip angles) and the mean RMS radius</span>
+<span class="sd">    of the point-spread function for ``echo_map``, evaluated over the tissue</span>
+<span class="sd">    and B1 ensemble. Both are normalized to the prescribed train. Forward</span>
+<span class="sd">    EPG and its derivatives are computed with blochsim. Each angle control</span>
+<span class="sd">    can deviate by at most 20 degrees from its prescribed value, and the</span>
+<span class="sd">    maximum angle may only decrease. Startup count, centre echo and initial</span>
+<span class="sd">    decay are fixed.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -871,7 +869,8 @@
 <span class="sd">    initial_decay : float, default=1.3</span>
 <span class="sd">        Initial exponential time constant (echoes).</span>
 <span class="sd">    effective_te : float | None, default=None</span>
-<span class="sd">        Contrast-equivalent TE (s) to hold at the centre echo.</span>
+<span class="sd">        Target contrast-equivalent TE (s) at the centre echo; None uses the</span>
+<span class="sd">        value of the prescribed train.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -885,9 +884,17 @@
 <span class="sd">    ImportError</span>
 <span class="sd">        If blochsim is not installed.</span>
 
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The optimized centre-echo contrast-equivalent TE must differ from the</span>
+<span class="sd">    target by at most the smaller of 0.1 ms and 5% of the echo spacing. The</span>
+<span class="sd">    RF energy cannot exceed the prescribed train's energy. For each B1 scale,</span>
+<span class="sd">    the signed contrast (bright minus dark) at the centre echo cannot decrease</span>
+<span class="sd">    by more than 4.5% of the magnitude of the prescribed contrast.</span>
+
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    make_busse_schedule : the prescribed train the fit starts from.</span>
+<span class="sd">    make_busse_schedule : the prescribed train used as the optimization reference.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

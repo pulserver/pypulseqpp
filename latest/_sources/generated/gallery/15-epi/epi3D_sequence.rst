@@ -29,6 +29,11 @@ distributes the lattice among shots. Spoilers suppress residual
 transverse coherence between repetitions; off-resonance accumulates during
 each echo train. 3D EPI supports rapid structural and functional imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Design an accelerated 3D EPI with the shipped function.
@@ -36,7 +41,7 @@ each echo train. 3D EPI supports rapid structural and functional imaging.
 - Read the skipped-CAIPI traversal.
 - Compare it with a single-shot acquisition and with in-plane acceleration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-139
+.. GENERATED FROM PYTHON SOURCE LINES 25-144
 
 
 
@@ -45,29 +50,47 @@ each echo train. 3D EPI supports rapid structural and functional imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-150
+.. GENERATED FROM PYTHON SOURCE LINES 145-157
 
 Accelerated acquisition
 -----------------------
 
-The first configuration uses in-plane and partition acceleration, three
-shots per shell, and a nonzero CAIPI shift. Each shot reads every third sampled lattice line;
-successive echoes therefore contain both the skipped-line displacement and
-the partition jump.
+The baseline uses in-plane and partition acceleration with three shots per
+shell and a nonzero CAIPI shift. Consecutive echoes in each shot are
+separated by three sampled lattice lines and the corresponding partition
+displacement. The 72-line phase-encode matrix provides 36 sampled lines
+at twofold in-plane acceleration, divisible by three so that segmentation
+does not change the acquired lattice.
 
-``epi3D_sequence`` returns the prescans in play order and then the scan, so
-each design below is the last element of the returned list.
+``epi3D_sequence`` returns a list of prescans in execution order followed by
+the main sequence. These examples select the last element.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-169
+.. GENERATED FROM PYTHON SOURCE LINES 157-192
 
 .. code-block:: Python
 
 
+    import pypulseqpp as pp
     from pypulseqpp.sequences import epi3D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     baseline = epi3D_sequence(
+        system,
         n_x=64,
-        n_y=64,
+        n_y=72,
         n_z=16,
         ry=2,
         rz=4,
@@ -89,18 +112,18 @@ each design below is the last element of the returned list.
 
  .. code-block:: none
 
-    300 blocks, 0.19 s
-    CAIPI shift 2, TE 6.91 ms, TR 186.0 ms
+    330 blocks, 0.18 s
+    CAIPI shift 2, TE 6.86 ms, TR 182.5 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-172
+.. GENERATED FROM PYTHON SOURCE LINES 193-195
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 172-175
+.. GENERATED FROM PYTHON SOURCE LINES 195-198
 
 .. code-block:: Python
 
@@ -119,7 +142,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 176-191
+.. GENERATED FROM PYTHON SOURCE LINES 199-214
 
 Skipped-CAIPI traversal
 -----------------------
@@ -137,7 +160,7 @@ repeats every :math:`n` echoes. Equivalent shells are folded onto one lattice
 cell. The shots start on successive sampled lines, so together they visit
 every shaded cell once.
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-198
+.. GENERATED FROM PYTHON SOURCE LINES 214-221
 
 
 
@@ -151,25 +174,26 @@ every shaded cell once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-207
+.. GENERATED FROM PYTHON SOURCE LINES 222-230
 
 Single-shot comparison
 ----------------------
 
-With ``n_shots=1``, one longer echo train acquires the same lattice for
-each shell. Three shots shorten each echo train and therefore the geometric
-distortion along the phase-encode axis. The phase-encode step between
+With ``n_shots=1``, one longer echo train acquires the lattice for each shell.
+Three shots shorten the train and can reduce off-resonance distortion along
+the phase-encode axis. The phase-encode step between
 consecutive echoes of a segmented train spans three sampled lattice lines,
 so its blips are larger than those of the single-shot train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-244
+.. GENERATED FROM PYTHON SOURCE LINES 230-268
 
 .. code-block:: Python
 
 
     single_shot = epi3D_sequence(
+        system,
         n_x=64,
-        n_y=64,
+        n_y=72,
         n_z=16,
         ry=2,
         rz=4,
@@ -193,13 +217,13 @@ so its blips are larger than those of the single-shot train.
  .. code-block:: none
 
                echoes  trains  per train   TE (ms)
-    3 shots       150      15       10.0      6.91
-    1 shot        160       5       32.0     11.88
+    3 shots       180      15       12.0      6.86
+    1 shot        180       5       36.0     11.38
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 245-252
+.. GENERATED FROM PYTHON SOURCE LINES 269-276
 
 In-plane acceleration
 ---------------------
@@ -209,14 +233,15 @@ increasing lattice spacing along :math:`k_y`. The sampled views remain on a
 single CAIPIRINHA lattice, whose CAIPI shift determines the positions of the
 aliases [BRE06]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-273
+.. GENERATED FROM PYTHON SOURCE LINES 276-298
 
 .. code-block:: Python
 
 
     accelerated = epi3D_sequence(
+        system,
         n_x=64,
-        n_y=64,
+        n_y=72,
         n_z=16,
         ry=3,
         rz=2,
@@ -242,12 +267,12 @@ aliases [BRE06]_.
 
  .. code-block:: none
 
-    ry=3, rz=2: CAIPI shift 1, 510 blocks, 0.33 s
+    ry=3, rz=2: CAIPI shift 1, 540 blocks, 0.32 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 274-286
+.. GENERATED FROM PYTHON SOURCE LINES 299-311
 
 References
 ----------
@@ -265,7 +290,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.627 seconds)
+   **Total running time of the script:** (0 minutes 0.657 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_15-epi_epi3D_sequence.py:

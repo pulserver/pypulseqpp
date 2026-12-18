@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -533,20 +533,20 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="safety-check-computations">
 <h1>Safety-check computations<a class="headerlink" href="#safety-check-computations" title="Link to this heading">#</a></h1>
-<p>What each function in <code class="docutils literal notranslate"><span class="pre">pypulseqpp.safety</span></code> evaluates, in which frame and
-units, and over which interval. The concepts are in
+<p>This page specifies the quantities, coordinate frames, units and analysis
+intervals of the functions in <code class="docutils literal notranslate"><span class="pre">pypulseqpp.safety</span></code>. For the conceptual overview, see
 <a class="reference internal" href="../../explanations/safety-checks.html"><span class="doc">Safety checks</span></a>.</p>
 <section id="frames-and-units">
 <h2>Frames and units<a class="headerlink" href="#frames-and-units" title="Link to this heading">#</a></h2>
-<p>A block’s <code class="docutils literal notranslate"><span class="pre">ROTATIONS</span></code> extension turns its gradients from the channel axes they
-are stored on to the logical axes. A prescription rotation, composed after
-each block’s own, turns the logical axes to the physical axes. Every gradient
-check reads the waveforms after the blocks’ rotations.
+<p>A block’s <code class="docutils literal notranslate"><span class="pre">ROTATIONS</span></code> extension maps gradient waveforms from their stored
+channel axes to the logical axes. The prescription rotation maps the logical
+axes to the physical axes and is applied after the block rotation. Every
+gradient check applies the block rotation before evaluating the waveform.
 <a class="reference internal" href="../../generated/pypulseqpp.safety.check_pns.html#pypulseqpp.safety.check_pns" title="pypulseqpp.safety.check_pns"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_pns()</span></code></a>,
 <a class="reference internal" href="../../generated/pypulseqpp.safety.check_mech_resonance.html#pypulseqpp.safety.check_mech_resonance" title="pypulseqpp.safety.check_mech_resonance"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_mech_resonance()</span></code></a> and
 <a class="reference internal" href="../../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a> take the prescription as <code class="docutils literal notranslate"><span class="pre">rotation</span></code>, a
 3x3 orthonormal matrix. The amplitude, slew-rate and continuity checks read
-the rotations the sequence holds; a prescription is applied to them with
+the rotations stored in the sequence. To include a prescription rotation, apply it using
 <a class="reference internal" href="../../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a> before checking.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -570,7 +570,7 @@ the rotations the sequence holds; a prescription is applied to them with
 </tr>
 <tr class="row-odd"><td><p>sound pressure</p></td>
 <td><p>dB, dB(A)</p></td>
-<td><p>the loudest repetition, periodic</p></td>
+<td><p>the repetition with the largest time integral of squared gradient magnitude, periodic</p></td>
 </tr>
 <tr class="row-even"><td><p>SAR</p></td>
 <td><p>W/kg</p></td>
@@ -588,12 +588,14 @@ the check passes.</p>
 <div class="math notranslate nohighlight">
 \[\max_{t}\;\max_{a \in \{x,y,z\}} |G_a(t)| \;\le\; \mathtt{max\_grad},\]</div>
 <p>and reports each axis peak with its 1-based block and the largest simultaneous
-vector magnitude <span class="math notranslate nohighlight">\(\max_t |\mathbf{G}(t)|\)</span>. Only the per-axis quantity is
-compared, because <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> in a Pulseq system description is a per-axis
-limit. <a class="reference internal" href="../../generated/pypulseqpp.safety.check_max_slew.html#pypulseqpp.safety.check_max_slew" title="pypulseqpp.safety.check_max_slew"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_slew()</span></code></a> does the same for
-<span class="math notranslate nohighlight">\(\mathrm{d}G_a/\mathrm{d}t\)</span> within each block: for a trapezoid, the amplitude
-over the ramp time; for an arbitrary gradient, the difference between
-neighbouring samples over their spacing on the gradient raster. A nonpositive
+vector magnitude <span class="math notranslate nohighlight">\(\max_t |\mathbf{G}(t)|\)</span>. The check compares only the per-axis peaks against <code class="docutils literal notranslate"><span class="pre">max_grad</span></code>, the per-axis
+limit in the Pulseq system description. The simultaneous vector magnitude is
+reported but not compared against a limit. <a class="reference internal" href="../../generated/pypulseqpp.safety.check_max_slew.html#pypulseqpp.safety.check_max_slew" title="pypulseqpp.safety.check_max_slew"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_max_slew()</span></code></a> evaluates the per-axis slew rate,
+<span class="math notranslate nohighlight">\(\mathrm{d}G_a/\mathrm{d}t\)</span>, within each block. It computes the amplitude
+change divided by the ramp time for trapezoids, and the difference between
+adjacent samples divided by their time separation for arbitrary gradients.
+The simultaneous vector slew-rate magnitude is reported but not compared
+against a limit. A nonpositive
 limit disables its comparison.</p>
 <p>A readout traversing <span class="math notranslate nohighlight">\(\Delta k = N/\mathrm{FOV}\)</span> in a window <span class="math notranslate nohighlight">\(T\)</span> needs
 <span class="math notranslate nohighlight">\(G = \Delta k / T\)</span> in Hz/m. For an area <span class="math notranslate nohighlight">\(A\)</span> at slew rate <span class="math notranslate nohighlight">\(S\)</span>, the shortest
@@ -602,9 +604,9 @@ lobe is a triangle of peak <span class="math notranslate nohighlight">\(\sqrt{AS
 <p><a class="reference internal" href="../../generated/pypulseqpp.apply_system_derates.html#pypulseqpp.apply_system_derates" title="pypulseqpp.apply_system_derates"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_system_derates()</span></code></a> returns a copy of the system limits
 with <code class="docutils literal notranslate"><span class="pre">max_grad</span></code> and <code class="docutils literal notranslate"><span class="pre">max_slew</span></code> scaled from base values the copy retains, so
 derating does not compound; <a class="reference internal" href="../../generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a> lowers them to
-stated ceilings, and a ceiling put on a derated copy holds when the copy is
-derated again. A trajectory solver that derates its system therefore takes no
-second margin from a system the caller derated.</p>
+stated ceilings, and a ceiling applied to a derated copy remains in effect on subsequent
+derating. Thus, a trajectory solver that applies derating to previously
+derated system limits does not apply the same margin twice.</p>
 <figure class="align-default" id="id4">
 <img alt="../../_images/axis_peaks_against_vector.png" src="../../_images/axis_peaks_against_vector.png" />
 <figcaption>
@@ -632,8 +634,8 @@ next:</p>
 <div class="math notranslate nohighlight">
 \[|\Delta G| \leq \mathtt{max\_slew} \cdot \mathtt{grad\_raster\_time}.\]</div>
 <p>It reports the 1-based block, axis, both amplitudes and the implied slew rate.
-The final amplitude on every axis must be zero, or <code class="docutils literal notranslate"><span class="pre">ends_at_zero</span></code> and the
-verdict are false. <a class="reference internal" href="../../generated/pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_timing()</span></code></a> reports the same
+If the final amplitude on any axis is nonzero, both <code class="docutils literal notranslate"><span class="pre">ends_at_zero</span></code> and
+<code class="docutils literal notranslate"><span class="pre">is_ok</span></code> are false. <a class="reference internal" href="../../generated/pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><code class="xref py py-meth docutils literal notranslate"><span class="pre">check_timing()</span></code></a> reports the same
 as <code class="docutils literal notranslate"><span class="pre">GRADIENT_DISCONTINUITY</span></code> and <code class="docutils literal notranslate"><span class="pre">GRADIENT_NOT_RAMPED_DOWN</span></code>.</p>
 <figure class="align-default" id="id6">
 <img alt="../../_images/continuity_seam.png" src="../../_images/continuity_seam.png" />
@@ -666,14 +668,15 @@ chronaxie <span class="math notranslate nohighlight">\(c\)</span>.<a class="foot
 </tbody>
 </table>
 </div>
-<p>Each physical axis’s slew waveform drives its response <span class="math notranslate nohighlight">\(R_a(t)\)</span>, and
+<p>The model evaluates a response <span class="math notranslate nohighlight">\(R_a(t)\)</span> to the slew-rate waveform on each
+physical axis and combines the responses as
 <span class="math notranslate nohighlight">\(R(t) = \sqrt{R_x^2 + R_y^2 + R_z^2}\)</span>. The check fails where <span class="math notranslate nohighlight">\(R\)</span> exceeds the
 threshold fraction. The response depends on the preceding slew history, so the
-sequence is evaluated in one pass from rest. The chronaxie response is read at
-the end of every gradient raster interval, from the slew that interval plays; a
-ramp’s response peaks where the ramp ends, so the peak reported is the peak of
-the exact convolution. SAFE is read at interval centres, as upstream PyPulseq’s
-<code class="docutils literal notranslate"><span class="pre">calc_pns</span></code> reads it. With equal coefficients on every
+sequence is evaluated in one pass from rest. The chronaxie model evaluates the response at the end of each gradient raster
+interval using the slew rate during that interval. The response to a ramp
+peaks at the ramp endpoint, so the reported peak is that of the exact
+convolution. The SAFE model evaluates the response at the interval midpoint,
+following PyPulseq’s <code class="docutils literal notranslate"><span class="pre">calc_pns</span></code>. With equal coefficients on every
 axis a rotation leaves <span class="math notranslate nohighlight">\(R\)</span> unchanged; per-axis coefficients make it depend on
 the prescription.</p>
 <figure class="align-default" id="id7">
@@ -693,45 +696,48 @@ mean-subtracted, multiplied by a Hann taper <span class="math notranslate nohigh
 <code class="docutils literal notranslate"><span class="pre">frequency_oversampling</span></code> (3) times its length and transformed, with</p>
 <div class="math notranslate nohighlight">
 \[A_k = \frac{2\,|X_k|}{\sum_n w_n},\]</div>
-<p>so a sustained sinusoid of amplitude <span class="math notranslate nohighlight">\(A\)</span> at a bin frequency reads <span class="math notranslate nohighlight">\(A\)</span> in mT/m.
-The check evaluates only the bins a band reads, as direct sums;
+<p>so a sustained sinusoid of amplitude <span class="math notranslate nohighlight">\(A\)</span> at a bin frequency has a reported
+amplitude of <span class="math notranslate nohighlight">\(A\)</span> in mT/m. The check computes direct sums only for the frequency
+bins within the forbidden band;
 <a class="reference internal" href="../../generated/pypulseqpp.safety.mech_resonance_spectrum.html#pypulseqpp.safety.mech_resonance_spectrum" title="pypulseqpp.safety.mech_resonance_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">mech_resonance_spectrum()</span></code></a> returns every bin of one
 window from a real FFT of the same samples.</p>
 <p>A <a class="reference internal" href="../../generated/pypulseqpp.safety.ForbiddenBand.html#pypulseqpp.safety.ForbiddenBand" title="pypulseqpp.safety.ForbiddenBand"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForbiddenBand</span></code></a> is an axis (<code class="docutils literal notranslate"><span class="pre">None</span></code> for all three),
-an inclusive range in Hz and a tolerance in mT/m. The threshold is the
-tolerance where positive and <code class="docutils literal notranslate"><span class="pre">min_threshold</span></code> (10 mT/m) otherwise. A band is
-violated by each window whose largest amplitude on a bin inside it exceeds the
-threshold on any axis it guards; a band narrower than a bin is read at the bin
-nearest its centre. The report keeps each band’s worst window.
+an inclusive range in Hz and a tolerance in mT/m. The threshold equals the tolerance if positive, or <code class="docutils literal notranslate"><span class="pre">min_threshold</span></code> (10 mT/m)
+otherwise. A window fails the band check if its largest spectral amplitude at
+a bin within the band exceeds this threshold along any specified axis. For a
+band narrower than the bin spacing, the check evaluates the bin nearest the
+band centre. For each band, the report identifies the violating window with the maximum
+amplitude (or the window with the maximum amplitude if none violates).
 <a class="reference internal" href="../../generated/pypulseqpp.safety.read_forbidden_bands.html#pypulseqpp.safety.read_forbidden_bands" title="pypulseqpp.safety.read_forbidden_bands"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_forbidden_bands()</span></code></a> reads the acoustic resonances
 of a Siemens <code class="docutils literal notranslate"><span class="pre">.asc</span></code> file as centre ± bandwidth/2 on all axes, tolerance 0.</p>
 <p>Echo-spacing lockout tables state a tolerance as a gradient amplitude: the
 echo spacing is locked when the readout gradient exceeds it. With
 <code class="docutils literal notranslate"><span class="pre">tolerance_limits=&quot;gradient&quot;</span></code> a band with a positive tolerance is violated by
-a window that holds a line above <code class="docutils literal notranslate"><span class="pre">min_line</span></code> (6 mT/m) inside the band while the
-axis’s gradient magnitude over the window exceeds the tolerance. The gradient
-magnitude is bounded by the logical channels’ extremes turned onto the axis,
-which is exact for an unrotated prescription.</p>
+a window with a spectral line above <code class="docutils literal notranslate"><span class="pre">min_line</span></code> (6 mT/m) in the band and a
+gradient magnitude along the specified axis above the tolerance. The latter is
+bounded by projecting the extrema on the logical axes onto the physical axis.
+This bound is exact when the prescription rotation is absent.</p>
 <p>A window’s Hann main lobe spans <span class="math notranslate nohighlight">\(\pm 2/T_W\)</span>, so a strong line just outside a
-band leaks into it: <span class="math notranslate nohighlight">\(\pm 100\)</span> Hz for a 20 ms window. With <code class="docutils literal notranslate"><span class="pre">reread</span></code> (on by
-default), each window that exceeds a band is read again over a window four
-times longer, centred on it, around the band widened by <span class="math notranslate nohighlight">\(2/T_W\)</span>. If the
-strongest line there lies outside the band and keeps 80 % of the amplitude the
-short window read, the line is steady and outside the band, and the window
-counts as <code class="docutils literal notranslate"><span class="pre">leakage</span></code>, not as a violation. A short train loses amplitude in the
-long window in proportion to its length, so its reading stands. Only the
-windows that exceeded are read again, so a design that exceeds no band pays
-nothing for it.</p>
-<p>A wide band is read only where the gradient can reach its threshold. Summing
+band leaks into it: <span class="math notranslate nohighlight">\(\pm 100\)</span> Hz for a 20 ms window. With <code class="docutils literal notranslate"><span class="pre">reread</span></code> enabled (the default), a window exceeding the threshold is
+reanalysed using a window four times longer, with the same centre. The search
+frequency range expands the original band by <span class="math notranslate nohighlight">\(2/T_W\)</span>. If the strongest line
+is outside the original band and retains at least 80 % of the amplitude
+measured in the short window, the check classifies the result as spectral
+<code class="docutils literal notranslate"><span class="pre">leakage</span></code> rather than a violation. A short train has a lower amplitude in the
+longer window in proportion to its duration, so such a result remains a
+violation if it does not meet the leakage criterion. The additional
+calculation is performed only for windows exceeding the original threshold.</p>
+<p>The check restricts the frequency range evaluated for a wide band to frequencies
+where the spectral threshold could be exceeded. Summing
 by parts, a window’s reading at <span class="math notranslate nohighlight">\(f\)</span> is bounded by</p>
 <div class="math notranslate nohighlight">
 \[A(f) \le \frac{3\,V}{\sum_n w_n\,\sin(\pi f\,\Delta t)},\]</div>
 <p>where <span class="math notranslate nohighlight">\(V\)</span> is the total variation of the axis’s samples over the window and
 <span class="math notranslate nohighlight">\(\Delta t\)</span> the gradient raster. The check bounds <span class="math notranslate nohighlight">\(V\)</span> per window from the
-corners of the blocks it overlaps, and reads a band wider than 256 bins only
-up to where the bound at the largest <span class="math notranslate nohighlight">\(V\)</span> meets the threshold. No verdict
-changes; a band open towards the raster’s Nyquist frequency costs what its
-reachable part costs.</p>
+corners of the blocks it overlaps, and evaluates a band wider than 256 bins only up to the frequency at which the
+bound for the largest <span class="math notranslate nohighlight">\(V\)</span> reaches the threshold. This optimisation reduces
+computation for bands extending towards Nyquist without changing the result
+of the threshold comparison.</p>
 <p>A train alternating at echo spacing <span class="math notranslate nohighlight">\(\Delta t\)</span> has its fundamental at
 <span class="math notranslate nohighlight">\(1/(2\,\Delta t)\)</span>, with an amplitude between <span class="math notranslate nohighlight">\(8/\pi^2\)</span> (triangular) and
 <span class="math notranslate nohighlight">\(4/\pi\)</span> (square) of the plateau, and odd harmonics. A tolerance stated as a
@@ -748,13 +754,13 @@ sequences: a spoiled gradient echo and a single-shot echo-planar train.</span><a
 </section>
 <section id="sound-pressure">
 <h2>Sound pressure<a class="headerlink" href="#sound-pressure" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a> takes the repetition of
-<a class="reference internal" href="../../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, counted from block 1, over which the
-squared gradient summed over the axes integrates to the most, the earliest on a
-tie. It filters that repetition by the acoustic transfer function of each
+<p><a class="reference internal" href="../../generated/pypulseqpp.safety.check_spl.html#pypulseqpp.safety.check_spl" title="pypulseqpp.safety.check_spl"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_spl()</span></code></a> selects the repetition (as returned by
+<a class="reference internal" href="../../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, counted from block 1) with the largest
+time integral of the squared vector gradient magnitude. Ties are resolved by
+selecting the earliest repetition. It filters that repetition by the acoustic transfer function of each
 physical axis as a periodic waveform and reports the peak in dB, the
 A-weighted RMS in dB(A) and the unweighted RMS in dB, against 140 dB and
-99 dB(A) by default (IEC 60601-2-33). A sequence without gradients reads
+99 dB(A) by default (IEC 60601-2-33). For a sequence without gradients, the reported sound pressure levels are
 <code class="docutils literal notranslate"><span class="pre">-inf</span></code>. <a class="reference internal" href="../../generated/pypulseqpp.safety.read_acoustic_response.html#pypulseqpp.safety.read_acoustic_response" title="pypulseqpp.safety.read_acoustic_response"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_acoustic_response()</span></code></a> reads the transfer
 function from HDF5, per mT/m on its positive bins.</p>
 </section>
@@ -776,10 +782,8 @@ channel) and the RF waveform in Hz resampled every microsecond, as
 <div class="math notranslate nohighlight">
 \[\mathrm{SAR}_{\mathrm{local}}(W) = \frac{M}{T_W} \max_k \int_W
 \mathbf{v}^{\mathsf H} Q_k\, \mathbf{v}\,\mathrm{d}t,\]</div>
-<p>and global SAR is the same integral with the global matrix, the largest over
-the body models. The windows are consecutive repetitions of <code class="docutils literal notranslate"><span class="pre">tr_size</span></code> blocks
-(<a class="reference internal" href="../../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, or a <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition the blocks
-repeat with); blocks before the first repetition form a window of their own,
+<p>and global SAR is the same integral with the global matrix, with the maximum taken across body models. The windows are consecutive repetitions of <code class="docutils literal notranslate"><span class="pre">tr_size</span></code> blocks
+(<a class="reference internal" href="../../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, or a valid <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition); blocks before the first repetition form a window of their own,
 and a sequence that does not repeat is one window. Limits default to 10 W/kg
 local and 3.2 W/kg global (IEC 60601-2-33 normal mode, head). The report gives
 each window’s blocks, duration, local SAR, VOP index, global SAR and body
@@ -796,9 +800,9 @@ r_{\mathrm{global}} = \max_{W,b} \frac{\mathrm{SAR}_{G_b}(W)}{\mathrm{SAR}^{\mat
 <p>reported as <code class="docutils literal notranslate"><span class="pre">local_to_head</span></code> and <code class="docutils literal notranslate"><span class="pre">global_sar_ratio</span></code>; with each window’s term
 times <span class="math notranslate nohighlight">\(T_W/T^{\mathrm{ref}}\)</span>, as <code class="docutils literal notranslate"><span class="pre">local_to_head_energy</span></code> and
 <code class="docutils literal notranslate"><span class="pre">global_energy_ratio</span></code>; per window in <code class="docutils literal notranslate"><span class="pre">windows.local_to_head</span></code> and
-<code class="docutils literal notranslate"><span class="pre">windows.global_ratio</span></code>. The smallest reference SAR over the body models sets
-the largest drive scale, so it sets the local term. The global term is taken
-body by body, because a subject’s global SAR is that of one body.</p>
+<code class="docutils literal notranslate"><span class="pre">windows.global_ratio</span></code>. The smallest reference SAR across the body models corresponds to the largest
+drive scale and therefore determines the denominator of the local ratio. The
+global ratio compares the sequence and reference within the same body model.</p>
 <p>If the scanner holds the reference at the global limit <span class="math notranslate nohighlight">\(L_G\)</span> at its shortest
 repetition time, a window’s local SAR is at most <span class="math notranslate nohighlight">\(r_{\mathrm{local}} L_G\)</span>, and
 the sequence meets both limits when each repetition lasts at least</p>
@@ -808,8 +812,7 @@ the sequence meets both limits when each repetition lasts at least</p>
 reference not falling below its true global SAR, and on the VOPs and safety
 factor bounding local SAR. The scale of <code class="docutils literal notranslate"><span class="pre">drive_per_hz</span></code> and of the matrices
 cancels; relative channel gains and the two safety factors do not, so a
-margin on global SAR is <span class="math notranslate nohighlight">\(M_G\)</span>, not a scale on the global matrices. A report of an
-earlier call can stand for the reference.</p>
+margin on global SAR is <span class="math notranslate nohighlight">\(M_G\)</span>, not a scale on the global matrices. A report from an earlier call can also be supplied as the reference.</p>
 <p><a class="reference internal" href="../../generated/pypulseqpp.safety.example_vops.html#pypulseqpp.safety.example_vops" title="pypulseqpp.safety.example_vops"><code class="xref py py-func docutils literal notranslate"><span class="pre">example_vops()</span></code></a> is a synthetic eight-channel loop
 array around a uniform cylinder, with no tissue, coupling or conservative
 field.</p>
@@ -822,7 +825,7 @@ field.</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="irnich" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Irnich W, Schmitt F. Magnetostimulation in MRI. <em>Magnetic Resonance in Medicine</em>. 1995;33(5):619–623. <a class="reference external" href="https://doi.org/10.1002/mrm.1910330418">doi:10.1002/mrm.1910330418</a>.</p>
+<p>Irnich W, Schmitt F. Magnetostimulation in MRI. <em>Magnetic Resonance in Medicine</em>. 1995;33(5):619–623. <a class="reference external" href="https://doi.org/10.1002/mrm.1910330506">doi:10.1002/mrm.1910330506</a>.</p>
 </aside>
 <aside class="footnote brackets" id="hedeen" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>

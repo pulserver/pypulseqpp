@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -483,9 +483,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">record_modules</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Collect the sequence modules constructed inside the ``with`` block.</span>
 
-<span class="sd">    Yields a list that each module joins once its constructor returns, so a</span>
-<span class="sd">    module built inside another precedes it. Nested blocks each collect every</span>
-<span class="sd">    module constructed inside them.</span>
+<span class="sd">    Yields a list of modules in constructor-completion order; a child module is listed</span>
+<span class="sd">    before its enclosing module. Nested contexts each record every module constructed</span>
+<span class="sd">    within them.</span>
 
 <span class="sd">    Yields</span>
 <span class="sd">    ------</span>
@@ -733,7 +733,7 @@
 <span class="sd">        Timing reference (s) from the module start, set by the subclass:</span>
 <span class="sd">        typically an RF centre or an echo.</span>
 <span class="sd">    role : str</span>
-<span class="sd">        The name the module's ceilings are looked up by.</span>
+<span class="sd">        Identifier used to resolve the module-specific system limits.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -746,9 +746,9 @@
 <span class="sd">    ``*args``: the system limits, the first argument or ``system``, are first replaced</span>
 <span class="sd">    by :func:`pypulseqpp.module_system` of the module's role.</span>
 
-<span class="sd">    ``role``: the name the module's ceilings are looked up by</span>
-<span class="sd">    (:func:`pypulseqpp.with_module_caps`); its class name when None. Two modules of one</span>
-<span class="sd">    class share their ceilings unless one is given a role.</span>
+<span class="sd">    ``role``: identifier for module-specific system limits</span>
+<span class="sd">    (:func:`pypulseqpp.with_module_caps`), defaulting to the class name. Instances of</span>
+<span class="sd">    the same class share these limits unless different roles are specified.</span>
 
 
 <span class="sd">    Examples</span>
@@ -813,8 +813,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        *args, **kwargs : object</span>
-<span class="sd">            What the subclass is constructed with, which its own docstring</span>
-<span class="sd">            states.</span>
+<span class="sd">            Constructor arguments documented by the subclass.</span>
 <span class="sd">        """</span></div>
 
 
@@ -910,8 +909,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **named : object</span>
-<span class="sd">            Events to publish under the names given, whatever the caller's</span>
-<span class="sd">            locals call them.</span>
+<span class="sd">            Events to publish under the specified names, irrespective of the local</span>
+<span class="sd">            variable names.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_publish_locals</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">_getframe</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">f_locals</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="o">**</span><span class="n">named</span><span class="p">)</span></div>
@@ -990,7 +989,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">blocks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Block tuples in play order, holding the original event objects.</span>
+<span class="w">        </span><span class="sd">"""Block tuples in execution order, referencing the original event objects.</span>
 
 <span class="sd">        The list is a copy; the events in it are shared with the published</span>
 <span class="sd">        templates.</span>
@@ -1001,8 +1000,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">duration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Duration of the module (s).</span>
 
-<span class="sd">        Summed from the blocks, unless the module derived its timing</span>
-<span class="sd">        analytically and assigned the answer.</span>
+<span class="sd">        Sum of the block durations, unless the module explicitly assigns an analytically</span>
+<span class="sd">        calculated duration.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_duration</span>

@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -514,7 +514,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-duration-at-a-fixed-time-bandwidth-product">The duration at a fixed time-bandwidth product</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradient-amplitude-limit">Gradient amplitude limit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#readout-module">Readout module</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -535,20 +534,18 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-02-slice-selective-excitation-py"></span><h1>Slice-selective excitation<a class="headerlink" href="#slice-selective-excitation" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/02_slice_selective_excitation.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>A slice-selective pulse is played together with a selection gradient, so that
-only the spins within a slab of the chosen thickness are on resonance. Three
-numbers specify it: the flip angle, the slice thickness and the
-time-bandwidth product. This Tour designs excitations with the excitation
-module, simulates their slice profiles, and measures how the time-bandwidth
-product and the duration affect the profile, the selection gradient and the
-peak <span class="math notranslate nohighlight">\(B_1\)</span>, and which combinations the gradient system admits.</p>
-<p>The pulse and its selection gradient are not independent: the gradient places
-the pulse’s bandwidth across the slice,</p>
+<p>Slice-selective excitation combines a frequency-selective RF pulse with a
+slice-selection gradient. At a fixed slice thickness, the time-bandwidth
+product (TBW) and RF duration determine the required gradient amplitude. The
+Tour compares simulated slice profiles and the corresponding gradient and
+peak RF amplitudes.</p>
+<p>For nominal RF duration <span class="math notranslate nohighlight">\(T\)</span> (s), slice thickness <span class="math notranslate nohighlight">\(\Delta z\)</span> (m),
+and gyromagnetic ratio <span class="math notranslate nohighlight">\(\gamma\)</span> (Hz/T), the selection gradient
+<span class="math notranslate nohighlight">\(G\)</span> (T/m) satisfies approximately</p>
 <div class="math notranslate nohighlight">
-\[G = \frac{\mathrm{TBW}}{\gamma\, T\, \Delta z} ,\]</div>
-<p>so a shorter pulse at the same thickness and the same time-bandwidth product
-needs a proportionally stronger selection gradient and a proportionally larger
-<span class="math notranslate nohighlight">\(B_1\)</span>. The gradient amplitude limit therefore bounds the two together.</p>
+\[G = \frac{\mathrm{TBW}}{\gamma\, T\, \Delta z}.\]</div>
+<p>Shorter pulses require greater gradient amplitude and, for the same
+normalised RF envelope and flip angle, greater peak <span class="math notranslate nohighlight">\(B_1\)</span>.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Design a slice-selective excitation from flip angle, thickness and time-bandwidth product.</p></li>
@@ -573,17 +570,23 @@ needs a proportionally stronger selection gradient and a proportionally larger
 </span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">150.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <section id="excitation-simulation">
 <h2>Excitation simulation<a class="headerlink" href="#excitation-simulation" title="Link to this heading">#</a></h2>
-<p>The excitation module designs the pulse, its selection gradient and the
-rephaser that unwinds the second half of the selection. Its <code class="docutils literal notranslate"><span class="pre">sim_rf</span></code>
-simulates the Bloch response of its pulse across off-resonance,
-which under a selection gradient of amplitude <code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code> is the
-slice profile, because a spin at position <code class="docutils literal notranslate"><span class="pre">z</span></code> is off-resonance by
-<code class="docutils literal notranslate"><span class="pre">selection_amplitude</span> <span class="pre">*</span> <span class="pre">z</span></code>.</p>
+<p>The excitation module generates the RF event, selection gradient and
+slice-rephasing gradient. <code class="docutils literal notranslate"><span class="pre">sim_rf</span></code> computes the Bloch response versus
+frequency offset. For a constant selection gradient <code class="docutils literal notranslate"><span class="pre">selection_amplitude</span></code>
+(Hz/m), a position <code class="docutils literal notranslate"><span class="pre">z</span></code> (m) corresponds to the offset
+<code class="docutils literal notranslate"><span class="pre">selection_amplitude</span> <span class="pre">*</span> <span class="pre">z</span></code> (Hz). This converts the frequency response into
+a slice profile.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">time_bw_product</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Design one excitation and simulate the profile its pulse produces.&quot;&quot;&quot;</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D" title="pypulseqpp.sequences.LineReadout2D"><span class="n">module</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">sequences</span><span class="o">.</span><span class="n">SpatialSelectiveExcitation</span></a><span class="p">(</span><span class="w">
@@ -606,8 +609,8 @@ slice profile, because a spin at position <code class="docutils literal notransl
 </span>        <span class="s2">&quot;</span><span class="s2">peak_b1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">abs</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">module</span><span class="o">.</span><span class="n">rf</span><span class="o">.</span><span class="n">signal</span></a><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>    <span class="p">}</span><span class="w">
 </span></pre></div></div>
-<p>Two numbers describe a profile: how far it takes to fall from the passband to
-the stopband, and how flat it is on either side of that transition.</p>
+<p>Transition width, passband ripple and stopband magnitude quantify the slice
+profile.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">simulated</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Transition width, passband ripple and stopband level of a profile.&quot;&quot;&quot;</span><span class="w">
 </span>    <span class="n">position</span><span class="p">,</span> <span class="n">profile</span> <span class="o">=</span> <span class="n">simulated</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">position</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span> <span class="n">simulated</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">profile</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
@@ -634,9 +637,9 @@ the stopband, and how flat it is on either side of that transition.</p>
 </section>
 <section id="the-time-bandwidth-product-at-a-fixed-duration">
 <h2>The time-bandwidth product at a fixed duration<a class="headerlink" href="#the-time-bandwidth-product-at-a-fixed-duration" title="Link to this heading">#</a></h2>
-<p>Every design below is 3 ms long and selects the same 5 mm. The pulse has more
-zero crossings as the time-bandwidth product rises, and the selection gradient
-rises with it so that the wider bandwidth still lands on the same slice.</p>
+<p>The duration and slice thickness are fixed at 3 ms and 5 mm. Increasing TBW
+increases RF bandwidth and gradient plateau amplitude while maintaining the
+selected slice thickness.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">PRODUCTS</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">by_product</span></a> <span class="o">=</span> <span class="p">[</span><span class="n">describe</span><span class="p">(</span><span class="n">simulate</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">product</span></a><span class="p">,</span> <span class="mf">3e-3</span><span class="p">)</span><span class="p">)</span> <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">product</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">PRODUCTS</span></a><span class="p">]</span><span class="w">
@@ -649,13 +652,10 @@ rises with it so that the wider bandwidth still lands on the same slice.</p>
 12.0      18.67 mT/m      0.619 mm      0.0143      0.0007     89.0 Hz
 </pre></div>
 </div>
-<p>Above the smallest product the transition width falls close to inversely
-with it, so their product settles towards a figure set by the slice thickness
-rather than by the design. The passband ripple falls over the same range and
-the stopband stays below a percent throughout. The last column gives the
-corresponding increase in transmit amplitude: the peak <span class="math notranslate nohighlight">\(B_1\)</span> rises in
-proportion to the time-bandwidth product, because the same flip angle is
-delivered by an envelope with more structure in the same time.</p>
+<p>For these designs, increasing TBW narrows the transition region
+approximately in inverse proportion to TBW and reduces passband ripple.
+Stopband magnitude remains below 1%. Higher TBW also requires greater peak
+<span class="math notranslate nohighlight">\(B_1\)</span> at fixed duration and flip angle.</p>
 </section>
 <section id="the-duration-at-a-fixed-time-bandwidth-product">
 <h2>The duration at a fixed time-bandwidth product<a class="headerlink" href="#the-duration-at-a-fixed-time-bandwidth-product" title="Link to this heading">#</a></h2>
@@ -673,21 +673,17 @@ properties from gradient amplitude and peak <span class="math notranslate nohigh
        8.0       2.27 mT/m      1.823 mm      0.1442      0.0024     10.9 Hz
 </pre></div>
 </div>
-<p>The five profiles lie on top of each other. The transition width is the same
-to three decimal places across an eightfold change of duration, and the small
-residual differences in the ripple follow the number of samples the pulse is
-written with: on a fixed RF raster a 1 ms envelope has an eighth of the
-samples of an 8 ms one. The duration sets the selection gradient and the peak
-<span class="math notranslate nohighlight">\(B_1\)</span>, both of which scale as its reciprocal, and the time the
-repetition spends on the excitation.</p>
+<p>The profiles are nearly identical for all five durations; small differences
+in ripple reflect discretisation of the RF envelope on the fixed 2 µs RF
+raster. Both the selection gradient amplitude and peak RF amplitude vary
+approximately inversely with the RF duration.</p>
 </section>
 <section id="gradient-amplitude-limit">
 <h2>Gradient amplitude limit<a class="headerlink" href="#gradient-amplitude-limit" title="Link to this heading">#</a></h2>
-<p>The two sweeps are two lines through one plane, and the amplitude limit cuts
-it along <span class="math notranslate nohighlight">\(T = \mathrm{TBW} / (\gamma\, \Delta z\, G_\mathrm{max})\)</span>. A
-design above that line is realizable; one below it requires a selection
-gradient above the amplitude limit, and the module raises an error rather
-than widening the slice.</p>
+<p>The amplitude constraint is approximately <span class="math notranslate nohighlight">\(T \geq
+\mathrm{TBW}/(\gamma\,\Delta z\,G_\mathrm{max})\)</span>. Below this curve, the
+requested pulse requires a selection gradient above the limit, and the
+module raises an error rather than increasing the slice thickness.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">grid</span></a> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">product</span></a> <span class="ow">in</span> <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">duration</span></a> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.3e-3</span><span class="p">,</span> <span class="mf">0.5e-3</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">2e-3</span><span class="p">,</span> <span class="mf">3e-3</span><span class="p">,</span> <span class="mf">5e-3</span><span class="p">)</span><span class="p">:</span><span class="w">
@@ -708,27 +704,19 @@ than widening the slice.</p>
 <img src="../../../_images/sphx_glr_02_slice_selective_excitation_003.png" srcset="../../../_images/sphx_glr_02_slice_selective_excitation_003.png" alt="02 slice selective excitation" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>25 of 36 designs realizable, 11 rejected
 </pre></div>
 </div>
-<p>The designs the module accepted are exactly those above the line. The bound
-is on the amplitude alone: changing the slew limit over the range a gradient
-system covers moves none of the points across it, because a lower slew rate
-lengthens the ramps on either side of the selection plateau, and hence the
-duration of the module, without changing the plateau amplitude.</p>
-<p>The same plane read along its other axis gives the complementary statement: a
-sharper profile at a fixed slice thickness is available at any duration the
-gradient amplitude supports, and choosing between a long pulse and a strong
-gradient determines the echo time and the peak <span class="math notranslate nohighlight">\(B_1\)</span> rather than the
-profile.</p>
+<p>The accepted designs correspond to the region above the amplitude bound for
+this sweep. Within the studied range, slew rate mainly determines gradient
+ramp duration rather than plateau amplitude. Increasing TBW at fixed slice
+thickness sharpens the slice profile; either a longer RF pulse or a
+stronger selection gradient is required.</p>
 </section>
 <section id="readout-module">
 <h2>Readout module<a class="headerlink" href="#readout-module" title="Link to this heading">#</a></h2>
-<p>The sequence-module lesson of the course designed a stack-of-stars readout.
-<a class="reference internal" href="../../pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D" title="pypulseqpp.sequences.LineReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">LineReadout2D</span></code></a> is the Cartesian counterpart: it
-takes the excitation’s events and a prescription (field of view, matrix,
-receiver bandwidth) and solves the readout, the phase encoding and the
-timing. With the echo time unset it uses the shortest echo time the
-prescription allows. The achieved receiver bandwidth is constrained by the
-rasters and can differ from the requested one; the module reports the
-achieved value.</p>
+<p><a class="reference internal" href="../../pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D" title="pypulseqpp.sequences.LineReadout2D"><code class="xref py py-class docutils literal notranslate"><span class="pre">LineReadout2D</span></code></a> computes Cartesian readout and
+phase-encoding gradients and sequence timing from the excitation events,
+FOV, matrix size and requested receiver bandwidth. With <code class="docutils literal notranslate"><span class="pre">te=None</span></code>, it
+uses the minimum feasible TE. The achieved ADC sampling rate can differ
+from the requested value because of the ADC and gradient rasters.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV</span></a> <span class="o">=</span> <span class="mf">220e-3</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">MATRIX</span></a> <span class="o">=</span> <span class="mi">128</span><span class="w">
 </span><span class="w">
@@ -759,27 +747,27 @@ achieved value.</p>
 128 samples at 100.0 kHz, echo on sample 64, line spacing 4.55 1/m
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">blocks</span></code> is the module’s playout in order, as tuples of events. The loop
-adds them to a sequence and scales the phase-encode template to the line it
-is acquiring; here the largest step is played, and the pulse’s block is added
-first because the module is the readout half of the repetition.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">blocks</span></code> attribute lists tuples of events in sequence order. For this
+demonstration, the phase-encoding gradient is set to the largest
+phase-encoding moment.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="o">=</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">excitation</span></a><span class="o">.</span><span class="n">rf</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">excitation</span></a><span class="o">.</span><span class="n">gz</span><span class="p">)</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">block</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-property reference internal" href="../../pypulseqpp.sequences.LineReadout2D.blocks.html#pypulseqpp.sequences.LineReadout2D.blocks" title="pypulseqpp.sequences.LineReadout2D.blocks"><span class="n">readout</span><span class="o">.</span><span class="n">blocks</span></a><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">block</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.check_timing.html#pypulseqpp.Sequence.check_timing" title="pypulseqpp.Sequence.check_timing"><span class="n">seq</span><span class="o">.</span><span class="n">check_timing</span></a><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">num_blocks</span><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">timing </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="si">}</span><span class="s2">, </span><span class="si">{</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-attribute reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence.num_blocks" title="pypulseqpp.Sequence.num_blocks"><span class="n">seq</span><span class="o">.</span><span class="n">num_blocks</span></a><span class="si">}</span><span class="s2"> blocks, </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">if</span> <span class="ow">not</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="bool"><span class="n">ok</span></a><span class="p">:</span><span class="w">
+</span>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Timing check failed: </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">errors</span></a><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-numpy-testing sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html#numpy.testing.assert_allclose" title="numpy.testing.assert_allclose"><span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.duration.html#pypulseqpp.Sequence.duration" title="pypulseqpp.Sequence.duration"><span class="n">seq</span><span class="o">.</span><span class="n">duration</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-property reference internal" href="../../pypulseqpp.sequences.LineReadout2D.duration.html#pypulseqpp.sequences.LineReadout2D.duration" title="pypulseqpp.sequences.LineReadout2D.duration"><span class="n">readout</span><span class="o">.</span><span class="n">duration</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D" title="pypulseqpp.sequences.LineReadout2D"><span class="n">readout</span></a><span class="o">.</span><span class="n">paper_plot</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_02_slice_selective_excitation_004.png" srcset="../../../_images/sphx_glr_02_slice_selective_excitation_004.png" alt="02 slice selective excitation" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>timing True, 5 blocks, 9.560 ms
+<img src="../../../_images/sphx_glr_02_slice_selective_excitation_004.png" srcset="../../../_images/sphx_glr_02_slice_selective_excitation_004.png" alt="02 slice selective excitation" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>timing True, 4 blocks, 6.440 ms
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">partial_echo</span></code> is the fraction of the full echo acquired. It truncates the
-samples before the echo, and the shortest echo time follows: the samples that
-are no longer taken are the ones that stood between the excitation and the
-echo. The module is solved for each fraction:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">partial_echo</span></code> fraction is the acquired fraction of the full readout.
+Omitting samples before the echo reduces the minimum TE. The readout is
+recalculated independently for each fraction.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">FRACTIONS</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.875</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.625</span><span class="p">,</span> <span class="mf">0.5625</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -816,38 +804,35 @@ echo. The module is solved for each fraction:</p>
       0.5625        72         8      100.0 kHz    2.240 ms    5.880 ms
 </pre></div>
 </div>
-<p>The sample the echo lands on moves with the fraction, and the echo time falls
-with it.</p>
-<p>The achieved bandwidth is not the requested one at every fraction, nor the
-same at every fraction. A dwell time lies on the ADC raster and an
-acquisition window on the gradient raster, and whether a given dwell
-satisfies both depends on how many samples are taken: at 80 samples the
-requested 250 kHz lands on both rasters and is used, and at the neighbouring
-counts the fastest rate that does is 100 kHz. That is why the module duration
-does not fall monotonically while the echo time does, and why the module
-reports the achieved rate.</p>
-<p>The module also plays echo trains (<code class="docutils literal notranslate"><span class="pre">n_echoes</span></code>, monopolar or bipolar with
-<code class="docutils literal notranslate"><span class="pre">flyback</span></code>); the trains themselves are built by hand in
-<a class="reference internal" href="04_multi_echo.html"><span class="doc">Multi-echo gradient echo</span></a> and
+<p>The echo sample index and minimum TE decrease as the partial-echo fraction
+decreases. The acquisition duration must fit the gradient raster, and the
+dwell must fit the ADC raster. The combination of sample count and these
+two constraints can prevent the requested 250 kHz sampling rate: the
+80-sample case admits it, whereas adjacent cases use 100 kHz. The module
+therefore reports the achieved rate.</p>
+<p>Monopolar and bipolar echo trains can be configured with <code class="docutils literal notranslate"><span class="pre">n_echoes</span></code> and
+<code class="docutils literal notranslate"><span class="pre">flyback</span></code>; see <a class="reference internal" href="04_multi_echo.html"><span class="doc">Multi-echo gradient echo</span></a> and
 <a class="reference internal" href="03_epi.html"><span class="doc">Echo planar imaging</span></a>.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated as a request to an agent:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Using pypulseqpp sequence modules on a scanner with 40 mT/m and
-150 T/m/s, design 8 degree slice-selective excitations of a 5 mm
-slice with SpatialSelectiveExcitation. Simulate the slice profile
-with sim_rf and report the transition width, passband ripple,
-stopband level, selection gradient and peak B1, for time-bandwidth
-products 2 to 12 at 3 ms and for durations 1 to 8 ms at a
-time-bandwidth product of 4. Map which (product, duration) pairs
-the amplitude limit admits. Then add a LineReadout2D for a 220 mm
-FOV, 128x128 matrix at 250 kHz with the shortest TE, check the
-timing, and tabulate the shortest TE for partial-echo fractions
-1 to 0.5625.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.052 seconds)</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Specification</span><span class="w">
+</span><span class="c1"># -------------</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># Design specification for reproducing this example:</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1"># .. code-block:: text</span><span class="w">
+</span><span class="c1">#</span><span class="w">
+</span><span class="c1">#    Using pypulseqpp sequence modules on a scanner with 40 mT/m and</span><span class="w">
+</span><span class="c1">#    150 T/m/s, design 8 degree slice-selective excitations of a 5 mm</span><span class="w">
+</span><span class="c1">#    slice with SpatialSelectiveExcitation. Simulate the slice profile</span><span class="w">
+</span><span class="c1">#    with sim_rf and report the transition width, passband ripple,</span><span class="w">
+</span><span class="c1">#    stopband level, selection gradient and peak B1, for time-bandwidth</span><span class="w">
+</span><span class="c1">#    products 2 to 12 at 3 ms and for durations 1 to 8 ms at a</span><span class="w">
+</span><span class="c1">#    time-bandwidth product of 4. Map which (product, duration) pairs</span><span class="w">
+</span><span class="c1">#    the amplitude limit admits. Then add a LineReadout2D for a 220 mm</span><span class="w">
+</span><span class="c1">#    FOV, 128x128 matrix at 250 kHz with the shortest TE, check the</span><span class="w">
+</span><span class="c1">#    timing, and tabulate the shortest TE for partial-echo fractions</span><span class="w">
+</span><span class="c1">#    1 to 0.5625.</span><span class="w">
+</span></pre></div></div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.226 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-02-slice-selective-excitation-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/ff2119de830ad5d4a1a7e6ebbca9b595/02_slice_selective_excitation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">02_slice_selective_excitation.ipynb</span></code></a></p>
@@ -915,7 +900,6 @@ timing, and tabulate the shortest TE for partial-echo fractions
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-duration-at-a-fixed-time-bandwidth-product">The duration at a fixed time-bandwidth product</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gradient-amplitude-limit">Gradient amplitude limit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#readout-module">Readout module</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../explanations/cpp-core.html">C++ core</a></li>
@@ -537,8 +537,8 @@
 <span class="sd">    freq_offset, phase_offset : float, default=0.0</span>
 <span class="sd">        Frequency (Hz) and phase (rad) offsets.</span>
 <span class="sd">    center_pos : float, default=None</span>
-<span class="sd">        Effective centre within the pulse, in ``[0, 1]``; ``None`` takes the magnitude</span>
-<span class="sd">        peak.</span>
+<span class="sd">        Effective RF centre as a fraction of duration in ``[0, 1]``;</span>
+<span class="sd">        ``None`` selects the magnitude peak.</span>
 <span class="sd">    slice_thickness : float, default=0.0</span>
 <span class="sd">        Slice thickness (m); required when ``return_gz``.</span>
 <span class="sd">    return_gz : bool, default=False</span>
@@ -563,8 +563,8 @@
 <span class="sd">    use : str, default='undefined'</span>
 <span class="sd">        Pulseq ``use`` tag.</span>
 <span class="sd">    freq_ppm, phase_ppm : float, default=0.0</span>
-<span class="sd">        Frequency and phase offsets in ppm of the Larmor frequency at the</span>
-<span class="sd">        system's ``B0``, as in PyPulseq.</span>
+<span class="sd">        Frequency offset in ppm and phase offset in rad/MHz, scaled by the</span>
+<span class="sd">        Larmor frequency at ``B0``, as in PyPulseq.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -575,19 +575,21 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``duration`` spans fewer than four RF samples, ``center_pos`` is</span>
-<span class="sd">        outside ``[0, 1]``, ``return_gz`` is asked for without a positive</span>
-<span class="sd">        ``slice_thickness``, or ``root_flip`` is asked of a small-tip pulse,</span>
-<span class="sd">        alongside ``cancel_alpha_phase``, or of a passband with more roots</span>
-<span class="sd">        than an exhaustive search can visit.</span>
+<span class="sd">        outside ``[0, 1]``, or ``return_gz=True`` is specified without a positive</span>
+<span class="sd">        ``slice_thickness``. Root flipping also requires a large-tip design,</span>
+<span class="sd">        ``cancel_alpha_phase=False`` and a passband root count within the</span>
+<span class="sd">        exhaustive search limit.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``center_pos``: this is the centre the event records and the point the rephaser</span>
-<span class="sd">    refocuses from. The peak is found as :func:`calc_rf_center` finds it.</span>
+<span class="sd">    ``center_pos`` sets the RF centre stored in the event and the reference</span>
+<span class="sd">    for slice rephasing. The default magnitude peak is determined by</span>
+<span class="sd">    :func:`calc_rf_center`.</span>
 
-<span class="sd">    ``root_flip``: after Sharma, Lustig and Grissom, 2016. Needs a ``pulse_type`` with a</span>
-<span class="sd">    nominal flip and searches every subset of the passband's roots. The pulse plays at</span>
-<span class="sd">    its designed amplitude scaled by ``flip_angle`` over the nominal flip, not by area.</span>
+<span class="sd">    Root flipping (Sharma, Lustig and Grissom, 2016) requires a ``pulse_type``</span>
+<span class="sd">    with a nominal flip angle and searches all subsets of the passband roots.</span>
+<span class="sd">    The waveform amplitude is scaled from the nominal design angle by</span>
+<span class="sd">    ``flip_angle / nominal_flip`` rather than normalizing the waveform area.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -716,8 +718,8 @@
 
 <span class="sd">    The envelope is multiplied by ``sum(weights * exp(2j*pi*offsets*rf.t))``,</span>
 <span class="sd">    so band phases are referenced to the start of the shape, not its centre.</span>
-<span class="sd">    The offsets always include 0 Hz; for an even band count the unpaired band</span>
-<span class="sd">    goes on the positive-frequency side.</span>
+<span class="sd">    The offsets include 0 Hz. For an even band count, the unpaired band</span>
+<span class="sd">    is placed at positive frequency.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -745,8 +747,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``sideband_power``: weights take its square root. A sequence includes the</span>
-<span class="sd">    on-resonance band.</span>
+<span class="sd">    Band amplitude weights are the square roots of ``sideband_power``.</span>
+<span class="sd">    A sequence of powers must also include the on-resonance band.</span>
 
 <span class="sd">    ``phases``: the schedules are Grissom's quadratic one, Wong's optimised table (3 to</span>
 <span class="sd">    16 bands) and Malik's Hermitian one (4 to 12 bands).</span>
@@ -830,9 +832,10 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Design a spectral-spatial pulse on an alternating slice gradient.</span>
 
-<span class="sd">    Both envelopes are SLR designs; each spatial subpulse is VERSEd onto its</span>
-<span class="sd">    whole trapezoid lobe, ramps included. The pulse is scaled to</span>
-<span class="sd">    ``flip_angle`` by area.</span>
+<span class="sd">    The spatial subpulses and spectral envelope use SLR designs. Each</span>
+<span class="sd">    spatial subpulse is VERSE-modulated over an entire trapezoid lobe,</span>
+<span class="sd">    including the ramps. RF amplitude is normalized by waveform area to</span>
+<span class="sd">    the nominal flip angle.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -852,8 +855,8 @@
 <span class="sd">    n_subpulses : int, default=10</span>
 <span class="sd">        Number of subpulses (&gt;= 4, rounded up to even).</span>
 <span class="sd">    timing_thickness : float, default=None</span>
-<span class="sd">        Slice thickness (m) the lobe ramps are designed for; ``None`` designs for</span>
-<span class="sd">        ``slice_thickness``.</span>
+<span class="sd">        Slice thickness (m) used to design the gradient ramps; if None,</span>
+<span class="sd">        uses ``slice_thickness``.</span>
 <span class="sd">    system : pypulseqpp.Opts, default=None</span>
 <span class="sd">        System limits.</span>
 <span class="sd">    use : str, default='excitation'</span>
@@ -877,9 +880,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``timing_thickness``: the waveform is the same for every ``slice_thickness`` at or</span>
-<span class="sd">    above it, only the gradient amplitude scaling; a thinner slice takes the ramps it</span>
-<span class="sd">    needs itself.</span>
+<span class="sd">    For ``slice_thickness`` greater than or equal to ``timing_thickness``,</span>
+<span class="sd">    RF waveform and gradient timing are unchanged; only the gradient amplitude</span>
+<span class="sd">    is rescaled. Thinner slices require new gradient ramp timing.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1107,9 +1110,9 @@
 <span class="sd">        Complex desired profile on the ``(matrix, matrix)`` grid, instead of a</span>
 <span class="sd">        disc.</span>
 <span class="sd">    n_interleaves : int, default=None</span>
-<span class="sd">        Spiral arms; default covers excitation k-space at the Nyquist spacing.</span>
+<span class="sd">        Number of interleaves; the default provides Nyquist excitation k-space coverage.</span>
 <span class="sd">    axes : sequence of str, default=('x', 'y')</span>
-<span class="sd">        The two gradient channels the trajectory runs on.</span>
+<span class="sd">        Two gradient channels defining the excitation plane.</span>
 <span class="sd">    b1_maps : array_like, default=None</span>
 <span class="sd">        Complex relative B1+ per channel, ``(num_channels, matrix, matrix)``; given, a</span>
 <span class="sd">        pTx pulse is designed.</span>
@@ -1148,13 +1151,14 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``n_interleaves``: fewer arms shorten the pulse and reduce the alias-free excitation</span>
-<span class="sd">    field of view.</span>
+<span class="sd">    Reducing ``n_interleaves`` shortens the pulse and reduces the alias-free</span>
+<span class="sd">    excitation field of view.</span>
 
-<span class="sd">    ``b1_maps``: the pulse is designed in the spatial domain against the maps (Grissom</span>
-<span class="sd">    et al., Magn Reson Med 56:620, 2006) and returned with one waveform per channel,</span>
-<span class="sd">    whose small-tip flip is ``flip_angle`` times the target; a single channel gives a</span>
-<span class="sd">    pulse tailored to that channel's B1.</span>
+<span class="sd">    With ``b1_maps``, the spatial-domain RF optimization uses the supplied</span>
+<span class="sd">    transmit maps (Grissom et al., Magn Reson Med 56:620, 2006) to fit a</span>
+<span class="sd">    small-tip excitation of ``flip_angle`` times the target, returning one</span>
+<span class="sd">    waveform per channel. A single map yields a single-channel pulse</span>
+<span class="sd">    adapted to its B1 distribution.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1351,13 +1355,13 @@
     <span class="n">use</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"preparation"</span><span class="p">,</span>
     <span class="n">system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Make a pair of adiabatic half passages, tipping magnetisation into the transverse plane and back.</span>
+<span class="w">    </span><span class="sd">"""Construct a pair of adiabatic half-passage RF pulses.</span>
 
-<span class="sd">    ``down`` is the first half of a full adiabatic sweep (far off-resonance to</span>
-<span class="sd">    on-resonance), taking ``+z`` to the transverse plane independently of B1</span>
-<span class="sd">    above the adiabatic threshold. ``up`` is ``down`` time-reversed and</span>
-<span class="sd">    conjugated, which returns the magnetisation to ``+z``. Both play at their</span>
-<span class="sd">    designed amplitude.</span>
+<span class="sd">    ``down`` contains the first half of an adiabatic sweep, from far</span>
+<span class="sd">    off-resonance to resonance, to rotate longitudinal magnetisation along</span>
+<span class="sd">    ``+z`` into the transverse plane above the B1-dependent adiabatic threshold.</span>
+<span class="sd">    ``up`` is its time-reversed complex conjugate, for the inverse rotation</span>
+<span class="sd">    to ``+z``. Neither waveform is area-normalized.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1368,7 +1372,7 @@
 <span class="sd">    dwell : float, default=1e-05</span>
 <span class="sd">        RF raster, in s.</span>
 <span class="sd">    pulse_type : str, default='hypsec'</span>
-<span class="sd">        Sweep family, as :func:`make_adiabatic_pulse` names them.</span>
+<span class="sd">        Adiabatic sweep family; see :func:`make_adiabatic_pulse`.</span>
 <span class="sd">    beta : float, default=None</span>
 <span class="sd">        ``"hypsec"`` envelope parameter of the full sweep (1/s); 800 by</span>
 <span class="sd">        default.</span>
@@ -1386,8 +1390,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``adiabaticity``: the default is twice an inversion's, because a half passage has</span>
-<span class="sd">    only half a sweep to converge in.</span>
+<span class="sd">    The default adiabaticity parameter is twice that of an inversion,</span>
+<span class="sd">    because the half passage traverses only half of the full sweep.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1454,11 +1458,12 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Design SLR pulses that each excite the same transverse magnetisation.</span>
 
-<span class="sd">    For non-recovering (e.g. hyperpolarised) magnetisation: flips grow along</span>
-<span class="sd">    the train to 90 degrees at the last pulse. With ``use_mz`` each pulse is</span>
-<span class="sd">    designed against the longitudinal profile the earlier ones left, so the</span>
-<span class="sd">    slice profile also holds across segments (SigPy's ``dz_recursive_rf``).</span>
-<span class="sd">    The pulses are large-tip designs, played at their designed amplitude.</span>
+<span class="sd">    For non-recovering magnetisation (e.g. hyperpolarised acquisitions),</span>
+<span class="sd">    the flip angles increase to 90 degrees at the final pulse. With ``use_mz``,</span>
+<span class="sd">    each pulse is designed using the longitudinal magnetisation profile after</span>
+<span class="sd">    the preceding pulses to maintain the transverse slice profile across</span>
+<span class="sd">    segments (SigPy's ``dz_recursive_rf``). The large-tip RF waveforms are</span>
+<span class="sd">    returned at their design amplitudes, without area normalization.</span>
 
 <span class="sd">    Parameters not listed below are as in :func:`make_slr_pulse`.</span>
 
@@ -1478,7 +1483,8 @@
 <span class="sd">    segment_tr : float, default=0.06</span>
 <span class="sd">        Time between successive pulses, in s; read only for a finite ``t1``.</span>
 <span class="sd">    use_mz : bool, default=True</span>
-<span class="sd">        Design each pulse against the profile the earlier ones left.</span>
+<span class="sd">        Design each pulse using the longitudinal magnetisation profile after</span>
+<span class="sd">        preceding pulses.</span>
 <span class="sd">    return_gz : bool, default=False</span>
 <span class="sd">        Return each pulse with its selection gradient and rephaser, as</span>
 <span class="sd">        :func:`make_slr_pulse` does.</span>

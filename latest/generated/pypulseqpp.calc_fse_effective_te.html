@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -583,7 +583,7 @@ generation of clinical T2 contrast. Magn Reson Med. 2006;55:1030-1037.
 
 <section id="examples-using-calc-fse-effective-te">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">calc_fse_effective_te</span></code><a class="headerlink" href="#examples-using-calc-fse-effective-te" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D fast spin echo acquires a hundred or more echoes per excitation. With 180° refocusing pulses the signal decays with T2 over the train and the RF energy grows with its length; with lower, varying angles the stimulated echoes sustain the signal and the energy falls, at the price of a contrast that no longer follows the echo time. pypulseqpp designs four such trains. This Tour compares their angles, their RF energy, the signal of two tissues along the train, and the contrast-equivalent echo time of each echo."><img alt="" src="../_images/sphx_glr_12_refocusing_trains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Long fast-spin-echo (FSE) trains with 180° refocusing pulses exhibit T2-dependent signal decay along the train. Variable refocusing angles introduce stimulated-echo pathways that can sustain the transverse signal and reduce RF energy. The resulting contrast need not match that of a conventional spin echo at the same TE. This Tour compares four refocusing schedules, integrated RF power, simulated echo amplitudes for white matter and CSF, and contrast-equivalent echo times."><img alt="" src="../_images/sphx_glr_12_refocusing_trains_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/12_refocusing_trains.html"><span class="doc">Refocusing flip-angle trains</span></a></p>
   <div class="sphx-glr-thumbnail-title">Refocusing flip-angle trains</div>
 </div></div></section>

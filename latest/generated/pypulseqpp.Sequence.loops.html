@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,32 +522,29 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.loops">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">loops</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.loops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.loops" title="Link to this definition">#</a></dt>
-<dd><p>Return the block definitions folded into nested loops.</p>
+<dd><p>Represent the block-definition stream as nested loops.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The scan in play order.</p>
+<dd class="field-odd"><p>Block definition IDs (<a class="reference internal" href="pypulseqpp.Sequence.block_definitions.html#pypulseqpp.Sequence.block_definitions" title="pypulseqpp.Sequence.block_definitions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">block_definitions()</span></code></a>) and loop pairs
+<code class="docutils literal notranslate"><span class="pre">(body,</span> <span class="pre">count)</span></code> in sequence order; empty if the sequence has no blocks.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a></p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The outer loop is the repetition (<a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>) when the block
-definitions repeat it block for block, so that it starts where the
-repetition does. Within it, and over the whole table when there is no
-such repetition, every repeat of a run of up to 64 items becomes a
-loop, shortest runs first, and repeats of loops become loops in turn,
-so the loops nest as deep as the scan does and blocks played once,
-such as a preparation before the loop, stay outside them. No loop
-starts with a pure delay: a wait ends the iteration it follows, so a
-run of waits plays as one longer wait rather than a loop. What makes two blocks differ is their
-definition: amplitudes, phase and frequency offsets, the ADC and the
-length of a pure delay vary from one iteration to the next. The loops
-are checked to play the block definitions back. Nothing is written
-into the sequence.</p>
-<p>Return value: each item is a block definition id, as <a class="reference internal" href="pypulseqpp.Sequence.block_definitions.html#pypulseqpp.Sequence.block_definitions" title="pypulseqpp.Sequence.block_definitions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">block_definitions()</span></code></a>
-numbers it, or a loop: a pair <code class="docutils literal notranslate"><span class="pre">(body,</span> <span class="pre">count)</span></code> whose <code class="docutils literal notranslate"><span class="pre">body</span></code> is a list of the
-same form, played <code class="docutils literal notranslate"><span class="pre">count</span></code> times. Empty when the sequence has no blocks.</p>
+<p>A loop body is a list of the same nested form, repeated <code class="docutils literal notranslate"><span class="pre">count</span></code> times.
+The outer loop corresponds to <a class="reference internal" href="pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> if the detected period
+repeats the block definitions exactly. Within this loop, or across the
+whole table if no such repetition exists, repeated runs of at most 64
+items are collapsed into loops, shortest runs first. Repeated loops may
+also be collapsed, so nesting is recursive and non-repeated blocks
+(such as a preparation) remain outside the loops.</p>
+<p>No loop starts with a pure delay: a delay terminates the preceding
+iteration, and runs of consecutive waits are not folded into loops. Blocks match by definition ID and can differ between
+iterations in amplitude, phase and frequency offsets, ADC events and
+pure-delay duration. The method checks that expanding the loops
+reproduces the block-definition stream and does not modify the sequence.</p>
 <p class="rubric">Examples</p>
 <p>An inversion, an inversion time, a train of four excitations and a
 recovery, three times:</p>

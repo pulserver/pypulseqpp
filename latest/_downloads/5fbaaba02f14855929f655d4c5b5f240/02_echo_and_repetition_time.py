@@ -3,13 +3,11 @@ r"""
 2. Echo and repetition time
 ============================
 
-In lesson 1 the echo landed wherever the blocks put it: right after the
-prewinder, in the middle of the readout. A protocol asks for an echo time and
-a repetition time, so in this lesson you put the echo exactly where the
-protocol asks for it, find the shortest echo time your readout allows, and
-shorten it further by acquiring only part of the echo, as
-:class:`~pypulseqpp.sequences.LineReadout2D` does in the shipped gradient
-echo.
+In lesson 1 the echo time was determined by the order and duration of the
+blocks. To prescribe a particular TE and TR, calculate the minimum
+timing of the readout, then insert raster-aligned delays. A partial echo
+shortens the minimum TE by omitting samples before the readout centre,
+as in :class:`~pypulseqpp.sequences.LineReadout2D`.
 
 **Learning objectives**
 
@@ -43,7 +41,16 @@ import numpy as np
 
 import pypulseqpp as pp
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 
 FOV = 220e-3
 MATRIX = 128
@@ -117,24 +124,26 @@ phase_steps = (np.arange(MATRIX) - MATRIX // 2) / (MATRIX / 2)
 # block raster:
 raster = system.block_duration_raster
 rf_centre = rf.delay + pp.calc_rf_center(rf)[0]
-te_base = pp.calc_duration(rf, gz) - rf_centre + adc.delay + n_pre * dwell
+te_base = (
+    pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+    - rf_centre
+    + adc.delay
+    + n_pre * dwell
+)
 pre_span = pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
 reph_span = pp.ceil_to_raster(pp.calc_duration(gz_reph), raster)
 shortest_te = te_base + max(pre_span, reph_span)
 print(f"shortest TE {1e3 * shortest_te:.2f} ms")
 
 # %%
-# A longer echo time is a wait between the two. The rephaser moves into the
-# wait block, started with it, and the prewinder block keeps only the
-# prewinder and the phase encoding, so they end where the readout starts and
-# the line they encode is read at once. The wait lasts what the requested TE
-# adds to the shortest, plus what the shared block lasted beyond the
-# prewinder's own span. When that is shorter than the rephaser, the rephaser
-# stays with the prewinder and that block starts later instead.
+# For a longer TE, place the slice rephaser at the start of the TE delay,
+# followed by the right-aligned readout and phase prephasers. If the delay
+# is too short for the slice rephaser, place it in the prephaser block
+# instead. In both cases the prephasers end immediately before acquisition.
 #
-# The repetition time runs from one excitation to the next, so the delay that
-# closes the TR is whatever the blocks do not fill. Both delays are times you
-# choose, so you put them on the block-duration raster.
+# TR is the interval between consecutive excitations. Calculate the
+# remaining delay from the actual block durations and quantize both
+# timing intervals on the block-duration raster.
 
 
 def timing(te, tr):
@@ -150,7 +159,12 @@ def timing(te, tr):
         wait, span = 0.0, max(pre_span, reph_span) + extra
     else:
         span = pre_span
-    played = pp.calc_duration(rf, gz) + wait + span + pp.calc_duration(gx, adc)
+    played = (
+        pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+        + wait
+        + span
+        + pp.ceil_to_raster(pp.calc_duration(gx, adc), raster)
+    )
     tr_delay = pp.round_to_raster(tr - played, raster)
     if tr_delay < 0:
         raise ValueError(
@@ -160,9 +174,8 @@ def timing(te, tr):
 
 
 # %%
-# This is the shape every sequence function in pypulseqpp follows, and the
-# shape pulserver relies on to answer the scanner UI: compute what the
-# protocol needs, and refuse with a clear message what it cannot have. Ask for
+# A sequence function should raise an informative error for an unattainable
+# prescription. Pulserver uses this error when evaluating the protocol. Try
 # a TE of 2 ms:
 try:
     timing(2e-3, 20e-3)
@@ -184,17 +197,23 @@ TR = 20e-3
 
 wait, span, tr_delay = timing(TE, TR)
 gx_pre, gy_pre = pp.align(right=[gx_pre, gy_pre, pp.make_delay(span)])[:2]
-wait_te = pp.make_delay(wait)
+wait_te = pp.make_delay(wait) if wait else None
 wait_tr = pp.make_delay(tr_delay)
 
 seq = pp.Sequence(system)
-for step in phase_steps:
+phase_gradients = [pp.scale_grad(gy_pre, step) for step in phase_steps]
+for encode in phase_gradients:
     seq.add_block(rf, gz)
-    seq.add_block(wait_te, gz_reph)
-    seq.add_block(gx_pre, pp.scale_grad(gy_pre, step))
+    if wait:
+        seq.add_block(wait_te, gz_reph)
+        seq.add_block(gx_pre, encode)
+    else:
+        seq.add_block(gx_pre, encode, gz_reph)
     seq.add_block(gx, adc)
     seq.add_block(wait_tr)
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
 print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
 
 # %%
@@ -205,10 +224,11 @@ print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
 # first line crosses :math:`k_x = 0`:
 k_adc, _, t_excitation, _, t_adc = seq.calculate_kspace()
 t_echo = np.interp(0.0, k_adc[0, :n_samples], t_adc[:n_samples])
+np.testing.assert_allclose(t_echo - t_excitation[0], TE, atol=raster / 2 + 1e-9, rtol=0)
 print(f"TE {1e3 * (t_echo - t_excitation[0]):.3f} ms")
 
 # %%
-# The echo lands on the TE you asked for. The diagram shows the rephaser at
+# The measured TE agrees with the prescribed value within half a block raster. The diagram shows the rephaser at
 # the start of the wait and the encoding right before the readout:
 seq.paper_plot(tr=1)
 
@@ -239,21 +259,15 @@ plt.show()
 # Partial echo
 # ------------
 #
-# Your shortest TE is set by what comes before the echo: the second half of
-# the pulse, the encoding, and the samples before the echo. That last part is
-# the largest, and you can shorten it.
+# The minimum TE includes the excitation tail, pre-encoding gradients and
+# ADC sampling before the echo. Partial-echo readout reduces the pre-echo
+# acquisition duration and the required prephaser moment.
 #
-# Acquire only part of the echo: drop samples from before it. The readout then
-# starts closer to the centre of k-space, so the prewinder is smaller, and
-# there are fewer samples to wait for before the echo. The far side of the
-# line is still acquired in full, so the resolution does not change. The
-# missing samples are what a partial-Fourier reconstruction fills in from
-# conjugate symmetry.
-#
-# The fraction you keep is of the whole echo. The samples after the echo stay
-# ``n_samples // 2``; those before it are what the fraction leaves, and the
-# prewinder winds back that many. The readout is designed as in lesson 1,
-# for the samples you keep.
+# Keep the positive part of the readout extent fixed to preserve nominal
+# spatial resolution. The omitted negative k-space samples require
+# partial-Fourier reconstruction using conjugate symmetry and phase
+# information. The specified fraction determines the number of acquired
+# samples; the number after the echo remains ``n_samples // 2``.
 
 
 def partial_echo_readout(fraction):
@@ -308,7 +322,7 @@ figure, (trajectory_axis, te_axis) = plt.subplots(
 )
 for i, fraction in enumerate(FRACTIONS):
     readout, window, prewinder, before = partial_echo_readout(fraction)
-    k = (np.arange(window.num_samples) - before) / (n_samples // 2)
+    k = (np.arange(window.num_samples) + 0.5 - before) / (n_samples // 2)
     trajectory_axis.plot(
         1e3 * np.arange(window.num_samples) * window.dwell,
         k,
@@ -332,11 +346,11 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# Every readout ends at :math:`+k_\mathrm{max}`, so all three have the same
-# resolution; they differ in how much of the near side they sample, and in how
+# Every acquisition window has the same positive k-space extent, so all
+# three have the same nominal resolution; they differ in how much of the near side they sample, and in how
 # soon the echo comes. A shorter TE means less :math:`T_2^*` decay before the
 # echo, and less sensitivity to off-resonance. It does not make the scan
-# shorter: the TR stays where you put it. The shipped gradient echo accepts
+# shorter in this example because TR is unchanged. The shipped gradient echo accepts
 # fractions from 0.75 to 1, its ``partial_fourier_x``.
 #
 # Shipped sequence
@@ -374,7 +388,7 @@ for fraction, te in ((1.0, TE), (0.75, None)):
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #

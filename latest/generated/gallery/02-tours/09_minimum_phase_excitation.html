@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -534,15 +534,14 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-09-minimum-phase-excitation-py"></span><h1>Minimum-phase excitation<a class="headerlink" href="#minimum-phase-excitation" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/09_minimum_phase_excitation.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>The shipped excitation modules design linear-phase SLR pulses, whose energy is
-symmetric about the middle of the pulse. A minimum-phase design concentrates
-RF energy near the end of the waveform, so that at a fixed duration and
-time-bandwidth product the interval from the pulse to the echo is shorter. The
-peak <span class="math notranslate nohighlight">\(B_1\)</span> is larger, and the phase of the slice profile is not linear.</p>
-<p>This Tour writes an excitation module for the minimum-phase design, and
-compares its envelope, slice profile and peak <span class="math notranslate nohighlight">\(B_1\)</span> with the shipped
-linear-phase module. It then plays both in front of the same readout and reads
-the shortest echo time each reaches.</p>
+<p>Linear-phase slice-selective SLR pulses have symmetric RF energy deposition
+in time. A minimum-phase design concentrates RF energy towards the end of
+the waveform and has a nonlinear phase response. The effective RF centre is
+therefore chosen near the end of the pulse to shorten the subsequent echo
+time.</p>
+<p>This Tour implements a minimum-phase RF module and compares its RF envelope,
+slice profile, peak amplitude and minimum TE with a linear-phase excitation
+of the same duration, slice thickness and flip angle.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Write an excitation module for a minimum-phase SLR design.</p></li>
@@ -556,17 +555,15 @@ Lesson 10 writes a custom module, a T2 preparation, by subclassing
 <a class="reference internal" href="../../../explanations/sequence-modules.html"><span class="doc">Sequence modules and functions</span></a>.</p>
 <section id="excitation-module">
 <h2>Excitation module<a class="headerlink" href="#excitation-module" title="Link to this heading">#</a></h2>
-<p>The module follows the structure written in lesson 10: <code class="docutils literal notranslate"><span class="pre">init_module</span></code>
-builds <code class="docutils literal notranslate"><span class="pre">self.seq</span></code> and sets <code class="docutils literal notranslate"><span class="pre">self.center</span></code>, and the events bound to its
-local variables are published under those names. Subclassing
-<a class="reference internal" href="../../pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a> also gives the module
-<a class="reference internal" href="../../pypulseqpp.sequences.RfModule.sim_rf.html#pypulseqpp.sequences.RfModule.sim_rf" title="pypulseqpp.sequences.RfModule.sim_rf"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim_rf()</span></code></a>, which simulates its pulse
-against off-resonance.</p>
-<p>What differs is the pulse. <a class="reference internal" href="../../pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a> designs it with
-<code class="docutils literal notranslate"><span class="pre">filter_type=&quot;min&quot;</span></code>. Its <code class="docutils literal notranslate"><span class="pre">center_pos</span></code> places the effective RF centre as a
-fraction of the duration, and that sets both the area of the rephaser the
-function returns and the instant a readout module measures its echo time
-from. A minimum-phase pulse is used at <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>, its own end.</p>
+<p>The custom <a class="reference internal" href="../../pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a> constructs <code class="docutils literal notranslate"><span class="pre">self.seq</span></code>
+and assigns <code class="docutils literal notranslate"><span class="pre">self.center</span></code>. Its
+<a class="reference internal" href="../../pypulseqpp.sequences.RfModule.sim_rf.html#pypulseqpp.sequences.RfModule.sim_rf" title="pypulseqpp.sequences.RfModule.sim_rf"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim_rf()</span></code></a> method simulates the RF pulse
+versus frequency offset.</p>
+<p><a class="reference internal" href="../../pypulseqpp.make_slr_pulse.html#pypulseqpp.make_slr_pulse" title="pypulseqpp.make_slr_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_slr_pulse()</span></code></a> generates a minimum-phase pulse with
+<code class="docutils literal notranslate"><span class="pre">filter_type=&quot;min&quot;</span></code>. The <code class="docutils literal notranslate"><span class="pre">center_pos</span></code> parameter specifies the effective
+RF centre as a fraction of pulse duration and determines both the
+slice-rephasing area and the timing reference for TE. This example uses
+<code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
@@ -645,14 +642,18 @@ from. A minimum-phase pulse is used at <code class="docutils literal notranslate
 </section>
 <section id="linear-and-minimum-phase">
 <h2>Linear and minimum phase<a class="headerlink" href="#linear-and-minimum-phase" title="Link to this heading">#</a></h2>
-<p>The two modules take the same flip angle, slice thickness and duration. The
-printout lists the events a module publishes and, for each design, where the
-effective RF centre falls and how large the rephaser is:</p>
+<p>Both modules use the same nominal pulse duration, flip angle and slice
+thickness. Compare the effective RF centre times and slice-rephasing
+gradient areas.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">40.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">150.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">30e-6</span><span class="p">,</span><span class="w">
 </span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span><span class="w">
@@ -680,17 +681,16 @@ linear-phase: center at 1.600 ms of 3.680 ms, rephaser area -394.4 1/m
 minimum-phase: center at 3.100 ms of 3.240 ms, rephaser area -8.0 1/m
 </pre></div>
 </div>
-<p>The rephaser compensates the slice-selection moment accumulated after the
-effective RF centre. At <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code> that moment is the fall ramp
-alone, so the rephaser block has its minimum duration and the pulse ends a
-gradient raster period or two before the encoding starts.</p>
+<p>The rephaser compensates for the slice-selection moment following the
+specified RF centre. With <code class="docutils literal notranslate"><span class="pre">center_pos=1.0</span></code>, only the selection gradient
+fall ramp contributes to that moment.</p>
 </section>
 <section id="pulse-envelope-and-slice-profile">
 <h2>Pulse envelope and slice profile<a class="headerlink" href="#pulse-envelope-and-slice-profile" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">sim_rf</span></code> simulates the pulse across off-resonance; dividing the frequency
-by the selection amplitude reads the result as a position along the slice
-axis. The minimum-phase envelope rises towards the end of the pulse and its
-peak is several times that of the linear-phase pulse:</p>
+<p>The slice profile is obtained by dividing the simulated frequency offsets
+by the selection gradient amplitude (Hz/m). The minimum-phase design
+concentrates amplitude near the end of the RF pulse; its peak amplitude is
+greater than the linear-phase design’s.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">designs</span></a> <span class="o">=</span> <span class="p">{</span><span class="p">}</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">name</span></a><span class="p">,</span> <span class="n">module</span> <span class="ow">in</span> <span class="p">(</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">linear phase</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><span class="n">linear_phase</span></a><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">minimum phase</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">minimum_phase</span><span class="p">)</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">_</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">mz_xy</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">frequency</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.sequences.RfModule.sim_rf.html#pypulseqpp.sequences.RfModule.sim_rf" title="pypulseqpp.sequences.RfModule.sim_rf"><span class="n">module</span><span class="o">.</span><span class="n">sim_rf</span></a><span class="p">(</span><span class="p">)</span><span class="p">[</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="w">
@@ -712,11 +712,9 @@ minimum phase: peak B1 336 Hz, slice 4.87 mm
 </section>
 <section id="echo-time">
 <h2>Echo time<a class="headerlink" href="#echo-time" title="Link to this heading">#</a></h2>
-<p>A readout module takes the pulse, its selection gradient and its rephaser,
-and measures the echo time from the pulse’s effective centre. Applying the
-same readout to each excitation isolates the difference in echo time that
-the excitation causes. <code class="docutils literal notranslate"><span class="pre">te=None</span></code> asks for the shortest echo time the
-readout reaches, and <code class="docutils literal notranslate"><span class="pre">tr=None</span></code> for the shortest repetition.</p>
+<p>The same Cartesian readout follows both excitations, so the TE difference
+reflects the RF centre and required slice rephasing. Setting <code class="docutils literal notranslate"><span class="pre">te=None</span></code>
+and <code class="docutils literal notranslate"><span class="pre">tr=None</span></code> selects the minimum feasible echo and repetition times.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">readouts</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">name</span></a><span class="p">:</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.sequences.LineReadout2D.html#pypulseqpp.sequences.LineReadout2D" title="pypulseqpp.sequences.LineReadout2D"><span class="n">sequences</span><span class="o">.</span><span class="n">LineReadout2D</span></a><span class="p">(</span><span class="w">
 </span>        <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
@@ -743,7 +741,7 @@ readout reaches, and <code class="docutils literal notranslate"><span class="pre
 minimum phase: shortest TE 1.660 ms, repetition 6.360 ms
 </pre></div>
 </div>
-<p>One repetition of the short-TE sequences.</p>
+<p>Sequence diagram of one minimum-phase excitation and readout.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="o">=</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">)</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">block</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">readouts</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">minimum phase</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">block</span></a><span class="p">)</span><span class="w">
@@ -752,7 +750,7 @@ minimum phase: shortest TE 1.660 ms, repetition 6.360 ms
 <img src="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" srcset="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" alt="09 minimum phase excitation" class = "sphx-glr-single-img"/></section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Tour built, stated as a request to an agent:</p>
+<p>Design specification for reproducing this example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp RfModule MinimumPhaseExcitation(system,
 flip_angle_deg, thickness_m, duration_s=3e-3, time_bw_product=4,
 center_pos=1.0, axis="z") that designs its pulse with
@@ -767,7 +765,7 @@ slice profile against position, the peak B1, and the shortest echo
 time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.478 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.521 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-09-minimum-phase-excitation-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/31f71c3385fdb0baad357c97f9ac24b7/09_minimum_phase_excitation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">09_minimum_phase_excitation.ipynb</span></code></a></p>

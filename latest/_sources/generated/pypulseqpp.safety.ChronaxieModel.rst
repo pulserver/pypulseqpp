@@ -11,15 +11,6 @@
 
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~ChronaxieModel.alpha
-   ~ChronaxieModel.chronaxie
-   ~ChronaxieModel.rheobase
 
 
 

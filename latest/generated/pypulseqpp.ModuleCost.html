@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -505,7 +505,15 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost"><code class="docutils literal notranslate"><span class="pre">ModuleCost</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost"><code class="docutils literal notranslate"><span class="pre">ModuleCost</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_energy"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_peak"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_peak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_time"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_energy"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_peak"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_peak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_time"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_time</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -523,20 +531,75 @@
 <dt class="sig sig-object py" id="pypulseqpp.ModuleCost">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">ModuleCost</span></span><a class="reference internal" href="../_modules/pypulseqpp/_module_costs.html#ModuleCost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.ModuleCost" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></a></p>
-<p>The load the events of one module role put on the RF and gradient chains.</p>
+<p>RF and gradient energy, peak amplitude and event duration categorized by module role.</p>
+<p class="rubric">Attributes</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.rf_energy">
+<span class="sig-name descname"><span class="pre">rf_energy</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.rf_energy" title="Link to this definition">#</a></dt>
+<dd><p>Integrated squared RF amplitude for the attributed RF events, in Hz^2 s.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Attributes<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>rf_energy</strong> (<em>float</em>) – Integral of <code class="docutils literal notranslate"><span class="pre">|B1|^2</span></code> over every RF event the role plays, in Hz^2 s.</p></li>
-<li><p><strong>rf_peak</strong> (<em>float</em>) – Largest RF amplitude the role plays, in Hz.</p></li>
-<li><p><strong>rf_time</strong> (<em>float</em>) – Summed shape duration of those RF events, in s.</p></li>
-<li><p><strong>grad_energy</strong> (<em>tuple of float</em>) – Integral of <code class="docutils literal notranslate"><span class="pre">G^2</span></code> per channel axis (x, y, z), in (Hz/m)^2 s.</p></li>
-<li><p><strong>grad_peak</strong> (<em>float</em>) – Largest amplitude on any channel axis, in Hz/m.</p></li>
-<li><p><strong>grad_time</strong> (<em>float</em>) – Summed duration of those gradient events, in s, each event counted
-once whatever axis it plays on.</p></li>
-</ul>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.rf_peak">
+<span class="sig-name descname"><span class="pre">rf_peak</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.rf_peak" title="Link to this definition">#</a></dt>
+<dd><p>Peak RF amplitude of the attributed events, in Hz.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.rf_time">
+<span class="sig-name descname"><span class="pre">rf_time</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.rf_time" title="Link to this definition">#</a></dt>
+<dd><p>Summed shape duration of those RF events, in s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.grad_energy">
+<span class="sig-name descname"><span class="pre">grad_energy</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.grad_energy" title="Link to this definition">#</a></dt>
+<dd><p>Integral of <code class="docutils literal notranslate"><span class="pre">G^2</span></code> per channel axis (x, y, z), in (Hz/m)^2 s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.grad_peak">
+<span class="sig-name descname"><span class="pre">grad_peak</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.grad_peak" title="Link to this definition">#</a></dt>
+<dd><p>Largest amplitude on any channel axis, in Hz/m.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pypulseqpp.ModuleCost.grad_time">
+<span class="sig-name descname"><span class="pre">grad_time</span></span><a class="headerlink" href="#pypulseqpp.ModuleCost.grad_time" title="Link to this definition">#</a></dt>
+<dd><p>Sum of attributed gradient event durations (s), with each event counted
+once regardless of channel axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cost</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ModuleCost</span><span class="p">(</span><span class="n">rf_energy</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">rf_time</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
@@ -546,30 +609,6 @@ once whatever axis it plays on.</p></li>
 </div>
 </dd></dl>
 
-<p class="rubric">Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.grad_energy.html#pypulseqpp.ModuleCost.grad_energy" title="pypulseqpp.ModuleCost.grad_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grad_energy</span></code></a></p></td>
-<td><p>Alias for field number 3</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.grad_peak.html#pypulseqpp.ModuleCost.grad_peak" title="pypulseqpp.ModuleCost.grad_peak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grad_peak</span></code></a></p></td>
-<td><p>Alias for field number 4</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.grad_time.html#pypulseqpp.ModuleCost.grad_time" title="pypulseqpp.ModuleCost.grad_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grad_time</span></code></a></p></td>
-<td><p>Alias for field number 5</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.rf_energy.html#pypulseqpp.ModuleCost.rf_energy" title="pypulseqpp.ModuleCost.rf_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_energy</span></code></a></p></td>
-<td><p>Alias for field number 0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.rf_peak.html#pypulseqpp.ModuleCost.rf_peak" title="pypulseqpp.ModuleCost.rf_peak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_peak</span></code></a></p></td>
-<td><p>Alias for field number 1</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pypulseqpp.ModuleCost.rf_time.html#pypulseqpp.ModuleCost.rf_time" title="pypulseqpp.ModuleCost.rf_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_time</span></code></a></p></td>
-<td><p>Alias for field number 2</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 </section>
 
 
@@ -601,7 +640,15 @@ once whatever axis it plays on.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost"><code class="docutils literal notranslate"><span class="pre">ModuleCost</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost"><code class="docutils literal notranslate"><span class="pre">ModuleCost</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_energy"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_peak"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_peak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.rf_time"><code class="docutils literal notranslate"><span class="pre">ModuleCost.rf_time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_energy"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_peak"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_peak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseqpp.ModuleCost.grad_time"><code class="docutils literal notranslate"><span class="pre">ModuleCost.grad_time</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

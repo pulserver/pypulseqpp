@@ -216,10 +216,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -444,7 +444,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for pypulseqpp.sequences._steady</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""How many repetitions bring a spoiled or balanced steady state within a tolerance."""</span>
+<span></span><span class="sd">"""Dummy-repetition counts for spoiled and balanced steady-state acquisitions."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -488,21 +488,21 @@
     <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
     <span class="n">b1</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the dummy repetitions that bring a spoiled or balanced steady state within ``tolerance``.</span>
+<span class="w">    </span><span class="sd">"""Estimate the number of dummy repetitions required to approach the spoiled or balanced steady state.</span>
 
-<span class="sd">    The count is of repetitions played before acquiring. From equilibrium,</span>
-<span class="sd">    the distance of the longitudinal magnetisation to a spoiled steady state</span>
-<span class="sd">    shrinks by ``E1 cos(b1 flip)`` each repetition, ``E1 = exp(-repetition_s /</span>
-<span class="sd">    t1_s)``; the count leaves at most ``tolerance`` of the steady-state</span>
-<span class="sd">    magnetisation ``(1 - E1) / (1 - E1 cos(b1 flip))``, so of the signal, and</span>
-<span class="sd">    a flip of 90 degrees or more reaches it after one. ``b1`` scales the flip</span>
-<span class="sd">    to where the transmit field is weakest. The transverse</span>
-<span class="sd">    coherences RF spoiling leaves in a tissue of long T2 are not counted.</span>
-<span class="sd">    Given ``t2_s``, the count is for a balanced (bSSFP) steady state reached</span>
-<span class="sd">    from an alpha/2 catalyst, whose distance shrinks by ``E1 cos^2(flip / 2)</span>
-<span class="sd">    + E2 sin^2(flip / 2)``, ``E2 = exp(-repetition_s / t2_s)`` (Scheffler,</span>
-<span class="sd">    Magn Reson Med 2003), to ``tolerance`` of the distance from the</span>
-<span class="sd">    catalyst. At least one is always played.</span>
+<span class="sd">    Dummy repetitions precede the first acquisition. Starting at equilibrium, the</span>
+<span class="sd">    difference between the longitudinal magnetisation and its spoiled steady-state value</span>
+<span class="sd">    decreases by the factor ``E1 cos(b1 flip)`` each repetition, with ``E1 =</span>
+<span class="sd">    exp(-repetition_s / t1_s)``. The target error is ``tolerance`` times the</span>
+<span class="sd">    steady-state magnetisation ``(1 - E1) / (1 - E1 cos(b1 flip))``, and hence the</span>
+<span class="sd">    signal under this model. Effective flip angles of at least 90 degrees return a count</span>
+<span class="sd">    of one. The parameter ``b1`` accounts for reduced transmit field strength. Residual</span>
+<span class="sd">    transverse coherences after RF spoiling, particularly in tissue with long T2, are</span>
+<span class="sd">    not modelled. With ``t2_s`` specified, the calculation instead models convergence to</span>
+<span class="sd">    a balanced SSFP steady state following an alpha/2 catalyst. The convergence factor</span>
+<span class="sd">    is ``E1 cos^2(flip / 2) + E2 sin^2(flip / 2)``, where ``E2 = exp(-repetition_s /</span>
+<span class="sd">    t2_s)`` (Scheffler, Magn Reson Med 2003). The error tolerance is relative to the</span>
+<span class="sd">    initial error after the catalyst. At least one dummy repetition is returned.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -517,8 +517,8 @@
 <span class="sd">        T2 a balanced steady state is reached for (s), as</span>
 <span class="sd">        ``STEADY_STATE_T2_S``; ``None`` counts for a spoiled one.</span>
 <span class="sd">    tolerance : float, default=0.01</span>
-<span class="sd">        Distance to the steady state left: a fraction of the steady-state magnetisation</span>
-<span class="sd">        for a spoiled one, of the distance from the catalyst for a balanced one.</span>
+<span class="sd">        Relative magnetisation error: relative to the spoiled steady-state magnetisation</span>
+<span class="sd">        or to the initial error after the balanced SSFP catalyst.</span>
 <span class="sd">    b1 : float | None, default=None</span>
 <span class="sd">        Transmit field, as a fraction of the nominal flip, a spoiled steady state is</span>
 <span class="sd">        counted at; ``STEADY_STATE_B1`` without one.</span>

@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -525,8 +525,8 @@
 <dd><p>Modulate one RF pulse into equispaced spectral bands.</p>
 <p>The envelope is multiplied by <code class="docutils literal notranslate"><span class="pre">sum(weights</span> <span class="pre">*</span> <span class="pre">exp(2j*pi*offsets*rf.t))</span></code>,
 so band phases are referenced to the start of the shape, not its centre.
-The offsets always include 0 Hz; for an even band count the unpaired band
-goes on the positive-frequency side.</p>
+The offsets include 0 Hz. For an even band count, the unpaired band
+is placed at positive frequency.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -549,8 +549,8 @@ band.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">sideband_power</span></code>: weights take its square root. A sequence includes the
-on-resonance band.</p>
+<p>Band amplitude weights are the square roots of <code class="docutils literal notranslate"><span class="pre">sideband_power</span></code>.
+A sequence of powers must also include the on-resonance band.</p>
 <p><code class="docutils literal notranslate"><span class="pre">phases</span></code>: the schedules are Grissom’s quadratic one, Wong’s optimised table (3 to
 16 bands) and Malik’s Hermitian one (4 to 12 bands).</p>
 <p class="rubric">Examples</p>

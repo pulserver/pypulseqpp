@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -522,15 +522,14 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pypulseqpp.Sequence.libraries">
 <span class="sig-prename descclassname"><span class="pre">Sequence.</span></span><span class="sig-name descname"><span class="pre">libraries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_sequence.html#Sequence.libraries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.Sequence.libraries" title="Link to this definition">#</a></dt>
-<dd><p>Return the block table and every library, as a Pulseq file of the sequence holds them.</p>
-<p>The ids are this sequence’s own. <a class="reference internal" href="pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write" title="pypulseqpp.Sequence.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code></a> with
-<code class="docutils literal notranslate"><span class="pre">remove_duplicates=False</span></code> writes these rows under these ids; by
-default it writes a collapsed copy, whose ids differ wherever two rows
-were equal. A shape registered and not yet encoded is returned as its
-samples.</p>
+<dd><p>Return the Pulseq block table and event libraries.</p>
+<p>IDs correspond to the current in-memory sequence. <a class="reference internal" href="pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write" title="pypulseqpp.Sequence.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code></a> with
+<code class="docutils literal notranslate"><span class="pre">remove_duplicates=False</span></code> preserves them, whereas the default writes
+a deduplicated copy and renumbers duplicate rows. Shapes not yet encoded
+are returned as their samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A snapshot, in read-only arrays that no later edit reaches.</p>
+<dd class="field-odd"><p>A read-only snapshot unaffected by subsequent edits.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pypulseqpp.io.SequenceLibraries.html#pypulseqpp.io.SequenceLibraries" title="pypulseqpp.io.SequenceLibraries">pypulseqpp.io.SequenceLibraries</a></p>

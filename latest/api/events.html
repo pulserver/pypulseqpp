@@ -217,10 +217,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -524,12 +524,12 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="events-and-blocks">
 <h1>Events and blocks<a class="headerlink" href="#events-and-blocks" title="Link to this heading">#</a></h1>
-<p>The block events other than RF and gradients, and the operations on blocks and
-events. Every factory returns a compiled event that
-<a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.add_block()</span></code></a> accepts; the RF and gradient factories are on
-<a class="reference internal" href="rf.html"><span class="doc">RF pulse design</span></a> and <a class="reference internal" href="gradients.html"><span class="doc">Gradient design</span></a>. Times are in s, frequency offsets in Hz and
-phase offsets in rad; <a class="reference internal" href="../explanations/pulseq-file.html"><span class="doc">Pulseq file</span></a>
-describes the block and extension structure.</p>
+<p>Factories for ADC events, delay events and Pulseq extensions, and operations
+on blocks and events. The factories produce compiled event objects for
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pypulseqpp.Sequence.add_block()</span></code></a>. RF and gradient factories are documented
+in <a class="reference internal" href="rf.html"><span class="doc">RF pulse design</span></a> and <a class="reference internal" href="gradients.html"><span class="doc">Gradient design</span></a>, respectively. Times are in s, frequency
+offsets in Hz and phase offsets in rad.
+<a class="reference internal" href="../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a> describes the block and extension structure.</p>
 <section id="acquisition-and-control-events">
 <h2>Acquisition and control events<a class="headerlink" href="#acquisition-and-control-events" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -609,7 +609,7 @@ describes the block and extension structure.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.calc_absolute_offsets.html#pypulseqpp.calc_absolute_offsets" title="pypulseqpp.calc_absolute_offsets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_absolute_offsets</span></code></a></p></td>
 <td><p>RF or ADC event, system limits (<code class="docutils literal notranslate"><span class="pre">gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">B0</span></code>)</p></td>
 <td><p>Frequency offset (Hz), phase offset (rad)</p></td>
-<td><p>Offsets with the ppm offsets resolved.</p></td>
+<td><p>Combine absolute and ppm offsets.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.calc_duration.html#pypulseqpp.calc_duration" title="pypulseqpp.calc_duration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">calc_duration</span></code></a></p></td>
 <td><p>Events or block</p></td>

@@ -22,12 +22,13 @@
 Sampling, view order and non-Cartesian paths
 =============================================
 
-A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them
-in an order; a non-Cartesian scan acquires interleaves of a trajectory at a
-sequence of angles. pypulseqpp designs each of these from a few numbers. This
-Tour builds an accelerated ky-kz pattern, deals it into echo trains in three
-orders, compares how angle schemes cover the circle as spokes accumulate, and
-turns radial, spiral and rosette paths into gradients within the system limits.
+Three-dimensional Cartesian acquisition selects views in the ky-kz plane and
+specifies their order, whereas non-Cartesian acquisition selects trajectory
+interleaves and rotation angles. This Tour compares accelerated Cartesian
+sampling masks, echo-train traversal orders, radial rotation-angle schemes
+and the gradient waveforms for different non-Cartesian trajectories. The
+illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4
+µs gradient and block rasters, without RF/ADC dead times or RF ringdown.
 
 **Learning objectives**
 
@@ -40,7 +41,7 @@ turns radial, spiral and rosette paths into gradients within the system limits.
 
 The sampling rules are described in :doc:`/explanations/sampling-and-ordering`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-60
+.. GENERATED FROM PYTHON SOURCE LINES 25-73
 
 .. code-block:: Python
 
@@ -49,7 +50,19 @@ The sampling rules are described in :doc:`/explanations/sampling-and-ordering`.
 
     import pypulseqpp as pp
 
-    system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
 
     SHAPE = (128, 64)  # lines, partitions
     ACCELERATION = (2, 2)
@@ -62,19 +75,20 @@ The sampling rules are described in :doc:`/explanations/sampling-and-ordering`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-70
+.. GENERATED FROM PYTHON SOURCE LINES 74-84
 
 Accelerated ky-kz plane
 -----------------------
 
-:func:`~pypulseqpp.make_cartesian_plane_sampling` returns the calibration
-views and the imaging views as ``(line, partition)`` pairs. With 2 x 2
-acceleration the imaging views form a rectangular lattice;
-:func:`~pypulseqpp.calc_caipi_shift` gives the shift per line that moves
-the lattice's aliases furthest apart. Partial Fourier and the elliptical
-crop then remove views outside the calibration region.
+:func:`~pypulseqpp.make_cartesian_plane_sampling` returns calibration and
+imaging views as ``(line, partition)`` pairs. A 2 x 2 acceleration
+specifies a rectangular sampling lattice;
+:func:`~pypulseqpp.calc_caipi_shift` selects the partition displacement
+between successive sampled lines to maximise the separation between
+aliases. Partial Fourier and elliptical cropping reduce the imaging views
+outside the calibration region.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-98
+.. GENERATED FROM PYTHON SOURCE LINES 84-112
 
 .. code-block:: Python
 
@@ -120,17 +134,17 @@ crop then remove views outside the calibration region.
           2 x 2, CAIPI: 576 calibration + 1904 imaging views, net acceleration 3.30
      + PF 6/8, ellipse: 576 calibration + 1161 imaging views, net acceleration 4.72
 
-    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x741630214e90>)
+    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x7f4bb21ac140>)
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-102
+.. GENERATED FROM PYTHON SOURCE LINES 113-116
 
-:func:`~pypulseqpp.count_cartesian_plane_sampling` gives the same counts
-without listing the views, which is what a protocol uses to report scan
-time on every edit.
+:func:`~pypulseqpp.count_cartesian_plane_sampling` computes the sampling
+counts without constructing the list of views, which permits rapid
+estimation of sequence duration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-105
+.. GENERATED FROM PYTHON SOURCE LINES 116-119
 
 .. code-block:: Python
 
@@ -150,23 +164,20 @@ time on every edit.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-119
+.. GENERATED FROM PYTHON SOURCE LINES 120-130
 
 Echo-train order
 ----------------
 
-An FSE or MPRAGE train acquires several views per shot, and the echo at
-which each view is acquired sets its contrast and its point-spread
-function. :func:`~pypulseqpp.make_view_trains` deals the views into trains
-of ``train_length``; on a fully sampled 64 x 32 plane, each image below colours every view by its echo
-number. Linear order cuts the raster into bands along kz, one band per
-echo, so contrast varies along kz only. Centric and radial order both put
-the k-space centre on the first echo and later echoes further out; centric
-ranks the views by radius alone, radial walks each train outwards along its
-own angular sector, which keeps consecutive echoes of a train adjacent in
-k-space.
+Signal evolution within an FSE or MPRAGE train weights k-space according to
+acquisition order. :func:`~pypulseqpp.make_view_trains` groups the sampled
+views into trains of ``train_length``. The plots use a fully sampled 64 x
+32 plane and colour-code echo index. The illustrated linear ordering
+generates bands along kz; centric and radial ordering assign central views
+to early echoes and peripheral views to later echoes. Centric ordering
+ranks by radius, whereas radial ordering follows angular sectors.
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-148
+.. GENERATED FROM PYTHON SOURCE LINES 130-159
 
 .. code-block:: Python
 
@@ -213,21 +224,21 @@ k-space.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-160
+.. GENERATED FROM PYTHON SOURCE LINES 160-171
 
 Angle schemes
 -------------
 
-A radial scan rotates one spoke by a sequence of angles over
-:math:`[0, \pi)`. Uniform angles cover the half circle evenly only once the
-last spoke is played. The golden angle, :math:`\pi / \phi`, and the tiny
-golden angles, :math:`\pi / (\phi + N - 1)`, cover it almost evenly after
-any number of spokes, which allows any consecutive window of spokes to be
-reconstructed as a frame. The largest gap between neighbouring angles,
-relative to the even gap :math:`\pi / n`, measures how evenly ``n`` spokes
-cover the half circle.
+A full radial spoke is oriented over :math:`[0, \pi)`. Uniform angles
+divide the half circle equally for the prescribed number of spokes.
+Golden-angle increments :math:`\pi/\phi` and tiny-golden-angle increments
+:math:`\pi/(\phi+N-1)` provide nearly uniform coverage for many different
+numbers of consecutive spokes. Here :math:`\phi` is the golden ratio and
+:math:`N` is the tiny-golden-angle index. The ratio of the largest angular
+gap to the ideal gap :math:`\pi/n` for :math:`n` spokes quantifies coverage
+uniformity.
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-191
+.. GENERATED FROM PYTHON SOURCE LINES 171-202
 
 .. code-block:: Python
 
@@ -266,28 +277,30 @@ cover the half circle.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-197
+.. GENERATED FROM PYTHON SOURCE LINES 203-209
 
-Uniform angles leave half the circle empty for most of the scan. The golden
-angle keeps the largest gap within about two even gaps at every count, and
-is most even at Fibonacci numbers of spokes, 233 included. The tiny golden angles
-trade a little of that uniformity for a smaller step between consecutive
-spokes, which reduces eddy-current artefacts in bSSFP.
+Uniform increments are most uniform at the prescribed final spoke count.
+The golden angle gives comparatively uniform angular coverage across a
+range of counts, especially Fibonacci counts. Tiny golden angles use
+smaller angular increments, which reduce changes in gradient orientation
+between successive repetitions; this can reduce eddy-current effects in
+bSSFP.
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-209
+.. GENERATED FROM PYTHON SOURCE LINES 211-222
 
 Non-Cartesian gradient design
 -----------------------------
 
 :func:`~pypulseqpp.calc_radial_trajectory`,
 :func:`~pypulseqpp.calc_spiral_trajectory` and
-:func:`~pypulseqpp.calc_rosette_trajectory` return one interleaf as a path
-in k-space, ``(n, 2)`` in 1/m, reaching :math:`k_\max = N / (2\,
-\mathrm{FOV})`. :func:`~pypulseqpp.traj_to_grad` takes the path, time last,
-and solves the fastest traversal within the system's gradient amplitude and
-slew rate; the readout duration is the result, not an input.
+:func:`~pypulseqpp.calc_rosette_trajectory` generate paths in logical
+k-space (shape ``(n, 2)``, units 1/m), with nominal radial extent
+:math:`k_\max = N/(2\,\mathrm{FOV})` for matrix size :math:`N` and FOV (m).
+:func:`~pypulseqpp.traj_to_grad` accepts the transposed path (time last)
+and solves the trajectory duration subject to gradient amplitude and
+slew-rate limits.
 
-.. GENERATED FROM PYTHON SOURCE LINES 209-246
+.. GENERATED FROM PYTHON SOURCE LINES 222-259
 
 .. code-block:: Python
 
@@ -323,26 +336,26 @@ slew rate; the readout duration is the result, not an input.
 
  .. code-block:: none
 
-              radial spoke:  0.62 ms, peak  40.0 mT/m, peak slew 169.8 T/m/s
-    spiral, 16 interleaves:  3.60 ms, peak  33.0 mT/m, peak slew 169.6 T/m/s
-                   rosette:  3.82 ms, peak  30.4 mT/m, peak slew 169.8 T/m/s
+              radial spoke:  0.53 ms, peak  50.0 mT/m, peak slew 199.8 T/m/s
+    spiral, 16 interleaves:  3.29 ms, peak  35.8 mT/m, peak slew 199.8 T/m/s
+                   rosette:  3.48 ms, peak  33.1 mT/m, peak slew 199.9 T/m/s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-253
+.. GENERATED FROM PYTHON SOURCE LINES 260-266
 
-The spoke is a single trapezoid at the amplitude limit. The spiral starts
-slew-limited near the centre, where its curvature is highest, and turns
-amplitude-limited further out. The rosette's petals reverse direction at
-every pass through the centre, so it is slew-limited throughout. Each
-waveform becomes an event with :func:`~pypulseqpp.make_arbitrary_grad`, one
-per channel, made once and rotated per interleaf as in lesson 5.
+The radial waveform traverses a straight path, whereas the spiral and
+rosette require changes in gradient direction. The tighter curvature of the
+paths requires greater slew rate at a given gradient magnitude.
+:func:`~pypulseqpp.make_arbitrary_grad` converts each channel waveform into
+a gradient event; a rotation extension can then be applied to the encoding
+block for each interleaf.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.581 seconds)
+   **Total running time of the script:** (0 minutes 0.675 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_11_sampling_and_view_order.py:

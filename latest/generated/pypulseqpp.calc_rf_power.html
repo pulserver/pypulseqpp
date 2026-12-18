@@ -215,10 +215,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
@@ -542,12 +542,12 @@ the trapezoidal rule instead, and takes the peak over them.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The pulse is resampled at the midpoints of a <code class="docutils literal notranslate"><span class="pre">dt</span></code> grid over its shape
-duration, zero outside its samples. A dynamic pTx pulse is resampled channel
-by channel on its shared time base, and <code class="docutils literal notranslate"><span class="pre">|rf|^2</span></code> is the sum of <code class="docutils literal notranslate"><span class="pre">|b_c|^2</span></code>
-over channels: its root-sum-square amplitude, which channels cannot cancel.
-The quantities are relative: divide <code class="docutils literal notranslate"><span class="pre">rf_rms</span></code> by gamma for tesla and
-energy by gamma squared for T^2 s.</p>
+<p>The pulse is resampled at the midpoints of a grid with spacing <code class="docutils literal notranslate"><span class="pre">dt</span></code>
+over its shape duration, using zero outside the sampled interval. For
+dynamic pTx, each channel is resampled on the shared time base and RF
+power <code class="docutils literal notranslate"><span class="pre">|rf|^2</span></code> is computed as the sum of squared channel magnitudes
+<code class="docutils literal notranslate"><span class="pre">|b_c|^2</span></code>, without interference between channels. Divide <code class="docutils literal notranslate"><span class="pre">rf_rms</span></code> by
+the gyromagnetic ratio in Hz/T for tesla, and energy by its square for T^2 s.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_block_pulse</span><span class="p">(</span><span class="mf">1.5708</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
@@ -560,7 +560,7 @@ energy by gamma squared for T^2 s.</p>
 
 <section id="examples-using-calc-rf-power">
 <h2>Examples using <code class="docutils literal notranslate"><span class="pre">calc_rf_power</span></code><a class="headerlink" href="#examples-using-calc-rf-power" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="The course excites one slice with an SLR pulse and inverts with an adiabatic hyperbolic secant. pypulseqpp ships further excitation and preparation modules, each built once from a prescription and played as a list of blocks like the modules of the course. This Tour designs the excitations that select several slices or a chemical species and the preparations that act on fat or on the bound pool, and simulates the profile each produces."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This Tour compares the simulated magnetisation profiles of single-slice, simultaneous multi-slice and spectral-spatial excitation pulses, fat-selective saturation and inversion preparations, and an off-resonant magnetisation-transfer pulse. The comparison includes integrated RF power and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted."><img alt="" src="../_images/sphx_glr_10_rf_pulses_and_preparations_thumb.png" />
 <p><a class="reference internal" href="gallery/02-tours/10_rf_pulses_and_preparations.html"><span class="doc">RF pulses and preparations</span></a></p>
   <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
 </div></div></section>

@@ -67,7 +67,7 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/latest/explanations/sampling-and-ordering.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Pulseq file" href="pulseq-file.html" />
+    <link rel="next" title="Pulseq representation" href="pulseq-file.html" />
     <link rel="prev" title="Gradients and k-space" href="sequence-analysis.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
@@ -509,16 +509,18 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#k-space-grid">K-space grid</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#support-and-order">Support and order</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#undersampling-and-aliasing">Undersampling and aliasing</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-sixteen-lines-at-twofold-acceleration">Worked example: sixteen lines at twofold acceleration</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-supports">Other supports</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#view-order-and-contrast">View order and contrast</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#golden-angle-radial-sampling">Golden-angle radial sampling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-spoiling">RF spoiling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cartesian-sampling-support">Cartesian sampling support</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#undersampling-and-aliasing">Undersampling and aliasing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-sampling-patterns">Other sampling patterns</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#view-order-and-image-contrast">View order and image contrast</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-ordering-the-same-ten-views">Example: ordering the same ten views</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#radial-orientations">Radial orientations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-spoiling-and-phase-cycling">RF spoiling and phase cycling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -535,57 +537,147 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>Undersampling by <span class="math notranslate nohighlight">\(R\)</span> folds the image into <span class="math notranslate nohighlight">\(R\)</span> replicas; a fully sampled calibration block lets parallel imaging separate them.</p></li>
-<li><p>The order in which views are played sets contrast and artefacts without changing the support.</p></li>
-<li><p>Quadratic RF phase increments (117°) spoil the transverse magnetisation a short TR leaves behind.</p></li>
+<li><p>The sampling support specifies which views are acquired; the view order specifies when they are acquired.</p></li>
+<li><p>Cartesian undersampling reduces acquisition time at the cost of aliasing; view order also affects image contrast and artefacts when the signal evolves over a train.</p></li>
+<li><p>Radial orientation schedules and RF phase schedules define further variations between repetitions.</p></li>
 </ul>
 </div>
-<p>The gradient echo acquires one line per repetition, so its duration is the number of lines times the repetition time. This page derives which lines can be left out and what the image loses when they are, how the order in which lines are played sets contrast, why golden-angle increments keep any window of radial spokes uniform, and why the RF phase changes from one repetition to the next. A <em>view</em> is one readout line (or spoke) of one encoding step, a <em>support</em> is the set of views acquired, and an <em>order</em> assigns each view of the support to a repetition, shot and echo.</p>
-<section id="k-space-grid">
-<h2>K-space grid<a class="headerlink" href="#k-space-grid" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="sequence-analysis.html"><span class="doc">Gradients and k-space</span></a> places the samples of a readout in k-space. In a Cartesian acquisition the samples lie on a grid of <span class="math notranslate nohighlight">\(n_y \times n_z\)</span> encoding steps: the readout gradient samples one line along <span class="math notranslate nohighlight">\(k_x\)</span>, and a phase-encoding gradient whose area is proportional to the step number selects the line. One line is one view, indexed by <code class="docutils literal notranslate"><span class="pre">LIN</span></code> for the phase-encoding step and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> for the partition. Adjacent lines are <span class="math notranslate nohighlight">\(\Delta k = 1/\mathrm{FOV}\)</span> apart along an encoding axis, with <span class="math notranslate nohighlight">\(\mathrm{FOV}\)</span> the field of view (m) along it; for the gradient echo <span class="math notranslate nohighlight">\(\Delta k = 4.55\)</span> 1/m. The k-space centre, at index <code class="docutils literal notranslate"><span class="pre">(n_y</span> <span class="pre">//</span> <span class="pre">2,</span> <span class="pre">n_z</span> <span class="pre">//</span> <span class="pre">2)</span></code>, carries the lowest spatial frequencies, which set the image contrast and most of its signal-to-noise ratio; the outer views carry edges and fine detail.</p>
-</section>
-<section id="support-and-order">
-<h2>Support and order<a class="headerlink" href="#support-and-order" title="Link to this heading">#</a></h2>
-<p>Two decisions define an acquisition. The support is the set of views acquired; the order is the repetition, shot and echo at which each view is played. A different support changes the image that can be reconstructed from the data. A different order with the same support changes the contrast and the artefacts of the same image. The two are independent: Poisson-disc sampling changes the first, T2 Shuffling the second, and either is used without the other.</p>
-<p>None of the routines of the package creates events. Each returns an array, such as views, angles or phases, computed once before the scan loop, and the sequence function applies it: a view scales the phase-encoding gradient and sets <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code>, an angle rotates the readout gradients, and a phase offsets the RF and ADC events (<a class="reference internal" href="sequence-modules.html"><span class="doc">Sequence modules and functions</span></a>).</p>
-</section>
+<p>In a Cartesian acquisition, each readout samples a line of k-space,
+selected by the phase-encoding gradients. One such line, or one radial
+spoke in a non-Cartesian acquisition, is a <em>view</em>. The <em>sampling support</em>
+is the set of acquired views, whereas the <em>view order</em> associates each
+view with a repetition, shot or echo. These two choices can be made
+independently when designing a sequence.</p>
+<section id="cartesian-sampling-support">
+<h2>Cartesian sampling support<a class="headerlink" href="#cartesian-sampling-support" title="Link to this heading">#</a></h2>
+<p>For a Cartesian matrix of dimensions <span class="math notranslate nohighlight">\(n_y \times n_z\)</span> along the
+phase-encoding and partition axes, the logical k-space grid has spacing
+<span class="math notranslate nohighlight">\(\Delta k = 1/\mathrm{FOV}\)</span> (1/m) along each axis, where <span class="math notranslate nohighlight">\(\mathrm{FOV}\)</span>
+is the corresponding field of view (m). A phase-encoding gradient
+selects a line by its gradient area. The sequence function converts the
+selected views to gradient amplitudes and assigns the corresponding
+Pulseq labels, such as LIN and PAR.</p>
 <section id="undersampling-and-aliasing">
-<h2>Undersampling and aliasing<a class="headerlink" href="#undersampling-and-aliasing" title="Link to this heading">#</a></h2>
-<p>Keeping every <span class="math notranslate nohighlight">\(R\)</span>-th line of a grid of <span class="math notranslate nohighlight">\(N\)</span> lines increases the line spacing to <span class="math notranslate nohighlight">\(R\,\Delta k\)</span>. The unaliased field of view along that axis shrinks to <span class="math notranslate nohighlight">\(\mathrm{FOV}/R\)</span>, and signal outside it folds back onto the image. With zero-filled missing lines, the inverse discrete Fourier transform of the masked data is</p>
+<h3>Undersampling and aliasing<a class="headerlink" href="#undersampling-and-aliasing" title="Link to this heading">#</a></h3>
+<p>Retaining every <span class="math notranslate nohighlight">\(R\)</span>th line of a grid of <span class="math notranslate nohighlight">\(N\)</span> lines increases the
+spacing to <span class="math notranslate nohighlight">\(R\,\Delta k\)</span>, reducing the unaliased field of view to
+<span class="math notranslate nohighlight">\(\mathrm{FOV}/R\)</span>. For a regular undersampling lattice containing the
+k-space centre, zero-filling the missing lines and applying the inverse
+discrete Fourier transform gives</p>
 <div class="math notranslate nohighlight">
-\[\hat{x}[p] = \frac{1}{R}\sum_{m=0}^{R-1} x\!\left[\left(p + m\frac{N}{R}\right) \bmod N\right],\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(x[p]\)</span> is the object sampled on the <span class="math notranslate nohighlight">\(N\)</span> pixels of the fully sampled grid.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\hat{x}[p]\)</span> is the image reconstructed from the undersampled data.</p></li>
-<li><p><span class="math notranslate nohighlight">\(p\)</span> is the pixel index, <span class="math notranslate nohighlight">\(0 \le p &lt; N\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(m\)</span> indexes the <span class="math notranslate nohighlight">\(R\)</span> replicas, each displaced by <span class="math notranslate nohighlight">\(N/R\)</span> pixels, that is by <span class="math notranslate nohighlight">\(\mathrm{FOV}/R\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(R\)</span> is the acceleration factor: the ratio of the number of lines of the fully sampled grid to the number acquired. The factor is dimensionless and <span class="math notranslate nohighlight">\(N/R\)</span> is assumed an integer.</p></li>
-</ul>
-<p>The <span class="math notranslate nohighlight">\(R\)</span> pixels that superpose are separated by parallel imaging, which weights them with the sensitivities of a receiver array. The reconstruction then needs a calibration block: a small, fully sampled region around the k-space centre, the autocalibration signal (ACS), from which sensitivities or interpolation kernels are estimated.</p>
-<p>The lattice of <a class="reference internal" href="../generated/pypulseqpp.make_cartesian_axis_sampling.html#pypulseqpp.make_cartesian_axis_sampling" title="pypulseqpp.make_cartesian_axis_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_axis_sampling()</span></code></a> is the set of indices</p>
+\[\hat{x}[p] = \frac{1}{R}\sum_{m=0}^{R-1} x\!\left[\left(p + m\frac{N}{R}\right) \bmod N\right].\]</div>
+<p>Here <span class="math notranslate nohighlight">\(x[p]\)</span> is the object on the fully sampled grid, <span class="math notranslate nohighlight">\(\hat{x}[p]\)</span> is
+the zero-filled reconstruction, <span class="math notranslate nohighlight">\(p\)</span> is the pixel index (<span class="math notranslate nohighlight">\(0 \leq p &lt; N\)</span>),
+and <span class="math notranslate nohighlight">\(m\)</span> indexes the <span class="math notranslate nohighlight">\(R\)</span> replicas. The dimensionless nominal acceleration
+factor <span class="math notranslate nohighlight">\(R\)</span> is assumed to divide <span class="math notranslate nohighlight">\(N\)</span>. The replicas are displaced by
+<span class="math notranslate nohighlight">\(\mathrm{FOV}/R\)</span>.</p>
+<p>Parallel imaging distinguishes superposed signals through differences in
+receiver coil sensitivities. In an autocalibrated acquisition, a fully
+sampled central k-space region, the autocalibration signal (ACS), provides
+data for sensitivity map or interpolation kernel estimation.</p>
+<p>In pypulseqpp, the regularly undersampled Cartesian lattice comprises the
+zero-based indices</p>
 <div class="math notranslate nohighlight">
-\[\mathcal{L} = \{\, i : (i - \lfloor n/2 \rfloor) \bmod R = 0 \,\},\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(i\)</span> is the zero-based line index, <span class="math notranslate nohighlight">\(0 \le i &lt; n\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(n\)</span> is the number of lines on the axis.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\lfloor n/2 \rfloor\)</span> is the index of the k-space centre.</p></li>
-</ul>
-<p>so the centre line is acquired for every <span class="math notranslate nohighlight">\(R\)</span>, and lines inside the calibration block are not repeated in the imaging list.</p>
-</section>
-<section id="worked-example-sixteen-lines-at-twofold-acceleration">
-<h2>Worked example: sixteen lines at twofold acceleration<a class="headerlink" href="#worked-example-sixteen-lines-at-twofold-acceleration" title="Link to this heading">#</a></h2>
-<p>Take <span class="math notranslate nohighlight">\(n = 16\)</span> lines, <span class="math notranslate nohighlight">\(R = 2\)</span> and 4 calibration lines. The k-space centre is line <span class="math notranslate nohighlight">\(\lfloor 16/2 \rfloor = 8\)</span>, so the lattice is the even lines. The calibration block is the 4 lines centred on 8, lines 6 to 9, and the imaging list holds the remaining lattice lines:</p>
+\[\mathcal{L} = \{\, i : (i - \lfloor N/2 \rfloor) \bmod R = 0 \,\}.\]</div>
+<p>Thus the k-space centre is acquired for any acceleration factor. The
+calibration and imaging lists are disjoint, avoiding duplicate
+acquisitions of the same view in the ACS region.</p>
+<p>For example, consider an encoding axis with 16 lines, a nominal acceleration
+factor of 2 and four ACS lines:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">pp</span><span class="o">.</span><span class="n">make_cartesian_axis_sampling</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="go">AxisSampling(calibration=[6, 7, 8, 9], imaging=[0, 2, 4, 10, 12, 14])</span>
 </pre></div>
 </div>
-<p>The odd lines 1, 3, 5, 11, 13 and 15 are not acquired; lines 7 and 9 are, through the calibration block. The support has 10 views, an effective acceleration of 16/10 = 1.6 on the whole axis.</p>
-<p><em>Aliasing.</em> Let the object have two non-zero pixels, <span class="math notranslate nohighlight">\(x[3] = 4\)</span> and <span class="math notranslate nohighlight">\(x[13] = 2\)</span>. With <span class="math notranslate nohighlight">\(R = 2\)</span> the replicas are displaced by <span class="math notranslate nohighlight">\(N/R = 8\)</span> pixels, and the two pixels fold onto <span class="math notranslate nohighlight">\(\{3, 11\}\)</span> and <span class="math notranslate nohighlight">\(\{13, 5\}\)</span>. The zero-filled reconstruction without the calibration lines gives <span class="math notranslate nohighlight">\(\hat{x}[3] = \hat{x}[11] = 4/2 = 2\)</span> and <span class="math notranslate nohighlight">\(\hat{x}[5] = \hat{x}[13] = 2/2 = 1\)</span>, which a direct discrete Fourier transform of the masked data reproduces. The pixel at 3 is indistinguishable from the one at 11 except through coil sensitivities.</p>
-<p><em>Ordering.</em> Offsets from the centre are <span class="math notranslate nohighlight">\(c = i - 8\)</span>. The ten views have <span class="math notranslate nohighlight">\(c \in \{-8, -6, -4, -2, -1, 0, 1, 2, 4, 6\}\)</span>, and are played in two shots of five echoes, so <code class="docutils literal notranslate"><span class="pre">train_length</span> <span class="pre">=</span> <span class="pre">5</span></code>. The routines return row numbers into <span class="math notranslate nohighlight">\(c\)</span>; the views they select are:</p>
+<p>The acquired support contains ten views, giving an effective acceleration
+of <span class="math notranslate nohighlight">\(16/10 = 1.6\)</span> rather than 2. Without the ACS region, the regular lattice
+would cause pixels at indices 3 and 11 to overlap. For an object with just
+two nonzero pixels, <span class="math notranslate nohighlight">\(x[3]=4\)</span> and <span class="math notranslate nohighlight">\(x[13]=2\)</span>, zero-filling this lattice
+yields amplitudes 2 at indices 3 and 11, and amplitudes 1 at indices
+5 and 13. The additional calibration lines are included when calculating
+acquisition time.</p>
+</section>
+<section id="other-sampling-patterns">
+<h3>Other sampling patterns<a class="headerlink" href="#other-sampling-patterns" title="Link to this heading">#</a></h3>
+<p>Partial Fourier acquisition omits one side of k-space beyond a prescribed
+fraction of the matrix. The conjugate symmetry <span class="math notranslate nohighlight">\(s(-\mathbf{k}) =
+s^*(\mathbf{k})\)</span> of the Fourier transform <span class="math notranslate nohighlight">\(s\)</span> of a real-valued image
+motivates recovery of the missing samples; in MRI, successful recovery
+depends on estimation of the image phase. In the 16-line example, a partial
+Fourier fraction of 0.75 excludes indices below 4. The imaging list becomes
+4, 10, 12, 14 and the ACS region remains unchanged.</p>
+<p>For two phase-encoding axes, a CAIPIRINHA lattice displaces the
+sampled partition indices on successive acquired lines. This changes
+the relative locations of aliased voxels and can reduce noise amplification
+in parallel imaging (Breuer et al., 2006). For instance, for an
+<span class="math notranslate nohighlight">\(8 \times 8\)</span> matrix accelerated by 2 along each axis, a CAIPI shift of 1
+selects even partitions on lines 0 and 4 and odd partitions on lines 2 and 6.</p>
+<p>Variable-density Poisson-disc sampling selects irregularly spaced views;
+the minimum separation increases with radial distance from the k-space
+centre. The resulting more incoherent aliasing is suitable for
+compressed-sensing reconstruction. In pypulseqpp a specified random seed
+makes a draw reproducible.</p>
+</section>
+</section>
+<section id="view-order-and-image-contrast">
+<h2>View order and image contrast<a class="headerlink" href="#view-order-and-image-contrast" title="Link to this heading">#</a></h2>
+<p>When several views are acquired after one excitation or preparation,
+magnetisation evolves throughout the acquisition train. For an ideal
+fast-spin-echo train with equally spaced echoes and perfect refocusing,
+and for longitudinal recovery after an ideal inversion, respectively,</p>
+<div class="math notranslate nohighlight">
+\[w_{\mathrm{FSE}}(e) = e^{-(e+1)\,T_{\mathrm{esp}}/T_2},
+\qquad
+w_{\mathrm{IR}}(t) = 1 - 2\,e^{-t/T_1}.\]</div>
+<p>Here <span class="math notranslate nohighlight">\(w_{\mathrm{FSE}}(e)\)</span> is the relative amplitude of echo <span class="math notranslate nohighlight">\(e\)</span> (zero-based),
+<span class="math notranslate nohighlight">\(T_{\mathrm{esp}}\)</span> is the echo spacing (s), <span class="math notranslate nohighlight">\(T_2\)</span> is the transverse relaxation
+time (s), and <span class="math notranslate nohighlight">\(w_{\mathrm{IR}}(t)\)</span> is longitudinal magnetisation in units
+of the equilibrium value at time <span class="math notranslate nohighlight">\(t\)</span> (s) after inversion, with longitudinal
+relaxation time <span class="math notranslate nohighlight">\(T_1\)</span> (s). The inversion expression describes free
+longitudinal recovery and neglects subsequent excitation pulses.</p>
+<p>The weighting of each acquired k-space line therefore depends on its
+position within the train. Since central k-space predominantly determines
+image contrast, an approximate effective echo time for the ideal
+fast-spin-echo train is</p>
+<div class="math notranslate nohighlight">
+\[T_{E,\mathrm{eff}} \approx (e_c+1)\,T_{\mathrm{esp}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(e_c\)</span> is the echo index assigned to the central views. This
+approximation does not account for stimulated echoes or variable refocusing
+flip angles.</p>
+<p>Different echo-train orders distribute the same sampling support across
+echo times in different ways.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Order</p></th>
+<th class="head"><p>Distribution of views</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Linear</p></td>
+<td><p>Bands of views sorted in raster order; the bands may be shifted to select the centre echo.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Centric</p></td>
+<td><p>Views ranked by distance from the k-space centre; the closest views normally occur at the earliest echoes.</p></td>
+</tr>
+<tr class="row-even"><td><p>Adaptive radial</p></td>
+<td><p>Bands ranked by distance from the centre, with increasing distance on either side of the selected centre echo.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Shuffling</p></td>
+<td><p>Echo positions are randomly permuted within each train.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>T2 Shuffling (Tamir et al., 2017) exploits a randomized echo order to
+sample neighbourhoods of k-space at different echo times. The trade-off is
+an undersampled data set at each echo time; reconstruction of the image
+series relies on a temporal model, such as a low-rank representation.
+The ordering routine does not perform that reconstruction.</p>
+<section id="example-ordering-the-same-ten-views">
+<h3>Example: ordering the same ten views<a class="headerlink" href="#example-ordering-the-same-ten-views" title="Link to this heading">#</a></h3>
+<p>The ten views of the preceding 16-line example have centred coordinates
+<span class="math notranslate nohighlight">\(c = i - 8\)</span>, in encoding steps. In two shots of five echoes, the
+sequence of views depends on the chosen ordering:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Order</p></th>
@@ -594,199 +686,147 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>linear, <code class="docutils literal notranslate"><span class="pre">center_echo=2</span></code></p></td>
+<tr class="row-even"><td><p>Linear, centre echo 2</p></td>
 <td><p>-8, -4, -1, 1, 4</p></td>
 <td><p>-6, -2, 0, 2, 6</p></td>
 </tr>
-<tr class="row-odd"><td><p>centric</p></td>
+<tr class="row-odd"><td><p>Centric</p></td>
 <td><p>0, 2, 4, 6, -6</p></td>
 <td><p>1, -1, -2, -4, -8</p></td>
 </tr>
-<tr class="row-even"><td><p>adaptive radial, <code class="docutils literal notranslate"><span class="pre">center_echo=2</span></code></p></td>
+<tr class="row-even"><td><p>Adaptive radial, centre echo 2</p></td>
 <td><p>6, 2, 0, 4, -6</p></td>
 <td><p>-4, -1, 1, -2, -8</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>In the linear order the ranked views are cut into bands <span class="math notranslate nohighlight">\(\{-8,-6\}\)</span>, <span class="math notranslate nohighlight">\(\{-4,-2\}\)</span>, <span class="math notranslate nohighlight">\(\{-1,0\}\)</span>, <span class="math notranslate nohighlight">\(\{1,2\}\)</span>, <span class="math notranslate nohighlight">\(\{4,6\}\)</span>, band <span class="math notranslate nohighlight">\(e\)</span> is echo <span class="math notranslate nohighlight">\(e\)</span>, and its two views are dealt to the two shots in order. The band holding the view nearest the origin is band 2, so <span class="math notranslate nohighlight">\(e_c = 2\)</span> already and <code class="docutils literal notranslate"><span class="pre">center_echo=2</span></code> leaves the order unchanged. The centric order ranks the views by distance, <span class="math notranslate nohighlight">\(\{0,1\}\)</span>, <span class="math notranslate nohighlight">\(\{-1,2\}\)</span>, <span class="math notranslate nohighlight">\(\{-2,4\}\)</span>, <span class="math notranslate nohighlight">\(\{-4,6\}\)</span>, <span class="math notranslate nohighlight">\(\{-6,-8\}\)</span>, and plays the first band at echo 0. The adaptive radial order uses the same bands but plays band 0 at echo 2 and the next bands at echoes 1, 3, 0 and 4, so that distance grows monotonically away from echo 2 in both directions. In terms of the echo spacing, the centric order has <span class="math notranslate nohighlight">\(T_{E,\mathrm{eff}} \approx T_{\mathrm{esp}}\)</span> and the other two, <span class="math notranslate nohighlight">\(e_c = 2\)</span>, have <span class="math notranslate nohighlight">\(T_{E,\mathrm{eff}} \approx 3\,T_{\mathrm{esp}}\)</span>.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id1">
 <img alt="../_images/sampling_worked_example.png" src="../_images/sampling_worked_example.png" />
 <figcaption>
-<p><span class="caption-text">The ten views of the worked example, as offsets from the k-space centre, at the
-echo at which each order plays them, for the two shots. The centre line, at
-offset 0, is at echo 2 in the linear and adaptive radial orders and at echo 0
-in the centric order; the adaptive radial order has the largest offsets at both
-ends of the train.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+<p><span class="caption-text">The same ten views acquired with three echo-train orders. The zero-frequency
+line occurs at echo 0 in the centric order (effective echo time approximately
+one echo spacing), and at echo 2 in the linear and adaptive radial orders
+(approximately three echo spacings).</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The same routine applied to 128 lines, with twofold acceleration and a calibration block of 24 lines:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">calibration</span><span class="p">,</span> <span class="n">lattice</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_cartesian_axis_sampling</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">calibration</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">lattice</span><span class="p">),</span> <span class="n">calibration</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">calibration</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">lattice</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
-<span class="go">24 52 52 75 [0, 2, 4, 6]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">calibration</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">lattice</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">20e-3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s per slice"</span><span class="p">)</span>
-<span class="go">1.52 s per slice</span>
-</pre></div>
-</div>
-<ul class="simple">
-<li><p>The calibration block covers lines 52 to 75 around the centre line 64, and the lattice takes every second line outside it.</p></li>
-<li><p>76 of 128 lines are played, so the slice takes 1.52 s instead of 2.56 s. The calibration block costs the rest of the factor of two.</p></li>
-</ul>
+<p>Echo-train ordering functions take coordinates relative to the centre of
+the fully sampled grid: the origin does not change when sampling is
+asymmetric. They return indices into the supplied array, rather than
+coordinates. For routines operating directly on encoded views,
+the API reference describes the convenience interface that performs this
+conversion. All echo indices are zero-based.</p>
+<p>The same distinction between support and order applies to loops over
+slices or partitions. For example, interleaved traversal of six slices
+visits indices 0, 2, 4, 1, 3, 5.</p>
 </section>
-<section id="other-supports">
-<h2>Other supports<a class="headerlink" href="#other-supports" title="Link to this heading">#</a></h2>
-<p>Three variations change which views are dropped.</p>
-<ul class="simple">
-<li><p>Partial Fourier omits the views before the centre, down to a fraction <code class="docutils literal notranslate"><span class="pre">partial_fourier</span></code> of the grid. For 16 lines with a fraction of 0.75, the indices below <span class="math notranslate nohighlight">\(16 - \mathrm{round}(0.75 \cdot 16) = 4\)</span> are removed from the imaging list, which becomes 4, 10, 12, 14, while the calibration block is kept. The conjugate symmetry of k-space of a real-valued object, <span class="math notranslate nohighlight">\(s(-\mathbf{k}) = s^*(\mathbf{k})\)</span>, makes the omitted half recoverable, within the limit set by phase errors.</p></li>
-<li><p>In a ky-kz plane, a CAIPIRINHA lattice displaces the sampled partitions by <code class="docutils literal notranslate"><span class="pre">caipi_shift</span></code> on each acquired line, so aliased replicas are shifted in both directions and overlap less than those of a rectangular lattice, which reduces the noise amplification of the unfolding <a class="footnote-reference brackets" href="#caipi-bg" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. On an <span class="math notranslate nohighlight">\(8 \times 8\)</span> grid with <span class="math notranslate nohighlight">\(R_y = R_z = 2\)</span>, a shift of 0 acquires the even partitions on every acquired line, and a shift of 1 acquires the even partitions on lines 0 and 4 and the odd ones on lines 2 and 6.</p></li>
-<li><p>A Poisson-disc draw places views at random with a minimum distance that grows with the distance from the centre. The aliasing it produces is incoherent, which suits compressed-sensing reconstructions. Equal seeds give equal masks.</p></li>
-</ul>
-<p>Every support decides which lines are acquired, not when. In a scan that acquires several lines after one excitation, or one that prepares the magnetisation before a train of lines, the time at which a line is played changes what it records.</p>
 </section>
-<section id="view-order-and-contrast">
-<h2>View order and contrast<a class="headerlink" href="#view-order-and-contrast" title="Link to this heading">#</a></h2>
-<p>In a sequence that acquires several views after one preparation, the signal evolves while the views are played. A view played at time <span class="math notranslate nohighlight">\(t\)</span> after the preparation is weighted by the state of the magnetisation at <span class="math notranslate nohighlight">\(t\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[w_{\mathrm{FSE}}(e) = e^{-(e+1)\,T_{\mathrm{esp}}/T_2},
-\qquad
-w_{\mathrm{IR}}(t) = 1 - 2\,e^{-t/T_1}.\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(w_{\mathrm{FSE}}(e)\)</span> is the relative echo amplitude of the zero-based echo <span class="math notranslate nohighlight">\(e\)</span> of a fast-spin-echo train, neglecting stimulated echoes and refocusing flip-angle effects.</p></li>
-<li><p><span class="math notranslate nohighlight">\(T_{\mathrm{esp}}\)</span> is the echo spacing (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(T_2\)</span> is the transverse relaxation time (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(w_{\mathrm{IR}}(t)\)</span> is the longitudinal magnetisation, in units of the equilibrium magnetisation, a time <span class="math notranslate nohighlight">\(t\)</span> (s) after an ideal inversion.</p></li>
-<li><p><span class="math notranslate nohighlight">\(T_1\)</span> is the longitudinal relaxation time (s).</p></li>
-</ul>
-<p>Because the k-space centre dominates the contrast, the effective contrast is that of the moment at which the centre views are played, and the order assigns views to those moments. For a train with the views nearest the centre at the zero-based echo <span class="math notranslate nohighlight">\(e_c\)</span>,</p>
-<div class="math notranslate nohighlight">
-\[T_{E,\mathrm{eff}} \approx (e_c + 1)\,T_{\mathrm{esp}},\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(T_{E,\mathrm{eff}}\)</span> is the effective echo time (s).</p></li>
-<li><p><span class="math notranslate nohighlight">\(e_c\)</span> is the zero-based index of the echo that acquires the views nearest the centre.</p></li>
-</ul>
-<p>The echo-train routines take <code class="docutils literal notranslate"><span class="pre">center_echo</span></code> as <span class="math notranslate nohighlight">\(e_c\)</span> and the views as offsets from the k-space centre.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Order</p></th>
-<th class="head"><p>Assignment of views to echoes</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_linear_order.html#pypulseqpp.make_linear_order" title="pypulseqpp.make_linear_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_linear_order()</span></code></a></p></td>
-<td><p>Raster order, cut into <code class="docutils literal notranslate"><span class="pre">train_length</span></code> bands; <code class="docutils literal notranslate"><span class="pre">center_echo</span></code> rotates the bands so that the central band is acquired at that echo.</p></td>
-<td><p>Centre at a chosen echo; smooth amplitude change across k-space.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_centric_order.html#pypulseqpp.make_centric_order" title="pypulseqpp.make_centric_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_centric_order()</span></code></a></p></td>
-<td><p>Ranked by distance from the centre, nearest first.</p></td>
-<td><p>Centre at the first echoes; contrast set by the start of the train.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_radial_adaptive_order.html#pypulseqpp.make_radial_adaptive_order" title="pypulseqpp.make_radial_adaptive_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_adaptive_order()</span></code></a></p></td>
-<td><p>Distance bands that grow in both directions from <code class="docutils literal notranslate"><span class="pre">center_echo</span></code>.</p></td>
-<td><p>Centre at a chosen echo and no discontinuity of amplitude at the centre.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_shuffling_order()</span></code></a></p></td>
-<td><p>Seeded random permutation of the echo positions within each train.</p></td>
-<td><p>Each view sees a random echo time.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>T2 Shuffling<a class="footnote-reference brackets" href="#tamir-bg" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> uses the random order deliberately. Views of one k-space neighbourhood are acquired at different echo times, so the decay curve is sampled across k-space at the cost of a data set in which each time point is undersampled. The reconstruction restores each time point from the whole data set with a low-rank temporal model, which the sampling routine does not provide.</p>
-<p>The same distinction applies to loops over slices or partitions: <a class="reference internal" href="../generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a> permutes the positions of one axis as sequential, reverse, interleaved, centre-out, outside-in or random. For six positions, <code class="docutils literal notranslate"><span class="pre">'interleaved'</span></code> visits 0, 2, 4, 1, 3, 5.</p>
-<p>Cartesian lines are a fixed grid. A radial acquisition has a choice the grid does not offer: the angle of each spoke.</p>
-</section>
-<section id="golden-angle-radial-sampling">
-<h2>Golden-angle radial sampling<a class="headerlink" href="#golden-angle-radial-sampling" title="Link to this heading">#</a></h2>
-<p>A radial readout samples a line through the k-space centre at an angle <span class="math notranslate nohighlight">\(\theta_k\)</span> for spoke <span class="math notranslate nohighlight">\(k\)</span>. Uniform angles <span class="math notranslate nohighlight">\(\theta_k = k\pi/n\)</span> cover the half circle once, but an acquisition stopped early, or a retrospective choice of subset, leaves a gap. The golden-angle increments are</p>
+<section id="radial-orientations">
+<h2>Radial orientations<a class="headerlink" href="#radial-orientations" title="Link to this heading">#</a></h2>
+<p>A radial readout acquires a line through the k-space centre at an angle
+<span class="math notranslate nohighlight">\(\theta_k\)</span>. Equally spaced angles <span class="math notranslate nohighlight">\(\theta_k = k\pi/n\)</span> cover the half-circle
+for <span class="math notranslate nohighlight">\(n\)</span> diametric spokes, but an early subset covers only part of that
+angular range. Golden-angle sampling instead uses a constant increment
+chosen to distribute consecutive subsets of spokes approximately
+uniformly (Winkelmann et al., 2007):</p>
 <div class="math notranslate nohighlight">
 \[\Delta\theta = \frac{\pi}{\phi},
 \qquad
 \Delta\theta_{\mathrm{full}} = \frac{2\pi}{\phi^{2}},
 \qquad
-\Delta\theta_N = \frac{\pi}{\phi + N - 1},\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\Delta\theta\)</span> is the angular step between consecutive spokes over the half circle (rad), <span class="math notranslate nohighlight">\(\pi/\phi = 111.246^\circ\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\phi = (1+\sqrt{5})/2\)</span> is the golden ratio.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\Delta\theta_{\mathrm{full}}\)</span> is the step for spokes covering the full circle, as spiral arms do (rad), <span class="math notranslate nohighlight">\(137.508^\circ\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\Delta\theta_N\)</span> is the tiny golden-angle step of index <span class="math notranslate nohighlight">\(N \ge 1\)</span> (rad); <span class="math notranslate nohighlight">\(N = 1\)</span> is the golden angle <span class="math notranslate nohighlight">\(\pi/\phi\)</span>.</p></li>
-</ul>
-<p>The golden ratio is irrational, so no spoke repeats a direction and any window of consecutive spokes is close to uniformly distributed over the half circle. Tiny golden angles shorten the step, which makes the gradient steps between consecutive spokes smaller. For <span class="math notranslate nohighlight">\(N = 7\)</span> the step is <span class="math notranslate nohighlight">\(\pi/(\phi + 6) = 23.628^\circ\)</span>. The angles accumulate modulo <span class="math notranslate nohighlight">\(2\pi\)</span>, the direction of a spoke being periodic in <span class="math notranslate nohighlight">\(\pi\)</span>. The first six golden angles are <span class="math notranslate nohighlight">\(0^\circ\)</span>, <span class="math notranslate nohighlight">\(111.246^\circ\)</span>, <span class="math notranslate nohighlight">\(222.492^\circ\)</span>, <span class="math notranslate nohighlight">\(333.738^\circ\)</span>, <span class="math notranslate nohighlight">\(84.984^\circ\)</span> and <span class="math notranslate nohighlight">\(196.231^\circ\)</span>.</p>
-<p>RAGA draws angles from a finite equidistant set, so they repeat exactly after the set is exhausted. A 3D projection shell, <a class="reference internal" href="../generated/pypulseqpp.calc_projection_shell.html#pypulseqpp.calc_projection_shell" title="pypulseqpp.calc_projection_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_projection_shell()</span></code></a>, plays the same role for spokes in three dimensions.</p>
-<figure class="align-default" id="id4">
+\Delta\theta_N = \frac{\pi}{\phi + N - 1}.\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\phi = (1+\sqrt{5})/2\)</span> is the golden ratio, <span class="math notranslate nohighlight">\(\Delta\theta\)</span> is the
+increment for a half-circle of diametric spokes (111.246°),
+<span class="math notranslate nohighlight">\(\Delta\theta_{\mathrm{full}}\)</span> is the full-circle increment (137.508°)
+suitable for spiral interleaves, and <span class="math notranslate nohighlight">\(\Delta\theta_N\)</span> is the tiny golden-angle
+increment with integer index <span class="math notranslate nohighlight">\(N \geq 1\)</span> (Wundrak et al., 2016). All
+angles are expressed in radians in the API and accumulated modulo <span class="math notranslate nohighlight">\(2\pi\)</span>.</p>
+<p>Tiny golden angles reduce the angular change between consecutive views,
+which can reduce eddy-current artefacts associated with large changes
+in gradient direction. For <span class="math notranslate nohighlight">\(N = 7\)</span>, the increment is 23.628°.
+Rational approximations of the golden angle (RAGA) combine the flexible
+temporal binning of golden-angle sampling with a finite angular support
+that repeats exactly (Scholand et al., 2025). For a three-dimensional
+radial acquisition, the projection-shell routines instead define directions
+and their corresponding shot rotations on the sphere.</p>
+<figure class="align-default" id="id2">
 <img alt="../_images/sampling_support_order_and_angles.png" src="../_images/sampling_support_order_and_angles.png" />
 <figcaption>
-<p><span class="caption-text">A Poisson-disc support with its calibration block, each view coloured by the
-echo at which the adaptive radial order plays it with the centre at echo 4 of
-16, and the first 21 spokes of the golden and tiny golden angles, coloured by
-acquisition order.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+<p><span class="caption-text">Variable-density Poisson-disc support with a fully sampled calibration region;
+the same support coloured by echo index for adaptive radial ordering; and
+the first 21 spokes of golden-angle and tiny golden-angle sampling,
+coloured by acquisition order.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>Whatever the support and the order, every repetition of the gradient echo starts with the magnetisation the previous one left behind.</p>
 </section>
-<section id="rf-spoiling">
-<h2>RF spoiling<a class="headerlink" href="#rf-spoiling" title="Link to this heading">#</a></h2>
-<p>When the repetition time is shorter than <span class="math notranslate nohighlight">\(T_2\)</span>, as 20 ms is for most tissues, transverse magnetisation remains at the next excitation and forms echoes that contaminate the signal. Gradient spoiling dephases it within a voxel; RF spoiling additionally changes the RF phase from repetition to repetition so that the contributions of earlier repetitions do not add coherently. With the quadratic schedule the phase of the zero-based repetition <span class="math notranslate nohighlight">\(n\)</span> is</p>
+<section id="rf-spoiling-and-phase-cycling">
+<h2>RF spoiling and phase cycling<a class="headerlink" href="#rf-spoiling-and-phase-cycling" title="Link to this heading">#</a></h2>
+<p>A sequence also specifies the phase of each excitation pulse. When
+<span class="math notranslate nohighlight">\(T_R\)</span> is short relative to <span class="math notranslate nohighlight">\(T_2\)</span>, residual transverse magnetisation
+may generate unwanted coherent signal contributions in subsequent
+repetitions. Gradient spoiling introduces intravoxel dephasing, while RF
+spoiling varies the excitation phase between repetitions to suppress
+coherent contributions from earlier excitations (Zur et al., 1991).
+With zero initial phase and phase increment, pypulseqpp uses the quadratic
+schedule</p>
 <div class="math notranslate nohighlight">
-\[\varphi_n = \frac{n\,(n - 1)}{2}\,\Delta\varphi \bmod 2\pi,\]</div>
-<p>Where:</p>
-<ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(\varphi_n\)</span> is the RF and ADC phase of repetition <span class="math notranslate nohighlight">\(n\)</span> (rad).</p></li>
-<li><p><span class="math notranslate nohighlight">\(n\)</span> is the zero-based repetition index.</p></li>
-<li><p><span class="math notranslate nohighlight">\(\Delta\varphi\)</span> is the quadratic increment (rad), <span class="math notranslate nohighlight">\(117^\circ\)</span> by default.</p></li>
-</ul>
-<p>The linear increment <span class="math notranslate nohighlight">\(\varphi_{n+1} - \varphi_n = n\,\Delta\varphi\)</span> grows by <span class="math notranslate nohighlight">\(\Delta\varphi\)</span> per repetition, and starts at zero, so the first two phases are equal. For <span class="math notranslate nohighlight">\(\Delta\varphi = 117^\circ\)</span> the multipliers <span class="math notranslate nohighlight">\(n(n-1)/2\)</span> are 0, 0, 1, 3, 6, so the phases are <span class="math notranslate nohighlight">\(0^\circ\)</span>, <span class="math notranslate nohighlight">\(0^\circ\)</span>, <span class="math notranslate nohighlight">\(117^\circ\)</span>, <span class="math notranslate nohighlight">\(351^\circ\)</span> and <span class="math notranslate nohighlight">\(702^\circ \bmod 360^\circ = 342^\circ\)</span>. The ADC phase follows the RF phase, so the demodulated signal of the spoiled magnetisation has a constant phase, and the signal approaches a steady state close to that of an ideal spoiled gradient echo, the form assumed by the signal equation of spoiled gradient-echo imaging.</p>
-<p>Balanced SSFP requires the opposite: the signal is brought to a steady state with a phase cycle, usually <span class="math notranslate nohighlight">\((0, \pi)\)</span>, that alternates the RF phase by <span class="math notranslate nohighlight">\(\pi\)</span> on each repetition and keeps the spin precession of consecutive repetitions in step. <a class="reference internal" href="../generated/pypulseqpp.make_phase_cycling_schedule.html#pypulseqpp.make_phase_cycling_schedule" title="pypulseqpp.make_phase_cycling_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_phase_cycling_schedule()</span></code></a> returns such a cycle.</p>
-<p>For the gradient echo, the schedule is computed once before the loop and each repetition reads its entry:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">phases</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_rf_spoiling_schedule</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">phases</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
-<span class="go">[  0.   0. 117. 351. 342.]</span>
+\[\varphi_n = \frac{n(n-1)}{2}\,\Delta\varphi \bmod 2\pi ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(n\)</span> is the zero-based repetition index and <span class="math notranslate nohighlight">\(\Delta\varphi\)</span> is the
+quadratic phase increment (radians), 117° by default. The first five phases
+are 0°, 0°, 117°, 351° and 342°.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_rf_spoiling_schedule</span><span class="p">(</span><span class="mi">5</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="go">array([  0.,   0., 117., 351., 342.])</span>
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>The loop sets <code class="docutils literal notranslate"><span class="pre">rf.phase_offset</span></code> and <code class="docutils literal notranslate"><span class="pre">adc.phase_offset</span></code> to the same entry, so the receiver follows the transmitter.</p></li>
-</ul>
-</section>
-<section id="conventions">
-<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p>Encoded view indices <span class="math notranslate nohighlight">\((y, z)\)</span> are zero-based, <span class="math notranslate nohighlight">\(0 \le y &lt; n_y\)</span>, as the <code class="docutils literal notranslate"><span class="pre">LIN</span></code> and <code class="docutils literal notranslate"><span class="pre">PAR</span></code> labels count them; the k-space centre is <code class="docutils literal notranslate"><span class="pre">(n_y</span> <span class="pre">//</span> <span class="pre">2,</span> <span class="pre">n_z</span> <span class="pre">//</span> <span class="pre">2)</span></code>.</p></li>
-<li><p>The echo-train orderings take centred coordinates, the offsets <span class="math notranslate nohighlight">\((y - n_y // 2,\ z - n_z // 2)\)</span> from the centre, in encoding steps. They measure distance and angle from the centre, which is a property of the grid rather than of the acquired set: with an even matrix, partial Fourier or an asymmetric support the centroid of the views is not the centre, and an ordering that used it would play the wrong view at the target echo.</p></li>
-<li><p>The orderings return row numbers into the array passed to them, not coordinates, so the same index selects the encoded view that scales the gradient. Echo indices are zero-based.</p></li>
-<li><p>Angles are in radians and phases in radians, reduced to <span class="math notranslate nohighlight">\([0, 2\pi)\)</span>.</p></li>
-<li><p>Equal seeds give equal masks and orders.</p></li>
-</ul>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>The gradient echo is now a loop of 128 repetitions, each of four blocks, in which the phase-encoding amplitude, the RF phase and the ADC phase change from one repetition to the next and every other event repeats. The scanner needs all 512 blocks, in order, with the timing of each event fixed on its hardware clock. <a class="reference internal" href="pulseq-file.html"><span class="doc">Pulseq file</span></a> describes how a Pulseq file stores them.</p>
+<p>Applying the same phase to the excitation RF and the ADC preserves the
+relative receiver phase. In contrast, balanced SSFP retains transverse
+coherence and typically uses a repeating phase cycle, for example
+<span class="math notranslate nohighlight">\((0,\pi)\)</span>. Both schedules return phases in radians; the sequence
+function applies them to the relevant events.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/pypulseqpp.make_cartesian_axis_sampling.html#pypulseqpp.make_cartesian_axis_sampling" title="pypulseqpp.make_cartesian_axis_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_axis_sampling()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_linear_order.html#pypulseqpp.make_linear_order" title="pypulseqpp.make_linear_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_linear_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_centric_order.html#pypulseqpp.make_centric_order" title="pypulseqpp.make_centric_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_centric_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_radial_order.html#pypulseqpp.make_radial_order" title="pypulseqpp.make_radial_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_radial_adaptive_order.html#pypulseqpp.make_radial_adaptive_order" title="pypulseqpp.make_radial_adaptive_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_radial_adaptive_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_shuffling_order.html#pypulseqpp.make_shuffling_order" title="pypulseqpp.make_shuffling_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_shuffling_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_loop_order.html#pypulseqpp.make_loop_order" title="pypulseqpp.make_loop_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_loop_order()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.calc_golden_angles.html#pypulseqpp.calc_golden_angles" title="pypulseqpp.calc_golden_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_golden_angles()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.calc_tiny_golden_angles.html#pypulseqpp.calc_tiny_golden_angles" title="pypulseqpp.calc_tiny_golden_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_tiny_golden_angles()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_rf_spoiling_schedule.html#pypulseqpp.make_rf_spoiling_schedule" title="pypulseqpp.make_rf_spoiling_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_rf_spoiling_schedule()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_phase_cycling_schedule.html#pypulseqpp.make_phase_cycling_schedule" title="pypulseqpp.make_phase_cycling_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_phase_cycling_schedule()</span></code></a>, <a class="reference internal" href="../api/sampling.html"><span class="doc">Sampling and scan-loop schedules</span></a>. Rules and formulas: <a class="reference internal" href="../developer-guide/internals/sampling-and-ordering.html"><span class="doc">Sampling and ordering internals</span></a>.</p>
+<p>API: <a class="reference internal" href="../api/sampling.html"><span class="doc">Sampling and scan-loop schedules</span></a> covers sampling support, traversal and
+echo-train ordering, radial orientations and RF schedules.
+Core entry points: <a class="reference internal" href="../generated/pypulseqpp.make_cartesian_axis_sampling.html#pypulseqpp.make_cartesian_axis_sampling" title="pypulseqpp.make_cartesian_axis_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_axis_sampling()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_view_trains()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.calc_golden_angles.html#pypulseqpp.calc_golden_angles" title="pypulseqpp.calc_golden_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_golden_angles()</span></code></a> and
+<a class="reference internal" href="../generated/pypulseqpp.make_rf_spoiling_schedule.html#pypulseqpp.make_rf_spoiling_schedule" title="pypulseqpp.make_rf_spoiling_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_rf_spoiling_schedule()</span></code></a>.
+Detailed algorithms: <a class="reference internal" href="../developer-guide/internals/sampling-and-ordering.html"><span class="doc">Sampling and ordering internals</span></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Gallery: <a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a>, <a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a>.</p>
+<p>Course: <a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html"><span class="doc">3. Spoiling</span></a>,
+<a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html"><span class="doc">4. Labels and metadata</span></a> and
+<a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a>.</p>
 </div>
 </section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Breuer FA, Blaimer M, Mueller MF, et al. (2006). Controlled aliasing in
+volumetric parallel imaging (2D CAIPIRINHA). <em>Magn Reson Med</em>, 55(3),
+549–556. <a class="reference external" href="https://doi.org/10.1002/mrm.20787">doi:10.1002/mrm.20787</a>.</p></li>
+<li><p>Tamir JI, Uecker M, Chen W, et al. (2017). T2 shuffling: sharp, multicontrast,
+volumetric fast spin-echo imaging. <em>Magn Reson Med</em>, 77, 180–195.
+<a class="reference external" href="https://doi.org/10.1002/mrm.26102">doi:10.1002/mrm.26102</a>.</p></li>
+<li><p>Winkelmann S, Schaeffter T, Koehler T, Eggers H, Doessel O. (2007).
+An optimal radial profile order based on the golden ratio for
+time-resolved MRI. <em>IEEE Trans Med Imaging</em>.
+<a class="reference external" href="https://doi.org/10.1109/TMI.2006.885337">doi:10.1109/TMI.2006.885337</a>.</p></li>
+<li><p>Wundrak S, Paul J, Ulrici J, et al. (2016). Golden ratio sparse MRI using
+tiny golden angles. <em>Magn Reson Med</em>, 75(6), 2372–2378.
+<a class="reference external" href="https://doi.org/10.1002/mrm.25831">doi:10.1002/mrm.25831</a>.</p></li>
+<li><p>Scholand N, Schaten P, Graf C, et al. (2025). Rational approximation of golden
+angles: accelerated reconstructions for radial MRI. <em>Magn Reson Med</em>,
+93(1), 51–66. <a class="reference external" href="https://doi.org/10.1002/mrm.30247">doi:10.1002/mrm.30247</a>.</p></li>
+<li><p>Zur Y, Wood ML, Neuringer LJ. (1991). Spoiling of transverse magnetization
+in steady-state sequences. <em>Magn Reson Med</em>, 21(2), 251–263.
+<a class="reference external" href="https://doi.org/10.1002/mrm.1910210210">doi:10.1002/mrm.1910210210</a>.</p></li>
+</ul>
 </section>
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="caipi-bg" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Breuer FA, Blaimer M, Mueller MF, et al. Controlled aliasing in
-volumetric parallel imaging (2D CAIPIRINHA). <em>Magn Reson Med</em>
-2006;55(3):549-556. doi:10.1002/mrm.20787</p>
-</aside>
-<aside class="footnote brackets" id="tamir-bg" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
-<p>Tamir JI, Uecker M, Chen W, et al. T2 shuffling: sharp, multicontrast,
-volumetric fast spin-echo imaging. <em>Magn Reson Med</em> 2017;77:180-195.</p>
-</aside>
-</aside>
+</section>
 
 
                 </article>
@@ -813,7 +853,7 @@ volumetric fast spin-echo imaging. <em>Magn Reson Med</em> 2017;77:180-195.</p>
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Pulseq file</p>
+        <p class="prev-next-title">Pulseq representation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -835,16 +875,18 @@ volumetric fast spin-echo imaging. <em>Magn Reson Med</em> 2017;77:180-195.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#k-space-grid">K-space grid</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#support-and-order">Support and order</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#undersampling-and-aliasing">Undersampling and aliasing</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-sixteen-lines-at-twofold-acceleration">Worked example: sixteen lines at twofold acceleration</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-supports">Other supports</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#view-order-and-contrast">View order and contrast</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#golden-angle-radial-sampling">Golden-angle radial sampling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-spoiling">RF spoiling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cartesian-sampling-support">Cartesian sampling support</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#undersampling-and-aliasing">Undersampling and aliasing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#other-sampling-patterns">Other sampling patterns</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#view-order-and-image-contrast">View order and image contrast</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-ordering-the-same-ten-views">Example: ordering the same ten views</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#radial-orientations">Radial orientations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-spoiling-and-phase-cycling">RF spoiling and phase cycling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 

@@ -219,10 +219,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">Slice excitation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-analysis.html">Gradients and k-space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-modules.html">Sequence modules and functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../explanations/cpp-core.html">C++ core</a></li>
@@ -533,12 +533,13 @@ to download the full example code.</p>
 <span id="sphx-glr-generated-gallery-02-tours-11-sampling-and-view-order-py"></span><h1>Sampling, view order and non-Cartesian paths<a class="headerlink" href="#sampling-view-order-and-non-cartesian-paths" title="Link to this heading">#</a></h1>
 <a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/latest/_colab/02-tours/11_sampling_and_view_order.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
-<p>A 3D Cartesian scan acquires a set of views of the ky-kz plane and visits them
-in an order; a non-Cartesian scan acquires interleaves of a trajectory at a
-sequence of angles. pypulseqpp designs each of these from a few numbers. This
-Tour builds an accelerated ky-kz pattern, deals it into echo trains in three
-orders, compares how angle schemes cover the circle as spokes accumulate, and
-turns radial, spiral and rosette paths into gradients within the system limits.</p>
+<p>Three-dimensional Cartesian acquisition selects views in the ky-kz plane and
+specifies their order, whereas non-Cartesian acquisition selects trajectory
+interleaves and rotation angles. This Tour compares accelerated Cartesian
+sampling masks, echo-train traversal orders, radial rotation-angle schemes
+and the gradient waveforms for different non-Cartesian trajectories. The
+illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4
+µs gradient and block rasters, without RF/ADC dead times or RF ringdown.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Select the views of an accelerated ky-kz plane, with calibration, CAIPIRINHA shift, partial Fourier and elliptical crop.</p></li>
@@ -552,7 +553,19 @@ turns radial, spiral and rosette paths into gradients within the system limits.<
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><span class="n">pp</span><span class="o">.</span><span class="n">cap_system</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">max_grad</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">pp</span><span class="o">.</span><span class="n">Opts</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">max_grad</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">mT/m</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">max_slew</span><span class="o">=</span><span class="mf">200.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">slew_unit</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">T/m/s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">grad_raster_time</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">block_duration_raster</span><span class="o">=</span><span class="mf">4e-6</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">SHAPE</span></a> <span class="o">=</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>  <span class="c1"># lines, partitions</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">ACCELERATION</span></a> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="w">
@@ -560,12 +573,13 @@ turns radial, spiral and rosette paths into gradients within the system limits.<
 </span></pre></div></div>
 <section id="accelerated-ky-kz-plane">
 <h2>Accelerated ky-kz plane<a class="headerlink" href="#accelerated-ky-kz-plane" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a> returns the calibration
-views and the imaging views as <code class="docutils literal notranslate"><span class="pre">(line,</span> <span class="pre">partition)</span></code> pairs. With 2 x 2
-acceleration the imaging views form a rectangular lattice;
-<a class="reference internal" href="../../pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_caipi_shift()</span></code></a> gives the shift per line that moves
-the lattice’s aliases furthest apart. Partial Fourier and the elliptical
-crop then remove views outside the calibration region.</p>
+<p><a class="reference internal" href="../../pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_cartesian_plane_sampling()</span></code></a> returns calibration and
+imaging views as <code class="docutils literal notranslate"><span class="pre">(line,</span> <span class="pre">partition)</span></code> pairs. A 2 x 2 acceleration
+specifies a rectangular sampling lattice;
+<a class="reference internal" href="../../pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_caipi_shift()</span></code></a> selects the partition displacement
+between successive sampled lines to maximise the separation between
+aliases. Partial Fourier and elliptical cropping reduce the imaging views
+outside the calibration region.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">designs</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">2 x 2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">{</span><span class="p">}</span><span class="p">,</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">2 x 2, CAIPI</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">caipi_shift</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_caipi_shift.html#pypulseqpp.calc_caipi_shift" title="pypulseqpp.calc_caipi_shift"><span class="n">pp</span><span class="o">.</span><span class="n">calc_caipi_shift</span></a><span class="p">(</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">ACCELERATION</span></a><span class="p">)</span><span class="p">}</span><span class="p">,</span><span class="w">
@@ -593,12 +607,12 @@ crop then remove views outside the calibration region.</p>
       2 x 2, CAIPI: 576 calibration + 1904 imaging views, net acceleration 3.30
  + PF 6/8, ellipse: 576 calibration + 1161 imaging views, net acceleration 4.72
 
-(&lt;Figure size 858x330 with 3 Axes&gt;, &lt;matplotlib.image.AxesImage object at 0x741630214e90&gt;)
+(&lt;Figure size 858x330 with 3 Axes&gt;, &lt;matplotlib.image.AxesImage object at 0x7f4bb21ac140&gt;)
 </pre></div>
 </div>
-<p><a class="reference internal" href="../../pypulseqpp.count_cartesian_plane_sampling.html#pypulseqpp.count_cartesian_plane_sampling" title="pypulseqpp.count_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">count_cartesian_plane_sampling()</span></code></a> gives the same counts
-without listing the views, which is what a protocol uses to report scan
-time on every edit.</p>
+<p><a class="reference internal" href="../../pypulseqpp.count_cartesian_plane_sampling.html#pypulseqpp.count_cartesian_plane_sampling" title="pypulseqpp.count_cartesian_plane_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">count_cartesian_plane_sampling()</span></code></a> computes the sampling
+counts without constructing the list of views, which permits rapid
+estimation of sequence duration.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.count_cartesian_plane_sampling.html#pypulseqpp.count_cartesian_plane_sampling" title="pypulseqpp.count_cartesian_plane_sampling"><span class="n">pp</span><span class="o">.</span><span class="n">count_cartesian_plane_sampling</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">SHAPE</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">ACCELERATION</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">N_ACS</span></a><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>(576, 1904)
@@ -607,16 +621,13 @@ time on every edit.</p>
 </section>
 <section id="echo-train-order">
 <h2>Echo-train order<a class="headerlink" href="#echo-train-order" title="Link to this heading">#</a></h2>
-<p>An FSE or MPRAGE train acquires several views per shot, and the echo at
-which each view is acquired sets its contrast and its point-spread
-function. <a class="reference internal" href="../../pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_view_trains()</span></code></a> deals the views into trains
-of <code class="docutils literal notranslate"><span class="pre">train_length</span></code>; on a fully sampled 64 x 32 plane, each image below colours every view by its echo
-number. Linear order cuts the raster into bands along kz, one band per
-echo, so contrast varies along kz only. Centric and radial order both put
-the k-space centre on the first echo and later echoes further out; centric
-ranks the views by radius alone, radial walks each train outwards along its
-own angular sector, which keeps consecutive echoes of a train adjacent in
-k-space.</p>
+<p>Signal evolution within an FSE or MPRAGE train weights k-space according to
+acquisition order. <a class="reference internal" href="../../pypulseqpp.make_view_trains.html#pypulseqpp.make_view_trains" title="pypulseqpp.make_view_trains"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_view_trains()</span></code></a> groups the sampled
+views into trains of <code class="docutils literal notranslate"><span class="pre">train_length</span></code>. The plots use a fully sampled 64 x
+32 plane and colour-code echo index. The illustrated linear ordering
+generates bands along kz; centric and radial ordering assign central views
+to early echoes and peripheral views to later echoes. Centric ordering
+ranks by radius, whereas radial ordering follows angular sectors.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">TRAIN_LENGTH</span></a> <span class="o">=</span> <span class="mi">32</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">PLANE</span></a> <span class="o">=</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">views</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.make_cartesian_plane_sampling.html#pypulseqpp.make_cartesian_plane_sampling" title="pypulseqpp.make_cartesian_plane_sampling"><span class="n">pp</span><span class="o">.</span><span class="n">make_cartesian_plane_sampling</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">PLANE</span></a><span class="p">)</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w">
@@ -646,14 +657,14 @@ k-space.</p>
 </section>
 <section id="angle-schemes">
 <h2>Angle schemes<a class="headerlink" href="#angle-schemes" title="Link to this heading">#</a></h2>
-<p>A radial scan rotates one spoke by a sequence of angles over
-<span class="math notranslate nohighlight">\([0, \pi)\)</span>. Uniform angles cover the half circle evenly only once the
-last spoke is played. The golden angle, <span class="math notranslate nohighlight">\(\pi / \phi\)</span>, and the tiny
-golden angles, <span class="math notranslate nohighlight">\(\pi / (\phi + N - 1)\)</span>, cover it almost evenly after
-any number of spokes, which allows any consecutive window of spokes to be
-reconstructed as a frame. The largest gap between neighbouring angles,
-relative to the even gap <span class="math notranslate nohighlight">\(\pi / n\)</span>, measures how evenly <code class="docutils literal notranslate"><span class="pre">n</span></code> spokes
-cover the half circle.</p>
+<p>A full radial spoke is oriented over <span class="math notranslate nohighlight">\([0, \pi)\)</span>. Uniform angles
+divide the half circle equally for the prescribed number of spokes.
+Golden-angle increments <span class="math notranslate nohighlight">\(\pi/\phi\)</span> and tiny-golden-angle increments
+<span class="math notranslate nohighlight">\(\pi/(\phi+N-1)\)</span> provide nearly uniform coverage for many different
+numbers of consecutive spokes. Here <span class="math notranslate nohighlight">\(\phi\)</span> is the golden ratio and
+<span class="math notranslate nohighlight">\(N\)</span> is the tiny-golden-angle index. The ratio of the largest angular
+gap to the ideal gap <span class="math notranslate nohighlight">\(\pi/n\)</span> for <span class="math notranslate nohighlight">\(n\)</span> spokes quantifies coverage
+uniformity.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">N_SPOKES</span></a> <span class="o">=</span> <span class="mi">233</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -675,21 +686,23 @@ cover the half circle.</p>
 </span>    <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">name</span></a><span class="p">,</span> <span class="n">angles</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">schemes</span></a><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_11_sampling_and_view_order_003.png" srcset="../../../_images/sphx_glr_11_sampling_and_view_order_003.png" alt="11 sampling and view order" class = "sphx-glr-single-img"/><p>Uniform angles leave half the circle empty for most of the scan. The golden
-angle keeps the largest gap within about two even gaps at every count, and
-is most even at Fibonacci numbers of spokes, 233 included. The tiny golden angles
-trade a little of that uniformity for a smaller step between consecutive
-spokes, which reduces eddy-current artefacts in bSSFP.</p>
+<img src="../../../_images/sphx_glr_11_sampling_and_view_order_003.png" srcset="../../../_images/sphx_glr_11_sampling_and_view_order_003.png" alt="11 sampling and view order" class = "sphx-glr-single-img"/><p>Uniform increments are most uniform at the prescribed final spoke count.
+The golden angle gives comparatively uniform angular coverage across a
+range of counts, especially Fibonacci counts. Tiny golden angles use
+smaller angular increments, which reduce changes in gradient orientation
+between successive repetitions; this can reduce eddy-current effects in
+bSSFP.</p>
 </section>
 <section id="non-cartesian-gradient-design">
 <h2>Non-Cartesian gradient design<a class="headerlink" href="#non-cartesian-gradient-design" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../../pypulseqpp.calc_radial_trajectory.html#pypulseqpp.calc_radial_trajectory" title="pypulseqpp.calc_radial_trajectory"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_radial_trajectory()</span></code></a>,
 <a class="reference internal" href="../../pypulseqpp.calc_spiral_trajectory.html#pypulseqpp.calc_spiral_trajectory" title="pypulseqpp.calc_spiral_trajectory"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_spiral_trajectory()</span></code></a> and
-<a class="reference internal" href="../../pypulseqpp.calc_rosette_trajectory.html#pypulseqpp.calc_rosette_trajectory" title="pypulseqpp.calc_rosette_trajectory"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rosette_trajectory()</span></code></a> return one interleaf as a path
-in k-space, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> in 1/m, reaching <span class="math notranslate nohighlight">\(k_\max = N / (2\,
-\mathrm{FOV})\)</span>. <a class="reference internal" href="../../pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a> takes the path, time last,
-and solves the fastest traversal within the system’s gradient amplitude and
-slew rate; the readout duration is the result, not an input.</p>
+<a class="reference internal" href="../../pypulseqpp.calc_rosette_trajectory.html#pypulseqpp.calc_rosette_trajectory" title="pypulseqpp.calc_rosette_trajectory"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_rosette_trajectory()</span></code></a> generate paths in logical
+k-space (shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code>, units 1/m), with nominal radial extent
+<span class="math notranslate nohighlight">\(k_\max = N/(2\,\mathrm{FOV})\)</span> for matrix size <span class="math notranslate nohighlight">\(N\)</span> and FOV (m).
+<a class="reference internal" href="../../pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a> accepts the transposed path (time last)
+and solves the trajectory duration subject to gradient amplitude and
+slew-rate limits.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">MATRIX</span></a> <span class="o">=</span> <span class="mf">0.22</span><span class="p">,</span> <span class="mi">128</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">paths</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">radial spoke</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-function reference internal" href="../../pypulseqpp.calc_radial_trajectory.html#pypulseqpp.calc_radial_trajectory" title="pypulseqpp.calc_radial_trajectory"><span class="n">pp</span><span class="o">.</span><span class="n">calc_radial_trajectory</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">MATRIX</span></a><span class="p">)</span><span class="p">,</span><span class="w">
@@ -707,18 +720,18 @@ slew rate; the readout duration is the result, not an input.</p>
 </span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">abs</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">slew</span></a><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">system</span><span class="o">.</span><span class="n">gamma</span></a><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> T/m/s</span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_11_sampling_and_view_order_004.png" srcset="../../../_images/sphx_glr_11_sampling_and_view_order_004.png" alt="radial spoke, spiral, 16 interleaves, rosette" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>          radial spoke:  0.62 ms, peak  40.0 mT/m, peak slew 169.8 T/m/s
-spiral, 16 interleaves:  3.60 ms, peak  33.0 mT/m, peak slew 169.6 T/m/s
-               rosette:  3.82 ms, peak  30.4 mT/m, peak slew 169.8 T/m/s
+<img src="../../../_images/sphx_glr_11_sampling_and_view_order_004.png" srcset="../../../_images/sphx_glr_11_sampling_and_view_order_004.png" alt="radial spoke, spiral, 16 interleaves, rosette" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>          radial spoke:  0.53 ms, peak  50.0 mT/m, peak slew 199.8 T/m/s
+spiral, 16 interleaves:  3.29 ms, peak  35.8 mT/m, peak slew 199.8 T/m/s
+               rosette:  3.48 ms, peak  33.1 mT/m, peak slew 199.9 T/m/s
 </pre></div>
 </div>
-<p>The spoke is a single trapezoid at the amplitude limit. The spiral starts
-slew-limited near the centre, where its curvature is highest, and turns
-amplitude-limited further out. The rosette’s petals reverse direction at
-every pass through the centre, so it is slew-limited throughout. Each
-waveform becomes an event with <a class="reference internal" href="../../pypulseqpp.make_arbitrary_grad.html#pypulseqpp.make_arbitrary_grad" title="pypulseqpp.make_arbitrary_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_arbitrary_grad()</span></code></a>, one
-per channel, made once and rotated per interleaf as in lesson 5.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.581 seconds)</p>
+<p>The radial waveform traverses a straight path, whereas the spiral and
+rosette require changes in gradient direction. The tighter curvature of the
+paths requires greater slew rate at a given gradient magnitude.
+<a class="reference internal" href="../../pypulseqpp.make_arbitrary_grad.html#pypulseqpp.make_arbitrary_grad" title="pypulseqpp.make_arbitrary_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_arbitrary_grad()</span></code></a> converts each channel waveform into
+a gradient event; a rotation extension can then be applied to the encoding
+block for each interleaf.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.675 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-11-sampling-and-view-order-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/0d581f31fa79f5d2c3d6813cd024c884/11_sampling_and_view_order.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">11_sampling_and_view_order.ipynb</span></code></a></p>
