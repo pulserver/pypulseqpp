@@ -38,18 +38,19 @@ def se_radial2d(
 ) -> pp.Sequence:
     """Multi-slice 2D radial spin echo: one full spoke per excitation.
 
-    A slice-selective SLR 90, one slice-selective SLR 180 between crushers half
-    a TE later, and one spoke through the centre of k-space at the echo, turned
-    per shot by a rotation extension. The spokes are chosen as
-    :mod:`gre_radial2D_sequence` chooses them, and the slices dealt into
-    packets as :mod:`gre2D_sequence` deals them. Every acquisition carries its
-    spoke as ``LIN`` and its slice as ``SLC``.
+    A slice-selective 90-degree SLR pulse is followed at TE/2 by a
+    slice-selective 180-degree SLR refocusing pulse between crushers. The radial
+    trajectory passes through the k-space centre at the spin echo; each shot is
+    rotated using a block rotation extension. Spoke selection follows
+    :mod:`gre_radial2D_sequence`; slice packet allocation follows
+    :mod:`gre2D_sequence`. Spoke and slice indices are labelled ``LIN`` and
+    ``SLC``, respectively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128
@@ -90,7 +91,7 @@ def se_radial2d(
     -----
     ``te``: ``None`` is as short as possible.
 
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
     (:func:`~pypulseqpp.sequences.steady_state_dummies`).

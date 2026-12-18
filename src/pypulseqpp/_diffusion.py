@@ -77,14 +77,16 @@ def read_diffusion_table(
 ) -> tuple[np.ndarray, np.ndarray]:
     r"""Read a diffusion table: one b-value and one direction per volume.
 
-    Three layouts are read, told apart by the file:
+    The input format is detected from the file or path:
 
     - ``x y z b`` per row (MRtrix's layout), b in s/mm².
-    - An FSL pair, given as the ``.bvec`` path with the ``.bval`` beside it.
-    - A block direction table: one or more blocks, each a line holding a count
-      N followed by N rows ``x y z``. ``directions`` picks the block of that
-      count, and a row's b-value is ``b_value * (x² + y² + z²)``, so that
-      shorter vectors make lower shells and a zero row a b = 0 volume.
+    - An FSL pair, specified by the ``.bvec`` path with the corresponding
+      ``.bval`` file in the same directory.
+    - A block direction table: one or more blocks with a header specifying
+      the row count N, followed by N direction vectors ``x y z``.
+      ``directions`` selects the block by row count. The b-value of a vector
+      is ``b_value * (x² + y² + z²)``; vectors with smaller norms define lower
+      b-value shells and a zero vector defines a b = 0 volume.
 
     ``#`` starts a comment, and values are separated by any whitespace.
 
@@ -93,8 +95,8 @@ def read_diffusion_table(
     path
         The table file.
     b_value : float, default=None
-        Largest b-value (s/mm²), which a block direction table's unit vectors
-        reach. Required for that layout and ignored otherwise.
+        b-value (s/mm²) associated with a unit direction vector. Required for
+        block direction tables and ignored for other formats.
     directions : int, default=None
         Count of the block to read from a block direction table; may be
         omitted when the file holds one block.
@@ -115,8 +117,8 @@ def read_diffusion_table(
 
     Notes
     -----
-    ``g``: those channels turn with the prescription, so the directions are in its
-    logical frame.
+    Gradient directions are represented in the logical encoding frame,
+    before prescription rotation to the physical scanner axes.
 
     Examples
     --------
@@ -209,16 +211,16 @@ def uniform_directions(count: int) -> np.ndarray:
 
 
 def record_diffusion_table(seq, b: np.ndarray, g: np.ndarray) -> None:
-    """Record a diffusion table in a sequence's definitions, value by value.
+    """Store diffusion table values directly in the sequence definitions.
 
-    ``DiffusionBValues`` holds the b-values and ``DiffusionVectors`` the
-    directions, x, y and z of each volume in turn, so that
-    :func:`get_diffusion_table` reads the table from the file alone.
+    ``DiffusionBValues`` stores the b-values and ``DiffusionVectors`` the
+    directions (x, y and z in volume order). This allows
+    :func:`get_diffusion_table` to recover the table without an external file.
 
     Parameters
     ----------
     seq : Sequence
-        The sequence that plays the table, one volume per row.
+        Sequence acquiring the volumes specified by the table.
     b : numpy.ndarray
         ``(volumes,)``, s/mm².
     g : numpy.ndarray
@@ -244,16 +246,17 @@ def set_diffusion_table(
     b_value: float | None = None,
     directions: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    r"""Read a diffusion table and record where it is in a sequence's definitions.
+    r"""Read a diffusion table and store its external reference in the sequence definitions.
 
-    The table is not copied: ``DiffusionTable`` records the path,
-    ``DiffusionBValue`` and ``DiffusionDirections`` the arguments given, so
-    that :func:`get_diffusion_table` reads the same table back from the file.
+    Only the reference is stored, not the table values. ``DiffusionTable``
+    records the file path, and ``DiffusionBValue`` and ``DiffusionDirections``
+    record the supplied arguments. :func:`get_diffusion_table` subsequently
+    reads the referenced file.
 
     Parameters
     ----------
     seq : Sequence
-        The sequence that plays the table, one volume per row.
+        Sequence acquiring the volumes specified by the table.
     path, b_value, directions
         As for :func:`read_diffusion_table`.
 
@@ -283,11 +286,10 @@ def set_diffusion_table(
 
 
 def get_diffusion_table(seq) -> tuple[np.ndarray, np.ndarray] | None:
-    """Read the diffusion table a sequence's definitions record.
+    """Retrieve the diffusion table specified by the sequence definitions.
 
-    A table recorded value by value with :func:`record_diffusion_table` is
-    read from the definitions; one recorded by path with
-    :func:`set_diffusion_table` is read from its file.
+    Read directly stored values if :func:`record_diffusion_table` was used,
+    or the referenced file if defined by :func:`set_diffusion_table`.
 
     Parameters
     ----------

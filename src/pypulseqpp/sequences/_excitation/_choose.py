@@ -1,4 +1,4 @@
-"""Choosing between the excitations a volumetric sequence is prescribed with."""
+"""Excitation-module selection for volumetric acquisitions."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from .spectral import SpspExcitation
 
 
 class Excitation(str, Enum):
-    """The excitations :func:`make_excitation` builds.
+    """Excitation types supported by :func:`make_excitation`.
 
     Listed in the order a prescription usually offers them. Members compare equal to their string values.
 

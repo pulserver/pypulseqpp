@@ -1,6 +1,6 @@
 # RF pulse design
 
-RF events, from the basic factories to designed pulses, and their analysis.
+RF pulse factories, RF pulse design, analysis and simulation.
 Flip angles are in rad, RF amplitudes and frequency offsets in Hz, phase
 offsets in rad and durations in s. With `return_gz`, a slice-selective design
 also returns its slice-selection and rephasing gradients;
@@ -51,8 +51,8 @@ Hz.
 
 ## Parallel transmit
 
-A dynamic pTx pulse is one RF event holding each transmit channel's waveform
-in turn over a shared time base.
+Dynamic pTx pulse representation: one RF event stores the concatenated RF
+waveforms of all transmit channels, which share a time base.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |

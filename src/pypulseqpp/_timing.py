@@ -43,16 +43,17 @@ def calc_adc_timing(
     adc_raster_time: float,
     min_readout_duration: float = 0.0,
 ) -> AdcTiming:
-    """Choose an ADC dwell whose acquisition duration is a multiple of the gradient raster.
+    """Select an ADC-raster dwell time to align the acquisition duration with the gradient raster.
 
-    Search upward from the nearest ADC-raster dwell that meets the duration
-    floor, and return the first whose acquisition duration is a whole number
-    of gradient raster periods. The receiver bandwidth achieved is
-    ``1 / dwell``.
+    The search starts at the requested dwell rounded to the nearest ADC
+    raster (ties to even), increased if necessary to meet the minimum
+    duration. Increasing the dwell by one ADC raster per step, it selects
+    the first for which the acquisition duration is an integer multiple
+    of the gradient raster. The resulting receiver bandwidth is ``1 / dwell``.
 
-    If the bounded search finds no common-raster solution, the returned
-    duration may be off the gradient raster; check it before constructing
-    events.
+    If no common-raster solution is found within the bounded search, the
+    initial dwell is returned instead. Its acquisition duration may not
+    be an integer multiple of the gradient raster.
 
     Parameters
     ----------
@@ -73,7 +74,7 @@ def calc_adc_timing(
     Returns
     -------
     dwell : float
-        Feasible dwell time (s), a multiple of ``adc_raster_time``.
+        Selected dwell time (s), a multiple of ``adc_raster_time``.
     duration : float
         ``num_samples * dwell`` (s).
 

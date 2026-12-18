@@ -30,12 +30,12 @@ _TURNS = {
 class SpiralNavigator(SequenceModule):
     """Three orthogonal thick-slab spiral navigators.
 
-    One excitation and readout are played under axial, sagittal and coronal
-    rotations. The first block sets the ``NAV`` label to 1, so every block of
-    the navigator, its first excitation included, is played under it, and the
-    delay that paces the last plane, or a final block where ``navigator_tr``
-    is None, sets it to 0. The navigator excitations perturb the
-    longitudinal magnetisation of the host sequence.
+    One excitation and readout are used for each of the axial, sagittal and coronal
+    orientations. The ``NAV`` label is set to 1 in the first block, including the first
+    excitation, and remains set throughout all three planes. It is reset to 0 in the
+    final plane's pacing delay or, when ``navigator_tr`` is None, in a separate final
+    block. Navigator excitations perturb the longitudinal magnetisation of the host
+    sequence.
 
     Parameters
     ----------
@@ -184,10 +184,10 @@ class SpiralNavigator(SequenceModule):
     def train(self, count: int, rest: float = 0.0) -> list[tuple]:
         """Return the blocks of ``count`` navigators played back to back, then ``rest`` s of silence.
 
-        The silence lengthens the delay that clears ``NAV`` after the last
-        navigator, so the navigators end on one pure delay rather than on two
-        in a row, which a playout that cuts its segments where ``NAV`` changes
-        waits through as one.
+        The quiet interval extends the delay that clears ``NAV`` after the final
+        navigator. This produces a single delay block instead of two consecutive delays,
+        so an interpreter that segments sequences at changes in ``NAV`` executes the
+        interval as one delay.
 
         Parameters
         ----------

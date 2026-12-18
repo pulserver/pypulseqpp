@@ -1,1 +1,1 @@
-Standalone applications and specialised workflows that build on the Course: the FID and the spin echo, slice-selective excitation, echo planar, multi-echo and spiral readouts, and custom readout and excitation modules.
+Standalone examples of pulse design, Cartesian and non-Cartesian readouts, view ordering, refocusing schedules, RF preparation, and gradient and acoustic analysis. Each Tour lists the Course prerequisites.

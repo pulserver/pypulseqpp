@@ -72,24 +72,25 @@ def gre_multiecho3d(
 ) -> pp.Sequence:
     """RF-spoiled multi-echo 3D Cartesian gradient echo.
 
-    One line per repetition, read at ``n_echoes`` echo times: monopolar, with a
-    flyback rewinder after every echo but the last, or bipolar, with even
-    echoes read backwards. Each acquisition carries its echo index as ``ECO``,
-    and every echo but the first ``NOPRESCAN``: the receive-gain prescan
-    calibrates on the first, the strongest.
-    Lines are phase-encoded along y and z over a CAIPIRINHA lattice that always
-    holds the centre of k-space, or a Poisson-disc draw, optionally cropped to
-    an ellipse. Under
-    undersampling the fully sampled calibration region, a rectangle or an
-    ellipse, leads, marked ``IMA``; under wave-CAIPI it is first acquired
-    wave-free and marked ``REF``. Lines are played in order, each line's
-    partitions one after another.
+    Each repetition acquires one line at ``n_echoes`` echo times. Monopolar
+    readouts use a flyback rewinder between echoes; bipolar readouts reverse the
+    polarity of every even-numbered echo. The label ``ECO`` identifies each
+    echo. All echoes except the first are marked ``NOPRESCAN``, so receive-gain
+    calibration uses only the first echo, expected to have the strongest signal.
+
+    Lines are phase-encoded along y and z using a CAIPIRINHA lattice containing
+    the centre of k-space or a Poisson-disc sampling pattern, optionally
+    restricted to an elliptical support. For undersampled acquisitions, the
+    fully sampled rectangular or elliptical calibration region is acquired first
+    and marked ``IMA``. In wave-CAIPI acquisitions, calibration is acquired
+    without wave encoding and marked ``REF``. For each line, its selected
+    partitions are acquired consecutively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x : float, default=0.22
         Field of view along the readout (m).
     fov_y : float, default=0.22

@@ -257,17 +257,17 @@ def _bridge_system(system, gradients, prewinders, rewinders):
 class NonCartesianGradient:
     """Base interleaf of a non-Cartesian trajectory, independent of its acquisition schedule.
 
-    A prewinder moves k-space from k = 0, at zero gradient amplitude, to the
-    start of the readout; a rewinder returns it from the end of the readout to
-    k = 0 at zero amplitude. Both play in blocks of their own, so ``duration``
-    is the longest prewinder plus ``read_duration`` plus the longest rewinder
-    (s). The subclasses design an interleaf; this class wraps events designed
-    elsewhere.
+    Prewinding gradients connect the k-space origin at zero gradient amplitude to the
+    start of the readout. Rewinding gradients return the trajectory to k = 0 at zero
+    gradient amplitude. The prewinder and rewinder occupy separate blocks, so
+    ``duration`` is the sum of the maximum prewinder duration, ``read_duration`` and
+    maximum rewinder duration (s). This base class wraps predesigned events; subclasses
+    design the interleaf.
 
     Parameters
     ----------
     system : pypulseqpp.Opts
-        System limits the events were designed under.
+        System limits used to design the events.
     gradients : sequence of GradEvent
         The readout waveform, one event per channel it drives.
     adc : AdcEvent
@@ -440,11 +440,11 @@ class NonCartesianGradient:
     def rotated(self, angle: float) -> NonCartesianGradient:
         """Return this interleaf rotated in its own plane, with unchanged timing.
 
-        The readout waveforms and trajectory turn from the first channel
-        towards the second. Prewinders stay right-aligned and rewinders
-        left-aligned, each set resampled on the union of its vertex times.
-        The ADC object is shared with the source. Subclass attributes are
-        copied, and ``design_trajectory`` turns with the path.
+        The rotation is applied to the readout gradients and k-space trajectory from the
+        first channel towards the second. Prewinders remain right-aligned and rewinders
+        left-aligned; each set is resampled at the union of the original gradient vertex
+        times. The ADC event is shared with the source. Subclass attributes are copied
+        and ``design_trajectory`` is rotated as well.
 
         Parameters
         ----------
@@ -560,16 +560,14 @@ def _rotated_bridge_pair(events, axes, turn, system, *, anchor):
 class Arbitrary(NonCartesianGradient):
     """Base interleaf from a caller-supplied 2D or 3D k-space path.
 
-    A path not starting at k = 0 gets prewinders, and one not ending there
-    gets rewinders. The dwell is ``1 / readout_bandwidth_hz`` floored to the ADC
-    raster, or one raster step where that is longer, and the gradient
-    amplitude is capped at the k-space speed that keeps adjacent samples
-    within ``1 / (oversampling * fov)`` at that dwell, the field of view being
-    ``matrix / (2 kmax)``; the cap slows only the stretches that would exceed
-    it. The readout lasts at least ``round(matrix * oversampling)`` dwells. Where
-    those samples, spread over the readout, would stay within the step, they
-    are what the ADC takes; a longer path, such as a spiral, is sampled at
-    the capped dwell over its whole length instead.
+    Prewinders and rewinders are added for nonzero initial and final k-space
+    coordinates, respectively. The target dwell is ``1 / readout_bandwidth_hz``
+    rounded down to the ADC raster, with a minimum of one raster period.
+    The gradient solver limits k-space speed to keep adjacent ADC samples
+    within ``1 / (oversampling * fov)``, where ``fov = matrix / (2 kmax)``.
+    The readout is stretched if necessary to accommodate the nominal count
+    of ``round(matrix * oversampling)`` samples. Longer trajectories require
+    more samples to cover their length at the target spacing.
 
     Parameters
     ----------
@@ -579,8 +577,8 @@ class Arbitrary(NonCartesianGradient):
         K-space path ``(n, 2)`` or ``(n, 3)`` (1/m), with ``n >= 4``. Its
         samples set the geometry; the solver sets the timing.
     matrix : int
-        Matrix size. The ADC takes at least ``round(matrix * oversampling)``
-        samples, rounded down to a multiple of ``system.adc_samples_divisor``.
+        Matrix size sets the FOV and nominal sample count. The ADC count is
+        rounded down to a multiple of ``system.adc_samples_divisor``.
     readout_bandwidth_hz : float, default=250000.0
         Requested ADC sampling rate ``1 / dwell`` (Hz).
     oversampling : float, default=1.0
@@ -832,13 +830,12 @@ class Spiral(NonCartesianGradient):
     ``"in_out"`` arm is designed for twice the interleaf counts, so one arm
     samples like two outward ones.
 
-    The dwell is ``1 / readout_bandwidth_hz`` floored to the ADC raster, or one
-    raster step where that is longer. Adjacent samples stay within
-    ``1 / (oversampling * fov)`` of each other at that dwell: the arm is designed
-    with its gradient amplitude capped at ``1 / (dwell * oversampling * fov)``
-    (Hz/m), which slows only the stretches the time-optimal arm would play
-    faster, rather than raising the bandwidth. The ADC fills the arm with
-    whole samples.
+    The nominal dwell is ``1 / readout_bandwidth_hz`` rounded down to the ADC
+    raster, with a minimum of one raster period. The gradient solver caps
+    k-space speed at ``1 / (dwell * oversampling * fov)`` (Hz/m) to maintain the
+    target spacing of ``1 / (oversampling * fov)`` between ADC samples.
+    The sample count is calculated from the complete dwell intervals within
+    the acquisition window and the ADC sample divisor.
 
     Parameters
     ----------
@@ -1076,12 +1073,11 @@ class Spiral(NonCartesianGradient):
 class Rosette(NonCartesianGradient):
     """Multi-petal rosette base interleaf, starting and ending at k = 0.
 
-    The readout needs neither a prewinder nor a rewinder. ``trajectory`` is
-    the k-space at the ADC
-    samples and ``design_trajectory`` the polyline the gradient was solved
-    from; ``echo_spacing_s`` is the realised mean petal duration and
-    ``requested_echo_spacing_s`` the request. The ADC takes the same number
-    of samples in every petal, the total rounded down to
+    No prewinder or rewinder is required. ``trajectory`` contains the k-space locations
+    at the ADC sample times; ``design_trajectory`` is the polyline used for gradient
+    design. The achieved mean petal duration is ``echo_spacing_s``; the requested
+    duration is ``requested_echo_spacing_s``. Each petal contains the same number of ADC
+    samples, with the total rounded down to a multiple of
     ``system.adc_samples_divisor``.
 
     Parameters

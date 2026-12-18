@@ -10,10 +10,10 @@ from typing import Any
 def block_to_events(*args: Any) -> tuple:
     """Return the events of a block, or of a list of events, as a tuple.
 
-    A block is a namespace with an ``rf`` field; its events are its non-None
-    fields in storage order, a field holding a list, such as a label chain,
-    contributing each element. A list of events is returned as a tuple of the
-    same events.
+    A block is identified by its ``rf`` field. Its non-None fields are
+    returned in storage order, with list-valued fields (e.g. label chains)
+    expanded into their individual elements. A supplied list of events is
+    converted to a tuple without changing its elements.
 
     Parameters
     ----------

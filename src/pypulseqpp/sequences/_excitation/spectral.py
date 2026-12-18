@@ -132,11 +132,11 @@ class FrequencySelectiveExcitation(RfModule):
 class SpspExcitation(RfModule):
     """Spectral-spatial excitation of SLR subpulses on an alternating gradient.
 
-    The spectral bandwidth and time-bandwidth product set the total duration,
-    and the subpulse count sets the spacing of the spectral repetitions. Under
-    alternating gradient lobes a slice offset is a phase that follows the
-    gradient's area, not a frequency offset: move the slice with
-    :meth:`shift`.
+    The spectral bandwidth and time-bandwidth product determine the total pulse
+    duration. The number of subpulses determines the spacing of replicated spectral
+    bands. Slice displacement on alternating selection-gradient lobes requires phase
+    modulation proportional to the gradient moment rather than a constant frequency
+    offset; use :meth:`shift`.
 
     Parameters
     ----------
@@ -313,7 +313,7 @@ class SpspExcitation(RfModule):
         self.stopband_edge = stopband_edge(spatial_time_bw_product)
 
     def shift(self, position: float, phase: float = 0.0):
-        """Move the selected slice to ``position`` (m) and return the pulse.
+        """Shift the selected slice to ``position`` (m) by RF phase modulation and return the pulse.
 
         The designed waveform is modulated by ``2π position (K(t) - K(t_c))``,
         with ``K`` the selection gradient's area since the pulse began and

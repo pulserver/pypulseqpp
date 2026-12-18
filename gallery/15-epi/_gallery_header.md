@@ -1,1 +1,1 @@
-One excitation followed by a train of readout lobes of alternating polarity.
+Two- and three-dimensional echo-planar imaging with alternating readout gradient polarity and phase-encoding blips.

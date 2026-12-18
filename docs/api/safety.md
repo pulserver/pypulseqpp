@@ -14,11 +14,12 @@ one computes and the criterion it applies.
 
 ## Gradient limits
 
-Gradient-derived: the checks evaluate the three gradient axes after each
-block's rotation, against the limits of `system` or of the sequence's own
-{class}`pypulseqpp.Opts`. They take no prescription rotation, so these are the
-physical axes only once {class}`~pypulseqpp.TransformFOV` has composed one into
-the rotation extensions. Only the largest per-axis peak is compared with the
+These checks compare gradient waveforms after applying each block's rotation
+with limits from `system` or the sequence's own {class}`pypulseqpp.Opts`.
+They do not apply a separate prescription rotation. The results are therefore
+in the logical frame, or in the physical frame if
+{class}`~pypulseqpp.TransformFOV` has already composed the prescription
+rotation into the block rotation extensions. Only the largest per-axis peak is compared with the
 limit; the simultaneous vector magnitude is reported but not compared.
 
 | Object | Input | Returns | Purpose |
@@ -29,23 +30,23 @@ limit; the simultaneous vector magnitude is reported but not compared.
 
 ## Mechanical resonance
 
-Gradient-derived: the check evaluates the physical gradient axes after the block
-rotations and the `rotation` argument, sampled on the sequence's gradient
-raster. The forbidden bands are an argument; only `gamma` is read from
+This check uses gradient waveforms sampled on the sequence's gradient
+raster, in the physical frame obtained by applying each block rotation and
+then the `rotation` argument. The forbidden bands are an argument; only `gamma` is read from
 `system`.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.safety.check_mech_resonance` | Sequence, forbidden bands, window width (s), `tolerance_limits`, `reread`, `rotation` | `(is_ok, report)`; amplitudes in mT/m | Windowed gradient spectrum against forbidden bands; exceeding windows read again for leakage. |
+| {obj}`~pypulseqpp.safety.check_mech_resonance` | Sequence, forbidden bands, window width (s), `tolerance_limits`, `reread`, `rotation` | `(is_ok, report)`; amplitudes in mT/m | Compare windowed gradient spectra with forbidden-band limits; optionally reassess threshold exceedances with longer windows to identify leakage. |
 | {obj}`~pypulseqpp.safety.mech_resonance_spectrum` | Sequence, window index, window width (s), `rotation` | `frequency` (Hz) and `(3, bins)` `amplitude` (mT/m) | Gradient amplitude spectrum of one window. |
 | {obj}`~pypulseqpp.safety.read_forbidden_bands` | Siemens `.asc` path | List of `ForbiddenBand` | Forbidden bands from a hardware description. |
 | {obj}`~pypulseqpp.safety.ForbiddenBand` | Axis, `f_min`, `f_max` (Hz), tolerance (mT/m) | Band record | Forbidden band on one or every physical axis. |
 
 ## Nerve stimulation
 
-Gradient-derived: the check evaluates the slew of each physical gradient axis
-after the block rotations and the `rotation` argument, sampled on the
-sequence's gradient raster. The nerve model is an argument; only `gamma` is
+This check uses the slew rate on each physical gradient axis after applying
+each block rotation and then the `rotation` argument, on the sequence's
+gradient raster. The nerve model is an argument; only `gamma` is
 read from `system`.
 
 | Object | Input | Returns | Purpose |
@@ -56,22 +57,22 @@ read from `system`.
 
 ## Train design
 
-A module that plays a periodic gradient train reads the scanner's nerve model
-and forbidden bands from `Opts` (`pns_model`, `pns_limit`, `forbidden_bands`) and chooses the train's period and
-ramp slew rate to keep within them. The whole-sequence checks above remain the
-verdict on the sequence the modules make.
+Periodic gradient train design uses the nerve model, PNS limit and
+forbidden bands specified by `Opts` (`pns_model`, `pns_limit`,
+`forbidden_bands`) to adjust the train period and ramp slew rate. The module
+calculations do not replace the corresponding whole-sequence checks.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.safety.allowed_frequency` | Fundamental (Hz), bands, harmonics, amplitude (mT/m), margin (Hz) | Frequency (Hz) | Highest fundamental at or below the one given whose harmonics clear every band. |
-| {obj}`~pypulseqpp.safety.pns_limited_slew` | Train builder, `Opts` | Slew rate (Hz/m/s) | Highest slew rate at which a train's nerve response stays under target. |
+| {obj}`~pypulseqpp.safety.allowed_frequency` | Fundamental (Hz), bands, harmonics, amplitude (mT/m), margin (Hz) | Frequency (Hz) | Highest fundamental frequency at or below the requested value, accounting for forbidden bands, harmonic amplitudes and band tolerances. |
+| {obj}`~pypulseqpp.safety.pns_limited_slew` | Train builder, `Opts` | Slew rate (Hz/m/s) | Estimate a slew-rate limit for a periodic train at a target nerve response. The lower search bound may still exceed the target. |
 
 ## Acoustic noise
 
-Gradient-derived: the check evaluates the physical gradient axes after the block
-rotations and the `rotation` argument, over the repetition of
-{meth}`~pypulseqpp.Sequence.repetition` that carries the most gradient energy,
-as a periodic waveform. The transfer function is an argument; only `gamma` is
+This check models the gradient waveforms of the repetition identified by
+{meth}`~pypulseqpp.Sequence.repetition` with the greatest gradient energy as
+periodic waveforms. The waveforms are evaluated in the physical frame by
+applying each block rotation and then the `rotation` argument. The transfer function is an argument; only `gamma` is
 read from `system`. Levels are referred to 20 µPa; the default limits are the
 140 dB peak and 99 dB(A) average of IEC 60601-2-33.
 
@@ -84,9 +85,9 @@ read from `system`. Levels are referred to 20 µPa; the default limits are the
 
 ## SAR
 
-RF-derived: the check evaluates the RF waveforms and RF shims, and reads no
-gradient, rotation or `system`. It takes the VOPs as a {class}`VopModel`, the
-channel drive calibration `drive_per_hz`, and `local_limit` and
+This check uses RF waveforms and RF shims, independent of the gradients,
+rotations and `system`. Its inputs include a VOP model ({class}`VopModel`),
+the channel drive calibration `drive_per_hz`, and `local_limit` and
 `global_limit` in W/kg.
 
 | Object | Input | Returns | Purpose |

@@ -95,11 +95,11 @@ def _readout_trains(seq, first: int, last: int):
 
 
 def sampling_order(seq, first: int, last: int) -> tuple[np.ndarray, np.ndarray]:
-    """Shot and echo index of each ADC sample.
+    """Return the shot and echo indices of each ADC sample.
 
-    The echo is the ``ECO`` label where the sequence sets one, and otherwise
-    the readout's rank after the excitation that opened its train. A shot
-    begins wherever the echo returns to zero.
+    Echo indices are given by the ``ECO`` label when present; otherwise, they are
+    readout indices within the train following excitation. Each reset of the echo index
+    to zero begins a new shot.
 
     Parameters
     ----------
@@ -159,7 +159,7 @@ def plot_kspace(
         Two of ``x``, ``y``, ``z`` and ``f`` (for example ``"xy"``) to project onto,
         where ``f`` is the transmit frequency offset (Hz) of each sample's slice.
     show_trajectory : bool, default=True
-        Also draw the trajectory between samples.
+        Also draw the k-space trajectory between ADC samples.
     color_by : {"echo", "shot", "order"}, default=None
         Colour samples by echo index within the shot, by shot index, or by both in two
         panels (``"order"``).
@@ -169,7 +169,7 @@ def plot_kspace(
     Returns
     -------
     matplotlib.figure.Figure
-        The figure the sampling locations were drawn on.
+        Figure containing the k-space sampling locations.
 
     Raises
     ------
@@ -180,7 +180,8 @@ def plot_kspace(
 
     Notes
     -----
-    Coordinates are k-space in 1/m, after each block's rotation.
+    K-space coordinates are in 1/m along the logical axes, after applying each block's
+    rotation.
 
     ``time_range``: a time range is two times (s), a block range the first and last
     block and a repetition range the first and last repetition, both 1-based and
@@ -189,8 +190,7 @@ def plot_kspace(
     ``plane``: when ``None``, a trajectory confined to a plane is drawn in it and any
     other in 3D.
 
-    ``show_trajectory``: the axis limits are set from the sampling locations either way,
-    so a prewinder or spoiler is clipped rather than setting the scale.
+    ``show_trajectory``: axis limits are determined by ADC sampling locations, irrespective of whether the trajectory is shown. Prewinder or spoiler trajectories outside that extent are clipped.
 
     ``color_by``: a panel whose index never varies is dropped.
 

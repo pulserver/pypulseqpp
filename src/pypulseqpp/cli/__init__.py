@@ -53,11 +53,10 @@ def run(
 ) -> int:
     """Run a sequence function, or a sequence script's ``main``, from the command line.
 
-    Every keyword parameter of ``main`` annotated with a scalar becomes an
-    option, described by what ``main``'s own docstring says about it. Five
-    names are answered here instead: ``plot``, ``test_report``, ``write_seq``
-    and ``seq_filename``, which are the calling convention rather than the
-    prescription, and ``system``, which is built from the limit options.
+    Scalar-annotated parameters of ``main`` become command-line options, with help text
+    derived from its docstring. The parameters ``plot``, ``test_report``, ``write_seq``
+    and ``seq_filename`` are reserved for invocation and output rather than the scan
+    protocol. The ``system`` parameter is constructed from the system-limit options.
 
     Parameters
     ----------
@@ -67,10 +66,10 @@ def run(
         The arguments, without the program name. ``sys.argv[1:]`` when
         omitted.
     description : str, default=None
-        What ``--help`` says the script does. The first line of ``main``'s
-        docstring when omitted.
+        Program description shown by ``--help``; defaults to the first line of the
+        docstring of ``main``.
     default_output : str, default='sequence.seq'
-        Where to write when ``--output`` is not given.
+        Output path when ``--output`` is omitted.
 
     Returns
     -------

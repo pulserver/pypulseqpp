@@ -50,18 +50,18 @@ def gre_spiral2d(
 ) -> pp.Sequence:
     """RF-spoiled, multi-slice 2D spiral gradient echo: one interleaf per repetition.
 
-    One solved outward interleaf is turned per shot by a rotation extension.
-    ``n_shots`` interleaves, spread evenly over a full turn, sample the centre
-    of k-space at Nyquist; every ``ry``-th of them is played, in order. Slices
-    are dealt into packets, and ordered within one, as :mod:`gre2D_sequence`
-    deals them. Every acquisition carries its interleaf as ``LIN`` and its
-    slice as ``SLC``.
+    Each shot uses the same outward spiral interleaf, rotated by its block
+    rotation extension. At the centre of k-space, ``n_shots`` interleaves
+    uniformly spaced over 360 degrees provide Nyquist sampling; every ``ry``-th
+    interleaf is acquired in order. Slice packet allocation and ordering follow
+    :mod:`gre2D_sequence`. Interleaf and slice indices are labelled ``LIN`` and
+    ``SLC``, respectively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov : float, default=0.22
         Isotropic in-plane field of view (m).
     n : int, default=128
@@ -110,7 +110,7 @@ def gre_spiral2d(
 
     Notes
     -----
-    ``tr``: ``None`` is as short as possible, and puts every slice in one packet.
+    ``tr``: ``None`` selects the minimum TR with all slices in one packet.
 
     ``n_dummy``: ``None`` plays as many as bring the steady state within 1 %
     (:func:`~pypulseqpp.sequences.steady_state_dummies`).

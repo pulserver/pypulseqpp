@@ -1,7 +1,7 @@
 # Gradient design
 
-Gradient events on one gradient channel axis, the operations on them, and the
-audio of the gradient waveforms a sequence plays.
+Factories for gradient events, gradient-event operations and gradient
+waveform sonification.
 Amplitudes are in Hz/m, slew rates in Hz/m/s, gradient areas in 1/m and times
 in s, except where a docstring states otherwise;
 {doc}`../explanations/pulseq-file` describes the trapezoid and
@@ -21,7 +21,7 @@ arbitrary gradient events.
 | {obj}`~pypulseqpp.make_extended_trapezoid_area` | Area, channel, endpoint amplitudes | Extended trapezoid; vertex times and amplitudes | Shortest extended trapezoid for an area. |
 | {obj}`~pypulseqpp.make_hexagon_gradient_area` | Channel, endpoint amplitudes, area | Gradient event; corner times and amplitudes | Minimum-duration gradient for an area. |
 | {obj}`~pypulseqpp.make_phase_blip` | Channel, FOV (m), steps, duration | Trapezoid of area `steps / fov` | Echo-train phase-encode blip. |
-| {obj}`~pypulseqpp.make_phase_encoding` | Channel, resolution (m), duration | Trapezoid of area `1 / (2 * resolution)` | Largest phase encode, scaled per view. |
+| {obj}`~pypulseqpp.make_phase_encoding` | Channel, resolution (m), duration | Trapezoid of area `1 / (2 * resolution)` | Maximum phase-encoding moment, scaled per view. |
 | {obj}`~pypulseqpp.make_trapezoid` | Channel; area, flat area or amplitude; timing | Trapezoid event | Trapezoidal gradient. |
 | {obj}`~pypulseqpp.make_wave_gradients` | Flat time, cycles, amplitude (T/m), channels | Sine and cosine arbitrary gradients; optional amplitude (T/m) | Wave-CAIPI wave-encoding gradients. |
 
@@ -33,7 +33,7 @@ Each docstring states how the operation changes the event's timing.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.add_gradients` | Gradient events on one axis | Gradient event | Superposition. |
 | {obj}`~pypulseqpp.calc_ramp` | Two k-space point pairs `(3, 2)` (1/m), limits | Connecting k-space points; success flag | Minimum-time 3D k-space connection. |
-| {obj}`~pypulseqpp.concatenate_gradients` | Gradient events on one channel, in play order | One gradient event | Concatenation. |
+| {obj}`~pypulseqpp.concatenate_gradients` | Gradient events on one channel, in temporal order | One gradient event | Concatenation. |
 | {obj}`~pypulseqpp.points_to_waveform` | Amplitude and time points, gradient raster | Waveform on the gradient raster | Interpolation onto the raster. |
 | {obj}`~pypulseqpp.rotate_3d` | Rotation matrix, quaternion or angles; block events | Non-gradient events, then rotated gradients | 3D rotation of a block's gradients. |
 | {obj}`~pypulseqpp.scale_grad` | Gradient event, scale factor | Scaled gradient event | Amplitude scaling. |
@@ -42,9 +42,9 @@ Each docstring states how the operation changes the event's timing.
 
 ## Sound
 
-The audio MATLAB Pulseq's `sound` computes from the gradient waveforms of the
-three axes. {meth}`Sequence.sound <pypulseqpp.Sequence.sound>` computes it from
-a sequence's blocks.
+Convert three-axis gradient waveforms to audio using the MATLAB Pulseq
+`sound` convention. {meth}`Sequence.sound <pypulseqpp.Sequence.sound>`
+computes audio directly from the sequence blocks.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |

@@ -45,37 +45,41 @@ class Opts(_pp.Opts):
     rasters, and zero for the RF and ADC dead times and the RF ringdown time.
     Set the actual hardware timings before checking a sequence.
 
-    Gradient amplitude and slew-rate limits are stored in Hz/m and Hz/m/s after
-    conversion from ``grad_unit`` and ``slew_unit``; ``gamma`` is in Hz/T and
-    ``B0`` in T. ``max_b1``, the peak B1 the transmit chain allows, is stored in
-    Hz (gamma B1) after conversion from ``b1_unit``, one of ``Hz``, ``T``,
-    ``mT``, ``uT`` (the default) and ``G``; ``None`` sets no limit. The
-    excitation and refocusing modules lengthen a pulse that would exceed
-    :data:`MAX_B1_DERATE` of it.
+    Gradient amplitude and slew-rate limits are converted from ``grad_unit``
+    and ``slew_unit`` to Hz/m and Hz/m/s. The gyromagnetic ratio ``gamma``
+    is in Hz/T and ``B0`` in T. The peak RF amplitude limit ``max_b1`` is
+    stored in Hz (gamma B1), after conversion from ``b1_unit`` (``Hz``,
+    ``T``, ``mT``, ``uT`` by default, or ``G``). None indicates no RF limit.
+    Excitation and refocusing modules adapt pulse duration to a design limit
+    of :data:`MAX_B1_DERATE` times the base ``max_b1``.
 
-    ``segment_dead_time`` and ``segment_ringdown_time`` are the scanner's
-    dead time at the start of a stored segment and ringdown at its end, in s,
-    as pge2 names them. ``rf_ssp_clearance`` and ``adc_ssp_clearance`` are the
-    shortest distance, in s, the scanner keeps between an RF pulse or a
-    readout sample and an SSP-bearing sequencer event (a segment edge, a variable delay, a
-    trigger output). Unlike ``rf_dead_time``, ``rf_ringdown_time`` and
-    ``adc_dead_time``, which every block must leave, they bind only next to
-    such an event. The modules end each repetition, and each shell of a ZTE
-    readout, on the segment silence: no gradient in its last
-    ``segment_dead_time + segment_ringdown_time``, no RF pulse within
-    ``rf_ssp_clearance`` more and no readout sample within ``adc_ssp_clearance`` more.
-    A scanner that plays stored segments back to back needs it at their
-    joins, and the modules' shortest TR includes it; under it, a 3D
-    fast-spin-echo train is also marked as one packed section
-    (:meth:`Sequence.pack_sections`). Zero, the default, asks for none.
+    Segment timing parameters describe the constraints of a segmented scanner
+    interpreter. In the pge2 terminology, ``segment_dead_time`` is dead time
+    at the start of a stored segment and ``segment_ringdown_time`` is ringdown
+    at its end. The ``rf_ssp_clearance`` and ``adc_ssp_clearance`` parameters
+    specify minimum temporal separation between an RF pulse or ADC sample
+    and an SSP-bearing sequencer event (a segment boundary, variable delay,
+    or trigger output). Unlike per-block RF and ADC dead/ringdown times,
+    these constraints apply only adjacent to such events.
 
-    ``pns_model`` (a :class:`~pypulseqpp.safety.ChronaxieModel` or a SAFE
-    description, as :func:`~pypulseqpp.safety.check_pns` takes it), its
-    ``pns_limit`` (largest response, as a fraction of threshold) and
-    ``forbidden_bands`` (:class:`~pypulseqpp.safety.ForbiddenBand` values) are
-    the scanner's nerve model and mechanical resonances. Modules that play a
-    periodic gradient train choose its period and ramp slew rate from them;
-    with neither, every module designs to the gradient and slew limits alone.
+    Modules enforce a quiet interval at the end of each repetition and each
+    ZTE readout shell, with no gradients over the final
+    ``segment_dead_time + segment_ringdown_time``, no RF for an additional
+    ``rf_ssp_clearance`` and no ADC samples for an additional
+    ``adc_ssp_clearance``. The minimum TR includes these intervals to allow
+    consecutive segments to execute without interruption. With these constraints,
+    a 3D fast-spin-echo train is also marked as a single packed section
+    (:meth:`Sequence.pack_sections`). All four segment timing parameters
+    default to zero, imposing no additional timing constraints.
+
+    ``pns_model`` specifies the PNS model (:class:`~pypulseqpp.safety.ChronaxieModel`
+    or a SAFE description accepted by :func:`~pypulseqpp.safety.check_pns`),
+    ``pns_limit`` its response threshold fraction, and ``forbidden_bands``
+    the scanner's mechanical resonance constraints
+    (:class:`~pypulseqpp.safety.ForbiddenBand`). Modules designing periodic
+    gradient trains use these constraints to select their period and ramp
+    slew rate. Without either, the gradient design uses amplitude and
+    slew-rate limits alone.
 
     Importing pypulseqpp installs these defaults for PyPulseq factories.
     Constructing Opts alone does not change the shared default; use
@@ -84,7 +88,7 @@ class Opts(_pp.Opts):
     Parameters
     ----------
     adc_dead_time, rf_dead_time, rf_ringdown_time : float, default=0.0
-        Dead and ringdown times the blocks leave (s).
+        RF and ADC dead times and RF ringdown time (s), per block.
     adc_raster_time, rf_raster_time : float, default=2e-6
         ADC and RF rasters (s).
     block_duration_raster, grad_raster_time : float, default=2e-5
@@ -107,12 +111,11 @@ class Opts(_pp.Opts):
     b1_unit : str, default='uT'
         Unit of ``max_b1``.
     adc_samples_limit, adc_samples_divisor : int, default=None
-        Most samples one ADC event may hold, and the divisor its count must
-        be a multiple of.
+        Maximum ADC sample count per event and required divisor of the count.
     segment_dead_time, segment_ringdown_time : float, default=0.0
         Dead time at the start and ringdown at the end of a stored segment (s).
     rf_ssp_clearance, adc_ssp_clearance : float, default=0.0
-        Shortest distance (s) the RF pulses and readout samples keep from an
+        Minimum temporal separation (s) of RF pulses and ADC samples from an
         SSP-bearing event.
     pns_model : ChronaxieModel or SAFE description, default=None
         Nerve model of the scanner.
@@ -256,9 +259,9 @@ def apply_system_derates(
 ) -> _pp.Opts:
     """Return a copy with gradient, slew and peak-B1 limits scaled from their base values.
 
-    Base limits are retained on the copy, so repeated derating does not compound,
-    and a ceiling :func:`cap_system` puts on a derated copy holds when it is
-    derated again.
+    The copy retains the original limits, so applying derating repeatedly
+    does not compound the scaling. Absolute ceilings applied by
+    :func:`cap_system` are preserved when derating is repeated.
 
     Parameters
     ----------
@@ -269,8 +272,7 @@ def apply_system_derates(
     slew_derate : float, default=MAX_SLEW_DERATE
         Fraction of the base ``max_slew`` to allow.
     b1_derate : float, default=MAX_B1_DERATE
-        Fraction of the base ``max_b1`` to allow; a system without a
-        ``max_b1`` keeps none.
+        Fraction of the base ``max_b1`` to allow; an absent limit remains absent.
 
     Returns
     -------
@@ -328,11 +330,12 @@ def apply_system_derates(
 
 
 def b1_design_limit(opts: _pp.Opts) -> float | None:
-    """Return the peak B1 a pulse is designed to (Hz), with the B1 derate applied once.
+    """Return the peak RF design limit (Hz), with B1 derating applied once.
 
-    A system :func:`apply_system_derates` has derated already gives its
-    ``max_b1``; any other gives :data:`MAX_B1_DERATE` of it. ``None`` when
-    the system has no ``max_b1``, a plain ``pypulseq.Opts`` among them.
+    If :func:`apply_system_derates` has already been applied, return the
+    current ``max_b1``. Otherwise return :data:`MAX_B1_DERATE` times
+    ``max_b1``. Return None if the system has no RF limit (including a
+    plain ``pypulseq.Opts``).
 
     Parameters
     ----------
@@ -388,8 +391,8 @@ def cap_system(
     slew_unit : str, default='T/m/s'
         Unit of ``max_slew``.
     max_b1 : float, default=None
-        Peak RF amplitude ceiling, in ``b1_unit``; as ``max_grad``. A system
-        with no RF limit takes it.
+        Peak RF amplitude ceiling in ``b1_unit``; also sets a limit if the
+        original system has no RF limit.
     b1_unit : str, default='uT'
         Unit of ``max_b1``: ``Hz`` (gamma B1), ``T``, ``mT``, ``uT`` or ``G``.
 
@@ -400,10 +403,9 @@ def cap_system(
 
     Notes
     -----
-    On a system :func:`apply_system_derates` has derated, a limit becomes the
-    lower of the derated limit and the ceiling, and stays so when the copy is
-    derated again: the margin is taken from the system's limit, not from the
-    ceiling.
+    For a system previously derated by :func:`apply_system_derates`, each limit
+    is the minimum of the derated base limit and the absolute ceiling. Further
+    derating scales the base limit rather than the ceiling.
 
     Examples
     --------
@@ -454,13 +456,12 @@ _MODULE_CAP_KEYS = frozenset(
 def with_module_caps(
     opts: _pp.Opts, caps: _Mapping[str, _Mapping[str, float | str]]
 ) -> _pp.Opts:
-    """Return a copy holding ceilings for the sequence modules of the named roles.
+    """Copy system limits with role-specific sequence module ceilings.
 
-    A module's role is its class name, or the ``role`` it was constructed
-    with (:class:`~pypulseqpp.sequences.SequenceModule`). A module built on the
-    copy is designed under :func:`module_system` of its role: the copy's limits
-    lowered to that role's ceilings. Modules of other roles are designed under
-    the copy's own limits.
+    A module role is its class name or explicit ``role`` argument
+    (:class:`~pypulseqpp.sequences.SequenceModule`). :func:`module_system`
+    applies the ceilings for that role, if present, to the copied system.
+    Modules without role-specific ceilings use the copied limits unchanged.
 
     Parameters
     ----------
@@ -482,8 +483,8 @@ def with_module_caps(
 
     Notes
     -----
-    ``caps``: a role ``opts`` already holds ceilings for has them replaced; the others
-    are kept.
+    The entries in ``caps`` replace any existing ceilings of the corresponding
+    roles. Other roles retain their existing ceilings.
 
     Examples
     --------
@@ -510,13 +511,12 @@ def with_module_caps(
 
 
 def module_system(opts: _pp.Opts, role: str) -> _pp.Opts:
-    """Return the limits the sequence modules of ``role`` are designed under.
+    """Return the system limits for sequence modules of the specified role.
 
     Parameters
     ----------
     opts : Opts
-        System limits, with the ceilings :func:`with_module_caps` put on them,
-        if any.
+        System limits, possibly including :func:`with_module_caps` ceilings.
     role : str
         The module's role: its class name, or the ``role`` it was constructed
         with.
@@ -524,8 +524,8 @@ def module_system(opts: _pp.Opts, role: str) -> _pp.Opts:
     Returns
     -------
     Opts
-        ``opts`` itself where it holds no ceilings for ``role``; otherwise a copy capped
-        by them (:func:`cap_system`), which keeps the ceilings of every role.
+        ``opts`` if no ceiling is defined for ``role``; otherwise a copy capped
+        by :func:`cap_system`, retaining ceilings for every role.
     """
     ceiling = (getattr(opts, "module_caps", None) or {}).get(role)
     return opts if ceiling is None else cap_system(opts, **ceiling)

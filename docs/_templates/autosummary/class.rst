@@ -17,14 +17,15 @@
 {%- endfor %}
 {% endif %}
 
-{% set attributes = attributes | reject("in", str_methods) | list %}
-{% if attributes %}
-.. rubric:: {{ _("Attributes") }}
+{% set candidates = attributes | reject("in", str_methods) | list %}
+{% set remaining = remaining_attributes(module, objname, candidates) %}
+{% if remaining %}
+.. rubric:: {{ _("Other attributes") }}
 
 .. autosummary::
    :toctree:
    :nosignatures:
-{% for item in attributes %}
+{% for item in remaining %}
    ~{{ name }}.{{ item }}
 {%- endfor %}
 {% endif %}

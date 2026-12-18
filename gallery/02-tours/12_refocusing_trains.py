@@ -3,13 +3,13 @@ r"""
 Refocusing flip-angle trains
 ============================
 
-A 3D fast spin echo acquires a hundred or more echoes per excitation. With
-180° refocusing pulses the signal decays with T2 over the train and the RF
-energy grows with its length; with lower, varying angles the stimulated echoes
-sustain the signal and the energy falls, at the price of a contrast that no
-longer follows the echo time. pypulseqpp designs four such trains. This Tour
-compares their angles, their RF energy, the signal of two tissues along the
-train, and the contrast-equivalent echo time of each echo.
+Long fast-spin-echo (FSE) trains with 180° refocusing pulses exhibit
+T2-dependent signal decay along the train. Variable refocusing angles
+introduce stimulated-echo pathways that can sustain the transverse signal
+and reduce RF energy. The resulting contrast need not match that of a
+conventional spin echo at the same TE. This Tour compares four refocusing
+schedules, integrated RF power, simulated echo amplitudes for white matter
+and CSF, and contrast-equivalent echo times.
 
 **Learning objectives**
 
@@ -49,18 +49,12 @@ ECHO_SPACING = 4e-3  # s
 # Four trains
 # -----------
 #
-# All schedules are in radians, one angle per echo.
+# Each schedule specifies one refocusing flip angle (rad) per echo.
 #
-# - Constant 180° refocusing, the CPMG train.
-# - :func:`~pypulseqpp.make_traps_schedule` (TRAPS, Hennig et al.) starts
-#   high and settles on a target angle, here 120°.
-# - :func:`~pypulseqpp.make_busse_schedule` (Busse et al.) drops to a low
-#   angle after a few startup echoes and rises again towards the end, so that
-#   the signal of a long-T2 tissue stays nearly flat over the train; it is
-#   designed by inverse extended phase graphs (EPG).
-# - :func:`~pypulseqpp.make_pd_target_schedule` designs, by
-#   relaxation-aware inverse EPG, the train whose signal follows a target
-#   suited to proton-density weighting.
+# - Constant 180° refocusing (CPMG).
+# - :func:`~pypulseqpp.make_traps_schedule` (TRAPS, Hennig et al.) starts with high refocusing angles and approaches a target angle, here 120°.
+# - :func:`~pypulseqpp.make_busse_schedule` (Busse et al.) uses inverse extended phase graphs (EPG) to design a schedule with low early refocusing angles and progressively increasing angles later in the train.
+# - :func:`~pypulseqpp.make_pd_target_schedule` uses relaxation-aware inverse EPG to design a schedule for a proton-density-weighted signal target.
 
 trains = {
     "constant 180°": np.full(TRAIN_LENGTH, np.pi),
@@ -85,11 +79,11 @@ for name, angles in trains.items():
 # Echo-train signal
 # -----------------
 #
-# The signal of each echo is simulated with the EPG fast spin echo simulator
-# of `blochsim <https://pulserver.github.io/blochsim/latest/>`_, which carries
-# the stimulated echoes that angles below 180° produce. Angles are passed in
-# degrees and times in ms. White matter (T1 850 ms, T2 70 ms) and CSF
-# (T1 4000 ms, T2 1500 ms) bracket the T2 range of the brain.
+# The `blochsim <https://pulserver.github.io/blochsim/latest/>`_ FSE
+# simulator uses EPG to account for stimulated-echo pathways. Flip angles are
+# passed in degrees and relaxation times and echo spacing in ms. The two
+# illustrative tissues are white matter (T1 = 850 ms, T2 = 70 ms) and CSF (T1
+# = 4000 ms, T2 = 1500 ms).
 from blochsim.simulators import FSESimulator
 
 TISSUES = {"white matter": (850.0, 70.0), "CSF": (4000.0, 1500.0)}
@@ -122,22 +116,23 @@ figure.legend(loc="outside lower center", ncols=4)
 # sphinx_gallery_end_ignore
 
 # %%
-# Under the constant and TRAPS trains white matter has decayed to a few
-# percent by the middle of the train; under the Busse train it decays far
-# more slowly. CSF dips after the startup echoes of the Busse train and
-# recovers as the angles rise: the low angles store magnetisation along
-# ``z``, where it relaxes with T1 instead of T2, and the rising end of the
-# train returns it to the transverse plane.
+# In white matter, the constant-angle and TRAPS trains show pronounced signal
+# decay. The Busse schedule sustains signal over a longer interval. In CSF,
+# the Busse signal initially decreases and subsequently recovers as the
+# refocusing angles increase. Lower refocusing angles transfer magnetisation
+# into longitudinal pathways, which relax with T1 and contribute to later
+# stimulated echoes.
 
 # %%
 # Contrast-equivalent echo time
 # -----------------------------
 #
-# An echo acquired late in a low-angle train carries less T2 weighting than
-# its echo time suggests. :func:`~pypulseqpp.calc_fse_effective_te` returns,
-# for every echo, the echo time of a 180° train that gives the same contrast
-# between two reference tissues. A 3D FSE acquires the k-space centre at the
-# echo whose effective TE is the prescribed TE.
+# An echo in a variable-flip-angle FSE train can have weaker T2 weighting
+# than a conventional spin echo at the same echo time.
+# :func:`~pypulseqpp.calc_fse_effective_te` computes the equivalent TE in a
+# constant-180° train, based on the contrast between two reference tissues.
+# For T2 weighting, a 3D FSE can assign central k-space to the echo having
+# the desired equivalent TE.
 
 effective = {
     name: np.asarray(pp.calc_fse_effective_te(angles, ECHO_SPACING))
@@ -158,8 +153,7 @@ figure.legend(loc="outside right upper")
 # sphinx_gallery_end_ignore
 
 # %%
-# The constant train's effective TE equals the echo time. The middle echo of
-# the Busse train, acquired at 244 ms, has the contrast of a 96 ms spin echo:
-# a 3D FSE with this train places the k-space centre there for a T2-weighted
-# image, and fills the rest of k-space from a train that still carries
-# signal at both of its ends.
+# For constant 180° pulses, contrast-equivalent TE matches actual TE. For the
+# Busse schedule, the calculated equivalent TE is substantially shorter than
+# the actual TE for intermediate echoes. This supports selection of a
+# central-k-space echo by its contrast rather than timing alone.

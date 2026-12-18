@@ -68,18 +68,20 @@ def gre3d(
 ) -> pp.Sequence:
     """RF-spoiled 3D Cartesian gradient echo.
 
-    One line per repetition, phase-encoded along y and z over a CAIPIRINHA
-    lattice that always contains the centre of k-space, or a Poisson-disc
-    draw, optionally cropped to an ellipse. Under undersampling the fully
-    sampled calibration region, a rectangle or an ellipse, leads, marked ``IMA``; under wave-CAIPI it is
-    first acquired wave-free and marked ``REF``. Lines are played in order,
-    each line's partitions one after another.
+    One line is acquired per repetition. Lines are phase-encoded along y and z
+    using a CAIPIRINHA lattice containing the centre of k-space or a
+    Poisson-disc sampling pattern, optionally restricted to an elliptical
+    support. For undersampled acquisitions, the fully sampled rectangular or
+    elliptical calibration region is acquired first and marked ``IMA``. In
+    wave-CAIPI acquisitions, calibration is acquired without wave encoding and
+    marked ``REF``. For each line, its selected partitions are acquired
+    consecutively.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x : float, default=0.22
         Field of view along the readout (m).
     fov_y : float, default=0.22
@@ -96,7 +98,7 @@ def gre3d(
     flip_angle_deg : float, default=12.0
         Excitation flip angle (degrees).
     te : float | None, default=None
-        Echo time (s). ``None`` is as short as the readout admits.
+        Echo time (s). ``None`` selects the minimum achievable TE.
     tr : float | None, default=None
         Repetition time (s), one per excitation. ``None`` is as short as
         possible.

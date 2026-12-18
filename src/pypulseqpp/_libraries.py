@@ -36,15 +36,15 @@ _NAMES = ("rf_use", "label_set_labels", "label_inc_labels", "soft_delay_hints")
 
 @dataclass(frozen=True, eq=False)
 class Shape:
-    """One row of the shape library, as a file writes it.
+    """One shape library row in Pulseq representation.
 
-    The fields are those of the namespace upstream's ``decompress_shape``
-    reads, so that function accepts a shape too.
+    The fields follow the PyPulseq namespace convention accepted by
+    ``decompress_shape``.
 
     Attributes
     ----------
     num_samples : int
-        Samples the shape stands for.
+        Number of uncompressed shape samples.
     data : NDArray[np.float64]
         Stored values: derivative run-length encoded when shorter than ``num_samples``,
         else raw.
@@ -67,25 +67,25 @@ class Shape:
     data: NDArray[np.float64]
 
     def decompressed(self) -> NDArray[np.float64]:
-        """Return the ``num_samples`` samples the shape stands for."""
+        """Return the ``num_samples`` uncompressed shape samples."""
         return np.asarray(_cxx.decompress_shape(self.data, self.num_samples))
 
 
 @dataclass(frozen=True, eq=False)
 class SequenceLibraries:
-    """A sequence's block table and every library it holds, as read-only arrays.
+    """Read-only snapshot of a sequence's block table and Pulseq libraries.
 
-    Each table is a section of a Pulseq file of the sequence, with the file's
-    columns in the file's order and without its id column. Times are in
-    seconds; every other column is in the file's unit. Ids are 1-based and 0
-    names no event: row ``i`` holds id ``i + 1``, except in the two gradient
-    tables, which share one numbering and list the id each row holds. Columns
-    holding ids hold whole numbers.
+    Each table corresponds to a Pulseq file section, with the same column
+    order but no explicit ID column. Time values are in seconds; other
+    columns use the Pulseq file units. IDs are 1-based integers with 0
+    indicating absence. Row ``i`` corresponds to ID ``i + 1`` except for
+    the two gradient libraries, which share a numbering scheme and have
+    separate arrays of row IDs.
 
     Attributes
     ----------
     layout : int
-        The layout of these tables, 1 for the one described here.
+        Table layout version (1 for the layout described here).
     block_durations : NDArray[np.float64]
         ``(N,)``: each block's duration.
     blocks : NDArray[np.int32]
@@ -96,12 +96,11 @@ class SequenceLibraries:
         Per RF id, the event's use: ``'excitation'``, ``'refocusing'``, ``'inversion'``,
         ``'saturation'``, ``'preparation'``, ``'other'`` or ``'undefined'``.
     trapezoid_ids : NDArray[np.int32]
-        ``(T,)``: the gradient id each row of :attr:`trapezoids` holds.
+        ``(T,)``: gradient ID of each row in :attr:`trapezoids`.
     trapezoids : NDArray[np.float64]
         ``(T, 5)``: amplitude in Hz/m; rise, flat and fall times; delay.
     arbitrary_gradient_ids : NDArray[np.int32]
-        ``(A,)``: the gradient id each row of :attr:`arbitrary_gradients`
-        holds.
+        ``(A,)``: gradient ID of each row in :attr:`arbitrary_gradients`.
     arbitrary_gradients : NDArray[np.float64]
         ``(A, 6)`` arbitrary-gradient library; columns in Notes.
     adc : NDArray[np.float64]
@@ -109,19 +108,19 @@ class SequenceLibraries:
     shapes : tuple[Shape, ...]
         By shape id.
     extensions : NDArray[np.int32]
-        ``(E, 3)``: each link's extension type id, the id of the row it names
-        in that type's table, and the id of the next link, 0 ending the chain.
+        ``(E, 3)``: extension type ID, row ID in the corresponding extension
+        library and next link ID (0 for the end of the chain).
     extension_types : dict[str, int]
-        The type id of each extension the sequence numbers, by name.
+        Mapping from extension names to their type IDs.
     triggers : NDArray[np.float64]
         ``(G, 4)``: control code, 1 for an output and 2 for an input; channel
         code; delay; duration.
     rotations : NDArray[np.float64]
         ``(Q, 4)``: a unit quaternion, scalar first.
     label_set_values, label_inc_values : NDArray[np.int32]
-        ``(L,)``: the value each row sets its label to or increments it by.
+        ``(L,)``: assigned label values or label increments, respectively.
     label_set_labels, label_inc_labels : tuple[str, ...]
-        The label each row names.
+        Label names for the corresponding event rows.
     rf_shims : tuple[NDArray[np.float64], ...]
         Per row, one magnitude and one phase in rad for each transmit channel,
         alternating.
@@ -132,12 +131,12 @@ class SequenceLibraries:
 
     Notes
     -----
-    ``layout``: it rises when a table gains, loses or reorders a column, or a column
-    changes unit.
+    A change to the number, order or units of table columns increments
+    ``layout``.
 
-    ``shapes``: an RF magnitude is normalised to its peak, an RF phase is in cycles, a
-    gradient waveform is normalised to its amplitude, a time shape counts rasters and a
-    phase modulation is in rad.
+    Shape libraries store RF magnitude normalised to peak amplitude, RF
+    phase in cycles, gradient waveforms normalised to event amplitude, time
+    in raster units, and ADC phase modulation in radians.
 
     ``rf``: ``rf`` columns: amplitude (Hz); magnitude, phase and time shape ids (0 for a
     time shape on the RF raster); centre; delay; frequency ppm offset (ppm); phase ppm
@@ -197,7 +196,7 @@ class SequenceLibraries:
         Parameters
         ----------
         system : Opts
-            The gamma (Hz/T) and B0 (T) the ppm offsets are resolved at.
+            System gyromagnetic ratio (Hz/T) and field strength (T) for converting ppm offsets.
 
         Returns
         -------

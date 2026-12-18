@@ -85,8 +85,7 @@ class TransformFOV:
     Scales gradient amplitudes per channel axis, translates the field of view
     in metres along the channel axes, or the logical axes with
     ``through_rotation``, and composes a rotation after each block's own
-    rotation. A rotation given with a translation does not turn the
-    translation. The field of view scales inversely with gradient amplitude,
+    rotation. A simultaneously specified rotation does not rotate the translation vector. The field of view scales inversely with gradient amplitude,
     so halving an axis's scale doubles the field of view along it.
 
     Parameters
@@ -115,8 +114,8 @@ class TransformFOV:
     quaternion : NDArray[np.float64] | None
         Scalar-first unit quaternion of the prescription's rotation.
     reflected_axis : int | None
-        Channel axis whose gradient is negated to play an improper
-        ``rotation``: 2, for z. None for a proper one.
+        Channel axis negated to implement an improper ``rotation``: 2 for z.
+        None for a proper rotation.
     block_k_origin : tuple[float, float, float]
         k-space position entering the next processed range, in 1/m, in the frame of the
         translation.
@@ -132,7 +131,7 @@ class TransformFOV:
     attributes set to the state entering the first block of the range.
 
     ``rotation``: composed after the rotation already attached to each block. A matrix
-    with determinant -1 is played as the rotation ``rotation @ diag(1, 1, -1)`` after
+    with determinant -1 is implemented by the proper rotation ``rotation @ diag(1, 1, -1)`` after
     negating the gradient on channel axis z, with each block's own rotation conjugated
     by that reflection; see ``reflected_axis``.
 
@@ -232,7 +231,7 @@ class TransformFOV:
         seq : Sequence
             Sequence to transform.
         time_range : Sequence[float], default=None
-            Start and end times in seconds; selects all blocks they touch.
+            Time interval in seconds; selects all overlapping blocks.
         block_range : Sequence[int], default=None
             Inclusive, 1-based block range; mutually exclusive with ``time_range``.
         in_place : bool, default=False

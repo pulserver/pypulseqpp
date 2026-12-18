@@ -1,1 +1,1 @@
-Every gradient axis returns to zero moment within each repetition.
+Balanced steady-state free precession with zero net gradient moment on each axis in each repetition.

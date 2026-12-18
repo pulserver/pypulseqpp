@@ -284,17 +284,19 @@ def make_gslider_pulse(
     freq_ppm: float = 0.0,
     phase_ppm: float = 0.0,
 ):
-    """Design a gSlider pulse with ``subslice`` at ``subslice_phase``.
+    """Design a gSlider RF pulse with phase encoding of a selected sub-slice.
 
-    One pulse per sub-slice, combined across acquisitions, resolves the slab
+    Combining one acquisition per phase-encoded sub-slice resolves the slab
     into ``num_subslices`` sub-slices (Setsompop et al., Magn Reson Med
-    79:141, 2018). The SLR design is exact for ``flip_angle``, so the pulse
-    plays at its designed amplitude rather than being scaled by area.
+    79:141, 2018). The SLR design uses the specified ``flip_angle``; the
+    RF event retains the design amplitude rather than normalizing the
+    waveform by area.
 
-    ``selection='position'`` splits the slab along the selection gradient;
-    ``selection='b1'`` splits a band of B1 into sub-bands, counted from the
-    lowest, and plays without a gradient. Arguments the other selection uses
-    raise ``ValueError`` when changed from their default.
+    With ``selection='position'``, encoding is spatial along the slice-
+    selection gradient. With ``selection='b1'``, encoding instead divides
+    a B1 passband into sub-bands ordered by increasing B1, without a gradient.
+    Changing a parameter specific to the other selection mode from its default
+    raises ``ValueError``.
 
     Parameters not listed below are as in :func:`make_slr_pulse`.
 
@@ -308,10 +310,9 @@ def make_gslider_pulse(
         Encoded sub-slice in ``[0, num_subslices)``, from the most negative position or
         lowest B1.
     selection : {'position', 'b1'}, default='position'
-        Quantity the sub-slices split.
+        Encoding domain: spatial position or B1 amplitude.
     amplitude : float, default=None
-        ``selection='b1'`` only, required: the RF amplitude the pulse plays
-        at (T), the nominal B1.
+        ``selection='b1'`` only, required: nominal transmit B1 amplitude (T).
     subslice_phase : float, default=np.pi
         Phase of the encoded sub-slice relative to the rest, in rad.
     time_bw_product : float, default=12.0
@@ -323,11 +324,11 @@ def make_gslider_pulse(
         ``selection='b1'`` only: selected B1 band width relative to ``amplitude``; 0.5
         when ``None``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
-        ``selection='b1'`` only: maps the ripples onto the filter, as in
-        :func:`make_slr_pulse`; the flip is ``flip_angle``.
+        ``selection='b1'`` only: filter ripple transformation (see
+        :func:`make_slr_pulse`); the nominal flip angle is ``flip_angle``.
     split_and_reflect : bool, default=True
-        ``selection='b1'`` only: split the sweep and reflect it about the
-        pulse's centre, which keeps the selectivity at large tip.
+        ``selection='b1'`` only: split and reflect the sweep about the RF
+        centre to retain selectivity at large flip angles.
     slice_thickness : float, default=0.0
         ``selection='position'`` only: whole slab, in m; required when
         ``return_gz``.
@@ -335,8 +336,8 @@ def make_gslider_pulse(
     Returns
     -------
     RfEvent or tuple
-        The pulse; under ``return_gz``, ``(rf, gz, gzr)``: the pulse, its
-        selection gradient and its rephaser.
+        RF event, or ``(rf, gz, gzr)`` including the slice-selection gradient
+        and its rephaser if ``return_gz=True``.
 
     Raises
     ------
@@ -349,8 +350,9 @@ def make_gslider_pulse(
     -----
     ``subslice``: positions count under a positive selection gradient.
 
-    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in
-    Hz.
+    For B1 selection, the approximate pulse duration is
+    ``2 * time_bw_product / bandwidth``, where ``bandwidth`` is the B1
+    passband width in Hz.
 
     Examples
     --------
@@ -436,19 +438,19 @@ def make_hadamard_pulse(
     freq_ppm: float = 0.0,
     phase_ppm: float = 0.0,
 ):
-    """Design a pulse whose sub-bands are signed by row ``row`` of a Hadamard matrix.
+    """Design an RF pulse with Hadamard encoding of its sub-bands.
 
     Acquiring every row of an ``order`` x ``order`` Hadamard matrix and
     combining the images resolves the slab into ``order`` sub-slices (Souza
     et al., J Comput Assist Tomogr 12:1026, 1988). Rows are those of
-    ``scipy.linalg.hadamard(order)`` and row 0 is the plain band. The SLR
-    design is exact for ``flip_angle``, so the pulse plays at its designed
-    amplitude.
+    ``scipy.linalg.hadamard(order)`` and row 0 has uniform sign. The SLR
+    design uses the specified ``flip_angle`` and retains its design amplitude.
 
-    ``selection='position'`` splits the slab along the selection gradient;
-    ``selection='b1'`` splits a band of B1 into sub-bands, counted from the
-    lowest, and plays without a gradient. Arguments the other selection uses
-    raise ``ValueError`` when changed from their default.
+    With ``selection='position'``, encoding is spatial along the slice-
+    selection gradient. With ``selection='b1'``, encoding instead divides
+    a B1 passband into sub-bands ordered by increasing B1, without a gradient.
+    Changing a parameter specific to the other selection mode from its default
+    raises ``ValueError``.
 
     Parameters not listed below are as in :func:`make_slr_pulse`.
 
@@ -460,12 +462,11 @@ def make_hadamard_pulse(
         Order of the Hadamard matrix, which is the number of sub-slices or
         sub-bands.
     row : int
-        Row of the matrix to play, in ``[0, order)``.
+        Hadamard row index in ``[0, order)``.
     selection : {'position', 'b1'}, default='position'
-        Quantity the sub-slices split.
+        Encoding domain: spatial position or B1 amplitude.
     amplitude : float, default=None
-        ``selection='b1'`` only, required: the RF amplitude the pulse plays
-        at (T), the nominal B1.
+        ``selection='b1'`` only, required: nominal transmit B1 amplitude (T).
     time_bw_product : float, default=None
         Time-bandwidth product; 12 for ``selection='position'``, 16 for
         ``'b1'`` when ``None``.
@@ -476,8 +477,8 @@ def make_hadamard_pulse(
         ``selection='b1'`` only: width of the selected B1 band, relative to
         ``amplitude``; 1.0 when ``None``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
-        ``selection='b1'`` only: maps the ripples onto the filter, as in
-        :func:`make_slr_pulse`; the flip is ``flip_angle``.
+        ``selection='b1'`` only: filter ripple transformation (see
+        :func:`make_slr_pulse`); the nominal flip angle is ``flip_angle``.
     split_and_reflect : bool, default=True
         ``selection='b1'`` only: split the sweep and reflect it about the
         pulse's centre.
@@ -488,8 +489,8 @@ def make_hadamard_pulse(
     Returns
     -------
     RfEvent or tuple
-        The pulse; under ``return_gz``, ``(rf, gz, gzr)``: the pulse, its
-        selection gradient and its rephaser.
+        RF event, or ``(rf, gz, gzr)`` including the slice-selection gradient
+        and its rephaser if ``return_gz=True``.
 
     Raises
     ------
@@ -572,17 +573,18 @@ def make_pins_pulse(
     freq_ppm: float = 0.0,
     phase_ppm: float = 0.0,
 ):
-    """Design a PINS pulse exciting a slice every ``slice_separation`` along z.
+    """Design a PINS RF pulse for periodic slice excitation along z.
 
-    An SLR envelope for ``slice_thickness`` is played as hard subpulses with a
-    z blip of area ``1 / slice_separation`` between each, so the profile
-    repeats every ``slice_separation`` and the power does not depend on the
-    number of slices (Norris et al., Magn Reson Med 66:1234, 2011). The
-    envelope has ``time_bw_product * slice_separation / slice_thickness``
-    subpulses, rounded to an even count, and is scaled to ``flip_angle`` by
-    area. The RF centre is the pulse's midpoint for a linear-phase
-    ``filter_type`` (``'ls'``, ``'pm'``, ``'ms'``) and the largest subpulse's
-    centre otherwise.
+    A train of hard subpulses approximates the SLR envelope for
+    ``slice_thickness``. A z gradient blip of area ``1 / slice_separation``
+    between successive RF subpulses makes the slice profile periodic in
+    position with spacing ``slice_separation``. RF power is independent
+    of the number of slices (Norris et al., Magn Reson Med 66:1234, 2011).
+    The subpulse count is ``time_bw_product * slice_separation / slice_thickness``,
+    rounded to an even number. The RF amplitude is normalized by waveform
+    area to ``flip_angle``. The recorded RF centre is the pulse midpoint
+    for linear-phase filters (``'ls'``, ``'pm'``, ``'ms'``), and the centre
+    of the largest subpulse otherwise.
 
     Parameters
     ----------
@@ -601,8 +603,8 @@ def make_pins_pulse(
     passband_ripple, stopband_ripple : float, default=0.01
         Fractional ripple allowed in the passband and the stopband.
     max_b1 : float, default=1.8e-05
-        Peak B1, in T; each subpulse is the shortest, on the gradient raster,
-        that stays within it.
+        Peak B1 (T); each subpulse uses the shortest duration on the gradient
+        raster that satisfies this bound.
     delay : float, default=0.0
         Delay before the pulse (s).
     freq_offset : float, default=0.0
@@ -619,8 +621,8 @@ def make_pins_pulse(
     use : str, default='excitation'
         Pulseq ``use`` tag.
     freq_ppm, phase_ppm : float, default=0.0
-        Frequency and phase offsets in ppm of the Larmor frequency at the
-        system's ``B0``, as in PyPulseq.
+        Frequency offset in ppm and phase offset in rad/MHz, scaled by the
+        Larmor frequency at ``B0``, as in PyPulseq.
 
     Returns
     -------

@@ -3,24 +3,22 @@ r"""
 Slice-selective excitation
 ===========================
 
-A slice-selective pulse is played together with a selection gradient, so that
-only the spins within a slab of the chosen thickness are on resonance. Three
-numbers specify it: the flip angle, the slice thickness and the
-time-bandwidth product. This Tour designs excitations with the excitation
-module, simulates their slice profiles, and measures how the time-bandwidth
-product and the duration affect the profile, the selection gradient and the
-peak :math:`B_1`, and which combinations the gradient system admits.
+Slice-selective excitation combines a frequency-selective RF pulse with a
+slice-selection gradient. At a fixed slice thickness, the time-bandwidth
+product (TBW) and RF duration determine the required gradient amplitude. The
+Tour compares simulated slice profiles and the corresponding gradient and
+peak RF amplitudes.
 
-The pulse and its selection gradient are not independent: the gradient places
-the pulse's bandwidth across the slice,
+For nominal RF duration :math:`T` (s), slice thickness :math:`\Delta z` (m),
+and gyromagnetic ratio :math:`\gamma` (Hz/T), the selection gradient
+:math:`G` (T/m) satisfies approximately
 
 .. math::
 
-    G = \frac{\mathrm{TBW}}{\gamma\, T\, \Delta z} ,
+    G = \frac{\mathrm{TBW}}{\gamma\, T\, \Delta z}.
 
-so a shorter pulse at the same thickness and the same time-bandwidth product
-needs a proportionally stronger selection gradient and a proportionally larger
-:math:`B_1`. The gradient amplitude limit therefore bounds the two together.
+Shorter pulses require greater gradient amplitude and, for the same
+normalised RF envelope and flip angle, greater peak :math:`B_1`.
 
 **Learning objectives**
 
@@ -127,6 +125,12 @@ system = pp.Opts(
     grad_unit="mT/m",
     max_slew=150.0,
     slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=20e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=20e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
     adc_dead_time=10e-6,
 )
 
@@ -134,12 +138,12 @@ system = pp.Opts(
 # Excitation simulation
 # ---------------------
 #
-# The excitation module designs the pulse, its selection gradient and the
-# rephaser that unwinds the second half of the selection. Its ``sim_rf``
-# simulates the Bloch response of its pulse across off-resonance,
-# which under a selection gradient of amplitude ``selection_amplitude`` is the
-# slice profile, because a spin at position ``z`` is off-resonance by
-# ``selection_amplitude * z``.
+# The excitation module generates the RF event, selection gradient and
+# slice-rephasing gradient. ``sim_rf`` computes the Bloch response versus
+# frequency offset. For a constant selection gradient ``selection_amplitude``
+# (Hz/m), a position ``z`` (m) corresponds to the offset
+# ``selection_amplitude * z`` (Hz). This converts the frequency response into
+# a slice profile.
 
 
 def simulate(time_bw_product, duration_s):
@@ -166,8 +170,8 @@ def simulate(time_bw_product, duration_s):
 
 
 # %%
-# Two numbers describe a profile: how far it takes to fall from the passband to
-# the stopband, and how flat it is on either side of that transition.
+# Transition width, passband ripple and stopband magnitude quantify the slice
+# profile.
 
 
 def describe(simulated):
@@ -198,9 +202,9 @@ def describe(simulated):
 # The time-bandwidth product at a fixed duration
 # ----------------------------------------------
 #
-# Every design below is 3 ms long and selects the same 5 mm. The pulse has more
-# zero crossings as the time-bandwidth product rises, and the selection gradient
-# rises with it so that the wider bandwidth still lands on the same slice.
+# The duration and slice thickness are fixed at 3 ms and 5 mm. Increasing TBW
+# increases RF bandwidth and gradient plateau amplitude while maintaining the
+# selected slice thickness.
 
 PRODUCTS = (2.0, 4.0, 6.0, 8.0, 12.0)
 
@@ -216,13 +220,10 @@ profile_figure(
 # sphinx_gallery_end_ignore
 
 # %%
-# Above the smallest product the transition width falls close to inversely
-# with it, so their product settles towards a figure set by the slice thickness
-# rather than by the design. The passband ripple falls over the same range and
-# the stopband stays below a percent throughout. The last column gives the
-# corresponding increase in transmit amplitude: the peak :math:`B_1` rises in
-# proportion to the time-bandwidth product, because the same flip angle is
-# delivered by an envelope with more structure in the same time.
+# For these designs, increasing TBW narrows the transition region
+# approximately in inverse proportion to TBW and reduces passband ripple.
+# Stopband magnitude remains below 1%. Higher TBW also requires greater peak
+# :math:`B_1` at fixed duration and flip angle.
 
 # %%
 # The duration at a fixed time-bandwidth product
@@ -248,23 +249,19 @@ profile_figure(
 # sphinx_gallery_end_ignore
 
 # %%
-# The five profiles lie on top of each other. The transition width is the same
-# to three decimal places across an eightfold change of duration, and the small
-# residual differences in the ripple follow the number of samples the pulse is
-# written with: on a fixed RF raster a 1 ms envelope has an eighth of the
-# samples of an 8 ms one. The duration sets the selection gradient and the peak
-# :math:`B_1`, both of which scale as its reciprocal, and the time the
-# repetition spends on the excitation.
+# The profiles are nearly identical for all five durations; small differences
+# in ripple reflect discretisation of the RF envelope on the fixed 2 µs RF
+# raster. Both the selection gradient amplitude and peak RF amplitude vary
+# approximately inversely with the RF duration.
 
 # %%
 # Gradient amplitude limit
 # ------------------------
 #
-# The two sweeps are two lines through one plane, and the amplitude limit cuts
-# it along :math:`T = \mathrm{TBW} / (\gamma\, \Delta z\, G_\mathrm{max})`. A
-# design above that line is realizable; one below it requires a selection
-# gradient above the amplitude limit, and the module raises an error rather
-# than widening the slice.
+# The amplitude constraint is approximately :math:`T \geq
+# \mathrm{TBW}/(\gamma\,\Delta z\,G_\mathrm{max})`. Below this curve, the
+# requested pulse requires a selection gradient above the limit, and the
+# module raises an error rather than increasing the slice thickness.
 
 grid = []
 for product in (2.0, 4.0, 6.0, 8.0, 12.0, 16.0):
@@ -291,30 +288,21 @@ print(f"{len(grid) - rejected} of {len(grid)} designs realizable, {rejected} rej
 # sphinx_gallery_end_ignore
 
 # %%
-# The designs the module accepted are exactly those above the line. The bound
-# is on the amplitude alone: changing the slew limit over the range a gradient
-# system covers moves none of the points across it, because a lower slew rate
-# lengthens the ramps on either side of the selection plateau, and hence the
-# duration of the module, without changing the plateau amplitude.
-#
-# The same plane read along its other axis gives the complementary statement: a
-# sharper profile at a fixed slice thickness is available at any duration the
-# gradient amplitude supports, and choosing between a long pulse and a strong
-# gradient determines the echo time and the peak :math:`B_1` rather than the
-# profile.
+# The accepted designs correspond to the region above the amplitude bound for
+# this sweep. Within the studied range, slew rate mainly determines gradient
+# ramp duration rather than plateau amplitude. Increasing TBW at fixed slice
+# thickness sharpens the slice profile; either a longer RF pulse or a
+# stronger selection gradient is required.
 
 # %%
 # Readout module
 # --------------
 #
-# The sequence-module lesson of the course designed a stack-of-stars readout.
-# :class:`~pypulseqpp.sequences.LineReadout2D` is the Cartesian counterpart: it
-# takes the excitation's events and a prescription (field of view, matrix,
-# receiver bandwidth) and solves the readout, the phase encoding and the
-# timing. With the echo time unset it uses the shortest echo time the
-# prescription allows. The achieved receiver bandwidth is constrained by the
-# rasters and can differ from the requested one; the module reports the
-# achieved value.
+# :class:`~pypulseqpp.sequences.LineReadout2D` computes Cartesian readout and
+# phase-encoding gradients and sequence timing from the excitation events,
+# FOV, matrix size and requested receiver bandwidth. With ``te=None``, it
+# uses the minimum feasible TE. The achieved ADC sampling rate can differ
+# from the requested value because of the ADC and gradient rasters.
 
 FOV = 220e-3
 MATRIX = 128
@@ -343,26 +331,26 @@ print(
 )
 
 # %%
-# ``blocks`` is the module's playout in order, as tuples of events. The loop
-# adds them to a sequence and scales the phase-encode template to the line it
-# is acquiring; here the largest step is played, and the pulse's block is added
-# first because the module is the readout half of the repetition.
+# The ``blocks`` attribute lists tuples of events in sequence order. For this
+# demonstration, the phase-encoding gradient is set to the largest
+# phase-encoding moment.
 
 seq = pp.Sequence(system=system)
-seq.add_block(excitation.rf, excitation.gz)
 for block in readout.blocks:
     seq.add_block(*block)
 
 ok, errors = seq.check_timing()
 print(f"timing {ok}, {seq.num_blocks} blocks, {1e3 * seq.duration()[0]:.3f} ms")
+if not ok:
+    raise RuntimeError(f"Timing check failed: {errors}")
+np.testing.assert_allclose(seq.duration()[0], readout.duration)
 
 readout.paper_plot()
 
 # %%
-# ``partial_echo`` is the fraction of the full echo acquired. It truncates the
-# samples before the echo, and the shortest echo time follows: the samples that
-# are no longer taken are the ones that stood between the excitation and the
-# echo. The module is solved for each fraction:
+# The ``partial_echo`` fraction is the acquired fraction of the full readout.
+# Omitting samples before the echo reduces the minimum TE. The readout is
+# recalculated independently for each fraction.
 
 FRACTIONS = (1.0, 0.875, 0.75, 0.625, 0.5625)
 
@@ -429,27 +417,21 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The sample the echo lands on moves with the fraction, and the echo time falls
-# with it.
+# The echo sample index and minimum TE decrease as the partial-echo fraction
+# decreases. The acquisition duration must fit the gradient raster, and the
+# dwell must fit the ADC raster. The combination of sample count and these
+# two constraints can prevent the requested 250 kHz sampling rate: the
+# 80-sample case admits it, whereas adjacent cases use 100 kHz. The module
+# therefore reports the achieved rate.
 #
-# The achieved bandwidth is not the requested one at every fraction, nor the
-# same at every fraction. A dwell time lies on the ADC raster and an
-# acquisition window on the gradient raster, and whether a given dwell
-# satisfies both depends on how many samples are taken: at 80 samples the
-# requested 250 kHz lands on both rasters and is used, and at the neighbouring
-# counts the fastest rate that does is 100 kHz. That is why the module duration
-# does not fall monotonically while the echo time does, and why the module
-# reports the achieved rate.
-#
-# The module also plays echo trains (``n_echoes``, monopolar or bipolar with
-# ``flyback``); the trains themselves are built by hand in
-# :doc:`/generated/gallery/02-tours/04_multi_echo` and
+# Monopolar and bipolar echo trains can be configured with ``n_echoes`` and
+# ``flyback``; see :doc:`/generated/gallery/02-tours/04_multi_echo` and
 # :doc:`/generated/gallery/02-tours/03_epi`.
-#
+
 # Specification
 # -------------
 #
-# What this Tour built, stated as a request to an agent:
+# Design specification for reproducing this example:
 #
 # .. code-block:: text
 #

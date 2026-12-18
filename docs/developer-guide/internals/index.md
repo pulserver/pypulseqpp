@@ -1,6 +1,6 @@
 # Internals
 
-Rules, derivations, frames and units behind the explanation pages.
+Implementation details, numerical algorithms and conventions for contributors.
 
 | Page | Contents |
 | --- | --- |

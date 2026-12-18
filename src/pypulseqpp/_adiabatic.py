@@ -54,38 +54,39 @@ def make_adiabatic_pulse(
     gradient_modulation: float = 0.9,
     gradient_order: int = 4,
 ):
-    """Construct an adiabatic RF pulse, a frequency sweep insensitive to B1.
+    """Construct an adiabatic RF pulse with the specified sweep and envelope.
 
-    Four sweeps:
+    Supported adiabatic pulse types:
 
     - ``"hypsec"``: hyperbolic-secant inversion (Baum, Tycko and Pines 1985).
     - ``"wurst"``: WURST inversion, a uniform-rate sweep under a smoothly
       truncated envelope (Kupce and Freeman 1995).
-    - ``"bir4"``: a B1-insensitive rotation by ``flip_angle``: two BIR-1
-      halves back to back, the flip set by the phase jumps between their
-      quarters (Staewen et al. 1990). Selects no slice.
-    - ``"goia_wurst"``: a slice-selective inversion whose gradient is
-      modulated with the sweep, so every position in the slice sees the same
-      adiabaticity (Andronesi et al. 2010). Returned with that gradient.
+    - ``"bir4"``: non-selective B1-insensitive rotation by ``flip_angle``, using
+      two BIR-1 halves with rotation angle determined by the phase jumps
+      between quarters (Staewen et al. 1990).
+    - ``"goia_wurst"``: slice-selective inversion with a gradient modulated
+      in concert with the frequency sweep to maintain adiabaticity across
+      the slice (Andronesi et al. 2010). Returns the selection gradient.
 
-    The first two are built by PyPulseq's factory. For every sweep the
-    amplitude meets ``adiabaticity`` where the frequency sweep crosses zero:
-    ``(gamma B1)^2 = adiabaticity * |d omega / dt|`` there, in rad/s. BIR-4
-    and GOIA-WURST are referenced to zero phase at that crossing, and use a
-    multiple of four samples, zero-padded to ``duration``.
+    The hyperbolic-secant and WURST inversion pulses use PyPulseq's factory.
+    For each sweep, the RF amplitude at the zero-frequency crossing is set by
+    ``(gamma B1)^2 = adiabaticity * |d omega / dt|``, where ``gamma B1`` and
+    angular frequency ``omega`` are in rad/s. BIR-4 and GOIA-WURST use zero
+    phase at that crossing, with a sample count that is a multiple of four
+    and zero padding to ``duration``.
 
     Parameters
     ----------
     pulse_type : {"hypsec", "wurst", "bir4", "goia_wurst"}
-        Which sweep.
+        Adiabatic pulse type.
     adiabaticity : float, default=4
         Margin over the adiabatic condition at the sweep's zero crossing.
     bandwidth : float, default=40000
         Full frequency sweep, in Hz. Unused by ``"hypsec"``, whose sweep is
         ``mu * beta``.
     beta : float, default=None
-        Envelope parameter: in 1/s for ``"hypsec"`` (800 by default), and dimensionless
-        for ``"bir4"``, where it sets how steep the tanh quarters are (10 by default).
+        Envelope parameter: 1/s for ``"hypsec"`` (default 800); dimensionless
+        steepness of the BIR-4 tanh quarters (default 10).
     delay : float, default=0.0
         Delay before the pulse, in s. A ``"goia_wurst"`` pulse starts no
         earlier than its gradient's ramp ends, so its delay can be longer.
@@ -103,17 +104,17 @@ def make_adiabatic_pulse(
     mu : float, default=4.9
         ``"hypsec"`` sweep amplitude, in units of ``beta``.
     return_gz : bool, default=False
-        Also return the slice-selection gradient and its rephaser. Required
-        by ``"goia_wurst"``, refused by ``"bir4"``.
+        Also return slice-selection gradient and rephaser. Required for
+        ``"goia_wurst"`` and unsupported for ``"bir4"``.
     slice_thickness : float, default=0.0
         Slice thickness, in m, when ``return_gz``.
     system : Opts, default=None
         System limits.
     use : str, default='inversion'
-        What the pulse is for, as Pulseq records it.
+        Pulseq RF use tag.
     freq_ppm, phase_ppm : float, default=0.0
-        Frequency and phase offsets in ppm of the Larmor frequency at the
-        system's ``B0``, as in PyPulseq.
+        Frequency offset in ppm and phase offset in rad/MHz, scaled by the
+        Larmor frequency at ``B0``, as in PyPulseq.
     flip_angle : float, default=np.pi / 2
         ``"bir4"`` rotation, in rad.
     kappa : float, default=math.atan(20.0)
@@ -135,9 +136,10 @@ def make_adiabatic_pulse(
     Raises
     ------
     ValueError
-        If ``pulse_type`` is unknown, a BIR-4 pulse is asked for a gradient,
-        a GOIA-WURST pulse is not or has no positive ``slice_thickness``, or a
-        BIR-4 or GOIA-WURST duration holds fewer than eight RF samples.
+        If the pulse type is unrecognized, BIR-4 is requested with ``return_gz``,
+        GOIA-WURST is requested without ``return_gz`` or a positive
+        ``slice_thickness``, or a BIR-4 or GOIA-WURST duration contains fewer
+        than eight RF samples.
 
     Notes
     -----

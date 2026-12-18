@@ -9,18 +9,16 @@ __all__ = ["Labels"]
 
 
 class Labels(_ext.LabelWriter):
-    """Writer of label events for the sticky label state of a Pulseq sequence.
+    """Stateful generator of Pulseq label events.
 
-    A label keeps its value across blocks until an event changes it, so a block
-    carries the events of the labels it changes and no others. Calling an
-    instance with each label's new value, by its Pulseq name, returns the
-    events to add to the block, empty when nothing changed. An unchanged value
-    writes nothing, a change equal to the label's previous change is an INC,
-    which a scan repeats as one event, and any other change is a SET. A change
-    of ``ONCE`` calls :meth:`restart` first, so every label passed with it is
-    written again as a SET. An instance returns the same event object for
-    equal statements, so the events are added to blocks as they are, not
-    modified.
+    Pulseq labels retain their values across blocks until another label event changes
+    them. Calling an instance with keyword arguments mapping Pulseq label names to new
+    values returns the events required to update the state. An unchanged value generates
+    no event. A change equal to the previous change generates an INC event, allowing
+    repetitions to reuse one event; any other change generates a SET. Changing ``ONCE``
+    resets the state via :meth:`restart`, so all supplied labels generate SET events.
+    Identical label statements return the same event object; these events must not be
+    modified after generation.
 
     Examples
     --------
@@ -47,10 +45,11 @@ class Labels(_ext.LabelWriter):
     def restart(self) -> None:
         """Write every label's next value as a SET, regardless of what was written before.
 
-        An interpreter repeating the scan plays ``ONCE`` blocks only once, so a
-        value set inside them, or counted from one set there, is not there on
-        the repeats. Calling the instance restarts at every ``ONCE`` it
-        writes; call this where a module writes ``ONCE`` itself.
+        Blocks marked ``ONCE`` execute only once, so later repetitions do not execute
+        label initialisation within them. Resetting the state forces explicit SET events
+        on the next call rather than relying on an initialisation outside the repeating
+        part of the scan. The instance resets automatically when it generates an
+        ``ONCE`` event; this method is required if a module generates that event itself.
 
         Examples
         --------

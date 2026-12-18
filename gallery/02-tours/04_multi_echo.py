@@ -3,18 +3,14 @@ r"""
 Multi-echo gradient echo
 =========================
 
-A multi-echo gradient echo follows the first readout gradient with further
-readout gradients of alternating polarity, each with its own ADC event. Each
-gradient traverses the same k-space line, in the opposite direction to the
-one before it, so the train forms one echo per gradient and needs no
-rewinder between them. The echoes sample the line at increasing echo times,
-which is what allows :math:`T_2^*` to be mapped from a single repetition.
+A bipolar multi-echo gradient-echo repetition acquires the same phase-encode
+line at several echo times. The readout gradients alternate in polarity, so
+every second ADC event samples the line in reverse order. The echoes provide
+samples of the :math:`T_2^*` signal decay.
 
-The Tour builds the repetition and then asks how many echoes fit in it.
-The echo spacing is the duration of one readout gradient, and it depends on
-the receiver bandwidth through the ramps. The bandwidth is swept, the echo
-spacing and the number of echoes that fit in the repetition time are read, and
-the sweep is followed to where the gradient amplitude limit stops it.
+The Tour varies receiver bandwidth to quantify the relationship between echo
+spacing, gradient ramp duration and the number of echoes that fit within a
+fixed TR.
 
 **Learning objectives**
 
@@ -38,11 +34,11 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Readout train
 # -------------
 #
-# Each echo comes from one readout gradient of alternating polarity, so the
-# even echoes are acquired in reverse order along the line (the construction of
-# the :doc:`EPI Tour <03_epi>`, here with a phase-encoding step only per
-# repetition). The readout is designed as in lesson 1, with the amplitude set so
-# that one sample advances k-space by :math:`1/\mathrm{FOV}`.
+# As in the :doc:`EPI Tour <03_epi>`, each readout gradient has opposite
+# polarity to the preceding gradient; here phase encoding is constant within
+# a repetition. The readout plateau amplitude produces one k-space sample
+# spacing of :math:`1/\mathrm{FOV}` per dwell. The illustrative RF and ADC
+# rasters are 2 µs, and the gradient and block-duration rasters are 4 µs.
 import numpy as np
 
 import pypulseqpp as pp
@@ -52,6 +48,10 @@ system = pp.Opts(
     grad_unit="mT/m",
     max_slew=130.0,
     slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
     rf_dead_time=100e-6,
     rf_ringdown_time=20e-6,
     adc_dead_time=10e-6,
@@ -81,28 +81,25 @@ rf, gz, gz_reph = pp.make_sinc_pulse(
 def readout(bandwidth_hz):
     """The readout gradient, its acquisition window and its prewinder.
 
-    The dwell time is put on the ADC raster and the flat top on the gradient
-    raster, which are different rasters, so the flat top is the acquisition
-    window rounded up rather than equal to it. The amplitude is set so that a
-    sample advances k-space by ``1 / FOV`` however long the window is.
+    The dwell is quantised to the ADC raster, with the system rasters and
+    matrix chosen so the full acquisition fits the gradient plateau exactly.
     """
     dwell = pp.round_to_raster(1.0 / bandwidth_hz, system.adc_raster_time)
     acquisition = MATRIX * dwell
-    raster = system.grad_raster_time
     gx = pp.make_trapezoid(
         channel="x",
         amplitude=MATRIX / FOV / acquisition,
-        flat_time=raster * np.ceil(acquisition / raster),
+        flat_time=acquisition,
         system=system,
     )
     adc = pp.make_adc(
         num_samples=MATRIX, dwell=dwell, delay=gx.rise_time, system=system
     )
-    # The prewinder cancels the ramp, one step per sample before the echo and
-    # the half step to the centre of the first sample.
+    # The prewinder compensates the rise ramp and half the plateau area,
+    # giving a symmetric half-sample-centred grid for both polarities.
     gx_pre = pp.make_trapezoid(
         channel="x",
-        area=-(gx.amplitude * gx.rise_time / 2 + (MATRIX / 2 + 0.5) / FOV),
+        area=-(gx.amplitude * gx.rise_time / 2 + MATRIX / (2 * FOV)),
         duration=1e-3,
         system=system,
     )
@@ -125,9 +122,8 @@ print(
 # Repetition
 # ----------
 #
-# The train replaces the single readout block. The gradients of the train are
-# played back to back, so the echo spacing is the duration of one readout
-# gradient, ramps included.
+# The bipolar train replaces the single gradient-echo readout. Each echo
+# spacing includes both readout ramps and the ADC plateau.
 
 
 def multi_echo(echoes, bandwidth_hz=BANDWIDTH_HZ, lines=MATRIX):
@@ -141,19 +137,21 @@ def multi_echo(echoes, bandwidth_hz=BANDWIDTH_HZ, lines=MATRIX):
         + pp.calc_duration(spoiler)
     )
     seq = pp.Sequence(system=system)
-    for step in np.linspace(-1.0, 1.0, lines, endpoint=False):
+    readouts = (gx, pp.scale_grad(gx, -1.0))
+    phase_encodes = [
+        pp.scale_grad(gy_pre, step)
+        for step in np.linspace(-1.0, 1.0, lines, endpoint=False)
+    ]
+    delay = pp.make_delay(
+        pp.round_to_raster(REPETITION_TIME - played, system.block_duration_raster)
+    )
+    for phase_encode in phase_encodes:
         seq.add_block(rf, gz)
-        seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
+        seq.add_block(gx_pre, phase_encode, gz_reph)
         for echo in range(echoes):
-            seq.add_block(pp.scale_grad(gx, (-1.0) ** echo), adc)
+            seq.add_block(readouts[echo % 2], adc)
         seq.add_block(spoiler)
-        seq.add_block(
-            pp.make_delay(
-                pp.round_to_raster(
-                    REPETITION_TIME - played, system.block_duration_raster
-                )
-            )
-        )
+        seq.add_block(delay)
     return seq
 
 
@@ -165,17 +163,20 @@ print(
     f"{seq.duration()[0]:.3f} s for {ECHOES} echoes on each of {MATRIX} lines"
 )
 
+if not ok:
+    raise RuntimeError(f"Timing check failed: {errors}")
+kx = seq.calculate_kspace()[0][0].reshape(MATRIX, ECHOES, MATRIX)
+np.testing.assert_allclose(kx[:, ::2], kx[:, 1::2, ::-1], atol=1e-6)
 seq.paper_plot(tr=1)
 
 # %%
 # Echo spacing against receiver bandwidth
 # ---------------------------------------
 #
-# The readout gradient has to cover the same area whatever the bandwidth, so a
-# shorter flat top is a proportionally stronger gradient, until the amplitude
-# limit is reached and the flat top can shorten no further. The echo spacing
-# follows the flat top, and the train that fits in a repetition follows the
-# echo spacing.
+# The readout plateau area is fixed by the FOV and matrix size. Increasing
+# receiver bandwidth shortens the acquisition duration and increases readout
+# gradient amplitude. The higher amplitude requires longer ramps for the same
+# slew-rate limit.
 
 # The dwell time is the quantity the ADC raster quantizes, so the sweep is over
 # dwell times and the bandwidth is read from them.
@@ -258,24 +259,20 @@ figure.legend(loc="outside right upper")
 # sphinx_gallery_end_ignore
 
 # %%
-# The acquisition window falls as the reciprocal of the bandwidth; the echo
-# spacing does not. A shorter window at the same k-space extent is a stronger
-# gradient, and a stronger gradient takes longer to ramp, at both ends of every
-# echo. Over the sweep the window shortens fourfold and the spacing by a factor
-# of little more than two, with the ramps growing from a sixteenth of the echo
-# spacing to nearly half of it. Beyond the last point the amplitude the readout
-# would need is above the limit, and the factory raises an error rather than
-# lengthening the flat top.
+# The ADC duration is inversely proportional to receiver bandwidth, but the
+# echo spacing also includes gradient ramps. The ramp fraction grows as the
+# dwell decreases. Beyond the feasible bandwidth range, the requested
+# amplitude exceeds the system limit and event construction fails.
 #
-# The shorter spacing reduces the signal-to-noise ratio. The noise in a sample
-# grows as the square root of the bandwidth, so the fourfold bandwidth of the
-# sweep halves the signal-to-noise ratio of each echo, in exchange for the
-# number of echoes and a shorter shortest echo time.
-#
+# For white receiver noise, noise standard deviation scales approximately as
+# the square root of receiver bandwidth, all else being equal. Higher
+# bandwidth therefore trades signal-to-noise ratio per sample for more echoes
+# within TR and a shorter minimum TE.
+
 # Specification
 # -------------
 #
-# What this Tour built, stated as a request to an agent:
+# Design specification for reproducing this example:
 #
 # .. code-block:: text
 #

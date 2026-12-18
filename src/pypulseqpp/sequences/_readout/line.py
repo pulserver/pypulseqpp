@@ -33,21 +33,21 @@ _SPOILING_POSITIONS = ("pre", "post")
 class _LineReadout(SequenceModule):
     """Cartesian line readout from the supplied RF event to the end of the TR.
 
-    An excitation gives a gradient echo; a refocusing pulse gives the readout
-    half of a spin echo. The phase encodes are templates at their largest step,
-    which the caller scales per shot.
+    An excitation RF event produces a gradient-echo repetition; a refocusing RF event
+    produces the readout half of a spin echo. Phase-encoding gradients are generated at
+    their maximum encoding moment and scaled by the caller for each shot.
 
-    Zero spoiling balances every axis. Positive spoiling after the acquisition
-    gives SSFP-FID, before it SSFP-Echo; in the latter case the FID trajectory
-    of ``calculate_kspace`` need not cross k = 0, and ``echo_time`` is still
-    the timing interval.
+    Zero spoiling balances every axis. Positive spoiling after
+    acquisition corresponds to SSFP-FID and before acquisition to SSFP-Echo. In the
+    latter case the excitation-referenced trajectory returned by ``calculate_kspace``
+    need not cross k = 0; ``echo_time`` still denotes the timing interval.
 
     Parameters
     ----------
     system : pypulseqpp.Opts
         System limits.
     rf : RfEvent
-        Pulse that opens the repetition.
+        RF event at the start of the repetition.
     gz : GradEvent, default=None
         Selection gradient played with ``rf``; ``None`` for a hard pulse.
     gz_reph : GradEvent, default=None
@@ -77,7 +77,7 @@ class _LineReadout(SequenceModule):
         Cycles of dephasing across ``voxel_size_m`` left at the end of the TR.
         Zero balances the TR.
     voxel_size_m : float, default=None
-        Length the spoiling is counted over (m); ``None`` is the readout
+        Reference length (m) for the spoiling phase accrual; ``None`` is the readout
         resolution ``fov[0] / matrix[0]``.
     spoiling_position : {'post', 'pre'}, default='post'
         Side of the acquisition on which the spoiler is played.
@@ -101,7 +101,7 @@ class _LineReadout(SequenceModule):
         Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may
         lower it.
     labels : sequence of str, default=None
-        Labels set to 0 on the acquisition block, to be changed per shot by the
+        Labels initialised to 0 in the acquisition block, for per-shot updates by the
         caller.
     trigger : TriggerEvent or DigitalOutputEvent, default=None
         Event armed on the prewinder block.
@@ -109,11 +109,11 @@ class _LineReadout(SequenceModule):
     Attributes
     ----------
     rf : RfEvent
-        The pulse the module was given.
+        Input RF event.
     gz : GradEvent
-        Its selection gradient, if one was given.
+        Selection gradient, if supplied.
     gz_reph : GradEvent
-        Its rephaser, if one was given.
+        Rephasing gradient, if supplied.
     gx_pre : GradEvent
         Readout prephaser, right-aligned in the prewinder block; includes the
         spoiler area under ``spoiling_position='pre'``.
@@ -123,19 +123,19 @@ class _LineReadout(SequenceModule):
         Read-axis rewinder after the echo (plus spoiler with ``'post'``), left-aligned
         with ``gy_rew``.
     gy_pre, gz_pre : TrapEvent
-        Phase encodes at their largest step, to be scaled per shot.
+        Maximum-moment phase-encoding gradients, scaled per shot.
     gy_rew, gz_rew : TrapEvent
-        The negated encodes that unwind them.
+        Phase-encoding rewinders with opposite gradient moments.
     gx_flyback : TrapEvent
         Rewinder played after every echo but the last of a monopolar train.
     gz_blip : TrapEvent
         Step of ``echo_blip`` partitions within the flyback, scaled per echo;
         only with ``echo_blip``.
     gx_rev : GradEvent
-        Negated lobe that reads the even echoes of a bipolar train.
+        Reversed-polarity readout lobe for even echoes of a bipolar train.
     gy_wave, gz_wave : GradEvent
-        Wave gradients under the readout flat top, each self-balanced so that scaling
-        one to zero changes nothing else.
+        Wave-encoding gradients during the readout plateau, each with zero net moment so
+        that independent amplitude scaling preserves balance.
     adc : AdcEvent
         The acquisition window, shared by every echo.
     adc_labels : LabelSetEvent or list of LabelSetEvent
@@ -166,8 +166,8 @@ class _LineReadout(SequenceModule):
     readout_duration : float
         Duration of the sampled flat top (s).
     wave_amplitude : float
-        Peak wave gradient amplitude built (T/m), below the requested one where
-        the slew rate binds; zero without ``wave``.
+        Achieved peak wave-encoding gradient amplitude (T/m), reduced if slew-rate
+        limited; zero without ``wave``.
 
     Raises
     ------
@@ -193,10 +193,10 @@ class _LineReadout(SequenceModule):
     ``wave_amplitude``: the module's ``wave_amplitude`` attribute is the amplitude
     built.
 
-    ``gx``: with a single echo and a spoiler, the spoiler is joined to the lobe, which
-    then lacks the ramp on that side. A spoiler joined at the end leaves from a plateau
-    held to the end of the acquisition block, past the last sample by the ADC dead time,
-    and ``gx_spoil`` has correspondingly less area.
+    ``gx``: for a single echo with spoiling, the spoiler is joined to the readout lobe
+    without an intervening ramp to zero. A spoiler joined after acquisition extends the
+    flat top through the ADC dead time to the end of the acquisition block. The spoiler
+    area in ``gx_spoil`` is reduced accordingly.
 
     ``gy_pre``: ``gz_pre`` is 3D only. Right-aligned in the prewinder block, except
     under ``spoiling_position='pre'``, where they start it.
@@ -208,7 +208,6 @@ class _LineReadout(SequenceModule):
 
     ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do
     not end in silence.
-
     """
 
     #: 2 or 3. The only thing that separates the two shipped line readouts.

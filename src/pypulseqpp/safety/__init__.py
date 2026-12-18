@@ -80,8 +80,8 @@ def check_max_grad(seq, system=None) -> tuple[bool, SimpleNamespace]:
         True when the largest per-axis amplitude does not exceed ``max_grad``.
         Always True when ``max_grad`` is not positive.
     report : SimpleNamespace
-        ``limit``; the ``per_axis`` and ``vector`` peaks; and ``axes``, the peak of each
-        of x, y and z on its own.
+        ``limit``, largest individual-axis peak (``per_axis``), simultaneous vector peak
+        (``vector``) and individual x, y and z peaks (``axes``).
 
     Raises
     ------
@@ -96,8 +96,7 @@ def check_max_grad(seq, system=None) -> tuple[bool, SimpleNamespace]:
     magnitude over the three axes; it is reported but not compared
     with a limit, and it is not the norm of independently attained axis peaks.
 
-    ``report``: each peak carries ``value`` in Hz/m, the 1-based ``block`` containing
-    it, and its ``axis`` (``'x'``, ``'y'`` or ``'z'``).
+    ``report``: each peak has a ``value`` in Hz/m, a 1-based ``block`` index and an ``axis`` (``'x'``, ``'y'`` or ``'z'``).
 
 
     Examples
@@ -141,8 +140,8 @@ def check_max_slew(seq, system=None) -> tuple[bool, SimpleNamespace]:
         True when the largest per-axis slew rate does not exceed ``max_slew``.
         Always True when ``max_slew`` is not positive.
     report : SimpleNamespace
-        ``limit``; the ``per_axis`` and ``vector`` slew-rate peaks in Hz/m/s; and
-        ``axes``, the peak of each of x, y and z on its own.
+        ``limit``, maximum per-axis and vector peaks (``per_axis``, ``vector``),
+        and separate x, y and z peaks (``axes``), all in Hz/m/s.
 
     Raises
     ------
@@ -194,14 +193,14 @@ def check_grad_continuity(seq, system=None) -> tuple[bool, SimpleNamespace]:
     seq : Sequence
         The sequence to check.
     system : pypulseqpp.Opts, default=None
-        Source of ``max_slew`` (Hz/m/s), which a discontinuity is compared
-        with, and ``grad_raster_time`` (s); ``seq.system`` when ``None``.
+        Source of the slew-rate limit ``max_slew`` (Hz/m/s) and gradient raster
+        ``grad_raster_time`` (s); ``seq.system`` when ``None``.
 
     Returns
     -------
     is_ok : bool
-        True when no discontinuity is found and every gradient waveform ends
-        at zero amplitude.
+        True when no block-boundary discontinuity is detected and the final
+        gradient amplitude is zero on every axis.
     report : SimpleNamespace
         ``limit``, ``discontinuities`` and ``ends_at_zero``.
 
