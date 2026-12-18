@@ -34,12 +34,9 @@ jobs:
           name: pypulseqpp-docs-pdf
           path: docs/build/pypulseqpp-docs.pdf
 
-  # Publishes once the Linux and Windows wheels and the sdist exist, whether or
-  # not the macOS runner delivered; a rerun adds the macOS wheels to the same
-  # version (skip-existing).
+  # Publish only after every supported-platform wheel and the sdist build.
   publish-to-pypi:
     needs: [build]
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
