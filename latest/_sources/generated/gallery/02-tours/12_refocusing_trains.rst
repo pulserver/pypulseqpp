@@ -238,7 +238,7 @@ central-k-space echo by its contrast rather than timing alone.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.257 seconds)
+   **Total running time of the script:** (0 minutes 1.450 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_12_refocusing_trains.py:

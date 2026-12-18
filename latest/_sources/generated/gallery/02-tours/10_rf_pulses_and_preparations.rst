@@ -330,7 +330,7 @@ and subject model.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.531 seconds)
+   **Total running time of the script:** (0 minutes 1.378 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_10_rf_pulses_and_preparations.py:
