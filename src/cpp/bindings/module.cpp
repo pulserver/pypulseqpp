@@ -603,6 +603,7 @@ PYBIND11_MODULE(_ext, module)
                 self.set_definition(key, definition_from(value));
             },
             py::arg("key"), py::arg("value"))
+        .def("erase_definition", &Sequence::erase_definition, py::arg("key"))
         .def(
             "set_integer_definition",
             [](Sequence& self, const std::string& key, std::vector<double> values) {
