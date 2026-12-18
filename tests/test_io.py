@@ -144,6 +144,31 @@ def test_the_limits_built_admit_the_waveforms_the_file_holds(tmp_path, strong):
     assert not pp.safety.check_max_grad(onto_default, pp.Opts())[0]
 
 
+@pytest.mark.parametrize("binary", [False, True])
+def test_slew_limit_is_inferred_on_the_gradient_raster_of_the_file(tmp_path, binary):
+    system = pp.Opts(
+        max_slew=350.0,
+        slew_unit="T/m/s",
+        grad_raster_time=4e-6,
+        block_duration_raster=4e-6,
+    )
+    # Well above the default slew limit, but under the design system's limit.
+    step = 250.0 * system.gamma * system.grad_raster_time
+    waveform = step * np.array([0.0, 1.0, 2.0, 1.0, 0.0])
+    seq = pp.Sequence(system)
+    seq.add_block(
+        pp.make_arbitrary_grad("x", waveform, first=0.0, last=0.0, system=system)
+    )
+    path = tmp_path / "s.seq"
+    pp.io.write(seq, path, binary=binary)
+
+    loaded = pp.io.read(path)
+    reached = pp.safety.check_max_slew(seq, system)[1].per_axis.value
+    assert reached > pp.Opts().max_slew
+    assert loaded.system.max_slew == pytest.approx(reached)
+    assert pp.safety.check_max_slew(loaded)[0]
+
+
 def test_a_gentle_sequence_keeps_the_default_limits_rather_than_shrinking_to_fit(
     tmp_path, gre
 ):
@@ -200,6 +225,27 @@ def test_a_chain_is_read_in_play_order_each_file_on_its_own_system(tmp_path):
         "scan_main.seq",
     ]
     assert all(seq.check_timing()[0] for _, seq in chain)
+
+
+@pytest.mark.parametrize("binary", [False, True])
+@pytest.mark.parametrize("count", [1, 2])
+@pytest.mark.parametrize("remove_duplicates", [False, True])
+def test_rewriting_a_truncated_chain_removes_its_old_final_link(
+    tmp_path, binary, count, remove_duplicates
+):
+    first = _chain(tmp_path, ["a.seq", "b.seq", "c.seq"])
+    original = [seq for _, seq in pp.io.read_chain(first)]
+    old_link = original[count - 1].get_definition("NextSequence")
+    path = tmp_path / "short.seq"
+    written = pp.io.write(
+        original[:count], path, binary=binary, remove_duplicates=remove_duplicates
+    )
+
+    played = pp.io.read_chain(path)
+    assert [str(file) for file, _ in played] == written
+    assert len(played) == count
+    assert "NextSequence" not in played[-1][1].definitions
+    assert original[count - 1].get_definition("NextSequence") == old_link
 
 
 def test_a_chain_that_returns_to_a_file_it_played_is_refused(tmp_path):
