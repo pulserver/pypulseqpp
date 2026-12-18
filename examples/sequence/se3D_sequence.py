@@ -54,15 +54,16 @@ def se3d(
 ) -> pp.Sequence:
     """3D Cartesian spin echo: one ``(line, partition)`` view per excitation.
 
-    A 90 from the selected excitation, a nonselective 180 between crushers
-    half a TE later, and one line phase-encoded along y and z at the echo. The
-    views are chosen and ordered as :mod:`gre3D_sequence` chooses them.
+    A 90-degree pulse from the selected excitation module is followed at TE/2 by
+    a nonselective 180-degree refocusing pulse between crushers. At the spin
+    echo, one frequency-encoded line is acquired with phase encoding along y and
+    z. View selection and ordering follow :mod:`gre3D_sequence`.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x : float, default=0.22
         Field of view along the readout (m).
     fov_y : float, default=0.22

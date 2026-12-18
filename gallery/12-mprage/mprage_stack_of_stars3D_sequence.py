@@ -9,6 +9,11 @@ in-plane k-space centre; spoke and partition order determine the recovery time
 of the acquired data within and between inversion cycles. Stack-of-stars
 MPRAGE provides T1-weighted 3D structural imaging with radial sampling.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Read the timing of one inversion of a stack-of-stars MPRAGE.
@@ -86,8 +91,22 @@ def order_figure(seq, n_z):
 import pypulseqpp as pp
 from pypulseqpp.sequences import mprage_stack_of_stars3D_sequence
 
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
 compact = mprage_stack_of_stars3D_sequence(
-    n=64, n_z=4, ry=32, ti=None, tr=None, n_dummy=0
+    system, n=64, n_z=4, ry=32, ti=None, tr=None, n_dummy=0
 )
 print(
     f"{compact.num_blocks} blocks, {compact.duration()[0]:.2f} s, "
@@ -111,7 +130,7 @@ compact.paper_plot()
 # k-space on its spoke is sampled at ``TI + TE``.
 
 protocol = mprage_stack_of_stars3D_sequence(
-    n=192, n_z=16, ry=4, ti=0.9, tr=2.3, n_dummy=0
+    system, n=192, n_z=16, ry=4, ti=0.9, tr=2.3, n_dummy=0
 )
 
 # sphinx_gallery_start_ignore

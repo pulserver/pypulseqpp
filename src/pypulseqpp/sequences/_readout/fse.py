@@ -28,22 +28,22 @@ _READOUT_GRAD_MARGIN = 0.8
 
 
 class _FseReadout(SequenceModule):
-    """One excitation and a CPMG echo train, to the end of the TR.
+    """Fast spin-echo repetition with one excitation and a CPMG echo train.
 
     Each refocusing pulse is centred midway between the preceding RF centre
     or echo and the following echo. The phase encodes and the refocusing
     amplitude are templates that the caller may scale per echo; the sampling
     order sets the effective TE.
 
-    A 2D train spaces its echoes uniformly from the excitation onward. A 3D
-    train is packed: the read prephaser shares the excitation block, and the
-    tail of the prephaser and of each echo's rewinders plays in the next
-    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is
-    shorter by twice that overlap. Under a system with a quiet time, from its
-    excitation block to its last rewinding block it is one packed section
-    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).
-    Its first interval may be longer than the others (``esp_first``); a
-    caller designing the refocusing angles models it.
+    In 2D, echoes are uniformly spaced from excitation. The packed 3D layout places the
+    readout prephaser in the excitation block and overlaps its tail and the tails of
+    each echo's rewinders with the following refocusing pulse's dead time, after
+    ringdown. This reduces the echo spacing by twice the overlap duration. If the system
+    requires a quiet interval, the entire train from excitation through the final rewind
+    forms one packed section (``PACK_START``, ``PACK_END``;
+    :meth:`~pypulseqpp.Sequence.pack_sections`). The first echo interval (``esp_first``)
+    can be longer than the remaining intervals and must be included in the refocusing
+    flip-angle design.
 
     Parameters
     ----------
@@ -87,10 +87,10 @@ class _FseReadout(SequenceModule):
         Cycles of read-axis crushing across ``voxel_size_m`` on each side of
         every acquisition.
     voxel_size_m : float, default=None
-        Length the crushing is counted over (m); ``None`` is the readout
+        Reference length (m) for the crusher phase accrual; ``None`` is the readout
         resolution.
     labels : sequence of str, default=None
-        Labels set to 0 on the acquisition block, to be changed per shot by the
+        Labels initialised to 0 in the acquisition block, for per-shot updates by the
         caller.
     trigger : TriggerEvent or DigitalOutputEvent, default=None
         Event armed on the prephaser block. 2D only: a 3D train's prephaser
@@ -110,7 +110,7 @@ class _FseReadout(SequenceModule):
     rf : RfEvent
         The excitation.
     gz : GradEvent
-        Its selection gradient, if one was given.
+        Selection gradient, if supplied.
     gz_reph : GradEvent
         Its rephaser, if one was given, left-aligned in the prephaser block so
         that it starts at the end of the selection lobe.
@@ -130,11 +130,11 @@ class _FseReadout(SequenceModule):
         Phase encodes at their largest step, to be scaled per echo. ``gz_pre``
         is 3D only.
     gy_rew, gz_rew : TrapEvent
-        The encodes negated, unwinding each line before the next refocusing
-        pulse.
+        Phase-encoding rewinders of opposite gradient moment, applied before the next
+        refocusing pulse.
     gy_wave, gz_wave : GradEvent
-        Wave gradients under the readout plateau, each self-balanced so that scaling one
-        to zero changes nothing else.
+        Wave-encoding gradients during the readout plateau, each with zero net moment so
+        that independent amplitude scaling preserves balance.
     adc : AdcEvent
         The acquisition window, shared by every echo.
     adc_labels : LabelSetEvent or list of LabelSetEvent
@@ -148,8 +148,8 @@ class _FseReadout(SequenceModule):
         Initial echo interval (s): ``esp`` in 2D, and in 3D wherever the
         excitation and the read prephaser fit in half an echo spacing.
     layout : RfOverlapLayout
-        The packed train's events, 3D only, each echo's played through
-        ``excitation``, ``refocusing``, ``encoding`` and ``rewinding``.
+        Packed train layout (3D only), with ``excitation``, ``refocusing``, ``encoding``
+        and ``rewinding`` block constructors.
     echo_times : numpy.ndarray
         Echo time of each echo (s) from the RF centre.
     bandwidth_hz : float
@@ -164,8 +164,8 @@ class _FseReadout(SequenceModule):
     readout_duration : float
         Duration of the sampling window (s).
     wave_amplitude : float
-        Peak wave gradient amplitude built (T/m), below the requested one where
-        the slew rate binds; zero without ``wave``.
+        Achieved peak wave-encoding gradient amplitude (T/m), reduced if slew-rate
+        limited; zero without ``wave``.
 
     Raises
     ------
@@ -203,7 +203,6 @@ class _FseReadout(SequenceModule):
 
     ``wait_tr``: the quiet time is that of :class:`~pypulseqpp.Opts`, when the blocks do
     not end in silence.
-
     """
 
     #: 2 or 3. The only thing that separates the two shipped FSE readouts.

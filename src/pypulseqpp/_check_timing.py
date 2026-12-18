@@ -54,10 +54,8 @@ def check_timing(seq) -> tuple[bool, list[SimpleNamespace]]:
     is_ok : bool
         True when the error report is empty.
     error_report : list[SimpleNamespace]
-        One entry per problem, in block order, with findings about the
-        sequence as a whole last and carrying block 0. Each carries ``block``,
-        ``event``, ``field`` and ``error_type``, plus the values that kind of
-        problem reports.
+        One record per problem, in block order, with sequence-level findings
+        last (block index 0). The record fields are described in Notes.
 
     Raises
     ------
@@ -66,8 +64,10 @@ def check_timing(seq) -> tuple[bool, list[SimpleNamespace]]:
 
     Notes
     -----
-    Records TotalDuration when absent or invalidated by a sequence edit.
-    An existing duration loaded from a file is checked, not overwritten.
+    Records contain ``block``, ``event``, ``field``, ``error_type`` and
+    additional values specific to each problem category. ``TotalDuration``
+    is set if absent or invalidated by a sequence edit; an existing value
+    loaded from a file is checked, not overwritten.
 
     Examples
     --------

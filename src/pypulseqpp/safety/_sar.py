@@ -124,15 +124,15 @@ def _safety_factor(
 def read_vops(path: str | os.PathLike) -> VopModel:
     """Read VOPs and the global SAR matrices from a ``.mat`` or ``.npz`` file.
 
-    The VOPs are the array named ``VOP``, ``VOPm``, ``vops``, ``VOPs``,
-    ``VOP_matrices``, ``Q10g`` or ``Q``, a stack of one ``Nc`` by ``Nc`` matrix
-    per point: MARIE's ``(N, Nc, Nc)`` and MATLAB's ``(Nc, Nc, N)`` are both
-    read, and a lone matrix is read as one point. The global SAR matrices are
-    the array named ``Sglobal``, ``global_matrix``, ``Qglobal`` or
-    ``Q_global``, a single matrix or one per body model as mariepy's
-    ``vop.write`` stores a population's. An ``.npz`` file's ``metadata``, a
-    JSON string, is read onto the model; its ``safety_factor`` multiplies every
-    local SAR and its ``global_safety_factor`` every global SAR. MATLAB v7.3 (HDF5) files are not read.
+    VOP matrices are stored in the array named ``VOP``, ``VOPm``, ``vops``, ``VOPs``,
+    ``VOP_matrices``, ``Q10g`` or ``Q``, with one square matrix per virtual observation
+    point. Both MARIE's ``(N, Nc, Nc)`` and MATLAB's ``(Nc, Nc, N)`` layouts are
+    supported; a single ``(Nc, Nc)`` matrix represents one point. Global SAR matrices
+    are stored in ``Sglobal``, ``global_matrix``, ``Qglobal`` or ``Q_global``, either as
+    a single matrix or one per body model (as in mariepy's ``vop.write``). JSON-encoded
+    ``metadata`` in an ``.npz`` file is stored on the model. Its ``safety_factor``
+    scales local SAR and its ``global_safety_factor`` scales global SAR. MATLAB v7.3
+    (HDF5) files are not supported.
 
     Parameters
     ----------
@@ -426,33 +426,31 @@ def check_sar(
     Raises
     ------
     ValueError
-        If a reference sequence plays nothing to compare with, the model has
-        no global matrices to compare it through, a shim weighs a different
-        number of channels than the model has, or a safety factor is below
-        1.
+        If the reference sequence has no nonzero global SAR for comparison, the model
+        lacks global SAR matrices, the number of shim weights differs from the model's
+        channel count, or a safety factor is below 1.
 
     Notes
     -----
-    SAR is averaged over each window: each repetition
-    :meth:`~pypulseqpp.Sequence.repetition` returns, from block 1, and the
-    blocks after the last full repetition as a shorter last window; or the
-    whole sequence when it does not repeat.
-    Every window is compared with the limits. A pulse drives channel ``c`` with
-    ``drive_c * s_c * b_c(t)``: ``b`` its waveform in Hz, resampled every
-    microsecond as :func:`pypulseqpp.calc_rf_power` does (one channel's waveform
-    on every channel for a single-channel pulse), and ``s`` its block's RF shim,
-    ``default_shim`` or equal weights whose squares sum to 1.
+    SAR is averaged and compared against the limits separately for each structural
+    repetition identified by :meth:`~pypulseqpp.Sequence.repetition`, starting at block
+    1. Any blocks remaining after the last complete repetition form a shorter final
+    window. Without a repetition, the entire sequence forms one window. The RF drive on
+    channel ``c`` is ``drive_c * s_c * b_c(t)``, where ``b_c`` is the RF waveform (Hz),
+    resampled at 1 us intervals as in :func:`pypulseqpp.calc_rf_power`. A single-channel
+    RF waveform is used on every transmit channel. The weights ``s_c`` are the block's
+    RF shim, ``default_shim`` or equal weights with unit squared norm.
 
-    A window's local SAR is the largest over the VOPs, an upper bound on its
-    peak local SAR, times the safety factor. Where the reference is played at
-    the global limit, ``local_to_head`` times that limit is the sequence's
-    local SAR at the same drive scale. The scale of ``drive_per_hz`` and of
-    the matrices cancels in the reference ratios; relative channel gains do
-    not, and neither do the two safety factors, which multiply only the
-    sequence's side: a factor on global SAR therefore enters as
-    ``global_safety_factor``, never as a scale on the global matrices. With a reference lasting its minimum TR, the energy ratios scale
-    that minimum TR to this sequence's repetition, at the energy each
-    repetition deposits.
+    Local SAR for a window is the maximum VOP SAR, an upper bound on peak local SAR,
+    multiplied by the safety factor. If the reference sequence operates at the global
+    SAR limit, ``local_to_head`` multiplied by that limit gives the evaluated sequence's
+    local SAR at the same RF drive scale. Common scaling of ``drive_per_hz`` and of the
+    SAR matrices cancels in the reference ratios. Relative channel gains and the two
+    safety factors do not cancel because the latter apply only to the evaluated
+    sequence. Consequently, a global safety factor must be supplied as
+    ``global_safety_factor`` rather than by scaling the global matrices. When a
+    reference is evaluated at its minimum TR, the energy ratios scale this minimum TR
+    according to the energy deposited per evaluated repetition.
 
     ``model``: with one global matrix per body model, a window's global SAR is the
     largest over the models.

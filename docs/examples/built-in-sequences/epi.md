@@ -1,8 +1,9 @@
 # Echo-planar imaging
 
-One excitation followed by a train of readout lobes of alternating polarity
-with phase-encode blips, so several phase-encode lines are acquired after each
-excitation and off-resonance phase accumulates along the phase-encode axis.
+An excitation is followed by a train of alternating-polarity readout lobes
+with phase-encode blips. Several phase-encode lines are acquired per
+excitation; off-resonance phase evolves across the echo train, leading to
+distortion along the phase-encode direction.
 
 | Example | Contents |
 | --- | --- |

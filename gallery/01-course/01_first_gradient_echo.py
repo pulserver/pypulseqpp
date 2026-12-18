@@ -3,15 +3,15 @@ r"""
 1. Your first gradient echo
 ===========================
 
-This course takes you from a 2D Cartesian gradient echo to a 3D radial
-MPRAGE, one step per lesson, and each step is a part of a sequence shipped in
-:doc:`/sequences`. This lesson starts with the gradient echo of
+The course progresses from a 2D Cartesian gradient echo to a 3D radial
+MPRAGE. Each lesson develops part of a complete sequence from
+:doc:`/sequences`, beginning with
 :func:`~pypulseqpp.sequences.gre2D_sequence`.
 
-It covers the Pulseq basics: you describe your scanner, design the events of
-one repetition (the excitation, the readout, the phase encoding) once, play
-them in blocks, one k-space line per repetition, and write the file the
-scanner plays. pypulseqpp keeps PyPulseq's names, arguments and units.
+Design the RF, gradient and ADC events of a repetition, assemble them
+into blocks, acquire a line of k-space per repetition, and write the
+resulting Pulseq file. pypulseqpp preserves PyPulseq's event conventions,
+names and units.
 
 **Learning objectives**
 
@@ -40,19 +40,16 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Repetition structure
 # --------------------
 #
-# Each repetition (each TR) of the sequence consists of three steps:
+# A Cartesian gradient-echo repetition consists of three encoding steps:
 #
-# 1. **Excite one slice.** An RF pulse is played together with a gradient
-#    along z, so only the spins in the slice are on resonance.
-# 2. **Encode.** A phase-encoding gradient along y moves k-space to the line
-#    this repetition acquires, and a prewinder along x moves it to the start
-#    of that line.
-# 3. **Read out.** A gradient along x sweeps the line while the ADC samples
-#    it. The echo forms in the middle of the readout, where the readout
-#    gradient has undone the prewinder.
+# 1. **Excitation.** Apply an RF pulse during a z gradient to select a slice.
+# 2. **Spatial encoding.** The y phase encoder specifies the k-space line.
+#    The x prephaser shifts the trajectory to the beginning of that line.
+#    A slice rephaser compensates the slice-selection gradient moment.
+# 3. **Acquisition.** The x readout gradient is applied with the ADC.
+#    The gradient echo occurs at kx = 0, halfway through the acquisition window.
 #
-# The scan repeats this once per line, changing only the phase-encoding
-# amplitude. By the end of the lesson your sequence draws this diagram:
+# Repeat this pattern with a different phase-encoding amplitude for each line.
 
 # sphinx_gallery_start_ignore
 import numpy as np
@@ -61,17 +58,30 @@ from figure_style import SERIES
 import pypulseqpp as pp
 from pypulseqpp import sequences
 
-_system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+_system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 _exc = sequences.SpatialSelectiveExcitation(_system, 12.0, 5e-3)
 _ro = sequences.LineReadout2D(
     _system, _exc.rf, _exc.gz, _exc.gz_reph, fov=0.22, matrix=128, oversampling=2
 )
 _seq = pp.Sequence(_system)
-for _step in np.arange(-64, 64, 8) / 64:
+_phase_gradients = [
+    pp.scale_grad(_ro.gy_pre, step) for step in np.arange(-64, 64, 8) / 64
+]
+_wait = pp.make_delay(2e-3)
+for _encode in _phase_gradients:
     _seq.add_block(_exc.rf, _exc.gz)
-    _seq.add_block(_ro.gx_pre, pp.scale_grad(_ro.gy_pre, _step), _ro.gz_reph)
+    _seq.add_block(_ro.gx_pre, _encode, _ro.gz_reph)
     _seq.add_block(_ro.gx, _ro.adc)
-    _seq.add_block(pp.make_delay(2e-3))
+    _seq.add_block(_wait)
 _seq.paper_plot(tr=1)
 _axes = plt.gcf().axes
 _edges = np.cumsum([0.0] + [_seq.block_durations[i] for i in (1, 2, 3)])
@@ -93,38 +103,41 @@ plt.show()
 # System limits
 # -------------
 #
-# Before you design anything, you tell pypulseqpp what your scanner can do.
-# This is the ``system`` object, a :class:`~pypulseqpp.Opts`: the gradient
-# amplitude and slew-rate limits, and the dead times the RF and receive chains
-# need around an event. Every factory below designs its event against it, so
-# the same code gives a different, but always playable, event on a different
-# scanner.
+# A :class:`~pypulseqpp.Opts` object specifies the gradient amplitude and
+# slew-rate limits, RF and ADC dead times, and the timing rasters. All
+# event factories use these parameters to design the sequence.
 #
-# The defaults describe a 40 mT/m, 170 T/m/s gradient system with no dead
-# times: the interpreter that plays the file on the scanner adds the dead
-# times its hardware needs. Every shipped sequence takes ``system`` from its
-# caller and lowers it to its own ceilings with
-# :func:`~pypulseqpp.cap_system`, 80 mT/m and 200 T/m/s for the gradient
-# echo, which leave these defaults as they are.
+# The course uses an illustrative GE-style profile: 50 mT/m, 200 T/m/s,
+# RF and ADC rasters of 2 µs and gradient and block rasters of 4 µs.
+# Dead and ringdown times are left at zero for this example. Actual
+# scanner limits and hardware timings must be supplied for a hardware
+# assessment. The shipped GRE functions additionally cap gradient
+# amplitude and slew rate at 80 mT/m and 200 T/m/s using
+# :func:`~pypulseqpp.cap_system`.
 import numpy as np
 
 import pypulseqpp as pp
 
-system = pp.cap_system(pp.Opts(), max_grad=80.0, max_slew=200.0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+)
 print(f"max gradient {system.max_grad / system.gamma * 1e3:.0f} mT/m")
 print(f"max slew     {system.max_slew / system.gamma:.0f} T/m/s")
 
 # %%
-# Gradient limits are stored in Hz/m and Hz/m/s, the units every event
-# carries: a gradient in Hz/m winds k-space, in 1/m, at its amplitude per
-# second.
+# Gradient amplitude is stored in Hz/m and slew rate in Hz/m/s. The time
+# integral of a gradient in Hz/m is the k-space displacement in 1/m.
 #
-# The scanner does not play arbitrary times: each kind of event starts and
-# changes on its own clock, its *raster*. Gradient waveforms are defined on
-# the gradient raster, RF samples on the RF raster, ADC dwell times on the ADC
-# raster, and every block lasts a whole number of block-duration rasters.
-# They are part of ``system`` too:
-
+# The gradient, RF, ADC and block-duration rasters determine the permitted
+# waveform and event timing. In particular, ADC dwell times must be integer
+# multiples of the ADC raster and block durations of the block raster.
 print(f"gradient raster {1e6 * system.grad_raster_time:g} us")
 print(f"RF raster       {1e6 * system.rf_raster_time:g} us")
 print(f"ADC raster      {1e6 * system.adc_raster_time:g} us")
@@ -152,17 +165,16 @@ TR = 20e-3
 # Excitation
 # ----------
 #
-# :func:`~pypulseqpp.make_slr_pulse` designs a slice-selective pulse with the
-# Shinnar-Le Roux algorithm: a sharper slice profile than a windowed sinc of
-# the same duration. You give it the flip angle, the duration (3 ms), the
-# time-bandwidth product (4) and the slice thickness, and with
-# ``return_gz=True`` it also returns the slice-selection gradient and the
-# *rephaser*, a short negative gradient that undoes the phase the slice
-# accumulates under the second half of the selection gradient. Without the
-# rephaser the signal across the slice would cancel out.
+# :func:`~pypulseqpp.make_slr_pulse` uses the Shinnar-Le Roux algorithm
+# to design a slice-selective RF pulse. The flip angle, duration (3 ms),
+# time-bandwidth product (4) and slice thickness determine the RF waveform.
+# With ``return_gz=True``, it also returns the slice-selection gradient and
+# a slice rephaser that compensates the gradient moment accumulated after
+# the RF centre.
 #
-# ``delay`` starts the pulse after the RF dead time, and ``use="excitation"``
-# records the role of the pulse for the interpreter and the k-space analysis.
+# The RF delay accounts for the specified dead time, and
+# ``use="excitation"`` identifies the RF event for k-space analysis and
+# compatible interpreters.
 PULSE_DURATION = 3e-3
 TIME_BW_PRODUCT = 4.0
 
@@ -188,8 +200,9 @@ print(f"nominal bandwidth {nominal:.0f} Hz, measured {measured:.0f} Hz")
 print(f"selected slice {1e3 * measured / abs(gz.amplitude):.2f} mm")
 
 # %%
-# So you design the pulse a second time, asking for the thickness scaled by
-# the same ratio. The selection gradient then selects the 5 mm you want:
+# Redesign with the nominal slice-thickness parameter scaled by the ratio of
+# nominal to measured RF bandwidth. This adjusts the selection gradient to
+# obtain the prescribed 5 mm thickness:
 rf, gz, gz_reph = pp.make_slr_pulse(
     np.deg2rad(FLIP_ANGLE_DEG),
     duration=PULSE_DURATION,
@@ -206,14 +219,14 @@ print(f"selected slice {1e3 * pp.calc_rf_bandwidth(rf) / abs(gz.amplitude):.2f} 
 # Readout
 # -------
 #
-# The readout gradient sweeps one line at constant amplitude while the ADC
-# samples it, so you ask for the area of its flat top and for a flat time that
-# holds the samples. The time between two samples is the *dwell time*, and its
-# inverse is the ADC sampling rate.
+# The readout gradient has constant amplitude during ADC sampling. Its
+# plateau area specifies the sampled k-space extent; its duration
+# specifies the acquisition time. The receiver bandwidth is the reciprocal
+# of the ADC dwell time.
 #
-# You sample the line twice as finely as the matrix needs, which doubles the
-# field of view along the readout and keeps signal from outside it from folding
-# back in: 256 samples, :math:`\Delta k_x = 1/(2\,\mathrm{FOV})` apart.
+# Twofold readout oversampling doubles the sampled FOV in the readout
+# direction, reducing aliasing from outside the nominal image FOV.
+# There are 256 samples separated by :math:`\Delta k_x = 1/(2\,\mathrm{FOV})`.
 OVERSAMPLING = 2
 READOUT_BANDWIDTH = 250e3  # Hz, the sampling rate you ask for
 
@@ -222,19 +235,21 @@ n_samples = OVERSAMPLING * MATRIX
 readout_area = n_samples * delta_kx
 
 # %%
-# The dwell has to be on the ADC raster, and the flat time it sets on the
-# gradient raster. At 250 kHz the dwell is 4 µs and the 256 samples last
-# 1.024 ms, which is not a whole number of 20 µs gradient raster steps. The
-# timing check finds it:
+# Both the ADC dwell and the gradient flat time must be on their respective
+# rasters. Deliberately request a dwell of 3 µs, which does not satisfy the
+# 2 µs ADC raster even though the total duration is on the gradient raster.
+# The timing check identifies the invalid dwell:
 gx = pp.make_trapezoid(
-    "x", flat_area=readout_area, flat_time=n_samples * 4e-6, system=system
+    "x", flat_area=readout_area, flat_time=n_samples * 3e-6, system=system
 )
-adc = pp.make_adc(n_samples, dwell=4e-6, delay=gx.rise_time, system=system)
+adc = pp.make_adc(n_samples, dwell=3e-6, delay=gx.rise_time, system=system)
 
 seq = pp.Sequence(system)
 seq.add_block(gx, adc)
 ok, errors = seq.check_timing()
 print(f"timing ok: {ok}")
+if ok:
+    raise AssertionError("Sequence invariant failed: not ok")
 for error in errors:
     print(f"  block {error.block}, {error.event}.{error.field}: {error.error_type}")
 
@@ -266,16 +281,16 @@ print(
 )
 
 # %%
-# You asked for 250 kHz and got 100 kHz, the fastest rate whose 256 samples
-# fill whole gradient raster steps. A lower rate means a longer readout and a
-# higher signal-to-noise ratio.
+# With this system, the requested 250 kHz receiver bandwidth corresponds
+# to a 4 µs dwell and 1.024 ms acquisition duration. Both are on the
+# specified rasters. A different raster or gradient limit could require
+# a longer acquisition.
 #
-# The prewinder moves k-space from the centre to the first sample, half a line
-# back, so the readout crosses the centre at sample 128. The readout's own
-# ramp also winds k-space before the first sample, half the ramp's area, so
-# the prewinder takes that off too. Asked for an area alone,
-# :func:`~pypulseqpp.make_trapezoid` returns the shortest trapezoid that
-# winds it.
+# The readout prephaser subtracts half the area of the plateau and
+# the area of the rising ramp. As a result, kx = 0 occurs at the
+# midpoint of the acquisition window, between the two middle ADC
+# samples for an even sample count. Use :func:`~pypulseqpp.make_trapezoid`
+# to design the gradient for this area.
 gx_pre = pp.make_trapezoid(
     "x",
     area=-n_samples // 2 * delta_kx - 0.5 * gx.rise_time * gx.amplitude,
@@ -296,44 +311,47 @@ gy_pre = pp.make_phase_encoding("y", FOV / MATRIX, system=system)
 phase_steps = (np.arange(MATRIX) - MATRIX // 2) / (MATRIX / 2)
 
 # %%
-# This is the main rule of writing a Pulseq sequence: **design every event
-# once, before the loop**. A factory solves for the shortest waveform that does
-# what you ask, and solving it again in every repetition costs time and
-# produces nothing new. Inside the loop, only the amplitudes and phases of
-# existing events change. The scan then reuses the same few waveforms, and the
-# file stores each of them once.
+# Design waveforms and timing once before the acquisition loop.
+# Phase encoding requires a set of scaled copies of one gradient
+# shape, not independent waveform designs. Reuse these events in the
+# blocks of the sequence; Pulseq stores shared event and shape definitions.
 #
 # Scan loop
 # ---------
 #
 # One repetition is four blocks. A block holds at most one event per channel
-# (RF, ADC and each gradient axis), all of them start together, and the block
-# lasts as long as its longest event. Blocks play one after the other.
+# (RF, ADC and each gradient axis), with each event offset by its own delay.
+# The block duration accommodates all events and is aligned to the block raster.
+# Blocks execute in sequence.
 #
 # 1. the pulse and the slice-selection gradient;
-# 2. the prewinder, the phase encoding and the rephaser, which do not
-#    interfere and so play together;
+# 2. the simultaneous x prephaser, y phase encoder and z slice rephaser;
 # 3. the readout gradient and the ADC;
 # 4. a delay that fills the rest of the TR.
 #
-# The delay is a time you choose, so you put it on the block-duration raster
-# with :func:`~pypulseqpp.round_to_raster`, and make it once with
-# :func:`~pypulseqpp.make_delay`, like every other event.
-played = (
-    pp.calc_duration(rf, gz)
-    + pp.calc_duration(gx_pre, gy_pre, gz_reph)
-    + pp.calc_duration(gx, adc)
+# Calculate the remaining TR and quantize it onto the block-duration raster
+# with :func:`~pypulseqpp.round_to_raster`. Construct the delay event once
+# with :func:`~pypulseqpp.make_delay`.
+played = sum(
+    pp.ceil_to_raster(pp.calc_duration(*events), system.block_duration_raster)
+    for events in ((rf, gz), (gx_pre, gy_pre, gz_reph), (gx, adc))
 )
 wait_tr = pp.make_delay(pp.round_to_raster(TR - played, system.block_duration_raster))
 
 seq = pp.Sequence(system)
-for step in phase_steps:
+phase_gradients = [pp.scale_grad(gy_pre, step) for step in phase_steps]
+for encode in phase_gradients:
     seq.add_block(rf, gz)
-    seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
+    seq.add_block(gx_pre, encode, gz_reph)
     seq.add_block(gx, adc)
     seq.add_block(wait_tr)
 
 ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
+np.testing.assert_allclose(
+    seq.duration()[0], MATRIX * TR, atol=system.block_duration_raster
+)
 print(f"timing ok: {ok}, {seq.num_blocks} blocks, scan time {seq.duration()[0]:.2f} s")
 
 # %%
@@ -353,17 +371,17 @@ seq.paper_plot(tr=1)
 # :func:`pypulseqpp.plot.plot_kspace` integrates the gradients from each
 # excitation and marks where the ADC samples. Each repetition jumps to its
 # line during the prewinder and sweeps it left to right during the readout:
-# 128 lines on a Cartesian grid, twice as long as they are apart because of
-# the oversampling.
+# 128 lines on a Cartesian grid; oversampling halves their along-readout
+# sample spacing without doubling the nominal k-space extent.
 pp.plot.plot_kspace(seq, plane="xy")
 
 # %%
 # Pulseq file
 # -----------
 #
-# Last, you write the file the scanner plays. The definitions you set go in
-# its header, next to the blocks; a reconstruction reads them to know what was
-# acquired. Lesson 4 covers them in detail.
+# Set the sequence definitions used by compatible interpreters and
+# reconstruction software before writing the Pulseq file. Lesson 4 describes
+# acquisition metadata in detail.
 from pathlib import Path
 from tempfile import mkdtemp
 
@@ -374,8 +392,9 @@ seq.write(str(path))
 print("\n".join(path.read_text().splitlines()[:8]))
 
 # %%
-# Any Pulseq interpreter plays this file. What it holds (blocks, events and
-# shared libraries of shapes), and the rasters its times lie on, are explained
+# A compatible Pulseq interpreter can execute the file subject to its hardware
+# and format limits. The representation (blocks, events, shared shape
+# libraries and timing rasters) is explained
 # in :doc:`/explanations/pulseq-file`.
 #
 # Shipped sequence
@@ -427,12 +446,12 @@ print(
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #
-#    Write a pypulseqpp 2D Cartesian gradient echo on pp.Opts() capped at
-#    80 mT/m and 200 T/m/s. Protocol: 220 mm FOV, 128x128 matrix, one 5 mm
+#    Write a pypulseqpp 2D Cartesian gradient echo with the example system
+#    (50 mT/m, 200 T/m/s; RF/gradient/ADC/block rasters 2/4/2/4 us). Protocol: 220 mm FOV, 128x128 matrix, one 5 mm
 #    slice, 12 degree SLR excitation (3 ms, time-bandwidth product 4),
 #    designed twice so the measured bandwidth selects 5 mm; readout
 #    oversampled 2x at a requested 250 kHz through calc_adc_timing, readout

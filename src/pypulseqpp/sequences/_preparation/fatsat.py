@@ -150,21 +150,22 @@ class FatSaturation(RfModule):
     system : pypulseqpp.Opts
         System limits.
     freq_offset_ppm : float, default=FAT_SHIFT_PPM
-        Fat offset from water (ppm), carried on the pulse as a ppm offset,
-        which an interpreter resolves against the field of the scan.
+        Fat chemical shift from water (ppm), stored as an RF ppm offset and converted to
+        Hz by the interpreter at the scan field strength.
     flip_angle_deg : float, default=110.0
         Saturation flip angle (degrees).
     bandwidth_hz : float or None, default=None
         Spectral passband (Hz); ``FAT_SAT_BANDWIDTH_PPM`` of ``system.B0`` when not
         given.
     min_bandwidth_hz : float or None, default=None
-        Narrowest passband (Hz) a peak-B1 limit lengthens the pulse to.
+        Minimum spectral passband (Hz) permitted during peak-B1-constrained pulse
+        lengthening.
     time_bw_product : float, default=2.0
         Time-bandwidth product.
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
 
     Attributes
     ----------
@@ -291,13 +292,13 @@ class FatSaturation(RfModule):
 class FatInversion(RfModule):
     """Spectrally selective adiabatic inversion of fat (SPAIR), with a three-axis spoiler.
 
-    A hyperbolic secant without gradient sweeps a band of
-    ``bandwidth_ppm`` centred ``freq_offset_ppm`` from water, so it inverts
-    fat over the whole transmit volume, every fat peak in the band alike, and
-    the inversion holds while B1 stays above the adiabatic threshold. The
-    caller places the excitation :func:`fat_null_inversion_time` after the
-    pulse's centre. A pulse whose peak exceeds the derated ``system.max_b1``
-    is lengthened as :class:`InversionPreparation` lengthens one.
+    A non-spatially-selective hyperbolic secant pulse sweeps a spectral band of width
+    ``bandwidth_ppm`` centred at ``freq_offset_ppm`` relative to water. Every fat
+    resonance within the band is inverted throughout the transmit volume where B1
+    exceeds the adiabatic threshold. The caller schedules the subsequent excitation at
+    :func:`fat_null_inversion_time` after the inversion pulse centre. If the peak RF
+    amplitude exceeds the derated ``system.max_b1``, the pulse is lengthened using the
+    procedure of :class:`InversionPreparation`.
 
     Parameters
     ----------
@@ -316,7 +317,7 @@ class FatInversion(RfModule):
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
 
     Attributes
     ----------
@@ -325,9 +326,9 @@ class FatInversion(RfModule):
     gx_spoil, gy_spoil, gz_spoil : GradEvent
         Spoiler gradient of each axis.
     pulse_duration : float
-        Duration the pulse was designed at (s).
+        Achieved RF pulse duration (s).
     adiabaticity : float
-        Adiabaticity the pulse was designed at.
+        Achieved adiabaticity.
     freq_offset_ppm : float
         Centre of the band (ppm).
     bandwidth_hz : float

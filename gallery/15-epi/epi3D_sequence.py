@@ -10,6 +10,11 @@ distributes the lattice among shots. Spoilers suppress residual
 transverse coherence between repetitions; off-resonance accumulates during
 each echo train. 3D EPI supports rapid structural and functional imaging.
 
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
 **Learning objectives**
 
 - Design an accelerated 3D EPI with the shipped function.
@@ -140,19 +145,37 @@ def traversal_figure(seq, ry, rz, n_shots, n_y, n_z, cells=3, ax=None):
 # Accelerated acquisition
 # -----------------------
 #
-# The first configuration uses in-plane and partition acceleration, three
-# shots per shell, and a nonzero CAIPI shift. Each shot reads every third sampled lattice line;
-# successive echoes therefore contain both the skipped-line displacement and
-# the partition jump.
+# The baseline uses in-plane and partition acceleration with three shots per
+# shell and a nonzero CAIPI shift. Consecutive echoes in each shot are
+# separated by three sampled lattice lines and the corresponding partition
+# displacement. The 72-line phase-encode matrix provides 36 sampled lines
+# at twofold in-plane acceleration, divisible by three so that segmentation
+# does not change the acquired lattice.
 #
-# ``epi3D_sequence`` returns the prescans in play order and then the scan, so
-# each design below is the last element of the returned list.
+# ``epi3D_sequence`` returns a list of prescans in execution order followed by
+# the main sequence. These examples select the last element.
 
+import pypulseqpp as pp
 from pypulseqpp.sequences import epi3D_sequence
 
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
 baseline = epi3D_sequence(
+    system,
     n_x=64,
-    n_y=64,
+    n_y=72,
     n_z=16,
     ry=2,
     rz=4,
@@ -191,7 +214,7 @@ baseline.paper_plot()
 
 # sphinx_gallery_start_ignore
 figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 2.4))
-traversal_figure(baseline, ry=2, rz=4, n_shots=3, n_y=64, n_z=16, ax=axis)
+traversal_figure(baseline, ry=2, rz=4, n_shots=3, n_y=72, n_z=16, ax=axis)
 figure.tight_layout()
 # sphinx_gallery_end_ignore
 
@@ -199,15 +222,16 @@ figure.tight_layout()
 # Single-shot comparison
 # ----------------------
 #
-# With ``n_shots=1``, one longer echo train acquires the same lattice for
-# each shell. Three shots shorten each echo train and therefore the geometric
-# distortion along the phase-encode axis. The phase-encode step between
+# With ``n_shots=1``, one longer echo train acquires the lattice for each shell.
+# Three shots shorten the train and can reduce off-resonance distortion along
+# the phase-encode axis. The phase-encode step between
 # consecutive echoes of a segmented train spans three sampled lattice lines,
 # so its blips are larger than those of the single-shot train.
 
 single_shot = epi3D_sequence(
+    system,
     n_x=64,
-    n_y=64,
+    n_y=72,
     n_z=16,
     ry=2,
     rz=4,
@@ -234,7 +258,7 @@ for axis, seq in zip(axes, (baseline, single_shot), strict=True):
         ry=2,
         rz=4,
         n_shots=3 if seq is baseline else 1,
-        n_y=64,
+        n_y=72,
         n_z=16,
         ax=axis,
     )
@@ -251,8 +275,9 @@ figure.tight_layout()
 # aliases [BRE06]_.
 
 accelerated = epi3D_sequence(
+    system,
     n_x=64,
-    n_y=64,
+    n_y=72,
     n_z=16,
     ry=3,
     rz=2,
@@ -266,7 +291,7 @@ print(
 
 # sphinx_gallery_start_ignore
 figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 2.4))
-traversal_figure(accelerated, ry=3, rz=2, n_shots=3, n_y=64, n_z=16, ax=axis)
+traversal_figure(accelerated, ry=3, rz=2, n_shots=3, n_y=72, n_z=16, ax=axis)
 figure.tight_layout()
 # sphinx_gallery_end_ignore
 

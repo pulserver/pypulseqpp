@@ -179,16 +179,16 @@ def calc_rf_bandwidth(
     interpolation between bins. This is a small-tip approximation, not a Bloch
     simulation. Frequency offsets shift the returned axis without changing
     the measured width; ppm offsets use the default system's gamma and B0. A
-    dynamic pTx pulse is measured as the sum of its channels over their shared
-    time base: the pulse a location equally and in-phase sensitive to every
-    channel sees, as its flip angle is counted.
+    dynamic pTx pulse is evaluated as the sum of the channel waveforms over
+    their shared time base, corresponding to unit, in-phase transmit
+    sensitivities, as in the flip-angle calculation.
 
     Parameters
     ----------
     rf : SimpleNamespace or RfEvent
         The RF event.
     cutoff : float, default=0.5
-        Fraction of the peak the flanks are measured at.
+        Spectral magnitude threshold as a fraction of the global peak.
     return_axis : bool, default=False
         Also return the frequency axis.
     return_spectrum : bool, default=False
@@ -199,28 +199,29 @@ def calc_rf_bandwidth(
         Sampling step, in seconds. The default system's RF raster when
         omitted.
     compat : bool, default=True
-        Return upstream's values; False returns an `RfBandwidth`.
+        Use the PyPulseq return convention; False returns an `RfBandwidth`.
     band_cutoff : float, default=0.3
-        Fraction of the peak above which a run of spectral bins is a band.
-        Read only when ``compat`` is False.
+        Relative spectral magnitude threshold defining contiguous bands; used
+        only with ``compat=False``.
 
     Returns
     -------
     bw : float
-        The bandwidth, in Hz. A scalar, where upstream hands back the
-        one-element array its flank search indexes with.
+        Bandwidth in Hz, returned as a scalar rather than PyPulseq's
+        one-element array.
     spectrum : numpy.ndarray, optional
         Present when ``return_spectrum``, second.
     w : numpy.ndarray, optional
-        Present when ``return_axis``: second on its own, third alongside a
-        spectrum. Centred on where the pulse is tuned.
+        Frequency axis in Hz, centred on the RF carrier. Returned second if
+        only ``return_axis`` is enabled, third if spectrum is also returned.
     RfBandwidth
         In place of the above when ``compat`` is False.
 
     Notes
     -----
-    ``compat``: false returns an `RfBandwidth` carrying the bandwidth, the spectrum, its
-    axis and the bands, whatever ``return_axis`` and ``return_spectrum`` say.
+    With ``compat=False``, `RfBandwidth` includes the bandwidth, spectrum,
+    frequency axis and band properties irrespective of ``return_axis`` and
+    ``return_spectrum``.
 
     Examples
     --------

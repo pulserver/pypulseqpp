@@ -496,59 +496,58 @@ def epi2d(
 ) -> list[pp.Sequence]:
     """Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.
 
-    With ``spin_echo``, a 90 degree excitation and a slice-selective
-    refocusing pulse between crushers form a spin echo at ``te``, which the
-    centre line reads. With ``diffusion_directions``, a pair of identical
-    trapezoidal diffusion lobes surrounds the refocusing pulse (Stejskal and
-    Tanner, J Chem Phys 1965, doi:10.1063/1.1695690), lengthened at
-    ``system.max_grad`` until they reach ``b_value``. The scan plays
-    ``diffusion_b0`` volumes at b = 0, then one volume per direction of
-    :func:`~pypulseqpp.io.uniform_directions`, in the logical frame, and
-    records that table in the file. The table repeats ``n_frames`` times. The FLEET or gradient-echo calibration stays a
-    gradient echo.
+    With ``spin_echo``, a 90-degree excitation and slice-selective refocusing
+    pulse between crushers form a spin echo at ``te``, when the centre line is
+    acquired. With ``diffusion_directions``, identical trapezoidal diffusion
+    gradients flank the refocusing pulse (Stejskal and Tanner, J Chem Phys 1965,
+    doi:10.1063/1.1695690). Their duration is increased at ``system.max_grad``
+    until the requested ``b_value`` is reached. The scan acquires
+    ``diffusion_b0`` volumes at b = 0, followed by one volume per direction from
+    :func:`~pypulseqpp.io.uniform_directions`, in the logical frame. The
+    direction table is stored in the sequence file and repeated ``n_frames``
+    times. FLEET and gradient-echo calibration use gradient echoes even for
+    spin-echo imaging.
 
-    With ``phase_reference``, the last dummy shot of each slice (of each
-    FLEET slice, its dummy shot) is a reference train for odd/even phase
-    correction: the shot's own train with every phase-encode prewinder, blip
-    and rewinder at zero, its lines acquired (``PHASECORR``). Every train line
-    carries its position in the train in ``ECHO_COUNTER``, which matches an
-    imaging line to the reference line of the same echo. A scan without dummy
-    shots plays one cycle of them for the reference. Each shot can also read
-    ``navigator_lines`` centre lines without blips (``NAV``) before its
-    train, after one unsampled lobe that lets the read axis settle. Every line
-    carries ``REV`` for its read polarity. The trains are ramp-sampled with
-    the blips on the read ramps.
-    Segmented shots interleave on the phase-encode lattice, each delayed by
-    a fraction of the echo spacing so the echo time grows smoothly across
-    k-space; ``te`` is the echo time of the centre line.
+    For ``phase_reference``, the final dummy shot of each slice (or its FLEET
+    dummy shot) provides the odd/even phase-correction reference. The reference
+    uses the corresponding echo train with phase-encoding prewinders, blips and
+    rewinders set to zero, and acquires its echoes (``PHASECORR``).
+    ``ECHO_COUNTER`` identifies corresponding echoes in imaging and reference
+    trains. Without dummy shots, one cycle of dummy shots is added for the
+    reference. Optional ``navigator_lines`` are acquired without phase-encoding
+    blips (``NAV``) after an initial unsampled readout lobe for settling.
+    ``REV`` records readout polarity. The trains use ramp sampling, with
+    phase-encoding blips on the readout ramps. Segmented shots occupy
+    interleaved phase-encoding lattices, with fractional echo-spacing offsets
+    for a smooth variation in echo time across k-space; ``te`` specifies TE at
+    the centre line.
 
-    Slices (under ``multiband``, slice groups) are excited once per shot in
-    packets, even ones first. With one frame, slices one TR cannot hold are
-    dealt round-robin into packets; a time series must fit every slice in
-    one. A multiband shot excites ``multiband`` slices at once and a
-    blipped-CAIPI train encodes the band in ``PAR``.
+    Slices or multiband slice groups are excited once per shot in packets, with
+    even groups first. With one frame, slice groups that do not fit within one
+    TR are distributed round-robin among packets. A time series requires all
+    groups to fit within one packet. Multiband excitation transmits to
+    ``multiband`` slices simultaneously, with blipped-CAIPI slice encoding
+    labelled ``PAR``.
 
-    The ``calibration`` of the central ``n_acs_y`` lines (``REF``) at
-    ``CALIBRATION_FLIP_DEG``, single band, is linked ahead of the imaging;
-    the coil sensitivities of the whole volume are estimated from it once.
-    The FLEET calibration (Polimeni et al., Magn Reson Med 2016,
-    doi:10.1002/mrm.25628) reads those lines in ``n_shots * ry`` interleaved
-    EPI shots, which step as far per echo spacing as an imaging shot, with
-    its read lobe, navigator and blip, so the calibration is distorted as the
-    imaging is, at the shortest echo time they admit. The shots of a slice follow one another
-    after ``FLEET_DUMMY_SHOTS`` unsampled ones, phase encode forward
-    (``SET = 0``). The
-    gradient-echo calibration reads one line per excitation, undistorted;
-    after it, a ``reference`` volume with the phase encode reversed
-    (``SET = 1``) is linked for distortion correction.
+    The central ``n_acs_y`` calibration lines (``REF``) are acquired at
+    ``CALIBRATION_FLIP_DEG`` with single-band excitation before imaging, for a
+    single estimate of coil sensitivities for the volume. FLEET calibration
+    (Polimeni et al., Magn Reson Med 2016, doi:10.1002/mrm.25628) acquires these
+    lines in ``n_shots * ry`` interleaved EPI shots, using the imaging readout
+    gradient, navigator and blips. Matching the phase-encoding step per echo
+    spacing gives matching distortion, at the minimum achievable echo time. Each
+    slice's shots follow ``FLEET_DUMMY_SHOTS`` unsampled shots, using forward
+    phase encoding (``SET = 0``). Gradient-echo calibration acquires one line
+    per excitation without EPI distortion. A linked reference volume with
+    reversed phase encoding (``SET = 1``) follows for distortion correction.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x, fov_y : float, default=0.22
-        Field of view along the readout and the phase encode (m).
+        Field of view along the readout and phase-encoding axes (m).
     n_x : int, default=128
         Readout matrix size.
     n_y : int, default=128
@@ -566,8 +565,7 @@ def epi2d(
         Echo time of the centre line (s). ``None`` is as short as the
         train, and its navigator lines when there are any, admit.
     tr : float | None, default=None
-        Volume repetition time (s): every shot of every slice. ``None`` is
-        as short as possible, and puts every slice in one packet.
+        Volume repetition time (s): every shot of every slice. ``None`` selects the minimum TR with all slices in one packet.
     n_frames : int, default=1
         Volumes in the time series, each carrying its ``REP`` counter.
     readout_bandwidth_hz : float, default=500000.0

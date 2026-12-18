@@ -101,7 +101,8 @@ def make_phase_encoding(
 ):
     """Create a positive phase-encode template of area ``1 / (2 * resolution)``.
 
-    This is the largest encode the resolution needs; scale it per view.
+    This positive template has the magnitude of the maximum phase-encoding
+    area required for the specified resolution. Scale the amplitude for each view.
 
     Parameters
     ----------
@@ -157,8 +158,9 @@ def make_phase_blip(
 ):
     """Create a phase-encode blip of area ``steps / fov`` for an echo train.
 
-    One k-space line is ``1 / fov``, so ``steps=R`` advances ``R`` lines, as
-    an acceleration of ``R`` needs. Negative ``steps`` blip backwards.
+    The k-space line spacing is ``1 / fov``. For acceleration factor ``R``,
+    ``steps=R`` specifies an advance of ``R`` lines. Negative values reverse
+    the direction of the phase-encoding blip.
 
     Parameters
     ----------
@@ -167,8 +169,8 @@ def make_phase_blip(
     fov : float
         Field of view along ``channel`` (m).
     steps : float, default=1.0
-        k-space lines the blip advances, in units of ``1 / fov``; non-zero,
-        negative to move backwards.
+        Displacement in units of the k-space line spacing ``1 / fov``.
+        Must be nonzero; negative for a reverse blip.
     system : pypulseqpp.Opts, default=None
         System limits.
     duration : float, default=None
@@ -211,19 +213,20 @@ def make_crusher(
     convert_to_arbitrary: bool = False,
     system=None,
 ):
-    """Create a crusher winding ``dephasing_cycles`` of phase across a voxel.
+    """Construct a crusher gradient with the specified dephasing across a voxel.
 
-    The area ``dephasing_cycles / voxel_size`` (1/m) goes to
-    :func:`~pypulseq.make_extended_trapezoid_area`, whose return this keeps.
-    Non-zero ``grad_start`` or ``grad_end`` joins the crusher to a gradient
-    already playing, such as the slice-select lobe around a refocusing pulse.
+    The crusher has area ``dephasing_cycles / voxel_size`` (1/m). Its
+    construction and return values follow
+    :func:`~pypulseq.make_extended_trapezoid_area`. Nonzero ``grad_start``
+    or ``grad_end`` permit continuity with an adjacent gradient event,
+    for example a slice-selection gradient during a refocusing pulse.
 
     Parameters
     ----------
     dephasing_cycles : float
-        Cycles of phase to accrue across ``voxel_size``.
+        Phase dispersion across ``voxel_size``, in cycles.
     voxel_size : float
-        Length over which the dephasing is counted (m).
+        Voxel dimension along the gradient channel (m).
     channel : str
         Gradient channel (``"x"``, ``"y"`` or ``"z"``).
     grad_start, grad_end : float, default=0.0
@@ -333,25 +336,26 @@ def make_wave_gradients(
 ):
     """Create self-balanced wave-encoding gradient events for one readout flat top.
 
-    A sine on ``sine_channel`` and a cosine on ``cosine_channel`` run
-    ``cycles`` periods across the flat top. Played with the readout gradient,
-    the pair traces the corkscrew k-space trajectory of wave-CAIPI [1]_; the
-    events themselves are two sinusoidal gradient waveforms.
+    Sinusoidal gradients in quadrature on ``sine_channel`` and
+    ``cosine_channel`` complete ``cycles`` periods over the readout flat top.
+    In combination with the readout gradient, they produce the corkscrew
+    k-space trajectory of wave-CAIPI [1]_.
 
-    Each sinusoid is tapered in and out by a raised-cosine envelope over a
-    quarter period (rounded down to the raster) and offset under that envelope,
-    so it starts and ends at zero amplitude with zero net area: scaling either
-    event, including to zero, leaves every rewinder unchanged.
+    Each sinusoid is tapered at both ends with a raised-cosine envelope over
+    one quarter period (rounded down to the gradient raster). An offset
+    inside the envelope enforces zero net gradient area while preserving
+    zero endpoint amplitudes. Amplitude scaling, including to zero, therefore
+    does not change the required rewinder areas.
 
     Parameters
     ----------
     flat_time : float
-        Readout flat-top duration (s), rounded to the gradient raster; the
-        waveforms span it exactly.
+        Readout flat-top duration (s), rounded to the nearest gradient raster
+        interval (ties to even). The waveforms span this duration.
     cycles : int
         Sinusoid periods across the flat top.
     amplitude : float
-        Upper bound on the sinusoid amplitude, in **T/m** (not Hz/m).
+        Upper bound on the nominal sinusoid amplitude, in **T/m** (not Hz/m).
     sine_channel : {"x", "y", "z"} or None, default='y'
         Channel of the sine; ``None`` omits it.
     cosine_channel : {"x", "y", "z"} or None, default='z'
@@ -360,7 +364,7 @@ def make_wave_gradients(
         Start of the flat top within the block (s), normally the readout
         lobe's rise time.
     return_amplitude : bool, default=False
-        Also return the amplitude built.
+        Also return the nominal sinusoid amplitude after limit adjustment.
     system : Opts, default=None
         System limits.
 
@@ -369,20 +373,21 @@ def make_wave_gradients(
     sine, cosine : GradEvent or None
         Arbitrary gradients, ``None`` for an omitted channel.
     amplitude : float
-        Amplitude built, in T/m. Only with ``return_amplitude``.
+        Adjusted nominal sinusoid amplitude (T/m), only with ``return_amplitude``.
 
     Raises
     ------
     ValueError
         If neither channel is given or both name the same one, if ``cycles``
-        or ``amplitude`` is not positive, or if the flat top holds fewer than
+        or ``amplitude`` is not positive, or if the flat top contains fewer than
         ``4 * cycles`` gradient raster periods.
 
     Notes
     -----
-    ``amplitude``: the amplitude built is lowered as needed to keep the played waveforms
-    within ``system.max_slew`` and ``system.max_grad``. The balancing offset can lift a
-    played peak a few percent above it.
+    The nominal sinusoid amplitude is reduced when necessary to satisfy
+    ``system.max_slew`` and ``system.max_grad`` on the individual channels.
+    The balancing offset can increase an actual waveform peak slightly above
+    the nominal sinusoid amplitude.
 
     Examples
     --------

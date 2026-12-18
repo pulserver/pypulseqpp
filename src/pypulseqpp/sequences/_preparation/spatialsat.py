@@ -29,14 +29,12 @@ RF_TAIL_S = 220e-6
 class SpatialSaturation(RfModule):
     """Slab-selective saturation pulse in the physical frame, followed by a three-axis spoiler.
 
-    The selection gradient points along ``normal`` and is split over the
-    gradient channels in proportion to its components. The slab is centred
-    ``position`` from the isocentre along ``normal``. ``NOPOS`` and ``NOROT``
-    are set on the pulse block and cleared on the spoiler block, so neither a
-    :class:`~pypulseqpp.TransformFOV` offset nor the prescription rotation
-    moves the band, which stays where it is placed in the physical frame.
-    The pulse block lasts at least ``RF_TAIL_S`` (220 us) past the end of the
-    pulse.
+    The selection gradient is decomposed into physical gradient-channel components
+    according to ``normal``. The slab centre is ``position`` along this normal from
+    isocentre. The ``NOPOS`` and ``NOROT`` labels are set in the RF block and cleared in
+    the spoiler block. Thus :class:`~pypulseqpp.TransformFOV` translation and
+    prescription rotation leave the band fixed in the physical frame. The RF block
+    extends for at least ``RF_TAIL_S`` (220 us) after the pulse.
 
     Parameters
     ----------
@@ -60,7 +58,7 @@ class SpatialSaturation(RfModule):
     spoiling_cycles : float, default=4.0
         Cycles of dephasing of each spoiler across ``voxel_size_m``.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     labels : sequence of str, default=None
         Labels set to 0 on the pulse block, to be changed per shot by the
         caller.

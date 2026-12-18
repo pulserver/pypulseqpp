@@ -114,12 +114,13 @@ def make_b1_selective_pulse(
     system=None,
     use: str = "excitation",
 ):
-    """Design a B1-selective RF pulse, excited only where the transmit amplitude lies in a band.
+    """Design an RF pulse selective to a prescribed band of B1 amplitudes.
 
-    Constant-magnitude RF whose frequency is swept: in the frame tilted onto
-    the RF field, the local B1 plays the part of a gradient and the sweep that
-    of the RF, so the selection is along B1 rather than along space (Grissom,
-    Cao and Does, J Magn Reson 242:189, 2014). No gradient is played.
+    The pulse has constant RF magnitude and a modulated frequency. In the
+    frame aligned with the RF field, local B1 determines the resonance
+    frequency and the frequency modulation provides the selective drive,
+    analogous to spatial selection by an RF pulse under a gradient (Grissom,
+    Cao and Does, J Magn Reson 242:189, 2014). No gradient event is required.
 
     ``flip_angle``, ``time_bw_product``, the ripples, ``dwell``, ``delay``,
     ``system`` and ``use`` are as in :func:`make_slr_pulse`, except the
@@ -128,17 +129,17 @@ def make_b1_selective_pulse(
     Parameters
     ----------
     amplitude : float
-        RF amplitude the pulse plays at (T): the nominal B1.
+        Nominal transmit B1 amplitude (T).
     passband_center : float, default=1.0
         Centre of the selected B1 band, relative to ``amplitude``.
     passband_width : float, default=0.2
         Width of the selected B1 band, relative to ``amplitude``.
     pulse_type : {'st', 'ex', 'se', 'inv', 'sat'}, default='st'
-        Only maps the ripples onto the filter, as in :func:`make_slr_pulse`;
-        the flip is ``flip_angle``.
+        Selects the ripple transformation for the filter, as in
+        :func:`make_slr_pulse`; the nominal flip angle is ``flip_angle``.
     split_and_reflect : bool, default=True
-        Split the sweep and reflect it about the pulse's centre, which keeps
-        the selectivity at large tip.
+        Split and reflect the sweep about the RF centre to retain selectivity
+        at large flip angles.
 
     Returns
     -------
@@ -152,8 +153,9 @@ def make_b1_selective_pulse(
 
     Notes
     -----
-    ``passband_width``: the pulse lasts about ``2 * time_bw_product`` over this width in
-    Hz, that is over ``passband_width * amplitude * gamma``.
+    The approximate pulse duration is ``2 * time_bw_product / bandwidth``,
+    where the B1 passband width in Hz is
+    ``bandwidth = passband_width * amplitude * gamma``.
     """
     return _b1_selective(
         lambda n, d1, d2: _least_squares(n, time_bw_product, d1, d2),
@@ -360,24 +362,25 @@ def make_bloch_siegert_pulse(
 ):
     """Design an adiabatic Bloch-Siegert encoding pulse.
 
-    Constant amplitude, its frequency swept from far off resonance towards
-    it and back, symmetric about the centre. Longitudinal magnetisation stays
-    along z; transverse magnetisation gains a phase proportional to the
-    square of its B1 (Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013).
-    Playing the sweep on either side of resonance and differencing the phases
-    maps B1. ``duration`` is rounded to an even number of RF samples.
+    The RF amplitude is constant and the off-resonance frequency is swept
+    symmetrically towards and then away from resonance. The adiabatic
+    Bloch-Siegert pulse preserves longitudinal magnetisation and imparts
+    a phase to transverse magnetisation that depends on the square of B1
+    (Khalighi, Rutt and Kerr, Magn Reson Med 70:829, 2013). Acquisitions with
+    opposite frequency sweep signs provide a phase difference for B1 mapping.
+    ``duration`` is rounded to the nearest even number of RF samples.
 
     Parameters
     ----------
     amplitude : float
-        RF amplitude where B1 is nominal, in T.
+        Nominal transmit B1 amplitude (T).
     duration : float
         Pulse duration, in s.
     k : float, default=42.0
-        Sweep shape; larger keeps the sweep further from resonance.
+        Frequency sweep parameter; larger values increase the minimum detuning.
     frequency_sign : {1, -1}, default=1
-        Which side of resonance the sweep runs on; the phase changes sign
-        with it.
+        Sign of the off-resonance frequency, which determines the sign of
+        the induced phase.
 
     Returns
     -------

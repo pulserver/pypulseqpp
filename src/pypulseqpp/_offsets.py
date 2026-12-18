@@ -29,8 +29,8 @@ def calc_absolute_offsets(event, *, system=None) -> AbsoluteOffsets:
     event : RF or ADC event
         Any object carrying ``freq_offset`` (Hz) and ``phase_offset`` (rad).
     system : Opts, default=None
-        The gamma (Hz/T) and B0 (T) the ppm offsets are resolved at; the
-        default system when None.
+        System whose gyromagnetic ratio (Hz/T) and field strength (T) are used
+        for the ppm conversion; the shared default if None.
 
     Returns
     -------

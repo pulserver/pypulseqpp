@@ -284,50 +284,48 @@ def epi3d(
 ) -> list[pp.Sequence]:
     """3D gradient-echo EPI: one train per ``(shot, shell)``, skipped-CAIPI sampled.
 
-    The views sampled form a CAIPIRINHA lattice holding the centre of
-    k-space: line ``y`` is read when ``(y - n_y // 2) % ry == 0``, at the
-    partitions ``z`` with ``(z - n_z // 2 - d * j) % rz == 0``, ``j`` being the
-    line's lattice index and ``d`` the shift :func:`~pypulseqpp.calc_caipi_shift` picks. A
-    shell is ``rz`` consecutive partitions, and each of its lines holds one
-    lattice partition. Shot ``s`` of a shell reads every ``n_shots``-th
-    lattice line from the ``s``-th, blipping to that line's partition
-    (skipped-CAIPI, Stirnberg and Stöcker, Magn Reson Med 2021,
-    doi:10.1002/mrm.28486); one shot per shell is blipped-CAIPI. A volume is
-    every shot of every shell, shots outer and shells centre-out inner.
+    The CAIPIRINHA lattice includes the centre of k-space. Line ``y`` is sampled
+    when ``(y - n_y // 2) % ry == 0``, at partitions ``z`` satisfying ``(z - n_z
+    // 2 - d * j) % rz == 0``, where ``j`` is the lattice-line index and ``d``
+    is determined by :func:`~pypulseqpp.calc_caipi_shift`. Each shell contains
+    ``rz`` consecutive partitions, with one sampled partition per lattice line.
+    Shot ``s`` acquires every ``n_shots``-th lattice line starting at the
+    ``s``-th line, using partition blips for skipped-CAIPI (Stirnberg and
+    Stöcker, Magn Reson Med 2021, doi:10.1002/mrm.28486). With one shot per
+    shell, this is blipped-CAIPI. The volume is acquired with shots in the outer
+    loop and shells in centre-out order in the inner loop.
 
-    With ``phase_reference``, the last dummy shot (the FLEET calibration's
-    dummy shot) is a reference train for odd/even phase correction: the
-    shot's own train with every phase- and partition-encode prewinder, blip
-    and rewinder at zero, its lines acquired (``PHASECORR``). Every train line
-    carries its position in the train in ``ECHO_COUNTER``, which matches an
-    imaging line to the reference line of the same echo. A scan without dummy
-    shots plays one for the reference. Each shot can also read
-    ``navigator_lines`` centre lines without blips (``NAV``) before its
-    train, after one unsampled lobe that lets the read axis settle. Every line
-    carries ``REV`` for its read polarity, and shots are delayed by successive fractions of the echo
-    spacing so the echo time grows smoothly across the lines; ``te`` is the
-    echo time of the centre line. Acquisitions carry ``LIN``, ``PAR``,
-    ``SEG`` (the shot) and ``REP``.
+    For ``phase_reference``, the final dummy shot (or the FLEET calibration
+    dummy shot) provides an odd/even phase-correction reference. The reference
+    uses the same echo train, but sets the phase- and partition-encoding
+    prewinders, blips and rewinders to zero and acquires the echoes
+    (``PHASECORR``). Without dummy shots, an additional shot is inserted.
+    ``ECHO_COUNTER`` identifies corresponding echoes in imaging and reference
+    trains. Optional ``navigator_lines`` are acquired without phase-encoding
+    blips (``NAV``) after an initial unsampled readout lobe for settling.
+    ``REV`` records readout polarity. Segmented shots have fractional
+    echo-spacing offsets to give a smooth variation in echo time across the
+    phase-encoding lines; ``te`` specifies TE at the centre line. Acquisitions
+    are labelled ``LIN``, ``PAR``, ``SEG`` (shot) and ``REP``.
 
-    The ``calibration`` of the central ``n_acs_y x n_acs_z`` rectangle
-    (``REF``) at ``CALIBRATION_FLIP_DEG`` is linked ahead of the imaging; the
-    coil sensitivities of the volume are estimated from it once. The FLEET
-    calibration (Polimeni et al., Magn Reson Med 2016, doi:10.1002/mrm.25628)
-    reads the lines of each partition in ``n_shots * ry`` interleaved EPI
-    shots, which step as far per echo spacing as an imaging shot, with its
-    read lobe, navigator and blip, so the calibration is distorted as the
-    imaging is, at the shortest echo time they admit. A partition's shots
-    follow one another, phase encode forward (``SET = 0``), after
-    ``FLEET_DUMMY_SHOTS`` unsampled ones that open the calibration. The
-    gradient-echo calibration reads one view per excitation, undistorted;
-    after it, a ``reference`` volume with the phase encode reversed
-    (``SET = 1``) is linked for distortion correction.
+    The central ``n_acs_y x n_acs_z`` calibration rectangle (``REF``) is
+    acquired at ``CALIBRATION_FLIP_DEG`` before imaging, for a single estimate
+    of volume coil sensitivities. FLEET calibration (Polimeni et al., Magn Reson
+    Med 2016, doi:10.1002/mrm.25628) uses ``n_shots * ry`` interleaved EPI shots
+    per partition and the imaging readout gradient, navigator and blips.
+    Matching the phase-encoding step per echo spacing gives matching distortion.
+    Calibration uses the minimum achievable echo time. After
+    ``FLEET_DUMMY_SHOTS`` unsampled shots, the shots of each partition are
+    consecutive and use forward phase encoding (``SET = 0``). Gradient-echo
+    calibration acquires one view per excitation without EPI distortion. A
+    linked reference volume with reversed phase encoding (``SET = 1``) follows
+    for distortion correction.
 
     Parameters
     ----------
     system : pypulseqpp.Opts, default=None
-        System limits, held under the module's ``MAX_GRAD`` (80 mT/m) and
-        ``MAX_SLEW`` (200 T/m/s). ``None`` is ``pypulseqpp.Opts()``.
+        System limits, capped at the module's ``MAX_GRAD`` (80 mT/m) and ``MAX_SLEW``
+        (200 T/m/s). ``None`` uses ``pypulseqpp.Opts()``.
     fov_x : float, default=0.22
         Field of view along the readout (m).
     fov_y : float, default=0.22

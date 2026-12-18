@@ -1,4 +1,4 @@
-"""Diffusion preparation: weight the magnetisation, then store it on z."""
+"""Diffusion preparation with longitudinal magnetisation storage."""
 
 from __future__ import annotations
 
@@ -17,12 +17,13 @@ from ._common import spoiler_gradients
 class DiffusionPreparation(RfModule):
     """Non-selective diffusion preparation with hard tip-down and storage pulses.
 
-    A pair of identical diffusion lobes surrounds one refocusing pulse. The
-    pair is designed on one axis at ``b_value``; scale it for lower b-values
-    (:meth:`scale_for`) and rotate it per direction. The closing spoiler is
-    separate from the pair. The lobes turn with the prescription, so a
-    direction is in its logical frame, as
-    :func:`~pypulseqpp.io.read_diffusion_table` returns it.
+    Identical diffusion-gradient lobes flank a single refocusing pulse. The pair is
+    designed along one axis at ``b_value``, and the gradient amplitudes can be scaled
+    for lower b-values (:meth:`scale_for`) and rotated for each diffusion direction. The
+    final spoiler is separate from the diffusion pair. Directions are specified in the
+    logical coordinate frame, as returned by
+    :func:`~pypulseqpp.io.read_diffusion_table`, and transformed with the prescription
+    rotation.
 
     Parameters
     ----------
@@ -46,10 +47,10 @@ class DiffusionPreparation(RfModule):
         Cycles of dephasing of the closing spoiler across ``voxel_size_m``.
         Zero omits the spoiler.
     voxel_size_m : float, default=0.001
-        Length the dephasing is counted over (m).
+        Reference length for the dephasing phase accrual (m).
     labels : sequence of str, default=None
-        Labels set to 0 on the first pulse's block, to be changed per shot by
-        the caller.
+        Labels initialised to 0 in the first RF block, for per-shot updates by the
+        caller.
 
     Attributes
     ----------
@@ -77,9 +78,9 @@ class DiffusionPreparation(RfModule):
     Raises
     ------
     ValueError
-        If a duration is out of order, the separation cannot hold the
-        refocusing pulse, or the b-value exceeds what the system can reach --
-        the message says what it can.
+        If durations are invalid, the gap between the gradient lobes is shorter than the
+        refocusing pulse, or the specified b-value exceeds the achievable maximum
+        (reported in the error).
 
     Examples
     --------
@@ -227,7 +228,7 @@ class DiffusionPreparation(RfModule):
         Parameters
         ----------
         b_value : float
-            Wanted b-value (s/mm^2), from zero to the design value.
+            Requested b-value (s/mm^2), between zero and the design value.
 
         Returns
         -------

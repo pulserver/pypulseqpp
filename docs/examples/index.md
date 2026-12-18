@@ -1,7 +1,7 @@
 # Examples
 
-Executed when the documentation is built: every figure and number comes from
-the code on the page.
+Sphinx executes the example scripts during the documentation build to
+generate the figures and numerical results.
 
 | Section | Contents |
 | --- | --- |
@@ -9,7 +9,7 @@ the code on the page.
 | {doc}`/examples/tours` | Standalone examples: FID and spin echo, slice-selective excitation, EPI, spiral, ramp-sampled and twisting readouts |
 | {doc}`/examples/built-in-sequences/index` | Every shipped sequence at a representative prescription: diagram, sampling and acquisition order |
 
-The prescriptions of the shipped sequences are in the {doc}`catalogue </sequences>`.
+The {doc}`catalogue </sequences>` documents the parameters of the built-in sequences.
 
 ```{toctree}
 :hidden:

@@ -376,18 +376,16 @@ def fit_busse_schedule(
     initial_decay: float = 1.3,
     effective_te: float | None = None,
 ) -> np.ndarray:
-    """Fit a Busse train's angle controls for low RF energy and a narrow point-spread function.
+    """Optimise Busse refocusing angle controls for RF energy and point-spread-function width.
 
-    The objective is the train's RF energy plus the mean RMS radius of the
-    point-spread function the view order ``echo_map`` gives over the tissue
-    and B1 ensemble, each relative to the prescribed train's, by forward EPG
-    differentiated with blochsim. Each control moves at most 20 degrees from
-    its prescription, the maximum only down. The fit holds the centre echo's
-    contrast-equivalent TE within the smaller of 0.1 ms and 5 % of the echo
-    spacing of ``effective_te`` (the prescribed train's where ``None``), the
-    RF energy within the prescribed train's, and the magnitude of each B1
-    case's signed contrast at the centre echo within 4.5 % of the prescribed
-    train's. The startup count, centre echo and initial decay stay fixed.
+    The objective is the sum of two normalized quantities: RF energy
+    (approximated by the sum of squared flip angles) and the mean RMS radius
+    of the point-spread function for ``echo_map``, evaluated over the tissue
+    and B1 ensemble. Both are normalized to the prescribed train. Forward
+    EPG and its derivatives are computed with blochsim. Each angle control
+    can deviate by at most 20 degrees from its prescribed value, and the
+    maximum angle may only decrease. Startup count, centre echo and initial
+    decay are fixed.
 
     Parameters
     ----------
@@ -423,7 +421,8 @@ def fit_busse_schedule(
     initial_decay : float, default=1.3
         Initial exponential time constant (echoes).
     effective_te : float | None, default=None
-        Contrast-equivalent TE (s) to hold at the centre echo.
+        Target contrast-equivalent TE (s) at the centre echo; None uses the
+        value of the prescribed train.
 
     Returns
     -------
@@ -437,9 +436,17 @@ def fit_busse_schedule(
     ImportError
         If blochsim is not installed.
 
+    Notes
+    -----
+    The optimized centre-echo contrast-equivalent TE must differ from the
+    target by at most the smaller of 0.1 ms and 5% of the echo spacing. The
+    RF energy cannot exceed the prescribed train's energy. For each B1 scale,
+    the signed contrast (bright minus dark) at the centre echo cannot decrease
+    by more than 4.5% of the magnitude of the prescribed contrast.
+
     See Also
     --------
-    make_busse_schedule : the prescribed train the fit starts from.
+    make_busse_schedule : the prescribed train used as the optimization reference.
 
     Examples
     --------

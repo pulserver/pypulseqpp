@@ -1,11 +1,7 @@
 """Composable excitation, preparation and readout modules.
 
 Modules expose reusable events and block layouts. The caller supplies the
-acquisition loop, sampling order and per-shot event changes. Complete
-sequences built from them are sequence functions, reached as
-``sequences.<name>`` and callable as their ``main``. :class:`Labels` writes the
-label events of a sequence function, :func:`parameters` reads its protocol, and
-:func:`write` and :func:`duration` write and time what it returns.
+acquisition loop, sampling order and per-shot event changes. Complete sequence implementations are exposed as callable modules, ``sequences.<name>``, which invoke their ``main`` sequence function. :class:`Labels` generates label events, :func:`protocol_parameters` extracts protocol metadata, :func:`pypulseqpp.io.write` writes the returned sequence or chain and :func:`chain_duration` calculates its total duration.
 """
 
 from __future__ import annotations
@@ -184,7 +180,7 @@ __all__ = sorted(
 
 
 class SequenceScript(_ModuleType):
-    """An example-sequence module whose call is its ``main``.
+    """Callable example-sequence module.
 
     The module's ``__doc__`` and ``__signature__`` are ``main``'s, not the
     file's, so :func:`help` and :func:`inspect.signature` describe the call.

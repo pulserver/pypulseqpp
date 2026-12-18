@@ -308,7 +308,7 @@ class Sequence:
     # -- blocks --------------------------------------------------------
 
     def add_block(self, *events) -> int:
-        """Append one block playing ``events``.
+        """Append a block containing the specified events.
 
         Parameters
         ----------
@@ -323,7 +323,7 @@ class Sequence:
 
         Notes
         -----
-        The block lasts as long as its longest event, rounded up onto the
+        The block duration is the latest event end time, rounded up to the
         block duration raster.
 
         ``*events``: a bare delay sets a floor on the block's duration.
@@ -342,14 +342,14 @@ class Sequence:
         return self._native.add_block_events(*events)
 
     def set_block(self, index: int, *events) -> None:
-        """Write ``events`` over the block at ``index``, 1-based.
+        """Replace the events in a block.
 
         Parameters
         ----------
         index : int
             The block to replace, 1-based.
         *events
-            What the block plays from now on, as for `add_block`.
+            Replacement events, as for `add_block`.
 
         Examples
         --------
@@ -438,10 +438,10 @@ class Sequence:
         duration : float
             Total duration in seconds.
         num_blocks : int
-            How many blocks there are.
+            Number of blocks.
         event_count : NDArray[np.float64]
-            How many blocks carry an event in each column of the block table, in
-            upstream's column order: delay, RF, the three gradient axes, ADC, extension.
+            Number of blocks with an event in each Pulseq column: delay, RF,
+            the three gradient axes, ADC and extension.
 
         Examples
         --------
@@ -486,7 +486,7 @@ class Sequence:
         Returns
         -------
         int | None
-            The block playing then, or None if ``t`` is past the end.
+            The block index at time ``t``, or None if ``t`` is past the sequence end.
 
         Raises
         ------
@@ -525,7 +525,7 @@ class Sequence:
         Returns
         -------
         is_ok : bool
-            True when nothing was found.
+            True when none of the evaluated timing or continuity checks fails.
         error_report : list[SimpleNamespace]
             One entry per problem, in block order.
 
@@ -552,14 +552,14 @@ class Sequence:
     # -- definitions ---------------------------------------------------
 
     def set_definition(self, key: str, value) -> None:
-        """Record ``key`` in `[DEFINITIONS]`.
+        """Set a Pulseq definition.
 
         Parameters
         ----------
         key : str
             The definition's name.
         value : str | float | Sequence[float]
-            What it says; a value already recorded under ``key`` is replaced.
+            Definition value; replaces the existing value of ``key``, if present.
 
         Examples
         --------
@@ -605,8 +605,7 @@ class Sequence:
         Parameters
         ----------
         other_seq : Sequence
-            The sequence to copy from. A definition both carry takes its
-            value.
+            Source sequence. Existing definitions with matching names are replaced.
 
         Examples
         --------
@@ -664,14 +663,14 @@ class Sequence:
         return name
 
     def set_extension_string_ID(self, extension_str: str, extension_id: int) -> None:
-        """Pin ``extension_str`` to ``extension_id``.
+        """Assign a fixed numeric ID to an extension name.
 
         Parameters
         ----------
         extension_str : str
             The extension's name.
         extension_id : int
-            The id it is to be stored under.
+            The assigned numeric ID.
         """
         self._native.set_extension_type_id(extension_str, extension_id)
 
@@ -683,7 +682,7 @@ class Sequence:
         Parameters
         ----------
         label_name : str
-            What this repetition is called.
+            Repetition label name.
 
         Returns
         -------
@@ -717,7 +716,7 @@ class Sequence:
         Parameters
         ----------
         label_name : str
-            What this repetition is called; see `get_or_create_trid_id`.
+            Repetition label name; see `get_or_create_trid_id`.
 
         Examples
         --------
@@ -816,13 +815,13 @@ class Sequence:
         Parameters
         ----------
         init : dict[str, int], default=None
-            Value of each label before the first block evaluated. A label
-            named here is reported whether or not the blocks touch it.
+            Initial label values. The result includes every named label, even if
+            its value is not modified in the selected blocks.
         evolution : {'none', 'blocks', 'adc', 'label'}, default='none'
-            Where to record a value: at the end, at every block, at every block that
-            acquires, or at every block that sets or increments one.
+            When to record values: at the end, at every block, at each ADC block,
+            or at each block that sets or increments a label.
         time_range : Sequence[float], default=None
-            Two times in seconds; only the blocks they touch are walked.
+            Time interval in seconds; evaluate only the overlapping blocks.
         block_range : Sequence[int], default=None
             Two 1-based block indices. Not with ``time_range``.
 
@@ -874,13 +873,12 @@ class Sequence:
         label : str
             Label name, such as ``'TRID'`` or ``'LIN'``.
         kind : {'SET', 'INC'}, default='SET'
-            Whether ``LABELSET`` or ``LABELINC`` statements are looked for.
+            Select ``LABELSET`` or ``LABELINC`` events.
 
         Returns
         -------
         NDArray[np.int32]
-            1-based block indices, ascending; empty when no block states the
-            label.
+            Ascending 1-based block indices; empty if no matching event exists.
 
         Raises
         ------
@@ -889,9 +887,9 @@ class Sequence:
 
         Notes
         -----
-        A block is listed once however many statements of the label it holds.
-        :meth:`evaluate_labels` gives the value a label takes; this gives where
-        it is stated, which a value set again at every repetition does not.
+        Each matching block appears once, irrespective of how many matching events
+        it contains. Unlike :meth:`evaluate_labels`, this method identifies label
+        assignments even when the assigned value does not change between repetitions.
 
         Examples
         --------
@@ -910,47 +908,41 @@ class Sequence:
         )
 
     def pack_sections(self) -> np.ndarray:
-        """Return the packed sections the ``PACK_START`` and ``PACK_END`` labels mark.
+        """Return the inclusive block ranges marked by ``PACK_START`` and ``PACK_END``.
 
-        A packed section is a run of consecutive blocks an interpreter is to
-        keep together: one that groups blocks into stored segments plays the
-        section from one segment. The two labels are one-shot markers set to
-        1 on a block. ``PACK_START`` opens a section at the start of its
-        block and ``PACK_END`` closes the open section at the end of its
-        block, so a section runs from the block setting one to the block
-        setting the other, both included. A block setting both is a section
-        of its own; ``PACK_END`` on one block and ``PACK_START`` on the next
-        make two contiguous sections.
-
-        Setting either to 0 marks nothing, so the value
-        :meth:`expand_repeats` sets every label back to at the head of a
-        repetition leaves the sections as they were. The value a marker keeps
-        in :meth:`evaluate_labels` afterwards carries no meaning, and
-        :meth:`label_blocks` lists a block setting 0 as well: a marker is set
-        on its block alone, not cleared, and not written through
-        :class:`~pypulseqpp.sequences.Labels`, which omits an unchanged
-        value. Both are custom labels, carried by name in text and binary
-        files.
+        A packed section is a consecutive block range intended for execution as a
+        single stored segment. A ``PACK_START`` assignment of 1 marks the beginning
+        of its block and a ``PACK_END`` assignment of 1 marks the end of its block.
+        Both labels in the same block define a single-block section; an end marker
+        immediately followed by a start marker defines two contiguous sections.
 
         Returns
         -------
         NDArray[np.int32]
-            ``(n, 2)``: the first and last 1-based block of each section, both included,
-            in block order; empty when no block sets either label to 1.
+            ``(n, 2)``: inclusive 1-based block indices of each section, in block
+            order; empty if neither marker is set to 1 in any block.
 
         Raises
         ------
         ValueError
             If a block sets ``PACK_START`` while a section is open, sets
-            ``PACK_END`` while none is, sets either to a value other than 0 or
-            1 or increments either, or if a section is still open after the
-            last block.
+            ``PACK_END`` without an open section, sets either label to a value other
+            than 0 or 1 or increments either, or if a section remains open after
+            the last block.
 
         Notes
         -----
-        Whether a boundary falls where an interpreter can cut the sequence,
-        such as where every gradient is at rest, is the interpreter's
-        condition and is not checked here.
+        The markers are discrete label assignments, not persistent label states.
+        An assignment of 0 has no effect, including the label resets inserted by
+        :meth:`expand_repeats`. The persistent values from :meth:`evaluate_labels`
+        therefore have no meaning for section detection, and :meth:`label_blocks`
+        includes assignments of 0 as well as 1. Write each marker explicitly on
+        its boundary block, without using :class:`~pypulseqpp.sequences.Labels`,
+        which omits assignments that leave the label value unchanged. Both are
+        custom labels represented by name in text and binary files.
+
+        Whether a section boundary satisfies the interpreter's segmentation
+        constraints (e.g. zero gradient amplitude) is not checked here.
 
         Examples
         --------
@@ -998,24 +990,24 @@ class Sequence:
         *,
         compat: bool = True,
     ):
-        """Return the gradient waveforms, the RF pulse timing and the ADC sampling.
+        """Return gradient waveforms, RF pulse centre times and ADC sampling times.
 
         Parameters
         ----------
         append_RF : bool, default=False
             Also return the RF envelope, as a fourth waveform channel.
         time_range : Sequence[float], default=None
-            Two times in seconds; only the blocks they touch are expanded.
+            Time interval in seconds; expand only the overlapping blocks.
         block_range : Sequence[int], default=None
             Two 1-based block indices. Not with ``time_range``.
         compat : bool, default=True
-            Return upstream's five values, which a drop-in caller unpacks.
+            Return the five-value PyPulseq tuple instead of the named result.
 
         Returns
         -------
         tuple | WaveformsAndTimes
-            With ``compat``: ``(wave_data, tfp_excitation, tfp_refocusing, t_adc,
-            fp_adc)``.
+            If ``compat=True``: ``(wave_data, tfp_excitation, tfp_refocusing, t_adc,
+            fp_adc)``; otherwise a ``WaveformsAndTimes`` result.
 
         Notes
         -----
@@ -1024,12 +1016,9 @@ class Sequence:
         rotations are applied. A time range keeps times measured from the
         start of the scan; a block range restarts them at its first block.
 
-        ``compat``: false returns a named result covering all seven Pulseq RF uses,
-        which those five values cannot carry.
-
-        Return value: otherwise a named result whose
-        ``waveforms``, ``rf`` and ``adc`` carry every RF use tag, per-sample ADC phases
-        and the 1-based block each pulse and sample belongs to.
+        With ``compat=False``, the named result covers all seven Pulseq RF uses
+        and includes RF use tags, per-sample ADC phases and the associated 1-based
+        block indices.
 
 
         Examples
@@ -1066,13 +1055,13 @@ class Sequence:
         Returns
         -------
         list[NDArray]
-            One ``(2, n)`` time-amplitude array per axis, then the RF channel when asked
-            for.
+            One ``(2, n)`` time-amplitude array per axis after block rotations,
+            followed by an RF array if ``append_RF=True``.
 
         Notes
         -----
-        Return value: an axis that plays nothing gives an empty array. This is
-        the first value `waveforms_and_times` returns.
+        An axis without a gradient waveform gives an empty array. This list is
+        the first element of the compatible tuple returned by `waveforms_and_times`.
 
         Examples
         --------
@@ -1110,8 +1099,8 @@ class Sequence:
         Returns
         -------
         NDArray[np.float64]
-            ``(2, n)`` stereo samples from the start of the first block played, peak
-            magnitude 0.95.
+            ``(2, n)`` stereo samples from the start of the first selected block,
+            normalized to a peak magnitude of 0.95.
 
         Raises
         ------
@@ -1121,10 +1110,10 @@ class Sequence:
 
         Notes
         -----
-        Nothing is played. The gradients are those played after each block's
-        rotation. With ``block_range``, the audio lasts as long as the blocks
-        in the range; MATLAB Pulseq's lasts as long as the whole sequence,
-        with silence after the range.
+        This method returns the audio without playback. It uses gradient waveforms
+        after each block rotation. With ``block_range``, the audio duration equals
+        the duration of the selected blocks; in contrast, MATLAB Pulseq returns
+        audio of the entire sequence duration, with silence after the range.
 
         Return value: ``n = floor(duration * sample_rate) + 1`` for the
         duration of the blocks played. :func:`~pypulseqpp.gradient_sound` states the
@@ -1198,8 +1187,8 @@ class Sequence:
         time_range : Sequence[float], default=None
             Two times in seconds; only the blocks they touch are expanded.
         compat : bool, default=True
-            Return upstream's four values, which describe two of Pulseq's
-            seven RF uses. False returns a named result covering all seven.
+            Return the PyPulseq tuple for excitation and refocusing. False returns
+            a named result covering all seven Pulseq RF uses.
 
         Returns
         -------
@@ -1209,8 +1198,8 @@ class Sequence:
 
         Notes
         -----
-        Return value: a pulse whose row records no use is counted as an
-        excitation, as upstream counts it. Otherwise a named result carrying ``t``,
+        In the compatible tuple, RF events with undefined use are included with
+        excitation. With ``compat=False``, the result provides ``t``,
         ``freq_offset``, ``phase_offset``, ``use`` and ``block`` for every pulse.
 
         Examples
@@ -1283,9 +1272,9 @@ class Sequence:
     ):
         """Return the k-space location of each ADC sample, in 1/m.
 
-        The first result of :meth:`calculate_kspace`, integrated the same way
-        with block rotations applied, without sampling the trajectory between
-        the samples; excitations reset it and refocusing pulses invert it.
+        Equivalent to the first result of :meth:`calculate_kspace`, without
+        evaluating the trajectory between ADC sample times. The integration
+        applies block rotations, resets at excitation and inverts at refocusing.
 
         Parameters
         ----------
@@ -1312,14 +1301,12 @@ class Sequence:
 
         Notes
         -----
-        With ``readouts``, k-space is integrated from the last block before
-        readout ``first`` that plays an excitation (or a pulse with no use
-        recorded) and does not acquire. A trajectory delay that moves an
-        earlier block's gradient past that pulse's centre is therefore not
-        seen.
-
-        ``readouts``: only those readouts' samples are returned, at the positions the
-        whole sequence gives them. Not with ``block_range``; see Notes.
+        With ``readouts``, integration starts at the last non-ADC block containing
+        an excitation (or RF pulse with undefined use) before readout ``first``.
+        Thus, a trajectory delay that shifts a gradient of an earlier block beyond
+        that RF pulse centre is not accounted for. Only samples in the selected
+        readouts are returned, retaining their k-space locations in the full
+        sequence subject to this restriction.
 
 
         Examples
@@ -1341,25 +1328,24 @@ class Sequence:
         )
 
     def adc_echoes(self) -> AdcEchoes:
-        """Return, per readout, the axes its k-space moves along and the samples nearest the k-space centre.
+        """Identify the k-space encoding axes and samples nearest the k-space centre for each readout.
 
-        One entry per block that acquires, in play order. k-space is integrated
-        as :meth:`adc_kspace` integrates it, after each block's rotation:
-        excitations, and pulses with no use recorded, reset it, and refocusing
-        pulses invert it.
+        One entry per ADC block in sequence order. As in :meth:`adc_kspace`,
+        k-space integration applies each block rotation, resets at excitations
+        and RF pulses with undefined use, and inverts at refocusing pulses.
 
         Returns
         -------
         AdcEchoes
-            ``moving`` is true along an axis where the readout's k-space spans more than
-            1e-6 of its widest span.
+            ``moving`` is true for each axis whose k-space extent during the readout
+            exceeds 1e-6 times the largest extent across the three axes.
 
         Notes
         -----
-        Return value: the fields ``start``, ``path``, ``paths``, ``rotation`` and
-        ``rotations`` are None when an RF pulse that excites or refocuses, or has no use
-        recorded, plays in a block that acquires, or when more than one readout in 16
-        has a path of its own.
+        The fields ``start``, ``path``, ``paths``, ``rotation`` and ``rotations``
+        are None if an ADC block contains an excitation, a refocusing pulse or
+        an RF pulse with undefined use, or if there is more than one distinct
+        readout path per 16 readouts.
 
         Examples
         --------
@@ -1460,7 +1446,7 @@ class Sequence:
     def calc_rf_power(
         self, block_range=None, window_duration: float | None = None
     ) -> tuple[float, float, float, float]:
-        """Return the RF's mean power, peak power, RMS amplitude and energy.
+        """Calculate RF mean power, peak power, RMS amplitude and energy.
 
         As MATLAB Pulseq's ``calcRfPower``.
 
@@ -1484,20 +1470,20 @@ class Sequence:
 
         Notes
         -----
-        Each pulse is read as :func:`pypulseqpp.calc_rf_power` reads it, a
-        dynamic pTx pulse as the root-sum-square of its channels. The values
-        are relative: divide ``rf_rms`` by gamma for tesla and the powers by
-        gamma squared. :func:`pypulseqpp.safety.check_sar` gives SAR.
+        RF events are evaluated as in :func:`pypulseqpp.calc_rf_power`, using the
+        root-sum-square channel amplitude for dynamic pTx. Divide ``rf_rms`` by
+        the gyromagnetic ratio (Hz/T) for tesla, and powers by its square. These
+        quantities are not SAR; see :func:`pypulseqpp.safety.check_sar`.
 
-        A block that begins where a window ends is outside it, so a window of
-        ``k`` repetitions holds ``k`` repetitions' pulses; block durations are
-        summed in whole picoseconds for that comparison. MATLAB Pulseq counts
-        that block too whenever its floating-point sum of the durations does
-        not exceed the window.
+        Each window starts at a block boundary and includes all blocks overlapping
+        its half-open interval. Therefore a window of exactly ``k`` repetitions
+        excludes the first block of the next repetition. Durations are summed as
+        integer picoseconds for this comparison; MATLAB Pulseq can include that
+        last block if its floating-point duration sum does not exceed the window.
 
-        ``window_duration``: energy, mean power and rms are then the largest over
-        windows this long, each starting at a block and rounded up to the whole blocks
-        it overlaps, and are divided by it.
+        If ``window_duration`` is specified, the reported energy, mean power and
+        RMS amplitude are the maximum over these windows, using the specified
+        window duration for the power and RMS normalization.
 
 
         Examples
@@ -1604,11 +1590,12 @@ class Sequence:
         """Return the flip angle of each RF event of the library, in degrees.
 
         Entry ``i`` is RF id ``i + 1``, the row order of :meth:`libraries`.
-        The flip angle is the magnitude of the integral of the event's complex
-        envelope times its amplitude, in turns, times 360. A dynamic pTx pulse
-        is integrated channel by channel on its shared time base and the
-        channels summed: the flip angle where every channel has unit, in-phase
-        sensitivity. :meth:`test_report_dict` lists the distinct values.
+        The flip angle is 360 times the magnitude of the integral of the complex
+        RF waveform scaled by the event amplitude, with the integral in cycles.
+        For dynamic pTx, integration is performed separately on the shared time
+        base of each channel and the channel integrals are summed, corresponding
+        to unit, in-phase transmit sensitivities. :meth:`test_report_dict` lists
+        the distinct values.
 
         Examples
         --------
@@ -1623,12 +1610,11 @@ class Sequence:
         return np.asarray(_cxx.rf_flip_angles(self._native))
 
     def block_rotations(self) -> np.ndarray:
-        """Return the rotation each block turns its gradients by.
+        """Return the rotation extension ID of each block.
 
-        Entry ``i`` is block ``i + 1``: the 1-based row of
-        :attr:`~pypulseqpp.io.SequenceLibraries.rotations` its ``ROTATIONS``
-        extension names, and 0 for a block without one. A block carries at
-        most one rotation.
+        Entry ``i`` corresponds to block ``i + 1`` and identifies the 1-based
+        row of :attr:`~pypulseqpp.io.SequenceLibraries.rotations` referenced by the
+        ``ROTATIONS`` extension, or 0 if absent. Each block has at most one rotation.
 
         Examples
         --------
@@ -1644,12 +1630,11 @@ class Sequence:
         return np.asarray(self._native.block_rotations())
 
     def block_shims(self) -> np.ndarray:
-        """Return the RF shim each block plays its pulse through.
+        """Return the RF shim extension ID of each block.
 
-        Entry ``i`` is block ``i + 1``: the 1-based row of
-        :attr:`~pypulseqpp.io.SequenceLibraries.rf_shims` its ``RF_SHIMS``
-        extension names, and 0 for a block without one. A block carries at
-        most one RF shim.
+        Entry ``i`` corresponds to block ``i + 1`` and identifies the 1-based
+        row of :attr:`~pypulseqpp.io.SequenceLibraries.rf_shims` referenced by the
+        ``RF_SHIMS`` extension, or 0 if absent. Each block has at most one RF shim.
 
         Examples
         --------
@@ -1665,13 +1650,13 @@ class Sequence:
         return np.asarray(self._native.block_shims())
 
     def rf_channels(self) -> np.ndarray:
-        """Return the transmit channels each RF event of the library holds.
+        """Return the transmit channel count of each RF library event.
 
-        Entry ``i`` is RF id ``i + 1``. A dynamic pTx pulse holds its channels
-        one after another over one time base, and the count is the number of
-        samples at its first sample time when the times are that many
-        identical copies, as the reference interpreter reads it; any other
-        pulse holds one.
+        Entry ``i`` corresponds to RF ID ``i + 1``. In a dynamic pTx event, the
+        channel waveforms are concatenated on a common time base. The channel
+        count is the multiplicity of the first sample time if the time array
+        consists of that many identical time bases, following the reference
+        interpreter convention. Otherwise the event has one transmit channel.
 
         Examples
         --------
@@ -1686,11 +1671,12 @@ class Sequence:
         return np.asarray(_cxx.rf_channel_counts(self._native))
 
     def event_definitions(self) -> EventDefinitions:
-        """Return the definition each RF, gradient and ADC event was deduplicated onto.
+        """Return the definition ID of each RF, gradient and ADC event.
 
-        Entry ``i`` of each array is event id ``i + 1``, and the value is a
-        definition id counted from 1. Events sharing a definition play the
-        same thing at different amplitudes, offsets or phases.
+        Entry ``i`` of each array corresponds to event ID ``i + 1`` and stores
+        a 1-based definition ID. Events with a common definition share fixed
+        timing and shape information but can differ in instance parameters;
+        see ``EventDefinitions``.
 
         Returns
         -------
@@ -1716,17 +1702,15 @@ class Sequence:
         )
 
     def block_definitions(self) -> np.ndarray:
-        """Return the definition each block was deduplicated onto.
+        """Return the definition ID of each block.
 
-        Entry ``i`` is block ``i + 1``, and the value is a definition id
-        counted from 1. Blocks sharing a definition play the same events for
-        the same duration; the per-playout parameters are what separate them.
-
-        The events a block plays and its duration make the definition. The ADC
-        does not, so a block playing an imaging block's gradients with the ADC
-        absent shares its definition; neither do labels or a rotation. A block
-        that plays nothing is one definition whatever its duration, but a
-        block carrying a trigger or a digital output is not.
+        Entry ``i`` corresponds to block ``i + 1`` and stores a 1-based
+        definition ID. A block definition is determined by the constituent event
+        definitions and block duration, except that ADC events, labels and
+        rotations do not distinguish definitions. Thus, an imaging block and
+        an otherwise identical block without ADC share a definition. All pure
+        delay blocks share one definition regardless of duration; a block
+        containing a trigger or a digital-output event is not a pure delay.
 
         Returns
         -------
@@ -1747,36 +1731,33 @@ class Sequence:
         return self._native.instance_definitions()
 
     def rf_instances(self) -> RfInstances:
-        """Return the RF events the sequence plays, and the distinct RF pulses they play.
+        """Return RF instances and their distinct waveform definitions.
 
-        One instance per block that contains an RF event, in block order. An
-        instance plays a definition: an RF pulse of one waveform, timing and
-        use under one RF shim, or none. Its amplitude, frequency offset and
-        phase offset are its own, and the offsets are not returned.
+        Each block containing RF contributes one instance, in block order. A
+        definition specifies a waveform, timing, use and RF shim (if present).
+        The instance specifies amplitude, frequency offset and phase offset;
+        the offsets are not returned.
 
         Returns
         -------
         RfInstances
-            Distinct RF definitions, the definition each instance plays and its relative
-            amplitude.
+            Distinct RF definitions, the definition index of each instance and its
+            relative amplitude.
 
         Raises
         ------
         ValueError
-            If a block plays a dynamic pTx pulse under an RF shim of another
-            channel count.
+            If the channel count of a dynamic pTx pulse differs from that of its RF shim.
 
         Notes
         -----
-        Instances share a definition when they play the same RF event
-        definition, as :meth:`event_definitions` partitions the events, under
-        an equal RF shim. The partition is read from a copy of the sequence
-        with its libraries collapsed as :meth:`write` collapses them by
-        default, rows equal at the precision of the file becoming one row. So
-        equal pulses registered separately, and equal shims, are one
-        definition whether or not :meth:`remove_duplicates` has been called.
-        Waveforms, amplitudes and timing are read from this sequence, which is
-        not changed.
+        Instances share a definition if their RF event definitions
+        (:meth:`event_definitions`) and RF shims are equal. The partition is
+        computed on a deduplicated copy, as in :meth:`write` by default, using
+        equality at file precision. Consequently, separately registered pulses
+        and shims can share a definition without explicitly calling
+        :meth:`remove_duplicates`. The original sequence supplies waveforms,
+        amplitudes and timing and is not modified.
 
         The base instance of a definition is its first instance with a
         nonzero RF amplitude, or its first instance when there is none. A
@@ -1785,9 +1766,10 @@ class Sequence:
         channel ``c`` by its complex weight ``s_c``, and a single-transmit
         pulse is played on every channel of its shim.
 
-        Return value: ``definitions`` are numbered in order of first play;
-        ``definition`` is the one each instance plays; ``amplitude`` is each instance's
-        RF amplitude over that of its definition's base instance.
+        The returned ``definitions`` are ordered by first occurrence,
+        ``definition`` indexes this collection for each instance, and
+        ``amplitude`` is the ratio of the instance RF amplitude to that of
+        its definition's base instance.
 
 
         Examples
@@ -1820,12 +1802,10 @@ class Sequence:
         """Return statistics of each gradient event's waveform, along its channel axis.
 
         Entry ``i`` is gradient id ``i + 1``, for trapezoids and arbitrary
-        gradients alike. Each statistic is exact for the piecewise-linear
-        waveform the event plays, through the corners
-        :meth:`waveforms_and_times` draws, and is taken over the intervals
-        between corners that last longer than a nanosecond, so an
-        instantaneous step contributes no slew rate. A block's rotation does
-        not enter.
+        gradients alike. Statistics are calculated exactly on the piecewise-linear waveform
+        represented by the corners returned by :meth:`waveforms_and_times`.
+        Only intervals longer than 1 ns contribute, so instantaneous steps
+        contribute no slew rate. Block rotations are not applied.
 
         Returns
         -------
@@ -1858,13 +1838,13 @@ class Sequence:
         )
 
     def rf_gradients(self) -> RfGradients:
-        """Return the gradient each RF pulse plays under, along the channel axes.
+        """Return gradient amplitudes and constancy flags during each RF pulse, along the channel axes.
 
-        One entry per block with RF, in play order, before the block's
-        rotation. An axis is steady when its gradient holds one value from the
-        pulse's first sample to its last: :class:`TransformFOV` moves such a
-        pulse by a frequency and a phase offset alone, and writes a phase
-        shape for one under a gradient that is not.
+        Each RF block contributes one entry in block order, without applying
+        block rotations. The gradient on an axis is constant if its amplitude
+        is unchanged from the first to the last RF sample. :class:`TransformFOV`
+        can then translate the pulse using only frequency and phase offsets;
+        a time-varying gradient requires a new RF phase shape.
 
         Returns
         -------
@@ -1897,35 +1877,37 @@ class Sequence:
     # -- repetition ----------------------------------------------------
 
     def repetition(self) -> tuple[int, int]:
-        """Return the repetition of the block table: its length in blocks and its first block.
+        """Determine the structural repetition period in the block table.
 
         Returns
         -------
         size : int
-            Blocks per repetition; the whole sequence when it does not
-            repeat, and zero when it has no blocks.
+            Number of blocks per repetition; the whole sequence if non-repeating,
+            or zero if empty.
         start : int
-            1-based block at which the first repetition starts, always 1.
+            1-based index of the first repetition's first block, always 1.
 
         Notes
         -----
-        The repetition is the shortest period of the block-definition stream
-        from the first block that every later block repeats, the last copy
-        possibly cut short; failing that, the shortest period dividing the
-        table over which blocks match in duration and in the channels they
-        play, any pure delay matching any other, and, for a multichannel (dynamic pTx) or shimmed pulse, in its
-        RF definition and shim; failing both, the whole sequence. A pulse per
-        shot is therefore one repetition per shot when it is single-channel
-        and unshimmed, while shots that play different pTx pulses join into
-        one repetition holding each of them, since the pulse decides which
-        transmit channels are driven. A slice acquired with its own
-        preparation and dummy shots is therefore one repetition, and a block
-        played once makes the whole sequence one unless its duration and
-        channels match a block that repeats. A ``TRSize`` definition shorter
-        than the sequence, dividing it and over which the block definitions
-        repeat, is taken instead, so a longer hyper-TR can be declared; any
-        other value is ignored without warning. Nothing is written into the
-        sequence.
+        The method first searches for the shortest period of the block-definition
+        stream from its first block, with matching RF shim IDs and at least two
+        complete repetitions, allowing an incomplete final repetition.
+        If no such period is found, it searches for the shortest exact divisor
+        of the table for which corresponding blocks have matching durations
+        and event channels (all pure delays match). If either RF event is
+        multichannel (dynamic pTx) or shimmed, its RF definition and shim must
+        also match. Otherwise the entire sequence constitutes one repetition.
+        Consequently shots with different dynamic pTx pulses may belong to a
+        single repetition, although single-channel unshimmed shots can each
+        constitute one repetition. A slice with its own preparation and dummy
+        shots can form a repetition; a unique block prevents shorter repetition
+        unless it matches another block by duration and event channels in the
+        fallback search.
+
+        A ``TRSize`` definition overrides the detected period if it is shorter
+        than the sequence, divides the table exactly and repeats the block
+        definitions and associated RF shim IDs. This permits specifying a longer hyper-TR. All other
+        ``TRSize`` values are ignored without warning. The sequence is not modified.
 
         Examples
         --------
@@ -1952,33 +1934,29 @@ class Sequence:
         return size, start + 1
 
     def loops(self) -> list:
-        """Return the block definitions folded into nested loops.
+        """Represent the block-definition stream as nested loops.
 
         Returns
         -------
         list
-            The scan in play order.
+            Block definition IDs (:meth:`block_definitions`) and loop pairs
+            ``(body, count)`` in sequence order; empty if the sequence has no blocks.
 
         Notes
         -----
-        The outer loop is the repetition (:meth:`repetition`) when the block
-        definitions repeat it block for block, so that it starts where the
-        repetition does. Within it, and over the whole table when there is no
-        such repetition, every repeat of a run of up to 64 items becomes a
-        loop, shortest runs first, and repeats of loops become loops in turn,
-        so the loops nest as deep as the scan does and blocks played once,
-        such as a preparation before the loop, stay outside them. No loop
-        starts with a pure delay: a wait ends the iteration it follows, so a
-        run of waits plays as one longer wait rather than a loop. What makes two blocks differ is their
-        definition: amplitudes, phase and frequency offsets, the ADC and the
-        length of a pure delay vary from one iteration to the next. The loops
-        are checked to play the block definitions back. Nothing is written
-        into the sequence.
+        A loop body is a list of the same nested form, repeated ``count`` times.
+        The outer loop corresponds to :meth:`repetition` if the detected period
+        repeats the block definitions exactly. Within this loop, or across the
+        whole table if no such repetition exists, repeated runs of at most 64
+        items are collapsed into loops, shortest runs first. Repeated loops may
+        also be collapsed, so nesting is recursive and non-repeated blocks
+        (such as a preparation) remain outside the loops.
 
-        Return value: each item is a block definition id, as :meth:`block_definitions`
-        numbers it, or a loop: a pair ``(body, count)`` whose ``body`` is a list of the
-        same form, played ``count`` times. Empty when the sequence has no blocks.
-
+        No loop starts with a pure delay: a delay terminates the preceding
+        iteration, and runs of consecutive waits are not folded into loops. Blocks match by definition ID and can differ between
+        iterations in amplitude, phase and frequency offsets, ADC events and
+        pure-delay duration. The method checks that expanding the loops
+        reproduces the block-definition stream and does not modify the sequence.
 
         Examples
         --------
@@ -2099,9 +2077,9 @@ class Sequence:
     def get_default_soft_delay_values(self):
         """Return each soft delay's default value.
 
-        The default is the value ``(duration - offset) * factor`` that
-        reproduces the duration a block was built with; blocks sharing a
-        numeric id have to agree on it.
+        The default is ``(duration - offset) * factor``, which reproduces the
+        original block duration. Blocks referencing the same numeric soft-delay
+        ID must have the same default.
 
         Returns
         -------
@@ -2125,8 +2103,9 @@ class Sequence:
 
         Notes
         -----
-        ``limits``: the keys hold the default, the hint, the first block the value was
-        derived from, and the range of values that keep the block duration non-negative.
+        The keys in ``limits`` identify the default value, hint, first block used
+        to compute the value, and interval of values yielding non-negative block
+        durations.
 
         Examples
         --------
@@ -2368,18 +2347,17 @@ class Sequence:
     # -- files ---------------------------------------------------------
 
     def libraries(self) -> SequenceLibraries:
-        """Return the block table and every library, as a Pulseq file of the sequence holds them.
+        """Return the Pulseq block table and event libraries.
 
-        The ids are this sequence's own. :meth:`write` with
-        ``remove_duplicates=False`` writes these rows under these ids; by
-        default it writes a collapsed copy, whose ids differ wherever two rows
-        were equal. A shape registered and not yet encoded is returned as its
-        samples.
+        IDs correspond to the current in-memory sequence. :meth:`write` with
+        ``remove_duplicates=False`` preserves them, whereas the default writes
+        a deduplicated copy and renumbers duplicate rows. Shapes not yet encoded
+        are returned as their samples.
 
         Returns
         -------
         pypulseqpp.io.SequenceLibraries
-            A snapshot, in read-only arrays that no later edit reaches.
+            A read-only snapshot unaffected by subsequent edits.
 
         Examples
         --------
@@ -2923,10 +2901,10 @@ class Sequence:
     install = _upstream.Sequence.install
 
     def detect_rf_use(self, B0: float | None = None, gamma: float | None = None) -> int:
-        """Record what each unlabelled pulse is for, from what it does.
+        """Infer and assign the RF use of events with undefined use.
 
-        The rule ``read(detect_rf_use=True)`` applies to a file. Pulses that
-        already record a use are left alone.
+        Applies the same inference as ``read(detect_rf_use=True)``. Existing
+        RF use labels are unchanged.
 
         Parameters
         ----------
@@ -2939,7 +2917,7 @@ class Sequence:
         Returns
         -------
         int
-            How many pulses were labelled.
+            Number of RF events assigned a use.
         """
         system = self.system
         return self._native.detect_rf_uses(
@@ -2985,14 +2963,14 @@ class Sequence:
     ) -> dict[str, int]:
         """Repeat the scan in place by extending the block table.
 
-        A block whose ``ONCE`` label is 1 plays in the first repetition only,
-        2 in the last only, and 0 in every one. ``ONCE`` is sticky and is read
-        per block, a block's ``LABELSET`` statements before its ``LABELINC``
-        ones. Each repetition starts with every counter at zero except
-        ``label``, which numbers the repetitions: the first block of each
-        repetition after the first resets the counters left nonzero by the
-        previous one, other than those it sets itself, and sets ``label`` to
-        the repetition's 0-based index.
+        Blocks with ``ONCE`` values of 1, 2 and 0 are included in the first
+        repetition only, the last repetition only and every repetition,
+        respectively. The label is persistent, and within each block
+        ``LABELSET`` events precede ``LABELINC`` events for its evaluation.
+        Every repetition begins with counters at zero except ``label``, which
+        identifies repetitions. The first block of each subsequent repetition
+        resets nonzero inherited counters unless it assigns them itself, and
+        sets ``label`` to the 0-based repetition index.
 
         No event row is added. A recorded ``TotalDuration`` is replaced by the
         duration of the expanded scan. ``repeats=1`` leaves the scan as it is.
@@ -3000,7 +2978,7 @@ class Sequence:
         Parameters
         ----------
         repeats : int
-            How many times the scan plays.
+            Number of repetitions.
         label : str, default="AVG"
             Label counting the repetitions; empty for none.
         strip_once : bool, default=True

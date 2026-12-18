@@ -35,9 +35,9 @@ _RECORDED: contextvars.ContextVar[list | None] = contextvars.ContextVar(
 def record_modules():
     """Collect the sequence modules constructed inside the ``with`` block.
 
-    Yields a list that each module joins once its constructor returns, so a
-    module built inside another precedes it. Nested blocks each collect every
-    module constructed inside them.
+    Yields a list of modules in constructor-completion order; a child module is listed
+    before its enclosing module. Nested contexts each record every module constructed
+    within them.
 
     Yields
     ------
@@ -282,7 +282,7 @@ class SequenceModule(ABC):
         Timing reference (s) from the module start, set by the subclass:
         typically an RF centre or an echo.
     role : str
-        The name the module's ceilings are looked up by.
+        Identifier used to resolve the module-specific system limits.
 
     Notes
     -----
@@ -295,9 +295,9 @@ class SequenceModule(ABC):
     ``*args``: the system limits, the first argument or ``system``, are first replaced
     by :func:`pypulseqpp.module_system` of the module's role.
 
-    ``role``: the name the module's ceilings are looked up by
-    (:func:`pypulseqpp.with_module_caps`); its class name when None. Two modules of one
-    class share their ceilings unless one is given a role.
+    ``role``: identifier for module-specific system limits
+    (:func:`pypulseqpp.with_module_caps`), defaulting to the class name. Instances of
+    the same class share these limits unless different roles are specified.
 
 
     Examples
@@ -360,8 +360,7 @@ class SequenceModule(ABC):
         Parameters
         ----------
         *args, **kwargs : object
-            What the subclass is constructed with, which its own docstring
-            states.
+            Constructor arguments documented by the subclass.
         """
 
     # ------------------------------------------------------------------
@@ -454,8 +453,8 @@ class SequenceModule(ABC):
         Parameters
         ----------
         **named : object
-            Events to publish under the names given, whatever the caller's
-            locals call them.
+            Events to publish under the specified names, irrespective of the local
+            variable names.
         """
         self._publish_locals(sys._getframe(1).f_locals)
         self.register(**named)
@@ -530,7 +529,7 @@ class SequenceModule(ABC):
 
     @property
     def blocks(self) -> list[tuple]:
-        """Block tuples in play order, holding the original event objects.
+        """Block tuples in execution order, referencing the original event objects.
 
         The list is a copy; the events in it are shared with the published
         templates.
@@ -541,8 +540,8 @@ class SequenceModule(ABC):
     def duration(self) -> float:
         """Duration of the module (s).
 
-        Summed from the blocks, unless the module derived its timing
-        analytically and assigned the answer.
+        Sum of the block durations, unless the module explicitly assigns an analytically
+        calculated duration.
         """
         if self._duration is not None:
             return self._duration

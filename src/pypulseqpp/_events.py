@@ -423,9 +423,10 @@ def make_arbitrary_grad(
 ):
     """Construct an arbitrary gradient event from amplitudes sampled at raster centres.
 
-    Fields and errors match upstream's. A 1-D array of at least two samples
-    is built and checked in one compiled call unless PyPulseq tracing is on;
-    other inputs take upstream's path and are converted.
+    The event fields and validation errors follow PyPulseq conventions.
+    With tracing disabled, a one-dimensional NumPy array of at least two
+    samples is constructed and checked in a single native call. Other
+    inputs use PyPulseq construction followed by event conversion.
 
     Parameters
     ----------

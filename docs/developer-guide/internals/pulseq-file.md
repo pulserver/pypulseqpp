@@ -1,15 +1,15 @@
 # Pulseq file format internals
 
-What a `.seq` file holds, how pypulseqpp stores, deduplicates and writes it,
-and how event times are quantized. The concepts are in
+This page describes Pulseq file storage, event library deduplication, file
+writing and the quantisation of event times. For the conceptual overview, see
 {doc}`../../explanations/pulseq-file`.
 
 [Pulseq](https://pulseq.github.io) is an open file format for MR pulse
 sequences. A `.seq` file specifies event timing and channel assignment for a
 complete, portable acquisition. The authoritative definition is the [Pulseq
 specification](https://pulseq.github.io/specification.pdf) and the MATLAB
-reference implementation; in the tests, `pypulseq-matlab-like` is the file
-authority and upstream PyPulseq the Python API reference.
+reference implementation; the tests use `pypulseq-matlab-like` as the file-format authority and upstream
+PyPulseq as the Python API reference.
 
 ## Sections of a text file
 
@@ -36,13 +36,14 @@ ADC window, and a chain of extensions.
 The file contains a flattened event schedule without loops, branches or nested
 blocks. Scan-loop control exists only in the authoring program.
 
-A block whose duration exceeds the extent of its events is a delay, and this is
-how a repetition time is realized. A two-dimensional gradient-echo repetition
+If the block duration exceeds the latest event end time, the remaining
+interval is a delay. A sequence can use these delays to achieve its target
+repetition time. A two-dimensional gradient-echo repetition
 is six blocks: the pulse with its slice-selection gradient, an echo-time delay
 carrying the slice rephaser, the prewinders, the readout gradient with its ADC,
-the spoilers, and a delay that completes the repetition time. Which of the
-middle blocks carries the wait is a design choice; that the wait is a block
-duration rather than a field of its own is the format.
+the spoilers, and a delay that completes the repetition time. The designer chooses which intermediate block includes a delay to achieve the
+target echo time. Pulseq represents the delay through the block duration,
+not a separate field.
 
 ```{figure} ../../generated/figures/gre_repetition_blocks.png
 One repetition of a two-dimensional gradient echo, over its six blocks,
@@ -71,9 +72,10 @@ RF
 : An amplitude in Hz, ids into a magnitude, a phase and optionally a time
   shape, a delay, frequency and phase offsets, a centre time, and a `use`:
   excitation, refocusing, inversion, saturation or preparation. The `use`
-  identifies which pulses begin a shot and which refocus one, which is why the
-  pulse factories such as {func}`~pypulseqpp.make_slr_pulse` accept it and why
-  {meth}`~pypulseqpp.Sequence.rf_times` can report the two separately.
+  distinguishes excitation from refocusing and other RF pulse roles. Pulse
+  factories such as {func}`~pypulseqpp.make_slr_pulse` accept this value, and
+  {meth}`~pypulseqpp.Sequence.rf_times` reports excitation and refocusing times
+  separately (all seven RF uses with `compat=False`).
 
 Gradients
 : Two kinds share one column. A trapezoid is an amplitude with rise, flat and
@@ -94,9 +96,8 @@ Shapes
 ## Units
 
 Amplitudes are in Hz for RF and Hz/m for gradients rather than in tesla and
-tesla per metre. The same file therefore means the same thing on any nucleus a
-scanner is tuned to, and the gyromagnetic ratio enters only where a physical
-amplitude is required. Converting a reported amplitude from Hz/m to mT/m means
+tesla per metre. These units incorporate the gyromagnetic ratio. Given the nucleus, a reader
+can convert the specified amplitudes into physical field strengths. Converting a reported amplitude from Hz/m to mT/m means
 dividing by the gyromagnetic ratio in Hz/T, which {class}`~pypulseqpp.Opts`
 holds as `gamma`, and multiplying by 1000. The constraint checks report their
 values in the file's units and convert with that constant.
@@ -109,9 +110,8 @@ Each block's `EXT` id refers to a linked list of typed rows.
 : Counters and flags. The counters (`LIN`, `PAR`, `SLC`, `ECO`, `REP`, `AVG`,
   `SET`, `SEG`, `PHS`, `ACQ`) are the encoding indices a reconstruction sorts
   the acquisition by; the flags (`NAV`, `REV`, `IMA`, `NOISE`, `REF`, …) state
-  what an acquisition is for. Label values are sticky: a value set on one block
-  remains in force until it is set or incremented again, so the file contains
-  one row where a counter changes rather than one row per block.
+  what an acquisition is for. Label values persist across blocks until a `LABELSET` or `LABELINC` event
+  changes them. A label event is therefore needed only when its value changes.
   {meth}`~pypulseqpp.Sequence.evaluate_labels` evaluates the block table in
   order and returns the running values.
 
@@ -124,11 +124,11 @@ Each block's `EXT` id refers to a linked list of typed rows.
   of its own; `PACK_END` on one block and `PACK_START` on the next make two
   contiguous sections; setting either to 0 marks nothing.
   {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and last block
-  of each section and refuses a start while a section is open, an end while
-  none is, a section still open after the last block, any other value and an
-  increment. Whether a boundary falls where an interpreter can cut the
-  sequence, such as where every gradient is at rest, is the interpreter's
-  condition and is not checked here.
+  of each section. It rejects nested sections, unmatched end markers, a
+  section still open at the end of the sequence, marker values other than 0
+  and 1, and marker increments. It does not evaluate whether the interpreter
+  can segment the sequence at these boundaries (for example, whether all
+  gradient amplitudes are zero).
 
 `ROTATIONS`
 : A quaternion that rotates the block's gradients from its channel axes onto
@@ -147,15 +147,13 @@ Each block's `EXT` id refers to a linked list of typed rows.
 
 Builtin label ids follow the reference order. Names beyond that table are
 stored in the `CustomLabels` definition in assignment order; no custom section
-is added. `PACK_START` and `PACK_END` are such names. PyPulseq and the
-reference toolbox resolve a name against the builtin table alone, so they
-refuse a file holding any custom label.
+is added. `PACK_START` and `PACK_END` are such names. PyPulseq and the reference toolbox resolve names against the built-in table
+only and therefore reject files containing custom labels.
 
 ## Definitions and instances
 
-An event is stored as a fixed definition together with a set of instances. The
-definition holds the timing and shape data that does not vary between
-playouts; each instance holds the playout parameters.
+An event is stored as a fixed definition together with a set of instances. The definition contains timing and shape data shared across event instances.
+Each instance contains the remaining parameters for an individual event.
 
 A phase-encode gradient scaled per line is one definition and one instance per
 line: the shape and the timing are identical and only the amplitude differs. An
@@ -178,8 +176,7 @@ shape; deduplication ORs the roles of merged shapes.
 A file has no loop, so the repetition a design script played in a loop is not
 recorded in it; {meth}`~pypulseqpp.Sequence.repetition` recovers it from the
 block table. It returns `(size, start)`: the number of blocks per repetition
-and the 1-based block the first repetition starts at, which is always 1. The
-period is found in three steps:
+and the 1-based block the first repetition starts at, which is always 1. The algorithm searches for a period in the following order:
 
 1. the shortest period of the block-definition stream from the first block that
    every later block repeats, the last copy possibly cut short;
@@ -194,15 +191,15 @@ own preparation and dummy shots is one repetition, and a block played once
 makes the whole sequence one unless its duration and channels match a block
 that repeats. A `TRSize` definition shorter than the sequence, dividing it and
 over which the block definitions repeat, takes precedence, so a longer period
-can be declared; any other value is ignored without warning. The method writes nothing into the sequence. The SAR check averages
+can be declared; any other value is ignored without warning. The method does not modify the sequence. The SAR check averages
 over the repetitions it reports. What a repetition means for scanner execution
 is described in pulserver's [scanner
 representation](https://pulserver.github.io/pulserver/latest/explanations/scanner-representation.html).
 
 ## Deduplication
 
-Two sequences with identical playout can differ substantially in file size,
-because nothing in the format forces equal events to share a library entry.
+Sequences that specify identical events and timing can differ substantially in
+file size because the format permits duplicate library entries.
 {meth}`~pypulseqpp.Sequence.write` merges equal shapes and equal events of a
 copy, renumbers the copy's block table and writes the copy, leaving the
 sequence's own libraries unchanged. {meth}`~pypulseqpp.Sequence.remove_duplicates`
@@ -217,8 +214,8 @@ has in a written file. Block numbering may close gaps in reference files.
 ## Rotation extensions and the size of the shape library
 
 A non-Cartesian acquisition plays the same readout at many orientations.
-Materializing each orientation writes a separate gradient waveform per shot, so
-the shape library grows in proportion to the number of shots. Referring to one
+Storing a separate gradient waveform for each orientation makes the shape
+library grow in proportion to the number of shots. Referring to one
 interleaf and attaching a `ROTATIONS` extension per block writes the waveform
 once, and the per-shot cost is one quaternion.
 
@@ -230,9 +227,10 @@ except where a rotation carries one axis onto another and the two files
 deduplicate as they are written.
 ```
 
-A radial, spiral, PROPELLER or stack-of-stars acquisition designed the second
-way has a shape library the size of a single repetition, whatever the number of
-shots, while its block count and its rotation-row count grow with the scan.
+When radial, spiral, PROPELLER or stack-of-stars acquisitions use rotation
+extensions rather than separately stored gradient waveforms, the shape library
+needs only the waveforms of one repetition. The numbers of blocks and rotation
+entries still grow with the shot count.
 This is a property of the representation rather than of the trajectory: a
 zero-echo-time acquisition, whose readout gradient is held across a shell and
 stepped between views rather than rotated as a fixed interleaf, has a shape
@@ -272,15 +270,15 @@ The same applies to the system a sequence was designed against. A file records
 the four rasters; it records a gradient amplitude limit, a slew-rate limit or a
 field strength only where the writer adds the `MaxGrad`, `MaxSlew` or `B0`
 definition, and it records no dead times.
-{meth}`~pypulseqpp.Sequence.read` takes the rasters from the file and keeps the
-system the sequence was constructed with. {func}`pypulseqpp.io.read` builds the
+{meth}`~pypulseqpp.Sequence.read` takes the rasters from the file and retains the other settings of the system supplied
+when the sequence was constructed. {func}`pypulseqpp.io.read` builds the
 system from the file instead, so the design helpers and the checks apply limits
 derived from the file rather than those of the shared default system.
 
 ## Revisions
 
-Parse complete files before registering libraries and then blocks; text and
-binary share one builder. Default writers declare Pulseq 1.5.1.
+The parser reads the entire file before registering libraries and then blocks.
+Text and binary readers use the same builder. Default writers declare Pulseq 1.5.1.
 
 Revision 1.4.1, which {meth}`~pypulseqpp.Sequence.write_v141` produces, has no
 column for an RF centre time or `use`, no gradient endpoint amplitudes and no
@@ -324,11 +322,10 @@ rather than to nearest is the usual choice for a delay that must not fall below
 a computed minimum.
 
 The duration recorded for a block is independent of the extent of its events,
-subject to being at least as long. The difference is dead time on every
-channel. A block longer than its events is legal and silent: no check reports
-it, because it is a delay. A gradient that ends at a nonzero amplitude before
-its block ends is not silent, because the amplitude over the remaining interval
-is undefined; `check_timing` reports it as `GRADIENT_END_NONZERO`.
+subject to being at least as long. The difference is an idle interval on all channels. A block can extend beyond
+its events without a timing error. However, if a gradient ends at a nonzero
+amplitude before its block ends, the gradient waveform is undefined over the
+remaining interval; `check_timing` reports it as `GRADIENT_END_NONZERO`.
 
 ### Coupling between the ADC and gradient rasters
 
@@ -343,8 +340,7 @@ are derived in {doc}`../../explanations/pulseq-file`.
 
 {func}`~pypulseqpp.calc_adc_timing` performs this search and returns the dwell
 together with the acquisition duration, so the achieved bandwidth is
-`1 / dwell` and may be lower than the one requested. The readout modules report
-what they achieved as `bandwidth_hz` rather than echoing the request.
+`1 / dwell` and may be lower than the one requested. The readout modules report the achieved receiver bandwidth as `bandwidth_hz`.
 
 ### Dead times, ringdown and the timing check
 
@@ -361,7 +357,8 @@ and `POST_ADC_DEAD_TIME`. The same pass also reports `BLOCK_DURATION_MISMATCH`,
 soft-delay consistency conditions, and `ADC_SAMPLES_DIVISOR` where a vendor
 requires the sample count to be divisible by a fixed factor.
 
-It also applies three conditions that are not timing in the raster sense. It
+The timing check also evaluates gradient continuity, frequency offset and
+total duration. It
 runs {func}`~pypulseqpp.safety.check_grad_continuity` and reports a boundary
 step beyond the one-raster slew criterion as `GRADIENT_DISCONTINUITY`, and a
 sequence that does not end at zero gradient amplitude as

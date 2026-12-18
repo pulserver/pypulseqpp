@@ -30,18 +30,19 @@ def make_ptx_pulse(
 ):
     """Make a dynamic pTx pulse from one waveform per transmit channel.
 
-    The channels are stored one after another in a single arbitrary RF event
-    over a shared time base, so the time shape restarts once per channel
-    (Roos et al., Magn Reson Med 2025, doi:10.1002/mrm.30601). ``shape_dur``
-    is one channel's duration, so an interpreter unaware of the layout still
-    reads the right pulse length.
+    Channel waveforms are concatenated in a single arbitrary RF event
+    with a repeated common time base (Roos et al., Magn Reson Med 2025,
+    doi:10.1002/mrm.30601). ``shape_dur`` is the duration of one channel,
+    so the RF event has the correct duration even if an interpreter does
+    not support this multichannel representation.
 
     Parameters not listed below are as in :func:`make_arbitrary_rf`.
 
     Parameters
     ----------
     signal : array_like
-        Complex waveforms, ``(num_channels, num_samples)``, in Hz, played unscaled.
+        Complex RF waveforms of shape ``(num_channels, num_samples)`` in Hz,
+        without amplitude normalization.
     dwell : float, default=0.0
         Sample spacing, in s; ``system.rf_raster_time`` when zero.
     center : float, default=None
@@ -56,12 +57,13 @@ def make_ptx_pulse(
     Raises
     ------
     ValueError
-        If ``signal`` is not two-dimensional or holds no samples.
+        If ``signal`` is not two-dimensional or contains no samples.
 
     Notes
     -----
-    ``signal``: nothing is scaled to a flip angle, since with several channels the flip
-    depends on each channel's B1 map.
+    With multiple transmit channels, the local flip angle depends on the
+    channel B1 maps. The supplied waveforms are therefore not normalized
+    to a nominal flip angle.
 
     ``center``: the peak is found as :func:`calc_rf_center` finds one.
 
@@ -159,9 +161,11 @@ def calc_rf_shim(
 ) -> np.ndarray:
     """Return per-channel weights whose combined B1 field has magnitude ``target``.
 
-    Magnitude least squares over ``mask``: the combined field
-    ``sum_c w[c] * b1_maps[c]`` has free phase. The fit starts from the channel
-    combination that delivers the most field over the mask.
+    The magnitude least-squares fit minimizes the field magnitude error
+    over ``mask``, with free phase of the combined transmit field
+    ``sum_c w[c] * b1_maps[c]``. Initialization uses the leading eigenvector of the normal matrix of
+    the masked transmit sensitivities, maximising squared field magnitude
+    for a fixed norm of the channel weights.
 
     Parameters
     ----------
@@ -169,11 +173,11 @@ def calc_rf_shim(
         Complex B1+ per channel, ``(num_channels, *grid)``, in any unit shared
         by all channels.
     mask : array_like of bool, default=None
-        Where the magnitude is fitted, shaped like the grid. Defaults to every
-        point where any map is non-zero.
+        Spatial optimization mask, with the grid shape. Defaults to points
+        at which at least one transmit map is nonzero.
     target : float or array_like, default=1.0
-        Magnitude wanted, in the unit of ``b1_maps``: a scalar or one value per
-        grid point.
+        Target B1 magnitude in the unit of ``b1_maps``, scalar or one value
+        per grid point.
     regularization : float, default=0.0
         Tikhonov weight on ``sum |w|^2``.
     tolerance : float, default=1e-06
@@ -184,7 +188,7 @@ def calc_rf_shim(
     Returns
     -------
     numpy.ndarray
-        ``(num_channels,)`` complex weights, as :func:`make_rf_shim` takes them.
+        ``(num_channels,)`` complex weights for :func:`make_rf_shim`.
 
     Raises
     ------
@@ -276,30 +280,31 @@ def make_spokes_pulse(
     system=None,
     use: str = "excitation",
 ):
-    """Design a spokes pTx pulse, exciting one slice at several in-plane k positions.
+    """Design a slice-selective spokes pTx RF pulse.
 
-    Each spoke is a small-tip SLR sub-pulse on one lobe of an alternating
-    slice gradient; in-plane blips between lobes move it through excitation
-    k-space. Spoke positions are chosen greedily from a grid, and each
-    channel's weight on each spoke by magnitude least squares against a
-    uniform ``flip_angle`` over the mask (Grissom et al., Magn Reson Med
+    Each spoke consists of a small-tip SLR subpulse on one lobe of the
+    alternating slice-selection gradient. In-plane gradient blips connect
+    the spoke locations in excitation k-space. A greedy search selects spoke
+    positions from a grid, and magnitude least squares estimates the complex
+    weight of each transmit channel and spoke to fit a uniform
+    ``flip_angle`` over the mask (Grissom et al., Magn Reson Med
     68:1553, 2012).
 
     Parameters
     ----------
     flip_angle : float
-        Flip wanted over the mask, in rad, in the small-tip model.
+        Target flip angle (rad) over the mask in the small-tip approximation.
     b1_maps : array_like
         Complex B1+ per channel in the slice, ``(num_channels, nx, ny)``,
         relative: a map of ones reaches every point at nominal amplitude.
     fov : float or (float, float)
-        In-plane extent the maps cover, in m, centred on the isocentre.
+        In-plane field of view of the maps (m), centred on the isocentre.
     slice_thickness : float
         Thickness of the excited slice, in m.
     n_spokes : int, default=3
         Number of spokes, one of them at the k-space centre.
     mask : array_like of bool, default=None
-        Where the flip is fitted, ``(nx, ny)``; everywhere by default.
+        Spatial optimization mask, ``(nx, ny)``; all grid points by default.
     resolution : float, default=None
         Finest in-plane scale the spokes may encode (m); an eighth of the smaller FOV by
         default.

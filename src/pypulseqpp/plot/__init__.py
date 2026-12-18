@@ -1,4 +1,4 @@
-"""Sequence figures, from the SeqEyes view and the publication diagram to the profiles.
+"""Sequence diagrams, interactive waveform viewing, k-space plots and RF profiles.
 
 Each figure is a function of the object it draws. :func:`plot` and
 :func:`paper_plot` call the :class:`~pypulseqpp.Sequence` methods of the same

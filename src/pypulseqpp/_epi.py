@@ -44,9 +44,9 @@ def make_epi_shot_offsets(
     view acquired at echo ``e`` relative to the view acquired at echo 0 of
     the same shot; ``result[0]`` is always ``(0, 0)``. For a shot whose first
     echo acquires the view ``(y0, z0)``, echo ``e`` acquires
-    ``(y0, z0) + result[e]``. The routine does not select the global
-    acquisition support, does not choose the shot origin ``(y0, z0)``, which
-    the scan loop chooses, and creates no Pulseq labels.
+    ``(y0, z0) + result[e]``. The routine computes relative offsets only. Selection of the overall
+    sampling support, assignment of shot origins ``(y0, z0)`` and generation
+    of Pulseq labels occur in the scan loop.
 
     With ``R_y = acceleration`` and ``S = segments``, the line offset of
     ``'linear'`` and ``'caipi'`` is ``Δky_e = e S R_y``. ``S`` shots with
@@ -74,8 +74,8 @@ def make_epi_shot_offsets(
         Partition undersampling factor ``R_z``, the period of the partition
         offsets. ``'caipi'`` only.
     caipi_shift : int, default=1
-        CAIPIRINHA shift ``Δz``: partitions the lattice is displaced by per
-        acquired line. ``'caipi'`` only.
+        CAIPIRINHA shift ``Δz`` in partitions per acquired line.
+        Used only with ``'caipi'``.
     extent : int or None, default=None
         Phase-encoding lines spanned by one pass. Required by ``'zigzag'``
         and rejected by the other schemes.
