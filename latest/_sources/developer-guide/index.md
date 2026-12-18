@@ -122,7 +122,7 @@ pip install -e '.[dev,design]'
 5. Commit and push to the fork.
 6. Open a pull request against `main`. Describe the changes, their purpose, the validation commands and results, and any documentation impact.
 
-CI runs the Tests workflow (Linux, macOS, Windows and a sanitizer build) and the Style workflow. A maintainer starts the documentation build on a pull request with the comment `/build-docs`. All project spaces follow the [code of conduct](https://github.com/pulserver/pypulseqpp/blob/main/CODE_OF_CONDUCT.md).
+CI runs the Tests workflow (Linux, Windows and a sanitizer build) and the Style workflow. A maintainer starts the documentation build on a pull request with the comment `/build-docs`. All project spaces follow the [code of conduct](https://github.com/pulserver/pypulseqpp/blob/main/CODE_OF_CONDUCT.md).
 
 ## Release strategy
 
@@ -130,6 +130,6 @@ The version is derived from the git tag by `setuptools_scm`. A tag starts the Re
 
 ## Compatibility
 
-- Python 3.10 to 3.14, tested on Linux, macOS and Windows.
+- Python 3.10 to 3.14, tested on Linux and Windows. macOS validation is temporarily suspended.
 - PyPulseq 1.5.0.post2: signatures and event conventions are preserved.
 - Pulseq files: written as 1.5.1 by default, with a 1.4.1 writer.

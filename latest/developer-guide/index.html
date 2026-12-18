@@ -639,7 +639,7 @@ pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </spa
 <li><p>Commit and push to the fork.</p></li>
 <li><p>Open a pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code>. Describe the changes, their purpose, the validation commands and results, and any documentation impact.</p></li>
 </ol>
-<p>CI runs the Tests workflow (Linux, macOS, Windows and a sanitizer build) and the Style workflow. A maintainer starts the documentation build on a pull request with the comment <code class="docutils literal notranslate"><span class="pre">/build-docs</span></code>. All project spaces follow the <a class="reference external" href="https://github.com/pulserver/pypulseqpp/blob/main/CODE_OF_CONDUCT.md">code of conduct</a>.</p>
+<p>CI runs the Tests workflow (Linux, Windows and a sanitizer build) and the Style workflow. A maintainer starts the documentation build on a pull request with the comment <code class="docutils literal notranslate"><span class="pre">/build-docs</span></code>. All project spaces follow the <a class="reference external" href="https://github.com/pulserver/pypulseqpp/blob/main/CODE_OF_CONDUCT.md">code of conduct</a>.</p>
 </section>
 <section id="release-strategy">
 <h2>Release strategy<a class="headerlink" href="#release-strategy" title="Link to this heading">#</a></h2>
@@ -648,7 +648,7 @@ pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </spa
 <section id="compatibility">
 <h2>Compatibility<a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>Python 3.10 to 3.14, tested on Linux, macOS and Windows.</p></li>
+<li><p>Python 3.10 to 3.14, tested on Linux and Windows. macOS validation is temporarily suspended.</p></li>
 <li><p>PyPulseq 1.5.0.post2: signatures and event conventions are preserved.</p></li>
 <li><p>Pulseq files: written as 1.5.1 by default, with a 1.4.1 writer.</p></li>
 </ul>
