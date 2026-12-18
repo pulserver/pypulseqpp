@@ -220,6 +220,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
 </ul>
@@ -532,7 +533,9 @@ in the chain if that definition is absent. If the name is already in use,
 <code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_&lt;Name&gt;_&lt;position&gt;.seq</span></code> is used instead. Every file except the last
 contains a <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> definition naming the next file. An interpreter can
 execute the chain as one scan while each file remains a separate repeating unit.
-This definition is stored in the file without modifying the input sequence.</p>
+Links are stored in the files without modifying the input sequences. An explicit
+chain ends at its last sequence, even if that sequence carries an old link.
+A single sequence passed without a list keeps any existing link.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

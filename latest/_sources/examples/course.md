@@ -5,7 +5,12 @@ sequence, extend it to radial sampling, and then construct a 3D radial
 MPRAGE. The later lessons cover sequence checks, protocol-driven sequence
 functions, design with reusable sequence modules, and writing a custom
 module. Each lesson compares its result with the corresponding built-in
-sequence.
+sequence. The {doc}`Tours <tours>` complement the Course with pulse-acquire,
+spin-echo, EPI and spiral design examples.
+
+For execution on GE HealthCare systems with Pulserver, refer to
+{doc}`../explanations/ge-sequence-design` alongside the lessons on timing,
+waveform reuse and sequence checks.
 
 | Lesson | Contents |
 | --- | --- |

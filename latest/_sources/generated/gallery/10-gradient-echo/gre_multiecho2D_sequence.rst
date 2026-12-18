@@ -204,7 +204,7 @@ transverse signal decay and increases the minimum TR and final TE.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 16.194 seconds)
+   **Total running time of the script:** (0 minutes 24.272 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho2D_sequence.py:

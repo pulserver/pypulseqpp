@@ -134,7 +134,7 @@ outside the calibration region.
           2 x 2, CAIPI: 576 calibration + 1904 imaging views, net acceleration 3.30
      + PF 6/8, ellipse: 576 calibration + 1161 imaging views, net acceleration 4.72
 
-    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x7f187092bf50>)
+    (<Figure size 858x330 with 3 Axes>, <matplotlib.image.AxesImage object at 0x7f1cbcb0f620>)
 
 
 
@@ -355,7 +355,7 @@ block for each interleaf.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.645 seconds)
+   **Total running time of the script:** (0 minutes 1.106 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_11_sampling_and_view_order.py:

@@ -550,7 +550,7 @@ Reproduce the sequence using these design requirements:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.185 seconds)
+   **Total running time of the script:** (0 minutes 0.303 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_02_echo_and_repetition_time.py:
