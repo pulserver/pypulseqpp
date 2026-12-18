@@ -1046,6 +1046,10 @@ namespace pulseq
             return definitions_;
         }
         void set_definition(const std::string& key, Definition value);
+        void erase_definition(const std::string& key)
+        {
+            definitions_.erase(key);
+        }
         const Definition* definition(const std::string& key) const;
 
         /* -- extension type registry ------------------------------------ */
