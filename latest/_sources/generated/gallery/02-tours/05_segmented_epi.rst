@@ -394,7 +394,7 @@ require reconstruction correction.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.285 seconds)
+   **Total running time of the script:** (0 minutes 0.425 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_05_segmented_epi.py:

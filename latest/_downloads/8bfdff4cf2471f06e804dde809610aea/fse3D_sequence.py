@@ -167,11 +167,11 @@ diagram.paper_plot()
 # :func:`~pypulseqpp.fit_busse_schedule`. The echo envelope of the schedule is
 # simulated with the extended phase graph (EPG) FSE simulator of ``blochsim``
 # [HEN88]_ [WEI15]_.
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 angles = np.asarray(seq.get_definition("RefocusingFlipAngles"))
-train = FSESimulator(flip=angles, ESP=esp * 1e3)
-signal = np.abs(np.asarray(train.simulate(T1=1200.0, T2=60.0))).ravel()
+train = FSEModel(flip=angles, ESP=esp * 1e3)
+signal = np.abs(np.asarray(train(T1=1200.0, T2=60.0))).ravel()
 # sphinx_gallery_start_ignore
 time_ms = np.arange(1, len(angles) + 1) * esp * 1e3
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))

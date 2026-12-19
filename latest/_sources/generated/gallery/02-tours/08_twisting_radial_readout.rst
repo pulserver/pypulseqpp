@@ -492,7 +492,7 @@ Design specification for reproducing this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.142 seconds)
+   **Total running time of the script:** (0 minutes 0.212 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_08_twisting_radial_readout.py:

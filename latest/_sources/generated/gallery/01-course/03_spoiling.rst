@@ -294,12 +294,12 @@ TE and TR are those of your sequence, in milliseconds.
 
 .. code-block:: Python
 
-    from blochsim.simulators import FLASHSimulator
+    from blochsim.models import SPGRTrainModel
 
 
     def steady_state(flip_angle_deg, increment_deg=None):
         """Signal of the last of 500 repetitions; ``None`` is ideal spoiling."""
-        train = FLASHSimulator(
+        train = SPGRTrainModel(
             flip=flip_angle_deg,
             TR=1e3 * TR,
             TE=1e3 * TE,
@@ -307,7 +307,7 @@ TE and TR are those of your sequence, in milliseconds.
             pulse_duration=0.0,
             rf_spoiling=increment_deg,
         )
-        return float(abs(train.simulate(T1=1000.0, T2=80.0)[-1]))
+        return float(abs(train(T1=1000.0, T2=80.0)[-1]))
 
 
 
@@ -623,14 +623,14 @@ Reproduce the sequence using these design requirements:
    raster) with make_extended_trapezoid_area. RF spoiling from
    make_rf_spoiling_schedule with a 117 degree increment on the RF and
    ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
-   encoding). Simulate the steady state with blochsim's FLASHSimulator
+   encoding). Simulate the steady state with blochsim's SPGRTrainModel
    (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
    next to the ideally spoiled signal.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 29.040 seconds)
+   **Total running time of the script:** (0 minutes 28.276 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_03_spoiling.py:

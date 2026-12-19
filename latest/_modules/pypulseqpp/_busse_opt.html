@@ -530,9 +530,9 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">esp</span><span class="p">,</span> <span class="n">first_echo_time</span><span class="p">,</span> <span class="n">tr</span><span class="p">,</span> <span class="n">t1_ms</span><span class="p">,</span> <span class="n">t2_ms</span><span class="p">,</span> <span class="n">b1_scales</span><span class="p">):</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 
-        <span class="k">class</span><span class="w"> </span><span class="nc">TimedFSE</span><span class="p">(</span><span class="n">FSESimulator</span><span class="p">):</span>
+        <span class="k">class</span><span class="w"> </span><span class="nc">TimedFSE</span><span class="p">(</span><span class="n">FSEModel</span><span class="p">):</span>
             <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span>
                 <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">ESP</span><span class="p">,</span> <span class="n">phases</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">exc_flip</span><span class="o">=</span><span class="mf">90.0</span><span class="p">,</span> <span class="n">exc_phase</span><span class="o">=</span><span class="mf">90.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">1e6</span>
             <span class="p">):</span>
@@ -544,7 +544,7 @@
                     <span class="n">exc_phase</span><span class="o">=</span><span class="n">exc_phase</span><span class="p">,</span>
                     <span class="n">TR</span><span class="o">=</span><span class="n">TR</span><span class="p">,</span>
                 <span class="p">)</span>
-                <span class="c1"># FSESimulator takes ESP/TR in ms but returns event times in s.</span>
+                <span class="c1"># FSEModel takes ESP/TR in ms but returns event times in s.</span>
                 <span class="n">extra</span> <span class="o">=</span> <span class="n">first_echo_time</span> <span class="o">-</span> <span class="n">esp</span>
                 <span class="k">return</span> <span class="p">[</span>
                     <span class="p">(</span><span class="n">time</span> <span class="o">+</span> <span class="p">(</span><span class="n">extra</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">extra</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="mi">0</span><span class="p">),</span> <span class="n">op</span><span class="p">)</span>
@@ -561,7 +561,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">tr_ms</span> <span class="o">=</span> <span class="n">tr</span> <span class="o">*</span> <span class="mf">1e3</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flip</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tr_ms</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tr_ms</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flips</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Magnitudes ``(tissues, echoes)`` of ``flips`` (rad)."""</span>
@@ -677,7 +677,7 @@
 <span class="sd">    angles (rad); an unconverged or infeasible fit raises ``ValueError``.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>  <span class="c1"># noqa: F401</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>  <span class="c1"># noqa: F401</span>
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"Busse optimization requires pypulseqpp[design]"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">execution_device</span>
