@@ -84,9 +84,7 @@ def test_public_callable_exports_have_reference_entries():
     references = {
         name
         for path in api_dir.glob("*.md")
-        for name in re.findall(
-            r"\{obj\}`~?(pypulseqpp(?:\.\w+)+)`", path.read_text()
-        )
+        for name in re.findall(r"\{obj\}`~?(pypulseqpp(?:\.\w+)+)`", path.read_text())
     }
     exports = {
         f"{module.__name__}.{name}"
