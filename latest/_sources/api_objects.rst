@@ -35,6 +35,7 @@ from.
    calc_absolute_offsets
    calc_duration
    rotate
+   add_supported_label
    get_supported_labels
    enable_trace
    disable_trace

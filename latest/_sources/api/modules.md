@@ -50,6 +50,9 @@ adding blocks to the sequence; see {doc}`../explanations/sequence-modules`.
 | {obj}`~pypulseqpp.sequences.T1T2Preparation` | Preparation echo time, refocusing count | `rf_prep`, `rf_ref`, `rf_store`, spoilers | T2 preparation stored on −z. |
 | {obj}`~pypulseqpp.sequences.T2Preparation` | Preparation echo time, final tip, refocusing count | `rf_prep`, `rf_ref`, `rf_store`, spoilers | Adiabatic T2 preparation. |
 
+The default fat resonance offset, `pypulseqpp.sequences.FAT_SHIFT_PPM`, is
+−3.45 ppm relative to water.
+
 ## Cartesian readouts
 
 Readout modules take the excitation RF and selection gradient events and

@@ -147,7 +147,7 @@ labels and definitions.
 The {doc}`sequence module API <../api/modules>` and the
 {doc}`sequence function API <../api/sequence-functions>` describe the available interfaces.
 The module construction, event publication and sequence function contracts
-are specified in the {doc}`technical reference <../developer-guide/internals/sequence-modules>`.
+are specified in the {doc}`technical reference <../technical-reference/sequence-modules>`.
 ```
 
 ```{tip}

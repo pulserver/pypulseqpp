@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=6bc6fc24" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=f125ec23" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -201,32 +201,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="terminology.html">Terminology and conventions</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="internals/pulseq-file.html">Pulseq file format internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/cpp-core.html">C++ core internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/rf-and-gradient-design.html">RF and gradient design internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/sequence-modules.html">Sequence module and function internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/sampling-and-ordering.html">Sampling and ordering internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/sequence-analysis.html">Sequence-analysis computations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/safety-checks.html">Safety-check computations</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
-</ul>
-</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html">1. Your first gradient echo</a></li>
@@ -269,6 +243,17 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/pulseq-file.html">Pulseq representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-modules.html">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/cpp-core.html">C++ core</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequence and system limits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/io.html">Reading and writing files</a></li>
@@ -284,6 +269,21 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/plotting.html">Plotting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/cli.html">Command-line helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sequences.html">Sequence catalogue</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/pulseq-file.html">Pulseq file format internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/cpp-core.html">C++ core internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/rf-and-gradient-design.html">RF and gradient design internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-modules.html">Sequence module and function internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sampling-and-ordering.html">Sampling and ordering internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-analysis.html">Sequence-analysis computations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/safety-checks.html">Safety-check computations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="terminology.html">Terminology and conventions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -561,11 +561,11 @@ this guide governs documentation type and register.</p>
 </tr>
 <tr class="row-even"><td><p>Gallery: Tours</p></td>
 <td><p>What does a representative workflow show?</p></td>
-<td><p>Concise methodological prose; objective and prerequisites; no previous/next links</p></td>
+<td><p>Concise methodological prose; learning objectives and prerequisites; no previous/next links</p></td>
 </tr>
 <tr class="row-odd"><td><p>Developer guide</p></td>
 <td><p>How is this repository developed?</p></td>
-<td><p>Procedure and conventions; <code class="docutils literal notranslate"><span class="pre">internals/</span></code> holds the rules, formulas and tables behind each explanation</p></td>
+<td><p>Procedure and conventions; the technical reference holds the rules, formulas and tables behind each explanation</p></td>
 </tr>
 </tbody>
 </table>
@@ -638,7 +638,7 @@ Pedagogical transitions are allowed; templated scaffolding (“The scope of this
 notebook is…”, an outline repeating the headings) is not. The last lesson
 links the blochsim, bartorch and pulserver documentation.</p>
 <p><strong>Tours.</strong> Useful applications, advanced branches or specialised workflows that
-are not necessary for core competence. A Tour opens with its objective and a
+are not necessary for core competence. A Tour opens with its objective, a <strong>Learning objectives</strong> list and a
 <strong>Prerequisites</strong> line naming the lessons it assumes.</p>
 <p><strong>Catalogue.</strong> The executed pages of the shipped sequences, linked from each
 sequence’s reference page in <a class="reference internal" href="../sequences.html"><span class="doc">Sequence catalogue</span></a>.</p>
@@ -685,7 +685,7 @@ repository, in a light and a dark variant.</p></li>
 <li><p><strong>Pointer boxes</strong>, one <code class="docutils literal notranslate"><span class="pre">note</span></code> naming the API objects and one <code class="docutils literal notranslate"><span class="pre">tip</span></code> naming
 the gallery example; nothing else links outward from the body.</p></li>
 </ol>
-<p>Long rules, formulas, tables and derivations go to <code class="docutils literal notranslate"><span class="pre">internals/</span></code>. No fact is
+<p>Detailed rules, formulas, tables and derivations belong in <code class="docutils literal notranslate"><span class="pre">docs/technical-reference/</span></code>. No fact is
 stated twice on a page, and a plot replaces the prose it would repeat. The
 explanations form one flat list.</p>
 </section>
@@ -735,7 +735,7 @@ limited check is not called a guarantee.</p>
 </section>
 <section id="developer-documentation">
 <h2>Developer documentation<a class="headerlink" href="#developer-documentation" title="Link to this heading">#</a></h2>
-<p>The pages under <code class="docutils literal notranslate"><span class="pre">internals/</span></code> are each the counterpart of one explanation page.
+<p>Technical reference pages supplement the explanation pages with implementation-specific details.
 They may discuss architecture and abstractions directly, with the same
 terminology and register, and give the rationale of a current constraint.
 Abandoned alternatives and change history belong in the issue tracker, release

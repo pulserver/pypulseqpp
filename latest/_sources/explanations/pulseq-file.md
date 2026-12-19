@@ -286,7 +286,7 @@ API: {class}`~pypulseqpp.Sequence`,
 {meth}`~pypulseqpp.Sequence.repetition`,
 {func}`~pypulseqpp.calc_adc_timing` and
 {doc}`../api/io`. The library layout and file-format details
-are described in {doc}`../developer-guide/internals/pulseq-file`.
+are described in {doc}`../technical-reference/pulseq-file`.
 ```
 
 ```{tip}

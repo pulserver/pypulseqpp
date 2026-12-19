@@ -135,7 +135,7 @@ API: {class}`~pypulseqpp.Sequence`, {class}`~pypulseqpp.Opts`,
 {meth}`~pypulseqpp.Sequence.add_block`, {meth}`~pypulseqpp.Sequence.remove_duplicates`,
 {meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.write`,
 {meth}`~pypulseqpp.Sequence.write_binary`, {doc}`../api/sequence`.
-Rules and formulas: {doc}`../developer-guide/internals/cpp-core`.
+Rules and formulas: {doc}`../technical-reference/cpp-core`.
 ```
 
 ```{tip}
