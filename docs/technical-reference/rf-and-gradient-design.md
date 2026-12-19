@@ -2,9 +2,9 @@
 
 This page describes the RF and gradient design algorithms, their units and
 implementation conventions. For the conceptual overview, see
-{doc}`../../explanations/rf-and-gradient-design`.
+{doc}`../explanations/rf-and-gradient-design`.
 
-```{figure} ../../generated/figures/designed_pulse_and_gradient.png
+```{figure} ../generated/figures/designed_pulse_and_gradient.png
 Linear-phase and minimum-phase SLR excitations of time-bandwidth product 4 and
 duration 3 ms, their profiles from `sim_bloch`, and a spiral timed by
 `traj_to_grad` at 22 mT/m and 150 T/m/s.
@@ -51,7 +51,7 @@ rephasing section of the RF and gradient design explanation).
 
 **Root flipping.** With `root_flip=True` the roots of the SLR beta polynomial
 are flipped to minimise the peak B1 for the same profile magnitude (Sharma,
-Lustig and Grissom, 2016); the profile phase is then no longer linear.
+Lustig and Grissom, 2016); the resulting profile has nonlinear phase.
 
 - Root flipping requires a `pulse_type` with a nominal flip angle, excluding small-tip pulses.
 - Root flipping cannot be combined with `cancel_alpha_phase`.
@@ -227,5 +227,5 @@ $\rho = k_{\rho\phi}\,\phi$ when its two shape parameters are equal.
 `tests/test_arbgrad_spiral.py` tests whether the gradient waveforms change after updating the submodule; see `external/NOTICE.md`.
 
 The designers compute events and profiles from a model, and the checks of
-{doc}`../../explanations/safety-checks` read the events as played. A simulated
+{doc}`../explanations/safety-checks` read the events as played. A simulated
 profile does not establish how a pulse behaves on a scanner.

@@ -74,3 +74,23 @@ def test_no_property_has_a_page_of_its_own():
     }
 
     assert not set(listed) & properties
+
+
+def test_public_callable_exports_have_reference_entries():
+    """Sequence example modules are covered by the course, not API tables."""
+    from pypulseqpp import io, plot, safety, sequences
+
+    api_dir = TEMPLATE.parents[2] / "api"
+    references = {
+        name
+        for path in api_dir.glob("*.md")
+        for name in re.findall(r"\{obj\}`~?(pypulseqpp(?:\.\w+)+)`", path.read_text())
+    }
+    exports = {
+        f"{module.__name__}.{name}"
+        for module in (pp, io, plot, safety, sequences)
+        for name in module.__all__
+        if callable(getattr(module, name))
+        and not inspect.ismodule(getattr(module, name))
+    }
+    assert not exports - references

@@ -38,9 +38,14 @@ offsets in Hz and phase offsets in rad.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
+| {obj}`~pypulseqpp.add_supported_label` | Label name | Tuple of label names | Register a label with upstream PyPulseq. |
 | {obj}`~pypulseqpp.get_supported_labels` | — | Tuple of label names | Supported label identifiers. |
 | {obj}`~pypulseqpp.enable_trace` | Stack depth | `None` | Record event and block source locations. |
 | {obj}`~pypulseqpp.disable_trace` | — | `None` | Stop recording source locations. |
+
+Custom labels created with {func}`make_label` are registered automatically by
+pypulseqpp when the sequence is compiled; they do not require a separate call to
+{func}`add_supported_label`.
 
 ## Interoperability with PyPulseq
 

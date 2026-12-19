@@ -219,10 +219,10 @@ def check_pns(
 
     ``report``: ``model`` is ``"safe"`` or ``"chronaxie"``; ``raster`` is in s; ``peak``
     is the largest root-sum-square response and ``axes`` the largest of each of x, y and
-    z. A peak carries ``value`` as a fraction of threshold, the sample ``time`` (s) and
-    the 1-based ``block`` that plays it. Under ``trace``, ``time`` (s), ``response``
-    (root-sum-square, fraction of threshold) and each axis's own ``response``, all of
-    length ``samples``.
+    z. Each peak contains ``value`` (fraction of threshold), ``time`` (s) and the
+    1-based index ``block`` of the corresponding block. With ``trace=True``,
+    the report includes sample times (s), the combined root-sum-square response
+    and individual axis responses, each of length ``samples``.
 
 
 

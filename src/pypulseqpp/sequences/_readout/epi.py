@@ -1098,9 +1098,9 @@ class EpiReadout2D(_EpiReadout):
 class EpiReadout3D(_EpiReadout):
     """A slab-selective EPI train, phase-encoded along y and partition-encoded along z.
 
-    ``fov`` and ``matrix`` take three values, readout first. The partition axis
-    is blipped line by line, so a whole CAIPI pattern is played inside one
-    train.
+    Specify ``fov`` and ``matrix`` in readout, phase-encoding and partition
+    order. Partition blips between lines implement the CAIPI pattern within
+    each echo train.
 
     Examples
     --------

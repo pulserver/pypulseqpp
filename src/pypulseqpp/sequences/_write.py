@@ -17,7 +17,7 @@ def chain_duration(result: pp.Sequence | list[pp.Sequence]) -> float:
     Parameters
     ----------
     result : pypulseqpp.Sequence or list of pypulseqpp.Sequence
-        What a sequence function returns.
+        Sequence or ordered sequence chain returned by a sequence function.
 
     Returns
     -------

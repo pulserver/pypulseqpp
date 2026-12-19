@@ -257,7 +257,7 @@ Core entry points: {func}`~pypulseqpp.make_cartesian_axis_sampling`,
 {func}`~pypulseqpp.make_view_trains`,
 {func}`~pypulseqpp.calc_golden_angles` and
 {func}`~pypulseqpp.make_rf_spoiling_schedule`.
-Detailed algorithms: {doc}`../developer-guide/internals/sampling-and-ordering`.
+Detailed algorithms: {doc}`../technical-reference/sampling-and-ordering`.
 ```
 
 ```{tip}

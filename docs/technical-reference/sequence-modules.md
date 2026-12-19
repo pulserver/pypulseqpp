@@ -2,7 +2,7 @@
 
 Implementation details and interfaces of sequence modules and sequence
 functions. For the conceptual overview, see
-{doc}`../../explanations/sequence-modules`.
+{doc}`../explanations/sequence-modules`.
 
 ## Sequence modules
 
@@ -54,8 +54,8 @@ precedence when both a subclass and its base class use the same name.
 - `register(name=event)` publishes events not added to a block and preserves the
   supplied structure, including one-element lists; it takes precedence over
   automatic names.
-- `publish()` publishes the caller's locals, for construction helpers whose
-  locals are not captured automatically.
+- `publish()` explicitly captures local event bindings in construction helpers
+  that are not inspected automatically.
 - A module with no published events emits a warning. A name collision between
   a published event and a module attribute emits a warning as well. The
   existing module attribute takes precedence, and the event remains accessible
@@ -63,8 +63,8 @@ precedence when both a subclass and its base class use the same name.
 
 ### Module interface
 
-`blocks` returns a copy of the block tuples in play order, holding the
-original event objects. Modifying the event objects changes the templates used in subsequent
+`blocks` returns a copy of the block-tuple list in execution order, retaining
+references to the original event objects. Modifying the event objects changes the templates used in subsequent
 `add_block` calls, not the events already stored in the sequence. Therefore,
 methods forwarded to `seq` (`calculate_kspace`, `check_timing`,
 `paper_plot`, `test_report`, `waveforms_and_times`) analyse the original
@@ -76,7 +76,7 @@ raises `AttributeError` naming the module.
 
 Module construction separates the fixed waveform and timing design from the
 per-view encoding. This mirrors the Pulseq distinction between event
-definitions and playout instances, described in {doc}`../../explanations/pulseq-file`.
+definitions and playout instances, described in {doc}`../explanations/pulseq-file`.
 Sampling order and repetition structure belong to the sequence function.
 
 ## Sequence functions
@@ -92,9 +92,7 @@ The signature is `sequence(system, **protocol)`. `system` is the
 {func}`~pypulseqpp.cap_system`, which never raises a limit. The keyword
 parameters after `system` are the protocol, and each states its unit in its
 description. The function returns a {class}`~pypulseqpp.Sequence`, or, for a
-scan with prescans, a list of sequences in play order. A new example module
-exposes the sequence function as `main`, which also allows the module
-itself to be called.
+scan with prescans, a list of sequences in execution order. Sequence modules expose the sequence function as `main` and are callable.
 
 | Concern | Sequence function |
 | --- | --- |
@@ -106,10 +104,8 @@ itself to be called.
 | Pulseq definitions required by reconstruction | `set_definition` after the loop |
 | Prescans | The elements of the returned list before the main sequence |
 
-The Python module of a shipped sequence defines its design limits as the
-constants `MAX_GRAD` (mT/m) and `MAX_SLEW` (T/m/s). Changing one redesigns the
-gradient waveforms and may alter echo spacing, acquisition duration and the
-constraint estimates.
+The built-in sequence modules specify their design limits with the constants `MAX_GRAD` (mT/m) and `MAX_SLEW` (T/m/s). Changing either limit changes the gradient design and may affect echo spacing,
+acquisition duration and calculated constraint values.
 
 A pulse duration constant such as `PULSE_DURATION` specifies the nominal
 design duration. The applicable peak B1 limit is `MAX_B1_DERATE` times
@@ -130,9 +126,8 @@ and the ringdown time at its end. RF pulses and ADC samples must also end
 interval. A scanner that requires these idle intervals at segment boundaries
 needs them when executing consecutive segments. The line, EPI, non-Cartesian
 and FSE readout modules extend `wait_tr` as necessary to meet the requirement,
-so their minimum TR and `duration` include it. If the sequence function
-uses its own terminal delay for each shot, that delay includes the required
-interval. Balanced SSFP readouts end the rewinding gradients this interval
+so their minimum TR and `duration` include it. When a sequence function sets the terminal delay of each shot directly, that
+delay must also include the required interval. Balanced SSFP readouts end the rewinding gradients this interval
 before the next excitation and extend the encoding window by the same amount,
 maintaining TE = TR/2. When the rewinding gradients determine minimum TR,
 that minimum increases by twice the required interval. ZTE readouts use
@@ -158,7 +153,7 @@ module rejects the requested design.
 `adiabaticity`. `T2Preparation` publishes both quantities for the half
 passages and the refocusing pulse.
 
-```{figure} ../../generated/figures/adiabatic_inversion_under_b1_limit.png
+```{figure} ../generated/figures/adiabatic_inversion_under_b1_limit.png
 The default hyperbolic-secant inversion with no limit, under 11.2 µT
 (lengthened), under 9.5 µT (at the stretch ceiling, adiabaticity lowered), and
 at half its adiabaticity. Left, the envelopes; right, the highest $M_z$ each
@@ -218,7 +213,7 @@ Calling a sequence function designs every block, and the number of blocks grows
 with the matrix. An infeasible prescription, such as an echo time shorter than the minimum
 allowed by the readout timing, raises `ValueError`. The call does not
 evaluate the waveforms against gradient, PNS or SAR limits, which take the
-designed sequence ({doc}`../../explanations/safety-checks`).
+designed sequence ({doc}`../explanations/safety-checks`).
 
 The function stores the achieved prescription in the Pulseq definitions
 after the loop. A value the design chooses, such as the shortest echo time for

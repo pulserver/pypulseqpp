@@ -7,13 +7,14 @@ import pytest
 
 DOCS = Path(__file__).parents[1] / "docs"
 
-#: The six top-level sections, in the order the sidebar lists them.
+#: The seven top-level sections, in the order the sidebar lists them.
 SECTIONS = [
     "user-guide/index",
-    "developer-guide/index",
-    "explanations/index",
     "examples/index",
+    "explanations/index",
     "api/index",
+    "technical-reference/index",
+    "developer-guide/index",
     "misc/index",
 ]
 
@@ -30,7 +31,7 @@ def _toctree(page: Path) -> list[str]:
 
 
 @pytest.mark.parametrize("root", ["index.md", "manual.md"])
-def test_the_six_top_level_sections_are_in_the_family_order(root):
+def test_the_seven_top_level_sections_are_in_the_family_order(root):
     entries = [entry for entry in _toctree(DOCS / root) if entry in SECTIONS]
     assert entries == SECTIONS
 
@@ -89,3 +90,13 @@ def test_a_section_landing_page_lists_every_script_in_its_gallery_directory():
                 for path in (DOCS.parent / "gallery" / directory).glob("*.py")
             }
             assert scripts <= set(_toctree(DOCS / f"{landing}.md")), landing
+
+
+@pytest.mark.parametrize(
+    "script", sorted((DOCS.parent / "gallery").glob("*/*.py")), ids=lambda p: p.stem
+)
+def test_gallery_has_learning_objectives(script):
+    import ast
+
+    opening = ast.get_docstring(ast.parse(script.read_text(encoding="utf-8")))
+    assert "**Learning objectives**\n\n- " in opening

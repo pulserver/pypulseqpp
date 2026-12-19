@@ -2,7 +2,7 @@
 
 Definitions, index conventions and algorithms for sampling, view ordering,
 orientation schedules and RF schedules. For the conceptual overview, see
-{doc}`../../explanations/sampling-and-ordering`.
+{doc}`../explanations/sampling-and-ordering`.
 
 These routines are implemented in the private modules `_masks`, `_ordering`, `_epi`,
 `_angles` and `_schedules`, re-exported by name from the package namespace
@@ -159,11 +159,10 @@ trains follow Tamir et al.[^tamir]
 [^tamir]: Tamir JI, Uecker M, Chen W, et al. T2 shuffling: sharp, multicontrast,
     volumetric fast spin-echo imaging. *Magn Reson Med* 2017;77:180-195. doi:10.1002/mrm.26102
 
-Poisson-disc sampling selects **which** views are acquired; T2 Shuffling
-decides **when** the selected views are played along the echo train. The
-shipped fast-spin-echo and MPRAGE sequences play a lattice support in radial
-order; combining Poisson-disc support with `make_shuffling_order` is left to
-the caller.
+Poisson-disc sampling defines the acquired views; T2 Shuffling defines their
+assignment to echoes and shots. The built-in fast spin-echo and MPRAGE
+sequences use lattice sampling with radial view ordering. Custom sequences
+can combine Poisson-disc sampling with `make_shuffling_order`.
 
 The sequence function determines calibration acquisition order, any
 reordering of the support and the labels assigned to each repetition: `LIN` and `PAR` from the encoded view, `ECO` from the echo
@@ -177,8 +176,8 @@ implemented order.
 {func}`~pypulseqpp.make_epi_shot_offsets` returns an `(etl, 2)` integer array
 of `(Δky, Δkz)`, in encoded lines and partitions, relative to echo 0 of the
 same shot; row 0 is `(0, 0)`. For a shot whose first echo acquires `(y0, z0)`,
-echo `e` acquires `(y0, z0) + offsets[e]`. The scan loop chooses `(y0, z0)`;
-the routine selects no support and creates no labels.
+echo `e` acquires `(y0, z0) + offsets[e]`. The acquisition loop specifies `(y0, z0)`. The offset function neither
+selects the sampling support nor creates labels.
 
 With $R_y$ = `acceleration` and $S$ = `segments`, `'linear'` and `'caipi'` have
 $\Delta k_{y,e} = e S R_y$. $S$ shots with origins $y_0, y_0 + R_y, \dots,

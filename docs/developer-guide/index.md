@@ -1,11 +1,13 @@
 # Developer guide
 
+This guide describes development and contribution procedures. Internal algorithms
+and data representations are specified in the {doc}`../technical-reference/index`.
+
 ```{toctree}
 :hidden:
 
 documentation
 terminology
-internals/index
 ```
 
 ## Development install

@@ -1,7 +1,7 @@
 # C++ core internals
 
-The C++ sequence store, its invariants and the binding conventions that
-minimise per-block overhead. For the conceptual overview, see {doc}`../../explanations/cpp-core`.
+This page describes the C++ sequence store, its invariants and binding
+conventions for low-overhead block registration. For the conceptual overview, see {doc}`../explanations/cpp-core`.
 
 ## Language, layout and performance
 
@@ -13,10 +13,9 @@ minimise per-block overhead. For the conceptual overview, see {doc}`../../explan
 - Per-block binding calls use `METH_FASTCALL`, not pybind11 argument
   conversion. `add_block` registers all events in one native call and takes
   exactly seven arguments: RF, three gradients, ADC, extension and duration.
-  A pybind11 binding would be a `builtin_function_or_method`; the fast one is a
-  `method_descriptor`.
-- Scalar event fields are `PyMemberDef` offsets. Waveform accessors expose
-  samples at their stored amplitude.
+  CPython exposes this method as a `method_descriptor` rather than the
+  `builtin_function_or_method` used for pybind11 bindings.
+- Scalar event fields are `PyMemberDef` offsets. Waveform accessors return samples scaled to the stored event amplitude.
 - Substantial native work, including deduplication, compression and writing,
   releases the GIL.
 - Run `benchmarks/throughput.py` before and after changing bindings and report
@@ -73,8 +72,8 @@ doi:10.1002/mrm.30601). Following the reference interpreter, the reader determin
 from the number of occurrences of the first sample time. `make_ptx_pulse`
 constructs this representation and `split_ptx_pulse` decodes it. The native
 timing check evaluates a single channel's time base. The flip-angle calculation
-sums the integral of each channel on its own time base, corresponding to unit
-in-phase transmit sensitivity on all channels. The rule is in `src/cpp/pulseq/channels.hpp`.
+sums the integral of each channel using its sample times, corresponding to
+unit in-phase transmit sensitivity for all channels. The rule is in `src/cpp/pulseq/channels.hpp`.
 
 Waveforms are stored as normalised samples and separate scalar amplitudes. Amplitude changes preserve
 shape registrations; waveform replacement invalidates them. Registration IDs

@@ -43,7 +43,7 @@ class Labels(_ext.LabelWriter):
         super().__init__(pp.make_label)
 
     def restart(self) -> None:
-        """Write every label's next value as a SET, regardless of what was written before.
+        """Reset label state so the next value of each label is written as SET.
 
         Blocks marked ``ONCE`` execute only once, so later repetitions do not execute
         label initialisation within them. Resetting the state forces explicit SET events

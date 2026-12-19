@@ -13,8 +13,8 @@ this guide governs documentation type and register.
 | Explanation | Why does this concept work this way? | Teaches a reader new to the topic: definitions, mechanism, equations and figures, as in-depth as needed |
 | User guide | How do I accomplish this task? | Prerequisites, a reliable procedure, non-obvious choices |
 | Gallery: Course | Which workflow teaches the core? | Sequential lessons with learning objectives; the only place addressing the reader as "you" |
-| Gallery: Tours | What does a representative workflow show? | Concise methodological prose; objective and prerequisites; no previous/next links |
-| Developer guide | How is this repository developed? | Procedure and conventions; `internals/` holds the rules, formulas and tables behind each explanation |
+| Gallery: Tours | What does a representative workflow show? | Concise methodological prose; learning objectives and prerequisites; no previous/next links |
+| Developer guide | How is this repository developed? | Procedure and conventions; the technical reference holds the rules, formulas and tables behind each explanation |
 
 The types link to each other and do not repeat each other. A paragraph that
 answers the question of another type moves there or becomes a link. Material
@@ -88,7 +88,7 @@ notebook is...", an outline repeating the headings) is not. The last lesson
 links the blochsim, bartorch and pulserver documentation.
 
 **Tours.** Useful applications, advanced branches or specialised workflows that
-are not necessary for core competence. A Tour opens with its objective and a
+are not necessary for core competence. A Tour opens with its objective, a **Learning objectives** list and a
 **Prerequisites** line naming the lessons it assumes.
 
 **Catalogue.** The executed pages of the shipped sequences, linked from each
@@ -138,7 +138,7 @@ explicitly. Layout, in order:
 4. **Pointer boxes**, one `note` naming the API objects and one `tip` naming
    the gallery example; nothing else links outward from the body.
 
-Long rules, formulas, tables and derivations go to `internals/`. No fact is
+Detailed rules, formulas, tables and derivations belong in `docs/technical-reference/`. No fact is
 stated twice on a page, and a plot replaces the prose it would repeat. The
 explanations form one flat list.
 
@@ -189,7 +189,7 @@ limited check is not called a guarantee.
 
 ## Developer documentation
 
-The pages under `internals/` are each the counterpart of one explanation page.
+Technical reference pages supplement the explanation pages with implementation-specific details.
 They may discuss architecture and abstractions directly, with the same
 terminology and register, and give the rationale of a current constraint.
 Abandoned alternatives and change history belong in the issue tracker, release

@@ -2,7 +2,7 @@
 
 This page describes Pulseq file storage, event library deduplication, file
 writing and the quantisation of event times. For the conceptual overview, see
-{doc}`../../explanations/pulseq-file`.
+{doc}`../explanations/pulseq-file`.
 
 [Pulseq](https://pulseq.github.io) is an open file format for MR pulse
 sequences. A `.seq` file specifies event timing and channel assignment for a
@@ -45,16 +45,16 @@ the spoilers, and a delay that completes the repetition time. The designer choos
 target echo time. Pulseq represents the delay through the block duration,
 not a separate field.
 
-```{figure} ../../generated/figures/gre_repetition_blocks.png
-One repetition of a two-dimensional gradient echo, over its six blocks,
-numbered in the order just listed. Blocks 2 and 6 last longer than their
-events, and that difference is the echo time and the repetition time.
+```{figure} ../generated/figures/gre_repetition_blocks.png
+One repetition of a two-dimensional gradient echo divided into six blocks.
+The delays included in blocks 2 and 6 set the prescribed echo and repetition
+times, respectively.
 ```
 
 ## Event libraries
 
-Events are stored in libraries and referenced from the block table by integer
-id, so an event played ten thousand times is stored once:
+Each unique event can be stored in a library and referenced from multiple
+blocks by its integer ID:
 
 ```
 [BLOCKS]
@@ -120,9 +120,9 @@ Each block's `EXT` id refers to a linked list of typed rows.
   `PACK_END` closes the open section at its block's end. A packed section is
   a run of consecutive blocks that an interpreter grouping blocks into stored
   segments keeps in one segment, from the block setting `PACK_START` to the
-  block setting `PACK_END`, both included. A block setting both is a section
-  of its own; `PACK_END` on one block and `PACK_START` on the next make two
-  contiguous sections; setting either to 0 marks nothing.
+  block setting `PACK_END`, both included. A block with both markers set to 1 forms a single-block section. Consecutive
+  blocks with `PACK_END` and `PACK_START`, respectively, delimit adjacent
+  sections. A marker value of 0 has no effect.
   {meth}`~pypulseqpp.Sequence.pack_sections` returns the first and last block
   of each section. It rejects nested sections, unmatched end markers, a
   section still open at the end of the sequence, marker values other than 0
@@ -219,12 +219,11 @@ library grow in proportion to the number of shots. Referring to one
 interleaf and attaching a `ROTATIONS` extension per block writes the waveform
 once, and the per-shot cost is one quaternion.
 
-```{figure} ../../generated/figures/rotation_against_materialised_shapes.png
-The same spiral acquisition written both ways, at interleaf counts from 8 to
-64. A rotation extension per block leaves the shape library the size of one
-interleaf; a rotated waveform per shot adds a pair of shapes each time,
-except where a rotation carries one axis onto another and the two files
-deduplicate as they are written.
+```{figure} ../generated/figures/rotation_against_materialised_shapes.png
+Shape-library size for the same spiral acquisition with 8–64 interleaves.
+Rotation extensions reuse the waveform of one interleaf. Explicitly rotated
+waveforms add two gradient shapes per interleaf, except where axis permutations
+allow additional deduplication at file writing.
 ```
 
 When radial, spiral, PROPELLER or stack-of-stars acquisitions use rotation
@@ -236,37 +235,35 @@ zero-echo-time acquisition, whose readout gradient is held across a shell and
 stepped between views rather than rotated as a fixed interleaf, has a shape
 library that grows with the view count.
 
-Any quantity evaluated on played gradient waveforms must apply the block
-rotation first; the constraint checks do.
+Gradient waveform analysis must account for block rotations. The constraint
+checks apply these rotations before evaluating the waveforms.
 
 ## Definitions, chains and the signature
 
 `[DEFINITIONS]` is free-form key/value metadata. A few keys are conventional:
-`FOV`, `Name`, the raster times and `TotalDuration`. The rest are chosen by
-whoever writes the file. The shipped sequences record the prescription and the
+`FOV`, `Name`, the raster times and `TotalDuration`. The sequence author may
+add other definitions. The built-in sequences record the prescription and the
 k-space geometry a reconstruction requires: the matrix size, the echo and
 repetition times, the index of the k-space centre line and sample, and the
 slice positions.
 
-`NextSequence` links files into a chain. A calibration prescan and the imaging
-scan it belongs to are two files played in order rather than one file with a
-mode flag, which {func}`~pypulseqpp.io.write` produces from a list of
-sequences, the prescans first, and which keeps each file a single repeating
-unit.
+`NextSequence` links files into an ordered sequence chain. Calibration
+prescans and the main imaging sequence are stored in separate files.
+{func}`~pypulseqpp.io.write` writes such a chain from a list of sequences with
+the prescans first, preserving the repetition structure of each file.
 
-`[SIGNATURE]` closes the file with an MD5 digest of everything above it, so a
-reader can establish that the file is the one that was written.
+The optional `[SIGNATURE]` section contains an MD5 digest of the preceding
+file content, permitting an integrity check.
 
-## Out-of-format information
+## Repetition structure and system limits
 
-The format states the playout order and nothing above it. Nothing in the file
-identifies which run of blocks is a repetition, which events belong to one
-shot, or which acquisitions form a calibration region. A consumer that requires
-that structure derives it from the content, as
-{meth}`~pypulseqpp.Sequence.repetition` does; the shipped sequences record their
-encoding indices as labels rather than leaving a consumer to infer them.
+The block table specifies the flattened execution order but does not encode
+loops, shots or calibration groupings as structural entities. Applications
+can infer repetition structure from the events using, for example,
+{meth}`~pypulseqpp.Sequence.repetition`. The built-in sequences explicitly
+record encoding indices and acquisition roles as labels.
 
-The same applies to the system a sequence was designed against. A file records
+The file also contains limited information about the design system. It records
 the four rasters; it records a gradient amplitude limit, a slew-rate limit or a
 field strength only where the writer adds the `MaxGrad`, `MaxSlew` or `B0`
 definition, and it records no dead times.
@@ -336,7 +333,7 @@ amplitude the window has to coincide with the flat top, and both conditions
 apply at once.
 
 The admissible dwell times and the receiver bandwidth a sample count admits
-are derived in {doc}`../../explanations/pulseq-file`.
+are derived in {doc}`../explanations/pulseq-file`.
 
 {func}`~pypulseqpp.calc_adc_timing` performs this search and returns the dwell
 together with the acquisition duration, so the achieved bandwidth is

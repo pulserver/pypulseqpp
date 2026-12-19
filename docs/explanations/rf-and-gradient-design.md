@@ -202,7 +202,7 @@ A static RF shim combines the transmit fields using one complex weight per chann
 RF and ADC frequency offsets are in Hz, RF amplitudes in Hz, flip angles and phase offsets in radians and durations in seconds. Some B1-encoding design functions take RF amplitudes in T. Gradients are represented in Hz/m and their areas in 1/m; the amplitude of `make_wave_gradients` is an input in T/m. The effective pulse centre is a fraction of the waveform duration and is determined by the designed waveform unless specified. In this implementation a minimum-phase pulse can be used with `center_pos=1.0` to reference its end. Bloch simulations use the right-handed convention stated above and neglect relaxation during the simulation.
 
 ```{note}
-API: {doc}`../api/rf`, {doc}`../api/gradients`, {doc}`../api/trajectories` and {doc}`../api/modules`. Detailed design algorithms and conventions: {doc}`../developer-guide/internals/rf-and-gradient-design`.
+API: {doc}`../api/rf`, {doc}`../api/gradients`, {doc}`../api/trajectories` and {doc}`../api/modules`. Detailed design algorithms and conventions: {doc}`../technical-reference/rf-and-gradient-design`.
 ```
 
 ```{tip}

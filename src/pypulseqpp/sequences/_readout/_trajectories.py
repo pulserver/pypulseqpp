@@ -379,12 +379,12 @@ class NonCartesianGradient:
 
     @property
     def has_prewinder(self):
-        """Whether a prewinder leads from k = 0 to the start of the path."""
+        """True if prewinders connect k = 0 to the trajectory start."""
         return bool(self.prewinders)
 
     @property
     def has_rewinder(self):
-        """Whether a rewinder leads from the end of the path back to k = 0."""
+        """True if rewinders connect the trajectory end to k = 0."""
         return bool(self.rewinders)
 
     @property
@@ -404,7 +404,7 @@ class NonCartesianGradient:
 
     @property
     def axes(self) -> tuple[str, ...]:
-        """The gradient channels this interleaf drives, in waveform order."""
+        """Gradient channels of the interleaf, in waveform order."""
         return tuple(gradient.channel for gradient in self.gradients)
 
     def adc_trajectory(self) -> np.ndarray:
