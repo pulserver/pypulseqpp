@@ -167,11 +167,11 @@ simulated with the extended phase graph (EPG) FSE simulator of ``blochsim``
 
 .. code-block:: Python
 
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
     angles = np.asarray(seq.get_definition("RefocusingFlipAngles"))
-    train = FSESimulator(flip=angles, ESP=esp * 1e3)
-    signal = np.abs(np.asarray(train.simulate(T1=1200.0, T2=60.0))).ravel()
+    train = FSEModel(flip=angles, ESP=esp * 1e3)
+    signal = np.abs(np.asarray(train(T1=1200.0, T2=60.0))).ravel()
 
 
 
@@ -254,7 +254,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.563 seconds)
+   **Total running time of the script:** (0 minutes 0.531 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_13-fast-spin-echo_fse3D_sequence.py:

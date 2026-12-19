@@ -715,10 +715,10 @@ recovery; this is not a full steady-state simulation of the ADC signal.
 
 .. code-block:: Python
 
-    from blochsim.simulators import MPRAGESimulator
+    from blochsim.models import MPRAGEModel
 
     TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-    train = MPRAGESimulator(
+    train = MPRAGEModel(
         nshots=len(spokes),
         flip=FLIP_ANGLE_DEG,
         TR=1e3 * esp,
@@ -726,7 +726,7 @@ recovery; this is not a full steady-state simulation of the ADC signal.
         reference=0,
         sampled="all",
     )
-    signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
+    signals = {name: np.abs(train(T1=t1).numpy()) for name, t1 in TISSUES.items()}
 
 
 
@@ -777,13 +777,13 @@ Reproduce the sequence using these design requirements:
    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
    117 degree RF spoiling across the scan. Compare with the shipped
-   function; simulate the train with blochsim's MPRAGESimulator,
+   function; simulate the train with blochsim's MPRAGEModel,
    every spoke sampled (sampled="all", reference=0).
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.698 seconds)
+   **Total running time of the script:** (0 minutes 6.686 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_06_radial_mprage.py:

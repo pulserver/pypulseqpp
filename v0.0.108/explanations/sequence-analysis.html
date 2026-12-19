@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Gradients and k-space &#8212; pypulseqpp documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=f125ec23" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=d7253b8d"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/sequence-analysis';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.108';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/stable/explanations/sequence-analysis.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Sampling and view order" href="sampling-and-ordering.html" />
+    <link rel="prev" title="RF and gradient design" href="rf-and-gradient-design.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v0.0.108" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/pypulseqpp-mark.svg" class="logo__image only-light" alt="pypulseqpp"/>
+    <img src="../_static/pypulseqpp-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="pypulseqpp"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    Homepage
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html">1. Your first gradient echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/09_sequence_modules.html">9. Sequence modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/10_custom_sequence_module.html">10. Custom sequence module</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/01_fid_and_spin_echo.html">FID and spin echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/02_slice_selective_excitation.html">Slice-selective excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/03_epi.html">Echo planar imaging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/04_multi_echo.html">Multi-echo gradient echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/05_segmented_epi.html">Segmented echo planar imaging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/06_spiral.html">Spiral readout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/gradient-echo.html">Gradient echoes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/spin-echo.html">Spin echoes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/fast-spin-echo.html">Fast spin echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/mprage.html">MPRAGE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/bssfp.html">Balanced SSFP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/epi.html">Echo-planar imaging</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequence and system limits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/io.html">Reading and writing files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/events.html">Events and blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/gradients.html">Gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/rf.html">RF pulse design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/trajectories.html">Trajectory design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/timing.html">Timing and rasterization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sampling.html">Sampling and scan-loop schedules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/modules.html">Sequence modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sequence-functions.html">Sequence functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/safety.html">Gradient, PNS, acoustic and SAR checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/plotting.html">Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/cli.html">Command-line helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sequences.html">Sequence catalogue</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/pulseq-file.html">Pulseq file format internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/cpp-core.html">C++ core internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/rf-and-gradient-design.html">RF and gradient design internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-modules.html">Sequence module and function internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sampling-and-ordering.html">Sampling and ordering internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-analysis.html">Sequence-analysis computations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/safety-checks.html">Safety-check computations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/license.html">License and third-party notices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/related.html">Related projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/pypulseqpp" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/pypulseqpp/edit/main/docs/explanations/sequence-analysis.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/pypulseqpp/issues/new?title=Issue%20on%20page%20%2Fexplanations/sequence-analysis.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/explanations/sequence-analysis.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Gradients and k-space</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phase-accumulation-and-k-space">Phase accumulation and k-space</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-encoding-and-readout">Spatial encoding and readout</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-cartesian-gradient-echo">Example: Cartesian gradient echo</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-formation">Echo formation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-spin-echo-with-a-nine-sample-readout">Example: spin echo with a nine-sample readout</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repeated-block-patterns">Repeated block patterns</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-energy-and-power">RF energy and power</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#field-of-view-translations">Field-of-view translations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#field-of-view-transformation">Field-of-view transformation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-sequence-analysis">Scope of sequence analysis</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="gradients-and-k-space">
+<h1>Gradients and k-space<a class="headerlink" href="#gradients-and-k-space" title="Link to this heading">#</a></h1>
+<div class="tldr admonition">
+<p class="admonition-title">TL;DR</p>
+<ul class="simple">
+<li><p>Integrating the gradient, with resets at excitation and sign inversions at refocusing pulses, determines the k-space trajectory.</p></li>
+<li><p>The echo is located by the trajectory along the readout axes; a spin echo additionally rephases static field offsets.</p></li>
+<li><p>A field-of-view translation requires RF and ADC phase corrections derived from the cumulative gradient integral without RF resets.</p></li>
+</ul>
+</div>
+<p>Spatial encoding in MRI is achieved by applying gradients so that the phase of the transverse magnetisation depends on position. Integrating the gradient waveform gives the k-space trajectory, and evaluating it at the ADC sample times gives the sampling coordinates. The same sequence description can be analysed to determine echo times, repeated block structures and RF energy, and can be transformed to prescribe the field of view.</p>
+<section id="phase-accumulation-and-k-space">
+<h2>Phase accumulation and k-space<a class="headerlink" href="#phase-accumulation-and-k-space" title="Link to this heading">#</a></h2>
+<p>Pulseq represents the gradient as the frequency offset per unit distance, in Hz/m. Thus the gyromagnetic ratio <span class="math notranslate nohighlight">\(\bar\gamma=\gamma/(2\pi)=42.576\)</span> MHz/T is already included in the represented amplitude. A physical gradient in T/m is obtained by dividing the Pulseq amplitude by <span class="math notranslate nohighlight">\(\bar\gamma\)</span>.</p>
+<p>The spatially dependent phase accumulated by an initially coherent transverse magnetisation is</p>
+<div class="math notranslate nohighlight">
+\[\varphi(\mathbf r,t)=2\pi\,\mathbf k(t)\cdot\mathbf r,
+\qquad
+\mathbf k(t)=\int_{t_0}^{t}\mathbf G(t')\,dt',\]</div>
+<p>where <span class="math notranslate nohighlight">\(\varphi\)</span> is in radians, <span class="math notranslate nohighlight">\(\mathbf r\)</span> is position (m), <span class="math notranslate nohighlight">\(\mathbf G\)</span> is the gradient in Pulseq units (Hz/m), <span class="math notranslate nohighlight">\(t_0\)</span> is the excitation centre and <span class="math notranslate nohighlight">\(\mathbf k\)</span> is the spatial frequency (1/m). This integral is the zeroth gradient moment, or gradient area. Neglecting other phase contributions, the signal at an acquisition time is a spatial Fourier measurement specified by <span class="math notranslate nohighlight">\(\mathbf k(t)\)</span>. The effect of subsequent refocusing pulses on this integral is described below.</p>
+<p>For a trapezoid, the area is</p>
+<div class="math notranslate nohighlight">
+\[A=G\left(T_{\mathrm{flat}}+\frac{T_{\mathrm{rise}}+T_{\mathrm{fall}}}{2}\right),\]</div>
+<p>where <span class="math notranslate nohighlight">\(A\)</span> is in 1/m, <span class="math notranslate nohighlight">\(G\)</span> is the flat-top amplitude in Hz/m and the flat-top and ramp durations are in seconds. A sampled gradient waveform is integrated over its raster intervals. The rotation specified for each block is applied before the gradient is integrated, so the resulting trajectory is expressed in the logical coordinate frame of the sequence.</p>
+</section>
+<section id="spatial-encoding-and-readout">
+<h2>Spatial encoding and readout<a class="headerlink" href="#spatial-encoding-and-readout" title="Link to this heading">#</a></h2>
+<p>For an ADC event with <span class="math notranslate nohighlight">\(N\)</span> samples acquired while a constant readout gradient is applied, the distance between successive k-space samples is <span class="math notranslate nohighlight">\(\Delta k=|G|\Delta t\)</span>, where <span class="math notranslate nohighlight">\(\Delta t\)</span> is the dwell time (s). Uniform Cartesian sampling gives</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{FOV}=\frac{1}{\Delta k},
+\qquad
+\Delta x=\frac{1}{N\,\Delta k},\]</div>
+<p>where the field of view and pixel size <span class="math notranslate nohighlight">\(\Delta x\)</span> are in metres, <span class="math notranslate nohighlight">\(\Delta k\)</span> is in 1/m and <span class="math notranslate nohighlight">\(N\)</span> is dimensionless. The receiver bandwidth is <span class="math notranslate nohighlight">\(1/\Delta t\)</span> (Hz) and the bandwidth per pixel is <span class="math notranslate nohighlight">\(1/(N\Delta t)\)</span> (Hz). For a trajectory sampled under a varying gradient, such as a ramp-sampled readout, the k-space intervals are not generally uniform.</p>
+<p>The gradient history determines the absolute k-space coordinates of a readout. A readout prewinder establishes the start of the line, and gradients perpendicular to the readout direction establish its phase-encoding coordinates.</p>
+<section id="example-cartesian-gradient-echo">
+<h3>Example: Cartesian gradient echo<a class="headerlink" href="#example-cartesian-gradient-echo" title="Link to this heading">#</a></h3>
+<p>For a field of view of 220 mm and 128 samples (without readout oversampling), <span class="math notranslate nohighlight">\(\Delta k=4.545\)</span> 1/m. The dwell time is quantized to the ADC raster and selected so that the total acquisition duration is compatible with the gradient raster. The following example illustrates two phase-encoding positions using a slice-selective excitation, a readout and a prewinding block.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">max_grad</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">grad_unit</span><span class="o">=</span><span class="s2">"mT/m"</span><span class="p">,</span> <span class="n">max_slew</span><span class="o">=</span><span class="mi">130</span><span class="p">,</span> <span class="n">slew_unit</span><span class="o">=</span><span class="s2">"T/m/s"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">rf_dead_time</span><span class="o">=</span><span class="mf">100e-6</span><span class="p">,</span> <span class="n">rf_ringdown_time</span><span class="o">=</span><span class="mf">20e-6</span><span class="p">,</span> <span class="n">adc_dead_time</span><span class="o">=</span><span class="mf">10e-6</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">,</span> <span class="n">gz_reph</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_sinc_pulse</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">flip_angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">slice_thickness</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">apodization</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">time_bw_product</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">rf_dead_time</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">use</span><span class="o">=</span><span class="s2">"excitation"</span><span class="p">,</span> <span class="n">return_gz</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fov</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="mf">220e-3</span><span class="p">,</span> <span class="mi">128</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">delta_k</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">fov</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dwell</span><span class="p">,</span> <span class="n">readout_time</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_adc_timing</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">n</span><span class="p">,</span> <span class="mf">26e-6</span><span class="p">,</span> <span class="n">grad_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">adc_raster_time</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">adc_raster_time</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gx</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">flat_area</span><span class="o">=</span><span class="n">n</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">,</span> <span class="n">flat_time</span><span class="o">=</span><span class="n">readout_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">adc</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_adc</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dwell</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="n">gx</span><span class="o">.</span><span class="n">rise_time</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dwell </span><span class="si">{</span><span class="mf">1e6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dwell</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> us, G = </span><span class="si">{</span><span class="n">gx</span><span class="o">.</span><span class="n">amplitude</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz/m = </span><span class="si">{</span><span class="n">gx</span><span class="o">.</span><span class="n">amplitude</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">42.576e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mT/m"</span><span class="p">)</span>
+<span class="go">dwell 30 us, G = 151515 Hz/m = 3.56 mT/m</span>
+</pre></div>
+</div>
+<p>The requested dwell time of 26 µs is increased to 30 µs to obtain a compatible acquisition duration. The readout gradient of <span class="math notranslate nohighlight">\(151\,515\)</span> Hz/m corresponds to 3.56 mT/m, a receiver bandwidth of 33.3 kHz and a bandwidth per pixel of approximately 260 Hz. Each ADC sample is acquired on the flat top.</p>
+<p>The prewinder has an area of <span class="math notranslate nohighlight">\(-A/2\)</span>, where <span class="math notranslate nohighlight">\(A\)</span> is the full readout gradient area. A phase-encoding gradient selects the line <span class="math notranslate nohighlight">\(k_y=m\Delta k\)</span>, with <span class="math notranslate nohighlight">\(m\)</span> the integer phase-encoding index. Scaling a single maximum-area phase-encoding gradient results in the prescribed set of lines.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">gx_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">area</span><span class="o">=-</span><span class="n">gx</span><span class="o">.</span><span class="n">area</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gy_pre</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_trapezoid</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">delta_k</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">add_line</span><span class="p">(</span><span class="n">step</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx_pre</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">scale_grad</span><span class="p">(</span><span class="n">gy_pre</span><span class="p">,</span> <span class="n">step</span><span class="p">),</span> <span class="n">gz_reph</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx</span><span class="p">,</span> <span class="n">adc</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="mf">12.9e-3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">add_line</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">add_line</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">k_adc</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">calculate_kspace</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">k_adc</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">63</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">127</span><span class="p">]],</span> <span class="mi">2</span><span class="p">))</span>
+<span class="go">[[-288.64 -284.09   -2.27    2.27  288.64]</span>
+<span class="go"> [-290.91 -290.91 -290.91 -290.91 -290.91]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">seq</span><span class="o">.</span><span class="n">adc_echoes</span><span class="p">()</span><span class="o">.</span><span class="n">echo</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="go">[63 64]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t_adc</span><span class="p">,</span> <span class="n">t_rf</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">adc_times</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">seq</span><span class="o">.</span><span class="n">rf_times</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">t_adc</span><span class="p">[</span><span class="mi">63</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t_rf</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms, </span><span class="si">{</span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">t_adc</span><span class="p">[</span><span class="mi">64</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t_rf</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+<span class="go">4.025 ms, 4.055 ms</span>
+</pre></div>
+</div>
+<p>The first line has <span class="math notranslate nohighlight">\(k_y=-290.9\)</span> 1/m and the second <span class="math notranslate nohighlight">\(k_y=0\)</span>. Sampling occurs half a dwell into each interval, so the first and last readout coordinates are <span class="math notranslate nohighlight">\(-288.6\)</span> and <span class="math notranslate nohighlight">\(+288.6\)</span> 1/m. The readout-axis origin lies between samples 63 and 64 (zero-based), 4.025 and 4.055 ms after excitation. The readout echo is therefore centred at 4.04 ms, between ADC samples.</p>
+</section>
+</section>
+<section id="echo-formation">
+<h2>Echo formation<a class="headerlink" href="#echo-formation" title="Link to this heading">#</a></h2>
+<p>The nominal k-space trajectory describes one coherence pathway, initially excited by an RF pulse. A refocusing pulse conjugates transverse magnetisation in the ideal spin-echo pathway, inverting its spatially dependent phase. For excitation at <span class="math notranslate nohighlight">\(t_{\mathrm{exc}}\)</span> followed by refocusing at <span class="math notranslate nohighlight">\(t_{\mathrm{ref}}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{k}(t) =
+\begin{cases}
+\displaystyle\int_{t_{\mathrm{exc}}}^{t} \mathbf{G}(t')\,dt', &amp; t_{\mathrm{exc}} \le t &lt; t_{\mathrm{ref}},\\[2ex]
+\displaystyle-\mathbf{k}(t_{\mathrm{ref}}^-) + \int_{t_{\mathrm{ref}}}^{t} \mathbf{G}(t')\,dt', &amp; t \ge t_{\mathrm{ref}},
+\end{cases}\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> is in 1/m, <span class="math notranslate nohighlight">\(\mathbf G\)</span> is in Hz/m and the two RF times are pulse centres in seconds. The superscript <span class="math notranslate nohighlight">\(-\)</span> indicates the trajectory immediately before refocusing. Multiple refocusing pulses invert the trajectory repeatedly.</p>
+<p>A gradient echo occurs where the spatial encoding is refocused along the readout axes, even when there is a nonzero phase-encoding coordinate along a stationary axis. For a spin echo, static off-resonance is also refocused when the refocusing pulse is centred halfway between the excitation and the desired echo. Static field offsets are not compensated by a gradient echo, so its signal remains sensitive to <span class="math notranslate nohighlight">\(T_2^*\)</span> decay. An ideal spin echo is sensitive to <span class="math notranslate nohighlight">\(T_2\)</span> decay.</p>
+<p>The echo time is</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{TE}=t_{\mathrm{echo}}-t_{\mathrm{exc}},\]</div>
+<p>the interval in seconds between the excitation centre and the echo centre. For a conventional spin echo, the refocusing centre is at <span class="math notranslate nohighlight">\(t_{\mathrm{exc}}+\mathrm{TE}/2\)</span>. The echo centre need not coincide with an ADC sample. The <code class="docutils literal notranslate"><span class="pre">adc_echoes</span></code> analysis identifies the sample or samples nearest the origin of k-space along the moving readout axes. An acquisition without a varying k-space coordinate has no echo according to this analysis.</p>
+<section id="example-spin-echo-with-a-nine-sample-readout">
+<h3>Example: spin echo with a nine-sample readout<a class="headerlink" href="#example-spin-echo-with-a-nine-sample-readout" title="Link to this heading">#</a></h3>
+<p>The figure shows a 90° excitation, readout prewinder, 180° refocusing pulse, delay and readout. A 200 mm field of view gives <span class="math notranslate nohighlight">\(\Delta k=5\)</span> 1/m. At a dwell time of 40 µs the flat-top readout amplitude is <span class="math notranslate nohighlight">\(G=125\,000\)</span> Hz/m (2.94 mT/m), and the flat-top duration is 360 µs. With 20 µs ramps the total readout area is 47.5 1/m.</p>
+<figure class="align-default" id="id1">
+<img alt="../_images/spin_echo_blocks_and_trajectory.png" src="../_images/spin_echo_blocks_and_trajectory.png" />
+<figcaption>
+<p><span class="caption-text">One spin-echo shot. The 90 degree pulse (250 Hz over 1 ms) and the 180 degree pulse (500 Hz over 1 ms) are marked at their centres. The trajectory is inverted at the refocusing pulse and crosses zero at the middle ADC sample, TE after the excitation centre.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The prewinder precedes the refocusing pulse. Its area must therefore be positive, <span class="math notranslate nohighlight">\(A/2=23.75\)</span> 1/m, because refocusing inverts that gradient moment before the readout. At the start of the ADC window the rising readout ramp has contributed 1.25 1/m, placing the trajectory at <span class="math notranslate nohighlight">\(-22.5\)</span> 1/m. The first sample follows half a dwell later; the nine sample locations (1/m) are</p>
+<div class="math notranslate nohighlight">
+\[k_x=-20,\ -15,\ -10,\ -5,\ 0,\ 5,\ 10,\ 15,\ 20.\]</div>
+<p>The excitation and refocusing centres occur at 0.5 ms and 2.5 ms, respectively. The centre of the readout (sample 4) occurs at 4.5 ms, so the gradient-echo and static off-resonance rephasing conditions coincide at <span class="math notranslate nohighlight">\(\mathrm{TE}=4\)</span> ms.</p>
+<p>The same trajectory inversion applies to the phase-encoding gradient. A phase-encoding area of <span class="math notranslate nohighlight">\(-2\Delta k\)</span> played before refocusing produces a line at <span class="math notranslate nohighlight">\(k_y=+2\Delta k\)</span>; a positive area produces a negative coordinate.</p>
+<figure class="align-default" id="id2">
+<img alt="../_images/phase_encoding_under_refocusing.png" src="../_images/phase_encoding_under_refocusing.png" />
+<figcaption>
+<p><span class="caption-text">Readout lines of three spin-echo shots in the plane of the readout and phase-encode axes. The sign of the phase-encode area is inverted by the refocusing pulse, so the area <span class="math notranslate nohighlight">\(-2\,\Delta k\)</span> is acquired at <span class="math notranslate nohighlight">\(k_y = +10\)</span> 1/m.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="repeated-block-patterns">
+<h2>Repeated block patterns<a class="headerlink" href="#repeated-block-patterns" title="Link to this heading">#</a></h2>
+<p>Sequences frequently repeat a block pattern while varying event amplitudes, phases or rotations. A repeated pattern may be a TR, a shot, or a more extensive preparation and acquisition train. The <code class="docutils literal notranslate"><span class="pre">Sequence.repetition</span></code> analysis identifies a period of the block table, not a spin-physics repetition time inferred from an arbitrary RF pulse. It recognises reuse of block definitions despite changes in phase-encoding amplitude or readout orientation, with a matching rule based on block timing and active channels when no exact repeating definition pattern is found. If the sequence does not repeat, it reports the whole sequence as the repetition. A compatible <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition can specify a longer repeated period.</p>
+<p>For the two gradient-echo lines above, each repetition consists of four blocks and has a duration of 20 ms:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">seq</span><span class="o">.</span><span class="n">repetition</span><span class="p">(),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seq</span><span class="o">.</span><span class="n">duration</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+<span class="go">(4, 1) 0.04 s</span>
+</pre></div>
+</div>
+<p>The three spin-echo shots illustrated above, with different phase encodings, have five blocks per repetition and durations of 4.7 ms per shot.</p>
+</section>
+<section id="rf-energy-and-power">
+<h2>RF energy and power<a class="headerlink" href="#rf-energy-and-power" title="Link to this heading">#</a></h2>
+<p>RF power analysis measures the relative energy of the RF waveforms, rather than specific absorption rate (SAR). For a complex RF envelope <span class="math notranslate nohighlight">\(b_1(t)\)</span> in Hz over an averaging interval <span class="math notranslate nohighlight">\(T\)</span> in seconds, the relative energy, peak power and RMS amplitude are</p>
+<div class="math notranslate nohighlight">
+\[E=\int_0^T |b_1(t)|^2\,dt,\qquad
+P_{\mathrm{peak}}=\max_{t}|b_1(t)|^2,\qquad
+b_{\mathrm{rms}}=\sqrt{\frac{E}{T}},\]</div>
+<p>with units Hz² s, Hz² and Hz, respectively. The mean power is <span class="math notranslate nohighlight">\(P_{\mathrm{mean}}=E/T\)</span> in Hz². For a pulse with multiple RF transmit channels, the channel contributions to relative power add, <span class="math notranslate nohighlight">\(\sum_c|b_{1,c}|^2\)</span>. The corresponding physical-field quantities in T or T² are obtained using <span class="math notranslate nohighlight">\(\bar\gamma\)</span> or <span class="math notranslate nohighlight">\(\bar\gamma^2\)</span> respectively. SAR requires additional information about the transmit coil and the subject.</p>
+<p>For the spin-echo shot above, the RF amplitudes of the two rectangular 1 ms pulses are 250 Hz and 500 Hz. Their energies are 62.5 and 250 Hz² s, respectively: at fixed duration, doubling the flip angle quadruples the energy. The shot therefore has a total energy of 312.5 Hz² s and a peak power of 250 000 Hz². Averaged over the 4.7 ms shot, the mean power is 66 489 Hz² and the RMS amplitude is 257.9 Hz. The sequence-level <code class="docutils literal notranslate"><span class="pre">calc_rf_power</span></code> method returns the mean and peak power, RMS amplitude and energy, and can evaluate the RF load over a specified time window.</p>
+</section>
+<section id="field-of-view-translations">
+<h2>Field-of-view translations<a class="headerlink" href="#field-of-view-translations" title="Link to this heading">#</a></h2>
+<p>A field-of-view translation <span class="math notranslate nohighlight">\(\Delta\mathbf r\)</span> (m) changes the phase reference of the excitation and receiver. In the Pulseq phase convention, the phase correction associated with a spatial shift can be computed using the cumulative gradient area</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{k}_u(t)=\int_0^t\mathbf G(t')\,dt'.\]</div>
+<p>Unlike the trajectory used to locate ADC samples, <span class="math notranslate nohighlight">\(\mathbf k_u\)</span> (1/m) is not reset or inverted by RF pulses. An RF pulse is assigned the phase reference <span class="math notranslate nohighlight">\(2\pi\mathbf{k}_u(t_p)\cdot\Delta\mathbf r\)</span> at its centre <span class="math notranslate nohighlight">\(t_p\)</span>. A readout has the corresponding phase reference at each sample. Under a constant readout gradient, a frequency offset accounts for the linear variation of this reference with time; with a varying gradient, a time-dependent phase modulation is required.</p>
+<p>In the ideal spin-echo pathway, twice the refocusing pulse phase enters with the opposite sign to the excitation pulse phase. The difference between the receiver reference and the resulting pulse phase combination is therefore</p>
+<div class="math notranslate nohighlight">
+\[2\pi\,\Delta\mathbf r\cdot
+\left[\mathbf k_u(t)-2\mathbf k_u(t_{\mathrm{ref}})+\mathbf k_u(t_{\mathrm{exc}})\right]
+=2\pi\,\Delta\mathbf r\cdot\mathbf k(t).\]</div>
+<p>The bracket is precisely the reset-and-inverted gradient integral for this pathway. The accumulated relative phase associated with a field-of-view displacement is zero at the k-space origin.</p>
+<figure class="align-default" id="id3">
+<img alt="../_images/kspace_reset_and_unbroken.png" src="../_images/kspace_reset_and_unbroken.png" />
+<figcaption>
+<p><span class="caption-text">Two spin-echo shots with an unbalanced readout. The unbroken gradient integral
+(dashed) keeps growing; the excitation-aware trajectory (solid) restarts at
+each excitation, is inverted by the refocusing pulse, and crosses zero in the
+middle of the readout, where the ADC samples (dots) are placed.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>For the spin echo described above, a 10 mm translation along the readout direction gives a refocusing phase of <span class="math notranslate nohighlight">\(2\pi\times23.75\times0.01=1.4923\)</span> rad. At the opening of the ADC window the unbroken gradient integral is 25 1/m, giving an ADC phase offset of <span class="math notranslate nohighlight">\(\pi/2\)</span> and a frequency offset of 1250 Hz under the constant readout gradient. At the centre of the ADC window, 180 µs later, the phase reference is <span class="math notranslate nohighlight">\(2.9845\)</span> rad, twice the refocusing phase. The resulting difference is zero, as required at <span class="math notranslate nohighlight">\(k_x=0\)</span>.</p>
+</section>
+<section id="field-of-view-transformation">
+<h2>Field-of-view transformation<a class="headerlink" href="#field-of-view-transformation" title="Link to this heading">#</a></h2>
+<p>The field-of-view prescription can be expressed by scaling, translation and rotation. Scaling the amplitude along a channel axis by a positive factor changes the spatial-frequency spacing proportionally and the field of view inversely. Translation changes the transmitter and receiver phase references as derived above. Rotation changes the orientation of the encoding axes. In pypulseqpp, the transformation is performed in the order scale, translation and rotation. A block rotation is composed with its existing rotation; it need not introduce new gradient waveform definitions.</p>
+<p>The translation convention depends on whether the translation is defined on channel axes or on logical axes after the block rotation (<code class="docutils literal notranslate"><span class="pre">through_rotation</span></code>). Specific Pulseq labels may exempt blocks from individual transformation operations. The exact conventions for ranges, coordinate frames and stored phase shapes are part of the transform’s interface.</p>
+</section>
+<section id="scope-of-sequence-analysis">
+<h2>Scope of sequence analysis<a class="headerlink" href="#scope-of-sequence-analysis" title="Link to this heading">#</a></h2>
+<p>The nominal k-space analysis follows the RF-use annotations in the file: excitation pulses (including pulses with no use specified) reset the integral, and refocusing pulses invert it. It does not evaluate whether the RF waveform actually creates or refocuses the intended magnetisation, nor does it follow the stimulated-echo and other coherence pathways of a refocusing train. The calculation does not model concomitant fields, gradient impulse responses or eddy currents. A known gradient timing correction or background gradient may be supplied for k-space analysis; the analysis does not estimate those effects from the sequence.</p>
+<p>The cumulative integral used for the transformation depends on the preceding blocks. Analysis limited to a range of blocks must account for its starting state where appropriate. RF energy and power are relative quantities, not an absolute SAR estimate.</p>
+<p>In the package, gradient amplitude is in Hz/m and k-space in 1/m. Times are in seconds; a selected block range is measured from its first block. Block indices are one-based and sample indices zero-based. RF and ADC offsets use Hz and radians; RF phase shapes use cycles. The spatial phase convention is <span class="math notranslate nohighlight">\(+2\pi\mathbf k\cdot\mathbf r\)</span>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../api/sequence.html"><span class="doc">Sequence and system limits</span></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.calculate_kspace.html#pypulseqpp.Sequence.calculate_kspace" title="pypulseqpp.Sequence.calculate_kspace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_kspace()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.adc_echoes.html#pypulseqpp.Sequence.adc_echoes" title="pypulseqpp.Sequence.adc_echoes"><code class="xref py py-meth docutils literal notranslate"><span class="pre">adc_echoes()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.calc_rf_power.html#pypulseqpp.Sequence.calc_rf_power" title="pypulseqpp.Sequence.calc_rf_power"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calc_rf_power()</span></code></a> and <a class="reference internal" href="../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a>. Detailed conventions and ranges: <a class="reference internal" href="../technical-reference/sequence-analysis.html"><span class="doc">Sequence-analysis computations</span></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Examples: <a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a>, <a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a> and <a class="reference internal" href="../generated/gallery/02-tours/01_fid_and_spin_echo.html"><span class="doc">FID and spin echo</span></a>.</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="rf-and-gradient-design.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">RF and gradient design</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="sampling-and-ordering.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Sampling and view order</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phase-accumulation-and-k-space">Phase accumulation and k-space</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-encoding-and-readout">Spatial encoding and readout</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-cartesian-gradient-echo">Example: Cartesian gradient echo</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-formation">Echo formation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-spin-echo-with-a-nine-sample-readout">Example: spin echo with a nine-sample readout</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repeated-block-patterns">Repeated block patterns</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-energy-and-power">RF energy and power</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#field-of-view-translations">Field-of-view translations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#field-of-view-transformation">Field-of-view transformation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-sequence-analysis">Scope of sequence analysis</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By pypulseqpp contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, pypulseqpp contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

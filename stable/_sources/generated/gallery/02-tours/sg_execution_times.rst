@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:09.394** total execution time for 14 files **from generated/gallery/02-tours**:
+**00:08.840** total execution time for 14 files **from generated/gallery/02-tours**:
 
 .. container::
 
@@ -32,45 +32,45 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_generated_gallery_02-tours_12_refocusing_trains.py` (``12_refocusing_trains.py``)
-     - 00:01.854
-     - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_10_rf_pulses_and_preparations.py` (``10_rf_pulses_and_preparations.py``)
-     - 00:01.717
+     - 00:01.683
+     - 0.0
+   * - :ref:`sphx_glr_generated_gallery_02-tours_12_refocusing_trains.py` (``12_refocusing_trains.py``)
+     - 00:01.507
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_02_slice_selective_excitation.py` (``02_slice_selective_excitation.py``)
-     - 00:01.422
+     - 00:01.362
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_11_sampling_and_view_order.py` (``11_sampling_and_view_order.py``)
-     - 00:00.784
+     - 00:00.756
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_09_minimum_phase_excitation.py` (``09_minimum_phase_excitation.py``)
-     - 00:00.649
+     - 00:00.644
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_06_spiral.py` (``06_spiral.py``)
-     - 00:00.620
+     - 00:00.592
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_03_epi.py` (``03_epi.py``)
-     - 00:00.515
+     - 00:00.502
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_05_segmented_epi.py` (``05_segmented_epi.py``)
-     - 00:00.395
+     - 00:00.406
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_13_ptx_and_gradient_tools.py` (``13_ptx_and_gradient_tools.py``)
-     - 00:00.380
+     - 00:00.372
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_01_fid_and_spin_echo.py` (``01_fid_and_spin_echo.py``)
-     - 00:00.256
+     - 00:00.247
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_14_acoustics_and_chains.py` (``14_acoustics_and_chains.py``)
-     - 00:00.244
+     - 00:00.231
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_07_ramp_sampled_readout.py` (``07_ramp_sampled_readout.py``)
-     - 00:00.198
+     - 00:00.190
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_08_twisting_radial_readout.py` (``08_twisting_radial_readout.py``)
-     - 00:00.196
+     - 00:00.189
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_02-tours_04_multi_echo.py` (``04_multi_echo.py``)
-     - 00:00.164
+     - 00:00.160
      - 0.0

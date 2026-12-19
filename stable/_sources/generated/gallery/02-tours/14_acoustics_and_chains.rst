@@ -264,7 +264,7 @@ separate files linked by their ``NextSequence`` definitions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.244 seconds)
+   **Total running time of the script:** (0 minutes 0.231 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_14_acoustics_and_chains.py:

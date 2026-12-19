@@ -539,7 +539,7 @@ Monopolar and bipolar echo trains can be configured with ``n_echoes`` and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.422 seconds)
+   **Total running time of the script:** (0 minutes 1.362 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_02_slice_selective_excitation.py:
