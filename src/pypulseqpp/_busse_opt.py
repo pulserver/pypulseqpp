@@ -83,9 +83,9 @@ class _ForwardSignal:
     """
 
     def __init__(self, length, *, esp, first_echo_time, tr, t1_ms, t2_ms, b1_scales):
-        from blochsim.simulators import FSESimulator
+        from blochsim.models import FSEModel
 
-        class TimedFSE(FSESimulator):
+        class TimedFSE(FSEModel):
             def layout(
                 self, *, flip, ESP, phases=0.0, exc_flip=90.0, exc_phase=90.0, TR=1e6
             ):
@@ -97,7 +97,7 @@ class _ForwardSignal:
                     exc_phase=exc_phase,
                     TR=TR,
                 )
-                # FSESimulator takes ESP/TR in ms but returns event times in s.
+                # FSEModel takes ESP/TR in ms but returns event times in s.
                 extra = first_echo_time - esp
                 return [
                     (time + (extra / 2 if i == 1 else extra if i > 1 else 0), op)
@@ -114,7 +114,7 @@ class _ForwardSignal:
         self.tr_ms = tr * 1e3
 
     def _simulate(self, flip):
-        return self.model.simulate(flip=flip, TR=self.tr_ms, repetitions=8)
+        return self.model(flip=flip, TR=self.tr_ms, repetitions=8)
 
     def __call__(self, flips):
         """Magnitudes ``(tissues, echoes)`` of ``flips`` (rad)."""
@@ -230,7 +230,7 @@ def _optimize_controls(
     angles (rad); an unconverged or infeasible fit raises ``ValueError``.
     """
     try:
-        from blochsim.simulators import FSESimulator  # noqa: F401
+        from blochsim.models import FSEModel  # noqa: F401
     except ImportError as error:
         raise ImportError("Busse optimization requires pypulseqpp[design]") from error
     from blochsim.sequence import execution_device

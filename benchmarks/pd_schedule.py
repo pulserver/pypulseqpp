@@ -22,8 +22,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+from blochsim.models import FSEModel
 from blochsim.sequence import execution_device
-from blochsim.simulators import FSESimulator
 from buonincontri_transition import ESP, FIRST, STARTUP, hardware, maps
 from pypulseqpp._pd import _make_pd_schedules, _pd_schedule
 from pypulseqpp._pd_opt import optimize_pd_controls
@@ -34,7 +34,7 @@ from pypulseqpp._busse_opt import psf_weights
 
 
 def reference_model(length, tissues):
-    class TimedFSE(FSESimulator):
+    class TimedFSE(FSEModel):
         def layout(self, **kwargs):
             parts = super().layout(**kwargs)
             extra = FIRST - ESP
@@ -57,7 +57,7 @@ def main(output):
     module = sequences.fse3D_sequence
     # Initialize native EPG independently of the timed design calls.
     with execution_device("cpu"):
-        reference_model(26, [(1000, 100)]).simulate(
+        reference_model(26, [(1000, 100)])(
             flip=torch.full((26,), 120.0), TR=1800, repetitions=8
         )
     timing = module(
@@ -129,7 +129,7 @@ def main(output):
                 acquired + STARTUP, [(1000, 60), (1000, 100), (1000, 150)]
             )
             signals = (
-                model.simulate(
+                model(
                     flip=torch.as_tensor(np.rad2deg(np.stack([baseline, angles]))),
                     TR=period * 1e3,
                     repetitions=8,

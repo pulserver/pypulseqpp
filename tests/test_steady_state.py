@@ -9,7 +9,7 @@ blochsim = pytest.importorskip("blochsim")
 
 def balanced_transient(flip_deg, tr, t1, t2, repetitions):
     """|Mxy| after each on-resonance bSSFP excitation following an alpha/2 catalyst (blochsim)."""
-    train = blochsim.simulators.TrueFISPSimulator(
+    train = blochsim.models.bSSFPTrainModel(
         flip=flip_deg,
         TR=tr * 1e3,
         nshots=repetitions,
@@ -17,7 +17,7 @@ def balanced_transient(flip_deg, tr, t1, t2, repetitions):
         pulse_duration=0.0,
         preparation=tr * 1e3 / 2,
     )
-    return np.abs(np.asarray(train.simulate(T1=t1 * 1e3, T2=t2 * 1e3))).ravel()
+    return np.abs(np.asarray(train(T1=t1 * 1e3, T2=t2 * 1e3))).ravel()
 
 
 @pytest.mark.parametrize("flip_deg", [30.0, 60.0, 90.0])
@@ -33,10 +33,10 @@ def test_balanced_dummies_bring_the_bssfp_transient_within_the_tolerance(flip_de
 
 def spoiled_transient(flip_deg, tr, t1, repetitions):
     """Longitudinal magnetisation before each ideally spoiled excitation, from equilibrium (blochsim)."""
-    train = blochsim.simulators.FLASHSimulator(
+    train = blochsim.models.SPGRTrainModel(
         flip=flip_deg, TR=tr * 1e3, TE=0.0, nshots=repetitions, pulse_duration=0.0
     )
-    signal = np.abs(np.asarray(train.simulate(T1=t1 * 1e3, T2=1e12))).ravel()
+    signal = np.abs(np.asarray(train(T1=t1 * 1e3, T2=1e12))).ravel()
     return signal / np.sin(np.radians(flip_deg))
 
 

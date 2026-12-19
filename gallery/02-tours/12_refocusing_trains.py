@@ -84,15 +84,15 @@ for name, angles in trains.items():
 # passed in degrees and relaxation times and echo spacing in ms. The two
 # illustrative tissues are white matter (T1 = 850 ms, T2 = 70 ms) and CSF (T1
 # = 4000 ms, T2 = 1500 ms).
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 TISSUES = {"white matter": (850.0, 70.0), "CSF": (4000.0, 1500.0)}
 
 
 def echo_signal(angles, t1, t2):
     """Magnitude of every echo of the train, after a 90° excitation."""
-    train = FSESimulator(flip=np.rad2deg(angles), ESP=1e3 * ECHO_SPACING)
-    return np.abs(np.asarray(train.simulate(T1=t1, T2=t2))).ravel()
+    train = FSEModel(flip=np.rad2deg(angles), ESP=1e3 * ECHO_SPACING)
+    return np.abs(np.asarray(train(T1=t1, T2=t2))).ravel()
 
 
 signals = {

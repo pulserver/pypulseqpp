@@ -460,10 +460,10 @@ np.testing.assert_allclose(seq.duration()[0], shipped.duration()[0], atol=raster
 # train from equilibrium. The MPRAGE model with every shot sampled uses ideal inversion and spoiled
 # excitation, samples at excitation and omits T2* decay and inter-train
 # recovery; this is not a full steady-state simulation of the ADC signal.
-from blochsim.simulators import MPRAGESimulator
+from blochsim.models import MPRAGEModel
 
 TISSUES = {"white matter": 850.0, "grey matter": 1350.0, "CSF": 4000.0}  # T1, ms
-train = MPRAGESimulator(
+train = MPRAGEModel(
     nshots=len(spokes),
     flip=FLIP_ANGLE_DEG,
     TR=1e3 * esp,
@@ -471,7 +471,7 @@ train = MPRAGESimulator(
     reference=0,
     sampled="all",
 )
-signals = {name: np.abs(train.simulate(T1=t1).numpy()) for name, t1 in TISSUES.items()}
+signals = {name: np.abs(train(T1=t1).numpy()) for name, t1 in TISSUES.items()}
 
 # sphinx_gallery_start_ignore
 BINS = 4
@@ -532,5 +532,5 @@ plt.show()
 #    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
 #    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
 #    117 degree RF spoiling across the scan. Compare with the shipped
-#    function; simulate the train with blochsim's MPRAGESimulator,
+#    function; simulate the train with blochsim's MPRAGEModel,
 #    every spoke sampled (sampled="all", reference=0).

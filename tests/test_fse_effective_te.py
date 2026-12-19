@@ -135,7 +135,7 @@ def test_played_centre_echo_uses_effective_te_without_changing_spacing():
 
 
 def test_control_fit_preserves_selected_effective_te():
-    pytest.importorskip("blochsim.simulators")
+    pytest.importorskip("blochsim.models")
     settings = {
         "system": pp.Opts(rf_dead_time=100e-6, rf_ringdown_time=20e-6),
         "n_x": 32,
@@ -161,7 +161,7 @@ def test_control_fit_preserves_selected_effective_te():
 
 
 def test_a_short_tr_fit_converges_with_its_maximum_at_most_the_prescribed():
-    pytest.importorskip("blochsim.simulators")
+    pytest.importorskip("blochsim.models")
     from pypulseqpp._busse_opt import _optimize_controls as optimize_controls
 
     module = sequences.fse3D_sequence
