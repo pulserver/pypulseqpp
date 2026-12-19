@@ -307,8 +307,8 @@ def check_mech_resonance(
 
     Notes
     -----
-    The gradient is sampled at the centres of the sequence's own gradient
-    raster, the one its definitions record. Each window is mean-subtracted,
+    The gradient is sampled at interval centres of the gradient raster specified
+    by the sequence definitions. Each window is mean-subtracted,
     Hann-tapered and zero-padded before a real FFT, and a bin's amplitude is
     ``2 |X_k| / sum(w)``, so a sustained sinusoid of amplitude A at a bin
     frequency reads A. A band's threshold is its tolerance where that is

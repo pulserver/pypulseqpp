@@ -163,14 +163,14 @@ def pns_limited_slew(
     slew_min: float | None = None,
     steps: int = 8,
 ) -> float:
-    """Return the highest slew rate at which a periodic train's nerve response stays under target.
+    """Estimate the maximum slew rate satisfying the periodic train's PNS target.
 
     The target is :data:`~pypulseqpp.MAX_PNS_DERATE` of ``system.pns_limit``,
-    leaving room for the blocks around the train. The train is placed on
-    each physical axis in turn and judged on the one that responds most. The
-    response grows with slew rate; each slew rate tried is the one where a
-    fit of ``A S / (S + x)`` through the last two responses reaches the
-    target, inside the bracket of slew rates read so far.
+    reserving margin for the other blocks in the repetition. The train is
+    evaluated on each physical axis; the maximum predicted response is used.
+    Assuming the response increases with slew rate, each iteration fits
+    ``A S / (S + x)`` to the previous two evaluations and selects the slew
+    rate for the target response, constrained to the current bracket.
 
     Parameters
     ----------
@@ -183,7 +183,7 @@ def pns_limited_slew(
         Lowest slew rate returned (Hz/m/s); a quarter of ``max_slew`` when
         ``None``.
     steps : int, default=8
-        Most slew rates tried after ``max_slew``.
+        Maximum number of slew-rate evaluations after ``max_slew``.
 
     Returns
     -------
@@ -194,8 +194,8 @@ def pns_limited_slew(
     -----
     Return value: ``system.max_slew`` is returned when the train designed under it
     stays under target or the system carries no nerve model; otherwise the search stops
-    within 2 % of the target or 3 % of ``max_slew`` where the steps allow. A train that
-    exceeds the target even at ``slew_min`` is left to the whole-sequence check.
+    within 2 % of the target or 3 % of ``max_slew`` where the steps allow. If the train exceeds the target at ``slew_min``, the function returns that
+    lower bound. The whole-sequence check remains necessary.
 
     Examples
     --------

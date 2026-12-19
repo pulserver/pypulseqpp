@@ -216,7 +216,8 @@ def print_error_report(
     full_report : bool, default=False
         Print every problem rather than the first ``max_errors``.
     max_errors : int, default=10
-        Number of problems to print before summarising the rest.
+        Maximum number of individually reported problems; the remainder are
+        summarised.
     colored : bool, default=True
         Wrap each message in an ANSI colour.
 

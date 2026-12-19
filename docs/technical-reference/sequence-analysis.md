@@ -3,9 +3,9 @@
 This page specifies the quantities, coordinate frames and units used by the
 analysis functions of {class}`pypulseqpp.Sequence` and
 {class}`~pypulseqpp.TransformFOV`. For the conceptual overview, see
-{doc}`../../explanations/sequence-analysis`.
+{doc}`../explanations/sequence-analysis`.
 
-```{figure} ../../generated/figures/kspace_reset_and_unbroken.png
+```{figure} ../generated/figures/kspace_reset_and_unbroken.png
 One gradient, two integrals: the unbroken area that shift phases use and the
 trajectory that echo anchoring uses.
 ```

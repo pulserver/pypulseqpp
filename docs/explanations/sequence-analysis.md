@@ -222,7 +222,7 @@ The cumulative integral used for the transformation depends on the preceding blo
 In the package, gradient amplitude is in Hz/m and k-space in 1/m. Times are in seconds; a selected block range is measured from its first block. Block indices are one-based and sample indices zero-based. RF and ADC offsets use Hz and radians; RF phase shapes use cycles. The spatial phase convention is $+2\pi\mathbf k\cdot\mathbf r$.
 
 ```{note}
-API: {doc}`../api/sequence`, {meth}`~pypulseqpp.Sequence.calculate_kspace`, {meth}`~pypulseqpp.Sequence.adc_echoes`, {meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.calc_rf_power` and {class}`~pypulseqpp.TransformFOV`. Detailed conventions and ranges: {doc}`../developer-guide/internals/sequence-analysis`.
+API: {doc}`../api/sequence`, {meth}`~pypulseqpp.Sequence.calculate_kspace`, {meth}`~pypulseqpp.Sequence.adc_echoes`, {meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.calc_rf_power` and {class}`~pypulseqpp.TransformFOV`. Detailed conventions and ranges: {doc}`../technical-reference/sequence-analysis`.
 ```
 
 ```{tip}

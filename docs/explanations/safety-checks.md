@@ -378,7 +378,7 @@ as the reciprocal of the repetition time; the local SAR crosses its limit at
 - Eichfelder G, Gebhardt M. Local specific absorption rate control for parallel transmission by virtual observation points. *Magnetic Resonance in Medicine*. 2011;66(5):1468–1476. [doi:10.1002/mrm.22927](https://doi.org/10.1002/mrm.22927).
 
 ```{note}
-API: {func}`~pypulseqpp.safety.check_max_grad`, {func}`~pypulseqpp.safety.check_max_slew`, {func}`~pypulseqpp.safety.check_grad_continuity`, {func}`~pypulseqpp.apply_system_derates`, {func}`~pypulseqpp.cap_system`, {func}`~pypulseqpp.safety.check_pns`, {class}`~pypulseqpp.safety.ChronaxieModel`, {func}`~pypulseqpp.safety.read_safe_model`, {func}`~pypulseqpp.safety.check_mech_resonance`, {func}`~pypulseqpp.safety.mech_resonance_spectrum`, {func}`~pypulseqpp.safety.check_spl`, {func}`~pypulseqpp.safety.check_sar`, {class}`~pypulseqpp.safety.VopModel`, {func}`~pypulseqpp.traj_to_grad`, {doc}`../api/safety`. Rules and formulas: {doc}`../developer-guide/internals/safety-checks`.
+API: {func}`~pypulseqpp.safety.check_max_grad`, {func}`~pypulseqpp.safety.check_max_slew`, {func}`~pypulseqpp.safety.check_grad_continuity`, {func}`~pypulseqpp.apply_system_derates`, {func}`~pypulseqpp.cap_system`, {func}`~pypulseqpp.safety.check_pns`, {class}`~pypulseqpp.safety.ChronaxieModel`, {func}`~pypulseqpp.safety.read_safe_model`, {func}`~pypulseqpp.safety.check_mech_resonance`, {func}`~pypulseqpp.safety.mech_resonance_spectrum`, {func}`~pypulseqpp.safety.check_spl`, {func}`~pypulseqpp.safety.check_sar`, {class}`~pypulseqpp.safety.VopModel`, {func}`~pypulseqpp.traj_to_grad`, {doc}`../api/safety`. Rules and formulas: {doc}`../technical-reference/safety-checks`.
 ```
 
 ```{tip}

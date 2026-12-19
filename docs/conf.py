@@ -17,8 +17,8 @@ from sphinx_gallery.sorting import ExplicitOrder
 # path the build was started from.
 sys.path.insert(0, str(Path(__file__).parent))
 
-import colab  # noqa: E402
-from figure_style import (  # noqa: E402
+import colab
+from figure_style import (
     FIGURE_RCPARAMS,
     column_scraper,
     gallery_house_style,
@@ -56,7 +56,7 @@ exclude_patterns = [
 ]
 
 #: Set by ``scripts/build_docs_pdf.sh``. The manual is built from ``manual.md``,
-#: which places the landing page and the six sections side by side and adds
+#: which places the landing page and the seven sections side by side and adds
 #: the page of every API object: the site reaches those from the API tables
 #: rather than from the navigation, and a printed page has no links to follow.
 PDF_MANUAL = os.environ.get("PYPULSEQPP_DOCS_PDF") == "1"
@@ -445,7 +445,7 @@ def _hide_ignored_code_from_the_page_only() -> None:
     write_notebook = gen_rst.jupyter_notebook
 
     def jupyter_notebook(script_blocks, *args, **kwargs):
-        """The notebook keeps the code, without the flags that hid it."""
+        """Write the notebook with all code cells and omit gallery visibility markers."""
         return write_notebook(
             [
                 block._replace(content=_unflagged(block.content))
@@ -578,6 +578,9 @@ def _constant_comment(_app, what, name, obj, _options, lines) -> None:
 def setup(app):
     """Install the filter ahead of Sphinx's own, which count the warning."""
     _hide_ignored_code_from_the_page_only()
+    from redirects import write_redirects
+
+    app.connect("build-finished", write_redirects)
     app.connect("autodoc-process-bases", _public_bases)
     app.connect("autodoc-process-signature", _compact_signature)
     app.connect("autodoc-process-docstring", _constant_comment)

@@ -2557,7 +2557,7 @@ class Sequence:
         remove_duplicates: bool = True,
         verify: bool = False,
     ) -> None:
-        """Replace this sequence with the one in a Pulseq text or binary file.
+        """Replace the sequence contents with a Pulseq text or binary file.
 
         The format is detected from the contents. Revisions from 1.2.0 are
         read; those before 1.5.0 are converted to 1.5.
@@ -2853,8 +2853,8 @@ class Sequence:
         the ``PlotTRsize`` and ``PlotTRstart`` definitions when present; a
         sequence that does not repeat is one repetition, drawn whole.
 
-        ``tr``: by default, the one that acquires the most ADC blocks, ties broken by
-        the largest gradient excursion on the axes that differ between repetitions.
+        ``tr``: by default, the repetition containing the most ADC blocks; ties are
+        resolved by the largest gradient excursion on the varying axes.
 
         ``max_underlays``: the repetitions in which each axis reaches its most negative
         and most positive value are drawn as well.

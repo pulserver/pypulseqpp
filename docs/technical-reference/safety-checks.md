@@ -2,7 +2,7 @@
 
 This page specifies the quantities, coordinate frames, units and analysis
 intervals of the functions in `pypulseqpp.safety`. For the conceptual overview, see
-{doc}`../../explanations/safety-checks`.
+{doc}`../explanations/safety-checks`.
 
 ## Frames and units
 
@@ -59,13 +59,13 @@ stated ceilings, and a ceiling applied to a derated copy remains in effect on su
 derating. Thus, a trajectory solver that applies derating to previously
 derated system limits does not apply the same margin twice.
 
-```{figure} ../../generated/figures/axis_peaks_against_vector.png
+```{figure} ../generated/figures/axis_peaks_against_vector.png
 A radial gradient echo. The root-sum-square of the three axis peaks is larger
 than the largest simultaneous vector magnitude, because the axes peak at
 different times.
 ```
 
-```{figure} ../../generated/figures/rotation_against_per_axis_limit.png
+```{figure} ../generated/figures/rotation_against_per_axis_limit.png
 The in-plane gradient vector of a Cartesian gradient echo at the instant its
 magnitude is largest, at prescription rotations 15 degrees apart. Left, solved
 against `max_grad`, with both axes at the limit: only axis-aligned orientations
@@ -88,7 +88,7 @@ If the final amplitude on any axis is nonzero, both `ends_at_zero` and
 `is_ok` are false. {meth}`~pypulseqpp.Sequence.check_timing` reports the same
 as `GRADIENT_DISCONTINUITY` and `GRADIENT_NOT_RAMPED_DOWN`.
 
-```{figure} ../../generated/figures/continuity_seam.png
+```{figure} ../generated/figures/continuity_seam.png
 A boundary step below the one-raster limit passes; a larger step is reported.
 ```
 
@@ -115,7 +115,7 @@ following PyPulseq's `calc_pns`. With equal coefficients on every
 axis a rotation leaves $R$ unchanged; per-axis coefficients make it depend on
 the prescription.
 
-```{figure} ../../generated/figures/pns_response.png
+```{figure} ../generated/figures/pns_response.png
 Axis responses, combined response, threshold and reported peak for one EPI
 acquisition under a synthetic chronaxie model.
 ```
@@ -189,7 +189,7 @@ plateau amplitude is compared unscaled with this spectral amplitude.[^hedeen]
 The criterion applies to the commanded waveform; it models neither the coil's
 transfer function nor its acoustic output.
 
-```{figure} ../../generated/figures/gradient_spectra.png
+```{figure} ../generated/figures/gradient_spectra.png
 The readout-axis spectrum of a 40 ms window at the middle of two 64 x 64
 sequences: a spoiled gradient echo and a single-shot echo-planar train.
 ```

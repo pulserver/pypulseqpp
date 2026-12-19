@@ -126,8 +126,8 @@ def read(
     1
     >>> _ = pp.io.write(seq, path)
 
-    The file states no limit, so the one built admits what the file reaches,
-    which is more than the default system allows:
+    The file specifies no gradient limit. The inferred limit accommodates the
+    maximum amplitude in the sequence, which exceeds the default system limit:
 
     >>> loaded = pp.io.read(path)
     >>> loaded.num_blocks, loaded.system.max_grad > pp.Opts().max_grad
