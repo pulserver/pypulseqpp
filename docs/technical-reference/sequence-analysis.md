@@ -64,7 +64,7 @@ acquiring block also contains an excitation, a refocusing pulse or an RF
 pulse with undefined use, or if more than one readout in 16 has a distinct
 path.
 
-Two integrals of the gradients are kept distinct. The unbroken integral is
+Distinguish two integrals of the gradient waveforms. The continuous integral is
 the cumulative gradient area without RF resets and is the reference of the
 RF and ADC shift phases. The excitation- and refocusing-aware k-space is the
 one that anchors echoes. {class}`~pypulseqpp.TransformFOV` stores them as

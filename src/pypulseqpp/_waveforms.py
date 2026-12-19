@@ -142,7 +142,7 @@ def waveforms_and_times(
         Two 1-based block indices. Not with ``time_range``.
     compat : bool, default=True
         Return upstream's five values. False returns a
-        ``WaveformsAndTimes``, which carries what those five cannot.
+        ``WaveformsAndTimes``, which includes the additional waveform and timing information.
 
     Returns
     -------

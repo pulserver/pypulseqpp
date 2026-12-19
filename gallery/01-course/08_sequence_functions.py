@@ -413,7 +413,7 @@ print([Path(path).name for path in written])
 #
 # Every sequence in :doc:`/sequences` is a function of this kind, in its own
 # module of ``pypulseqpp.sequences``, and the module itself is callable as the
-# function. Your function is the shipped radial MPRAGE with fewer
+# function. The custom function implements the same acquisition family with fewer
 # parameters, and for the same protocol it plays the same scan:
 shipped = sequences.mprage_stack_of_stars3D_sequence(
     system, fov=220e-3, n=128, fov_z=80e-3, n_z=8, ti=1.1, tr=3.5, ry=3
@@ -439,19 +439,16 @@ print(f"{len(protocol)} parameters:", ", ".join(protocol))
 # editor from the same record, and calls the function with what the user
 # prescribed.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Turn the lesson-6 radial MPRAGE script into a pypulseqpp sequence
-#    function radial_mprage(system=None, *, fov, n, fov_z, n_z,
-#    flip_angle_deg, ti, tr, ry, n_dummy) that returns the Sequence:
-#    system None is pp.Opts(), capped at 80 mT/m and 200 T/m/s. Document
-#    every parameter in a NumPy Parameters section with its unit in
-#    parentheses, raise ValueError naming the minimum when TI or TR is too
-#    short, set the Name, FOV, Matrix, TE, TR, TI and NumSpokes
-#    definitions, expose it on the command line with pypulseqpp.cli.run,
-#    and compare it with mprage_stack_of_stars3D_sequence.
+# Reproduce the design using the following requirements.
+# Turn the lesson-6 radial MPRAGE script into a pypulseqpp sequence
+# function radial_mprage(system=None, *, fov, n, fov_z, n_z,
+# flip_angle_deg, ti, tr, ry, n_dummy) that returns the Sequence:
+# system None is pp.Opts(), capped at 80 mT/m and 200 T/m/s. Document
+# every parameter in a NumPy Parameters section with its unit in
+# parentheses, raise ValueError naming the minimum when TI or TR is too
+# short, set the Name, FOV, Matrix, TE, TR, TI and NumSpokes
+# definitions, expose it on the command line with pypulseqpp.cli.run,
+# and compare it with mprage_stack_of_stars3D_sequence.

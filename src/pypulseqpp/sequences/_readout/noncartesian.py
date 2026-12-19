@@ -1455,7 +1455,7 @@ def _place_rephaser(te, te_base, lead, reph_span, *, has_partitions, system, ram
     reph_span : float
         Rephaser duration (s), zero when there is none.
     has_partitions : bool
-        Whether the acquisition block carries a partition encode on z.
+        Whether the acquisition block includes a partition-encoding gradient along z.
     system : pypulseqpp.Opts
         System limits.
     ramp : float, default=0.0

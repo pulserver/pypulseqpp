@@ -1566,7 +1566,7 @@ class Sequence:
         ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and ``max_slew_rate``
         (Hz/m/s and T/m/s), each per axis and as a vector magnitude, after each block's
         rotation; and ``timing_ok`` with ``timing_error_report``. A sequence whose
-        encoding visits more than one position also carries ``dimensions``,
+        encoding visits more than one position also includes ``dimensions``,
         ``spatial_resolution_mm``, ``repetitions`` and ``is_cartesian``.
 
 
@@ -2495,7 +2495,7 @@ class Sequence:
         Raises
         ------
         RuntimeError
-            If the sequence carries rotation or RF-shim extensions.
+            If the sequence contains rotation or RF-shim extensions.
 
         Warns
         -----
@@ -2539,7 +2539,7 @@ class Sequence:
         return self.signature_value
 
     def _note_signature(self, written: bytes, kind: str) -> str | None:
-        """Record and return the signature ``written`` carries, if any."""
+        """Record and return the signature of ``written``, if present."""
         found = _SIGNATURE.search(written.decode("ascii", "replace"))
         if found is None:
             self.signature_type = self.signature_file = self.signature_value = None

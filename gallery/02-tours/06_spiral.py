@@ -330,20 +330,3 @@ interleaf_figure(interleaves)
 # during acquisition. The total duration for all interleaves increases
 # because excitation and other non-acquisition intervals are repeated more
 # frequently.
-
-# Specification
-# -------------
-#
-# Design specification for reproducing this example:
-#
-# .. code-block:: text
-#
-#    With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128
-#    matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation
-#    of 5 mm thickness and 3 ms duration followed by SpiralReadout2D with design_interleaves=16.
-#    Measure the vector amplitude and slew rate of the arm's waveform
-#    against the derated limits and the receiver cap 1 / (gamma * dwell
-#    * FOV). Sweep the slew limit from 40 to 210 T/m/s at 100, 250 and
-#    600 kHz sampling and report which limit binds. Then sweep the
-#    design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report
-#    the readout duration and the time of a full set of arms.
