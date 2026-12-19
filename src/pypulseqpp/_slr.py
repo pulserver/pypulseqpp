@@ -534,7 +534,7 @@ def _root_flip(
 def _resampled(rf: np.ndarray, n: int) -> np.ndarray:
     """Return ``rf`` at ``n`` samples over the same duration.
 
-    Each sample of an SLR pulse is the rotation one dwell carries, so the
+    Each sample of an SLR pulse represents the rotation during one dwell, so the
     interpolated waveform is scaled by the ratio of the dwells.
     """
     coarse = (np.arange(rf.size) + 0.5) / rf.size
@@ -572,7 +572,7 @@ def design_slr(
         ``"st"`` for the small-tip beta filter, or one of `NOMINAL_FLIP`:
         ``"ex"``, ``"se"``, ``"inv"`` or ``"sat"``.
     filter_type : str, default="ls"
-        Filter design the beta polynomial comes from.
+        Filter design method used to obtain the beta polynomial.
     passband_ripple, stopband_ripple : float, default=0.01
         Ripple of that design.
     cancel_alpha_phase : bool, default=False

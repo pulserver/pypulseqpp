@@ -174,9 +174,9 @@ class FatSaturation(RfModule):
     gx_spoil, gy_spoil, gz_spoil : GradEvent
         Spoiler gradient of each axis.
     freq_offset_ppm : float
-        The fat offset the pulse carries (ppm).
+        Fat saturation frequency offset (ppm).
     freq_offset_hz : float
-        The offset at ``system.B0`` (Hz); informational, the pulse carries
+        Frequency offset at ``system.B0`` (Hz); informational, since the pulse specifies
         ``freq_offset_ppm``.
 
     Raises

@@ -21,7 +21,7 @@ calibration lines, as in :func:`~pypulseqpp.sequences.gre2D_sequence`.
 - Label each excitation with its slice, line and role, with
   :func:`~pypulseqpp.make_label` and with the
   :class:`~pypulseqpp.sequences.Labels` helper.
-- Write the definitions a reconstruction reads, and read the labels back the
+- Set the reconstruction metadata and inspect the labels in the
   way a reconstruction sees them.
 
 Previous: :doc:`03_spoiling`. Next: :doc:`05_radial_sampling`, where you
@@ -331,7 +331,7 @@ for name, value in seq.definitions.items():
 #
 # :meth:`~pypulseqpp.Sequence.evaluate_labels` replays the label events in
 # block order and, with ``evolution="adc"``, records every counter's value at
-# each readout. That is the table a reconstruction reads: for every readout,
+# each readout. The table provides the encoding counters for reconstruction:
 # its line, its slice, and whether it is a calibration line.
 counters = seq.evaluate_labels(evolution="adc")
 print(f"{len(counters['LIN'])} readouts")
@@ -365,7 +365,7 @@ pp.plot.plot_kspace(seq, plane="xy", color_by="order", show_trajectory=False)
 # ----------------
 #
 # Your loop is the scan :func:`~pypulseqpp.sequences.gre2D_sequence` plays
-# for this protocol. It reads the same readouts with the same counters:
+# for this protocol. Compare the ADC events and encoding counters:
 shipped = sequences.gre2D_sequence(
     system,
     n_x=MATRIX,
@@ -392,21 +392,18 @@ print(
 # encoding counters of each MRD acquisition, which is how its reconstruction
 # receives your labels.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Turn the lesson-3 spoiled gradient echo (32x32) into gre2D_sequence's
-#    multi-slice scan: 5 contiguous 5 mm slices centred on the isocentre,
-#    TR 30 ms, as many slices per TR as fit, dealt with make_slice_packets;
-#    rf.freq_offset = gz.amplitude * z and phase_offset = spoiling phase -
-#    2 pi f rf.center. ry=2 with 8 calibration lines from
-#    make_cartesian_axis_sampling, calibration first. Per packet: dummies
-#    (ONCE=1, no ADC), then lines, slices innermost; each excitation ends
-#    with a one-raster delay, the packet's last with the rest of the TR.
-#    Labels SLC, LIN, IMA, SEG, ONCE through sequences.Labels; definitions
-#    as gre2D_sequence, NumGainCalibrationReadouts included. Compare the
-#    counters with gre2D_sequence.
+# Reproduce the design using the following requirements.
+# Turn the lesson-3 spoiled gradient echo (32x32) into gre2D_sequence's
+# multi-slice scan: 5 contiguous 5 mm slices centred on the isocentre,
+# TR 30 ms, as many slices per TR as fit, dealt with make_slice_packets;
+# rf.freq_offset = gz.amplitude * z and phase_offset = spoiling phase -
+# 2 pi f rf.center. ry=2 with 8 calibration lines from
+# make_cartesian_axis_sampling, calibration first. Per packet: dummies
+# (ONCE=1, no ADC), then lines, slices innermost; each excitation ends
+# with a one-raster delay, the packet's last with the rest of the TR.
+# Labels SLC, LIN, IMA, SEG, ONCE through sequences.Labels; definitions
+# as gre2D_sequence, NumGainCalibrationReadouts included. Compare the
+# counters with gre2D_sequence.

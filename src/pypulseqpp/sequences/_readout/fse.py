@@ -55,7 +55,7 @@ class _FseReadout(SequenceModule):
         Selection gradient played with ``rf``.
     gz_reph : GradEvent, default=None
         Rephaser of ``gz``. ``None`` for a slab excitation (``is_slab=True``),
-        which carries it in ``gz``; a 3D train takes none.
+        which includes it in ``gz``; a 3D train does not use a separate rephaser.
     rf_ref : RfEvent
         Refocusing pulse (``use="refocusing"``) of a selective or non-selective
         refocusing module.

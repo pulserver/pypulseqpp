@@ -51,9 +51,11 @@ warnings.filterwarnings("ignore", message="Specified RF delay")
 # 3. a 90° pulse about -x, at the echo time, stores it back along +z;
 # 4. a crusher dephases whatever the pulses left in the transverse plane.
 #
-# The echo time is measured from the centre of the first pulse to the centre
-# of the last. The magnetisation comes back along z scaled by
-# :math:`e^{-\mathrm{TE}/T_2}`, and the next excitation reads that.
+# The preparation echo time TE is measured between the centers of the first
+# and last RF pulses. For ideal rotations, complete refocusing and negligible
+# longitudinal recovery during the preparation, the final longitudinal
+# magnetization is weighted by :math:`e^{-\mathrm{TE}/T_2}`. The subsequent
+# imaging excitation converts this prepared magnetization into transverse signal.
 #
 # Module class
 # ------------
@@ -373,7 +375,7 @@ def prepared_radial(
 
 
 # %%
-# The same function now plays either scan:
+# Select either preparation when calling the sequence function:
 mprage = prepared_radial(system, ry=3)
 t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3, ry=3)
 for name, seq in [("inversion", mprage), ("T2 preparation", t2_prepared)]:
@@ -493,19 +495,16 @@ plt.show()
 # `pulserver <https://pulserver.github.io/pulserver/stable/>`_ course turns a
 # sequence function into a scanner protocol with its reconstruction.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
-#    pulse_duration_s=0.5e-3, voxel_size_m=1e-3): block pulses 90 x,
-#    180 y, 180 y, 90 -x with the 180s at TE/4 and 3TE/4 (centre to
-#    centre, waits on the block raster), then a 4-cycle z crusher; center
-#    is the storing pulse's centre. Add a preparation parameter
-#    {'inversion', 't2'} to the lesson-9 radial MPRAGE function that picks
-#    InversionPreparation or this module, and compare the stored Mz of
-#    this module and the shipped T2Preparation over B1 0.6-1.4 and
-#    +-250 Hz with sim_bloch.
+# Reproduce the design using the following requirements.
+# Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
+# pulse_duration_s=0.5e-3, voxel_size_m=1e-3): block pulses 90 x,
+# 180 y, 180 y, 90 -x with the 180s at TE/4 and 3TE/4 (centre to
+# centre, waits on the block raster), then a 4-cycle z crusher; center
+# is the storing pulse's centre. Add a preparation parameter
+# {'inversion', 't2'} to the lesson-9 radial MPRAGE function that picks
+# InversionPreparation or this module, and compare the stored Mz of
+# this module and the shipped T2Preparation over B1 0.6-1.4 and
+# +-250 Hz with sim_bloch.

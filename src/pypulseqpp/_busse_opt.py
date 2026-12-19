@@ -77,7 +77,7 @@ class _ForwardSignal:
     """Echo magnitudes of a train over a tissue/B1 ensemble, and their derivatives.
 
     The train is blochsim's FSE with the first echo at ``first_echo_time``,
-    played ``repetitions`` times at ``tr`` so that the last playing starts from
+    simulated for ``repetitions`` consecutive repetitions at ``tr`` so the final repetition starts from
     the steady state. Derivatives with respect to the flip angles are taken in
     forward mode, one pass per direction, through blochsim's native kernels.
     """

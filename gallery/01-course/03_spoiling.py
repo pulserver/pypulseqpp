@@ -147,8 +147,8 @@ print(f"rewinder block {1e3 * pp.calc_duration(gx_spoil, gy_rew):.2f} ms")
 # a rise, a flat time and a fall.
 #
 # The readout block has to last past the last sample by the ADC dead time, on
-# the block raster, so the plateau is held that long. The extra plateau winds
-# k-space of its own, which the spoiler takes back.
+# the block raster, so the plateau is extended to that time. The spoiler
+# area accounts for the additional gradient moment of the extended plateau.
 # :func:`~pypulseqpp.make_extended_trapezoid_area` returns the shortest
 # gradient from one amplitude to another with a given area.
 sampled = gx.rise_time + readout_time
@@ -298,17 +298,18 @@ n_dummy = sequences.steady_state_dummies(TR, FLIP_ANGLE_DEG)
 print(f"{n_dummy} dummy repetitions, {n_dummy * TR:.1f} s")
 
 # %%
-# At a 20 ms TR and 12 degrees the approach is slow, and the dummies take
-# longer than the 128 lines. The shipped gradient echo defaults to a TR of
-# 250 ms, where 36 suffice.
+# At TR = 20 ms and a 12-degree excitation, the simulated approach to steady
+# state requires more dummy repetitions than the 128 acquired repetitions.
+# At the built-in gradient echo's default TR = 250 ms, 36 dummy repetitions
+# suffice for the assumed tissue parameters.
 
 # %%
 # Scan loop
 # ---------
 #
 # The RF spoiling schedule counts every excitation, dummies included, and each
-# repetition sets the phase of the one pulse and the one ADC before it plays
-# them. A line of ``None`` is a dummy.
+# repetition assigns RF and ADC phases before adding the corresponding events.
+# A phase-encoding index of ``None`` denotes a dummy repetition.
 wait_te_span = (
     TE
     - (
@@ -418,20 +419,17 @@ print(f"echo time {1e3 * readout.echo_time:.2f} ms")
 # configuration states blochsim follows, are explained in blochsim's
 # explanations.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
-#    block left-aligned after the readout, with the y encoding negated and,
-#    on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
-#    joined to the readout plateau (held to the ADC dead time on the block
-#    raster) with make_extended_trapezoid_area. RF spoiling from
-#    make_rf_spoiling_schedule with a 117 degree increment on the RF and
-#    ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
-#    encoding). Simulate the steady state with blochsim's SPGRTrainModel
-#    (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
-#    next to the ideally spoiled signal.
+# Reproduce the design using the following requirements.
+# Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
+# block left-aligned after the readout, with the y encoding negated and,
+# on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
+# joined to the readout plateau (held to the ADC dead time on the block
+# raster) with make_extended_trapezoid_area. RF spoiling from
+# make_rf_spoiling_schedule with a 117 degree increment on the RF and
+# ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
+# encoding). Simulate the steady state with blochsim's SPGRTrainModel
+# (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
+# next to the ideally spoiled signal.

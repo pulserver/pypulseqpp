@@ -311,23 +311,3 @@ print(
 # and phase-encoding gradients.
 
 seq.paper_plot(tr=1)
-
-# %%
-# Specification
-# -------------
-#
-# Design specification for reproducing this example:
-#
-# .. code-block:: text
-#
-#    Write a pypulseqpp SequenceModule RampSampledLineReadout(system, rf,
-#    gz, gz_reph, fov, matrix, readout_bandwidth_hz=500e3,
-#    spoiling_cycles=4): a Cartesian line readout whose readout lobe has
-#    area matrix/fov and whose ADC window is centred on the whole lobe,
-#    ramps included, at a dwell on the ADC raster and clear of the ADC
-#    dead time. The prephaser has half the lobe's area; publish gx_pre,
-#    gy_pre, gx, adc, gx_spoil and gy_rew, and set center to the echo.
-#    For 40 mT/m, 150 T/m/s, 220 mm and 192 points, compare the lobe
-#    with a flat-top lobe of the same amplitude, read the sample
-#    spacing from calculate_kspace against 1/FOV, and play it over 192
-#    phase encodes with a LIN label and check the timing.
