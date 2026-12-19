@@ -82,8 +82,9 @@ class Opts(_pp.Opts):
     slew-rate limits alone.
 
     Importing pypulseqpp installs these defaults for PyPulseq factories.
-    Constructing Opts alone does not change the shared default; use
-    set_as_default or reset_default.
+    Constructing an instance alone does not change the shared default.
+    Use ``set_as_default()`` on the instance to install it as the process-wide
+    PyPulseq default, or :meth:`Opts.reset_default` to restore pypulseqpp defaults.
 
     Parameters
     ----------

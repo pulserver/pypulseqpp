@@ -1419,8 +1419,7 @@ class Sequence:
         Returns
         -------
         list[scipy.interpolate.PPoly | None]
-            One spline per axis, None where an axis plays nothing and has no
-            offset.
+            One spline per axis, or None for an axis without gradients or offsets.
 
         Warns
         -----
@@ -2578,16 +2577,15 @@ class Sequence:
         Raises
         ------
         RuntimeError
-            If ``verify`` is set and the file carries no signature, or the
-            signature it carries is not the signature of its contents.
+            If ``verify`` is enabled and the file signature is missing or does
+            not match the file contents.
         TypeError
             If a file object returns text, as one opened in text mode does.
 
         Warns
         -----
         UserWarning
-            If ``detect_rf_use`` is set and every pulse in the file already
-            records what it is for.
+            If ``detect_rf_use`` is enabled and every RF event already specifies its use.
 
         Notes
         -----

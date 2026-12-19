@@ -90,8 +90,8 @@ class SpatialSaturation(RfModule):
     ``rf_prep``: its frequency offset is the selection amplitude times ``position``
     (Hz), and its phase offset makes the phase zero at the pulse centre.
 
-    ``duration_s``: the flip angle and time-bandwidth product are kept; the B1 fit is
-    the one shared by the preparation modules.
+    ``duration_s``: The peak-B1 adjustment preserves the flip angle and
+    time-bandwidth product.
 
 
     Examples

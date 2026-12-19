@@ -100,9 +100,8 @@ class T2Preparation(RfModule):
     >>> round(prep.echo_time * 1e3, 2)
     49.99
 
-    Tip-down, two refocusing pulses and storage. Over the band the
-    refocusing pulses cover, the module returns the magnetisation to ``+z``;
-    what it lost on the way is the T2 weighting:
+    Tip-down, two refocusing pulses and storage. Within the refocusing
+    bandwidth, magnetisation returns to ``+z`` with T2-dependent attenuation:
 
     .. plot::
        :include-source: false

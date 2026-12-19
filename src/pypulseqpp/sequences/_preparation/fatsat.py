@@ -207,9 +207,9 @@ class FatSaturation(RfModule):
     >>> [event.type for event in fatsat.blocks[0]]
     ['rf']
 
-    The pulse with its spoiler, and the longitudinal magnetisation left
-    across the spectrum. The band sits at the fat resonance for the field
-    the module was designed at, and water at zero offset is untouched:
+    RF pulse, spoiler gradient and longitudinal magnetisation profile.
+    The saturation band is centred at the fat resonance for the specified
+    field strength; the water resonance is at zero offset:
 
     .. plot::
        :include-source: false

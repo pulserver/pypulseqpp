@@ -142,8 +142,8 @@ def read_vops(path: str | os.PathLike) -> VopModel:
     Returns
     -------
     VopModel
-        The VOPs and, where the file carries them, the global SAR matrices and the
-        metadata, for :func:`~pypulseqpp.safety.check_sar` to take as its ``model``.
+        VOPs, optional global SAR matrices and metadata for
+        :func:`~pypulseqpp.safety.check_sar`.
 
     Raises
     ------

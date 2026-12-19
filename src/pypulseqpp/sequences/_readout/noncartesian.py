@@ -31,8 +31,8 @@ _READOUT_GRAD_MARGIN = 0.8
 class _ArmedReadout(SequenceModule):
     """Block layouts of the arms of a non-Cartesian readout.
 
-    A compact layout holds one base arm, which the caller rotates per shot; an
-    explicit layout holds each rotated arm.
+    Compact layouts store one base interleaf for shot-specific rotation by
+    the caller. Explicit layouts contain each rotated interleaf.
     """
 
     def arm(self, index: int) -> list[tuple]:
@@ -183,8 +183,8 @@ class _RadialReadout(_ArmedReadout):
     ``gx``: ``gy`` is the same waveform at zero amplitude, so a rotation always has a y
     event to fill. Lists with one entry per angle when ``explicit``.
 
-    ``gz_enc``: the encode ends where the readout starts and the rewinder starts where
-    it ends, as one waveform.
+    ``gz_enc``: The partition-encoding, readout and rewinding gradients form a
+    continuous waveform.
 
     ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet
     time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
@@ -598,8 +598,8 @@ class NonCartesianReadout(_ArmedReadout):
     -----
     ``gx``: lists with one entry per angle when ``explicit``.
 
-    ``gz_enc``: the encode ends where the readout starts and the rewinder starts where
-    it ends, as one waveform.
+    ``gz_enc``: The partition-encoding, readout and rewinding gradients form a
+    continuous waveform.
 
     ``wait_te``: ``wait_tr`` is also present at the minimum where the system's quiet
     time (:class:`~pypulseqpp.Opts`) asks for silence the blocks do not end on.
