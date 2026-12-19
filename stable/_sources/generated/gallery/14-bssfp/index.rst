@@ -23,7 +23,7 @@ Balanced SSFP
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A catalyst that ramps the flip angle over the first dummy repetitions damps the transient oscillation. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A balanced SSFP acquisition repeats excitation and a balanced Cartesian readout with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient oscillations. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging.">
 
 .. only:: html
 
@@ -38,23 +38,6 @@ Balanced SSFP
     </div>
 
 
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective low-flip-angle excitation and balanced Cartesian readout repeat with alternating RF phase and zero net gradient moment in every TR. The preserved transverse coherence establishes a high-SNR steady state governed by T2/T1 and off-resonance. A half-flip preparation reduces transient oscillation. 3D bSSFP is used for high-SNR structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/14-bssfp/images/thumb/sphx_glr_bssfp3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/14-bssfp/bssfp3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D balanced SSFP</div>
-    </div>
-
-
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -66,5 +49,4 @@ Balanced SSFP
    :hidden:
 
    /generated/gallery/14-bssfp/bssfp2D_sequence
-   /generated/gallery/14-bssfp/bssfp3D_sequence
 

@@ -22,13 +22,25 @@
 3D stack-of-stars gradient echo
 =================================
 
-A slab-selective spoiled excitation is followed by one radial spoke with
+Each TR consists of slab-selective excitation and one radial spoke with
 Cartesian partition encoding. Gradient and RF spoiling suppress residual
 transverse coherence between repetitions. TR and flip angle primarily
 determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D
 structural and dynamic imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a stack of stars with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -37,15 +49,15 @@ structural and dynamic imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Nyquist angular sampling
 ------------------------
 
-The Nyquist set of spoke angles at every partition. With the default
+The same Nyquist angular sampling is used for every partition. With the default
 ``partition_angle_shift='none'``, every partition uses the same angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 38-60
 
 .. code-block:: Python
 
@@ -53,7 +65,21 @@ The Nyquist set of spoke angles at every partition. With the default
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre_stack_of_stars3D_sequence
 
-    baseline = gre_stack_of_stars3D_sequence(n=96, n_z=8, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = gre_stack_of_stars3D_sequence(system, n=96, n_z=8, tr=None, n_dummy=0)
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
 
@@ -65,17 +91,17 @@ The Nyquist set of spoke angles at every partition. With the default
 
  .. code-block:: none
 
-    3624 blocks, 8.65 s
+    3624 blocks, 6.06 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 63-66
 
 .. code-block:: Python
 
@@ -94,14 +120,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+.. GENERATED FROM PYTHON SOURCE LINES 67-71
 
 Sampling order
 --------------
 
 The spokes of every partition, over the three k-space axes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-48
+.. GENERATED FROM PYTHON SOURCE LINES 71-74
 
 .. code-block:: Python
 
@@ -120,20 +146,22 @@ The spokes of every partition, over the three k-space axes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-54
+.. GENERATED FROM PYTHON SOURCE LINES 75-80
 
 Angular undersampling
 ---------------------
 
-Retaining one spoke angle in four reduces the number of repetitions
-fourfold. Every acquired spoke samples the origin of its partition.
+``ry=4`` retains approximately one spoke orientation in four. Each retained
+spoke still crosses the in-plane k-space origin of its partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-66
+.. GENERATED FROM PYTHON SOURCE LINES 80-94
 
 .. code-block:: Python
 
 
-    alternative = gre_stack_of_stars3D_sequence(n=96, n_z=8, ry=4, tr=None, n_dummy=0)
+    alternative = gre_stack_of_stars3D_sequence(
+        system, n=96, n_z=8, ry=4, tr=None, n_dummy=0
+    )
 
 
 
@@ -145,13 +173,13 @@ fourfold. Every acquired spoke samples the origin of its partition.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    Nyquist              3624          8.65          1208
-    ry = 4                912          2.18           304
+    Nyquist              3624          6.06          1208
+    ry = 4                912          1.52           304
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-69
+.. GENERATED FROM PYTHON SOURCE LINES 95-97
 
 .. code-block:: Python
 
@@ -172,7 +200,7 @@ fourfold. Every acquired spoke samples the origin of its partition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.291 seconds)
+   **Total running time of the script:** (0 minutes 4.343 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_stack_of_stars3D_sequence.py:

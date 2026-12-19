@@ -37,6 +37,7 @@ Definitions and labels
    ~Sequence.copy_definitions
    ~Sequence.evaluate_labels
    ~Sequence.label_blocks
+   ~Sequence.pack_sections
    ~Sequence.add_trid
    ~Sequence.get_or_create_trid_id
 

@@ -22,14 +22,26 @@
 2D Cartesian gradient echo
 ============================
 
-A spoiled gradient-echo (SPGR) acquisition applies one low-flip-angle
-slice-selective excitation before an unbalanced Cartesian readout in each TR.
+A spoiled gradient-echo (SPGR) acquisition uses a low-flip-angle slice-selective
+excitation and one Cartesian readout per TR.
 Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent
 residual transverse magnetisation. TR and flip angle primarily determine T1
 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a fully sampled 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it in-plane with a calibration region (``ry``).
+
+.. GENERATED FROM PYTHON SOURCE LINES 25-33
 
 
 
@@ -38,14 +50,14 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
+.. GENERATED FROM PYTHON SOURCE LINES 34-38
 
 Fully sampled acquisition
 -------------------------
 
 Every phase-encode line of one slice is acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-37
+.. GENERATED FROM PYTHON SOURCE LINES 38-65
 
 .. code-block:: Python
 
@@ -53,7 +65,23 @@ Every phase-encode line of one slice is acquired.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre2D_sequence
 
-    baseline = gre2D_sequence(n_x=192, n_y=192, n_slices=1, te=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = gre2D_sequence(
+        system, n_x=192, n_y=192, n_slices=1, te=None, tr=None, n_dummy=0
+    )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
     print(
         f"TE {baseline.get_definition('TE')[0] * 1e3:.2f} ms, "
@@ -68,18 +96,18 @@ Every phase-encode line of one slice is acquired.
 
  .. code-block:: none
 
-    960 blocks, 1.83 s
-    TE 4.02 ms, TR 9.54 ms
+    960 blocks, 1.30 s
+    TE 2.83 ms, TR 6.77 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 66-68
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-43
+.. GENERATED FROM PYTHON SOURCE LINES 68-71
 
 .. code-block:: Python
 
@@ -98,15 +126,15 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-49
+.. GENERATED FROM PYTHON SOURCE LINES 72-77
 
 Sampling order
 --------------
 
-The acquisition order places central k-space near the temporal midpoint of
-the scan. Colour encodes repetition index.
+Colour encodes repetition index. In the linear phase-encode order, central
+k-space is acquired near the midpoint of the scan.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-52
+.. GENERATED FROM PYTHON SOURCE LINES 77-80
 
 .. code-block:: Python
 
@@ -125,22 +153,22 @@ the scan. Colour encodes repetition index.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-59
+.. GENERATED FROM PYTHON SOURCE LINES 81-87
 
 In-plane acceleration
 ---------------------
 
-``ry=2`` acquires one phase-encode line in two and adds a fully sampled
-calibration region at the centre of k-space, from which a parallel-imaging
-reconstruction estimates the coil sensitivities.
+``ry=2`` retains alternate phase-encode lines outside the fully sampled
+central calibration region, which provides data for parallel-imaging
+calibration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-73
+.. GENERATED FROM PYTHON SOURCE LINES 87-101
 
 .. code-block:: Python
 
 
     alternative = gre2D_sequence(
-        n_x=192, n_y=192, n_slices=1, ry=2, n_acs_y=24, te=None, tr=None, n_dummy=0
+        system, n_x=192, n_y=192, n_slices=1, ry=2, n_acs_y=24, te=None, tr=None, n_dummy=0
     )
 
 
@@ -153,13 +181,13 @@ reconstruction estimates the coil sensitivities.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                  960          1.83           192
-    ry = 2                540          1.03           108
+    full                  960          1.30           192
+    ry = 2                540          0.73           108
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-76
+.. GENERATED FROM PYTHON SOURCE LINES 102-104
 
 .. code-block:: Python
 
@@ -180,7 +208,7 @@ reconstruction estimates the coil sensitivities.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.517 seconds)
+   **Total running time of the script:** (0 minutes 1.503 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre2D_sequence.py:

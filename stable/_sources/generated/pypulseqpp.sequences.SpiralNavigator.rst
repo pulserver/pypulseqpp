@@ -18,10 +18,13 @@
    ~SpiralNavigator.init_module
    ~SpiralNavigator.publish
    ~SpiralNavigator.register
+   ~SpiralNavigator.train
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:

@@ -22,7 +22,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -33,3 +35,6 @@
    ~SpspExcitation.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.SpspExcitation
+   :add-heading: Examples using ``SpspExcitation``

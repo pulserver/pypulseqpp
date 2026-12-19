@@ -28,7 +28,18 @@ in-plane k-space centre; spoke and partition order determine the recovery time
 of the acquired data within and between inversion cycles. Stack-of-stars
 MPRAGE provides T1-weighted 3D structural imaging with radial sampling.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-72
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Read the timing of one inversion of a stack-of-stars MPRAGE.
+- Read the order in which k-space is sampled.
+- Read the radial trajectory of the train.
+
+.. GENERATED FROM PYTHON SOURCE LINES 23-82
 
 
 
@@ -37,7 +48,7 @@ MPRAGE provides T1-weighted 3D structural imaging with radial sampling.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-80
+.. GENERATED FROM PYTHON SOURCE LINES 83-90
 
 Timing structure
 ----------------
@@ -47,7 +58,7 @@ partition and a recovery interval. ``ti=None`` and ``tr=None`` use the
 shortest timing supported by the modules. Angular undersampling leaves four
 spokes per partition and produces a compact timing diagram.
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-93
+.. GENERATED FROM PYTHON SOURCE LINES 90-117
 
 .. code-block:: Python
 
@@ -55,8 +66,22 @@ spokes per partition and produces a compact timing diagram.
     import pypulseqpp as pp
     from pypulseqpp.sequences import mprage_stack_of_stars3D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     compact = mprage_stack_of_stars3D_sequence(
-        n=64, n_z=4, ry=32, ti=None, tr=None, n_dummy=0
+        system, n=64, n_z=4, ry=32, ti=None, tr=None, n_dummy=0
     )
     print(
         f"{compact.num_blocks} blocks, {compact.duration()[0]:.2f} s, "
@@ -72,12 +97,12 @@ spokes per partition and produces a compact timing diagram.
 
  .. code-block:: none
 
-    64 blocks, 0.14 s, TI 7 ms, TR 34 ms
+    64 blocks, 0.11 s, TI 7 ms, TR 28 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-96
+.. GENERATED FROM PYTHON SOURCE LINES 118-120
 
 .. code-block:: Python
 
@@ -95,7 +120,7 @@ spokes per partition and produces a compact timing diagram.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-107
+.. GENERATED FROM PYTHON SOURCE LINES 121-131
 
 Sampling order
 --------------
@@ -108,13 +133,13 @@ angles. ``TI`` ends at the first
 excitation-pulse centre; the centre of
 k-space on its spoke is sampled at ``TI + TE``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-116
+.. GENERATED FROM PYTHON SOURCE LINES 131-140
 
 .. code-block:: Python
 
 
     protocol = mprage_stack_of_stars3D_sequence(
-        n=192, n_z=16, ry=4, ti=0.9, tr=2.3, n_dummy=0
+        system, n=192, n_z=16, ry=4, ti=0.9, tr=2.3, n_dummy=0
     )
 
 
@@ -130,14 +155,14 @@ k-space on its spoke is sampled at ``TI + TE``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-121
+.. GENERATED FROM PYTHON SOURCE LINES 141-145
 
 Trajectory
 ----------
 
 The spokes of every partition, over the three k-space axes, coloured by shot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-124
+.. GENERATED FROM PYTHON SOURCE LINES 145-148
 
 .. code-block:: Python
 
@@ -159,7 +184,7 @@ The spokes of every partition, over the three k-space axes, coloured by shot.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.749 seconds)
+   **Total running time of the script:** (0 minutes 7.054 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_12-mprage_mprage_stack_of_stars3D_sequence.py:

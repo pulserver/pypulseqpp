@@ -3,26 +3,27 @@ r"""
 3. Spoiling
 ===========
 
-With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still
-has transverse magnetisation when the next pulse arrives. That pulse refocuses
-part of it, and the leftover from one repetition adds to the signal of the
-next: after a few hundred repetitions the signal settles into a steady state
-that depends on T2 as well as on T1 and the flip angle. A *spoiled* gradient
-echo removes that leftover, so the steady state is the simple one that every
-T1-weighted protocol assumes.
+At TR = 20 ms, residual transverse magnetisation may persist until the
+next excitation. Coherence pathways involving successive RF pulses
+modify the steady-state signal, making it depend on T2 as well as T1
+and flip angle. Gradient and RF spoiling aim to suppress these
+contributions and approximate the ideally spoiled steady state.
 
-In this lesson you spoil your sequence in two steps: first with a spoiler
-gradient, then by cycling the phase of the RF pulse. After each step you
-compare the signal with the ideally spoiled one.
+This lesson implements the Cartesian spoiled gradient echo used by
+:func:`~pypulseqpp.sequences.gre2D_sequence`: a fixed readout-axis
+spoiler, a phase-encoding rewinder and quadratic RF phase cycling.
+Dummy repetitions establish the reference steady state before acquisition.
 
 **Learning objectives**
 
-- Add a spoiler gradient, prescribed by how many cycles it winds across a
-  voxel.
-- Understand why a spoiler alone does not reach the ideally spoiled signal.
-- Cycle the phase of the RF pulse and of the ADC from one repetition to the
-  next, and read the phases back from the sequence.
-- Choose a phase increment, and know why 117 degrees is the common one.
+- Close each repetition with a rewinder that unwinds the phase encoding and
+  leaves a spoiler, prescribed in cycles across a voxel, on the readout axis.
+- Join the spoiler to the readout with an extended trapezoid.
+- Cycle the phase of the RF pulse and of the ADC with
+  :func:`~pypulseqpp.make_rf_spoiling_schedule`, and know why 117 degrees is
+  the common increment.
+- Play the dummy repetitions :func:`~pypulseqpp.sequences.steady_state_dummies`
+  asks for.
 
 Previous: :doc:`02_echo_and_repetition_time`. Next: :doc:`04_labels_and_metadata`,
 where you tell the reconstruction what each readout is.
@@ -33,8 +34,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-from pypulseqpp.plot._style import MUTED
+from figure_style import MUTED
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # sphinx_gallery_end_ignore
@@ -43,276 +43,191 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 # Events
 # ------
 #
-# The scanner, the protocol, the readout and the phase encoding of the
-# previous lessons:
+# The scanner, the protocol and the events of lesson 2, with the echo at 8 ms.
 import numpy as np
 
 import pypulseqpp as pp
+from pypulseqpp import sequences
 
 system = pp.Opts(
-    max_grad=32.0,
+    max_grad=50.0,
     grad_unit="mT/m",
-    max_slew=130.0,
+    max_slew=200.0,
     slew_unit="T/m/s",
-    rf_dead_time=100e-6,
-    rf_ringdown_time=20e-6,
-    adc_dead_time=10e-6,
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
 )
+raster = system.block_duration_raster
 
 FOV = 220e-3
 MATRIX = 128
 THICKNESS = 5e-3
 FLIP_ANGLE_DEG = 12.0
+TE = 8e-3
 TR = 20e-3
-delta_k = 1 / FOV
-
-dwell, readout_time = pp.calc_adc_timing(
-    MATRIX,
-    26e-6,
-    grad_raster_time=system.grad_raster_time,
-    adc_raster_time=system.adc_raster_time,
-)
-gx = pp.make_trapezoid(
-    "x", flat_area=MATRIX * delta_k, flat_time=readout_time, system=system
-)
-adc = pp.make_adc(MATRIX, dwell=dwell, delay=gx.rise_time, system=system)
-gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
-gy_pre = pp.make_trapezoid("y", area=MATRIX / 2 * delta_k, duration=1e-3, system=system)
-phase_steps = np.arange(-MATRIX // 2, MATRIX // 2) / (MATRIX / 2)
-
-# %%
-# Gradient spoiling
-# -----------------
-#
-# A spoiler is a gradient played after the readout. It winds the phase of the
-# transverse magnetisation across each voxel, so that what is left integrates
-# to (nearly) nothing over the voxel. You prescribe it by what it does, the
-# number of cycles it winds across a voxel, and
-# :func:`~pypulseqpp.make_crusher` returns the shortest gradient that does it.
-# Here the voxel is the in-plane pixel, 1.7 mm, and the spoiler winds 4 cycles
-# along z, where it does not disturb the k-space of the readout.
-VOXEL = FOV / MATRIX
-SPOILER_CYCLES = 4.0
-
-spoiler = pp.make_crusher(SPOILER_CYCLES, VOXEL, channel="z", system=system)[0]
-print(f"spoiler {1e3 * pp.calc_duration(spoiler):.2f} ms")
-
-# %%
-# The spoiler takes time out of the TR delay. The repetition is now the pulse,
-# the encoding, the readout, the spoiler and the delay.
-#
-# RF phase
-# --------
-#
-# The second tool is the phase of the RF pulse. Every RF and ADC event has a
-# ``phase_offset``, in radians, which you can change from one repetition to
-# the next without designing a new event. *RF spoiling* advances the phase by
-# an increment that itself grows by :math:`\Delta\varphi` every repetition:
-#
-# .. math::
-#
-#     \varphi_n = \varphi_{n-1} + n\,\Delta\varphi
-#               = \tfrac{1}{2}\,n(n+1)\,\Delta\varphi .
-#
-# The leftover magnetisation a pulse refocuses was created some repetitions
-# earlier, and with this quadratic phase each earlier repetition comes back at
-# a different phase, so their sum averages out. The ADC gets the same phase as
-# the pulse, so the signal you want is not affected.
+OVERSAMPLING = 2
+READOUT_BANDWIDTH = 250e3
+PULSE_DURATION = 3e-3
+TIME_BW_PRODUCT = 4.0
 
 
-def rf_phase(repetition, increment_deg):
-    """The phase of one repetition's pulse and ADC, in radians."""
-    return np.deg2rad(increment_deg) * repetition * (repetition + 1) / 2
-
-
-# %%
-# Your spoiled gradient echo, as a function of the spoiler and of the phase
-# increment, so you can compare them. With an increment of zero every phase is
-# zero, and only the spoiler acts.
-
-
-def spoiled_gre(cycles, increment_deg=0.0, flip_angle_deg=FLIP_ANGLE_DEG):
-    """The gradient echo, with a spoiler and an RF phase cycle."""
-    rf, gz, gz_reph = pp.make_sinc_pulse(
-        flip_angle=np.deg2rad(flip_angle_deg),
-        duration=2e-3,
-        slice_thickness=THICKNESS,
-        apodization=0.5,
-        time_bw_product=4.0,
+def slr_excitation(thickness):
+    """SLR pulse, selection gradient and rephaser for ``thickness`` (m)."""
+    return pp.make_slr_pulse(
+        np.deg2rad(FLIP_ANGLE_DEG),
+        duration=PULSE_DURATION,
+        time_bw_product=TIME_BW_PRODUCT,
+        slice_thickness=thickness,
         delay=system.rf_dead_time,
-        system=system,
         use="excitation",
         return_gz=True,
+        system=system,
     )
-    spoiler = pp.make_crusher(cycles, VOXEL, channel="z", system=system)[0]
-    played = (
-        pp.calc_duration(rf, gz)
-        + pp.calc_duration(gx_pre, gy_pre, gz_reph)
-        + pp.calc_duration(gx, adc)
-        + pp.calc_duration(spoiler)
-    )
-    tr_delay = pp.make_delay(
-        pp.round_to_raster(TR - played, system.block_duration_raster)
-    )
-    seq = pp.Sequence(system)
-    for repetition, step in enumerate(phase_steps):
-        phase = rf_phase(repetition, increment_deg) % (2 * np.pi)
-        rf.phase_offset = phase
-        adc.phase_offset = phase
-        seq.add_block(rf, gz)
-        seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
-        seq.add_block(gx, adc)
-        seq.add_block(spoiler)
-        seq.add_block(tr_delay)
-    return seq
 
 
-seq = spoiled_gre(SPOILER_CYCLES, increment_deg=117.0)
-ok, errors = seq.check_timing()
-print(f"timing ok: {ok}")
-seq.paper_plot(tr=1)
+rf, gz, _ = slr_excitation(THICKNESS)
+nominal = abs(gz.amplitude) * THICKNESS
+rf, gz, gz_reph = slr_excitation(THICKNESS * nominal / pp.calc_rf_bandwidth(rf))
+
+delta_kx = 1 / (OVERSAMPLING * FOV)
+n_samples = OVERSAMPLING * MATRIX
+n_pre = n_post = n_samples // 2
+dwell, readout_time = pp.calc_adc_timing(
+    n_samples,
+    1 / READOUT_BANDWIDTH,
+    grad_raster_time=system.grad_raster_time,
+    adc_raster_time=system.adc_raster_time,
+    min_readout_duration=n_samples * delta_kx / (0.8 * system.max_grad),
+)
+gx = pp.make_trapezoid(
+    "x", flat_area=n_samples * delta_kx, flat_time=readout_time, system=system
+)
+adc = pp.make_adc(n_samples, dwell=dwell, delay=gx.rise_time, system=system)
+gx_pre = pp.make_trapezoid(
+    "x", area=-n_pre * delta_kx - 0.5 * gx.rise_time * gx.amplitude, system=system
+)
+gy_pre = pp.make_phase_encoding("y", FOV / MATRIX, system=system)
 
 # %%
-# The phases are stored in the blocks, where the scanner and the
-# reconstruction read them. The first six, read back from the sequence:
-first_pulses = [seq.get_block(1 + 5 * n).rf for n in range(6)]
-print([float(np.rad2deg(rf.phase_offset).round(1)) for rf in first_pulses])
+# Rewinder and spoiler
+# --------------------
+#
+# A spoiler gradient dephases transverse magnetisation across a voxel.
+# Four phase cycles across a voxel of width :math:`\Delta x` require
+# a net gradient moment of :math:`4/\Delta x` in 1/m.
+#
+# The phase-encoding rewinder cancels the y gradient moment. On x,
+# the post-readout moment combines the moment that rewinds the remainder
+# of the trajectory and the prescribed spoiling moment. The residual
+# gradient moment after each excitation is therefore independent of the
+# phase-encoding line. Left alignment starts both events at the block
+# boundary.
+SPOILING_CYCLES = 4.0
+voxel = FOV / MATRIX
+spoil_area = SPOILING_CYCLES / voxel
+post_area = -n_post * delta_kx
+
+gx_spoil = pp.make_trapezoid(
+    "x", area=post_area - 0.5 * gx.fall_time * gx.amplitude + spoil_area, system=system
+)
+gy_rew = pp.scale_grad(gy_pre, -1.0)
+gx_spoil, gy_rew = pp.align(left=[gx_spoil, gy_rew])
+print(f"rewinder block {1e3 * pp.calc_duration(gx_spoil, gy_rew):.2f} ms")
+
+# %%
+# Joined readout and spoiler
+# --------------------------
+#
+# The readout ramps down to zero, and the spoiler, of the same sign, ramps up
+# again. You can skip both ramps: hold the readout's plateau to the end of
+# its block, and let the spoiler leave from that plateau. Both become
+# *extended trapezoids*, gradients given by their corner points rather than by
+# a rise, a flat time and a fall.
+#
+# The readout block has to last past the last sample by the ADC dead time, on
+# the block raster, so the plateau is held that long. The extra plateau winds
+# k-space of its own, which the spoiler takes back.
+# :func:`~pypulseqpp.make_extended_trapezoid_area` returns the shortest
+# gradient from one amplitude to another with a given area.
+sampled = gx.rise_time + readout_time
+hold = pp.ceil_to_raster(sampled + system.adc_dead_time, raster) - sampled
+gx_spoil = pp.make_extended_trapezoid_area(
+    area=post_area + spoil_area - hold * gx.amplitude,
+    channel="x",
+    grad_start=gx.amplitude,
+    grad_end=0.0,
+    system=system,
+)[0]
+gx_spoil, gy_rew = pp.align(left=[gx_spoil, pp.scale_grad(gy_pre, -1.0)])
+gx = pp.make_extended_trapezoid(
+    "x",
+    amplitudes=np.array([0.0, gx.amplitude, gx.amplitude]),
+    times=np.array([0.0, gx.rise_time, gx.rise_time + readout_time + hold]),
+    system=system,
+)
+print(f"rewinder block {1e3 * pp.calc_duration(gx_spoil, gy_rew):.2f} ms")
+
+# %%
+# RF spoiling
+# -----------
+#
+# A fixed gradient spoiler does not eliminate all coherence pathways;
+# subsequent RF pulses may refocus residual transverse magnetisation.
+# RF spoiling uses a quadratic phase sequence (the phase increment grows
+# by a constant :math:`\Delta\varphi` each repetition) to alter the relative
+# phases of those pathways and suppress their coherent sum.
+#
+# Set the matched RF and ADC phase offsets in radians to maintain the
+# receiver reference phase for the desired signal. Use
+# :func:`~pypulseqpp.make_rf_spoiling_schedule` to generate the schedule.
+RF_SPOILING_INCREMENT_DEG = 117.0
+print(
+    np.rad2deg(
+        pp.make_rf_spoiling_schedule(6, increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG))
+    ).round(1)
+)
 
 # %%
 # Steady-state signal
-# --------------------
+# -------------------
 #
-# To see what each tool does, you play the sequence on a voxel. The simulation
-# below spreads 201 isochromats across one voxel and plays the repetition on
-# them a few hundred times: the pulse at its phase, relaxation until the echo
-# (where the signal is read with the ADC's phase), relaxation until the end of
-# the TR, and the spoiler, which winds each isochromat by its position. The
-# echo time and TR are read from your sequence, so the simulation plays what
-# you built. The ideally spoiled signal, the one with no leftover at all, is
-# the closed form
-#
-# .. math::
-#
-#     S = \sin\alpha\,\frac{1 - E_1}{1 - E_1\cos\alpha},\qquad E_1 = e^{-TR/T_1}.
-#
-# The tissue has a T1 of 1000 ms and a T2 of 80 ms.
-
-# sphinx_gallery_start_ignore
-ISOCHROMATS = 201
-_, _, _t_excitation, _, _t_adc = seq.calculate_kspace(block_range=[1, 5])
-ECHO_TIME = float(
-    (_t_adc[MATRIX // 2 - 1] + _t_adc[MATRIX // 2]) / 2 - _t_excitation[0]
-)
-REPETITION_TIME = TR
-transmit_phase = rf_phase
+# To see what each tool does, you simulate the steady state with
+# `blochsim <https://pulserver.github.io/blochsim/latest/>`_, which runs the
+# repetitions as extended phase graphs: the spoiler winds every repetition by
+# one whole cycle across the voxel, and the RF phase follows the quadratic
+# cycle you give it. Without a cycle, ``rf_spoiling=None``, the transverse
+# magnetisation is removed at the end of each repetition: the *ideally
+# spoiled* signal. The tissue has a T1 of 1000 ms and a T2 of 80 ms, and the
+# TE and TR are those of your sequence, in milliseconds.
+from blochsim.simulators import FLASHSimulator
 
 
-def steady_state(
-    cycles, increment_deg, flip_angle_deg, t1=1000e-3, t2=80e-3, repetitions=600
-):
-    """The signal of each repetition, summed across a voxel."""
-    flip = np.deg2rad(flip_angle_deg)
-    position = (np.arange(ISOCHROMATS) + 0.5) / ISOCHROMATS
-    spoiler_phase = np.exp(2j * np.pi * cycles * position)
-    rest = REPETITION_TIME - ECHO_TIME
-
-    transverse = np.zeros(ISOCHROMATS, dtype=complex)
-    longitudinal = np.ones(ISOCHROMATS)
-    signal = np.zeros(repetitions, dtype=complex)
-
-    for repetition in range(repetitions):
-        # The pulse, about an axis in the transverse plane at the transmit phase.
-        turn = np.exp(1j * transmit_phase(repetition, increment_deg))
-        rotated = (
-            np.cos(flip / 2) ** 2 * transverse
-            + np.sin(flip / 2) ** 2 * turn**2 * np.conj(transverse)
-            - 1j * np.sin(flip) * turn * longitudinal
-        )
-        longitudinal = np.cos(flip) * longitudinal + np.sin(flip) * np.imag(
-            np.conj(turn) * transverse
-        )
-        transverse = rotated
-
-        # Excitation to echo, where the signal is read at the receiver phase.
-        transverse *= np.exp(-ECHO_TIME / t2)
-        longitudinal = 1.0 + (longitudinal - 1.0) * np.exp(-ECHO_TIME / t1)
-        signal[repetition] = (transverse * np.conj(turn)).mean()
-
-        # Echo to the end of the repetition, and the spoiler.
-        transverse *= np.exp(-rest / t2) * spoiler_phase
-        longitudinal = 1.0 + (longitudinal - 1.0) * np.exp(-rest / t1)
-
-    return signal
-
-
-def ideally_spoiled(flip_angle_deg, t1=1000e-3):
-    """The signal of a repetition that begins with no transverse component."""
-    flip = np.deg2rad(flip_angle_deg)
-    recovery = np.exp(-REPETITION_TIME / t1)
-    return np.sin(flip) * (1 - recovery) / (1 - recovery * np.cos(flip))
-
-
-# sphinx_gallery_end_ignore
-
-# %%
-# Gradient spoiling without RF spoiling
-# -------------------------------------
-#
-# First without the phase cycle, at your 12 degrees and at 30 degrees, for
-# spoilers from nothing to 8 cycles across the voxel:
-CYCLES = np.linspace(0.0, 8.0, 41)
-SWEPT_FLIPS = (FLIP_ANGLE_DEG, 30.0)
-
-against_area = {
-    flip: [abs(steady_state(cycles, 0.0, flip)[-1]) for cycles in CYCLES]
-    for flip in SWEPT_FLIPS
-}
-
-# sphinx_gallery_start_ignore
-figure, axis = plt.subplots(figsize=(PAGE_WIDTH * 0.8, 3.2), layout="constrained")
-for flip, curve in against_area.items():
-    line = axis.plot(CYCLES, curve, lw=1.4, label=f"{flip:.0f} deg, spoiler")[0]
-    axis.axhline(
-        ideally_spoiled(flip),
-        color=line.get_color(),
-        ls="--",
-        lw=1.2,
-        label=f"{flip:.0f} deg, ideally spoiled",
+def steady_state(flip_angle_deg, increment_deg=None):
+    """Signal of the last of 500 repetitions; ``None`` is ideal spoiling."""
+    train = FLASHSimulator(
+        flip=flip_angle_deg,
+        TR=1e3 * TR,
+        TE=1e3 * TE,
+        nshots=500,
+        pulse_duration=0.0,
+        rf_spoiling=increment_deg,
     )
-axis.set_xlabel(f"spoiler, cycles across {1e3 * VOXEL:.1f} mm")
-axis.set_ylabel("steady-state signal")
-axis.set_ylim(bottom=0.0)
-axis.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
-plt.show()
-# sphinx_gallery_end_ignore
+    return float(abs(train.simulate(T1=1000.0, T2=80.0)[-1]))
+
 
 # %%
-# Below one cycle the voxel is not wound over the whole circle, and the signal
-# depends on the spoiler. Past about three cycles it does not any more, but it
-# settles above the ideally spoiled line: at 30 degrees, at more than one and a
-# half times the signal you want. No spoiler area removes this.
-#
-# The reason is that the spoiler winds every repetition by the same phase. The
-# leftover a pulse refocuses has been wound and unwound by the same amount, and
-# comes back coherent. That is what the phase cycle breaks.
-#
-# Phase increment
-# ---------------
-#
-# Now keep the 4-cycle spoiler and sweep the phase increment from 0 to 180
-# degrees, at three flip angles. The signal is divided by the ideally spoiled
-# one, so 1 is perfect spoiling.
+# First the phase increment, from 0 to 180 degrees, at three flip angles. The
+# signal magnitude is divided by the ideally spoiled magnitude; a ratio of 1
+# indicates equal magnitudes, and
+# an increment of 0 is the spoiler alone.
 INCREMENTS = np.arange(0.0, 181.0, 1.0)
 INCREMENT_FLIPS = (FLIP_ANGLE_DEG, 30.0, 60.0)
 
 against_increment = {
-    flip: np.array(
-        [
-            abs(steady_state(SPOILER_CYCLES, step, flip, repetitions=500)[-1])
-            for step in INCREMENTS
-        ]
-    )
-    / ideally_spoiled(flip)
+    flip: np.array([steady_state(flip, step) for step in INCREMENTS])
+    / steady_state(flip)
     for flip in INCREMENT_FLIPS
 }
 
@@ -335,43 +250,29 @@ axis.set_ylabel("signal / ideally spoiled")
 axis.set_xlim(0.0, 180.0)
 axis.legend(title="flip angle", loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
-
-for flip, ratio in against_increment.items():
-    print(f"{flip:4.0f} deg: {ratio[117]:.3f} of the ideal at 117 deg")
 # sphinx_gallery_end_ignore
 
 # %%
-# The curve is spiky. An increment that brings the phase back to a few values,
-# like 0 or 180 degrees, leaves the leftover as coherent as no cycle at all,
-# and each flip angle has a few bad increments of its own. 117 degrees is
-# within a few percent of the ideal at all three flip angles, which is why it
-# is the common choice; its good neighbourhood is narrow.
+# For these simulation parameters, gradient spoiling alone (0° phase
+# increment) can yield substantially larger signals than ideal spoiling,
+# particularly at high flip angles. The deviation depends strongly on the
+# RF phase increment and on the flip angle. The conventional 117° increment
+# gives a close approximation for these simulated conditions; it is not
+# universally optimal.
 #
-# Combined spoiling
-# -----------------
-#
-# Last, the steady state against the flip angle, with the spoiler alone and
-# with the spoiler and the 117 degree cycle:
+# Compare signal magnitude as a function of flip angle for gradient-only,
+# combined gradient/RF and ideal spoiling:
 FLIP_ANGLES = np.arange(2.0, 61.0, 2.0)
 
-spoiler_only = [abs(steady_state(SPOILER_CYCLES, 0.0, f)[-1]) for f in FLIP_ANGLES]
-rf_spoiled = [
-    abs(steady_state(SPOILER_CYCLES, 117.0, f, repetitions=500)[-1])
-    for f in FLIP_ANGLES
-]
+spoiler_only = [steady_state(f, 0.0) for f in FLIP_ANGLES]
+rf_spoiled = [steady_state(f, RF_SPOILING_INCREMENT_DEG) for f in FLIP_ANGLES]
+ideal = [steady_state(f) for f in FLIP_ANGLES]
 
 # sphinx_gallery_start_ignore
 figure, axis = plt.subplots(figsize=(PAGE_WIDTH * 0.8, 3.2), layout="constrained")
 axis.plot(FLIP_ANGLES, spoiler_only, lw=1.4, label="spoiler")
 axis.plot(FLIP_ANGLES, rf_spoiled, lw=1.4, label="spoiler and\n117 deg cycle")
-axis.plot(
-    FLIP_ANGLES,
-    ideally_spoiled(FLIP_ANGLES),
-    lw=1.4,
-    ls="--",
-    color=MUTED,
-    label="ideally spoiled",
-)
+axis.plot(FLIP_ANGLES, ideal, lw=1.4, ls="--", color=MUTED, label="ideally spoiled")
 axis.set_xlabel("flip angle (degrees)")
 axis.set_ylabel("steady-state signal")
 axis.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
@@ -379,23 +280,158 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# With the spoiler alone, the curve peaks far from the Ernst angle and is
-# twice the ideal at large flip angles, by an amount that depends on T2. With
-# the phase cycle it follows the ideally spoiled curve, and peaks back at the
-# Ernst angle. A few percent remain, which depend on T2 and the flip angle:
-# keep that in mind if you fit T1 from this signal with the ideal model.
+# With the spoiler alone, the curve peaks far from the Ernst angle, by an
+# amount that depends on T2. With the phase cycle it follows the ideally
+# spoiled curve, and peaks back at the Ernst angle. A small residue remains,
+# which depends on T2 and the flip angle: keep that in mind if you fit T1 from
+# this signal with the ideal model.
+#
+# Dummy repetitions
+# -----------------
+#
+# Transient signal evolves towards steady state. To reduce transient
+# weighting of acquired lines, repeat the same RF and gradient pattern,
+# with zero phase encoding and no ADC, for the dummy repetitions. :func:`~pypulseqpp.sequences.steady_state_dummies` counts how many
+# bring the longitudinal magnetisation within 1 % of its steady state, for a
+# reference T1:
+n_dummy = sequences.steady_state_dummies(TR, FLIP_ANGLE_DEG)
+print(f"{n_dummy} dummy repetitions, {n_dummy * TR:.1f} s")
+
+# %%
+# At a 20 ms TR and 12 degrees the approach is slow, and the dummies take
+# longer than the 128 lines. The shipped gradient echo defaults to a TR of
+# 250 ms, where 36 suffice.
+
+# %%
+# Scan loop
+# ---------
+#
+# The RF spoiling schedule counts every excitation, dummies included, and each
+# repetition sets the phase of the one pulse and the one ADC before it plays
+# them. A line of ``None`` is a dummy.
+wait_te_span = (
+    TE
+    - (
+        pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+        - rf.delay
+        - pp.calc_rf_center(rf)[0]
+    )
+    - pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
+    - adc.delay
+    - n_pre * dwell
+)
+wait_te = pp.make_delay(pp.round_to_raster(wait_te_span, raster))
+gx_pre, gy_pre = pp.align(
+    right=[
+        gx_pre,
+        gy_pre,
+        pp.make_delay(pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)),
+    ]
+)[:2]
+played = (
+    pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+    + pp.calc_duration(wait_te)
+    + pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
+    + pp.ceil_to_raster(pp.calc_duration(gx, adc), raster)
+    + pp.ceil_to_raster(pp.calc_duration(gx_spoil, gy_rew), raster)
+)
+wait_tr = pp.make_delay(pp.round_to_raster(TR - played, raster))
+
+lines = [None] * n_dummy + list(range(MATRIX))
+phases = pp.make_rf_spoiling_schedule(
+    len(lines), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
+)
+
+phase_gradients = {
+    line: (
+        pp.scale_grad(
+            gy_pre, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+        ),
+        pp.scale_grad(
+            gy_rew, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+        ),
+    )
+    for line in dict.fromkeys(lines)
+}
+
+seq = pp.Sequence(system)
+for line, phase in zip(lines, phases, strict=True):
+    rf.phase_offset = phase
+    adc.phase_offset = phase
+
+    seq.add_block(rf, gz)
+    seq.add_block(wait_te, gz_reph)
+    seq.add_block(gx_pre, phase_gradients[line][0])
+    seq.add_block(*([gx] if line is None else [gx, adc]))
+    seq.add_block(gx_spoil, phase_gradients[line][1])
+    seq.add_block(wait_tr)
+
+ok, errors = seq.check_timing()
+if not ok:
+    raise AssertionError(errors)
+print(f"timing ok: {ok}, scan time {seq.duration()[0]:.2f} s")
+seq.paper_plot(tr=n_dummy + 1)
+
+# %%
+# The phases are stored in the blocks, where the scanner and the
+# reconstruction read them. The first six, read back from the sequence:
+print(
+    [
+        float(np.rad2deg(seq.get_block(1 + 6 * n).rf.phase_offset).round(1))
+        for n in range(6)
+    ]
+)
+
+# %%
+# Shipped sequence
+# ----------------
+#
+# :class:`~pypulseqpp.sequences.LineReadout2D` with ``spoiling_cycles=4``
+# joins the spoiler to the readout the same way, and
+# :func:`~pypulseqpp.sequences.gre2D_sequence` plays the same dummies and the
+# same phase schedule:
+readout = sequences.LineReadout2D(
+    system,
+    rf,
+    gz,
+    gz_reph,
+    fov=FOV,
+    matrix=MATRIX,
+    te=TE,
+    oversampling=OVERSAMPLING,
+    readout_bandwidth_hz=READOUT_BANDWIDTH,
+    spoiling_cycles=SPOILING_CYCLES,
+)
+for name, yours, shipped in (
+    ("readout", gx, readout.gx),
+    ("spoiler", gx_spoil, readout.gx_spoil),
+):
+    print(
+        f"{name:8s}",
+        np.allclose(yours.waveform, shipped.waveform),
+        np.allclose(yours.tt, shipped.tt),
+    )
+print(f"echo time {1e3 * readout.echo_time:.2f} ms")
+
+# %%
+# How the phase cycle and the spoiler act on the magnetisation, and the
+# configuration states blochsim follows, are explained in blochsim's
+# explanations.
 #
 # Specification
 # -------------
 #
-# What this lesson built, stated the way you would ask an agent for it:
+# Reproduce the sequence using these design requirements:
 #
 # .. code-block:: text
 #
-#    Add spoiling to the lesson-2 gradient echo: a z spoiler after the
-#    readout made with make_crusher for 4 cycles across the in-plane pixel,
-#    and RF spoiling with a 117 degree quadratic phase increment applied to
-#    both the RF and the ADC phase_offset. Simulate the steady state with an
-#    isochromat sum across one voxel (T1 1000 ms, T2 80 ms, TE and TR read
-#    from the sequence), and plot it against the spoiler area, the phase
-#    increment and the flip angle, next to the ideally spoiled signal.
+#    Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
+#    block left-aligned after the readout, with the y encoding negated and,
+#    on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
+#    joined to the readout plateau (held to the ADC dead time on the block
+#    raster) with make_extended_trapezoid_area. RF spoiling from
+#    make_rf_spoiling_schedule with a 117 degree increment on the RF and
+#    ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
+#    encoding). Simulate the steady state with blochsim's FLASHSimulator
+#    (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
+#    next to the ideally spoiled signal.

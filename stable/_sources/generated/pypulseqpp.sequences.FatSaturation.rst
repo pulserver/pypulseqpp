@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~FatSaturation.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.FatSaturation
+   :add-heading: Examples using ``FatSaturation``

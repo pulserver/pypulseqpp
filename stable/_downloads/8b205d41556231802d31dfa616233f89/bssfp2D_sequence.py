@@ -3,12 +3,24 @@
 2D balanced SSFP
 ==================
 
-A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat
-with alternating RF phase. Zero net gradient moment in every TR preserves
+A balanced SSFP acquisition repeats excitation and a balanced Cartesian
+readout with alternating RF phase. Zero net gradient moment in every TR preserves
 transverse coherence and establishes a steady state governed by T2/T1 and
-off-resonance. A catalyst that ramps the flip angle over the first dummy
-repetitions damps the transient oscillation. 2D bSSFP
+off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient
+oscillations. 2D bSSFP
 is widely used for cardiac cine and dynamic cardiac imaging.
+
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a fully sampled balanced SSFP with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Acquire it as a cine.
 """
 
 # sphinx_gallery_start_ignore
@@ -27,7 +39,22 @@ matplotlib.use("Agg")
 import pypulseqpp as pp
 from pypulseqpp.sequences import bssfp2D_sequence
 
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
 diagram = bssfp2D_sequence(
+    system,
     n_x=48,
     n_y=12,
     n_slices=1,
@@ -37,7 +64,7 @@ diagram = bssfp2D_sequence(
     n_dummy=0,
 )
 baseline = bssfp2D_sequence(
-    n_x=192, n_y=192, n_slices=1, n_phases=1, tr=None, n_dummy=0
+    system, n_x=192, n_y=192, n_slices=1, n_phases=1, tr=None, n_dummy=0
 )
 print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 print(f"TR {baseline.get_definition('TR')[0] * 1e3:.2f} ms")
@@ -61,12 +88,14 @@ pp.plot.plot_kspace(baseline, color_by="order", plane="xy", show_trajectory=Fals
 # Cine
 # ----
 #
-# Prospective gating acquires each segment once per requested cardiac phase
-# after a trigger. Retrospective gating cycles the segment throughout one
-# heartbeat and records the cycle index in ``PHS`` for later cardiac binning.
+# With prospective gating, each segment is acquired once per requested cardiac
+# phase after a trigger. With retrospective gating, the segment is acquired
+# repeatedly throughout the heartbeat and the acquisition index is stored in
+# ``PHS`` for subsequent cardiac binning.
 # Segment length sets the temporal footprint of each cardiac phase.
 
 prospective = bssfp2D_sequence(
+    system,
     n_x=96,
     n_y=48,
     n_slices=1,
@@ -77,6 +106,7 @@ prospective = bssfp2D_sequence(
     n_dummy=0,
 )
 retrospective = bssfp2D_sequence(
+    system,
     n_x=96,
     n_y=48,
     n_slices=1,

@@ -22,14 +22,12 @@
 7. Hardware and safety checks
 =============================
 
-A sequence that passes ``check_timing`` is one the scanner can play, block by
-block. Whether it should is a question about the whole scan: does any gradient
-exceed the amplitude or slew-rate limit once it is rotated, does the switching
-stimulate peripheral nerves, does the gradient waveform drive the coil at one
-of its mechanical resonances, how much RF power does the subject absorb.
-pypulseqpp computes each of these from the sequence, and this lesson runs them
-on your MPRAGE.
-
+Timing checks establish whether event timing satisfies the configured
+rasters and dead times. They do not determine the acceptability of a
+sequence on a scanner. The full sequence also requires gradient
+amplitude, slew-rate and continuity checks, peripheral nerve stimulation
+estimates, mechanical-resonance checks and SAR estimates. The lesson
+applies these checks to the radial MPRAGE.
 A passing check does not establish that a sequence is safe to run on a
 scanner or on a subject. The PNS, mechanical-resonance and SAR models used
 here are synthetic demonstrations. Scanner-specific checks and hardware
@@ -39,14 +37,15 @@ monitoring are separate.
 
 - Check gradient amplitude, slew rate and continuity on the played
   (rotated) waveforms.
-- Compute the peripheral nerve stimulation response, and see where it peaks.
+- Compute the peripheral nerve stimulation response, see where it peaks, and
+  bring it under the threshold through ``system``.
 - Compare the gradient spectrum with the coil's forbidden bands.
 - Estimate SAR with a set of virtual observation points.
 
 Previous: :doc:`06_radial_mprage`. Next: :doc:`08_sequence_functions`, where
 your MPRAGE becomes a function of its protocol.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-53
+.. GENERATED FROM PYTHON SOURCE LINES 29-51
 
 
 
@@ -55,20 +54,20 @@ your MPRAGE becomes a function of its protocol.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-64
+.. GENERATED FROM PYTHON SOURCE LINES 52-62
 
 Test sequence
 -------------
 
-pypulseqpp ships a complete version of the MPRAGE you built in lesson 6,
-:doc:`mprage_stack_of_stars3D </generated/gallery/12-mprage/mprage_stack_of_stars3D_sequence>`.
-You call it with your scanner and your protocol: 220 mm and 128 in-plane,
-16 partitions over 80 mm, one inversion every 2.5 s. ``ry=3`` plays every
-third spoke of the 202 a fully sampled plane needs, so 68 per inversion, as
-in lesson 6. How a shipped sequence takes its protocol is the subject of the
-next lesson.
+The MPRAGE you built in lesson 6 is the shipped
+:func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence`. You call it
+with your scanner and your protocol: 220 mm and 128 in-plane, 16 partitions
+over 80 mm, 9 degrees, TI 900 ms, one inversion every 3 s. ``ry=3`` plays
+every third spoke of the 202 a fully sampled plane needs, which keeps the
+checks below quick. How a shipped sequence takes its protocol is the
+subject of the next lesson.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-90
+.. GENERATED FROM PYTHON SOURCE LINES 62-92
 
 .. code-block:: Python
 
@@ -76,13 +75,14 @@ next lesson.
     from pypulseqpp import safety, sequences
 
     system = pp.Opts(
-        max_grad=32.0,
+        max_grad=50.0,
         grad_unit="mT/m",
-        max_slew=130.0,
+        max_slew=200.0,
         slew_unit="T/m/s",
-        rf_dead_time=100e-6,
-        rf_ringdown_time=20e-6,
-        adc_dead_time=10e-6,
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
     )
     protocol = {
         "fov": 220e-3,
@@ -90,12 +90,15 @@ next lesson.
         "fov_z": 80e-3,
         "n_z": 16,
         "ry": 3,
-        "tr": 2.5,
-        "flip_angle_deg": 8.0,
+        "ti": 0.9,
+        "tr": 3.0,
+        "flip_angle_deg": 9.0,
         "n_dummy": 0,
     }
     seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
 
@@ -106,25 +109,24 @@ next lesson.
 
  .. code-block:: none
 
-    timing ok: True, scan time 40.0 s
+    timing ok: True, scan time 48.0 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-101
+.. GENERATED FROM PYTHON SOURCE LINES 93-102
 
 Gradient amplitude, slew rate, continuity
 -----------------------------------------
 
-Every spoke is the readout rotated in the plane, so each axis plays a
-different share of it. The checks look at the gradients *as played*, after
-each block's rotation, and compare them with ``system``. They report the
-largest value on any one axis, which is what the hardware limits apply to,
-and the largest vector value, which is not the norm of the per-axis peaks
-because the axes peak at different times. The continuity check looks for a
-gradient that jumps between two blocks, which the scanner cannot play.
+Rotation extensions determine the logical gradient waveform on each
+axis. The checks compare the largest per-axis amplitude and slew-rate
+magnitudes with the supplied limits; the largest simultaneous vector
+magnitudes are reported separately. A vector peak is not the norm of
+independently attained per-axis peaks. Boundary continuity is assessed
+separately from within-block slew rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-117
+.. GENERATED FROM PYTHON SOURCE LINES 102-118
 
 .. code-block:: Python
 
@@ -152,14 +154,14 @@ gradient that jumps between two blocks, which the scanner cannot play.
 
  .. code-block:: none
 
-    amplitude: largest 31.4 mT/m on z, vector 31.4 mT/m, limit 32 mT/m
-    slew rate: largest 123 T/m/s, limit 130 T/m/s
+    amplitude: largest 50.0 mT/m on z, vector 50.0 mT/m, limit 50 mT/m
+    slew rate: largest 200 T/m/s, limit 200 T/m/s
     continuity: 0 jumps
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-129
+.. GENERATED FROM PYTHON SOURCE LINES 119-130
 
 Peripheral nerve stimulation
 ----------------------------
@@ -173,7 +175,7 @@ combined response stays below 1.
 The model here is a *chronaxie* model with three textbook coefficients. A
 scanner supplies its own model, which you read from its file.
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-136
+.. GENERATED FROM PYTHON SOURCE LINES 130-137
 
 .. code-block:: Python
 
@@ -192,17 +194,51 @@ scanner supplies its own model, which you read from its file.
 
  .. code-block:: none
 
-    peak 0.81 of threshold at 1.470 s, in block 194
+    peak 1.25 of threshold at 0.909 s, in block 6
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-139
+.. GENERATED FROM PYTHON SOURCE LINES 138-144
+
+Under the synthetic model, the initial peak exceeds the threshold.
+The response depends on the switching pattern, including the partition
+rewinder followed by the fixed z spoiler. Compare the estimate at the
+initial slew-rate ceiling with a second design at 150 T/m/s. The lower
+ceiling lengthens the gradient ramps; the recovery delay is recalculated
+so the inversion-to-inversion TR stays fixed if the train fits.
+
+.. GENERATED FROM PYTHON SOURCE LINES 144-152
+
+.. code-block:: Python
+
+    system = pp.cap_system(system, max_slew=150.0)
+    seq = sequences.mprage_stack_of_stars3D_sequence(system, **protocol)
+    pns_ok, pns = safety.check_pns(seq, model, trace=True)
+    print(
+        f"peak {pns.peak.value:.2f} of threshold at {pns.peak.time:.3f} s, "
+        f"scan time {seq.duration()[0]:.1f} s"
+    )
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    peak 1.09 of threshold at 0.909 s, scan time 48.0 s
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 153-155
 
 With ``trace=True`` the check also returns the response over time, so you
 can see where the peak comes from. The figure shows the spokes around it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-165
+.. GENERATED FROM PYTHON SOURCE LINES 155-181
 
 
 
@@ -216,10 +252,12 @@ can see where the peak comes from. The figure shows the spokes around it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 166-179
+.. GENERATED FROM PYTHON SOURCE LINES 182-197
 
-The response peaks on the gradient ramps, where
-the slew rate is highest. Your MPRAGE stays below the threshold.
+With the lower slew ceiling the peak response decreases from about 1.25
+to 1.08 of the synthetic threshold. This still fails the check. The
+remaining checks use this redesign to illustrate evaluation, not to
+establish safety.
 
 Mechanical resonance
 --------------------
@@ -232,7 +270,7 @@ In this example the coil has two, 550 to 650 Hz at 6 mT/m and 1100 to 1300 Hz at
 4 mT/m. The check computes the spectrum of the gradients in windows of 50 ms
 along the scan, and counts the windows where a band exceeds its tolerance:
 
-.. GENERATED FROM PYTHON SOURCE LINES 179-190
+.. GENERATED FROM PYTHON SOURCE LINES 197-208
 
 .. code-block:: Python
 
@@ -255,17 +293,17 @@ along the scan, and counts the windows where a band exceeds its tolerance:
 
  .. code-block:: none
 
-    2.3 mT/m at 620 Hz, 0 windows over the tolerance
-    1.7 mT/m at 1293 Hz, 0 windows over the tolerance
+    3.8 mT/m at 587 Hz, 0 windows over the tolerance
+    4.4 mT/m at 1180 Hz, 59 windows over the tolerance
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-192
+.. GENERATED FROM PYTHON SOURCE LINES 209-210
 
 The spectrum of the window where the first band peaks:
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-222
+.. GENERATED FROM PYTHON SOURCE LINES 210-240
 
 
 
@@ -279,14 +317,15 @@ The spectrum of the window where the first band peaks:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-243
+.. GENERATED FROM PYTHON SOURCE LINES 241-262
 
 Each spoke points in a different direction, so the train does not repeat
 the same waveform on any one axis, and its energy is spread over the
 spectrum rather than concentrated in a few lines. A Cartesian or EPI train
 repeats the same gradients every TR or every echo, and its spectrum is a
-comb at that rate and its harmonics: there, a forbidden band is avoided by
-changing the echo spacing so that no tooth falls in it.
+spectrum with components at the repetition frequency and its harmonics.
+Changing the echo spacing can shift those components relative to forbidden
+bands; the redesigned waveform must still be checked.
 
 Specific absorption rate
 ------------------------
@@ -295,14 +334,14 @@ The RF pulses deposit power in the subject, measured as the specific
 absorption rate, in W/kg. The check uses *virtual observation points*
 (VOPs), a compressed model of the local SAR of a coil, and averages the
 power over the sequence's repeating unit. The inversion pulse dominates it:
-10 ms of adiabatic sweep, against the 8 degree excitations.
+10 ms of adiabatic sweep, against the 9 degree excitations.
 
 :func:`~pypulseqpp.safety.example_vops` is a **synthetic** model: it has the
 shape of a real one, and its numbers mean nothing about any coil or any
 subject. A real one is read from a file with
 :func:`~pypulseqpp.safety.read_vops`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 243-255
+.. GENERATED FROM PYTHON SOURCE LINES 262-274
 
 .. code-block:: Python
 
@@ -326,17 +365,17 @@ subject. A real one is read from a file with
 
  .. code-block:: none
 
-    local 0.33 W/kg (limit 10.0), global 0.18 W/kg (limit 3.2)
+    local 0.28 W/kg (limit 10.0), global 0.15 W/kg (limit 3.2)
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 256-258
+.. GENERATED FROM PYTHON SOURCE LINES 275-277
 
 Check summary
 -------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-277
+.. GENERATED FROM PYTHON SOURCE LINES 277-300
 
 
 
@@ -347,32 +386,33 @@ Check summary
  .. code-block:: none
 
     timing                         pass   0 errors
-    gradient amplitude             pass   31.4 mT/m
-    slew rate                      pass   123 T/m/s
+    gradient amplitude             pass   50.0 mT/m
+    slew rate                      pass   149 T/m/s
     gradient continuity            pass   0 jumps
-    nerve stimulation              pass   0.81 of threshold
-    mechanical resonance           pass   0 windows over
-    SAR                            pass   0.33 W/kg local
+    nerve stimulation              FAIL   1.09 of threshold
+    mechanical resonance           FAIL   59 windows over
+    SAR                            pass   0.28 W/kg local
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 278-295
+.. GENERATED FROM PYTHON SOURCE LINES 301-319
 
 How each model works is explained in :doc:`/explanations/safety-checks`.
 
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
    Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
-   128 matrix, 16 partitions over 80 mm, ry=3, TR 2.5 s, 8 degrees) for a
-   32 mT/m, 130 T/m/s scanner: check_timing, check_max_grad,
+   128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
+   degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
+   check_max_grad,
    check_max_slew, check_grad_continuity, check_pns with a chronaxie model
-   (334 us, 23.4 T/s, 0.333), check_mech_resonance against 550-650 Hz at
+   (334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
    6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
    example_vops. Plot the gradient spectrum against the bands, and print
    every verdict.
@@ -380,7 +420,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.408 seconds)
+   **Total running time of the script:** (0 minutes 2.009 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_07_hardware_and_safety_checks.py:

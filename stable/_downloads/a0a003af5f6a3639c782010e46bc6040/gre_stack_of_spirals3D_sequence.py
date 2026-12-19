@@ -3,11 +3,23 @@
 3D stack-of-spirals gradient echo
 ===================================
 
-A slab-selective spoiled excitation is followed by one spiral interleaf with
+Each TR consists of slab-selective excitation and one spiral interleaf with
 Cartesian partition encoding. Gradient and RF spoiling suppress residual
 transverse coherence between repetitions. TR, flip angle, and TE determine
 contrast. Stack-of-spirals SPGR supports rapid 3D structural and dynamic
 imaging.
+
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a stack of spirals with sixteen interleaves.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Reduce the number of interleaves.
 """
 
 # sphinx_gallery_start_ignore
@@ -26,7 +38,23 @@ matplotlib.use("Agg")
 import pypulseqpp as pp
 from pypulseqpp.sequences import gre_stack_of_spirals3D_sequence
 
-baseline = gre_stack_of_spirals3D_sequence(n=96, n_z=8, n_shots=16, tr=None, n_dummy=0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
+baseline = gre_stack_of_spirals3D_sequence(
+    system, n=96, n_z=8, n_shots=16, tr=None, n_dummy=0
+)
 print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
 
@@ -48,11 +76,13 @@ pp.plot.plot_kspace(baseline, color_by="shot")
 # Fewer interleaves
 # -----------------
 #
-# Halving the interleaf count halves the number of repetitions and doubles
-# the spiral pitch. The resulting peripheral sampling is below the Nyquist rate.
+# Reducing ``n_shots`` from sixteen to eight also redesigns the base
+# constant-density interleaf with a smaller pitch. Fewer repetitions are
+# required, but each readout is longer. Acquiring fewer rotated copies of
+# the *same* interleaf instead would require increasing ``ry``.
 
 alternative = gre_stack_of_spirals3D_sequence(
-    n=96, n_z=8, n_shots=8, tr=None, n_dummy=0
+    system, n=96, n_z=8, n_shots=8, tr=None, n_dummy=0
 )
 
 # sphinx_gallery_start_ignore

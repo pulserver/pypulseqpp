@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~NonCartesianReadout.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.NonCartesianReadout
+   :add-heading: Examples using ``NonCartesianReadout``

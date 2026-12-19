@@ -22,12 +22,24 @@
 2D spiral spin echo
 =====================
 
-A slice-selective excitation and 180-degree refocusing pulse form one spin echo,
-followed by a spiral interleaf. Spoilers suppress unwanted coherence before
+A slice-selective excitation and 180° refocusing pulse produce a spin echo
+that is sampled with a spiral interleaf. Spoilers suppress unwanted coherence before
 the next TR. TE controls T2 weighting; off-resonance affects the spiral
 readout. Spiral spin echo supports rapid T2-weighted structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-19
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a constant-density spiral spin echo.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Switch to a variable-density spiral.
+
+.. GENERATED FROM PYTHON SOURCE LINES 23-31
 
 
 
@@ -36,14 +48,14 @@ readout. Spiral spin echo supports rapid T2-weighted structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-24
+.. GENERATED FROM PYTHON SOURCE LINES 32-36
 
 Constant-density spiral
 -----------------------
 
-Sixteen interleaves at a constant pitch.
+The constant-density spiral is designed for sixteen acquired interleaves.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-34
+.. GENERATED FROM PYTHON SOURCE LINES 36-60
 
 .. code-block:: Python
 
@@ -51,8 +63,22 @@ Sixteen interleaves at a constant pitch.
     import pypulseqpp as pp
     from pypulseqpp.sequences import se_spiral2D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     baseline = se_spiral2D_sequence(
-        n=192, n_shots=16, n_slices=1, te=None, tr=None, n_dummy=0
+        system, n=192, n_shots=16, n_slices=1, te=None, tr=None, n_dummy=0
     )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
@@ -65,17 +91,17 @@ Sixteen interleaves at a constant pitch.
 
  .. code-block:: none
 
-    96 blocks, 0.38 s
+    96 blocks, 0.34 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 63-66
 
 .. code-block:: Python
 
@@ -94,15 +120,15 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-46
+.. GENERATED FROM PYTHON SOURCE LINES 67-72
 
 Sampling order
 --------------
 
-Each interleaf is the same spiral gradient waveform, rotated to its own
-angle by a rotation extension.
+The same encoding gradient events are reused at each interleaf orientation
+using rotation extensions; the spoiler remains on a fixed axis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-49
+.. GENERATED FROM PYTHON SOURCE LINES 72-75
 
 .. code-block:: Python
 
@@ -121,20 +147,22 @@ angle by a rotation extension.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-55
+.. GENERATED FROM PYTHON SOURCE LINES 76-82
 
 Variable density
 ----------------
 
-A dual-density interleaf retains the Nyquist spacing near the origin and increases
-the pitch at larger radii, reducing the readout duration.
+A dual-density spiral increases the spacing between adjacent interleaves at
+larger radii while retaining approximately Nyquist sampling near the origin.
+The relaxed sampling requirement reduces the readout duration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-76
+.. GENERATED FROM PYTHON SOURCE LINES 82-104
 
 .. code-block:: Python
 
 
     alternative = se_spiral2D_sequence(
+        system,
         n=192,
         n_shots=16,
         n_slices=1,
@@ -155,13 +183,13 @@ the pitch at larger radii, reducing the readout duration.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    constant               96          0.38            16
-    dual density           96          0.33            16
+    constant               96          0.34            16
+    dual density           96          0.29            16
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-79
+.. GENERATED FROM PYTHON SOURCE LINES 105-107
 
 .. code-block:: Python
 
@@ -182,7 +210,7 @@ the pitch at larger radii, reducing the readout duration.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.086 seconds)
+   **Total running time of the script:** (0 minutes 1.023 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_11-spin-echo_se_spiral2D_sequence.py:

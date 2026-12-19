@@ -22,22 +22,24 @@
 Multi-echo gradient echo
 =========================
 
-A multi-echo gradient echo follows the first readout gradient with further
-readout gradients of alternating polarity, each with its own ADC event. Each
-gradient traverses the same k-space line, in the opposite direction to the
-one before it, so the train forms one echo per gradient and needs no
-rewinder between them. The echoes sample the line at increasing echo times,
-which is what lets you map :math:`T_2^*` from a single repetition.
+A bipolar multi-echo gradient-echo repetition acquires the same phase-encode
+line at several echo times. The readout gradients alternate in polarity, so
+every second ADC event samples the line in reverse order. The echoes provide
+samples of the :math:`T_2^*` signal decay.
 
-In this Tour you build the repetition and then ask how many echoes fit in it.
-The echo spacing is the duration of one readout gradient, and it depends on
-the receiver bandwidth through the ramps. You sweep the bandwidth, read the
-echo spacing and the number of echoes that fit in the repetition time, and
-see where the gradient amplitude limit stops the sweep.
+The Tour varies receiver bandwidth to quantify the relationship between echo
+spacing, gradient ramp duration and the number of echoes that fit within a
+fixed TR.
+
+**Learning objectives**
+
+- Build a multi-echo readout of alternating gradients, one ADC per echo.
+- Relate echo spacing to receiver bandwidth.
+- Find how many echoes fit in a repetition, and where the amplitude limit stops the sweep.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-31
+.. GENERATED FROM PYTHON SOURCE LINES 23-33
 
 
 
@@ -46,19 +48,18 @@ see where the gradient amplitude limit stops the sweep.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-41
+.. GENERATED FROM PYTHON SOURCE LINES 34-42
 
 Readout train
 -------------
 
-A readout gradient traverses one k-space line from one end to the other. A
-second gradient of the opposite polarity traverses it back, so a train of
-them needs no rewinder between the echoes and forms one echo per gradient.
-The even echoes are therefore acquired in reverse order along the line.
-The readout is designed as in lesson 1, with the amplitude set so that one
-sample advances k-space by :math:`1/\mathrm{FOV}`.
+As in the :doc:`EPI Tour <03_epi>`, each readout gradient has opposite
+polarity to the preceding gradient; here phase encoding is constant within
+a repetition. The readout plateau amplitude produces one k-space sample
+spacing of :math:`1/\mathrm{FOV}` per dwell. The illustrative RF and ADC
+rasters are 2 µs, and the gradient and block-duration rasters are 4 µs.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-119
+.. GENERATED FROM PYTHON SOURCE LINES 42-121
 
 .. code-block:: Python
 
@@ -71,6 +72,10 @@ sample advances k-space by :math:`1/\mathrm{FOV}`.
         grad_unit="mT/m",
         max_slew=130.0,
         slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
         rf_dead_time=100e-6,
         rf_ringdown_time=20e-6,
         adc_dead_time=10e-6,
@@ -100,28 +105,25 @@ sample advances k-space by :math:`1/\mathrm{FOV}`.
     def readout(bandwidth_hz):
         """The readout gradient, its acquisition window and its prewinder.
 
-        The dwell time is put on the ADC raster and the flat top on the gradient
-        raster, which are different rasters, so the flat top is the acquisition
-        window rounded up rather than equal to it. The amplitude is set so that a
-        sample advances k-space by ``1 / FOV`` however long the window is.
+        The dwell is quantised to the ADC raster, with the system rasters and
+        matrix chosen so the full acquisition fits the gradient plateau exactly.
         """
         dwell = pp.round_to_raster(1.0 / bandwidth_hz, system.adc_raster_time)
         acquisition = MATRIX * dwell
-        raster = system.grad_raster_time
         gx = pp.make_trapezoid(
             channel="x",
             amplitude=MATRIX / FOV / acquisition,
-            flat_time=raster * np.ceil(acquisition / raster),
+            flat_time=acquisition,
             system=system,
         )
         adc = pp.make_adc(
             num_samples=MATRIX, dwell=dwell, delay=gx.rise_time, system=system
         )
-        # The prewinder cancels the ramp, one step per sample before the echo and
-        # the half step to the centre of the first sample.
+        # The prewinder compensates the rise ramp and half the plateau area,
+        # giving a symmetric half-sample-centred grid for both polarities.
         gx_pre = pp.make_trapezoid(
             channel="x",
-            area=-(gx.amplitude * gx.rise_time / 2 + (MATRIX / 2 + 0.5) / FOV),
+            area=-(gx.amplitude * gx.rise_time / 2 + MATRIX / (2 * FOV)),
             duration=1e-3,
             system=system,
         )
@@ -148,21 +150,20 @@ sample advances k-space by :math:`1/\mathrm{FOV}`.
 
  .. code-block:: none
 
-    dwell 4.0 us, readout 0.960 ms, amplitude 26.69 mT/m, slew 121 T/m/s
+    dwell 4.0 us, readout 0.928 ms, amplitude 26.69 mT/m, slew 128 T/m/s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-126
+.. GENERATED FROM PYTHON SOURCE LINES 122-127
 
 Repetition
 ----------
 
-The train replaces the single readout block. The gradients of the train are
-played back to back, so the echo spacing is the duration of one readout
-gradient, ramps included.
+The bipolar train replaces the single gradient-echo readout. Each echo
+spacing includes both readout ramps and the ADC plateau.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-165
+.. GENERATED FROM PYTHON SOURCE LINES 127-172
 
 .. code-block:: Python
 
@@ -179,19 +180,21 @@ gradient, ramps included.
             + pp.calc_duration(spoiler)
         )
         seq = pp.Sequence(system=system)
-        for step in np.linspace(-1.0, 1.0, lines, endpoint=False):
+        readouts = (gx, pp.scale_grad(gx, -1.0))
+        phase_encodes = [
+            pp.scale_grad(gy_pre, step)
+            for step in np.linspace(-1.0, 1.0, lines, endpoint=False)
+        ]
+        delay = pp.make_delay(
+            pp.round_to_raster(REPETITION_TIME - played, system.block_duration_raster)
+        )
+        for phase_encode in phase_encodes:
             seq.add_block(rf, gz)
-            seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
+            seq.add_block(gx_pre, phase_encode, gz_reph)
             for echo in range(echoes):
-                seq.add_block(pp.scale_grad(gx, (-1.0) ** echo), adc)
+                seq.add_block(readouts[echo % 2], adc)
             seq.add_block(spoiler)
-            seq.add_block(
-                pp.make_delay(
-                    pp.round_to_raster(
-                        REPETITION_TIME - played, system.block_duration_raster
-                    )
-                )
-            )
+            seq.add_block(delay)
         return seq
 
 
@@ -203,6 +206,10 @@ gradient, ramps included.
         f"{seq.duration()[0]:.3f} s for {ECHOES} echoes on each of {MATRIX} lines"
     )
 
+    if not ok:
+        raise RuntimeError(f"Timing check failed: {errors}")
+    kx = seq.calculate_kspace()[0][0].reshape(MATRIX, ECHOES, MATRIX)
+    np.testing.assert_allclose(kx[:, ::2], kx[:, 1::2, ::-1], atol=1e-6)
     seq.paper_plot(tr=1)
 
 
@@ -223,18 +230,17 @@ gradient, ramps included.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 166-174
+.. GENERATED FROM PYTHON SOURCE LINES 173-180
 
 Echo spacing against receiver bandwidth
 ---------------------------------------
 
-The readout gradient has to cover the same area whatever the bandwidth, so a
-shorter flat top is a proportionally stronger gradient, until the amplitude
-limit is reached and the flat top can shorten no further. The echo spacing
-follows the flat top, and the train that fits in a repetition follows the
-echo spacing.
+The readout plateau area is fixed by the FOV and matrix size. Increasing
+receiver bandwidth shortens the acquisition duration and increases readout
+gradient amplitude. The higher amplitude requires longer ramps for the same
+slew-rate limit.
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-255
+.. GENERATED FROM PYTHON SOURCE LINES 180-261
 
 .. code-block:: Python
 
@@ -288,54 +294,61 @@ echo spacing.
 
 
        bandwidth     amplitude     spacing    ramps   echoes
-           62 kHz       6.67 mT/m    2.180 ms       6%       15
-           83 kHz       8.90 mT/m    1.700 ms       9%       20
-          100 kHz      10.68 mT/m    1.480 ms      14%       23
-          125 kHz      13.35 mT/m    1.280 ms      19%       27
-          167 kHz      17.79 mT/m    1.060 ms      26%       32
-          250 kHz      26.69 mT/m    0.960 ms      46%       36
+           62 kHz       6.67 mT/m    2.152 ms       5%       16
+           83 kHz       8.90 mT/m    1.680 ms       9%       20
+          100 kHz      10.68 mT/m    1.448 ms      12%       24
+          125 kHz      13.35 mT/m    1.232 ms      17%       28
+          167 kHz      17.79 mT/m    1.048 ms      27%       33
+          250 kHz      26.69 mT/m    0.928 ms      45%       37
           500 kHz                beyond the amplitude limit
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 256-286
+.. GENERATED FROM PYTHON SOURCE LINES 262-271
 
-The acquisition window falls as the reciprocal of the bandwidth; the echo
-spacing does not. A shorter window at the same k-space extent is a stronger
-gradient, and a stronger gradient takes longer to ramp, at both ends of every
-echo. Over the sweep the window shortens fourfold and the spacing by a factor
-of little more than two, with the ramps growing from a sixteenth of the echo
-spacing to nearly half of it. Beyond the last point the amplitude the readout
-would need is above the limit, and the factory raises an error rather than
-lengthening the flat top.
+The ADC duration is inversely proportional to receiver bandwidth, but the
+echo spacing also includes gradient ramps. The ramp fraction grows as the
+dwell decreases. Beyond the feasible bandwidth range, the requested
+amplitude exceeds the system limit and event construction fails.
 
-The shorter spacing reduces the signal-to-noise ratio. The noise in a sample
-grows as the square root of the bandwidth, so the fourfold bandwidth of the
-sweep halves the signal-to-noise ratio of each echo, in exchange for the
-number of echoes and a shorter shortest echo time.
+For white receiver noise, noise standard deviation scales approximately as
+the square root of receiver bandwidth, all else being equal. Higher
+bandwidth therefore trades signal-to-noise ratio per sample for more echoes
+within TR and a shorter minimum TE.
 
-Specification
--------------
+.. GENERATED FROM PYTHON SOURCE LINES 271-288
 
-What this Tour built, stated the way you would ask an agent for it:
+.. code-block:: Python
 
-.. code-block:: text
 
-   Write a 2D multi-echo gradient echo with pypulseqpp: 220 mm FOV,
-   128 matrix, 5 mm slice, 20 degree sinc excitation, TR 40 ms. After
-   the excitation and the readout and phase prewinders, play a train of
-   6 readout gradients of alternating polarity at 250 kHz receiver
-   bandwidth, each with its own ADC event and no rewinder between them,
-   then a z spoiler. Check the timing. Sweep the dwell time from 16 us
-   to 2 us and report the echo spacing, the ramp fraction and the
-   number of echoes that fit in TR, stopping where the readout
-   amplitude exceeds the system limit.
+    # Specification
+    # -------------
+    #
+    # Design specification for reproducing this example:
+    #
+    # .. code-block:: text
+    #
+    #    Write a 2D multi-echo gradient echo with pypulseqpp: 220 mm FOV,
+    #    128 matrix, 5 mm slice, 20 degree sinc excitation, TR 40 ms. After
+    #    the excitation and the readout and phase prewinders, play a train of
+    #    6 readout gradients of alternating polarity at 250 kHz receiver
+    #    bandwidth, each with its own ADC event and no rewinder between them,
+    #    then a z spoiler. Check the timing. Sweep the dwell time from 16 us
+    #    to 2 us and report the echo spacing, the ramp fraction and the
+    #    number of echoes that fit in TR, stopping where the readout
+    #    amplitude exceeds the system limit.
+
+
+
+
+
+
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.155 seconds)
+   **Total running time of the script:** (0 minutes 0.164 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_04_multi_echo.py:

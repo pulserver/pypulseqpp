@@ -22,18 +22,14 @@
 10. Custom sequence module
 ==========================
 
-The shipped modules cover the common parts of a sequence, but sooner or later
-you need one that is not there. A module is a small class, and writing one
-is the same work as designing its events by hand, done once and given a
-name.
+Extend the sequence-module interface with a T2 preparation: RF pulses
+transfer longitudinal magnetisation into the transverse plane, refocus
+it during a prescribed echo time and restore the T2-weighted
+magnetisation along z.
 
-In this lesson you write a *T2 preparation*: a train of pulses that tips the
-magnetisation into the transverse plane, lets it decay with T2 for a set
-echo time, and stores what is left back along z. Played in place of the
-inversion, it turns your MPRAGE from T1- into T2-weighted. Then you compare
-your module with the shipped
-:class:`~pypulseqpp.sequences.T2Preparation`, and see why that one is built
-from adiabatic pulses.
+Substitute this preparation for the inversion of the previous lesson and
+compare its sensitivity to B1 and off-resonance with the shipped adiabatic
+:class:`~pypulseqpp.sequences.T2Preparation`.
 
 **Learning objectives**
 
@@ -47,7 +43,7 @@ from adiabatic pulses.
 Previous: :doc:`09_sequence_modules`. This is the last lesson of the course;
 the Tours and the :doc:`/sequences` catalogue go further from here.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-46
+.. GENERATED FROM PYTHON SOURCE LINES 27-41
 
 
 
@@ -56,17 +52,17 @@ the Tours and the :doc:`/sequences` catalogue go further from here.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-74
+.. GENERATED FROM PYTHON SOURCE LINES 42-66
 
 T2 preparation
 --------------
 
-The simplest robust T2 preparation is four hard pulses:
+A four-hard-pulse T2 preparation uses the following pulse train:
 
 1. a 90° pulse about x tips the magnetisation into the transverse plane;
 2. two 180° pulses about y, a quarter and three quarters of the way
-   through the echo time, refocus it twice, so off-resonance during the
-   train cancels and the errors of the two pulses largely cancel too;
+   through the echo time, refocus static off-resonance in the ideal-pulse
+   limit; the phase arrangement also reduces some RF amplitude errors;
 3. a 90° pulse about -x, at the echo time, stores it back along +z;
 4. a crusher dephases whatever the pulses left in the transverse plane.
 
@@ -77,16 +73,13 @@ of the last. The magnetisation comes back along z scaled by
 Module class
 ------------
 
-A module subclasses :class:`~pypulseqpp.sequences.SequenceModule`, or
-:class:`~pypulseqpp.sequences.RfModule` when it plays RF, and implements
-one method, ``init_module``. Its parameters are the module's parameters,
-after ``system``. It assigns ``self.seq``, adds its blocks to it, and sets
-``self.center``, the instant the rest of the sequence is timed against:
-here the centre of the storing pulse, when the preparation is complete. The
-local variables that hold events, the pulses, the waits and the crusher,
-are published on the module under their own names.
+Subclass :class:`~pypulseqpp.sequences.SequenceModule`, or
+:class:`~pypulseqpp.sequences.RfModule` for an RF module, and implement
+``init_module``. It constructs the sequence in ``self.seq`` and sets
+the temporal reference ``self.center``, here the centre of the storage
+pulse. The module exposes its local event variables as named attributes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-158
+.. GENERATED FROM PYTHON SOURCE LINES 66-169
 
 .. code-block:: Python
 
@@ -145,19 +138,34 @@ are published on the module under their own names.
                 return rf.delay + pp.calc_rf_center(rf)[0]
 
             def tail(rf):
-                return pp.calc_duration(rf) - centre(rf)
+                return pp.ceil_to_raster(
+                    pp.calc_duration(rf), system.block_duration_raster
+                ) - centre(rf)
 
             raster = system.block_duration_raster
-            quarter = echo_time_s / 4
-            wait_first = pp.make_delay(
-                pp.round_to_raster(quarter - tail(tip_down) - centre(refocus), raster)
+            # Quantize the RF block start times against the same time origin
+            # rather than rounding each successive interval independently.
+            first_refocus = pp.round_to_raster(
+                centre(tip_down) + echo_time_s / 4 - centre(refocus), raster
             )
-            wait_inner = pp.make_delay(
-                pp.round_to_raster(2 * quarter - tail(refocus) - centre(refocus), raster)
+            second_refocus = pp.round_to_raster(
+                centre(tip_down) + 3 * echo_time_s / 4 - centre(refocus), raster
             )
-            wait_last = pp.make_delay(
-                pp.round_to_raster(quarter - tail(refocus) - centre(tip_up), raster)
+            storage = pp.round_to_raster(
+                centre(tip_down) + echo_time_s - centre(tip_up), raster
             )
+            tip_span = pp.ceil_to_raster(pp.calc_duration(tip_down), raster)
+            refocus_span = pp.ceil_to_raster(pp.calc_duration(refocus), raster)
+            waits = (
+                first_refocus - tip_span,
+                second_refocus - first_refocus - refocus_span,
+                storage - second_refocus - refocus_span,
+            )
+            if min(waits) < 0:
+                raise ValueError("Preparation echo time is too short for the RF pulses")
+            wait_first, wait_inner, wait_last = [
+                pp.make_delay(pp.round_to_raster(wait, raster)) for wait in waits
+            ]
 
             self.seq = pp.Sequence(system)
             self.seq.add_block(tip_down)
@@ -169,7 +177,11 @@ are published on the module under their own names.
             self.seq.add_block(tip_up)
             self.seq.add_block(gz_spoil)
 
-            storing = self.seq.duration()[0] - pp.calc_duration(gz_spoil) - tail(tip_up)
+            storing = (
+                self.seq.duration()[0]
+                - pp.ceil_to_raster(pp.calc_duration(gz_spoil), raster)
+                - tail(tip_up)
+            )
             self.center = storing
             self.echo_time = storing - centre(tip_down)
 
@@ -181,22 +193,35 @@ are published on the module under their own names.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-160
+.. GENERATED FROM PYTHON SOURCE LINES 170-171
 
-Your module is constructed like a shipped one, and reports the same things:
+The new module exposes the same timing and event interface as a shipped module.
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-170
+.. GENERATED FROM PYTHON SOURCE LINES 171-194
 
 .. code-block:: Python
 
-    preparation = HardT2Preparation(
-        pp.Opts(rf_dead_time=100e-6, rf_ringdown_time=20e-6), 50e-3, voxel_size_m=5e-3
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=150.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
     )
+    preparation = HardT2Preparation(system, 50e-3, voxel_size_m=5e-3)
     print(
         f"echo time {1e3 * preparation.echo_time:.2f} ms, "
         f"duration {1e3 * preparation.duration:.2f} ms, "
         f"events: {', '.join(sorted(vars(preparation.events)))}"
     )
+    np.testing.assert_allclose(
+        preparation.echo_time, 50e-3, atol=system.block_duration_raster / 2 + 1e-9, rtol=0
+    )
+    if not (preparation.seq.check_timing()[0]):
+        raise AssertionError("Sequence invariant failed: preparation.seq.check_timing()[0]")
     preparation.paper_plot()
 
 
@@ -212,145 +237,195 @@ Your module is constructed like a shipped one, and reports the same things:
 
  .. code-block:: none
 
-    echo time 50.02 ms, duration 51.36 ms, events: gz_spoil, refocus, tip_down, tip_up, wait_first, wait_inner, wait_last
+    echo time 50.00 ms, duration 51.21 ms, events: gz_spoil, refocus, tip_down, tip_up, wait_first, wait_inner, wait_last
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-181
+.. GENERATED FROM PYTHON SOURCE LINES 195-203
 
 Interchangeable preparations
 ----------------------------
 
-Your sequence function of lesson 9 played the inversion as
-``for block in inversion.blocks``, and placed the first excitation from
-the inversion's ``center``. Neither cares what the preparation is. Add a
-``preparation`` parameter that chooses the module, and the loop stays as
-it was. ``ti`` becomes the delay from the preparation's centre to the first
-excitation: the inversion time for the inversion, and a short gap for the
-T2 preparation.
+Use the same sequence-function interface for either preparation. The
+block layout and timing reference come from ``prep.blocks``, ``prep.duration``
+and ``prep.center``. For inversion, ``ti`` denotes the interval from the
+inversion centre to the first excitation centre. For T2 preparation it
+denotes the interval from the storage pulse centre to the first excitation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-301
+.. GENERATED FROM PYTHON SOURCE LINES 203-375
 
 .. code-block:: Python
 
-    GOLDEN_ANGLE = np.pi * (3 - np.sqrt(5)) / 2
+    import math
+
+    GOLDEN_SHIFT = 2 / (1 + math.sqrt(5))  # of a half turn, per partition
 
 
     def prepared_radial(
-        system: pp.Opts,
+        system: pp.Opts | None = None,
         *,
         preparation: str = "inversion",
         t2_prep_te: float = 50e-3,
         fov: float = 220e-3,
-        matrix: int = 128,
-        partitions: int = 16,
-        partition_thickness: float = 5e-3,
-        spokes_per_train: int = 64,
-        flip_angle_deg: float = 8.0,
+        n: int = 128,
+        fov_z: float = 80e-3,
+        n_z: int = 16,
+        flip_angle_deg: float = 9.0,
         ti: float = 900e-3,
-        tr: float = 2.5,
+        tr: float = 3.0,
+        ry: int = 1,
+        n_dummy: int = 1,
     ) -> pp.Sequence:
         """3D radial gradient echo on a stack of stars, one partition per preparation.
 
         Parameters
         ----------
+        system : pypulseqpp.Opts, default=None
+            System limits, held under 80 mT/m and 200 T/m/s. ``None`` is
+            ``pypulseqpp.Opts()``.
         preparation : {'inversion', 't2'}, default='inversion'
             An adiabatic inversion, or a hard-pulse T2 preparation.
         t2_prep_te : float, default=0.05
             Echo time of the T2 preparation (s).
         fov : float, default=0.22
-            In-plane field of view (m).
-        matrix : int, default=128
+            Isotropic in-plane field of view (m).
+        n : int, default=128
             In-plane matrix size.
-        partitions : int, default=16
+        fov_z : float, default=0.08
+            Field of view along the partitions (m); the slab excited.
+        n_z : int, default=16
             Number of partitions.
-        partition_thickness : float, default=0.005
-            Thickness of one partition (m).
-        spokes_per_train : int, default=64
-            Golden-angle spokes played after each preparation.
-        flip_angle_deg : float, default=8.0
-            Readout flip angle (degrees).
+        flip_angle_deg : float, default=9.0
+            Readout excitation flip angle (degrees).
         ti : float, default=0.9
-            Time from the preparation's centre to the first excitation (s).
-        tr : float, default=2.5
+            Time from the preparation's centre to the first excitation's centre
+            (s).
+        tr : float, default=3.0
             Time between two preparations (s).
+        ry : int, default=1
+            Angular undersampling: one spoke in every ``ry`` of the Nyquist set.
+        n_dummy : int, default=1
+            Whole shots played without acquiring before the first.
+
+        Returns
+        -------
+        pypulseqpp.Sequence
+            The designed sequence.
 
         Raises
         ------
         ValueError
-            If ``preparation`` is unknown, or the train does not fit between
-            ``ti`` and the next preparation.
+            If ``preparation`` is unknown, ``ti`` is shorter than the
+            preparation takes, or the TR shorter than one shot.
         """
-        slab = partitions * partition_thickness
+        if system is None:
+            system = pp.Opts()
+        system = pp.cap_system(system, max_grad=80.0, max_slew=200.0)
+        raster = system.block_duration_raster
+
+        voxel = min(fov / n, fov_z / n_z)
         if preparation == "inversion":
-            prep = sequences.InversionPreparation(system, voxel_size_m=partition_thickness)
+            prep = sequences.InversionPreparation(system, voxel_size_m=voxel)
         elif preparation == "t2":
-            prep = HardT2Preparation(system, t2_prep_te, voxel_size_m=partition_thickness)
+            prep = HardT2Preparation(system, t2_prep_te, voxel_size_m=voxel)
         else:
             raise ValueError(
                 f"preparation must be 'inversion' or 't2', got {preparation!r}"
             )
-        excitation = sequences.SpatialSelectiveExcitation(
-            system, flip_angle_deg, slab, duration_s=1e-3, is_slab=True
-        )
-        readout = sequences.RadialStackReadout(
+        exc = sequences.SpatialSelectiveExcitation(
             system,
-            excitation.rf,
-            excitation.gz,
+            flip_angle_deg,
+            fov_z,
+            duration_s=3e-3,
+            time_bw_product=4.0,
+            is_slab=True,
+        )
+        ro = sequences.RadialStackReadout(
+            system,
+            exc.rf,
+            exc.gz,
             fov=fov,
-            matrix=matrix,
-            fov_z=slab,
-            matrix_z=partitions,
-            readout_bandwidth_hz=100e3,
+            matrix=n,
+            fov_z=fov_z,
+            matrix_z=n_z,
+            oversampling=2.0,
             spoiling_cycles=4.0,
         )
-        pulse, read, spoil = readout.blocks
 
-        steps = (np.arange(partitions) - partitions // 2) / (partitions / 2)
-        gz_encode = [pp.scale_grad(readout.gz_enc, step) for step in steps]
-        in_plane = [event for event in read if event is not readout.gz_enc]
+        n_nyquist = math.ceil(np.pi / 2 * n)
+        angles = np.pi * np.arange(0, n_nyquist, ry) / n_nyquist
+        spokes = pp.make_loop_order(len(angles), "golden").tolist()
+        rotations = [
+            [
+                pp.make_rotation(float((angle + z * GOLDEN_SHIFT * np.pi) % np.pi))
+                for angle in angles
+            ]
+            for z in range(n_z)
+        ]
+        encoding = [
+            pp.scale_grad(ro.gz_enc, (z - n_z // 2) / (n_z / 2)) for z in range(n_z)
+        ]
 
-        raster = system.block_duration_raster
-        ti_wait = pp.round_to_raster(
-            ti - (prep.duration - prep.center) - excitation.center, raster
-        )
-        if ti_wait < raster:
-            raise ValueError(f"TI of {1e3 * ti:.1f} ms is shorter than the preparation")
-        played = prep.duration + ti_wait + spokes_per_train * readout.duration
-        recovery = pp.round_to_raster(tr - played, raster)
-        if recovery < raster:
+        ti_floor = prep.duration - prep.center + ro.rf.delay + ro.rf.center
+        if ti < ti_floor + raster - 1e-9:
             raise ValueError(
-                f"TR of {1e3 * tr:.0f} ms is shorter than the "
-                f"{1e3 * (played + raster):.0f} ms one preparation takes"
+                f"the requested TI of {ti * 1e3:.3f} ms is shorter than the "
+                f"{(ti_floor + raster) * 1e3:.3f} ms the preparation takes"
             )
-        wait_ti, wait_recovery = pp.make_delay(ti_wait), pp.make_delay(recovery)
+        wait_ti = pp.make_delay(pp.round_to_raster(ti - ti_floor, raster))
+        body = prep.duration + wait_ti.delay + len(spokes) * ro.duration
+        if tr - body < raster - 1e-9:
+            raise ValueError(
+                f"the requested TR of {tr * 1e3:.3f} ms is shorter than the "
+                f"{(body + raster) * 1e3:.3f} ms one shot takes"
+            )
+        wait_recovery = pp.make_delay(pp.round_to_raster(tr - body, raster))
 
-        angles = (np.arange(partitions * spokes_per_train) * GOLDEN_ANGLE) % np.pi
-        rotations = [pp.make_rotation(angle) for angle in angles]
-        phases = pp.make_rf_spoiling_schedule(
-            partitions * spokes_per_train, increment=np.deg2rad(117.0)
-        )
+        played = [None] * n_dummy + list(range(n_z))
+        schedule = pp.make_rf_spoiling_schedule(
+            len(played) * len(spokes), increment=np.deg2rad(117.0)
+        ).reshape(len(played), len(spokes))
 
-        seq = pp.Sequence(system)
-        labels = sequences.Labels()
-        n = 0
-        for partition in range(partitions):
-            for block in prep.blocks:
-                seq.add_block(*block)
+        seq, labels = pp.Sequence(system), sequences.Labels()
+        for partition, phases in zip(played, schedule, strict=True):
+            acquire = partition is not None
+            z = partition if acquire else n_z // 2
+            encoded = {id(ro.gz_enc): encoding[z]}
+            if acquire:
+                flags = {"ONCE": 0, "PAR": z, "IMA": False} if n_dummy else {"PAR": z}
+            else:
+                flags = {"ONCE": 1}
+            for i, block in enumerate(prep.blocks):
+                seq.add_block(*block, *(labels(**flags) if i == 0 else ()))
             seq.add_block(wait_ti)
-            for spoke in range(spokes_per_train):
-                readout.rf.phase_offset = readout.adc.phase_offset = phases[n]
-                seq.add_block(*pulse, *labels(LIN=spoke, PAR=partition))
-                seq.add_block(*in_plane, gz_encode[partition], rotations[n])
-                seq.add_block(*spoil)
-                n += 1
+            for spoke, phase in zip(spokes, phases, strict=True):
+                exc.rf.phase_offset = phase
+                ro.adc.phase_offset = phase
+                seq.add_block(exc.rf, exc.gz)
+                for block in ro.blocks[1:]:
+                    events = [
+                        encoded.get(id(event), event)
+                        for event in block
+                        if acquire or event is not ro.adc
+                    ]
+                    if acquire and any(event is ro.adc for event in block):
+                        events += labels(LIN=spoke)
+                    if any(getattr(e, "channel", None) in ("x", "y") for e in events):
+                        events.append(rotations[z][spoke])
+                    seq.add_block(*events)
             seq.add_block(wait_recovery)
 
-        seq.set_definition("Name", f"radial_{preparation}")
-        seq.set_definition("FOV", [fov, fov, slab])
-        seq.set_definition("Matrix", [matrix, matrix, partitions])
-        seq.set_definition("TR", tr)
+        definitions = {
+            "FOV": [fov, fov, fov_z],
+            "Matrix": [n, n, n_z],
+            "Name": f"radial_{preparation}",
+            "TE": ro.echo_time,
+            "TR": body + wait_recovery.delay,
+            "NumSpokes": len(angles),
+        }
+        for key, value in definitions.items():
+            seq.set_definition(key, value)
         return seq
 
 
@@ -361,27 +436,20 @@ T2 preparation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 302-303
+.. GENERATED FROM PYTHON SOURCE LINES 376-377
 
 The same function now plays either scan:
 
-.. GENERATED FROM PYTHON SOURCE LINES 303-320
+.. GENERATED FROM PYTHON SOURCE LINES 377-387
 
 .. code-block:: Python
 
-    system = pp.Opts(
-        max_grad=32.0,
-        grad_unit="mT/m",
-        max_slew=130.0,
-        slew_unit="T/m/s",
-        rf_dead_time=100e-6,
-        rf_ringdown_time=20e-6,
-        adc_dead_time=10e-6,
-    )
-    mprage = prepared_radial(system)
-    t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3)
+    mprage = prepared_radial(system, ry=3)
+    t2_prepared = prepared_radial(system, preparation="t2", ti=20e-3, ry=3)
     for name, seq in [("inversion", mprage), ("T2 preparation", t2_prepared)]:
         ok, errors = seq.check_timing()
+        if not ok:
+            raise AssertionError(errors)
         print(f"{name:15} timing ok: {ok}, scan time {seq.duration()[0]:.1f} s")
 
     t2_prepared.paper_plot(time_range=(0, 0.12))
@@ -399,19 +467,20 @@ The same function now plays either scan:
 
  .. code-block:: none
 
-    inversion       timing ok: True, scan time 40.0 s
-    T2 preparation  timing ok: True, scan time 40.0 s
+    inversion       timing ok: True, scan time 51.0 s
+    T2 preparation  timing ok: True, scan time 51.0 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 321-324
+.. GENERATED FROM PYTHON SOURCE LINES 388-392
 
-After the preparation, each tissue starts the train with what survived the
-echo time, :math:`e^{-\mathrm{TE}/T_2}`, and the contrast is the reverse of
-the MPRAGE's: CSF, with its long T2, is the brightest.
+In the ideal preparation model, longitudinal magnetisation is attenuated by
+:math:`e^{-\mathrm{TE}/T_2}`. This gives the longest-T2 tissue (CSF here)
+the largest initial longitudinal magnetisation for equal M0; the actual
+image contrast also depends on recovery and the readout train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 324-332
+.. GENERATED FROM PYTHON SOURCE LINES 392-400
 
 
 
@@ -428,7 +497,7 @@ the MPRAGE's: CSF, with its long T2, is the brightest.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 333-343
+.. GENERATED FROM PYTHON SOURCE LINES 401-411
 
 Sensitivity to B1 and off-resonance
 ------------------------------------
@@ -441,7 +510,7 @@ The figure below simulates the RF of your module, and of the shipped
 :class:`~pypulseqpp.sequences.T2Preparation`, over a range of both errors
 with :func:`~pypulseqpp.sim_bloch`:
 
-.. GENERATED FROM PYTHON SOURCE LINES 343-403
+.. GENERATED FROM PYTHON SOURCE LINES 411-471
 
 .. code-block:: Python
 
@@ -460,7 +529,7 @@ with :func:`~pypulseqpp.sim_bloch`:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 404-436
+.. GENERATED FROM PYTHON SOURCE LINES 472-512
 
 On resonance your hard-pulse train is robust to :math:`B_1`: the second
 180° pulse undoes most of the error of the first. Off resonance, the
@@ -478,10 +547,18 @@ Further reading
 The :doc:`/sequences` catalogue is a set of sequence functions written as in
 lessons 8 and 9, and the Tours treat individual topics in more depth.
 
+The course continues in the sister packages. The
+`blochsim <https://pulserver.github.io/blochsim/latest/>`_ course simulates the
+signal of a sequence built here, the
+`bartorch <https://pulserver.github.io/bartorch/stable/>`_ course reconstructs the
+acquired data, and the
+`pulserver <https://pulserver.github.io/pulserver/stable/>`_ course turns a
+sequence function into a scanner protocol with its reconstruction.
+
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
@@ -498,7 +575,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.112 seconds)
+   **Total running time of the script:** (0 minutes 1.255 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_10_custom_sequence_module.py:

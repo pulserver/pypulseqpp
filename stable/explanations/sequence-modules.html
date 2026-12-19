@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=f125ec23" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=a95993cc"></script>
+    <script src="../_static/documentation_options.js?v=9d83ba73"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.69';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.107';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,11 +67,11 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/stable/explanations/sequence-modules.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Sampling and ordering" href="sampling-and-ordering.html" />
-    <link rel="prev" title="RF and gradient design" href="rf-and-gradient-design.html" />
+    <link rel="next" title="Sequence design for Pulserver on GE" href="ge-sequence-design.html" />
+    <link rel="prev" title="Pulseq representation" href="pulseq-file.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.69" />
+  <meta name="docsearch:version" content="v0.0.107" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -199,35 +199,8 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/pulseq-file.html">Pulseq file format internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/cpp-core.html">C++ core internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/rf-and-gradient-design.html">RF and gradient design internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sequence-modules.html">Sequence module and function internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sampling-and-ordering.html">Sampling and ordering internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sequence-analysis.html">Sequence-analysis computations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/safety-checks.html">Safety-check computations</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Sequence analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -236,7 +209,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -254,6 +227,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -263,9 +241,19 @@
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/mprage.html">MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/bssfp.html">Balanced SSFP</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/epi.html">Echo-planar imaging</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/zte.html">Zero echo time</a></li>
 </ul>
 </details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq representation</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -283,6 +271,21 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/plotting.html">Plotting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/cli.html">Command-line helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sequences.html">Sequence catalogue</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/pulseq-file.html">Pulseq file format internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/cpp-core.html">C++ core internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/rf-and-gradient-design.html">RF and gradient design internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-modules.html">Sequence module and function internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sampling-and-ordering.html">Sampling and ordering internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-analysis.html">Sequence-analysis computations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/safety-checks.html">Safety-check computations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -507,15 +510,12 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#module-timing-reference">Module timing reference</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-templates">Event templates</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-chains">Sequence chains</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-modules">Sequence modules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-timing">Module timing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-inversion-time">Worked example: inversion time</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-functions">Sequence functions</a></li>
 </ul>
             </nav>
         </div>
@@ -532,154 +532,180 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A sequence module designs one reusable part of a repetition and reports its blocks, its duration and a timing reference, <code class="docutils literal notranslate"><span class="pre">center</span></code>.</p></li>
-<li><p>A sequence function <code class="docutils literal notranslate"><span class="pre">sequence(system,</span> <span class="pre">**protocol)</span></code> is a complete acquisition; its protocol is read from its signature and docstring.</p></li>
-<li><p>Scripts, the command line and a protocol editor all drive the same function.</p></li>
+<li><p>Sequence modules define reusable block layouts for excitation, preparation and readout.</p></li>
+<li><p>Each module reports its duration and timing centre, which determine delays between modules for a prescribed echo or inversion time.</p></li>
+<li><p>A sequence function assembles the modules, defines the acquisition order and exposes the protocol parameters.</p></li>
 </ul>
 </div>
-<p>A gradient-echo, an MPRAGE and a stack-of-stars share their excitations,
-inversions and readouts. pypulseqpp designs each part once, as a module, and
-leaves the loop over views to a function you write. Neither is part of the
-file format: what they produce is an ordinary <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file. Which views are
-acquired, and in what order, is the subject of
-<a class="reference internal" href="sampling-and-ordering.html"><span class="doc">Sampling and ordering</span></a>.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Designs a reusable part of a repetition and publishes its events by name.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.sequences.SequenceModule.html#pypulseqpp.sequences.SequenceModule" title="pypulseqpp.sequences.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.RfModule.html#pypulseqpp.sequences.RfModule" title="pypulseqpp.sequences.RfModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfModule</span></code></a>. Tests: <em>an event played many times is published once</em>; <em>blocks are the published events in play order</em>; <em>publication reaches every init module in the chain</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Reports the module’s blocks, duration and <code class="docutils literal notranslate"><span class="pre">center</span></code>, so that the loop can place it in time.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">blocks</span></code>, <code class="docutils literal notranslate"><span class="pre">duration</span></code>, <code class="docutils literal notranslate"><span class="pre">center</span></code>. Tests: <em>duration and center describe the module</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>); <em>the echo time is measured between the outer pulse centres</em> (<code class="docutils literal notranslate"><span class="pre">test_design_preparation.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Lets the loop change a published event before it is added to a block.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">module.events</span></code>, <code class="docutils literal notranslate"><span class="pre">module.rf</span></code>. Test: <em>mutating a published event shows through the blocks</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Ships excitation, preparation and readout modules for the sequence catalogue.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.sequences.SpatialSelectiveExcitation.html#pypulseqpp.sequences.SpatialSelectiveExcitation" title="pypulseqpp.sequences.SpatialSelectiveExcitation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpatialSelectiveExcitation</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.InversionPreparation.html#pypulseqpp.sequences.InversionPreparation" title="pypulseqpp.sequences.InversionPreparation"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionPreparation</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.T2Preparation.html#pypulseqpp.sequences.T2Preparation" title="pypulseqpp.sequences.T2Preparation"><code class="xref py py-class docutils literal notranslate"><span class="pre">T2Preparation</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.RadialStackReadout.html#pypulseqpp.sequences.RadialStackReadout" title="pypulseqpp.sequences.RadialStackReadout"><code class="xref py py-class docutils literal notranslate"><span class="pre">RadialStackReadout</span></code></a>; the others are listed in <a class="reference internal" href="../api/modules.html"><span class="doc">Sequence modules</span></a>. Tests: <em>every shipped module documents exactly the parameters it takes</em>; <em>a module reports the arguments of its init module</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Refuses a module that adds no blocks, or that builds an upstream <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">SequenceModule.init_module</span></code>. Tests: <em>an incomplete module is refused</em>; <em>an upstream sequence is refused</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Answers the module’s analyses from its stored sequence.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">module.check_timing</span></code>, <code class="docutils literal notranslate"><span class="pre">module.calculate_kspace</span></code>, <code class="docutils literal notranslate"><span class="pre">module.waveforms_and_times</span></code>, <code class="docutils literal notranslate"><span class="pre">module.paper_plot</span></code>. Test: <em>analyses are answered by the inner sequence</em> (<code class="docutils literal notranslate"><span class="pre">test_design_module.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Reads a sequence function’s protocol from its signature and NumPy <code class="docutils literal notranslate"><span class="pre">Parameters</span></code> section.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters" title="pypulseqpp.sequences.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.ProtocolParameter.html#pypulseqpp.sequences.ProtocolParameter" title="pypulseqpp.sequences.ProtocolParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProtocolParameter</span></code></a>. Tests: <em>the system is not a protocol parameter</em>; <em>a parameter carries its type, default, unit and description</em>; <em>the choices of a parameter are the values its type lists in order</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence_function.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Requires every shipped function to take the system first, state its limits and lower, never raise, the system’s.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.cap_system.html#pypulseqpp.cap_system" title="pypulseqpp.cap_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">cap_system()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">MAX_GRAD</span></code>, <code class="docutils literal notranslate"><span class="pre">MAX_SLEW</span></code>. Tests: <em>a function takes the system first and the protocol as keywords</em>; <em>a function states the limits it holds the system to</em>; <em>a function lowers the system to its limits and never raises it</em> (<code class="docutils literal notranslate"><span class="pre">test_examples.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Writes only the label events a block changes, as a SET or an INC.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a>. Tests: <em>a block carries only the label events it changes</em>; <em>a restart writes every label again as a set</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence_function.py</span></code>); <em>the answer is the toolbox’s</em> (<code class="docutils literal notranslate"><span class="pre">test_evaluate_labels.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Writes a list of sequences, prescans first, as files linked by <code class="docutils literal notranslate"><span class="pre">NextSequence</span></code>.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.sequences.duration.html#pypulseqpp.sequences.duration" title="pypulseqpp.sequences.duration"><code class="xref py py-func docutils literal notranslate"><span class="pre">duration()</span></code></a>. Tests: <em>a chain is written with next sequence links</em>; <em>a chain whose names repeat writes one file per sequence</em>; <em>a link is recorded in the files and not on the sequences</em>; <em>duration sums the chain</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence_function.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Derives command-line options and help from the same signature.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.cli.run.html#pypulseqpp.cli.run" title="pypulseqpp.cli.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">pypulseqpp.cli.run()</span></code></a>. Tests: <em>cli flags come from a function signature</em>; <em>the cli writes a function chain</em>; <em>the cli reports every sequence a function returns</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence_function.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Designs a complete sequence for each family of the catalogue, with a reference page each.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../sequences.html"><span class="doc">Sequence catalogue</span></a>. Tests: <em>the catalogue classifies every shipped sequence exactly once</em>; <em>every sequence has a gallery page that designs it</em> (<code class="docutils literal notranslate"><span class="pre">test_docs_sequences.py</span></code>); <em>every sequence a zoo entry builds passes its timing check</em> (<code class="docutils literal notranslate"><span class="pre">test_examples.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Refuses a prescription the design cannot meet, and records what it designed.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: the definitions a function sets, such as <code class="docutils literal notranslate"><span class="pre">TE</span></code>. Tests: <em>a shorter echo than the readout admits is refused</em>; <em>a function designs the definitions it wrote again from them</em> (<code class="docutils literal notranslate"><span class="pre">test_examples.py</span></code>).</p>
-</details>
-</li>
-</ul>
+<p>A pulse sequence may contain hundreds or thousands of repetitions. Many of
+its events remain unchanged between repetitions: a pulse may be repeated
+with a different RF phase, or a readout gradient with a different
+orientation. Sequence modules separate the design of these waveforms and
+their timing from the acquisition loop that determines their repeated use.</p>
+<section id="sequence-modules">
+<h2>Sequence modules<a class="headerlink" href="#sequence-modules" title="Link to this heading">#</a></h2>
+<p>A <em>sequence module</em> defines an ordered group of Pulseq blocks. The modules
+are grouped according to the part of the acquisition they design:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module family</p></th>
+<th class="head"><p>Purpose</p></th>
+<th class="head"><p>Examples</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Excitation</p></td>
+<td><p>Rotate the magnetisation, optionally with spatial or spectral selectivity.</p></td>
+<td><p>Non-selective, slice-selective and multiband excitation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Preparation</p></td>
+<td><p>Prepare the magnetisation before acquisition.</p></td>
+<td><p>Inversion, T2 preparation, diffusion preparation</p></td>
+</tr>
+<tr class="row-even"><td><p>Readout</p></td>
+<td><p>Encode and sample k-space.</p></td>
+<td><p>Cartesian, radial and spiral readouts</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
+<p>The waveform and timing design is performed when the module is constructed,
+under the specified system limits and physical parameters. Three attributes
+describe the resulting layout:</p>
 <ul class="simple">
-<li><p><strong>Builds its protocol editor from the same record.</strong> It calls
-<a class="reference internal" href="../generated/pypulseqpp.sequences.parameters.html#pypulseqpp.sequences.parameters" title="pypulseqpp.sequences.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a> on the function and shows each
-parameter with its unit, choices and description.</p></li>
-<li><p><strong>Calls the function on the scanner with the scanner’s limits.</strong> The
-function is designed under the <code class="docutils literal notranslate"><span class="pre">Opts</span></code> the scanner sends; segmentation and
-execution are Pulserver’s.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blocks</span></code>: an ordered list of block tuples containing the events to add to
+a sequence;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the total duration of the module in seconds;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code>: its timing reference in seconds from the start of the module,
+typically the centre of an RF pulse or an echo.</p></li>
 </ul>
+<p>The events are also accessible by name as mutable templates. For example,
+changing the amplitude of a phase-encoding gradient before adding a module’s
+blocks affects subsequent blocks, not those already added to the sequence.
+This permits a single module to be reused in an acquisition loop without
+redesigning its waveforms for every view. The order of views, the timing
+between modules and any per-view changes are determined by the sequence
+function. The module’s own sequence analyses describe its original layout.</p>
 </section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
-<figure class="align-default" id="id1">
-<img alt="../_images/modules_in_one_train.png" src="../_images/modules_in_one_train.png" />
-<figcaption>
-<p><span class="caption-text">One inversion and the start of its radial train, built from lesson 9’s
-modules. The loop adds <code class="docutils literal notranslate"><span class="pre">inversion.blocks</span></code>, a delay, and <code class="docutils literal notranslate"><span class="pre">readout.blocks</span></code> once
-per spoke, the readout’s blocks opening with the excitation; each module’s RF
-is drawn to its own peak.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<section id="module-timing-reference">
-<h3>Module timing reference<a class="headerlink" href="#module-timing-reference" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">center</span></code> is the module’s timing reference in seconds from its start, usually
-an RF pulse centre or an echo. For an inversion module followed by an
-excitation module, the delay that gives an inversion time <span class="math notranslate nohighlight">\(T_I\)</span> is</p>
+<section id="module-timing">
+<h2>Module timing<a class="headerlink" href="#module-timing" title="Link to this heading">#</a></h2>
+<p>Echo and inversion times are defined relative to RF pulse centres and echo
+centres, rather than to block boundaries. Timing between modules can
+therefore be calculated directly from their durations and timing centres.</p>
+<p>Consider an inversion-prepared acquisition. Let <span class="math notranslate nohighlight">\(t_{\mathrm{inv}}\)</span> be the
+duration of the inversion module, <span class="math notranslate nohighlight">\(t_{\mathrm{centre,inv}}\)</span> and
+<span class="math notranslate nohighlight">\(t_{\mathrm{centre,exc}}\)</span> the centres of the inversion and excitation modules,
+respectively, and <span class="math notranslate nohighlight">\(T_I\)</span> the prescribed inversion time, all in seconds. The
+intervening delay (s) is</p>
 <div class="math notranslate nohighlight">
 \[t_{\mathrm{delay}} = T_I
 - (t_{\mathrm{inv}} - t_{\mathrm{centre,inv}})
-- t_{\mathrm{centre,exc}},\]</div>
-<p>so the timing composes through pulse centres and does not depend on where the
-blocks begin or end.</p>
+- t_{\mathrm{centre,exc}} .\]</div>
+<p>These quantities are available after module construction. If an RF pulse
+must be lengthened to respect the specified peak B1 limit, the module may
+report a different duration and centre; the delay is then recalculated
+without changing the waveform design algorithm. The delay must be positive
+or zero and lie on the block duration raster.</p>
+<section id="worked-example-inversion-time">
+<h3>Worked example: inversion time<a class="headerlink" href="#worked-example-inversion-time" title="Link to this heading">#</a></h3>
+<p>On a system with a gradient amplitude limit of 32 mT/m, a slew-rate limit of
+130 T/m/s, an RF dead time of 100 µs and a block duration raster of 20 µs,
+consider a 10 ms inversion pulse with its crusher gradient designed for
+5 mm voxels and a 1 ms excitation of an 80 mm slab (8° flip angle):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Module</p></th>
+<th class="head"><p>Duration (ms)</p></th>
+<th class="head"><p>Centre (ms)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Inversion</p></td>
+<td><p>10.98</p></td>
+<td><p>5.101</p></td>
+</tr>
+<tr class="row-odd"><td><p>Excitation</p></td>
+<td><p>1.28</p></td>
+<td><p>0.600</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For a prescribed inversion time of 900 ms, the required delay is</p>
+<div class="math notranslate nohighlight">
+\[t_{\mathrm{delay}} = 900 - (10.98 - 5.101) - 0.600
+= 893.521\ \mathrm{ms}.\]</div>
+<p>Rounding to the 20 µs block raster gives a delay of 893.52 ms and an achieved
+inversion time of 899.999 ms.</p>
+<figure class="align-default" id="id1">
+<img alt="../_images/inversion_time_from_module_centres.png" src="../_images/inversion_time_from_module_centres.png" />
+<figcaption>
+<p><span class="caption-text">Inversion time as the sum of the time remaining in the inversion module,
+the intervening delay and the time to the centre of the excitation module.
+The three parts are shown on separate time axes.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 </section>
-<section id="event-templates">
-<h3>Event templates<a class="headerlink" href="#event-templates" title="Link to this heading">#</a></h3>
-<p>A published event is a template: the loop sets an RF phase offset or scales
-a phase-encode gradient on it, and adds the blocks. Blocks already added to a
-sequence are not changed. A readout built with <code class="docutils literal notranslate"><span class="pre">te=None</span></code> takes its shortest
-realizable echo time, and the module reports the bandwidths and times it
-achieved after rounding them to the rasters.</p>
 </section>
-<section id="sequence-chains">
-<h3>Sequence chains<a class="headerlink" href="#sequence-chains" title="Link to this heading">#</a></h3>
-<p>Each file of a chain keeps one period for
-<a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a> and the analyses built on it, while
-<code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> joins the files into one acquisition. The files are named as
-<a class="reference internal" href="../generated/pypulseqpp.sequences.write.html#pypulseqpp.sequences.write" title="pypulseqpp.sequences.write"><code class="xref py py-func docutils literal notranslate"><span class="pre">write()</span></code></a> describes.</p>
-<p>The rules, the naming of chain files and the parsing of the protocol are in
-<a class="reference internal" href="../developer-guide/internals/sequence-modules.html"><span class="doc">Sequence module and function internals</span></a>.</p>
-</section>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html"><span class="doc">8. Sequence functions</span></a>: the radial
-MPRAGE as a function, its protocol and its command line.</p></li>
-<li><p><a class="reference internal" href="../generated/gallery/01-course/09_sequence_modules.html"><span class="doc">9. Sequence modules</span></a>: the same function
-built from three modules.</p></li>
-<li><p><a class="reference internal" href="../generated/gallery/01-course/10_custom_sequence_module.html"><span class="doc">10. Custom sequence module</span></a>: a module of
-your own.</p></li>
-<li><p><a class="reference internal" href="../sequences.html"><span class="doc">Sequence catalogue</span></a>: the catalogue of shipped sequence functions.</p></li>
-<li><p><a class="reference internal" href="../api/modules.html"><span class="doc">Sequence modules</span></a>, <a class="reference internal" href="../api/sequence-functions.html"><span class="doc">Sequence functions</span></a> and <a class="reference internal" href="../api/cli.html"><span class="doc">Command-line helpers</span></a>:
-the objects.</p></li>
-</ul>
+<section id="sequence-functions">
+<h2>Sequence functions<a class="headerlink" href="#sequence-functions" title="Link to this heading">#</a></h2>
+<p>A <em>sequence function</em> implements a complete acquisition as a Python
+callable with the signature <code class="docutils literal notranslate"><span class="pre">sequence(system,</span> <span class="pre">**protocol)</span></code>. The system
+limits and timing rasters are specified by <code class="docutils literal notranslate"><span class="pre">system</span></code>; the other parameters
+describe the acquisition protocol (e.g., field of view, matrix size, flip
+angle or echo time).</p>
+<p>The function constructs the required modules and sampling arrays, adds the
+blocks in acquisition order, and records the relevant Pulseq labels and
+definitions for reconstruction. The following example illustrates how the
+inversion and readout modules of a radial sequence can be combined.</p>
+<figure class="align-default" id="id2">
+<img alt="../_images/modules_in_one_train.png" src="../_images/modules_in_one_train.png" />
+<figcaption>
+<p><span class="caption-text">An inversion module followed by a delay and three radial readouts, each
+beginning with an excitation. The readout orientation changes between
+spokes. The inversion time is shortened to 60 ms for illustration; each
+module’s RF waveform is normalised to its own peak amplitude.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The function’s signature and NumPy-style docstring specify the protocol.
+The parameter names, types, defaults, units and choices can be obtained
+using <code class="docutils literal notranslate"><span class="pre">protocol_parameters</span></code>, so scripts, the command line and scanner
+protocol editors can use the same definition. Pass the underlying sequence
+function (<code class="docutils literal notranslate"><span class="pre">main</span></code> for a shipped sequence module) to inspect its annotations.
+For example:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">sequences</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">protocol</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">protocol_parameters</span><span class="p">(</span><span class="n">sequences</span><span class="o">.</span><span class="n">gre2D_sequence</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">protocol</span><span class="p">[</span><span class="s2">"te"</span><span class="p">]</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="n">protocol</span><span class="p">[</span><span class="s2">"te"</span><span class="p">]</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">protocol</span><span class="p">[</span><span class="s2">"te"</span><span class="p">]</span><span class="o">.</span><span class="n">optional</span>
+<span class="go">(0.008, 's', True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">seq</span> <span class="o">=</span> <span class="n">sequences</span><span class="o">.</span><span class="n">gre2D_sequence</span><span class="p">(</span><span class="n">te</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tr</span><span class="o">=</span><span class="mf">20e-3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span><span class="p">(</span><span class="s2">"TE"</span><span class="p">),</span> <span class="n">seq</span><span class="o">.</span><span class="n">get_definition</span><span class="p">(</span><span class="s2">"TR"</span><span class="p">))</span>
+<span class="go">[0.00334] [0.02]</span>
+</pre></div>
+</div>
+<p>In this example, <code class="docutils literal notranslate"><span class="pre">te=None</span></code> selects the shortest achievable echo time for the
+specified protocol. The achieved TE and TR are stored in the sequence
+definitions (in seconds).</p>
+<p>A sequence function returns a <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>, or a list of sequences in
+acquisition order if the protocol includes prescans. When written using
+<code class="docutils literal notranslate"><span class="pre">pypulseqpp.io.write</span></code>, these sequences form a chain linked by the
+<code class="docutils literal notranslate"><span class="pre">NextSequence</span></code> definition. Sequence modules and functions are abstractions
+used during design: the resulting file contains only Pulseq events, blocks,
+labels and definitions.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <a class="reference internal" href="../api/modules.html"><span class="doc">sequence module API</span></a> and the
+<a class="reference internal" href="../api/sequence-functions.html"><span class="doc">sequence function API</span></a> describe the available interfaces.
+The module construction, event publication and sequence function contracts
+are specified in the <a class="reference internal" href="../technical-reference/sequence-modules.html"><span class="doc">technical reference</span></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The Course covers sequence functions, reusable modules and the construction
+of a custom module in
+<a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html"><span class="doc">lesson 8</span></a>,
+<a class="reference internal" href="../generated/gallery/01-course/09_sequence_modules.html"><span class="doc">lesson 9</span></a> and
+<a class="reference internal" href="../generated/gallery/01-course/10_custom_sequence_module.html"><span class="doc">lesson 10</span></a>.</p>
+</div>
 </section>
 </section>
 
@@ -695,20 +721,20 @@ the objects.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="rf-and-gradient-design.html"
+       href="pulseq-file.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">RF and gradient design</p>
+        <p class="prev-next-title">Pulseq representation</p>
       </div>
     </a>
     <a class="right-next"
-       href="sampling-and-ordering.html"
+       href="ge-sequence-design.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Sampling and ordering</p>
+        <p class="prev-next-title">Sequence design for Pulserver on GE</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -730,15 +756,12 @@ the objects.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#module-timing-reference">Module timing reference</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-templates">Event templates</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-chains">Sequence chains</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-modules">Sequence modules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-timing">Module timing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-inversion-time">Worked example: inversion time</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-functions">Sequence functions</a></li>
 </ul>
   </nav></div>
 

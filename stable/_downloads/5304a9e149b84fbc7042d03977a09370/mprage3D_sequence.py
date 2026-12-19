@@ -9,6 +9,17 @@ is measured to the first excitation centre; the corresponding central ADC
 sample occurs one TE later. The ordering assigns recovery times within each
 inversion cycle to ``(line, partition)`` views. MPRAGE is used for
 high-resolution 3D T1-weighted structural imaging.
+
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Read the timing of one inversion of a Cartesian MPRAGE.
+- Read the order in which k-space is sampled.
+- Accelerate the sampling.
 """
 
 # sphinx_gallery_start_ignore
@@ -17,8 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
-from pypulseqpp.plot import SAMPLING
+from figure_style import SAMPLING
 
 PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 
@@ -75,15 +85,30 @@ def order_figure(seq, n_y, n_z):
 # ----------------
 #
 # Each cycle comprises inversion, crusher, inversion delay, spoiled
-# gradient-echo train and recovery interval. ``ti=None`` and ``tr=None`` take the
-# shortest inversion time and recovery supported by the modules. Trains of four
+# gradient-echo train and recovery interval. ``ti=None`` and ``tr=None`` select the
+# minimum achievable inversion time and inversion-cycle duration. Trains of four
 # views provide a compact timing diagram. Clinical matrices typically
 # require inversion times of several hundred milliseconds and much
 # longer readout trains.
 
+import pypulseqpp as pp
 from pypulseqpp.sequences import mprage3D_sequence
 
-compact = mprage3D_sequence(n_x=128, n_y=4, n_z=4, ti=None, tr=None, n_dummy=0)
+system = pp.Opts(
+    max_grad=50.0,
+    grad_unit="mT/m",
+    max_slew=200.0,
+    slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=4e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=4e-6,
+    rf_dead_time=0.0,
+    rf_ringdown_time=0.0,
+    adc_dead_time=0.0,
+)
+
+compact = mprage3D_sequence(system, n_x=128, n_y=4, n_z=4, ti=None, tr=None, n_dummy=0)
 print(
     f"{compact.num_blocks} blocks, {compact.duration()[0]:.2f} s, "
     f"TI {compact.get_definition('TI')[0] * 1e3:.0f} ms, "
@@ -98,16 +123,16 @@ compact.paper_plot()
 # --------------
 #
 # At a protocol matrix, every inversion cycle acquires a train of
-# ``ceil(n_y / ry)`` views. The radial ordering deals the trains as angular
-# wedges of the ky-kz plane, each read centre-out: the index within the train
-# grows with the distance from the centre, and one train starts at the centre
-# of k-space. ``TI`` is measured from the inversion-pulse centre to that view's
+# ``ceil(n_y / ry)`` views. Radial ordering assigns views to angular sectors of the ky-kz plane.
+# Each train traverses progressively larger k-space radii, and one train
+# begins at the origin. ``TI`` is measured from the inversion-pulse centre to that view's
 # excitation-pulse centre; the central ADC sample occurs one echo time later,
-# at ``TI + TE``. Peripheral views are acquired later in the recovery. The
-# sampled views are filled to a whole number of trains with the unsampled
-# views nearest the centre, so every train has the same length.
+# at ``TI + TE``. Peripheral views are acquired later in the recovery. Additional unsampled views nearest the origin complete the last train,
+# so all inversion cycles contain the same number of readouts.
 
-protocol = mprage3D_sequence(n_x=192, n_y=128, n_z=24, ti=0.9, tr=2.3, n_dummy=0)
+protocol = mprage3D_sequence(
+    system, n_x=192, n_y=128, n_z=24, ti=0.9, tr=2.3, n_dummy=0
+)
 print(
     f"{protocol.duration()[0]:.1f} s, "
     f"{int(_places(protocol, 'inversion').max()) + 1} "
@@ -131,7 +156,16 @@ order_figure(protocol, 128, 24)
 # the fully sampled calibration region adds views at every undersampling.
 
 accelerated = mprage3D_sequence(
-    n_x=192, n_y=128, n_z=24, ry=2, rz=2, caipi_shift=1, ti=0.9, tr=2.3, n_dummy=0
+    system,
+    n_x=192,
+    n_y=128,
+    n_z=24,
+    ry=2,
+    rz=2,
+    caipi_shift=1,
+    ti=0.9,
+    tr=2.3,
+    n_dummy=0,
 )
 
 # sphinx_gallery_start_ignore

@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~RadialReadout2D.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.RadialReadout2D
+   :add-heading: Examples using ``RadialReadout2D``

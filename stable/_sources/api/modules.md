@@ -1,11 +1,12 @@
 # Sequence modules
 
-Reusable block layouts with their timing and gradient waveforms solved, and
-the non-Cartesian base interleaves the readout modules play. Every module takes
-the system limits, a {class}`pypulseqpp.Opts`, as its first argument; flip
-angles are in degrees, times in s, lengths in m and frequencies in Hz. The
-published encoding events are templates the scan loop scales before adding the
-blocks, as {doc}`../explanations/sequence-modules` describes.
+Reusable excitation, preparation and readout modules, with precomputed event
+waveforms and timing, and gradient designs for non-Cartesian interleaves.
+Each module takes system limits ({class}`pypulseqpp.Opts`) as its first
+argument. Flip angles are in degrees (the RF factories in {doc}`rf` use rad),
+times in s, lengths in m and frequencies in Hz. The scan loop scales the
+encoding gradient templates exposed by these modules for each view before
+adding blocks to the sequence; see {doc}`../explanations/sequence-modules`.
 
 ```{eval-rst}
 .. currentmodule:: pypulseqpp.sequences
@@ -17,6 +18,7 @@ blocks, as {doc}`../explanations/sequence-modules` describes.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.sequences.SequenceModule` | Arguments forwarded to `init_module` | `blocks`, named events on `events`, `center` (s) | Base class of reusable block layouts. |
 | {obj}`~pypulseqpp.sequences.RfModule` | Arguments forwarded to `init_module` | As `SequenceModule`, plus `sim_rf` of its RF event | Base class of every excitation and preparation module. |
+| {obj}`~pypulseqpp.sequences.record_modules` | None | The modules constructed inside the `with` block | Record modules constructed during sequence design for {obj}`~pypulseqpp.module_costs`. |
 
 ## Excitation and refocusing
 
@@ -25,7 +27,7 @@ blocks, as {doc}`../explanations/sequence-modules` describes.
 | {obj}`~pypulseqpp.sequences.NonSelectiveExcitation` | Flip angle, duration, frequency and phase offsets | `rf` | Rectangular non-selective excitation. |
 | {obj}`~pypulseqpp.sequences.NonSelectiveRefocusing` | Flip angle, duration, crusher cycles and axis | `rf_ref`, crusher `gz_spoil` | Rectangular refocusing between two identical crushers. |
 | {obj}`~pypulseqpp.sequences.SpatialSelectiveExcitation` | Flip angle, thickness, duration, time-bandwidth product | `rf`, `gz`, `gz_reph`, `selection_amplitude` (Hz/m) | SLR slice or slab excitation. |
-| {obj}`~pypulseqpp.sequences.SpatialSelectiveRefocusing` | Thickness, flip angle, duration, crusher cycles | `rf_ref`, crusher–plateau–crusher `gz`, `selection_amplitude` (Hz/m) | SLR refocusing with crushers joined to the plateau. |
+| {obj}`~pypulseqpp.sequences.SpatialSelectiveRefocusing` | Thickness, flip angle, duration, crusher cycles | `rf_ref`, crusher–plateau–crusher `gz`, `selection_amplitude` (Hz/m) | SLR refocusing with an integrated slice-selection and crusher gradient. |
 | {obj}`~pypulseqpp.sequences.SpatialSelective2DExcitation` | Flip angle, excitation FOV and matrix, disc or target | `rf`, one spiral gradient per axis | Small-tip spiral excitation selective in two dimensions. |
 | {obj}`~pypulseqpp.sequences.FrequencySelectiveExcitation` | Flip angle, bandwidth, offset (ppm and Hz) | `rf`, `duration_s` | SLR excitation of a spectral band. |
 | {obj}`~pypulseqpp.sequences.SpspExcitation` | Flip angle, thickness, spectral bandwidth, subpulse count | `rf`, alternating `gz`, `gz_reph` | Spectral-spatial excitation. |
@@ -40,18 +42,22 @@ blocks, as {doc}`../explanations/sequence-modules` describes.
 | {obj}`~pypulseqpp.sequences.BlochSiegertPreparation` | Frequency offset, duration, peak B1 (Hz) | `rf_prep`, spoilers, `kbs` (rad/Hz²) | Off-resonance Fermi pulse for Bloch-Siegert B1 mapping. |
 | {obj}`~pypulseqpp.sequences.DiffusionPreparation` | b-value (s/mm²), gradient duration and separation | `rf_prep`, `rf_ref`, `rf_store`, `g_diff`, spoilers | Non-selective diffusion preparation. |
 | {obj}`~pypulseqpp.sequences.FatSaturation` | Offset (ppm), flip angle, bandwidth | `rf_prep`, spoilers | SLR fat saturation of the whole transmit volume. |
+| {obj}`~pypulseqpp.sequences.FatInversion` | Band centre (ppm), band (ppm), adiabaticity | `rf_prep`, spoilers | Spectrally selective adiabatic fat inversion (SPAIR) over the whole transmit volume. |
 | {obj}`~pypulseqpp.sequences.IhMtPreparation` | Flip angle, frequency offset, duration, pulse count | `rf_prep`, spoilers, `band_offsets_hz` | Dual-offset saturation for ihMT. |
 | {obj}`~pypulseqpp.sequences.MtPreparation` | Flip angle, frequency offset, duration, pulse count | `rf_prep`, spoilers | Off-resonance SLR saturation for MT. |
 | {obj}`~pypulseqpp.sequences.OffResonanceSaturation` | RF event, pulse count, spoiler cycles | `rf_prep`, spoilers | Repeated off-resonance saturation pulse. |
-| {obj}`~pypulseqpp.sequences.SpatialSaturation` | Normal, position and thickness (m) in the physical frame, flip angle, duration | `rf_prep`, `gx_sel`, `gy_sel`, `gz_sel`, spoilers | Slab-selective saturation along any normal; exempt from the prescription (`NOPOS`, `NOROT`); its pulse block lasts `RF_TAIL_S` past the pulse. |
+| {obj}`~pypulseqpp.sequences.SpatialSaturation` | Normal, position and thickness (m) in the physical frame, flip angle, duration | `rf_prep`, `gx_sel`, `gy_sel`, `gz_sel`, spoilers | Slab-selective saturation along any normal; exempt from the prescription (`NOPOS`, `NOROT`); the RF block includes `RF_TAIL_S` after the pulse. |
 | {obj}`~pypulseqpp.sequences.T1T2Preparation` | Preparation echo time, refocusing count | `rf_prep`, `rf_ref`, `rf_store`, spoilers | T2 preparation stored on −z. |
 | {obj}`~pypulseqpp.sequences.T2Preparation` | Preparation echo time, final tip, refocusing count | `rf_prep`, `rf_ref`, `rf_store`, spoilers | Adiabatic T2 preparation. |
 
+The default fat resonance offset, `pypulseqpp.sequences.FAT_SHIFT_PPM`, is
+−3.45 ppm relative to water.
+
 ## Cartesian readouts
 
-Each readout takes the excitation RF event with its selection gradient events,
-and a field of view and matrix per encoded axis, readout first; a fast
-spin-echo readout also takes the refocusing events.
+Readout modules take the excitation RF and selection gradient events and
+FOV and matrix sizes in encoding-axis order (readout first). Fast spin-echo
+modules also take refocusing events.
 
 | Object | Input | Publishes | Purpose |
 | --- | --- | --- | --- |
@@ -68,19 +74,19 @@ spin-echo readout also takes the refocusing events.
 
 ## Non-Cartesian readouts
 
-{class}`NonCartesianReadout` takes a solved two-channel interleaf from
-{ref}`non-cartesian-interleaves`; the spiral and rosette readouts design theirs
-from the prescription.
+{class}`NonCartesianReadout` accepts a precomputed two-channel interleaf
+from {ref}`non-cartesian-interleaves`. The spiral and rosette readout modules
+design their interleaves from the prescription.
 
 | Object | Input | Publishes | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.sequences.NonCartesianReadout` | Excitation, a `NonCartesianGradient`, TE, TR | `adc`, `gx`, `gy`, prewinders, rewinders, `gz_spoil` | Readout of a solved interleaf with its TR budget. |
+| {obj}`~pypulseqpp.sequences.NonCartesianReadout` | Excitation, a `NonCartesianGradient`, TE, TR | `adc`, `gx`, `gy`, prewinders, rewinders, `gz_spoil` | Readout of a precomputed interleaf within the specified TR. |
 | {obj}`~pypulseqpp.sequences.RadialReadout2D` | Excitation, FOV, matrix, TE, TR, bandwidth | `adc`, `gx`, `gy`, `gz_spoil` | Full radial spoke through the centre of a plane. |
 | {obj}`~pypulseqpp.sequences.RadialStackReadout` | As `RadialReadout2D`, plus `fov_z`, `matrix_z` | `adc`, `gx`, `gy`, `gz_enc` (partition encode and rewinder, one waveform) | Radial spokes with Cartesian partitions (stack of stars). |
 | {obj}`~pypulseqpp.sequences.RadialProjectionReadout` | Excitation, FOV, matrix, TE, TR, bandwidth | `adc`, `gx`, `gy`, `gz_spoil` | Radial spokes of a 3D projection acquisition. |
-| {obj}`~pypulseqpp.sequences.SpiralReadout2D` | Excitation, FOV, matrix, design interleaves, density | `adc`, `gx`, `gy`, prewinders, rewinders, `trajectory` | One spiral arm in a plane. |
-| {obj}`~pypulseqpp.sequences.SpiralStackReadout` | As `SpiralReadout2D`, plus `fov_z`, `matrix_z` | As `SpiralReadout2D`, plus `gz_enc` (partition encode and rewinder, one waveform) | Spiral arms with Cartesian partitions along z. |
-| {obj}`~pypulseqpp.sequences.SpiralProjectionReadout` | As `SpiralReadout2D` | As `SpiralReadout2D` | Spiral arms rotated over a sphere. |
+| {obj}`~pypulseqpp.sequences.SpiralReadout2D` | Excitation, FOV, matrix, design interleaves, density | `adc`, `gx`, `gy`, prewinders, rewinders, `trajectory` | One planar spiral interleaf. |
+| {obj}`~pypulseqpp.sequences.SpiralStackReadout` | As `SpiralReadout2D`, plus `fov_z`, `matrix_z` | As `SpiralReadout2D`, plus `gz_enc` (partition encode and rewinder, one waveform) | Spiral interleaves with Cartesian partitions along z. |
+| {obj}`~pypulseqpp.sequences.SpiralProjectionReadout` | As `SpiralReadout2D` | As `SpiralReadout2D` | Spiral interleaves oriented in three dimensions. |
 | {obj}`~pypulseqpp.sequences.SpiralNavigator` | FOV, matrix, slab thickness, flip angle, navigator TR | `excitation`, `readout`, per-plane `rotations` | Three orthogonal thick-slab spiral navigators. |
 | {obj}`~pypulseqpp.sequences.RosetteReadout2D` | Excitation, FOV, matrix, petals, frequency ratio | `adc`, `gx`, `gy`, `trajectory` | One multi-petal rosette interleaf in a plane. |
 | {obj}`~pypulseqpp.sequences.RosetteStackReadout` | As `RosetteReadout2D`, plus `fov_z`, `matrix_z` | As `RosetteReadout2D`, plus `gz_enc` (partition encode and rewinder, one waveform) | Rosette petals with Cartesian partitions along z. |
@@ -91,14 +97,15 @@ from the prescription.
 
 ## Non-Cartesian interleaves
 
-Each object holds one base interleaf: its readout `gradients`, its `adc`, and
-the `prewinders` and `rewinders` to and from k = 0 at zero gradient amplitude.
-`trajectory` is in 1/m. The scan loop rotates the interleaf per shot;
-`rotated` returns a copy rotated in its plane.
+Each object represents a base interleaf, comprising the readout `gradients`,
+`adc` event, and `prewinders` and `rewinders` that connect the readout to and
+from k = 0 at zero gradient amplitude. The `trajectory` is expressed in 1/m
+in the gradient channel frame. The scan loop rotates the interleaf for each
+shot; `rotated` returns a copy with an in-plane rotation.
 
 | Object | Input | Publishes | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.sequences.NonCartesianGradient` | Designed gradient events, ADC event, k-space path | The interleaf, as given | Base interleaf from events designed elsewhere. |
-| {obj}`~pypulseqpp.sequences.Arbitrary` | k-space path `(n, 2)` or `(n, 3)` (1/m), matrix | Solved interleaf, with prewinders and rewinders as needed | Base interleaf from a caller-supplied path. |
-| {obj}`~pypulseqpp.sequences.Spiral` | FOV, matrix, design interleaves, direction, density | Solved spiral interleaf | Constant-, variable- or dual-density spiral. |
-| {obj}`~pypulseqpp.sequences.Rosette` | FOV, matrix, petals, frequency ratio, echo spacing | Solved interleaf from and to k = 0 | Multi-petal rosette. |
+| {obj}`~pypulseqpp.sequences.NonCartesianGradient` | Designed gradient events, ADC event, k-space trajectory | Base interleaf with the supplied events | Base interleaf from precomputed events. |
+| {obj}`~pypulseqpp.sequences.Arbitrary` | k-space trajectory `(n, 2)` or `(n, 3)` (1/m), matrix | Interleaf with designed gradient events, including prewinders and rewinders as required | Design gradient events for a supplied trajectory. |
+| {obj}`~pypulseqpp.sequences.Spiral` | FOV, matrix, design interleaves, direction, density | Spiral interleaf with designed gradient events | Constant-, variable- or dual-density spiral. |
+| {obj}`~pypulseqpp.sequences.Rosette` | FOV, matrix, petals, frequency ratio, echo spacing | Interleaf beginning and ending at k = 0 | Multi-petal rosette. |

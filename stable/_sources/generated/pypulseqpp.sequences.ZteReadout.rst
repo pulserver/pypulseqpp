@@ -17,10 +17,13 @@
    ~ZteReadout.init_module
    ~ZteReadout.publish
    ~ZteReadout.register
+   ~ZteReadout.shell
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:

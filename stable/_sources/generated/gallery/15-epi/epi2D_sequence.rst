@@ -29,7 +29,20 @@ Off-resonance phase accumulates during the train and produces geometric
 distortion along the phase-encode axis. EPI supports rapid structural imaging
 and functional MRI.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-87
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a single-shot 2D EPI with the shipped function.
+- Read one repetition on the sequence diagram.
+- Segment it and accelerate it in-plane.
+- Read the echo traversal and which lines are acquired.
+- Build a functional MRI time series.
+
+.. GENERATED FROM PYTHON SOURCE LINES 26-99
 
 
 
@@ -38,7 +51,7 @@ and functional MRI.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-97
+.. GENERATED FROM PYTHON SOURCE LINES 100-109
 
 Single-shot acquisition
 -----------------------
@@ -47,17 +60,33 @@ Every phase-encode line is acquired after one excitation. Echo-train length
 equals the number of acquired lines and determines the accumulated
 off-resonance phase across k-space.
 
-``epi2D_sequence`` returns the prescans in play order and then the scan, so
-each design below is the last element of the returned list.
+``epi2D_sequence`` returns a list of prescans in execution order followed by
+the main sequence. These examples select the last element.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-115
+.. GENERATED FROM PYTHON SOURCE LINES 109-143
 
 .. code-block:: Python
 
 
+    import pypulseqpp as pp
     from pypulseqpp.sequences import epi2D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     diagram = epi2D_sequence(
+        system,
         n_x=64,
         n_y=48,
         n_slices=1,
@@ -66,7 +95,7 @@ each design below is the last element of the returned list.
         fat_saturation=True,
         tr=None,
     )[-1]
-    single = epi2D_sequence(n_x=96, n_y=96, n_slices=1, n_shots=1, n_dummy=0)[-1]
+    single = epi2D_sequence(system, n_x=96, n_y=96, n_slices=1, n_shots=1, n_dummy=0)[-1]
     print(
         f"{diagram.num_blocks} blocks, {diagram.duration()[0] * 1e3:.1f} ms, "
         f"TE {diagram.get_definition('TE')[0] * 1e3:.2f} ms"
@@ -80,17 +109,17 @@ each design below is the last element of the returned list.
 
  .. code-block:: none
 
-    59 blocks, 37.5 ms, TE 14.88 ms
+    59 blocks, 41.5 ms, TE 12.94 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-118
+.. GENERATED FROM PYTHON SOURCE LINES 144-146
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-121
+.. GENERATED FROM PYTHON SOURCE LINES 146-149
 
 .. code-block:: Python
 
@@ -109,7 +138,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-135
+.. GENERATED FROM PYTHON SOURCE LINES 150-163
 
 Segmentation and in-plane acceleration
 --------------------------------------
@@ -125,13 +154,15 @@ and displaces the image along the phase-encode axis by
 :math:`N_\mathrm{etl}` is the echo-train length. Both segmentation and
 acceleration reduce :math:`N_\mathrm{etl}` and therefore the displacement.
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-160
+.. GENERATED FROM PYTHON SOURCE LINES 163-190
 
 .. code-block:: Python
 
 
-    segmented = epi2D_sequence(n_x=96, n_y=96, n_slices=1, n_shots=3, n_dummy=0)[-1]
-    accelerated = epi2D_sequence(n_x=96, n_y=96, n_slices=1, ry=3, n_dummy=0, n_acs_y=0)[-1]
+    segmented = epi2D_sequence(system, n_x=96, n_y=96, n_slices=1, n_shots=3, n_dummy=0)[-1]
+    accelerated = epi2D_sequence(
+        system, n_x=96, n_y=96, n_slices=1, ry=3, n_dummy=0, n_acs_y=0
+    )[-1]
 
     designs = {"1 shot": single, "3 shots": segmented, "ry = 3": accelerated}
 
@@ -145,14 +176,14 @@ acceleration reduce :math:`N_\mathrm{etl}` and therefore the displacement.
  .. code-block:: none
 
                 echoes  trains  per train   TE (ms)  scan (ms)  px per Hz
-    1 shot          96       1       96.0     29.68       57.3      0.050
-    3 shots         96       3       32.0     13.06       73.4      0.017
-    ry = 3          32       1       32.0     13.04       24.1      0.017
+    1 shot          96       1       96.0     26.65       51.4      0.045
+    3 shots         96       3       32.0     11.97       66.9      0.015
+    ry = 3          32       1       32.0     11.97       22.0      0.015
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-168
+.. GENERATED FROM PYTHON SOURCE LINES 191-198
 
 Echo traversal
 --------------
@@ -162,7 +193,7 @@ echoes. A single shot traverses the axis one line at a time. A segmented
 acquisition traverses it in steps of ``n_shots``, each shot starting one line
 further on. An accelerated acquisition traverses it once in steps of ``ry``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-173
+.. GENERATED FROM PYTHON SOURCE LINES 198-203
 
 
 
@@ -176,7 +207,7 @@ further on. An accelerated acquisition traverses it once in steps of ``ry``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-180
+.. GENERATED FROM PYTHON SOURCE LINES 204-210
 
 Which lines are acquired
 ------------------------
@@ -185,7 +216,7 @@ Segmentation and acceleration produce the same train length from different
 sets of lines: the shots of the segmented acquisition interleave to acquire
 every line, the accelerated acquisition one line in three.
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-185
+.. GENERATED FROM PYTHON SOURCE LINES 210-215
 
 
 
@@ -199,7 +230,7 @@ every line, the accelerated acquisition one line in three.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-193
+.. GENERATED FROM PYTHON SOURCE LINES 216-223
 
 Functional MRI time series
 ---------------------------
@@ -209,12 +240,13 @@ slices in four multiband groups. ``REP`` identifies the volume and ``SLC``
 identifies the group; acquisition times are the start times of the ADC
 blocks in the sequence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-225
+.. GENERATED FROM PYTHON SOURCE LINES 223-256
 
 .. code-block:: Python
 
 
     fmri = epi2D_sequence(
+        system,
         n_x=64,
         n_y=64,
         n_slices=8,
@@ -241,7 +273,7 @@ blocks in the sequence.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.764 seconds)
+   **Total running time of the script:** (0 minutes 1.291 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_15-epi_epi2D_sequence.py:

@@ -14,11 +14,14 @@
    :toctree:
    :nosignatures:
 
+   ~Spiral.adc_trajectory
    ~Spiral.rotated
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +35,6 @@
    ~Spiral.has_rewinder
 
 
+
+.. minigallery:: pypulseqpp.sequences.Spiral
+   :add-heading: Examples using ``Spiral``

@@ -22,30 +22,31 @@
 4. Labels and metadata
 ======================
 
-The scanner plays your sequence and hands the reconstruction a stream of
-readouts. To put each readout in its place, the reconstruction has to know
-which k-space line it is, which slice, which average, and what the field of
-view and the matrix are. None of that can be guessed from the samples: you
-write it into the sequence, as *labels* on the blocks and *definitions* in the
-file header.
+Reconstruction requires the acquisition indices (line, slice and
+calibration flag) and image geometry (FOV and matrix). Pulseq stores
+per-block encoding information as labels and sequence-level metadata
+as definitions.
 
-In this lesson your gradient echo acquires several slices, so the
-reconstruction has two things to tell apart, and you label every readout
-with its line and its slice.
+This lesson extends the gradient echo to interleaved multi-slice
+acquisition in packets, with undersampled phase encoding and
+calibration lines, as in :func:`~pypulseqpp.sequences.gre2D_sequence`.
 
 **Learning objectives**
 
-- Excite several slices by shifting the frequency of the pulse.
-- Label each readout with its line and slice, with :func:`~pypulseqpp.make_label`
-  and with the :class:`~pypulseqpp.sequences.Labels` helper.
-- Write the definitions a reconstruction reads: the field of view, the
-  matrix, TE and TR.
-- Read the labels back from the sequence, the way a reconstruction sees them.
+- Excite several slices by shifting the frequency of the pulse, and group
+  them into packets that fit the TR.
+- Undersample the phase encoding, with fully sampled calibration lines
+  acquired first.
+- Label each excitation with its slice, line and role, with
+  :func:`~pypulseqpp.make_label` and with the
+  :class:`~pypulseqpp.sequences.Labels` helper.
+- Write the definitions a reconstruction reads, and read the labels back the
+  way a reconstruction sees them.
 
 Previous: :doc:`03_spoiling`. Next: :doc:`05_radial_sampling`, where you
 replace the phase encoding with a rotating readout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-39
+.. GENERATED FROM PYTHON SOURCE LINES 30-40
 
 
 
@@ -54,71 +55,132 @@ replace the phase encoding with a rotating readout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-45
+.. GENERATED FROM PYTHON SOURCE LINES 41-46
 
 Events
 ------
 
-Your spoiled gradient echo from lesson 3, with a smaller matrix so the
-figures stay readable:
+The spoiled gradient echo of lesson 3, with a 32 by 32 matrix so the
+figures stay readable.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-90
+.. GENERATED FROM PYTHON SOURCE LINES 46-146
 
 .. code-block:: Python
 
     import numpy as np
 
     import pypulseqpp as pp
+    from pypulseqpp import sequences
 
     system = pp.Opts(
-        max_grad=32.0,
+        max_grad=50.0,
         grad_unit="mT/m",
-        max_slew=130.0,
+        max_slew=200.0,
         slew_unit="T/m/s",
-        rf_dead_time=100e-6,
-        rf_ringdown_time=20e-6,
-        adc_dead_time=10e-6,
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
     )
+    raster = system.block_duration_raster
 
     FOV = 220e-3
     MATRIX = 32
     THICKNESS = 5e-3
-    delta_k = 1 / FOV
+    FLIP_ANGLE_DEG = 12.0
+    TE = 8e-3
+    OVERSAMPLING = 2
+    READOUT_BANDWIDTH = 250e3
+    PULSE_DURATION = 3e-3
+    TIME_BW_PRODUCT = 4.0
+    SPOILING_CYCLES = 4.0
+    RF_SPOILING_INCREMENT_DEG = 117.0
 
-    rf, gz, gz_reph = pp.make_sinc_pulse(
-        flip_angle=np.deg2rad(12.0),
-        duration=2e-3,
-        slice_thickness=THICKNESS,
-        apodization=0.5,
-        time_bw_product=4.0,
-        delay=system.rf_dead_time,
-        system=system,
-        use="excitation",
-        return_gz=True,
-    )
+
+    def slr_excitation(thickness):
+        """SLR pulse, selection gradient and rephaser for ``thickness`` (m)."""
+        return pp.make_slr_pulse(
+            np.deg2rad(FLIP_ANGLE_DEG),
+            duration=PULSE_DURATION,
+            time_bw_product=TIME_BW_PRODUCT,
+            slice_thickness=thickness,
+            delay=system.rf_dead_time,
+            use="excitation",
+            return_gz=True,
+            system=system,
+        )
+
+
+    rf, gz, _ = slr_excitation(THICKNESS)
+    nominal = abs(gz.amplitude) * THICKNESS
+    rf, gz, gz_reph = slr_excitation(THICKNESS * nominal / pp.calc_rf_bandwidth(rf))
+
+    delta_kx = 1 / (OVERSAMPLING * FOV)
+    n_samples = OVERSAMPLING * MATRIX
+    n_pre = n_post = n_samples // 2
     dwell, readout_time = pp.calc_adc_timing(
-        MATRIX,
-        26e-6,
+        n_samples,
+        1 / READOUT_BANDWIDTH,
         grad_raster_time=system.grad_raster_time,
         adc_raster_time=system.adc_raster_time,
+        min_readout_duration=n_samples * delta_kx / (0.8 * system.max_grad),
     )
     gx = pp.make_trapezoid(
-        "x", flat_area=MATRIX * delta_k, flat_time=readout_time, system=system
+        "x", flat_area=n_samples * delta_kx, flat_time=readout_time, system=system
     )
-    adc = pp.make_adc(MATRIX, dwell=dwell, delay=gx.rise_time, system=system)
-    gx_pre = pp.make_trapezoid("x", area=-gx.area / 2, duration=1e-3, system=system)
-    gy_pre = pp.make_trapezoid("y", area=MATRIX / 2 * delta_k, duration=1e-3, system=system)
-    spoiler = pp.make_crusher(4.0, FOV / MATRIX, channel="z", system=system)[0]
-    phase_steps = np.arange(-MATRIX // 2, MATRIX // 2) / (MATRIX / 2)
+    adc = pp.make_adc(n_samples, dwell=dwell, delay=gx.rise_time, system=system)
+    gx_pre = pp.make_trapezoid(
+        "x", area=-n_pre * delta_kx - 0.5 * gx.rise_time * gx.amplitude, system=system
+    )
+    gy_pre = pp.make_phase_encoding("y", FOV / MATRIX, system=system)
+    pre_span = pp.ceil_to_raster(pp.calc_duration(gx_pre, gy_pre), raster)
+
+    sampled = gx.rise_time + readout_time
+    hold = pp.ceil_to_raster(sampled + system.adc_dead_time, raster) - sampled
+    gx_spoil = pp.make_extended_trapezoid_area(
+        area=-n_post * delta_kx + SPOILING_CYCLES * MATRIX / FOV - hold * gx.amplitude,
+        channel="x",
+        grad_start=gx.amplitude,
+        grad_end=0.0,
+        system=system,
+    )[0]
+    gx_spoil, gy_rew = pp.align(left=[gx_spoil, pp.scale_grad(gy_pre, -1.0)])
+    gx = pp.make_extended_trapezoid(
+        "x",
+        amplitudes=np.array([0.0, gx.amplitude, gx.amplitude]),
+        times=np.array([0.0, gx.rise_time, sampled + hold]),
+        system=system,
+    )
+    gx_pre, gy_pre = pp.align(right=[gx_pre, gy_pre, pp.make_delay(pre_span)])[:2]
+
+    rf_tail = (
+        pp.ceil_to_raster(pp.calc_duration(rf, gz), raster)
+        - rf.delay
+        - pp.calc_rf_center(rf)[0]
+    )
+    wait_te = pp.make_delay(
+        pp.round_to_raster(TE - rf_tail - pre_span - adc.delay - n_pre * dwell, raster)
+    )
+    shot = sum(
+        pp.ceil_to_raster(pp.calc_duration(*block), raster)
+        for block in ((rf, gz), (wait_te,), (gx_pre, gy_pre), (gx, adc), (gx_spoil, gy_rew))
+    )
+    print(f"one excitation lasts {1e3 * shot:.2f} ms")
 
 
 
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    one excitation lasts 10.10 ms
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-107
+
+.. GENERATED FROM PYTHON SOURCE LINES 147-163
 
 Multi-slice acquisition
 -----------------------
@@ -130,33 +192,134 @@ you play the *same* pulse and gradient with the pulse's frequency shifted by
 that amount. ``gz.amplitude`` is already in Hz/m, so the offset is
 ``gz.amplitude * z``.
 
-A frequency offset also winds the phase of the pulse. The phase offset that
-undoes it, measured at the pulse's centre, keeps every slice in phase.
+A frequency offset also winds the phase of the pulse. Subtracting the phase
+it has wound by the pulse's centre, ``rf.center``, keeps every slice in
+phase; the RF spoiling phase of lesson 3 adds to it.
 
-You acquire three slices, 10 mm apart. Each line is acquired in all three
-slices before moving to the next line, so the TR, the time between two
-excitations of the same slice, holds three slots.
+You acquire five contiguous slices. They are centred on the isocentre, one
+thickness plus the gap apart:
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-115
+.. GENERATED FROM PYTHON SOURCE LINES 163-168
 
 .. code-block:: Python
 
-    SLICES = np.array([-10e-3, 0.0, 10e-3])
-    SLOT = 20e-3
-    TR = len(SLICES) * SLOT
-
-    rf_centre = pp.calc_rf_center(rf)[0]
-    slice_frequencies = gz.amplitude * SLICES
-    slice_phases = -2 * np.pi * slice_frequencies * rf_centre
+    N_SLICES = 5
+    SLICE_SPACING = 0.0  # gap between slices (m)
+    positions = (np.arange(N_SLICES) - (N_SLICES - 1) / 2) * (THICKNESS + SLICE_SPACING)
+    print(f"slices at {np.round(1e3 * positions, 1)} mm")
 
 
 
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    slices at [-10.  -5.   0.   5.  10.] mm
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-128
+
+.. GENERATED FROM PYTHON SOURCE LINES 169-179
+
+Slice packets
+-------------
+
+The TR is the time between two excitations of the same slice. Within one TR
+the other slices are excited in turn, as many as fit. With a TR of 30 ms
+and an excitation of about 10 ms, two fit, so the five slices are played in
+*packets*, one after the other, each a full scan of its slices.
+:func:`~pypulseqpp.make_slice_packets` deals the slices round-robin into the
+packets, so the slices of a packet are never neighbours, and orders each
+packet with the even slices before the odd ones.
+
+.. GENERATED FROM PYTHON SOURCE LINES 179-184
+
+.. code-block:: Python
+
+    TR = 30e-3
+    per_packet = max(1, int(TR / (shot + raster) + 1e-9))
+    packets = pp.make_slice_packets(N_SLICES, per_packet)
+    print(f"{per_packet} slices per TR, packets {packets}")
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    2 slices per TR, packets [[0, 3], [1, 4], [2]]
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 185-188
+
+Every excitation closes with a one-raster delay, and the last slice of a
+packet with whatever is left of the TR. The delays are made once, one per
+packet size:
+
+.. GENERATED FROM PYTHON SOURCE LINES 188-196
+
+.. code-block:: Python
+
+    pads = {
+        size: pp.make_delay(
+            pp.round_to_raster(TR - size * (shot + raster), raster) + raster
+        )
+        for size in {len(packet) for packet in packets}
+    }
+    close = pp.make_delay(raster)
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 197-207
+
+Undersampling and calibration
+-----------------------------
+
+With an acceleration factor RY, sample every RY-th imaging line
+outside the fully sampled autocalibration region. The extra calibration
+lines reduce the actual acceleration relative to RY. Parallel-imaging
+reconstruction uses coil information estimated from that region.
+:func:`~pypulseqpp.make_cartesian_axis_sampling` returns the calibration
+indices and remaining imaging indices separately, allowing calibration
+to be acquired first.
+
+.. GENERATED FROM PYTHON SOURCE LINES 207-214
+
+.. code-block:: Python
+
+    RY = 2
+    N_ACS = 8
+    calibrating, imaging = pp.make_cartesian_axis_sampling(MATRIX, RY, N_ACS)
+    lines = [*calibrating, *imaging]
+    print("calibration", list(calibrating))
+    print("imaging    ", list(imaging))
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    calibration [12, 13, 14, 15, 16, 17, 18, 19]
+    imaging     [0, 2, 4, 6, 8, 10, 20, 22, 24, 26, 28, 30]
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 215-228
 
 Labels
 ------
@@ -164,14 +327,15 @@ Labels
 A label is an event that sets a counter. Pulseq defines the counters a
 reconstruction understands, among them ``LIN`` (the phase-encoding line),
 ``PAR`` (the partition, in 3D), ``SLC`` (the slice), ``AVG``, ``REP`` and
-``ECO``, and flags such as ``REV`` (a readout played backwards) or ``NAV``
-(a navigator). A label keeps its value until another label event changes
-it, so you add one only where the value changes, in the block where it does.
+``ECO``, and flags: ``IMA`` (a calibration line that is also part of the
+image), ``SEG``, ``NAV`` (a navigator), or ``ONCE``, which marks blocks
+that play only once, such as dummies. A label keeps its value until another
+label event changes it, so you add one only where the value changes, in the
+block where it does.
 
-:func:`~pypulseqpp.make_label` makes one, exactly as in PyPulseq. You put it
-in the excitation block of every slot, next to the pulse:
+:func:`~pypulseqpp.make_label` makes one, exactly as in PyPulseq:
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-131
+.. GENERATED FROM PYTHON SOURCE LINES 228-231
 
 .. code-block:: Python
 
@@ -191,20 +355,17 @@ in the excitation block of every slot, next to the pulse:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-138
+.. GENERATED FROM PYTHON SOURCE LINES 232-237
 
 Writing ``make_label`` for every counter in every block works, but adds an
 event that changes nothing whenever the value is the same.
 :class:`~pypulseqpp.sequences.Labels` tracks the current values: called
 with the values a block needs, it returns only the label events that change.
-A value that repeats the previous change becomes an ``INC``, which the
-scanner plays as one event.
+An increment that repeats can use the Pulseq ``INC`` representation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-145
+.. GENERATED FROM PYTHON SOURCE LINES 237-242
 
 .. code-block:: Python
-
-    from pypulseqpp import sequences
 
     labels = sequences.Labels()
     for line, slc in [(0, 0), (0, 1), (0, 2), (1, 0)]:
@@ -227,46 +388,65 @@ scanner plays as one event.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-152
+.. GENERATED FROM PYTHON SOURCE LINES 243-252
 
 Labelled scan loop
 ------------------
 
-The loop now runs over lines, and inside each line over slices. Each slot
-shifts the pulse to its slice, cycles the RF phase as in lesson 3, and puts
-the labels in the excitation block.
+The loop runs over the packets; in each, over the dummies and then the
+lines; and for each line, over the slices of the packet. Each excitation
+shifts the pulse to its slice, sets the RF spoiling phase, and puts the
+labels in the excitation block. Every slice sees the same line order, so the
+spoiling phase of a slice's ``k``-th excitation is the schedule's ``k``-th
+entry.
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-181
+.. GENERATED FROM PYTHON SOURCE LINES 252-297
 
 .. code-block:: Python
 
-    played = (
-        pp.calc_duration(rf, gz)
-        + pp.calc_duration(gx_pre, gy_pre, gz_reph)
-        + pp.calc_duration(gx, adc)
-        + pp.calc_duration(spoiler)
+    n_dummy = sequences.steady_state_dummies(TR, FLIP_ANGLE_DEG)
+    played = [None] * n_dummy + lines
+    phases = pp.make_rf_spoiling_schedule(
+        len(played), increment=np.deg2rad(RF_SPOILING_INCREMENT_DEG)
     )
-    slot_delay = pp.make_delay(
-        pp.round_to_raster(SLOT - played, system.block_duration_raster)
-    )
+
+    phase_gradients = {
+        line: (
+            pp.scale_grad(
+                gy_pre, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+            ),
+            pp.scale_grad(
+                gy_rew, (line - MATRIX // 2) / (MATRIX / 2) if line is not None else 0.0
+            ),
+        )
+        for line in [None, *lines]
+    }
 
     seq = pp.Sequence(system)
     labels = sequences.Labels()
-    excitation = 0
-    for line, step in enumerate(phase_steps):
-        for slc in range(len(SLICES)):
-            spoiling = np.deg2rad(117.0) * excitation * (excitation + 1) / 2
-            rf.freq_offset = slice_frequencies[slc]
-            rf.phase_offset = (slice_phases[slc] + spoiling) % (2 * np.pi)
-            adc.phase_offset = spoiling % (2 * np.pi)
-            seq.add_block(rf, gz, *labels(LIN=line, SLC=slc))
-            seq.add_block(gx_pre, pp.scale_grad(gy_pre, step), gz_reph)
-            seq.add_block(gx, adc)
-            seq.add_block(spoiler)
-            seq.add_block(slot_delay)
-            excitation += 1
+    for packet in packets:
+        for line, phase in zip(played, phases, strict=True):
+            for i, s in enumerate(packet):
+                rf.freq_offset = gz.amplitude * positions[s]
+                rf.phase_offset = phase - 2 * np.pi * rf.freq_offset * rf.center
+                adc.phase_offset = phase
+                if line is None:
+                    label_events = labels(SLC=s, ONCE=1)
+                else:
+                    calibration = line in calibrating
+                    label_events = labels(
+                        SLC=s, LIN=line, IMA=calibration, SEG=not calibration, ONCE=0
+                    )
+                seq.add_block(rf, gz, *label_events)
+                seq.add_block(wait_te, gz_reph)
+                seq.add_block(gx_pre, phase_gradients[line][0])
+                seq.add_block(*([gx] if line is None else [gx, adc]))
+                seq.add_block(gx_spoil, phase_gradients[line][1])
+                seq.add_block(pads[len(packet)] if i == len(packet) - 1 else close)
 
     ok, errors = seq.check_timing()
+    if not ok:
+        raise AssertionError(errors)
     print(f"timing ok: {ok}, {seq.num_blocks} blocks, scan time {seq.duration()[0]:.2f} s")
 
 
@@ -277,31 +457,45 @@ the labels in the excitation block.
 
  .. code-block:: none
 
-    timing ok: True, 480 blocks, scan time 1.92 s
+    timing ok: True, 11310 blocks, scan time 33.93 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 182-190
+.. GENERATED FROM PYTHON SOURCE LINES 298-308
 
 Definitions
 -----------
 
-Labels say where each readout goes; definitions say what the whole
-acquisition is. They are name and value pairs written in the header of the
-``.seq`` file. A few names are read by most reconstructions and
-interpreters: ``FOV`` (in metres), ``Name``, ``TE`` and ``TR``. You may add
-any other you need.
+Labels specify per-acquisition indices; definitions describe the sequence
+and image geometry. They are name and value pairs written in the header of the
+``.seq`` file. ``FOV`` (in metres), ``Name``, ``TE`` and ``TR`` are read by
+most reconstructions and interpreters; the shipped gradient echo adds the
+matrix, the k-space centre, the slices, and
+``NumGainCalibrationReadouts``, how many readouts a receive-gain prescan
+plays (:func:`~pypulseqpp.sequences.gain_calibration_readouts`).
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-198
+.. GENERATED FROM PYTHON SOURCE LINES 308-328
 
 .. code-block:: Python
 
-    seq.set_definition("Name", "gre_multislice")
-    seq.set_definition("FOV", [FOV, FOV, THICKNESS])
-    seq.set_definition("Matrix", [MATRIX, MATRIX, 1])
-    seq.set_definition("SlicePositions", list(SLICES))
-    seq.set_definition("TR", TR)
+    definitions = {
+        "FOV": [FOV, FOV, N_SLICES * (THICKNESS + SLICE_SPACING) - SLICE_SPACING],
+        "Matrix": [MATRIX, MATRIX, N_SLICES],
+        "Name": "gre_2d",
+        "TE": TE,
+        "TR": TR,
+        "kSpaceCenterLine": MATRIX // 2,
+        "kSpaceCenterSample": n_pre,
+        "SlicePositions": positions.tolist(),
+        "SliceThickness": THICKNESS,
+        "SliceGap": SLICE_SPACING,
+    }
+    for key, value in definitions.items():
+        seq.set_definition(key, value)
+    seq.set_definition(
+        "NumGainCalibrationReadouts", sequences.gain_calibration_readouts(seq)
+    )
     for name, value in seq.definitions.items():
         print(f"{name}: {value}")
 
@@ -313,17 +507,27 @@ any other you need.
 
  .. code-block:: none
 
-    FOV: [0.22, 0.22, 0.005]
-    Matrix: [32.0, 32.0, 1.0]
-    Name: gre_multislice
-    SlicePositions: [-0.01, 0.0, 0.01]
-    TR: [0.06]
-    TotalDuration: [1.9200000000000004]
+    AdcRasterTime: [2e-06]
+    BlockDurationRaster: [4e-06]
+    FOV: [0.22, 0.22, 0.025]
+    GradientRasterTime: [4e-06]
+    Matrix: [32.0, 32.0, 5.0]
+    Name: gre_2d
+    NumGainCalibrationReadouts: [34.0]
+    RadiofrequencyRasterTime: [2e-06]
+    SliceGap: [0.0]
+    SlicePositions: [-0.01, -0.005, 0.0, 0.005, 0.01]
+    SliceThickness: [0.005]
+    TE: [0.008]
+    TR: [0.03]
+    TotalDuration: [33.93]
+    kSpaceCenterLine: [16.0]
+    kSpaceCenterSample: [32.0]
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-206
+.. GENERATED FROM PYTHON SOURCE LINES 329-336
 
 Acquisition metadata
 --------------------
@@ -331,16 +535,16 @@ Acquisition metadata
 :meth:`~pypulseqpp.Sequence.evaluate_labels` replays the label events in
 block order and, with ``evolution="adc"``, records every counter's value at
 each readout. That is the table a reconstruction reads: for every readout,
-its line and its slice.
+its line, its slice, and whether it is a calibration line.
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-222
+.. GENERATED FROM PYTHON SOURCE LINES 336-353
 
 .. code-block:: Python
 
     counters = seq.evaluate_labels(evolution="adc")
     print(f"{len(counters['LIN'])} readouts")
-    print("LIN:", counters["LIN"][:9], "...")
-    print("SLC:", counters["SLC"][:9], "...")
+    for name in ("SLC", "LIN", "IMA"):
+        print(f"{name}:", counters[name][:12], "...")
 
 
 
@@ -356,24 +560,25 @@ its line and its slice.
 
  .. code-block:: none
 
-    96 readouts
-    LIN: [0 0 0 1 1 1 2 2 2] ...
-    SLC: [0 1 2 0 1 2 0 1 2] ...
+    100 readouts
+    SLC: [0 3 0 3 0 3 0 3 0 3 0 3] ...
+    LIN: [12 12 13 13 14 14 15 15 16 16 17 17] ...
+    IMA: [1 1 1 1 1 1 1 1 1 1 1 1] ...
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-230
+.. GENERATED FROM PYTHON SOURCE LINES 354-361
 
-``LIN`` climbs one step every three readouts, ``SLC`` cycles through the
-three slices within each step. Each readout is fully described by these two
-counters, so a reconstruction can sort the stream into three k-spaces of 32
-lines without knowing anything about how you wrote the loop.
+Each packet plays its calibration lines first, then the imaging lines, and
+``SLC`` alternates between the slices of the packet within each line. Each
+readout is fully described by these counters, so a reconstruction can sort
+the stream into five k-spaces without knowing how you wrote the loop.
 
 The same counters colour the k-space plot by acquisition order, read from
 the sequence:
 
-.. GENERATED FROM PYTHON SOURCE LINES 230-232
+.. GENERATED FROM PYTHON SOURCE LINES 361-363
 
 .. code-block:: Python
 
@@ -391,30 +596,82 @@ the sequence:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 233-250
+.. GENERATED FROM PYTHON SOURCE LINES 364-369
 
-pulserver turns these counters into the encoding counters of each MRD
-acquisition, which is how its reconstruction receives your labels.
+Shipped sequence
+----------------
+
+Your loop is the scan :func:`~pypulseqpp.sequences.gre2D_sequence` plays
+for this protocol. It reads the same readouts with the same counters:
+
+.. GENERATED FROM PYTHON SOURCE LINES 369-388
+
+.. code-block:: Python
+
+    shipped = sequences.gre2D_sequence(
+        system,
+        n_x=MATRIX,
+        n_y=MATRIX,
+        n_slices=N_SLICES,
+        te=TE,
+        tr=TR,
+        ry=RY,
+        n_acs_y=N_ACS,
+    )
+    reference = shipped.evaluate_labels(evolution="adc")
+    print(
+        "same counters:",
+        all(np.array_equal(counters[n], reference[n]) for n in ("SLC", "LIN", "IMA")),
+    )
+    print(
+        f"scan time: yours {seq.duration()[0]:.3f} s, shipped {shipped.duration()[0]:.3f} s"
+    )
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    same counters: True
+    scan time: yours 33.930 s, shipped 33.930 s
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 389-413
+
+The shipped function also plays optional saturation bands before each
+excitation and accepts a partial Fourier fraction for the phase encoding;
+both are options of the same loop. pulserver turns these counters into the
+encoding counters of each MRD acquisition, which is how its reconstruction
+receives your labels.
 
 Specification
 -------------
 
-What this lesson built, stated the way you would ask an agent for it:
+Reproduce the sequence using these design requirements:
 
 .. code-block:: text
 
-   Turn the lesson-3 spoiled gradient echo into a 3-slice acquisition
-   (slices at -10, 0 and 10 mm, 20 ms per slot, all slices of a line before
-   the next line) by setting the RF freq_offset to gz.amplitude * z and the
-   matching phase offset at the RF centre. Label every excitation block
-   with LIN and SLC using pypulseqpp.sequences.Labels, set the Name, FOV,
-   Matrix, SlicePositions and TR definitions, and read the counters back
-   per readout with evaluate_labels(evolution="adc").
+   Turn the lesson-3 spoiled gradient echo (32x32) into gre2D_sequence's
+   multi-slice scan: 5 contiguous 5 mm slices centred on the isocentre,
+   TR 30 ms, as many slices per TR as fit, dealt with make_slice_packets;
+   rf.freq_offset = gz.amplitude * z and phase_offset = spoiling phase -
+   2 pi f rf.center. ry=2 with 8 calibration lines from
+   make_cartesian_axis_sampling, calibration first. Per packet: dummies
+   (ONCE=1, no ADC), then lines, slices innermost; each excitation ends
+   with a one-raster delay, the packet's last with the rest of the TR.
+   Labels SLC, LIN, IMA, SEG, ONCE through sequences.Labels; definitions
+   as gre2D_sequence, NumGainCalibrationReadouts included. Compare the
+   counters with gre2D_sequence.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.224 seconds)
+   **Total running time of the script:** (0 minutes 0.304 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_04_labels_and_metadata.py:

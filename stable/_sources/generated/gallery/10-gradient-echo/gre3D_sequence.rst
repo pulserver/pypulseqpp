@@ -22,14 +22,26 @@
 3D Cartesian gradient echo
 ============================
 
-A 3D spoiled gradient-echo (SPGR) acquisition applies a low-flip-angle slab
-excitation before one Cartesian ``(line, partition)`` readout per TR. Gradient
+A 3D spoiled gradient-echo (SPGR) acquisition uses a low-flip-angle slab
+excitation and one Cartesian ``(line, partition)`` view per TR. Gradient
 spoiling and quadratic RF/receiver phase cycling suppress coherent residual
 transverse magnetisation. TR, flip angle, and TE determine the T1 and T2*
 weighting. This sequence is used for high-resolution T1-weighted structural
 imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a fully sampled 3D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
+
+.. GENERATED FROM PYTHON SOURCE LINES 25-33
 
 
 
@@ -38,7 +50,7 @@ imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-27
+.. GENERATED FROM PYTHON SOURCE LINES 34-39
 
 Fully sampled acquisition
 -------------------------
@@ -46,7 +58,7 @@ Fully sampled acquisition
 Every ``(line, partition)`` view inside the ellipse inscribed in the
 phase-encode plane is acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-35
+.. GENERATED FROM PYTHON SOURCE LINES 39-61
 
 .. code-block:: Python
 
@@ -54,7 +66,21 @@ phase-encode plane is acquired.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre3D_sequence
 
-    baseline = gre3D_sequence(n_x=160, n_y=160, n_z=32, te=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = gre3D_sequence(system, n_x=160, n_y=160, n_z=32, te=None, tr=None, n_dummy=0)
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
     print(f"TR {baseline.get_definition('TR')[0] * 1e3:.2f} ms")
 
@@ -66,18 +92,18 @@ phase-encode plane is acquired.
 
  .. code-block:: none
 
-    15980 blocks, 26.77 s
-    TR 6.70 ms
+    15980 blocks, 25.04 s
+    TR 6.27 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-38
+.. GENERATED FROM PYTHON SOURCE LINES 62-64
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-41
+.. GENERATED FROM PYTHON SOURCE LINES 64-67
 
 .. code-block:: Python
 
@@ -96,7 +122,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-47
+.. GENERATED FROM PYTHON SOURCE LINES 68-73
 
 Sampling order
 --------------
@@ -104,7 +130,7 @@ Sampling order
 Colour encodes acquisition order in the phase-encode plane. All lines of
 one partition are acquired before the next partition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-50
+.. GENERATED FROM PYTHON SOURCE LINES 73-76
 
 .. code-block:: Python
 
@@ -123,7 +149,7 @@ one partition are acquired before the next partition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-58
+.. GENERATED FROM PYTHON SOURCE LINES 77-84
 
 Acceleration on both encoded axes
 ---------------------------------
@@ -133,13 +159,13 @@ With ``ry=rz=2``, the phase-encode plane outside the central calibration
 region is acquired in approximately one quarter of the repetitions; the
 calibration region remains fully sampled.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-72
+.. GENERATED FROM PYTHON SOURCE LINES 84-98
 
 .. code-block:: Python
 
 
     alternative = gre3D_sequence(
-        n_x=160, n_y=160, n_z=32, ry=2, rz=2, te=None, tr=None, n_dummy=0
+        system, n_x=160, n_y=160, n_z=32, ry=2, rz=2, te=None, tr=None, n_dummy=0
     )
 
 
@@ -152,13 +178,13 @@ calibration region remains fully sampled.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                15980         26.77          3995
-    2 x 2                5116          8.57          1279
+    full                15980         25.04          3995
+    2 x 2                5116          8.02          1279
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-75
+.. GENERATED FROM PYTHON SOURCE LINES 99-101
 
 .. code-block:: Python
 
@@ -179,7 +205,7 @@ calibration region remains fully sampled.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.208 seconds)
+   **Total running time of the script:** (0 minutes 18.125 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre3D_sequence.py:

@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~RfModule.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.RfModule
+   :add-heading: Examples using ``RfModule``

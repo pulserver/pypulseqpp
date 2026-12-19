@@ -1,6 +1,6 @@
 # RF pulse design
 
-RF events, from the basic factories to designed pulses, and their analysis.
+RF pulse factories, RF pulse design, analysis and simulation.
 Flip angles are in rad, RF amplitudes and frequency offsets in Hz, phase
 offsets in rad and durations in s. With `return_gz`, a slice-selective design
 also returns its slice-selection and rephasing gradients;
@@ -35,8 +35,8 @@ also returns its slice-selection and rephasing gradients;
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.make_gslider_pulse` | Flip angle, sub-slice count, sub-slice index, phase (rad) | RF event; optional slice-select and rephasing gradients | gSlider slab encoding. |
-| {obj}`~pypulseqpp.make_hadamard_pulse` | Flip angle, Hadamard order, row | RF event; optional slice-select and rephasing gradients | Hadamard slab encoding. |
+| {obj}`~pypulseqpp.make_gslider_pulse` | Flip angle, sub-slice count, sub-slice index, phase (rad); `selection="b1"` and the amplitude (T) for a B1 band | RF event; optional slice-select and rephasing gradients | gSlider slab encoding. |
+| {obj}`~pypulseqpp.make_hadamard_pulse` | Flip angle, Hadamard order, row; `selection="b1"` and the amplitude (T) for a B1 band | RF event; optional slice-select and rephasing gradients | Hadamard slab encoding. |
 | {obj}`~pypulseqpp.make_pins_pulse` | Flip angle, slice thickness, slice separation (m) | RF event; blip gradient; rephaser | PINS multiband excitation. |
 
 ## B1 selection
@@ -47,14 +47,12 @@ Hz.
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.make_b1_selective_pulse` | Flip angle, amplitude (T), relative B1 passband | RF event | B1-selective excitation. |
-| {obj}`~pypulseqpp.make_b1_gslider_pulse` | Flip angle, amplitude (T), sub-band count and index | RF event | B1-selective gSlider encoding. |
-| {obj}`~pypulseqpp.make_b1_hadamard_pulse` | Flip angle, amplitude (T), Hadamard order, row | RF event | B1-selective Hadamard encoding. |
 | {obj}`~pypulseqpp.make_bloch_siegert_pulse` | Amplitude (T), duration, sweep shape, side of resonance | RF event | Adiabatic Bloch-Siegert B1 encoding. |
 
 ## Parallel transmit
 
-A dynamic pTx pulse is one RF event holding each transmit channel's waveform
-in turn over a shared time base.
+Dynamic pTx pulse representation: one RF event stores the concatenated RF
+waveforms of all transmit channels, which share a time base.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |

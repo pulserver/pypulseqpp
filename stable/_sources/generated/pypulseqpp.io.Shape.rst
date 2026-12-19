@@ -18,13 +18,6 @@
 
 
 
-.. rubric:: Attributes
 
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   ~Shape.num_samples
-   ~Shape.data
 
 

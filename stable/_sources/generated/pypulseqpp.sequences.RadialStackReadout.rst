@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~RadialStackReadout.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.RadialStackReadout
+   :add-heading: Examples using ``RadialStackReadout``

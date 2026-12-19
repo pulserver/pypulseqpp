@@ -14,11 +14,14 @@
    :toctree:
    :nosignatures:
 
+   ~Arbitrary.adc_trajectory
    ~Arbitrary.rotated
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:

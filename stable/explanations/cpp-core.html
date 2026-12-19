@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="../_static/pypulseqpp.css?v=f125ec23" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -46,18 +46,20 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=a95993cc"></script>
+    <script src="../_static/documentation_options.js?v=9d83ba73"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/cpp-core';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.69';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.107';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,11 +67,11 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/stable/explanations/cpp-core.html" />
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="RF and gradient design" href="rf-and-gradient-design.html" />
-    <link rel="prev" title="Pulseq file format" href="pulseq-file.html" />
+    <link rel="next" title="API reference" href="../api/index.html" />
+    <link rel="prev" title="Safety checks" href="safety-checks.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.69" />
+  <meta name="docsearch:version" content="v0.0.107" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -197,35 +199,8 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Coding style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/pulseq-file.html">Pulseq file format internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/cpp-core.html">C++ core internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/rf-and-gradient-design.html">RF and gradient design internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sequence-modules.html">Sequence module and function internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sampling-and-ordering.html">Sampling and ordering internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/sequence-analysis.html">Sequence-analysis computations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/safety-checks.html">Safety-check computations</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Sequence analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +209,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +227,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -261,9 +241,19 @@
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/mprage.html">MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/bssfp.html">Balanced SSFP</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/epi.html">Echo-planar imaging</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../examples/built-in-sequences/zte.html">Zero echo time</a></li>
 </ul>
 </details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pulseq-file.html">Pulseq representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-modules.html">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -281,6 +271,21 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/plotting.html">Plotting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/cli.html">Command-line helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sequences.html">Sequence catalogue</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/pulseq-file.html">Pulseq file format internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/cpp-core.html">C++ core internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/rf-and-gradient-design.html">RF and gradient design internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-modules.html">Sequence module and function internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sampling-and-ordering.html">Sampling and ordering internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/sequence-analysis.html">Sequence-analysis computations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/safety-checks.html">Safety-check computations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology and conventions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -505,15 +510,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#block-insertion">Block insertion</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#snapshots-and-revision-counting">Snapshots and revision counting</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-interoperability">Event interoperability</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-storage">Sequence storage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-block-computational-cost">Per-block computational cost</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseq-interoperability">PyPulseq interoperability</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-snapshots-and-derived-results">Sequence snapshots and derived results</a></li>
 </ul>
             </nav>
         </div>
@@ -530,132 +530,132 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A script written for PyPulseq runs on a C++ sequence store after one changed import.</p></li>
-<li><p>Block insertion, deduplication, file I/O, timing and analysis run natively; event design and some helpers remain PyPulseq’s.</p></li>
-<li><p>A few upstream names are withheld, each with the reason it is not here.</p></li>
+<li><p>The Pulseq block table and event libraries are stored in compact native arrays behind the Python interface.</p></li>
+<li><p>Native loops reduce the cost of insertion and analysis of large sequences.</p></li>
+<li><p>Copy-on-write snapshots and a revision counter preserve consistent results as the sequence is edited.</p></li>
 </ul>
 </div>
-<p>A PyPulseq script builds a sequence in Python objects, which is slow when the
-sequence holds a million blocks. pypulseqpp keeps the PyPulseq vocabulary and
-moves the storage and the heavy loops into a C++ core, so the script you wrote
-for PyPulseq runs unchanged. The mental model: Python hands events across once
-per block, and everything after that happens in compiled code.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Runs a PyPulseq script after <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pypulseqpp</span> <span class="pre">as</span> <span class="pre">pp</span></code> replaces <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pypulseq</span> <span class="pre">as</span> <span class="pre">pp</span></code>.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.make_trapezoid.html#pypulseqpp.make_trapezoid" title="pypulseqpp.make_trapezoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_trapezoid()</span></code></a>. Tests: <em>every upstream name a script could write still resolves</em>; <em>the amplitude and slew defaults are upstreams</em> (<code class="docutils literal notranslate"><span class="pre">test_facade.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Registers every event of a block in one native call, bound by hand to skip argument conversion.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_block()</span></code></a>. Test: <em>adding a block goes through the fast calling convention</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Stores shapes, events and blocks natively, with 1-based libraries and block indices.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>. Test: <em>the block table is read back without copying</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Returns block-table arrays as snapshots that later edits do not reach.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">Sequence.block_durations</span></code>, <code class="docutils literal notranslate"><span class="pre">Sequence.block_events</span></code>. Tests: <em>a view is a snapshot that later writes do not reach</em>; <em>a view stays valid when the block table grows</em>; <em>a view outlives the sequence it was taken from</em> (<code class="docutils literal notranslate"><span class="pre">test_sequence.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Deduplicates equal shapes and events, and detects the repetition from the result.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.remove_duplicates.html#pypulseqpp.Sequence.remove_duplicates" title="pypulseqpp.Sequence.remove_duplicates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_duplicates()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>. Tests: <em>collapsing duplicates makes the answer stale</em>; <em>dedup does not change RF instances</em> (<code class="docutils literal notranslate"><span class="pre">test_repetition.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_rf_instances.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Drops a derived result when the sequence is edited.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>. Tests: <em>adding a block makes the answer stale</em>; <em>retiming a block that plays events makes the answer stale</em> (<code class="docutils literal notranslate"><span class="pre">test_repetition.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Writes Pulseq text and binary files byte-identical to the reference writer.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write" title="pypulseqpp.Sequence.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.write_binary.html#pypulseqpp.Sequence.write_binary" title="pypulseqpp.Sequence.write_binary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write_binary()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.read.html#pypulseqpp.Sequence.read" title="pypulseqpp.Sequence.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a>. Tests: <em>the written file is byte identical to the reference</em>; <em>a file read back writes the same bytes</em> (<code class="docutils literal notranslate"><span class="pre">test_parity.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_read.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Lets PyPulseq’s own functions take and return compiled events.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.calc_duration.html#pypulseqpp.calc_duration" title="pypulseqpp.calc_duration"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_duration()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.align.html#pypulseqpp.align" title="pypulseqpp.align"><code class="xref py py-func docutils literal notranslate"><span class="pre">align()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.split_gradient.html#pypulseqpp.split_gradient" title="pypulseqpp.split_gradient"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_gradient()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.rotate.html#pypulseqpp.rotate" title="pypulseqpp.rotate"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate()</span></code></a>. Tests: <em>upstreams own helpers take a compiled event</em>; <em>a helper gives back what the rest of the package wants</em>; <em>calc duration agrees with upstream</em> (<code class="docutils literal notranslate"><span class="pre">test_facade.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Reads and writes files that PyPulseq reads and writes.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <a class="reference internal" href="../generated/pypulseqpp.Sequence.write_binary.html#pypulseqpp.Sequence.write_binary" title="pypulseqpp.Sequence.write_binary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write_binary()</span></code></a>. Tests: <em>they read a binary file we wrote</em>; <em>we read a binary file they wrote</em> (<code class="docutils literal notranslate"><span class="pre">test_interoperability.py</span></code>).</p>
-</details>
-</li>
-<li><p><strong>Refuses a name it withholds with the reason, not a bare <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</strong></p>
-<details><summary>Show code and tests</summary>
-<p>Code: <code class="docutils literal notranslate"><span class="pre">add_ramps</span></code>, <code class="docutils literal notranslate"><span class="pre">add_custom_label</span></code>. Test: <em>a name that is not here says why</em> (<code class="docutils literal notranslate"><span class="pre">test_facade.py</span></code>).</p>
-</details>
-</li>
-</ul>
-</div>
+<p>Long MRI acquisitions can contain hundreds of thousands or millions of
+Pulseq blocks. In a Python object-based representation, storage and
+interpreted per-block operations become significant computational costs.
+pypulseqpp retains the PyPulseq authoring interface while storing and
+analysing the sequence in a C++ core.</p>
+<section id="sequence-storage">
+<h2>Sequence storage<a class="headerlink" href="#sequence-storage" title="Link to this heading">#</a></h2>
+<p>The Pulseq representation separates the sequence into a block table, event
+libraries and a shape library. The block table contains one row per block
+with event identifiers and a duration. The event and shape libraries
+contain the event parameters and waveform samples, respectively.
+Identical library entries can be shared by different blocks after
+deduplication.</p>
+<p>Internally, each block is represented by eight 32-bit integers (RF, three
+gradients, ADC, extension chain, rotation and RF shim) and a 64-bit duration.
+The rotation and RF-shim identifiers are stored in addition to the event
+columns present in the Pulseq file. The block table and durations therefore
+occupy</p>
+<div class="math notranslate nohighlight">
+\[M_{\mathrm{table}} = N(8\cdot4+8)\ \mathrm{bytes} = 40N\ \mathrm{bytes},\]</div>
+<p>where <span class="math notranslate nohighlight">\(N\)</span> is the number of blocks and <span class="math notranslate nohighlight">\(M_{\mathrm{table}}\)</span> is the size of
+their active table entries, excluding library storage and unused capacity.
+A million blocks occupy 40 MB in these two arrays. The additional library
+storage depends on the number and size of distinct events and shapes,
+which need not increase in proportion to the number of blocks.</p>
+<p>Blocks and library identifiers start at 1; zero denotes an absent event.
+The six-column block table exposed to Python contains RF, <span class="math notranslate nohighlight">\(G_x\)</span>, <span class="math notranslate nohighlight">\(G_y\)</span>,
+<span class="math notranslate nohighlight">\(G_z\)</span>, ADC and the extension-chain identifier. Durations are in seconds,
+quantized to the block-duration raster.</p>
 </section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Event design that is not reimplemented.</strong> Upstream’s own code answers where
-pypulseqpp has no replacement of its own; the interoperability wrapper
-converts events on the way in and out.</p></li>
-<li><p><strong>Unsupported areas stay unsupported.</strong> Automatic labelling and tiling are not
-implemented, and <code class="docutils literal notranslate"><span class="pre">add_ramps</span></code> is withheld: it needs <code class="docutils literal notranslate"><span class="pre">calc_ramp</span></code>, which raises
-on any join needing intermediate points. <a class="reference internal" href="../generated/pypulseqpp.traj_to_grad.html#pypulseqpp.traj_to_grad" title="pypulseqpp.traj_to_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">traj_to_grad()</span></code></a>
-solves the same problem. <code class="docutils literal notranslate"><span class="pre">add_custom_label</span></code> has no counterpart because
-<a class="reference internal" href="../generated/pypulseqpp.make_label.html#pypulseqpp.make_label" title="pypulseqpp.make_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_label()</span></code></a> takes any name.</p></li>
-<li><p><strong>Shape codecs</strong> (<code class="docutils literal notranslate"><span class="pre">compress_shape</span></code>, <code class="docutils literal notranslate"><span class="pre">decompress_shape</span></code>) are imported from
-<code class="docutils literal notranslate"><span class="pre">pypulseq</span></code>.</p></li>
-</ul>
-</section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<section id="per-block-computational-cost">
+<h2>Per-block computational cost<a class="headerlink" href="#per-block-computational-cost" title="Link to this heading">#</a></h2>
+<p>For a design loop that adds <span class="math notranslate nohighlight">\(N\)</span> blocks, and an analysis that requires one
+pass through the blocks, their time costs can be expressed approximately as</p>
+<div class="math notranslate nohighlight">
+\[T_{\mathrm{design}}=N(t_{\mathrm{design}}+t_{\mathrm{add}}),
+\qquad
+T_{\mathrm{analysis}}=N\,t_{\mathrm{block}}.\]</div>
+<p>Here <span class="math notranslate nohighlight">\(T_{\mathrm{design}}\)</span> and <span class="math notranslate nohighlight">\(T_{\mathrm{analysis}}\)</span> are elapsed times (s);
+<span class="math notranslate nohighlight">\(t_{\mathrm{design}}\)</span> is the mean cost of constructing the events for one
+block in the design script, <span class="math notranslate nohighlight">\(t_{\mathrm{add}}\)</span> the mean insertion cost, and
+<span class="math notranslate nohighlight">\(t_{\mathrm{block}}\)</span> the mean analysis cost per block (s). The costs of
+individual blocks can differ, particularly with arbitrary gradient waveforms.</p>
+<p>The native core reduces <span class="math notranslate nohighlight">\(t_{\mathrm{add}}\)</span> by registering a block’s events
+and appending its row in a single native call. Analysis routines such as
+timing, waveform calculation and gradient checks iterate over the native
+tables, reducing <span class="math notranslate nohighlight">\(t_{\mathrm{block}}\)</span>. The sequence design itself remains
+the computation of the user’s Python script and incurs
+<span class="math notranslate nohighlight">\(t_{\mathrm{design}}\)</span>.</p>
 <figure class="align-default" id="id1">
 <img alt="../_images/block_loop_time.png" src="../_images/block_loop_time.png" />
 <figcaption>
-<p><span class="caption-text">Time of a loop adding one trapezoid block per iteration, as the number of
-blocks grows, in pypulseqpp and in PyPulseq when it is installed. Measured
-when the page is built; the absolute times depend on the machine.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+<p><span class="caption-text">Time to insert one trapezoid per block in pypulseqpp and PyPulseq, measured
+when the documentation is built. Both times increase approximately linearly
+with the number of blocks; their slopes represent the insertion cost for
+this example on the machine used to generate the figure.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<section id="block-insertion">
-<h3>Block insertion<a class="headerlink" href="#block-insertion" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">Sequence.add_block</span></code> converts the events once, registers them and appends the
-row to the block table in a single native call. The loop over blocks is yours;
-every loop over the blocks of a finished sequence, such as timing, waveforms or
-checks, is native. Substantial native work releases the GIL, so other Python
-threads run meanwhile.</p>
 </section>
-<section id="snapshots-and-revision-counting">
-<h3>Snapshots and revision counting<a class="headerlink" href="#snapshots-and-revision-counting" title="Link to this heading">#</a></h3>
-<p>The block table is read back without copying: an array shares the table’s
-buffer, and the core copies the buffer before a later write while an array is
-out. The core also counts its edits. Derived analyses, such as the repetition,
-record the count they were computed at, so a cached result is checked by one
-comparison rather than by a per-block update.</p>
+<section id="pypulseq-interoperability">
+<h2>PyPulseq interoperability<a class="headerlink" href="#pypulseq-interoperability" title="Link to this heading">#</a></h2>
+<p>The native representation is independent of the Python interface. Standard
+authoring operations such as <code class="docutils literal notranslate"><span class="pre">make_trapezoid</span></code>, <code class="docutils literal notranslate"><span class="pre">make_sinc_pulse</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Sequence.add_block</span></code> retain the supported PyPulseq event conventions and
+signatures. A Python <code class="docutils literal notranslate"><span class="pre">Sequence</span></code> object provides access to the underlying
+native sequence. Supported upstream functions that require Python
+namespaces receive converted events; event results are converted back to
+the compiled representation. Not every upstream function is supported.</p>
 </section>
-<section id="event-interoperability">
-<h3>Event interoperability<a class="headerlink" href="#event-interoperability" title="Link to this heading">#</a></h3>
-<p>A compiled event is not a PyPulseq namespace and fails PyPulseq’s type checks
-and <code class="docutils literal notranslate"><span class="pre">deepcopy</span></code>. The wrapper converts arguments to namespaces and results back,
-which is what lets the upstream namespace be used without forking it.</p>
-<p>The rules, and how insertion cost is measured, are in
-<a class="reference internal" href="../developer-guide/internals/cpp-core.html"><span class="doc">C++ core internals</span></a>.</p>
-</section>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a>: a PyPulseq-style
-script on the compiled <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>.</p></li>
-<li><p><a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a>: the
-repetition the core detects.</p></li>
-<li><p><a class="reference internal" href="../api/sequence.html"><span class="doc">Sequence and system limits</span></a>: the container and its methods.</p></li>
-</ul>
+<section id="sequence-snapshots-and-derived-results">
+<h2>Sequence snapshots and derived results<a class="headerlink" href="#sequence-snapshots-and-derived-results" title="Link to this heading">#</a></h2>
+<p>Analysis may need an array of the block table while sequence design
+continues. Copying the table on every read would scale with its size;
+instead, a returned array shares storage with the sequence at the time it
+is obtained. A mutation that would alter or invalidate an existing array
+detaches the sequence’s storage before writing. The array thus remains a
+snapshot of the original values and remains valid after the sequence
+is modified or deleted. Appending within existing capacity does not
+alter the values visible in a snapshot.</p>
+<p>A separate mechanism applies to results derived from the sequence, such as
+the total duration. The native sequence records a monotonically increasing
+edit counter <span class="math notranslate nohighlight">\(e\)</span>. A derived result computed at revision <span class="math notranslate nohighlight">\(e_{\mathrm{record}}\)</span>
+is current when</p>
+<div class="math notranslate nohighlight">
+\[e_{\mathrm{record}}=e.\]</div>
+<p>Comparing these dimensionless counters is independent of the number of
+blocks. The edit counter is not the Pulseq file format revision.</p>
+<p>For example, consider two repetitions of three blocks: a slice-selective
+excitation, a readout with 64 ADC samples and a delay of 1 ms. The two
+repetitions initially have separate library identifiers for equal events.
+Deduplicating the libraries renumbers the table so that corresponding
+blocks in the two repetitions reference the same events. The repetition
+can then be identified from the repeated rows.</p>
+<p>The durations array obtained before editing block 1 retains its original
+values when the duration of that block is set to 2 ms. The sequence’s
+current durations array contains the new value and the edit invalidates its
+previously recorded total duration.</p>
+<figure class="align-default" id="id2">
+<img alt="../_images/block_table_and_snapshot.png" src="../_images/block_table_and_snapshot.png" />
+<figcaption>
+<p><span class="caption-text">The block table of a six-block sequence before and after deduplication
+(left and centre). The event identifiers become identical across the two
+repetitions. The held durations array retains the original values after
+the duration of block 1 is modified (right).</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The native implementation, including its storage invariants and cache
+invalidation rules, is described in the internals reference.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><code class="xref py py-class docutils literal notranslate"><span class="pre">Opts</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.add_block.html#pypulseqpp.Sequence.add_block" title="pypulseqpp.Sequence.add_block"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_block()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.remove_duplicates.html#pypulseqpp.Sequence.remove_duplicates" title="pypulseqpp.Sequence.remove_duplicates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_duplicates()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.repetition.html#pypulseqpp.Sequence.repetition" title="pypulseqpp.Sequence.repetition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">repetition()</span></code></a>, <a class="reference internal" href="../generated/pypulseqpp.Sequence.write.html#pypulseqpp.Sequence.write" title="pypulseqpp.Sequence.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code></a>,
+<a class="reference internal" href="../generated/pypulseqpp.Sequence.write_binary.html#pypulseqpp.Sequence.write_binary" title="pypulseqpp.Sequence.write_binary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write_binary()</span></code></a>, <a class="reference internal" href="../api/sequence.html"><span class="doc">Sequence and system limits</span></a>.
+Rules and formulas: <a class="reference internal" href="../technical-reference/cpp-core.html"><span class="doc">C++ core internals</span></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery: <a class="reference internal" href="../generated/gallery/01-course/01_first_gradient_echo.html"><span class="doc">1. Your first gradient echo</span></a>,
+<a class="reference internal" href="../generated/gallery/01-course/02_echo_and_repetition_time.html"><span class="doc">2. Echo and repetition time</span></a>.</p>
+</div>
 </section>
 </section>
 
@@ -671,20 +671,20 @@ repetition the core detects.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="pulseq-file.html"
+       href="safety-checks.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Pulseq file format</p>
+        <p class="prev-next-title">Safety checks</p>
       </div>
     </a>
     <a class="right-next"
-       href="rf-and-gradient-design.html"
+       href="../api/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">RF and gradient design</p>
+        <p class="prev-next-title">API reference</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -706,15 +706,10 @@ repetition the core detects.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#block-insertion">Block insertion</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#snapshots-and-revision-counting">Snapshots and revision counting</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-interoperability">Event interoperability</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-storage">Sequence storage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-block-computational-cost">Per-block computational cost</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pypulseq-interoperability">PyPulseq interoperability</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-snapshots-and-derived-results">Sequence snapshots and derived results</a></li>
 </ul>
   </nav></div>
 

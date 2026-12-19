@@ -3,24 +3,27 @@ r"""
 Twisting radial readout
 =======================
 
-A radial spoke samples the centre of k-space far more densely than the
-periphery: at radius :math:`k`, adjacent spokes of an :math:`N`-interleaf set
-are :math:`2\pi k / N` apart, which exceeds the Nyquist spacing
-:math:`1/\mathrm{FOV}` beyond a transition radius
+Radial sampling is dense near the k-space origin and sparse at large radii.
+For :math:`N` uniformly rotated centre-out interleaves, the approximate
+tangential spacing at radius :math:`k` (1/m) is :math:`2\pi k/N`. The
+transition radius at which this equals the Nyquist spacing for the FOV (m)
+is
 
 .. math::
 
     k_t = \frac{N}{2\pi\,\mathrm{FOV}}.
 
-A twisting radial line [JNM92]_ departs from the spoke beyond that radius and
-accumulates azimuth with radius, so that the perpendicular distance between
-neighbouring interleaves stays at the Nyquist spacing.
+Beyond this radius, a twisting radial line [JNM92]_ increases its azimuth to
+maintain approximately Nyquist perpendicular separation from neighbouring
+interleaves. The Tour designs this trajectory and uses it in a custom
+non-Cartesian readout module, compares it with a constant-density spiral at
+the same FOV and matrix size, and plots the rotated ADC trajectories.
 
-In this Tour you state one interleaf as a path in k-space, let the
-time-optimal solver turn it into a gradient waveform under the amplitude and
-slew limits, and wrap it in a readout module. You compare its readout
-duration with that of a constant-density spiral of the same coverage, and
-rotate the solved interleaf once per shot in a scan loop.
+**Learning objectives**
+
+- State an interleaf as a k-space path and turn it into a gradient with the time-optimal solver.
+- Keep the spacing between interleaves at the Nyquist limit beyond the transition radius.
+- Compare the twisting radial readout with a constant-density spiral.
 
 **Prerequisites:** lessons 5 and 10 of the :doc:`course </examples/course>`.
 
@@ -32,12 +35,12 @@ The module interface, and the events a module publishes, are described in
 # k-space path
 # ------------
 #
-# The interleaf is a polyline in k-space: its samples set the geometry and
-# nothing else. :class:`~pypulseqpp.sequences.Arbitrary` passes it to the
-# time-optimal solver, which assigns the timing under the amplitude and slew
-# limits and builds the gradient events, the acquisition window and the
-# rewinder back to k = 0. Along the radius, the azimuth advances by the amount
-# that keeps neighbouring interleaves one Nyquist spacing apart.
+# A polyline specifies the k-space geometry in logical coordinates (1/m).
+# Beyond the transition radius, the azimuth derivative is chosen to maintain
+# the spacing perpendicular to the trajectory. The path samples do not
+# prescribe any timing.
+
+import math
 
 import numpy as np
 from scipy.integrate import cumulative_trapezoid
@@ -64,11 +67,14 @@ def twirl_path(fov: float, matrix: int, interleaves: int, samples: int = 2048):
 # Interleaf
 # ---------
 #
-# ``Arbitrary`` stretches the readout to hold the samples it is given, so the
-# sample count has to match the interleaf rather than the matrix. The
-# time-optimal duration is not known until the path is solved, so it is solved
-# once with two samples to measure that duration, and once more with the number
-# of samples the duration holds at the requested rate.
+# The ADC sampling rate and FOV constrain the gradient vector magnitude to at
+# most ``readout_bandwidth_hz / fov`` (Hz/m).
+# :func:`~pypulseqpp.traj_to_grad` solves the path using this limit and the
+# derated gradient and slew limits. The ADC sample count is determined
+# separately from the achieved duration, dwell and ADC dead time, so it does
+# not change the FOV or the path geometry. The readout starts and ends at
+# zero gradient amplitude; a separate moment-balanced rewinder returns
+# k-space to the origin.
 
 
 def twirl_interleaf(
@@ -79,14 +85,49 @@ def twirl_interleaf(
     *,
     readout_bandwidth_hz: float = 250e3,
 ):
-    """Solve one twisting radial interleaf and fill it with samples."""
+    """Design a twisting radial interleaf with separate ADC and geometry parameters."""
     path = twirl_path(fov, matrix, interleaves)
-    probe = sequences.Arbitrary(
-        system, path, matrix=2, bandwidth_hz_px=readout_bandwidth_hz
+    limits = pp.apply_system_derates(system)
+    dwell = max(
+        system.adc_raster_time,
+        math.floor(1.0 / readout_bandwidth_hz / system.adc_raster_time + 1e-12)
+        * system.adc_raster_time,
     )
-    samples = int(probe.read_duration * readout_bandwidth_hz)
-    return sequences.Arbitrary(
-        system, path, matrix=samples, bandwidth_hz_px=readout_bandwidth_hz
+    limits.max_grad = min(limits.max_grad, 1.0 / (dwell * fov))
+    waveform, _ = pp.traj_to_grad(path.T, system=limits)
+    gradients = tuple(
+        pp.make_arbitrary_grad(channel, values, first=0.0, last=0.0, system=limits)
+        for channel, values in zip(("x", "y"), waveform[:2], strict=True)
+    )
+    span = pp.calc_duration(*gradients)
+    divisor = int(system.adc_samples_divisor)
+    samples = math.floor((span - 2 * system.adc_dead_time) / dwell + 1e-9)
+    samples = samples // divisor * divisor
+    adc = pp.make_adc(
+        num_samples=samples, dwell=dwell, delay=system.adc_dead_time, system=system
+    )
+    # The two rewinders can be played concurrently; design each with a
+    # conservative vector margin.
+    rewind_limits = pp.apply_system_derates(system)
+    rewind_limits.max_grad /= np.sqrt(2.0)
+    rewind_limits.max_slew /= np.sqrt(2.0)
+    rewinders = tuple(
+        pp.make_extended_trapezoid_area(
+            channel=g.channel,
+            area=-g.area,
+            grad_start=0.0,
+            grad_end=0.0,
+            system=rewind_limits,
+        )[0]
+        for g in gradients
+    )
+    return sequences.NonCartesianGradient(
+        system=limits,
+        gradients=gradients,
+        adc=adc,
+        trajectory=path,
+        rewinders=rewinders,
+        design_interleaves=interleaves,
     )
 
 
@@ -94,12 +135,11 @@ def twirl_interleaf(
 # Readout module
 # --------------
 #
-# :class:`~pypulseqpp.sequences.NonCartesianReadout` plays any two-channel
-# interleaf: it places the prewinder, the acquisition and the rewinder against
-# the pulse it is given, solves the echo time and the repetition time, and adds
-# the spoiler. A family that designs its own interleaf subclasses it, builds
-# the trajectory in ``init_module`` and forwards the rest, which is how the
-# shipped spiral and rosette readouts are written.
+# :class:`~pypulseqpp.sequences.NonCartesianReadout` integrates the
+# trajectory and its rewinders with the excitation events, solves the minimum
+# feasible TE and TR and adds the requested spoiler. A subclass defines the
+# trajectory in ``init_module`` and delegates the repetition timing to the
+# base class.
 
 
 class TwirlReadout2D(sequences.NonCartesianReadout):
@@ -145,16 +185,24 @@ class TwirlReadout2D(sequences.NonCartesianReadout):
 # Readout duration against a spiral
 # ---------------------------------
 #
-# A constant-density spiral designed for the same interleaf count samples the
-# same field of view at the same resolution with a longer readout: the
-# twisting interleaf crosses the centre of k-space radially, where the spiral
-# has to wind through it at the Nyquist pitch.
+# The comparison uses identical in-plane FOV and matrix size, interleaf
+# count, requested receiver bandwidth, and gradient system. A twisting radial
+# line starts radially and then departs from the spoke to maintain the target
+# interleaf separation. The constant-density spiral starts winding at the
+# centre.
+#
+# The readout durations are comparable for this prescription; the twisting
+# radial line does not shorten the ADC interval in this comparison.
 
 system = pp.Opts(
     max_grad=40.0,
     grad_unit="mT/m",
     max_slew=150.0,
     slew_unit="T/m/s",
+    rf_raster_time=2e-6,
+    grad_raster_time=20e-6,
+    adc_raster_time=2e-6,
+    block_duration_raster=20e-6,
     rf_dead_time=100e-6,
     rf_ringdown_time=30e-6,
     adc_dead_time=10e-6,
@@ -165,7 +213,13 @@ MATRIX = 128
 INTERLEAVES = 16
 
 interleaf = twirl_interleaf(system, FOV, MATRIX, INTERLEAVES)
-spiral = sequences.Spiral(system, FOV, MATRIX, design_interleaves=INTERLEAVES)
+spiral = sequences.Spiral(
+    system,
+    FOV,
+    MATRIX,
+    design_interleaves=INTERLEAVES,
+    readout_bandwidth_hz=250e3,
+)
 for name, shape in (("twisting radial", interleaf), ("spiral", spiral)):
     print(
         f"{name:16} {shape.n_samples:5d} samples, readout "
@@ -211,30 +265,49 @@ seq.paper_plot(tr=1)
 # Scan loop
 # ---------
 #
-# One solved interleaf is turned per shot by a rotation extension, which the
-# loop adds to every block that drives an in-plane gradient. The interleaf is
-# designed once and stored once; only the rotation changes from shot to shot.
+# The scan loop acquires evenly spaced rotation angles. A rotation extension
+# is applied only to the non-Cartesian encoding block, which contains the
+# in-plane readout and rewinder; the excitation and the separate fixed-axis
+# spoiler are not rotated. Encoding waveforms are computed once and reused.
 
 angles = 2 * np.pi * np.arange(INTERLEAVES) / INTERLEAVES
 rotations = [pp.make_rotation(float(angle)) for angle in angles]
+labels = [pp.make_label("LIN", "SET", shot) for shot in range(INTERLEAVES)]
+blocks = readout.blocks
+encoding = [
+    any(event is readout.gx or event is readout.gy for event in block)
+    for block in blocks[1:]
+]
+if sum(encoding) != 1:
+    raise RuntimeError("Expected one non-Cartesian encoding block per repetition")
 
 scan = pp.Sequence(system=system)
-for shot, rotation in enumerate(rotations):
-    scan.add_block(excitation.rf, excitation.gz, pp.make_label("LIN", "SET", shot))
-    for block in readout.blocks[1:]:
-        events = list(block)
-        if any(getattr(event, "channel", None) in ("x", "y") for event in events):
-            events.append(rotation)
-        scan.add_block(*events)
+for label, rotation in zip(labels, rotations, strict=True):
+    scan.add_block(excitation.rf, excitation.gz, label)
+    for block, rotate in zip(blocks[1:], encoding, strict=True):
+        if rotate:
+            scan.add_block(*block, rotation)
+        else:
+            scan.add_block(*block)
 
 print(
     f"{scan.num_blocks} blocks, {scan.duration()[0] * 1e3:.1f} ms, "
     f"timing {scan.check_timing()[0]}"
 )
+ok, errors = scan.check_timing()
+if not ok:
+    raise RuntimeError(f"Timing check failed: {errors}")
 
 # %%
-# The interleaves the loop acquired.
+# The ADC sampling locations from the completed scan illustrate the rotated
+# interleaves.
 
+k_adc = scan.calculate_kspace()[0].reshape(3, INTERLEAVES, readout.n_samples)
+step = np.linalg.norm(np.diff(k_adc[:2], axis=-1), axis=0).max()
+print(f"maximum ADC spacing {step:.4f} 1/m; Nyquist {1 / FOV:.4f} 1/m")
+if step > (1 / FOV) * 1.001:
+    raise RuntimeError("ADC spacing exceeds the prescribed Nyquist spacing")
+np.testing.assert_allclose(k_adc[2], 0.0, atol=1e-6)
 pp.plot.plot_kspace(scan, plane="xy")
 
 # %%
@@ -250,7 +323,7 @@ pp.plot.plot_kspace(scan, plane="xy")
 # Specification
 # -------------
 #
-# What this Tour built, stated the way you would ask an agent for it:
+# Design specification for reproducing this example:
 #
 # .. code-block:: text
 #
@@ -258,11 +331,12 @@ pp.plot.plot_kspace(scan, plane="xy")
 #    sequences.NonCartesianReadout, for a 220 mm FOV, a 128 matrix and
 #    16 interleaves. The interleaf is a twisting radial line: radial up
 #    to the transition radius N/(2 pi FOV), then azimuth advancing so
-#    that neighbouring interleaves stay 1/FOV apart. Solve the path
-#    with sequences.Arbitrary at 250 kHz, once to measure the duration
-#    and once with the sample count it holds. Compare its readout
+#    that neighbouring interleaves stay approximately 1/FOV apart.
+#    Solve the path with traj_to_grad, limiting the vector gradient
+#    amplitude for a 250 kHz sampling rate and the prescribed FOV.
+#    Choose the ADC sample count independently of matrix size. Compare its readout
 #    duration with sequences.Spiral for the same interleaf count on
 #    40 mT/m and 150 T/m/s. Play 16 shots after a 15 degree, 5 mm
-#    slice excitation, turning the interleaf with make_rotation on
-#    every block that drives x or y, label LIN, check the timing and
+#    slice excitation, using make_rotation only on the encoding
+#    block and leaving the spoiler fixed. Label LIN, check timing and
 #    plot the k-space trajectory.

@@ -28,7 +28,19 @@ residual transverse coherence before the next TR. The echo train samples T2*
 decay while TR and flip angle determine the T1 weighting. Multi-echo GRE is
 used for T2*/R2* mapping, susceptibility mapping, and structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a four-echo 2D gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Lengthen the echo train.
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -37,7 +49,7 @@ used for T2*/R2* mapping, susceptibility mapping, and structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Four-echo train
 ---------------
@@ -45,7 +57,7 @@ Four-echo train
 Four echoes after each excitation, with readout gradients of alternating
 polarity.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 38-62
 
 .. code-block:: Python
 
@@ -53,8 +65,22 @@ polarity.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre_multiecho2D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     baseline = gre_multiecho2D_sequence(
-        n_x=192, n_y=192, n_slices=1, n_echoes=4, te=None, tr=None, n_dummy=0
+        system, n_x=192, n_y=192, n_slices=1, n_echoes=4, te=None, tr=None, n_dummy=0
     )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
     print("TE", [round(t * 1e3, 2) for t in baseline.get_definition("TE")], "ms")
@@ -67,18 +93,18 @@ polarity.
 
  .. code-block:: none
 
-    2112 blocks, 4.54 s
-    TE [4.02, 8.7, 13.38, 18.06] ms
+    2112 blocks, 2.68 s
+    TE [2.83, 5.18, 7.54, 9.89] ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 63-65
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 65-68
 
 .. code-block:: Python
 
@@ -97,7 +123,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-48
+.. GENERATED FROM PYTHON SOURCE LINES 69-74
 
 Sampling order
 --------------
@@ -105,7 +131,7 @@ Sampling order
 Colour encodes acquisition order. The echoes of one excitation sample the
 same phase-encode line.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 74-77
 
 .. code-block:: Python
 
@@ -124,21 +150,21 @@ same phase-encode line.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-57
+.. GENERATED FROM PYTHON SOURCE LINES 78-83
 
 A longer echo train
 -------------------
 
-Additional echoes extend the sampled decay curve and increase the minimum
-repetition time and final echo time.
+Increasing the number of echoes from four to eight extends the sampled
+transverse signal decay and increases the minimum TR and final TE.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-71
+.. GENERATED FROM PYTHON SOURCE LINES 83-97
 
 .. code-block:: Python
 
 
     alternative = gre_multiecho2D_sequence(
-        n_x=192, n_y=192, n_slices=1, n_echoes=8, te=None, tr=None, n_dummy=0
+        system, n_x=192, n_y=192, n_slices=1, n_echoes=8, te=None, tr=None, n_dummy=0
     )
 
 
@@ -151,13 +177,13 @@ repetition time and final echo time.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    4 echoes             2112          4.54           768
-    8 echoes             3648          8.13          1536
+    4 echoes             2112          2.68           768
+    8 echoes             3648          4.48          1536
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-74
+.. GENERATED FROM PYTHON SOURCE LINES 98-100
 
 .. code-block:: Python
 
@@ -178,7 +204,7 @@ repetition time and final echo time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.806 seconds)
+   **Total running time of the script:** (0 minutes 18.952 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho2D_sequence.py:

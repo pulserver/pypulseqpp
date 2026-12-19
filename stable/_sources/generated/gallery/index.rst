@@ -46,7 +46,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This course takes you from a 2D Cartesian gradient echo to a 3D radial MPRAGE, one step per lesson. This lesson starts with the gradient echo.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The course progresses from a 2D Cartesian gradient echo to a 3D radial MPRAGE. Each lesson develops part of a complete sequence from /sequences, beginning with gre2D_sequence.">
 
 .. only:: html
 
@@ -63,7 +63,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo landed wherever the blocks put it: right after the prewinder, in the middle of the readout. A protocol asks for an echo time and a repetition time, so in this lesson you put the echo exactly where the protocol asks for it, find the shortest echo time your readout allows, and shorten it further by acquiring only part of the echo.">
+    <div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 the echo time was determined by the order and duration of the blocks. To prescribe a particular TE and TR, calculate the minimum timing of the readout, then insert raster-aligned delays. A partial echo shortens the minimum TE by omitting samples before the readout centre, as in LineReadout2D.">
 
 .. only:: html
 
@@ -80,7 +80,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="With a TR of 20 ms and a T2 of tens of milliseconds, your gradient echo still has transverse magnetisation when the next pulse arrives. That pulse refocuses part of it, and the leftover from one repetition adds to the signal of the next: after a few hundred repetitions the signal settles into a steady state that depends on T2 as well as on T1 and the flip angle. A spoiled gradient echo removes that leftover, so the steady state is the simple one that every T1-weighted protocol assumes.">
+    <div class="sphx-glr-thumbcontainer" tooltip="At TR = 20 ms, residual transverse magnetisation may persist until the next excitation. Coherence pathways involving successive RF pulses modify the steady-state signal, making it depend on T2 as well as T1 and flip angle. Gradient and RF spoiling aim to suppress these contributions and approximate the ideally spoiled steady state.">
 
 .. only:: html
 
@@ -97,7 +97,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The scanner plays your sequence and hands the reconstruction a stream of readouts. To put each readout in its place, the reconstruction has to know which k-space line it is, which slice, which average, and what the field of view and the matrix are. None of that can be guessed from the samples: you write it into the sequence, as labels on the blocks and definitions in the file header.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Reconstruction requires the acquisition indices (line, slice and calibration flag) and image geometry (FOV and matrix). Pulseq stores per-block encoding information as labels and sequence-level metadata as definitions.">
 
 .. only:: html
 
@@ -114,7 +114,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="So far each repetition of your gradient echo acquired a horizontal line of k-space, moved up or down by the phase encoding. A radial acquisition acquires spokes instead: lines through the centre of k-space, each rotated by its own angle. Every spoke samples the centre, which makes radial imaging robust to motion, and the spokes can be ordered so that any subset of them covers k-space evenly.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A radial acquisition replaces parallel Cartesian lines with spokes through the in-plane k-space origin at different angles. Central redundancy can reduce some motion artefacts, while angular undersampling generally produces streaking.">
 
 .. only:: html
 
@@ -125,13 +125,13 @@ Course
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">5. Radial sampling and gradient surgery</div>
+      <div class="sphx-glr-thumbnail-title">5. Radial sampling</div>
     </div>
 
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="MPRAGE is the T1-weighted 3D scan of almost every brain protocol. An inversion pulse flips the longitudinal magnetisation; while it recovers, at a speed set by each tissue&#x27;s T1, a fast train of gradient echoes reads it out; then the magnetisation recovers before the next inversion. White and grey matter recover at different speeds, and the train catches them while they differ.">
+    <div class="sphx-glr-thumbcontainer" tooltip="MPRAGE produces T1-weighted contrast by acquiring a fast gradient-echo train during longitudinal recovery after an inversion pulse, followed by a recovery delay. Tissues with different T1 values have different longitudinal magnetisation at the start and throughout the train.">
 
 .. only:: html
 
@@ -148,7 +148,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A sequence that passes check_timing is one the scanner can play, block by block. Whether it should is a question about the whole scan: does any gradient exceed the amplitude or slew-rate limit once it is rotated, does the switching stimulate peripheral nerves, does the gradient waveform drive the coil at one of its mechanical resonances, how much RF power does the subject absorb. pypulseqpp computes each of these from the sequence, and this lesson runs them on your MPRAGE.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Timing checks establish whether event timing satisfies the configured rasters and dead times. They do not determine the acceptability of a sequence on a scanner. The full sequence also requires gradient amplitude, slew-rate and continuity checks, peripheral nerve stimulation estimates, mechanical-resonance checks and SAR estimates. The lesson applies these checks to the radial MPRAGE. A passing check does not establish that a sequence is safe to run on a scanner or on a subject. The PNS, mechanical-resonance and SAR models used here are synthetic demonstrations. Scanner-specific checks and hardware monitoring are separate.">
 
 .. only:: html
 
@@ -165,7 +165,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Your MPRAGE of lesson 6 is a script: the protocol sits in constants at the top, and changing the inversion time means editing the file. In this lesson you turn it into a sequence function, a function of the scanner and the protocol that returns the sequence. That is the form every sequence shipped with pypulseqpp takes, and the form a scanner console or a command line can drive: they read the protocol from the function&#x27;s signature and docstring, and call it with the values the user prescribes.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Convert the radial MPRAGE script of lesson 6 into a sequence function with system parameters and an explicit acquisition protocol. This is the interface of the shipped sequence functions. A console or command-line interface obtains the protocol fields from the function signature and docstring, and calls the function with the prescribed parameters.">
 
 .. only:: html
 
@@ -182,7 +182,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Most of your MPRAGE function designs events: the inversion and its crusher, the slab-selective pulse, the merged readout, the partition encodings. The same parts appear in many sequences, and pypulseqpp ships them as sequence modules. A module designs one part of the repetition from a few physical parameters, publishes its events under fixed names, lays them out in blocks, and tells you its timing. The loop stays yours.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The inversion preparation, slab-selective excitation, radial readout and partition encoding of lesson 8 are reusable components. A sequence module designs its RF and gradient events from physical parameters and provides the corresponding block layout and timing reference.">
 
 .. only:: html
 
@@ -199,7 +199,7 @@ Course
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The shipped modules cover the common parts of a sequence, but sooner or later you need one that is not there. A module is a small class, and writing one is the same work as designing its events by hand, done once and given a name.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Extend the sequence-module interface with a T2 preparation: RF pulses transfer longitudinal magnetisation into the transverse plane, refocus it during a prescribed echo time and restore the T2-weighted magnetisation along z.">
 
 .. only:: html
 
@@ -241,7 +241,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The simplest signal you can acquire is the free induction decay (FID): a pulse tips the magnetisation into the transverse plane and the receiver records what the precessing magnetisation emits. This Tour builds that sequence, checks the flip angle of its pulses with a Bloch simulation, and then adds a refocusing pulse and a pair of crusher gradients so that the acquisition is centred on a spin echo at the echo time you prescribe.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This Tour compares a non-selective free induction decay (FID) acquisition with a spin echo. A Bloch simulation relates the excitation flip angle to transverse magnetisation. A refocusing pulse and crusher gradients are then added to form a spin echo. The example determines the echo time from RF pulse centres and ADC sampling times, and examines how crusher area constrains the minimum echo time.">
 
 .. only:: html
 
@@ -258,7 +258,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective pulse is played together with a selection gradient, so that only the spins within a slab of the chosen thickness are on resonance. Three numbers specify it: the flip angle, the slice thickness and the time-bandwidth product. This Tour designs excitations with the excitation module, simulates their slice profiles, and measures how the time-bandwidth product and the duration affect the profile, the selection gradient and the peak B_1, and which combinations the gradient system admits.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Slice-selective excitation combines a frequency-selective RF pulse with a slice-selection gradient. At a fixed slice thickness, the time-bandwidth product (TBW) and RF duration determine the required gradient amplitude. The Tour compares simulated slice profiles and the corresponding gradient and peak RF amplitudes.">
 
 .. only:: html
 
@@ -275,7 +275,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A gradient echo acquires one k-space line per excitation. Echo planar imaging (EPI) acquires the whole matrix after a single excitation. This Tour first follows the readout gradient with further readout gradients of alternating polarity, each forming an echo, and then adds a phase-encode blip between the echoes so that each echo acquires a different line.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Single-shot echo-planar imaging (EPI) acquires all phase-encode lines following one excitation. Alternating readout gradient polarity reverses the direction of alternate readouts; phase-encoding blips advance the trajectory to successive lines.">
 
 .. only:: html
 
@@ -292,7 +292,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A multi-echo gradient echo follows the first readout gradient with further readout gradients of alternating polarity, each with its own ADC event. Each gradient traverses the same k-space line, in the opposite direction to the one before it, so the train forms one echo per gradient and needs no rewinder between them. The echoes sample the line at increasing echo times, which is what lets you map T_2^* from a single repetition.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A bipolar multi-echo gradient-echo repetition acquires the same phase-encode line at several echo times. The readout gradients alternate in polarity, so every second ADC event samples the line in reverse order. The echoes provide samples of the T_2^* signal decay.">
 
 .. only:: html
 
@@ -309,7 +309,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A single-shot echo planar readout acquires the whole matrix after one excitation, and its long echo train distorts the image along the phase-encode direction. A segmented readout divides the phase-encode lines of the matrix over several excitations (shots). Each shot acquires an interleaved subset of the lines, with a phase-encode blip between its echoes, so a shot has a shorter echo train.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Segmented EPI distributes the phase-encode lines across multiple excitations. Each shot acquires an interleaved subset of lines; fewer echoes per shot reduce the off-resonance phase accumulated over the train. This example verifies k-space coverage for four shots and compares the phase-encoding bandwidth per pixel, geometric displacement and acquisition duration for different shot counts.">
 
 .. only:: html
 
@@ -326,7 +326,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A spiral readout acquires k-space along a spiral arm instead of along straight lines or spokes. The waveform of an arm is not a trapezoid: it is solved numerically against the system limits by SpiralReadout2D, and in this Tour you use the module only for the arms it designs.">
+    <div class="sphx-glr-thumbcontainer" tooltip="The amplitude and slew-rate limits of a gradient system constrain the duration of a spiral interleaf. Receiver bandwidth imposes an additional amplitude constraint: at dwell time \Delta t (s), the maximum k-space sample spacing for an isotropic FOV (m) is 1/\mathrm{FOV} (1/m). With gyromagnetic ratio \gamma (Hz/T), the corresponding gradient amplitude limit (T/m) is">
 
 .. only:: html
 
@@ -343,7 +343,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The Cartesian readouts you have used so far sample on the flat top of the readout lobe, so the area under the ramps is not sampled. Sampling through the ramps as well covers the same extent of k-space in a shorter lobe, at the cost of sample positions that are not evenly spaced. In this Tour you write a Cartesian readout module that samples through the ramps, compare its duration with the flat-top design at the same resolution, and measure the sample spacing along the line from the k-space analysis.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Sampling during the rising and falling ramps of a Cartesian readout reduces the plateau duration needed to cover a given k-space extent. At constant ADC dwell, however, the sampling locations no longer form a uniform grid. This Tour implements ramp sampling in a custom Cartesian readout module, compares gradient lobe durations with flat-top sampling and measures the spacing and extent of the ADC locations.">
 
 .. only:: html
 
@@ -360,7 +360,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A radial spoke samples the centre of k-space far more densely than the periphery: at radius k, adjacent spokes of an N-interleaf set are 2\pi k / N apart, which exceeds the Nyquist spacing 1/\mathrm{FOV} beyond a transition radius">
+    <div class="sphx-glr-thumbcontainer" tooltip="Radial sampling is dense near the k-space origin and sparse at large radii. For N uniformly rotated centre-out interleaves, the approximate tangential spacing at radius k (1/m) is 2\pi k/N. The transition radius at which this equals the Nyquist spacing for the FOV (m) is">
 
 .. only:: html
 
@@ -377,7 +377,7 @@ Tours
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="The shipped excitation modules design linear-phase SLR pulses, whose energy is symmetric about the middle of the pulse. A minimum-phase design concentrates RF energy near the end of the waveform, so that at a fixed duration and time-bandwidth product the interval from the pulse to the echo is shorter. The peak B_1 is larger, and the phase of the slice profile is not linear.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Linear-phase slice-selective SLR pulses have symmetric RF energy deposition in time. A minimum-phase design concentrates RF energy towards the end of the waveform and has a nonlinear phase response. The effective RF centre is therefore chosen near the end of the pulse to shorten the subsequent echo time.">
 
 .. only:: html
 
@@ -389,6 +389,91 @@ Tours
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Minimum-phase excitation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This Tour compares the simulated magnetisation profiles of single-slice, simultaneous multi-slice and spectral-spatial excitation pulses, fat-selective saturation and inversion preparations, and an off-resonant magnetisation-transfer pulse. The comparison includes integrated RF power and peak amplitude. The illustrative 3 T system uses 50 mT/m and 200 T/m/s limits, 2 µs RF and ADC rasters, and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_10_rf_pulses_and_preparations_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/10_rf_pulses_and_preparations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">RF pulses and preparations</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three-dimensional Cartesian acquisition selects views in the ky-kz plane and specifies their order, whereas non-Cartesian acquisition selects trajectory interleaves and rotation angles. This Tour compares accelerated Cartesian sampling masks, echo-train traversal orders, radial rotation-angle schemes and the gradient waveforms for different non-Cartesian trajectories. The illustrative system uses 50 mT/m, 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, without RF/ADC dead times or RF ringdown.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_11_sampling_and_view_order_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/11_sampling_and_view_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sampling, view order and non-Cartesian paths</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Long fast-spin-echo (FSE) trains with 180° refocusing pulses exhibit T2-dependent signal decay along the train. Variable refocusing angles introduce stimulated-echo pathways that can sustain the transverse signal and reduce RF energy. The resulting contrast need not match that of a conventional spin echo at the same TE. This Tour compares four refocusing schedules, integrated RF power, simulated echo amplitudes for white matter and CSF, and contrast-equivalent echo times.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_12_refocusing_trains_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/12_refocusing_trains`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Refocusing flip-angle trains</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Parallel-transmit (pTx) arrays provide additional degrees of freedom for RF excitation through independent channel weights or waveforms. This Tour compares static RF shimming with circularly polarised transmission using synthetic 7 T coil maps, then designs a dynamic spokes pulse. It also examines a minimum-duration gradient with nonzero endpoint amplitude and a pair of wave-encoding gradients. An illustrative 50 mT/m, 200 T/m/s system uses 2 µs RF and ADC rasters and 4 µs gradient and block rasters; RF and ADC dead times and RF ringdown are omitted.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_13_ptx_and_gradient_tools_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/13_ptx_and_gradient_tools`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Parallel transmit and gradient tools</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="EPI gradient switching can excite mechanical resonances in a gradient coil and generate acoustic noise. This Tour compares gradient spectra at two receiver bandwidths against an illustrative forbidden frequency band, and estimates sound pressure level using a synthetic acoustic transfer function. It also writes and reads the chain of sequences returned by the EPI sequence function. The illustrative system uses 50 mT/m and 200 T/m/s, 2 µs RF and ADC rasters and 4 µs gradient and block rasters, with no RF/ADC dead times or RF ringdown. The example is not a scanner-specific safety assessment.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/02-tours/images/thumb/sphx_glr_14_acoustics_and_chains_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/02-tours/14_acoustics_and_chains`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Acoustic checks and chains of sequences</div>
     </div>
 
 
@@ -419,7 +504,7 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A spoiled gradient-echo (SPGR) acquisition applies one low-flip-angle slice-selective excitation before an unbalanced Cartesian readout in each TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted structural imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A spoiled gradient-echo (SPGR) acquisition uses a low-flip-angle slice-selective excitation and one Cartesian readout per TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. SPGR is widely used for T1-weighted structural imaging.">
 
 .. only:: html
 
@@ -436,7 +521,7 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A 3D spoiled gradient-echo (SPGR) acquisition applies a low-flip-angle slab excitation before one Cartesian (line, partition) readout per TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR, flip angle, and TE determine the T1 and T2* weighting. This sequence is used for high-resolution T1-weighted structural imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A 3D spoiled gradient-echo (SPGR) acquisition uses a low-flip-angle slab excitation and one Cartesian (line, partition) view per TR. Gradient spoiling and quadratic RF/receiver phase cycling suppress coherent residual transverse magnetisation. TR, flip angle, and TE determine the T1 and T2* weighting. This sequence is used for high-resolution T1-weighted structural imaging.">
 
 .. only:: html
 
@@ -487,23 +572,6 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A spoiled low-flip-angle excitation is followed by one Cartesian line from a rotating PROPELLER blade. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR, flip angle, and TE determine contrast. The overlapping central k-space region supports motion estimation in structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/10-gradient-echo/images/thumb/sphx_glr_gre_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/10-gradient-echo/gre_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER gradient echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A spoiled low-flip-angle excitation is followed by one radial spoke through k-space centre. Gradient and RF spoiling suppress residual transverse coherence before the next TR. TR and flip angle primarily determine T1 weighting, with T2* decay during TE. Radial SPGR is used for motion-robust dynamic and structural imaging.">
 
 .. only:: html
@@ -538,24 +606,7 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective spoiled excitation is followed by one line from a rotating in-plane PROPELLER blade with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence. TR, flip angle, and TE determine contrast. The overlapping blade centres support motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/10-gradient-echo/images/thumb/sphx_glr_gre_stack_of_blades3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/10-gradient-echo/gre_stack_of_blades3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-blades gradient echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective spoiled excitation is followed by one spiral interleaf with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR, flip angle, and TE determine contrast. Stack-of-spirals SPGR supports rapid 3D structural and dynamic imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Each TR consists of slab-selective excitation and one spiral interleaf with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR, flip angle, and TE determine contrast. Stack-of-spirals SPGR supports rapid 3D structural and dynamic imaging.">
 
 .. only:: html
 
@@ -572,7 +623,7 @@ Gradient echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective spoiled excitation is followed by one radial spoke with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR and flip angle primarily determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D structural and dynamic imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Each TR consists of slab-selective excitation and one radial spoke with Cartesian partition encoding. Gradient and RF spoiling suppress residual transverse coherence between repetitions. TR and flip angle primarily determine T1 weighting. Stack-of-stars SPGR is used for motion-robust 3D structural and dynamic imaging.">
 
 .. only:: html
 
@@ -648,40 +699,6 @@ Spin echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form a spin echo, followed by an echo-planar readout of one rotating PROPELLER blade. Spoilers suppress unwanted coherence between shots. TE controls T2 weighting, while the EPI train introduces off-resonance sensitivity. This sequence supports rapid, motion-robust structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_epi_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_epi_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER spin echo with echo-planar blades</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form one spin echo, at which one line of a rotating PROPELLER blade is acquired. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting and TR controls longitudinal recovery. The overlapping blade centres support motion-robust structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_propeller2D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_propeller2D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">2D PROPELLER spin echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a radial spoke through k-space centre. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting and TR controls longitudinal recovery. Radial spin echo supports motion-robust structural imaging.">
 
 .. only:: html
@@ -699,7 +716,7 @@ Spin echoes
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a spiral interleaf. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting; off-resonance affects the spiral readout. Spiral spin echo supports rapid T2-weighted structural imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A slice-selective excitation and 180° refocusing pulse produce a spin echo that is sampled with a spiral interleaf. Spoilers suppress unwanted coherence before the next TR. TE controls T2 weighting; off-resonance affects the spiral readout. Spiral spin echo supports rapid T2-weighted structural imaging.">
 
 .. only:: html
 
@@ -711,57 +728,6 @@ Spin echoes
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2D spiral spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a PROPELLER line with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE and TR determine T2 and longitudinal recovery weighting. The overlapping blade centres support motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_blades3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_blades3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-blades spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a spiral interleaf with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE controls T2 weighting; off-resonance affects the spiral readout. This sequence supports rapid 3D T2-weighted imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_spirals3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_spirals3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-spirals spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation and 180-degree refocusing pulse form one spin echo, followed by a radial spoke with Cartesian partition encoding. Spoilers suppress unwanted coherence between repetitions. TE and TR determine T2 and longitudinal recovery weighting. Stack-of-stars spin echo supports motion-robust 3D structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/11-spin-echo/images/thumb/sphx_glr_se_stack_of_stars3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/11-spin-echo/se_stack_of_stars3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D stack-of-stars spin echo</div>
     </div>
 
 
@@ -792,23 +758,6 @@ Fast spin echo
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Individually parameterized 3D FSE assigns different echo-train lengths and repetition times to the shots that acquire central and peripheral k-space [BUO25]_. From the central to the peripheral shots, TR and the minimum and centre angles of a prescribed-PSS refocusing schedule [BUS08b]_ follow a cubic smooth-step transition between their two limits; the echo-train length follows the same transition, rounded to integer values. The views are assigned by an adaptive radial order. Longer trains and a different TR at the periphery can reduce scan time, while the contrast at the centre of k-space is set by the parameters of the central shots.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/13-fast-spin-echo/images/thumb/sphx_glr_fse3D_adaptive_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/13-fast-spin-echo/fse3D_adaptive`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">Individually optimized 3D fast spin echo</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective excitation is followed by a CPMG fast-spin-echo train of hard refocusing pulses, with one Cartesian (line, partition) view acquired at each echo. Refocusing angles below 180 degrees add stimulated-echo pathways to the echo signal [HEN88]_, and variable refocusing angles modulate the T2-dependent signal evolution along the train [BUS08a]_. Radial view ordering maps this evolution onto the (k_y, k_z) plane and therefore determines the modulation transfer function and image blurring [BUS08a]_. 3D FSE is used for T2- and proton-density-weighted structural imaging.">
 
 .. only:: html
@@ -821,23 +770,6 @@ Fast spin echo
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Conventional 3D fast spin echo</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="Shuffled 3D FSE uses the same refocusing-train design as conventional FSE and differs in two separate choices. The support is a variable-density Poisson-disc draw, which determines which views are acquired. The ordering determines when each view is acquired: as in T2 Shuffling [TAM17]_, every echo time samples views over the whole sampled extent, and the echo of each view is drawn as a complementary Poisson-disc split of the support [LEV17]_, so the views of each echo are themselves a variable-density Poisson-disc pattern and neighbouring echoes do not repeat each other&#x27;s neighbourhoods. This is the sampling condition of echo-resolved subspace reconstruction [TAM17]_, with the aliasing of each echo kept away from the point-spread function&#x27;s main lobe; no reconstruction is performed here.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/13-fast-spin-echo/images/thumb/sphx_glr_fse3D_shuffling_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/13-fast-spin-echo/fse3D_shuffling`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">Shuffled echo-resolved 3D FSE</div>
     </div>
 
 
@@ -944,7 +876,7 @@ Balanced SSFP
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A catalyst that ramps the flip angle over the first dummy repetitions damps the transient oscillation. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging.">
+    <div class="sphx-glr-thumbcontainer" tooltip="A balanced SSFP acquisition repeats excitation and a balanced Cartesian readout with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient oscillations. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging.">
 
 .. only:: html
 
@@ -956,23 +888,6 @@ Balanced SSFP
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">2D balanced SSFP</div>
-    </div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A slab-selective low-flip-angle excitation and balanced Cartesian readout repeat with alternating RF phase and zero net gradient moment in every TR. The preserved transverse coherence establishes a high-SNR steady state governed by T2/T1 and off-resonance. A half-flip preparation reduces transient oscillation. 3D bSSFP is used for high-SNR structural imaging.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/14-bssfp/images/thumb/sphx_glr_bssfp3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/14-bssfp/bssfp3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D balanced SSFP</div>
     </div>
 
 
@@ -1041,48 +956,6 @@ Echo-planar imaging
 
     </div>
 
-==============
-Zero echo time
-==============
-
-.. include:: _gallery_header.md
-   :parser: myst_parser.sphinx_
-
-
-.. raw:: html
-
-  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
-
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbnails">
-
-.. thumbnail-parent-div-open
-
-.. raw:: html
-
-    <div class="sphx-glr-thumbcontainer" tooltip="A short non-selective excitation is applied while the radial readout gradient is already at amplitude. Acquisition begins after the transmit/receive dead time, without gradient-echo formation; spoiling suppresses residual transverse magnetisation between repetitions. Contrast depends on TR, flip angle, RF bandwidth, and very short-T2 decay. ZTE is used for anatomical imaging of short-T2 tissues and other minimal-TE applications.">
-
-.. only:: html
-
-  .. image:: /generated/gallery/16-zte/images/thumb/sphx_glr_zte3D_sequence_thumb.png
-    :alt:
-
-  :doc:`/generated/gallery/16-zte/zte3D_sequence`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">3D zero echo time</div>
-    </div>
-
-
-.. thumbnail-parent-div-close
-
-.. raw:: html
-
-    </div>
-
 
 .. toctree::
    :hidden:
@@ -1097,7 +970,6 @@ Zero echo time
    /generated/gallery/12-mprage/index.rst
    /generated/gallery/14-bssfp/index.rst
    /generated/gallery/15-epi/index.rst
-   /generated/gallery/16-zte/index.rst
 
 
 .. only:: html

@@ -28,7 +28,19 @@ before the next TR. TR and flip angle primarily determine T1 weighting, with
 T2* decay during TE. Radial SPGR is used for motion-robust dynamic and
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a radial gradient echo with Nyquist angular sampling.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Undersample the angles.
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -37,15 +49,15 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Nyquist angular sampling
 ------------------------
 
-``ceil(pi / 2 * n)`` spokes over half a turn, which sample the outer
-radius at the Nyquist spacing.
+A set of ``ceil(pi / 2 * n)`` uniformly spaced full spokes over a half turn
+provides approximately Nyquist angular sampling at the outer radius.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-34
+.. GENERATED FROM PYTHON SOURCE LINES 38-60
 
 .. code-block:: Python
 
@@ -53,7 +65,21 @@ radius at the Nyquist spacing.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre_radial2D_sequence
 
-    baseline = gre_radial2D_sequence(n=192, n_slices=1, te=None, tr=None, n_dummy=0)
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
+    baseline = gre_radial2D_sequence(system, n=192, n_slices=1, te=None, tr=None, n_dummy=0)
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
 
@@ -65,17 +91,17 @@ radius at the Nyquist spacing.
 
  .. code-block:: none
 
-    1208 blocks, 3.12 s
+    1208 blocks, 1.90 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-37
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-40
+.. GENERATED FROM PYTHON SOURCE LINES 63-66
 
 .. code-block:: Python
 
@@ -94,7 +120,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-46
+.. GENERATED FROM PYTHON SOURCE LINES 67-72
 
 Sampling order
 --------------
@@ -102,7 +128,7 @@ Sampling order
 Colour encodes spoke acquisition order. Consecutive spokes use a
 distributed angular ordering rather than adjacent angles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-49
+.. GENERATED FROM PYTHON SOURCE LINES 72-75
 
 .. code-block:: Python
 
@@ -121,7 +147,7 @@ distributed angular ordering rather than adjacent angles.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-55
+.. GENERATED FROM PYTHON SOURCE LINES 76-81
 
 Angular undersampling
 ---------------------
@@ -129,13 +155,13 @@ Angular undersampling
 ``ry=3`` retains one third of the spoke angles. Every spoke crosses the
 origin, whereas angular sampling density decreases with k-space radius.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-69
+.. GENERATED FROM PYTHON SOURCE LINES 81-95
 
 .. code-block:: Python
 
 
     alternative = gre_radial2D_sequence(
-        n=192, n_slices=1, ry=3, te=None, tr=None, n_dummy=0
+        system, n=192, n_slices=1, ry=3, te=None, tr=None, n_dummy=0
     )
 
 
@@ -148,13 +174,13 @@ origin, whereas angular sampling density decreases with k-space radius.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    Nyquist              1208          3.12           302
-    ry = 3                404          1.04           101
+    Nyquist              1208          1.90           302
+    ry = 3                404          0.64           101
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-72
+.. GENERATED FROM PYTHON SOURCE LINES 96-98
 
 .. code-block:: Python
 

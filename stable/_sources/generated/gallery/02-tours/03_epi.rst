@@ -22,21 +22,24 @@
 Echo planar imaging
 ===================
 
-A gradient echo acquires one k-space line per excitation. Echo planar imaging
-(EPI) acquires the whole matrix after a single excitation. This Tour first
-follows the readout gradient with further readout gradients of alternating
-polarity, each forming an echo, and then adds a phase-encode blip between the
-echoes so that each echo acquires a different line.
+Single-shot echo-planar imaging (EPI) acquires all phase-encode lines
+following one excitation. Alternating readout gradient polarity reverses the
+direction of alternate readouts; phase-encoding blips advance the trajectory
+to successive lines.
 
-You then measure the two effects that limit such an acquisition: the signal
-decay over an echo train tens of milliseconds long, which blurs the image along
-the phase-encode direction, and the sensitivity of a train of alternating
-readouts to a delay between the gradient waveform and the acquisition, which
-produces the half-field-of-view ghost.
+This Tour constructs an EPI readout train and uses its calculated ADC
+sampling locations and times to examine transverse signal decay along the
+train and odd-even k-space shifts caused by gradient delays.
+
+**Learning objectives**
+
+- Build an echo train of alternating readout gradients, then add phase-encode blips.
+- Measure the blurring that signal decay along the train causes.
+- Reproduce the half-field-of-view ghost from a gradient-acquisition delay.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-30
+.. GENERATED FROM PYTHON SOURCE LINES 23-33
 
 
 
@@ -45,20 +48,20 @@ produces the half-field-of-view ghost.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-41
+.. GENERATED FROM PYTHON SOURCE LINES 34-44
 
 Readout train
 -------------
 
-A readout gradient traverses one k-space line from one end to the other. A
-second gradient of the opposite polarity traverses it back, so a train of
-them needs no rewinder between the echoes and forms one echo per gradient.
-The gradients are played back to back, so the echo spacing is the duration of
-one readout gradient, ramps included. Every second echo is acquired in the
-opposite direction, and its samples are in the reverse order of the odd
-echoes'.
+Consecutive readout gradients have opposite polarity, with no intervening
+readout rewinder. Each acquisition traverses the same symmetric set of
+readout k-space positions, reversing their order on alternate echoes. The
+echo spacing is the duration of a complete readout block, including its
+ramps. The illustrative system uses 2 µs RF and ADC rasters and 4 µs
+gradient and block rasters, so the 256 µs ADC duration fits the flat top
+exactly.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-98
+.. GENERATED FROM PYTHON SOURCE LINES 44-105
 
 .. code-block:: Python
 
@@ -72,6 +75,10 @@ echoes'.
         grad_unit="mT/m",
         max_slew=130.0,
         slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
         rf_dead_time=100e-6,
         rf_ringdown_time=20e-6,
         adc_dead_time=10e-6,
@@ -96,17 +103,16 @@ echoes'.
     )
 
     acquisition = MATRIX * DWELL
-    raster = system.grad_raster_time
     gx = pp.make_trapezoid(
         channel="x",
         amplitude=MATRIX / FOV / acquisition,
-        flat_time=raster * np.ceil(acquisition / raster),
+        flat_time=acquisition,
         system=system,
     )
     adc = pp.make_adc(num_samples=MATRIX, dwell=DWELL, delay=gx.rise_time, system=system)
     gx_pre = pp.make_trapezoid(
         channel="x",
-        area=-(gx.amplitude * gx.rise_time / 2 + (MATRIX / 2 + 0.5) / FOV),
+        area=-(gx.amplitude * gx.rise_time / 2 + MATRIX / (2 * FOV)),
         duration=5e-4,
         system=system,
     )
@@ -116,8 +122,9 @@ echoes'.
     train = pp.Sequence(system=system)
     train.add_block(rf, gz)
     train.add_block(gx_pre, gz_reph)
+    readouts = (gx, pp.scale_grad(gx, -1.0))
     for echo in range(ECHOES):
-        train.add_block(pp.scale_grad(gx, (-1.0) ** echo), adc)
+        train.add_block(readouts[echo % 2], adc)
 
 
 
@@ -126,18 +133,20 @@ echoes'.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-102
+.. GENERATED FROM PYTHON SOURCE LINES 106-109
 
-The analysis gives the k-space location of every sample of every acquisition
-window. Along the readout axis the train is a triangle wave between the two
-ends of the line, and an echo is where it crosses zero.
+The analysis returns ADC sampling locations in logical k-space and their
+times. Each acquisition crosses the origin of the readout axis halfway
+through the ADC window.
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-139
+.. GENERATED FROM PYTHON SOURCE LINES 109-148
 
 .. code-block:: Python
 
 
     k_train, _, t_train_excitation, _, t_train = train.calculate_kspace()
+    kx_echo = k_train[0].reshape(ECHOES, MATRIX)
+    np.testing.assert_allclose(kx_echo[::2], kx_echo[1::2, ::-1], atol=1e-6)
     kx_train = k_train[0] * FOV / MATRIX * 2
     echo_times = np.array(
         [
@@ -169,30 +178,27 @@ ends of the line, and an echo is where it crosses zero.
 
  .. code-block:: none
 
-    echo times (ms): 1.99, 2.69, 3.39, 4.09, 4.79, 5.49
-    spacing 0.700 ms, readout gradient 0.700 ms
+    echo times (ms): 1.96, 2.63, 3.31, 3.98, 4.65, 5.32
+    spacing 0.672 ms, readout gradient 0.672 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-145
+.. GENERATED FROM PYTHON SOURCE LINES 149-151
 
-The samples the analysis reports are not one line acquired six times: the
-even echoes run from :math:`+k_\mathrm{max}` to :math:`-k_\mathrm{max}`, so
-a reconstruction has to reverse them before they are lines of the same
-matrix. The last section measures what a delay between the
-gradient and the acquisition does to such a train.
+Reconstruction must reverse the even echoes to place their samples in the
+same increasing-kx order as the odd echoes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-153
+.. GENERATED FROM PYTHON SOURCE LINES 153-159
 
 Single-shot acquisition
 -----------------------
 
-A phase-encode blip between the echoes advances the acquisition by one line,
-and the train runs the length of the matrix. The prewinder on the
-phase-encode axis starts the train at one edge of k-space.
+A phase-encode prewinder sets the initial ky location. A blip during the
+rise of each subsequent readout increases ky by one line spacing; it must
+finish before the ADC event starts.
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-180
+.. GENERATED FROM PYTHON SOURCE LINES 159-190
 
 .. code-block:: Python
 
@@ -206,7 +212,7 @@ phase-encode axis starts the train at one edge of k-space.
     seq.add_block(rf, gz)
     seq.add_block(gx_pre, gy_pre, gz_reph)
     for echo in range(MATRIX):
-        readout = pp.scale_grad(gx, (-1.0) ** echo)
+        readout = readouts[echo % 2]
         if echo == 0:
             seq.add_block(readout, adc)
         else:
@@ -214,6 +220,8 @@ phase-encode axis starts the train at one edge of k-space.
 
     ok, errors = seq.check_timing()
     echo_spacing = pp.calc_duration(gx)
+    if pp.calc_duration(blip) > gx.rise_time:
+        raise RuntimeError("The blip extends into the ADC interval")
     print(
         f"timing {ok}, {seq.num_blocks} blocks, "
         f"echo spacing {1e3 * echo_spacing:.3f} ms, "
@@ -221,6 +229,8 @@ phase-encode axis starts the train at one edge of k-space.
         f"blip {1e6 * pp.calc_duration(blip):.0f} us"
     )
 
+    if not ok:
+        raise RuntimeError(f"Timing check failed: {errors}")
     seq.paper_plot()
 
 
@@ -236,21 +246,20 @@ phase-encode axis starts the train at one edge of k-space.
 
  .. code-block:: none
 
-    timing True, 66 blocks, echo spacing 0.700 ms, train 44.8 ms, blip 80 us
+    timing True, 66 blocks, echo spacing 0.672 ms, train 43.0 ms, blip 64 us
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-187
+.. GENERATED FROM PYTHON SOURCE LINES 191-196
 
 k-space trajectory
 ------------------
 
-One shot, coloured by the rank of each echo in the train: the acquisition
-starts at one corner of k-space and works across it, reversing direction at
-every line.
+The colour identifies echo index. Successive echoes traverse different ky
+lines in alternating readout directions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-190
+.. GENERATED FROM PYTHON SOURCE LINES 196-199
 
 .. code-block:: Python
 
@@ -269,20 +278,20 @@ every line.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-201
+.. GENERATED FROM PYTHON SOURCE LINES 200-210
 
 Signal decay along the train
 ----------------------------
 
-The last line is acquired tens of milliseconds after the first, and the
-transverse signal has decayed over that interval. Along the phase-encode
-direction the acquired data are therefore the true k-space multiplied by a
-decaying envelope, and the image is convolved with that envelope's transform.
+Transverse relaxation modulates the signal over the echo train. In a model
+with one :math:`T_2^*` value and no other effects, the signal at each
+phase-encode line is multiplied by :math:`\exp(-t/T_2^*)`, where :math:`t`
+is the echo time (s). The corresponding image is convolved along the
+phase-encode direction with the Fourier transform of this envelope. Echo
+times and line indices are derived from the calculated ADC sampling
+locations.
 
-The echo times come from the analysis, and the line each echo lands on from
-the k-space it reports, so the envelope follows the sequence's own ordering.
-
-.. GENERATED FROM PYTHON SOURCE LINES 201-260
+.. GENERATED FROM PYTHON SOURCE LINES 210-269
 
 .. code-block:: Python
 
@@ -329,57 +338,48 @@ the k-space it reports, so the envelope follows the sequence's own ordering.
 
 
          T2*    decay over the train    point spread
-       20 ms                   0.100         1.51 px
-       40 ms                   0.316         1.21 px
-       60 ms                   0.464         1.13 px
-      100 ms                   0.631         1.08 px
+       20 ms                   0.109         1.48 px
+       40 ms                   0.330         1.20 px
+       60 ms                   0.478         1.13 px
+      100 ms                   0.642         1.07 px
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 261-273
+.. GENERATED FROM PYTHON SOURCE LINES 270-276
 
-The envelope is not centred on the middle of k-space: the train runs from one
-edge to the other, so the decay is monotonic across the lines rather than
-symmetric about the line the echo is on. The result is a point-spread
-function that is both wider than one pixel and asymmetric: the blurring along
-the phase-encode direction of an echo planar image. At
-the shortest :math:`T_2^*` here the signal at the last line is a tenth of
-the first and the point spread is half again as wide as a pixel; at the
-longest it is within a tenth of a pixel of the unblurred width.
+The monotonic signal decay weights the two sides of ky differently.
+Although the envelope is asymmetric in k-space, the magnitude of its
+complex point-spread function is symmetric because the envelope is real.
+Shorter :math:`T_2^*` broadens this magnitude response. Shorter echo
+spacing, segmentation, partial Fourier and parallel imaging can reduce the
+time required to traverse the acquired phase-encode extent.
 
-The remedies are a shorter echo spacing, fewer lines per shot (a segmented
-acquisition), and acquiring fewer lines outright, by partial Fourier or by
-parallel imaging.
-
-.. GENERATED FROM PYTHON SOURCE LINES 275-287
+.. GENERATED FROM PYTHON SOURCE LINES 278-286
 
 Gradient delay and odd-echo shift
 ---------------------------------
 
-A delay between the gradient waveform and the acquisition displaces every
-sample along the readout direction by the distance k-space travels in that
-delay. The readouts alternate in polarity, so the displacement alternates in
-sign: the odd and the even lines of the matrix are shifted in opposite
-directions.
+A gradient delay changes the readout k-space position at each ADC sample.
+Since the readout gradient alternates in polarity, the displacement also
+alternates in sign. :meth:`~pypulseqpp.Sequence.calculate_kspace` evaluates
+the shifted trajectory with ``trajectory_delay``. The displacement is
+measured relative to the zero-delay sampling locations.
 
-:meth:`~pypulseqpp.Sequence.calculate_kspace` takes the delay as a
-parameter, so the displacement is measured from the trajectory the analysis
-reports rather than computed beside it.
-
-.. GENERATED FROM PYTHON SOURCE LINES 287-322
+.. GENERATED FROM PYTHON SOURCE LINES 286-322
 
 .. code-block:: Python
 
 
     DELAYS = np.array([0.0, 1e-6, 2e-6, 4e-6, 8e-6])
 
+    reference = seq.calculate_kspace()[0][0].reshape(MATRIX, MATRIX)
     displacement = []
     for delay in DELAYS:
         delayed = seq.calculate_kspace(trajectory_delay=delay)[0]
         kx = delayed[0].reshape(MATRIX, MATRIX)
-        # The echo of each line, where the ideal trajectory crosses zero.
-        centre = kx[:, MATRIX // 2] * FOV
+        # Displacement relative to the same ADC sample without gradient delay.
+        centre = (kx[:, MATRIX // 2] - reference[:, MATRIX // 2]) * FOV
         displacement.append(
             {
                 "delay": delay,
@@ -412,44 +412,53 @@ reports rather than computed beside it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-354
+.. GENERATED FROM PYTHON SOURCE LINES 323-333
 
-The displacement is the delay divided by the dwell time, and it is the same
-for every line, so the odd and the even lines differ only in its sign. A quantity
-that alternates from one line to the next along the phase-encode direction is, after the transform, an image displaced by half
-the field of view, which is the ghost an uncorrected echo planar acquisition
-shows. Measuring the delay and correcting for it are reconstruction steps,
-outside the scope of this package; the sequence acquires what the
-measurement needs. :func:`~pypulseqpp.sequences.epi2D_sequence` and
-:func:`~pypulseqpp.sequences.epi3D_sequence` read either navigator lines
-without blips at the start of every shot or, with ``phase_reference``, a
-reference train in a dummy shot: the imaging train with every phase encode
-at zero, each echo read with the timing of the imaging echo at the same
-place in the train.
+For the central samples on the flat top, the magnitude of the displacement
+in units of sample spacing is the gradient delay divided by the dwell time.
+Odd-even differences introduce a modulation with period two along ky and
+generate the characteristic half-FOV ghost.
+:func:`~pypulseqpp.sequences.epi2D_sequence` and
+:func:`~pypulseqpp.sequences.epi3D_sequence` can acquire navigator lines
+without phase-encoding blips at the start of each shot, or a separate dummy
+shot with ``phase_reference`` in which phase encoding is zero and echo
+timing matches the imaging shot. Estimation and correction of the phase
+error take place in reconstruction.
 
-Specification
--------------
+.. GENERATED FROM PYTHON SOURCE LINES 333-352
 
-What this Tour built, stated the way you would ask an agent for it:
+.. code-block:: Python
 
-.. code-block:: text
 
-   Write a pypulseqpp single-shot EPI for a scanner with 32 mT/m and
-   130 T/m/s, 100 us RF dead time, 20 us ringdown and 10 us ADC dead
-   time. Protocol: 220 mm FOV, 64x64 matrix, 5 mm slice, 90 degree
-   sinc excitation (2 ms, time-bandwidth product 4), 4 us dwell. First
-   play a train of 6 readouts of alternating polarity and locate the
-   echoes with calculate_kspace. Then play 64 readouts with a one-line
-   phase-encode blip between them, check the timing, and plot the
-   k-space trajectory coloured by echo. Compute the phase-encode
-   point-spread function for T2* of 20, 40, 60 and 100 ms from the
-   echo times, and the odd-even k-space displacement for gradient
-   delays of 0 to 8 us with calculate_kspace(trajectory_delay=...).
+    # Specification
+    # -------------
+    #
+    # Design specification for reproducing this example:
+    #
+    # .. code-block:: text
+    #
+    #    Write a pypulseqpp single-shot EPI for a scanner with 32 mT/m and
+    #    130 T/m/s, 100 us RF dead time, 20 us ringdown and 10 us ADC dead
+    #    time. Protocol: 220 mm FOV, 64x64 matrix, 5 mm slice, 90 degree
+    #    sinc excitation (2 ms, time-bandwidth product 4), 4 us dwell. First
+    #    play a train of 6 readouts of alternating polarity and locate the
+    #    echoes with calculate_kspace. Then play 64 readouts with a one-line
+    #    phase-encode blip between them, check the timing, and plot the
+    #    k-space trajectory coloured by echo. Compute the phase-encode
+    #    point-spread function for T2* of 20, 40, 60 and 100 ms from the
+    #    echo times, and the odd-even k-space displacement for gradient
+    #    delays of 0 to 8 us with calculate_kspace(trajectory_delay=...).
+
+
+
+
+
+
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.507 seconds)
+   **Total running time of the script:** (0 minutes 0.515 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_03_epi.py:

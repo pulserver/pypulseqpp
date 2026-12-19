@@ -22,14 +22,26 @@
 2D balanced SSFP
 ==================
 
-A low-flip-angle excitation and balanced Cartesian gradient-echo readout repeat
-with alternating RF phase. Zero net gradient moment in every TR preserves
+A balanced SSFP acquisition repeats excitation and a balanced Cartesian
+readout with alternating RF phase. Zero net gradient moment in every TR preserves
 transverse coherence and establishes a steady state governed by T2/T1 and
-off-resonance. A catalyst that ramps the flip angle over the first dummy
-repetitions damps the transient oscillation. 2D bSSFP
+off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient
+oscillations. 2D bSSFP
 is widely used for cardiac cine and dynamic cardiac imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-21
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a fully sampled balanced SSFP with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Acquire it as a cine.
+
+.. GENERATED FROM PYTHON SOURCE LINES 25-33
 
 
 
@@ -38,14 +50,14 @@ is widely used for cardiac cine and dynamic cardiac imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-26
+.. GENERATED FROM PYTHON SOURCE LINES 34-38
 
 Fully sampled acquisition
 -------------------------
 
 One cardiac phase, with every phase-encode line acquired.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-45
+.. GENERATED FROM PYTHON SOURCE LINES 38-72
 
 .. code-block:: Python
 
@@ -53,7 +65,22 @@ One cardiac phase, with every phase-encode line acquired.
     import pypulseqpp as pp
     from pypulseqpp.sequences import bssfp2D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     diagram = bssfp2D_sequence(
+        system,
         n_x=48,
         n_y=12,
         n_slices=1,
@@ -63,7 +90,7 @@ One cardiac phase, with every phase-encode line acquired.
         n_dummy=0,
     )
     baseline = bssfp2D_sequence(
-        n_x=192, n_y=192, n_slices=1, n_phases=1, tr=None, n_dummy=0
+        system, n_x=192, n_y=192, n_slices=1, n_phases=1, tr=None, n_dummy=0
     )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
     print(f"TR {baseline.get_definition('TR')[0] * 1e3:.2f} ms")
@@ -76,18 +103,18 @@ One cardiac phase, with every phase-encode line acquired.
 
  .. code-block:: none
 
-    576 blocks, 0.68 s
-    TR 3.56 ms
+    576 blocks, 0.47 s
+    TR 2.43 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-48
+.. GENERATED FROM PYTHON SOURCE LINES 73-75
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 75-78
 
 .. code-block:: Python
 
@@ -106,7 +133,7 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-57
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 Sampling order
 --------------
@@ -114,7 +141,7 @@ Sampling order
 Colour encodes phase-encode line acquisition order; lines are acquired in
 segments of ``views_per_segment``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-60
+.. GENERATED FROM PYTHON SOURCE LINES 84-87
 
 .. code-block:: Python
 
@@ -133,22 +160,24 @@ segments of ``views_per_segment``.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-68
+.. GENERATED FROM PYTHON SOURCE LINES 88-96
 
 Cine
 ----
 
-Prospective gating acquires each segment once per requested cardiac phase
-after a trigger. Retrospective gating cycles the segment throughout one
-heartbeat and records the cycle index in ``PHS`` for later cardiac binning.
+With prospective gating, each segment is acquired once per requested cardiac
+phase after a trigger. With retrospective gating, the segment is acquired
+repeatedly throughout the heartbeat and the acquisition index is stored in
+``PHS`` for subsequent cardiac binning.
 Segment length sets the temporal footprint of each cardiac phase.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-103
+.. GENERATED FROM PYTHON SOURCE LINES 96-133
 
 .. code-block:: Python
 
 
     prospective = bssfp2D_sequence(
+        system,
         n_x=96,
         n_y=48,
         n_slices=1,
@@ -159,6 +188,7 @@ Segment length sets the temporal footprint of each cardiac phase.
         n_dummy=0,
     )
     retrospective = bssfp2D_sequence(
+        system,
         n_x=96,
         n_y=48,
         n_slices=1,
@@ -179,14 +209,14 @@ Segment length sets the temporal footprint of each cardiac phase.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    ungated               576          0.68           192
-    prospective          6501          5.11           288
-    retrospective        7632          6.00          2544
+    ungated               576          0.47           192
+    prospective          8295          5.09           288
+    retrospective       11808          7.24          3936
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-106
+.. GENERATED FROM PYTHON SOURCE LINES 134-136
 
 .. code-block:: Python
 
@@ -207,7 +237,7 @@ Segment length sets the temporal footprint of each cardiac phase.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.082 seconds)
+   **Total running time of the script:** (0 minutes 1.053 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_14-bssfp_bssfp2D_sequence.py:

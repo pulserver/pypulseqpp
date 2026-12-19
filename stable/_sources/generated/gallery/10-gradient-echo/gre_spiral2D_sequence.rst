@@ -28,7 +28,19 @@ repetitions. TR and flip angle primarily determine T1 weighting; off-resonance
 and T2* decay affect the spiral readout. Spiral SPGR supports rapid dynamic and
 structural imaging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a constant-density spiral gradient echo.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Switch to a variable-density spiral.
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -37,15 +49,15 @@ structural imaging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Constant-density spiral
 -----------------------
 
-Sixteen interleaves at a constant pitch, which sample the disc at the
-Nyquist spacing.
+The baseline designs a constant-density spiral for sixteen interleaves
+and acquires all sixteen rotations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 38-62
 
 .. code-block:: Python
 
@@ -53,8 +65,22 @@ Nyquist spacing.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre_spiral2D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     baseline = gre_spiral2D_sequence(
-        n=192, n_shots=16, n_slices=1, te=None, tr=None, n_dummy=0
+        system, n=192, n_shots=16, n_slices=1, te=None, tr=None, n_dummy=0
     )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
@@ -67,17 +93,17 @@ Nyquist spacing.
 
  .. code-block:: none
 
-    64 blocks, 0.25 s
+    64 blocks, 0.20 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 63-65
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 65-68
 
 .. code-block:: Python
 
@@ -96,15 +122,15 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-48
+.. GENERATED FROM PYTHON SOURCE LINES 69-74
 
 Sampling order
 --------------
 
-Each interleaf is the same spiral gradient waveform, rotated to its own
-angle by a rotation extension.
+The encoding gradient events are reused at sixteen orientations using
+rotation extensions. The separate spoiler is not rotated.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-51
+.. GENERATED FROM PYTHON SOURCE LINES 74-77
 
 .. code-block:: Python
 
@@ -123,21 +149,22 @@ angle by a rotation extension.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 78-84
 
 Variable density
 ----------------
 
-``density='dual'`` preserves the Nyquist spacing near the origin and
-increases the pitch at larger radii. The shorter readout requires a
-reconstruction that accounts for peripheral undersampling.
+``density="dual"`` preserves approximately Nyquist spacing near the origin
+and increases the spacing between adjacent acquired interleaves at larger
+radii. Peripheral undersampling must be modelled in reconstruction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-79
+.. GENERATED FROM PYTHON SOURCE LINES 84-106
 
 .. code-block:: Python
 
 
     alternative = gre_spiral2D_sequence(
+        system,
         n=192,
         n_shots=16,
         n_slices=1,
@@ -158,13 +185,13 @@ reconstruction that accounts for peripheral undersampling.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    constant               64          0.25            16
-    dual density           64          0.20            16
+    constant               64          0.20            16
+    dual density           64          0.15            16
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-82
+.. GENERATED FROM PYTHON SOURCE LINES 107-109
 
 .. code-block:: Python
 
@@ -185,7 +212,7 @@ reconstruction that accounts for peripheral undersampling.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.048 seconds)
+   **Total running time of the script:** (0 minutes 1.022 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_spiral2D_sequence.py:

@@ -28,7 +28,19 @@ residual transverse coherence between repetitions. The multiple echo times
 sample T2* decay; TR and flip angle determine the T1 weighting. Applications
 include high-resolution structural imaging, R2* mapping, and QSM.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-20
+The examples use an illustrative system with a gradient amplitude limit of
+50 mT/m, a slew-rate limit of 200 T/m/s, RF and ADC rasters of 2 µs and
+gradient and block-duration rasters of 4 µs. RF and ADC dead times and RF
+ringdown time are omitted.
+
+**Learning objectives**
+
+- Design a fully sampled 3D multi-echo gradient echo with the shipped function.
+- Read one repetition on the sequence diagram.
+- Read the order in which k-space is sampled.
+- Accelerate it along both encoded axes.
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-32
 
 
 
@@ -37,7 +49,7 @@ include high-resolution structural imaging, R2* mapping, and QSM.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 Fully sampled acquisition
 -------------------------
@@ -45,7 +57,7 @@ Fully sampled acquisition
 Four echoes per excitation, over every ``(line, partition)`` view inside
 the ellipse inscribed in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-36
+.. GENERATED FROM PYTHON SOURCE LINES 38-62
 
 .. code-block:: Python
 
@@ -53,8 +65,22 @@ the ellipse inscribed in the phase-encode plane.
     import pypulseqpp as pp
     from pypulseqpp.sequences import gre_multiecho3D_sequence
 
+    system = pp.Opts(
+        max_grad=50.0,
+        grad_unit="mT/m",
+        max_slew=200.0,
+        slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
+        rf_dead_time=0.0,
+        rf_ringdown_time=0.0,
+        adc_dead_time=0.0,
+    )
+
     baseline = gre_multiecho3D_sequence(
-        n_x=160, n_y=160, n_z=32, n_echoes=4, tr=None, n_dummy=0
+        system, n_x=160, n_y=160, n_z=32, n_echoes=4, tr=None, n_dummy=0
     )
     print(f"{baseline.num_blocks} blocks, {baseline.duration()[0]:.2f} s")
 
@@ -67,17 +93,17 @@ the ellipse inscribed in the phase-encode plane.
 
  .. code-block:: none
 
-    39950 blocks, 52.89 s
+    39950 blocks, 49.81 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-39
+.. GENERATED FROM PYTHON SOURCE LINES 63-65
 
 Sequence diagram
 ----------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-42
+.. GENERATED FROM PYTHON SOURCE LINES 65-68
 
 .. code-block:: Python
 
@@ -96,14 +122,14 @@ Sequence diagram
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-47
+.. GENERATED FROM PYTHON SOURCE LINES 69-73
 
 Sampling order
 --------------
 
 Colour encodes acquisition order in the phase-encode plane.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-50
+.. GENERATED FROM PYTHON SOURCE LINES 73-76
 
 .. code-block:: Python
 
@@ -122,21 +148,21 @@ Colour encodes acquisition order in the phase-encode plane.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-56
+.. GENERATED FROM PYTHON SOURCE LINES 77-82
 
 Acceleration on both encoded axes
 ---------------------------------
 
-Subsampling both phase-encode axes reduces the number of repetitions. The
-complete echo train remains within each retained repetition.
+Acceleration reduces the number of acquired phase-encode and partition
+views without changing the echo count per repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-70
+.. GENERATED FROM PYTHON SOURCE LINES 82-96
 
 .. code-block:: Python
 
 
     alternative = gre_multiecho3D_sequence(
-        n_x=160, n_y=160, n_z=32, n_echoes=4, ry=2, rz=2, tr=None, n_dummy=0
+        system, n_x=160, n_y=160, n_z=32, n_echoes=4, ry=2, rz=2, tr=None, n_dummy=0
     )
 
 
@@ -149,13 +175,13 @@ complete echo train remains within each retained repetition.
  .. code-block:: none
 
                        blocks  duration (s)  acquisitions
-    full                39950         52.89         15980
-    2 x 2               12790         16.93          5116
+    full                39950         49.81         15980
+    2 x 2               12790         15.95          5116
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-73
+.. GENERATED FROM PYTHON SOURCE LINES 97-99
 
 .. code-block:: Python
 
@@ -176,7 +202,7 @@ complete echo train remains within each retained repetition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 18.465 seconds)
+   **Total running time of the script:** (2 minutes 17.685 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho3D_sequence.py:

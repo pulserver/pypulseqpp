@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=1f2aaf0f" />
+    <link rel="stylesheet" type="text/css" href="_static/pypulseqpp.css?v=f125ec23" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=a95993cc"></script>
+    <script src="_static/documentation_options.js?v=9d83ba73"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.69';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.107';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,11 +65,11 @@
     <link rel="canonical" href="https://pulserver.github.io/pypulseqpp/stable/sequences.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Miscellaneous" href="misc/index.html" />
+    <link rel="next" title="Technical reference" href="technical-reference/index.html" />
     <link rel="prev" title="Command-line helpers" href="api/cli.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.69" />
+  <meta name="docsearch:version" content="v0.0.107" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -197,35 +197,8 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="user-guide/index.html">User guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="user-guide/command-line.html">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="user-guide/from-pypulseq.html">PyPulseq compatibility</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/style.html">Coding style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="developer-guide/terminology.html">Terminology and conventions</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/pulseq-file.html">Pulseq file format internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/cpp-core.html">C++ core internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/rf-and-gradient-design.html">RF and gradient design internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/sequence-modules.html">Sequence module and function internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/sampling-and-ordering.html">Sampling and ordering internals</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/sequence-analysis.html">Sequence-analysis computations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="developer-guide/internals/safety-checks.html">Safety-check computations</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq file format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and ordering</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Sequence analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -234,7 +207,7 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/02_echo_and_repetition_time.html">2. Echo and repetition time</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/03_spoiling.html">3. Spoiling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/04_labels_and_metadata.html">4. Labels and metadata</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling and gradient surgery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/05_radial_sampling.html">5. Radial sampling</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/06_radial_mprage.html">6. Radial MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/07_hardware_and_safety_checks.html">7. Hardware and safety checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/01-course/08_sequence_functions.html">8. Sequence functions</a></li>
@@ -252,6 +225,11 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/07_ramp_sampled_readout.html">Ramp-sampled readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/08_twisting_radial_readout.html">Twisting radial readout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/09_minimum_phase_excitation.html">Minimum-phase excitation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/10_rf_pulses_and_preparations.html">RF pulses and preparations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/11_sampling_and_view_order.html">Sampling, view order and non-Cartesian paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/12_refocusing_trains.html">Refocusing flip-angle trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/13_ptx_and_gradient_tools.html">Parallel transmit and gradient tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/gallery/02-tours/14_acoustics_and_chains.html">Acoustic checks and chains of sequences</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/built-in-sequences/index.html">Built-in sequences</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -261,9 +239,19 @@
 <li class="toctree-l3"><a class="reference internal" href="examples/built-in-sequences/mprage.html">MPRAGE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/built-in-sequences/bssfp.html">Balanced SSFP</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/built-in-sequences/epi.html">Echo-planar imaging</a></li>
-<li class="toctree-l3"><a class="reference internal" href="examples/built-in-sequences/zte.html">Zero echo time</a></li>
 </ul>
 </details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="explanations/rf-and-gradient-design.html">RF and gradient design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-analysis.html">Gradients and k-space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sampling-and-ordering.html">Sampling and view order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/pulseq-file.html">Pulseq representation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/sequence-modules.html">Sequence modules and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/ge-sequence-design.html">Sequence design for Pulserver on GE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/safety-checks.html">Safety checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explanations/cpp-core.html">C++ core</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="api/index.html">API reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -281,6 +269,21 @@
 <li class="toctree-l2"><a class="reference internal" href="api/plotting.html">Plotting</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html">Command-line helpers</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sequence catalogue</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/pulseq-file.html">Pulseq file format internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/cpp-core.html">C++ core internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/rf-and-gradient-design.html">RF and gradient design internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/sequence-modules.html">Sequence module and function internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/sampling-and-ordering.html">Sampling and ordering internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/sequence-analysis.html">Sequence-analysis computations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="technical-reference/safety-checks.html">Safety-check computations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="developer-guide/terminology.html">Terminology and conventions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -511,7 +514,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mprage">MPRAGE</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#balanced-ssfp">Balanced SSFP</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-planar-imaging">Echo-planar imaging</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-echo-time">Zero echo time</a></li>
 </ul>
             </nav>
         </div>
@@ -525,13 +527,13 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-catalogue">
 <h1>Sequence catalogue<a class="headerlink" href="#sequence-catalogue" title="Link to this heading">#</a></h1>
-<p>Shipped sequences by family, each a sequence function with a reference page.
-Executed designs are under <a class="reference internal" href="examples/built-in-sequences/index.html"><span class="doc">Built-in sequences</span></a>; the module
-contract is in <a class="reference internal" href="api/sequence-functions.html"><span class="doc">Sequence functions</span></a>.</p>
+<p>Sequence functions included in pypulseqpp, grouped by acquisition family.
+See also: <a class="reference internal" href="examples/built-in-sequences/index.html"><span class="doc">Built-in sequences</span></a> (executed designs),
+<a class="reference internal" href="api/sequence-functions.html"><span class="doc">Sequence functions</span></a> (the function contract).</p>
 <section id="gradient-echo">
 <h2>Gradient echo<a class="headerlink" href="#gradient-echo" title="Link to this heading">#</a></h2>
-<p>One excitation per repetition with no refocusing pulse, spoiled between
-repetitions.</p>
+<p>One excitation per repetition, with no refocusing pulse. Residual
+transverse magnetisation is spoiled between repetitions.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />
@@ -587,16 +589,6 @@ repetitions.</p>
 <td><p>Spiral in-plane, Cartesian partitions</p></td>
 <td><p>RF-spoiled 3D stack of spirals: spiral interleaves in-plane, Cartesian partitions along z.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/gre_propeller2D_sequence.html"><span class="doc">gre_propeller2D_sequence</span></a></p></td>
-<td><p>2D, multi-slice</p></td>
-<td><p>PROPELLER blades</p></td>
-<td><p>RF-spoiled, multi-slice 2D PROPELLER gradient echo: one blade line per repetition.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/gre_stack_of_blades3D_sequence.html"><span class="doc">gre_stack_of_blades3D_sequence</span></a></p></td>
-<td><p>3D, slab-selective</p></td>
-<td><p>PROPELLER in-plane, Cartesian partitions</p></td>
-<td><p>RF-spoiled 3D stack of blades: PROPELLER blades in-plane, Cartesian partitions along z.</p></td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -635,35 +627,10 @@ the refocused echo.</p>
 <td><p>Radial</p></td>
 <td><p>Multi-slice 2D radial spin echo: one full spoke per excitation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/se_stack_of_stars3D_sequence.html"><span class="doc">se_stack_of_stars3D_sequence</span></a></p></td>
-<td><p>3D, slab-selective</p></td>
-<td><p>Radial in-plane, Cartesian partitions</p></td>
-<td><p>3D stack-of-stars spin echo: one spoke at one partition per excitation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/se_spiral2D_sequence.html"><span class="doc">se_spiral2D_sequence</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/se_spiral2D_sequence.html"><span class="doc">se_spiral2D_sequence</span></a></p></td>
 <td><p>2D, multi-slice</p></td>
 <td><p>Spiral</p></td>
 <td><p>Multi-slice 2D spiral spin echo: one interleaf per excitation.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/se_stack_of_spirals3D_sequence.html"><span class="doc">se_stack_of_spirals3D_sequence</span></a></p></td>
-<td><p>3D, slab-selective</p></td>
-<td><p>Spiral in-plane, Cartesian partitions</p></td>
-<td><p>3D stack-of-spirals spin echo: one interleaf at one partition per excitation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/se_propeller2D_sequence.html"><span class="doc">se_propeller2D_sequence</span></a></p></td>
-<td><p>2D, multi-slice</p></td>
-<td><p>PROPELLER blades</p></td>
-<td><p>Multi-slice 2D PROPELLER spin echo: one blade line per excitation.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/se_epi_propeller2D_sequence.html"><span class="doc">se_epi_propeller2D_sequence</span></a></p></td>
-<td><p>2D, multi-slice</p></td>
-<td><p>PROPELLER blades, echo-planar within a blade</p></td>
-<td><p>Multi-slice 2D PROPELLER spin echo: one EPI blade per excitation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/se_stack_of_blades3D_sequence.html"><span class="doc">se_stack_of_blades3D_sequence</span></a></p></td>
-<td><p>3D, slab-selective</p></td>
-<td><p>PROPELLER in-plane, Cartesian partitions</p></td>
-<td><p>3D stack-of-blades spin echo: one blade line at one partition per excitation.</p></td>
 </tr>
 </tbody>
 </table>
@@ -699,10 +666,11 @@ acquired per echo.</p>
 </section>
 <section id="mprage">
 <h2>MPRAGE<a class="headerlink" href="#mprage" title="Link to this heading">#</a></h2>
-<p>An inversion followed by a spoiled gradient-echo train. Each shot inverts once
-and then acquires every sampled in-plane view of a single partition, so the
-partition encode is constant within a shot and the number of shots is the
-number of sampled partitions.</p>
+<p>An inversion pulse followed by a spoiled gradient-echo train. Cartesian
+MPRAGE groups selected views in the ky-kz plane into centre-out radial
+wedges, so the partition index can vary within a shot. The stack-of-stars
+and stack-of-spirals implementations acquire the in-plane spokes or
+interleaves of a single partition per inversion.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />
@@ -739,8 +707,8 @@ number of sampled partitions.</p>
 </section>
 <section id="balanced-ssfp">
 <h2>Balanced SSFP<a class="headerlink" href="#balanced-ssfp" title="Link to this heading">#</a></h2>
-<p>Every gradient axis returns to zero moment within each repetition, so the
-steady state depends on the off-resonance accumulated over one repetition time.</p>
+<p>The net gradient moment is zero on every axis over each repetition. The
+steady-state signal depends on the off-resonance phase accumulated over TR.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 26.0%" />
@@ -760,11 +728,6 @@ steady state depends on the off-resonance accumulated over one repetition time.<
 <td><p>2D, multi-slice</p></td>
 <td><p>Cartesian</p></td>
 <td><p>Balanced SSFP 2D Cartesian: one complete train per slice, optionally cardiac-gated.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/bssfp3D_sequence.html"><span class="doc">bssfp3D_sequence</span></a></p></td>
-<td><p>3D, slab-selective or non-selective</p></td>
-<td><p>Cartesian</p></td>
-<td><p>Balanced SSFP, 3D Cartesian: one train per phase cycle, each opened by a half flip.</p></td>
 </tr>
 </tbody>
 </table>
@@ -792,41 +755,12 @@ with phase-encode blips between them.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/epi2D_sequence.html"><span class="doc">epi2D_sequence</span></a></p></td>
 <td><p>2D, multi-slice</p></td>
 <td><p>Cartesian</p></td>
-<td><p>Multi-slice 2D gradient-echo EPI: single-shot or segmented, optionally multiband.</p></td>
+<td><p>Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/sequences/epi3D_sequence.html"><span class="doc">epi3D_sequence</span></a></p></td>
 <td><p>3D, slab-selective</p></td>
 <td><p>Cartesian, skipped-CAIPI when undersampled</p></td>
 <td><p>3D gradient-echo EPI: one train per <code class="docutils literal notranslate"><span class="pre">(shot,</span> <span class="pre">shell)</span></code>, skipped-CAIPI sampled.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="zero-echo-time">
-<h2>Zero echo time<a class="headerlink" href="#zero-echo-time" title="Link to this heading">#</a></h2>
-<p>The readout gradient is at amplitude before the pulse is transmitted, so
-acquisition begins without a ramp and the trajectory starts at the centre of
-k-space.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<colgroup>
-<col style="width: 26.0%" />
-<col style="width: 16.0%" />
-<col style="width: 24.0%" />
-<col style="width: 34.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Sequence</p></th>
-<th class="head"><p>Dimensionality</p></th>
-<th class="head"><p>Sampling</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/sequences/zte3D_sequence.html"><span class="doc">zte3D_sequence</span></a></p></td>
-<td><p>3D, non-selective</p></td>
-<td><p>Radial half-spokes on a sphere</p></td>
-<td><p>3D zero echo time: hard pulses on a readout gradient held on across each shell.</p></td>
 </tr>
 </tbody>
 </table>
@@ -855,11 +789,11 @@ k-space.</p>
       </div>
     </a>
     <a class="right-next"
-       href="misc/index.html"
+       href="technical-reference/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Miscellaneous</p>
+        <p class="prev-next-title">Technical reference</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -887,7 +821,6 @@ k-space.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mprage">MPRAGE</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#balanced-ssfp">Balanced SSFP</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-planar-imaging">Echo-planar imaging</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-echo-time">Zero echo time</a></li>
 </ul>
   </nav></div>
 

@@ -1,11 +1,11 @@
 # Events and blocks
 
-The block events other than RF and gradients, and the operations on blocks and
-events. Every factory returns a compiled event that
-{meth}`Sequence.add_block` accepts; the RF and gradient factories are on
-{doc}`rf` and {doc}`gradients`. Times are in s, frequency offsets in Hz and
-phase offsets in rad; {doc}`../explanations/pulseq-file`
-describes the block and extension structure.
+Factories for ADC events, delay events and Pulseq extensions, and operations
+on blocks and events. The factories produce compiled event objects for
+{meth}`pypulseqpp.Sequence.add_block`. RF and gradient factories are documented
+in {doc}`rf` and {doc}`gradients`, respectively. Times are in s, frequency
+offsets in Hz and phase offsets in rad.
+{doc}`../explanations/pulseq-file` describes the block and extension structure.
 
 ```{eval-rst}
 .. currentmodule:: pypulseqpp
@@ -30,7 +30,7 @@ describes the block and extension structure.
 | --- | --- | --- | --- |
 | {obj}`~pypulseqpp.align` | Events keyed by `left`, `center`, `right` | Events with delays set | Alignment within a block. |
 | {obj}`~pypulseqpp.block_to_events` | Block or events | Tuple of events | Event extraction from a block. |
-| {obj}`~pypulseqpp.calc_absolute_offsets` | RF or ADC event, system limits (`gamma`, `B0`) | Frequency offset (Hz), phase offset (rad) | Offsets with the ppm offsets resolved. |
+| {obj}`~pypulseqpp.calc_absolute_offsets` | RF or ADC event, system limits (`gamma`, `B0`) | Frequency offset (Hz), phase offset (rad) | Combine absolute and ppm offsets. |
 | {obj}`~pypulseqpp.calc_duration` | Events or block | Duration (s) | Longest event extent. |
 | {obj}`~pypulseqpp.rotate` | Gradient events, angle (rad), axis `x`/`y`/`z` | Rotated gradient events | Rotation about a channel axis. |
 
@@ -38,14 +38,16 @@ describes the block and extension structure.
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
+| {obj}`~pypulseqpp.add_supported_label` | Label name | Tuple of label names | Register a label with upstream PyPulseq. |
 | {obj}`~pypulseqpp.get_supported_labels` | — | Tuple of label names | Supported label identifiers. |
 | {obj}`~pypulseqpp.enable_trace` | Stack depth | `None` | Record event and block source locations. |
 | {obj}`~pypulseqpp.disable_trace` | — | `None` | Stop recording source locations. |
+
+Custom labels created with {func}`make_label` are registered automatically by
+pypulseqpp when the sequence is compiled; they do not require a separate call to
+{func}`add_supported_label`.
 
 ## Interoperability with PyPulseq
 
 | Object | Input | Returns | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.interoperating` | Callable taking or returning PyPulseq events | Wrapped callable with event conversion | Compiled events through upstream functions. |
-| {obj}`~pypulseqpp.convert` | PyPulseq namespace event | Compiled event; other objects unchanged | Namespace to compiled event. |
-| {obj}`~pypulseqpp.as_namespace` | Compiled event | `SimpleNamespace`; other objects unchanged | Compiled event to namespace. |

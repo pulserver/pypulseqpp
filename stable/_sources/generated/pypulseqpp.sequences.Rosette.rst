@@ -14,11 +14,14 @@
    :toctree:
    :nosignatures:
 
+   ~Rosette.adc_trajectory
    ~Rosette.rotated
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:

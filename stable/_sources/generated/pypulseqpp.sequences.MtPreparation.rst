@@ -21,7 +21,9 @@
 
 
 
-.. rubric:: Attributes
+
+
+.. rubric:: Other attributes
 
 .. autosummary::
    :toctree:
@@ -32,3 +34,6 @@
    ~MtPreparation.seq
 
 
+
+.. minigallery:: pypulseqpp.sequences.MtPreparation
+   :add-heading: Examples using ``MtPreparation``

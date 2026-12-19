@@ -22,32 +22,31 @@
 Spiral readout
 ==============
 
-A spiral readout acquires k-space along a spiral arm instead of along
-straight lines or spokes. The waveform of an arm is not a trapezoid: it is
-solved numerically against the system limits by
-:class:`~pypulseqpp.sequences.SpiralReadout2D`, and in this Tour you use the
-module only for the arms it designs.
-
-Three limits bound the traversal of an arm. Two belong to the gradient
-system, the maximum amplitude and the maximum slew rate. The third follows
-from the receiver: with a dwell time :math:`\Delta t` the trajectory may not
-advance further than :math:`1/\mathrm{FOV}` between samples, which caps the
-gradient amplitude at
+The amplitude and slew-rate limits of a gradient system constrain the
+duration of a spiral interleaf. Receiver bandwidth imposes an additional
+amplitude constraint: at dwell time :math:`\Delta t` (s), the maximum
+k-space sample spacing for an isotropic FOV (m) is :math:`1/\mathrm{FOV}`
+(1/m). With gyromagnetic ratio :math:`\gamma` (Hz/T), the corresponding
+gradient amplitude limit (T/m) is
 
 .. math::
 
-    G_\mathrm{bw} = \frac{1}{\gamma\, \Delta t\, \mathrm{FOV}}
+    G_\mathrm{bw} = \frac{1}{\gamma\, \Delta t\, \mathrm{FOV}}.
 
-whatever the gradient system could deliver. The solver applies the lowest of
-the three, so the readout duration depends on the slew rate over part of the
-design space and not over the rest. You read the binding limit of each design
-from the waveform it produces, over a range of slew limits and sampling
-rates, and then relate the interleaf count to the duration of an arm and to
-the duration of a full set of interleaves.
+This Tour uses :class:`~pypulseqpp.sequences.SpiralReadout2D` to compare
+readout duration across slew-rate limits and requested ADC sampling rates.
+It also examines how the number of interleaves changes the readout duration
+per shot and the total duration for complete coverage.
+
+**Learning objectives**
+
+- Design spiral arms with the spiral readout module.
+- Identify the three limits on the traversal: amplitude, slew rate and sampling.
+- Read which limit binds along an arm.
 
 **Prerequisites:** lessons 5 and 9 of the :doc:`course </examples/course>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-151
+.. GENERATED FROM PYTHON SOURCE LINES 30-150
 
 .. code-block:: Python
 
@@ -67,18 +66,18 @@ the duration of a full set of interleaves.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-160
+.. GENERATED FROM PYTHON SOURCE LINES 151-159
 
 Arm design
 ----------
 
-The readout module designs the arm from the prescription and the system
-limits it is given, and stores the resulting gradient waveform as
-an attribute. ``design_interleaves`` sets the pitch of the
-spiral, against which the readout duration is measured. It is not the number
-of arms a scan plays.
+The readout module designs the waveform for one interleaf.
+``design_interleaves`` specifies the pitch required for the intended number
+of rotated interleaves; the acquisition loop independently determines the
+number actually acquired. The illustrative system uses 2 µs RF and ADC
+rasters and 20 µs gradient and block rasters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-191
+.. GENERATED FROM PYTHON SOURCE LINES 159-196
 
 .. code-block:: Python
 
@@ -95,17 +94,23 @@ of arms a scan plays.
             grad_unit="mT/m",
             max_slew=max_slew,
             slew_unit="T/m/s",
+            rf_raster_time=2e-6,
+            grad_raster_time=20e-6,
+            adc_raster_time=2e-6,
+            block_duration_raster=20e-6,
             rf_dead_time=100e-6,
             rf_ringdown_time=30e-6,
             adc_dead_time=10e-6,
         )
-        excitation = sequences.SpatialSelectiveExcitation(system, 15.0, 5e-3)
-        # The module solves against the package's derated limits, so those are the
-        # ceilings a measurement of the waveform has to be read against.
+        excitation = sequences.SpatialSelectiveExcitation(
+            system, flip_angle_deg=15.0, thickness_m=5e-3, duration_s=3e-3
+        )
+        # Compare the waveform with the limits used by the design.
         return pp.apply_system_derates(system), sequences.SpiralReadout2D(
             system,
             excitation.rf,
             excitation.gz,
+            excitation.gz_reph,
             fov=FOV,
             matrix=MATRIX,
             design_interleaves=interleaves,
@@ -120,13 +125,15 @@ of arms a scan plays.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-195
+.. GENERATED FROM PYTHON SOURCE LINES 197-202
 
-The amplitude and slew the design reached are measured on the waveform it
-wrote, on its own raster and along the vector rather than per axis, because
-the two in-plane axes play at once.
+Gradient amplitude and slew rate are evaluated using the two-dimensional
+vector magnitude of the readout-only waveform, excluding the rewinder and
+other repetition events. Sample times correspond to the gradient raster
+centres. The analysis uses the achieved ADC dwell, which may differ from
+the requested value.
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-231
+.. GENERATED FROM PYTHON SOURCE LINES 202-238
 
 .. code-block:: Python
 
@@ -134,9 +141,10 @@ the two in-plane axes play at once.
 
     def measure(system, arm):
         """Duration, waveform and the ceilings the design was bounded by."""
-        x = np.asarray(arm.gx.waveform)
-        y = np.asarray(arm.gy.waveform)
-        times = np.asarray(arm.gx.tt)
+        trajectory = arm.trajectory
+        x = np.asarray(trajectory.gx.waveform)
+        y = np.asarray(trajectory.gy.waveform)
+        times = np.asarray(trajectory.gx.tt)
         raster = float(times[1] - times[0])
         return {
             "readout": arm.n_samples / arm.bandwidth_hz,
@@ -152,9 +160,8 @@ the two in-plane axes play at once.
     def limiting_ceiling(measured, tolerance=0.02):
         """Which ceiling caps the arm's amplitude, or ``'slew'`` if none of them does.
 
-        An arm is at its slew limit wherever it is turning, so reaching that limit
-        says nothing on its own. What decides whether more slew rate would shorten
-        the traversal is whether the amplitude has reached a ceiling.
+        Classify from the maximum sampled vector amplitude. Reaching the slew
+        limit locally does not exclude reaching an amplitude limit elsewhere.
         """
         cap = min(measured["ceiling_grad"], measured["ceiling_bw"])
         if measured["magnitude"].max() < (1.0 - tolerance) * cap:
@@ -173,16 +180,17 @@ the two in-plane axes play at once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 232-238
+.. GENERATED FROM PYTHON SOURCE LINES 239-246
 
 Design space
 ------------
 
-The slew limit is swept over the range a body gradient system covers, and the
-sampling rate over a range whose receiver cap runs from well below the
-gradient amplitude limit to above it.
+The slew-rate limit and requested ADC sampling rate vary independently. At
+low rates, the receiver-based gradient amplitude limit can be more
+restrictive than the hardware amplitude limit. The requested 600 kHz rate
+exceeds the 500 kHz maximum on the 2 µs ADC raster.
 
-.. GENERATED FROM PYTHON SOURCE LINES 238-257
+.. GENERATED FROM PYTHON SOURCE LINES 246-265
 
 .. code-block:: Python
 
@@ -215,42 +223,34 @@ gradient amplitude limit to above it.
  .. code-block:: none
 
       slew         100 kHz         250 kHz         600 kHz
-        40    10.96 ms band     7.52 ms slew     7.52 ms slew
-        60    10.96 ms band     6.13 ms slew     6.14 ms slew
-        80    11.00 ms band     5.31 ms slew     5.32 ms slew
-       100    11.00 ms band     4.75 ms slew     4.76 ms slew
-       120    10.96 ms band     4.37 ms band     4.34 ms slew
-       150    11.00 ms band     4.40 ms band     3.88 ms slew
-       180    10.96 ms band     4.37 ms band     3.54 ms slew
-       210    10.92 ms band     4.35 ms band     3.26 ms ampl
+        40     8.80 ms band     7.52 ms slew     7.52 ms slew
+        60     8.44 ms band     6.13 ms slew     6.14 ms slew
+        80     8.32 ms band     5.31 ms slew     5.32 ms slew
+       100     8.24 ms band     4.75 ms slew     4.76 ms slew
+       120     8.20 ms band     4.34 ms band     4.34 ms slew
+       150     8.16 ms band     3.95 ms band     3.88 ms slew
+       180     8.16 ms band     3.76 ms band     3.54 ms slew
+       210     8.12 ms band     3.62 ms band     3.26 ms ampl
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-273
+.. GENERATED FROM PYTHON SOURCE LINES 266-272
 
-The three rates behave differently. At the lowest, the receiver's cap is so
-far below the gradient amplitude limit that the arm reaches it within the
-first turn, and the duration is the same across the whole slew range. At the
-middle rate the amplitude climbs at the slew limit until it meets the receiver's
-cap, after which raising the limit changes the duration by about a percent.
-At the highest rate the receiver's cap is above the gradient amplitude limit,
-so the amplitude the arm settles at is the hardware's, and it is only reached
-at the top of the slew range; below that the arm is still climbing when it
-ends.
+A low ADC sampling rate imposes a low gradient amplitude limit, so
+increased slew rate may reduce only the duration of the initial turns of
+the spiral. At higher sampling rates, the hardware amplitude and slew-rate
+limits have a larger effect. Even at constant gradient magnitude, changing
+gradient direction requires nonzero slew; the higher curvature near the
+origin increases that requirement.
 
-The flat part of the middle curve is not exactly flat, and the reason is that
-an arm at constant amplitude is still turning. Holding :math:`|G|` while the
-direction rotates requires slew rate of its own, and the tighter the turn the
-more of it, so the slew limit continues to govern the first turns of an arm
-whose amplitude has already stopped growing.
-
-.. GENERATED FROM PYTHON SOURCE LINES 275-279
+.. GENERATED FROM PYTHON SOURCE LINES 274-279
 
 Waveform regimes
 ----------------
 
-One design from each regime, with the ceilings drawn on the axes they bound.
+The example plots gradient amplitude and slew magnitude for three
+representative designs, together with the corresponding limits.
 
 .. GENERATED FROM PYTHON SOURCE LINES 279-290
 
@@ -266,30 +266,24 @@ One design from each regime, with the ceilings drawn on the axes they bound.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-302
+.. GENERATED FROM PYTHON SOURCE LINES 291-296
 
-In the slew-limited design the amplitude is still climbing when the arm ends.
-In the other two it reaches a ceiling part way out and stays there, and the
-slew falls away from its limit once it does: the remaining traversal is at
-constant speed, and the only turning left is the angular one. The slew rate
-is at its limit early in every one of them, so reaching the slew limit does
-not by itself distinguish the three.
+The amplitude reaches its limiting value only in part of the readout for
+some designs. A high slew rate near the centre is required by the curvature
+of the path, even if a gradient amplitude constraint becomes dominant
+later. The figure compares amplitudes and slew rates with the system limits
+after the package's design derates and the receiver-based limit.
 
-The ceilings are drawn at the system's derated limits rather than at the
-numbers passed in. A design whose two in-plane axes play together is solved
-against a per-axis limit reduced by :math:`\sqrt{2}`, so that the vector
-magnitude drawn here respects the scalar limit.
+.. GENERATED FROM PYTHON SOURCE LINES 298-304
 
-.. GENERATED FROM PYTHON SOURCE LINES 304-310
+Interleaf count and readout duration
+------------------------------------
 
-Interleaves against arm duration
---------------------------------
+For complete coverage of the same k-space extent, a higher interleaf count
+permits a wider spiral pitch and shorter readouts. The total duration is
+computed for one repetition per interleaf.
 
-Within one regime the pitch is the remaining free parameter: more interleaves
-cover k-space with shorter arms, and the set of them takes correspondingly
-longer to play.
-
-.. GENERATED FROM PYTHON SOURCE LINES 310-333
+.. GENERATED FROM PYTHON SOURCE LINES 304-327
 
 .. code-block:: Python
 
@@ -321,45 +315,55 @@ longer to play.
 
 
       arms      readout      per arm     full set
-         4     17.15 ms     20.94 ms     0.084 s
-         8      8.61 ms     12.42 ms     0.099 s
-        16      4.40 ms      8.20 ms     0.131 s
-        32      2.27 ms      6.08 ms     0.195 s
-        48      1.60 ms      5.60 ms     0.269 s
+         4     15.46 ms     19.82 ms     0.079 s
+         8      7.78 ms     12.16 ms     0.097 s
+        16      3.95 ms      8.34 ms     0.133 s
+        32      2.05 ms      6.42 ms     0.205 s
+        48      1.44 ms      5.94 ms     0.285 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 334-357
+.. GENERATED FROM PYTHON SOURCE LINES 328-333
 
-The arm duration falls almost as the reciprocal of the interleaf count while
-the time for a full set rises less than proportionally, because each
-repetition contains an excitation and a rewind whose duration does not depend
-on the pitch. Off-resonance and :math:`T_2^*` act over the readout duration,
-so the interleaf count is the remaining way to shorten it once the slew rate
-no longer does.
+Increasing the interleaf count reduces the readout duration, which limits
+the time available for off-resonance phase accrual and :math:`T_2^*` decay
+during acquisition. The total duration for all interleaves increases
+because excitation and other non-acquisition intervals are repeated more
+frequently.
 
-Specification
--------------
+.. GENERATED FROM PYTHON SOURCE LINES 333-350
 
-What this Tour built, stated the way you would ask an agent for it:
+.. code-block:: Python
 
-.. code-block:: text
 
-   With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128
-   matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation
-   of 5 ms followed by SpiralReadout2D with design_interleaves=16.
-   Measure the vector amplitude and slew rate of the arm's waveform
-   against the derated limits and the receiver cap 1 / (gamma * dwell
-   * FOV). Sweep the slew limit from 40 to 210 T/m/s at 100, 250 and
-   600 kHz sampling and report which limit binds. Then sweep the
-   design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report
-   the readout duration and the time of a full set of arms.
+    # Specification
+    # -------------
+    #
+    # Design specification for reproducing this example:
+    #
+    # .. code-block:: text
+    #
+    #    With pypulseqpp, design a 2D spiral arm for a 220 mm FOV and a 128
+    #    matrix on a 40 mT/m system: a 15 degree SpatialSelectiveExcitation
+    #    of 5 mm thickness and 3 ms duration followed by SpiralReadout2D with design_interleaves=16.
+    #    Measure the vector amplitude and slew rate of the arm's waveform
+    #    against the derated limits and the receiver cap 1 / (gamma * dwell
+    #    * FOV). Sweep the slew limit from 40 to 210 T/m/s at 100, 250 and
+    #    600 kHz sampling and report which limit binds. Then sweep the
+    #    design interleaves from 4 to 48 at 150 T/m/s and 250 kHz and report
+    #    the readout duration and the time of a full set of arms.
+
+
+
+
+
+
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.863 seconds)
+   **Total running time of the script:** (0 minutes 0.620 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_06_spiral.py:

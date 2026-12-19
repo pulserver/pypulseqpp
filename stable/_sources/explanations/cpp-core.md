@@ -3,144 +3,142 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A script written for PyPulseq runs on a C++ sequence store after one changed import.
-- Block insertion, deduplication, file I/O, timing and analysis run natively; event design and some helpers remain PyPulseq's.
-- A few upstream names are withheld, each with the reason it is not here.
+- The Pulseq block table and event libraries are stored in compact native arrays behind the Python interface.
+- Native loops reduce the cost of insertion and analysis of large sequences.
+- Copy-on-write snapshots and a revision counter preserve consistent results as the sequence is edited.
 ```
 
-A PyPulseq script builds a sequence in Python objects, which is slow when the
-sequence holds a million blocks. pypulseqpp keeps the PyPulseq vocabulary and
-moves the storage and the heavy loops into a C++ core, so the script you wrote
-for PyPulseq runs unchanged. The mental model: Python hands events across once
-per block, and everything after that happens in compiled code.
+Long MRI acquisitions can contain hundreds of thousands or millions of
+Pulseq blocks. In a Python object-based representation, storage and
+interpreted per-block operations become significant computational costs.
+pypulseqpp retains the PyPulseq authoring interface while storing and
+analysing the sequence in a C++ core.
 
-## Capabilities
+## Sequence storage
 
-:::{container} capabilities
+The Pulseq representation separates the sequence into a block table, event
+libraries and a shape library. The block table contains one row per block
+with event identifiers and a duration. The event and shape libraries
+contain the event parameters and waveform samples, respectively.
+Identical library entries can be shared by different blocks after
+deduplication.
 
-- **Runs a PyPulseq script after `import pypulseqpp as pp` replaces `import pypulseq as pp`.**
+Internally, each block is represented by eight 32-bit integers (RF, three
+gradients, ADC, extension chain, rotation and RF shim) and a 64-bit duration.
+The rotation and RF-shim identifiers are stored in addition to the event
+columns present in the Pulseq file. The block table and durations therefore
+occupy
 
-  <details><summary>Show code and tests</summary>
+$$
+M_{\mathrm{table}} = N(8\cdot4+8)\ \mathrm{bytes} = 40N\ \mathrm{bytes},
+$$
 
-  Code: {class}`~pypulseqpp.Sequence`, {class}`~pypulseqpp.Opts`, {func}`~pypulseqpp.make_trapezoid`. Tests: *every upstream name a script could write still resolves*; *the amplitude and slew defaults are upstreams* (`test_facade.py`).
+where $N$ is the number of blocks and $M_{\mathrm{table}}$ is the size of
+their active table entries, excluding library storage and unused capacity.
+A million blocks occupy 40 MB in these two arrays. The additional library
+storage depends on the number and size of distinct events and shapes,
+which need not increase in proportion to the number of blocks.
 
-  </details>
-- **Registers every event of a block in one native call, bound by hand to skip argument conversion.**
+Blocks and library identifiers start at 1; zero denotes an absent event.
+The six-column block table exposed to Python contains RF, $G_x$, $G_y$,
+$G_z$, ADC and the extension-chain identifier. Durations are in seconds,
+quantized to the block-duration raster.
 
-  <details><summary>Show code and tests</summary>
+## Per-block computational cost
 
-  Code: {meth}`~pypulseqpp.Sequence.add_block`. Test: *adding a block goes through the fast calling convention* (`test_sequence.py`).
+For a design loop that adds $N$ blocks, and an analysis that requires one
+pass through the blocks, their time costs can be expressed approximately as
 
-  </details>
-- **Stores shapes, events and blocks natively, with 1-based libraries and block indices.**
+$$
+T_{\mathrm{design}}=N(t_{\mathrm{design}}+t_{\mathrm{add}}),
+\qquad
+T_{\mathrm{analysis}}=N\,t_{\mathrm{block}}.
+$$
 
-  <details><summary>Show code and tests</summary>
+Here $T_{\mathrm{design}}$ and $T_{\mathrm{analysis}}$ are elapsed times (s);
+$t_{\mathrm{design}}$ is the mean cost of constructing the events for one
+block in the design script, $t_{\mathrm{add}}$ the mean insertion cost, and
+$t_{\mathrm{block}}$ the mean analysis cost per block (s). The costs of
+individual blocks can differ, particularly with arbitrary gradient waveforms.
 
-  Code: {class}`~pypulseqpp.Sequence`. Test: *the block table is read back without copying* (`test_sequence.py`).
-
-  </details>
-- **Returns block-table arrays as snapshots that later edits do not reach.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: `Sequence.block_durations`, `Sequence.block_events`. Tests: *a view is a snapshot that later writes do not reach*; *a view stays valid when the block table grows*; *a view outlives the sequence it was taken from* (`test_sequence.py`).
-
-  </details>
-- **Deduplicates equal shapes and events, and detects the repetition from the result.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {meth}`~pypulseqpp.Sequence.remove_duplicates`, {meth}`~pypulseqpp.Sequence.repetition`. Tests: *collapsing duplicates makes the answer stale*; *dedup does not change RF instances* (`test_repetition.py`, `test_rf_instances.py`).
-
-  </details>
-- **Drops a derived result when the sequence is edited.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {meth}`~pypulseqpp.Sequence.repetition`. Tests: *adding a block makes the answer stale*; *retiming a block that plays events makes the answer stale* (`test_repetition.py`).
-
-  </details>
-- **Writes Pulseq text and binary files byte-identical to the reference writer.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {meth}`~pypulseqpp.Sequence.write`, {meth}`~pypulseqpp.Sequence.write_binary`, {meth}`~pypulseqpp.Sequence.read`. Tests: *the written file is byte identical to the reference*; *a file read back writes the same bytes* (`test_parity.py`, `test_read.py`).
-
-  </details>
-- **Lets PyPulseq's own functions take and return compiled events.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {func}`~pypulseqpp.calc_duration`, {func}`~pypulseqpp.align`, {func}`~pypulseqpp.split_gradient`, {func}`~pypulseqpp.rotate`. Tests: *upstreams own helpers take a compiled event*; *a helper gives back what the rest of the package wants*; *calc duration agrees with upstream* (`test_facade.py`).
-
-  </details>
-- **Reads and writes files that PyPulseq reads and writes.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {meth}`~pypulseqpp.Sequence.write_binary`. Tests: *they read a binary file we wrote*; *we read a binary file they wrote* (`test_interoperability.py`).
-
-  </details>
-- **Refuses a name it withholds with the reason, not a bare `AttributeError`.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: `add_ramps`, `add_custom_label`. Test: *a name that is not here says why* (`test_facade.py`).
-
-  </details>
-
-:::
-
-## Division of responsibility
-
-- **Event design that is not reimplemented.** Upstream's own code answers where
-  pypulseqpp has no replacement of its own; the interoperability wrapper
-  converts events on the way in and out.
-- **Unsupported areas stay unsupported.** Automatic labelling and tiling are not
-  implemented, and `add_ramps` is withheld: it needs `calc_ramp`, which raises
-  on any join needing intermediate points. {func}`~pypulseqpp.traj_to_grad`
-  solves the same problem. `add_custom_label` has no counterpart because
-  {func}`~pypulseqpp.make_label` takes any name.
-- **Shape codecs** (`compress_shape`, `decompress_shape`) are imported from
-  `pypulseq`.
-
-## Method
+The native core reduces $t_{\mathrm{add}}$ by registering a block's events
+and appending its row in a single native call. Analysis routines such as
+timing, waveform calculation and gradient checks iterate over the native
+tables, reducing $t_{\mathrm{block}}$. The sequence design itself remains
+the computation of the user's Python script and incurs
+$t_{\mathrm{design}}$.
 
 ```{figure} ../generated/figures/block_loop_time.png
-Time of a loop adding one trapezoid block per iteration, as the number of
-blocks grows, in pypulseqpp and in PyPulseq when it is installed. Measured
-when the page is built; the absolute times depend on the machine.
+Time to insert one trapezoid per block in pypulseqpp and PyPulseq, measured
+when the documentation is built. Both times increase approximately linearly
+with the number of blocks; their slopes represent the insertion cost for
+this example on the machine used to generate the figure.
 ```
 
-### Block insertion
+## PyPulseq interoperability
 
-`Sequence.add_block` converts the events once, registers them and appends the
-row to the block table in a single native call. The loop over blocks is yours;
-every loop over the blocks of a finished sequence, such as timing, waveforms or
-checks, is native. Substantial native work releases the GIL, so other Python
-threads run meanwhile.
+The native representation is independent of the Python interface. Standard
+authoring operations such as `make_trapezoid`, `make_sinc_pulse` and
+`Sequence.add_block` retain the supported PyPulseq event conventions and
+signatures. A Python `Sequence` object provides access to the underlying
+native sequence. Supported upstream functions that require Python
+namespaces receive converted events; event results are converted back to
+the compiled representation. Not every upstream function is supported.
 
-### Snapshots and revision counting
+## Sequence snapshots and derived results
 
-The block table is read back without copying: an array shares the table's
-buffer, and the core copies the buffer before a later write while an array is
-out. The core also counts its edits. Derived analyses, such as the repetition,
-record the count they were computed at, so a cached result is checked by one
-comparison rather than by a per-block update.
+Analysis may need an array of the block table while sequence design
+continues. Copying the table on every read would scale with its size;
+instead, a returned array shares storage with the sequence at the time it
+is obtained. A mutation that would alter or invalidate an existing array
+detaches the sequence's storage before writing. The array thus remains a
+snapshot of the original values and remains valid after the sequence
+is modified or deleted. Appending within existing capacity does not
+alter the values visible in a snapshot.
 
-### Event interoperability
+A separate mechanism applies to results derived from the sequence, such as
+the total duration. The native sequence records a monotonically increasing
+edit counter $e$. A derived result computed at revision $e_{\mathrm{record}}$
+is current when
 
-A compiled event is not a PyPulseq namespace and fails PyPulseq's type checks
-and `deepcopy`. The wrapper converts arguments to namespaces and results back,
-which is what lets the upstream namespace be used without forking it.
+$$
+e_{\mathrm{record}}=e.
+$$
 
-The rules, and how insertion cost is measured, are in
-{doc}`../developer-guide/internals/cpp-core`.
+Comparing these dimensionless counters is independent of the number of
+blocks. The edit counter is not the Pulseq file format revision.
 
-## Examples
+For example, consider two repetitions of three blocks: a slice-selective
+excitation, a readout with 64 ADC samples and a delay of 1 ms. The two
+repetitions initially have separate library identifiers for equal events.
+Deduplicating the libraries renumbers the table so that corresponding
+blocks in the two repetitions reference the same events. The repetition
+can then be identified from the repeated rows.
 
-- {doc}`../generated/gallery/01-course/01_first_gradient_echo`: a PyPulseq-style
-  script on the compiled `Sequence`.
-- {doc}`../generated/gallery/01-course/02_echo_and_repetition_time`: the
-  repetition the core detects.
-- {doc}`../api/sequence`: the container and its methods.
+The durations array obtained before editing block 1 retains its original
+values when the duration of that block is set to 2 ms. The sequence's
+current durations array contains the new value and the edit invalidates its
+previously recorded total duration.
+
+```{figure} ../generated/figures/block_table_and_snapshot.png
+The block table of a six-block sequence before and after deduplication
+(left and centre). The event identifiers become identical across the two
+repetitions. The held durations array retains the original values after
+the duration of block 1 is modified (right).
+```
+
+The native implementation, including its storage invariants and cache
+invalidation rules, is described in the internals reference.
+
+```{note}
+API: {class}`~pypulseqpp.Sequence`, {class}`~pypulseqpp.Opts`,
+{meth}`~pypulseqpp.Sequence.add_block`, {meth}`~pypulseqpp.Sequence.remove_duplicates`,
+{meth}`~pypulseqpp.Sequence.repetition`, {meth}`~pypulseqpp.Sequence.write`,
+{meth}`~pypulseqpp.Sequence.write_binary`, {doc}`../api/sequence`.
+Rules and formulas: {doc}`../technical-reference/cpp-core`.
+```
+
+```{tip}
+Gallery: {doc}`../generated/gallery/01-course/01_first_gradient_echo`,
+{doc}`../generated/gallery/01-course/02_echo_and_repetition_time`.
+```

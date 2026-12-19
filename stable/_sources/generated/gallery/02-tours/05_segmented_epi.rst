@@ -22,22 +22,23 @@
 Segmented echo planar imaging
 =============================
 
-A single-shot echo planar readout acquires the whole matrix after one
-excitation, and its long echo train distorts the image along the
-phase-encode direction. A segmented readout divides the phase-encode lines
-of the matrix over several excitations (shots). Each shot acquires an
-interleaved subset of the lines, with a phase-encode blip between its echoes,
-so a shot has a shorter echo train.
+Segmented EPI distributes the phase-encode lines across multiple
+excitations. Each shot acquires an interleaved subset of lines; fewer echoes
+per shot reduce the off-resonance phase accumulated over the train. This
+example verifies k-space coverage for four shots and compares the
+phase-encoding bandwidth per pixel, geometric displacement and acquisition
+duration for different shot counts.
 
-In this Tour you build the blips and the shots, check from the k-space
-analysis that the shots together cover every line once, and compute how the
-bandwidth per pixel along the phase-encode direction and the displacement of
-an off-resonant voxel change with the number of shots, against the scan time.
+**Learning objectives**
+
+- Divide the phase-encode lines of an EPI readout over several shots.
+- Check from the k-space analysis that the shots cover every line once.
+- Relate the number of shots to the phase-encode bandwidth per pixel, the off-resonance shift and the scan time.
 
 **Prerequisites:** lessons 1 and 2 of the :doc:`course </examples/course>`,
 and the :doc:`echo planar imaging Tour </generated/gallery/02-tours/03_epi>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-31
+.. GENERATED FROM PYTHON SOURCE LINES 22-32
 
 
 
@@ -46,18 +47,17 @@ and the :doc:`echo planar imaging Tour </generated/gallery/02-tours/03_epi>`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-40
+.. GENERATED FROM PYTHON SOURCE LINES 33-40
 
 Phase-encoding blips
 --------------------
 
-Within a shot, consecutive echoes are separated by as many k-space lines as
-there are shots, so that the shots interleave and together cover every line.
-:func:`~pypulseqpp.make_phase_blip` takes that number of lines and the field
-of view rather than an area, and solves the shortest gradient that delivers
-it.
+Successive echoes within each shot are separated by ``shots`` line
+spacings. :func:`~pypulseqpp.make_phase_blip` designs a gradient with the
+corresponding area (1/m) for the prescribed FOV. The RF and ADC rasters are
+2 µs, and the gradient and block-duration rasters are 4 µs.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-100
+.. GENERATED FROM PYTHON SOURCE LINES 40-113
 
 .. code-block:: Python
 
@@ -70,6 +70,10 @@ it.
         grad_unit="mT/m",
         max_slew=130.0,
         slew_unit="T/m/s",
+        rf_raster_time=2e-6,
+        grad_raster_time=4e-6,
+        adc_raster_time=2e-6,
+        block_duration_raster=4e-6,
         rf_dead_time=100e-6,
         rf_ringdown_time=20e-6,
         adc_dead_time=10e-6,
@@ -82,6 +86,7 @@ it.
     REPETITION_TIME = 100e-3
     DWELL = 4e-6
     SHOTS = 4
+    COUNTS = (1, 2, 4, 8, 16)
 
     rf, gz, gz_reph = pp.make_sinc_pulse(
         flip_angle=np.deg2rad(FLIP_ANGLE_DEG),
@@ -97,17 +102,25 @@ it.
 
     # A readout of alternating polarity at a fixed dwell time.
     acquisition = MATRIX * DWELL
-    raster = system.grad_raster_time
+    # Choose one rise duration for the whole sweep, including the largest blip.
+    largest_blip = pp.make_phase_blip(
+        channel="y", fov=FOV, steps=max(COUNTS), system=system
+    )
+    rise = pp.ceil_to_raster(
+        max(1 / (FOV * DWELL * system.max_slew), pp.calc_duration(largest_blip)),
+        system.grad_raster_time,
+    )
     gx = pp.make_trapezoid(
         channel="x",
         amplitude=MATRIX / FOV / acquisition,
-        flat_time=raster * np.ceil(acquisition / raster),
+        flat_time=acquisition,
+        rise_time=rise,
         system=system,
     )
     adc = pp.make_adc(num_samples=MATRIX, dwell=DWELL, delay=gx.rise_time, system=system)
     gx_pre = pp.make_trapezoid(
         channel="x",
-        area=-(gx.amplitude * gx.rise_time / 2 + (MATRIX / 2 + 0.5) / FOV),
+        area=-(gx.amplitude * gx.rise_time / 2 + MATRIX / (2 * FOV)),
         duration=5e-4,
         system=system,
     )
@@ -129,23 +142,25 @@ it.
 
  .. code-block:: none
 
-    echo spacing 0.700 ms, blip 120 us for 4 lines, readout 26.7 mT/m rising in 220 us
+    echo spacing 0.720 ms, blip 120 us for 4 lines, readout 26.7 mT/m rising in 232 us
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-109
+.. GENERATED FROM PYTHON SOURCE LINES 114-124
 
 Shot structure
 --------------
 
-A shot is the excitation, the prewinders, and then one block per echo. The
-blip is played in the same block as the readout gradient it follows, on the
-other axis, so the echo spacing remains equal to the duration of one readout
-gradient. The phase-encode prewinder of each shot moves the k-space position
-to the first line of that shot.
+Each shot comprises excitation, prephasing gradients and a train of
+alternating readouts. Its initial phase-encode prewinder sets the first ky
+line. Design the prewinder for the largest required area once, then scale
+its amplitude for each shot while retaining its timing. Each subsequent
+blip occurs during the rise of the readout gradient, before the ADC starts.
+The rise duration accommodates the largest blip in the shot-count sweep,
+keeping echo spacing fixed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-156
+.. GENERATED FROM PYTHON SOURCE LINES 124-173
 
 .. code-block:: Python
 
@@ -156,19 +171,25 @@ to the first line of that shot.
         step = pp.make_phase_blip(channel="y", fov=FOV, steps=shots, system=system)
         train = lines // shots
         seq = pp.Sequence(system=system)
+        readouts = (gx, pp.scale_grad(gx, -1.0))
+        if pp.calc_duration(step) > gx.rise_time:
+            raise RuntimeError("The blip extends into the ADC interval")
+        gy_pre = pp.make_trapezoid(
+            channel="y", area=-lines / (2 * FOV), duration=5e-4, system=system
+        )
+        played = (
+            pp.calc_duration(rf, gz)
+            + pp.calc_duration(gx_pre, gy_pre, gz_reph)
+            + train * pp.calc_duration(gx)
+        )
+        wait_tr = pp.make_delay(
+            pp.round_to_raster(REPETITION_TIME - played, system.block_duration_raster)
+        )
         for shot in range(shots):
-            start = pp.make_trapezoid(
-                channel="y", area=(-lines / 2 + shot) / FOV, duration=5e-4, system=system
-            )
-            played = (
-                pp.calc_duration(rf, gz)
-                + pp.calc_duration(gx_pre, start, gz_reph)
-                + train * pp.calc_duration(gx)
-            )
             seq.add_block(rf, gz)
-            seq.add_block(gx_pre, start, gz_reph)
+            seq.add_block(gx_pre, pp.scale_grad(gy_pre, 1 - 2 * shot / lines), gz_reph)
             for echo in range(train):
-                readout = pp.scale_grad(gx, (-1.0) ** echo)
+                readout = readouts[echo % 2]
                 # The blip advances k-space before every echo but the first, and
                 # plays inside the rise of the readout gradient it shares a block
                 # with, so it is complete before the acquisition window opens.
@@ -176,13 +197,7 @@ to the first line of that shot.
                     seq.add_block(readout, adc)
                 else:
                     seq.add_block(readout, step, adc)
-            seq.add_block(
-                pp.make_delay(
-                    pp.round_to_raster(
-                        REPETITION_TIME - played, system.block_duration_raster
-                    )
-                )
-            )
+            seq.add_block(wait_tr)
         return seq
 
 
@@ -194,6 +209,8 @@ to the first line of that shot.
         f"{seq.duration()[0]:.3f} s"
     )
 
+    if not ok:
+        raise RuntimeError(f"Timing check failed: {errors}")
     seq.paper_plot(tr=1)
 
 
@@ -214,15 +231,15 @@ to the first line of that shot.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-162
+.. GENERATED FROM PYTHON SOURCE LINES 174-179
 
 Interleaved k-space raster
 --------------------------
 
-Each excitation contributes every fourth line, and the four together cover
-the matrix, each line once.
+Each of the four shots acquires every fourth phase-encode line. The four
+sets are disjoint and together cover the matrix.
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-174
+.. GENERATED FROM PYTHON SOURCE LINES 179-193
 
 .. code-block:: Python
 
@@ -231,6 +248,8 @@ the matrix, each line once.
     # Every sample of one echo shares that echo's phase-encode line.
     lines = np.round(k_adc[1] * FOV).astype(int)
     covered, samples = np.unique(lines, return_counts=True)
+    np.testing.assert_array_equal(covered, np.arange(-MATRIX // 2, MATRIX // 2))
+    np.testing.assert_array_equal(samples, np.full(MATRIX, MATRIX))
     print(
         f"{covered.size} lines from {covered.min()} to {covered.max()}, "
         f"each acquired {(samples // MATRIX).min()} to {(samples // MATRIX).max()} times"
@@ -256,38 +275,45 @@ the matrix, each line once.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 175-192
+.. GENERATED FROM PYTHON SOURCE LINES 194-212
 
 Distortion against shot count
 -----------------------------
 
-Off-resonance displaces a voxel along the phase-encode direction by the ratio
-of its offset to the bandwidth per pixel in that direction. That bandwidth is
-not the receiver bandwidth: the phase-encode direction is traversed one line
-per echo, so one line takes an echo spacing divided by the number of shots,
-and the bandwidth per pixel is
+An off-resonance frequency offset causes pixel displacement along the
+phase-encode direction. For a regular interleaved trajectory, adjacent
+lines in one shot are separated by :math:`S` nominal line spacings, so the
+effective traversal time per line spacing is :math:`\mathrm{ESP}/S`. The
+phase-encode bandwidth per pixel (Hz/pixel) is
 
 .. math::
 
-    \mathrm{BW}_\mathrm{pe} = \frac{S}{N\,\mathrm{ESP}} ,
+    \mathrm{BW}_\mathrm{pe} = \frac{S}{N\,\mathrm{ESP}},
 
-with :math:`S` shots, :math:`N` lines and an echo spacing
-:math:`\mathrm{ESP}`. It is smaller than the receiver bandwidth per pixel by
-the number of echoes in a shot, which is why an echo planar image is
-distorted along the phase-encode direction and not along the readout.
+where :math:`S` is the shot count, :math:`N` is the phase-encode matrix
+size, and :math:`\mathrm{ESP}` is echo spacing (s). Dividing the
+off-resonance frequency (Hz) by this bandwidth gives pixel displacement.
+The corresponding bandwidth along the readout direction is usually much
+greater.
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-267
+.. GENERATED FROM PYTHON SOURCE LINES 212-293
 
 .. code-block:: Python
 
 
     OFF_RESONANCE_HZ = 100.0
-    COUNTS = (1, 2, 4, 8, 16)
-
     echo_spacing = pp.calc_duration(gx)
 
     trade_off = []
     for shots in COUNTS:
+        check = segmented(shots)
+        ok, errors = check.check_timing()
+        if not ok:
+            raise RuntimeError(f"Timing check failed: {errors}")
+        ky = np.round(check.calculate_kspace()[0][1] * FOV).astype(int)
+        sampled, sample_counts = np.unique(ky, return_counts=True)
+        np.testing.assert_array_equal(sampled, np.arange(-MATRIX // 2, MATRIX // 2))
+        np.testing.assert_array_equal(sample_counts, np.full(MATRIX, MATRIX))
         phase_bandwidth = shots / (MATRIX * echo_spacing)
         trade_off.append(
             {
@@ -316,53 +342,59 @@ distorted along the phase-encode direction and not along the readout.
 
 
      shots   echoes       train     BW per pixel   displacement   per slice
-         1       64    44.80 ms          22.3 Hz        4.48 px      100 ms
-         2       32    22.40 ms          44.6 Hz        2.24 px      200 ms
-         4       16    11.20 ms          89.3 Hz        1.12 px      400 ms
-         8        8     5.60 ms         178.6 Hz        0.56 px      800 ms
-        16        4     2.80 ms         357.1 Hz        0.28 px     1600 ms
+         1       64    46.08 ms          21.7 Hz        4.61 px      100 ms
+         2       32    23.04 ms          43.4 Hz        2.30 px      200 ms
+         4       16    11.52 ms          86.8 Hz        1.15 px      400 ms
+         8        8     5.76 ms         173.6 Hz        0.58 px      800 ms
+        16        4     2.88 ms         347.2 Hz        0.29 px     1600 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 268-299
+.. GENERATED FROM PYTHON SOURCE LINES 294-300
 
-Displacement and echo train fall as the reciprocal of the shot count, and the
-scan time rises in proportion to it, so the segmentation is a straight
-exchange of time for geometric fidelity. The other terms of it are the echo
-spacing, which a higher receiver bandwidth shortens and
-which enters the displacement in the same way, and the number of lines, which
-the prescription fixes.
+At fixed TR and echo spacing, the displacement magnitude and number of
+echoes per shot decrease inversely with shot count, whereas the scan time
+increases proportionally. Reduced displacement is obtained at the cost of
+more excitations. Motion and shot-to-shot phase errors can make interleaved
+data inconsistent; geometric distortion also remains possible and may
+require reconstruction correction.
 
-Segmentation does not address two effects. Each shot is excited separately, so any
-motion or phase change between them appears as an inconsistency between
-interleaved lines rather than as blurring within one; and the displacement it
-reduces is a property of the trajectory, not of the reconstruction, so an
-image acquired in one shot is distorted whatever is done to it afterwards.
+.. GENERATED FROM PYTHON SOURCE LINES 300-320
 
-Specification
--------------
+.. code-block:: Python
 
-What this Tour built, stated the way you would ask an agent for it:
 
-.. code-block:: text
+    # Specification
+    # -------------
+    #
+    # Design specification for reproducing this example:
+    #
+    # .. code-block:: text
+    #
+    #    Write a segmented 2D echo planar gradient echo with pypulseqpp:
+    #    220 mm FOV, 64 matrix, 5 mm slice, 90 degree sinc excitation, TR
+    #    100 ms, 4 us dwell time, 4 shots. Each shot plays the excitation,
+    #    the readout prewinder and a phase-encode prewinder at line
+    #    (-32 + shot), then 16 readout gradients of alternating polarity.
+    #    Each echo after the first includes a make_phase_blip of 4 lines,
+    #    completed before the ADC opens; choose the readout rise time to
+    #    allow the largest blip in the sweep. Check the timing and show from
+    #    calculate_kspace that every line is acquired once. Tabulate, for 1
+    #    to 16 shots, the echo train, the phase-encode bandwidth per pixel
+    #    S / (N * ESP), the displacement of a 100 Hz offset and the time per
+    #    slice.
 
-   Write a segmented 2D echo planar gradient echo with pypulseqpp:
-   220 mm FOV, 64 matrix, 5 mm slice, 90 degree sinc excitation, TR
-   100 ms, 4 us dwell time, 4 shots. Each shot plays the excitation,
-   the readout prewinder and a phase-encode prewinder at line
-   (-32 + shot), then 16 readout gradients of alternating polarity.
-   Each echo after the first carries a make_phase_blip of 4 lines in
-   the block of its readout gradient. Check the timing and show from
-   calculate_kspace that every line is acquired once. Tabulate, for 1
-   to 16 shots, the echo train, the phase-encode bandwidth per pixel
-   S / (N * ESP), the displacement of a 100 Hz offset and the time per
-   slice.
+
+
+
+
+
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.386 seconds)
+   **Total running time of the script:** (0 minutes 0.395 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_05_segmented_epi.py:

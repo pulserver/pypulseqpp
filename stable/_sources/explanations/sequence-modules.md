@@ -3,175 +3,157 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A sequence module designs one reusable part of a repetition and reports its blocks, its duration and a timing reference, `center`.
-- A sequence function `sequence(system, **protocol)` is a complete acquisition; its protocol is read from its signature and docstring.
-- Scripts, the command line and a protocol editor all drive the same function.
+- Sequence modules define reusable block layouts for excitation, preparation and readout.
+- Each module reports its duration and timing centre, which determine delays between modules for a prescribed echo or inversion time.
+- A sequence function assembles the modules, defines the acquisition order and exposes the protocol parameters.
 ```
 
-A gradient-echo, an MPRAGE and a stack-of-stars share their excitations,
-inversions and readouts. pypulseqpp designs each part once, as a module, and
-leaves the loop over views to a function you write. Neither is part of the
-file format: what they produce is an ordinary `.seq` file. Which views are
-acquired, and in what order, is the subject of
-{doc}`sampling-and-ordering`.
+A pulse sequence may contain hundreds or thousands of repetitions. Many of
+its events remain unchanged between repetitions: a pulse may be repeated
+with a different RF phase, or a readout gradient with a different
+orientation. Sequence modules separate the design of these waveforms and
+their timing from the acquisition loop that determines their repeated use.
 
-## Capabilities
+## Sequence modules
 
-:::{container} capabilities
+A *sequence module* defines an ordered group of Pulseq blocks. The modules
+are grouped according to the part of the acquisition they design:
 
-- **Designs a reusable part of a repetition and publishes its events by name.**
+| Module family | Purpose | Examples |
+| --- | --- | --- |
+| Excitation | Rotate the magnetisation, optionally with spatial or spectral selectivity. | Non-selective, slice-selective and multiband excitation |
+| Preparation | Prepare the magnetisation before acquisition. | Inversion, T2 preparation, diffusion preparation |
+| Readout | Encode and sample k-space. | Cartesian, radial and spiral readouts |
 
-  <details><summary>Show code and tests</summary>
+The waveform and timing design is performed when the module is constructed,
+under the specified system limits and physical parameters. Three attributes
+describe the resulting layout:
 
-  Code: {class}`~pypulseqpp.sequences.SequenceModule`, {class}`~pypulseqpp.sequences.RfModule`. Tests: *an event played many times is published once*; *blocks are the published events in play order*; *publication reaches every init module in the chain* (`test_design_module.py`).
+- `blocks`: an ordered list of block tuples containing the events to add to
+  a sequence;
+- `duration`: the total duration of the module in seconds;
+- `center`: its timing reference in seconds from the start of the module,
+  typically the centre of an RF pulse or an echo.
 
-  </details>
-- **Reports the module's blocks, duration and `center`, so that the loop can place it in time.**
+The events are also accessible by name as mutable templates. For example,
+changing the amplitude of a phase-encoding gradient before adding a module's
+blocks affects subsequent blocks, not those already added to the sequence.
+This permits a single module to be reused in an acquisition loop without
+redesigning its waveforms for every view. The order of views, the timing
+between modules and any per-view changes are determined by the sequence
+function. The module's own sequence analyses describe its original layout.
 
-  <details><summary>Show code and tests</summary>
+## Module timing
 
-  Code: `blocks`, `duration`, `center`. Tests: *duration and center describe the module* (`test_design_module.py`); *the echo time is measured between the outer pulse centres* (`test_design_preparation.py`).
+Echo and inversion times are defined relative to RF pulse centres and echo
+centres, rather than to block boundaries. Timing between modules can
+therefore be calculated directly from their durations and timing centres.
 
-  </details>
-- **Lets the loop change a published event before it is added to a block.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: `module.events`, `module.rf`. Test: *mutating a published event shows through the blocks* (`test_design_module.py`).
-
-  </details>
-- **Ships excitation, preparation and readout modules for the sequence catalogue.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {class}`~pypulseqpp.sequences.SpatialSelectiveExcitation`, {class}`~pypulseqpp.sequences.InversionPreparation`, {class}`~pypulseqpp.sequences.T2Preparation`, {class}`~pypulseqpp.sequences.RadialStackReadout`; the others are listed in {doc}`../api/modules`. Tests: *every shipped module documents exactly the parameters it takes*; *a module reports the arguments of its init module* (`test_design_module.py`).
-
-  </details>
-- **Refuses a module that adds no blocks, or that builds an upstream `Sequence`.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: `SequenceModule.init_module`. Tests: *an incomplete module is refused*; *an upstream sequence is refused* (`test_design_module.py`).
-
-  </details>
-- **Answers the module's analyses from its stored sequence.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: `module.check_timing`, `module.calculate_kspace`, `module.waveforms_and_times`, `module.paper_plot`. Test: *analyses are answered by the inner sequence* (`test_design_module.py`).
-
-  </details>
-- **Reads a sequence function's protocol from its signature and NumPy `Parameters` section.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {func}`~pypulseqpp.sequences.parameters`, {class}`~pypulseqpp.sequences.ProtocolParameter`. Tests: *the system is not a protocol parameter*; *a parameter carries its type, default, unit and description*; *the choices of a parameter are the values its type lists in order* (`test_sequence_function.py`).
-
-  </details>
-- **Requires every shipped function to take the system first, state its limits and lower, never raise, the system's.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {func}`~pypulseqpp.cap_system`, `MAX_GRAD`, `MAX_SLEW`. Tests: *a function takes the system first and the protocol as keywords*; *a function states the limits it holds the system to*; *a function lowers the system to its limits and never raises it* (`test_examples.py`).
-
-  </details>
-- **Writes only the label events a block changes, as a SET or an INC.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {class}`~pypulseqpp.sequences.Labels`, {meth}`~pypulseqpp.Sequence.evaluate_labels`. Tests: *a block carries only the label events it changes*; *a restart writes every label again as a set* (`test_sequence_function.py`); *the answer is the toolbox's* (`test_evaluate_labels.py`).
-
-  </details>
-- **Writes a list of sequences, prescans first, as files linked by `NextSequence`.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {func}`~pypulseqpp.sequences.write`, {func}`~pypulseqpp.sequences.duration`. Tests: *a chain is written with next sequence links*; *a chain whose names repeat writes one file per sequence*; *a link is recorded in the files and not on the sequences*; *duration sums the chain* (`test_sequence_function.py`).
-
-  </details>
-- **Derives command-line options and help from the same signature.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {func}`pypulseqpp.cli.run`. Tests: *cli flags come from a function signature*; *the cli writes a function chain*; *the cli reports every sequence a function returns* (`test_sequence_function.py`).
-
-  </details>
-- **Designs a complete sequence for each family of the catalogue, with a reference page each.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: {doc}`../sequences`. Tests: *the catalogue classifies every shipped sequence exactly once*; *every sequence has a gallery page that designs it* (`test_docs_sequences.py`); *every sequence a zoo entry builds passes its timing check* (`test_examples.py`).
-
-  </details>
-- **Refuses a prescription the design cannot meet, and records what it designed.**
-
-  <details><summary>Show code and tests</summary>
-
-  Code: the definitions a function sets, such as `TE`. Tests: *a shorter echo than the readout admits is refused*; *a function designs the definitions it wrote again from them* (`test_examples.py`).
-
-  </details>
-
-:::
-
-## Division of responsibility
-
-- **Builds its protocol editor from the same record.** It calls
-  {func}`~pypulseqpp.sequences.parameters` on the function and shows each
-  parameter with its unit, choices and description.
-- **Calls the function on the scanner with the scanner's limits.** The
-  function is designed under the `Opts` the scanner sends; segmentation and
-  execution are Pulserver's.
-
-## Method
-
-```{figure} ../generated/figures/modules_in_one_train.png
-One inversion and the start of its radial train, built from lesson 9's
-modules. The loop adds `inversion.blocks`, a delay, and `readout.blocks` once
-per spoke, the readout's blocks opening with the excitation; each module's RF
-is drawn to its own peak.
-```
-
-### Module timing reference
-
-`center` is the module's timing reference in seconds from its start, usually
-an RF pulse centre or an echo. For an inversion module followed by an
-excitation module, the delay that gives an inversion time $T_I$ is
+Consider an inversion-prepared acquisition. Let $t_{\mathrm{inv}}$ be the
+duration of the inversion module, $t_{\mathrm{centre,inv}}$ and
+$t_{\mathrm{centre,exc}}$ the centres of the inversion and excitation modules,
+respectively, and $T_I$ the prescribed inversion time, all in seconds. The
+intervening delay (s) is
 
 $$
 t_{\mathrm{delay}} = T_I
 - (t_{\mathrm{inv}} - t_{\mathrm{centre,inv}})
-- t_{\mathrm{centre,exc}},
+- t_{\mathrm{centre,exc}} .
 $$
 
-so the timing composes through pulse centres and does not depend on where the
-blocks begin or end.
+These quantities are available after module construction. If an RF pulse
+must be lengthened to respect the specified peak B1 limit, the module may
+report a different duration and centre; the delay is then recalculated
+without changing the waveform design algorithm. The delay must be positive
+or zero and lie on the block duration raster.
 
-### Event templates
+### Worked example: inversion time
 
-A published event is a template: the loop sets an RF phase offset or scales
-a phase-encode gradient on it, and adds the blocks. Blocks already added to a
-sequence are not changed. A readout built with `te=None` takes its shortest
-realizable echo time, and the module reports the bandwidths and times it
-achieved after rounding them to the rasters.
+On a system with a gradient amplitude limit of 32 mT/m, a slew-rate limit of
+130 T/m/s, an RF dead time of 100 µs and a block duration raster of 20 µs,
+consider a 10 ms inversion pulse with its crusher gradient designed for
+5 mm voxels and a 1 ms excitation of an 80 mm slab (8° flip angle):
 
-### Sequence chains
+| Module | Duration (ms) | Centre (ms) |
+| --- | --- | --- |
+| Inversion | 10.98 | 5.101 |
+| Excitation | 1.28 | 0.600 |
 
-Each file of a chain keeps one period for
-{meth}`~pypulseqpp.Sequence.repetition` and the analyses built on it, while
-`NextSequence` joins the files into one acquisition. The files are named as
-{func}`~pypulseqpp.sequences.write` describes.
+For a prescribed inversion time of 900 ms, the required delay is
 
-The rules, the naming of chain files and the parsing of the protocol are in
-{doc}`../developer-guide/internals/sequence-modules`.
+$$
+t_{\mathrm{delay}} = 900 - (10.98 - 5.101) - 0.600
+= 893.521\ \mathrm{ms}.
+$$
 
-## Examples
+Rounding to the 20 µs block raster gives a delay of 893.52 ms and an achieved
+inversion time of 899.999 ms.
 
-- {doc}`../generated/gallery/01-course/08_sequence_functions`: the radial
-  MPRAGE as a function, its protocol and its command line.
-- {doc}`../generated/gallery/01-course/09_sequence_modules`: the same function
-  built from three modules.
-- {doc}`../generated/gallery/01-course/10_custom_sequence_module`: a module of
-  your own.
-- {doc}`../sequences`: the catalogue of shipped sequence functions.
-- {doc}`../api/modules`, {doc}`../api/sequence-functions` and {doc}`../api/cli`:
-  the objects.
+```{figure} ../generated/figures/inversion_time_from_module_centres.png
+Inversion time as the sum of the time remaining in the inversion module,
+the intervening delay and the time to the centre of the excitation module.
+The three parts are shown on separate time axes.
+```
+
+## Sequence functions
+
+A *sequence function* implements a complete acquisition as a Python
+callable with the signature `sequence(system, **protocol)`. The system
+limits and timing rasters are specified by `system`; the other parameters
+describe the acquisition protocol (e.g., field of view, matrix size, flip
+angle or echo time).
+
+The function constructs the required modules and sampling arrays, adds the
+blocks in acquisition order, and records the relevant Pulseq labels and
+definitions for reconstruction. The following example illustrates how the
+inversion and readout modules of a radial sequence can be combined.
+
+```{figure} ../generated/figures/modules_in_one_train.png
+An inversion module followed by a delay and three radial readouts, each
+beginning with an excitation. The readout orientation changes between
+spokes. The inversion time is shortened to 60 ms for illustration; each
+module's RF waveform is normalised to its own peak amplitude.
+```
+
+The function's signature and NumPy-style docstring specify the protocol.
+The parameter names, types, defaults, units and choices can be obtained
+using `protocol_parameters`, so scripts, the command line and scanner
+protocol editors can use the same definition. Pass the underlying sequence
+function (`main` for a shipped sequence module) to inspect its annotations.
+For example:
+
+```pycon
+>>> from pypulseqpp import sequences
+>>> protocol = sequences.protocol_parameters(sequences.gre2D_sequence)
+>>> protocol["te"].default, protocol["te"].unit, protocol["te"].optional
+(0.008, 's', True)
+>>> seq = sequences.gre2D_sequence(te=None, tr=20e-3)
+>>> print(seq.get_definition("TE"), seq.get_definition("TR"))
+[0.00334] [0.02]
+```
+
+In this example, `te=None` selects the shortest achievable echo time for the
+specified protocol. The achieved TE and TR are stored in the sequence
+definitions (in seconds).
+
+A sequence function returns a `Sequence`, or a list of sequences in
+acquisition order if the protocol includes prescans. When written using
+`pypulseqpp.io.write`, these sequences form a chain linked by the
+`NextSequence` definition. Sequence modules and functions are abstractions
+used during design: the resulting file contains only Pulseq events, blocks,
+labels and definitions.
+
+```{note}
+The {doc}`sequence module API <../api/modules>` and the
+{doc}`sequence function API <../api/sequence-functions>` describe the available interfaces.
+The module construction, event publication and sequence function contracts
+are specified in the {doc}`technical reference <../technical-reference/sequence-modules>`.
+```
+
+```{tip}
+The Course covers sequence functions, reusable modules and the construction
+of a custom module in
+{doc}`lesson 8 <../generated/gallery/01-course/08_sequence_functions>`,
+{doc}`lesson 9 <../generated/gallery/01-course/09_sequence_modules>` and
+{doc}`lesson 10 <../generated/gallery/01-course/10_custom_sequence_module>`.
+```
