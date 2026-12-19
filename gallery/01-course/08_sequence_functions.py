@@ -442,13 +442,18 @@ print(f"{len(protocol)} parameters:", ", ".join(protocol))
 # Exercise
 # --------
 #
-# Reproduce the design using the following requirements.
-# Turn the lesson-6 radial MPRAGE script into a pypulseqpp sequence
-# function radial_mprage(system=None, *, fov, n, fov_z, n_z,
-# flip_angle_deg, ti, tr, ry, n_dummy) that returns the Sequence:
-# system None is pp.Opts(), capped at 80 mT/m and 200 T/m/s. Document
-# every parameter in a NumPy Parameters section with its unit in
-# parentheses, raise ValueError naming the minimum when TI or TR is too
-# short, set the Name, FOV, Matrix, TE, TR, TI and NumSpokes
-# definitions, expose it on the command line with pypulseqpp.cli.run,
-# and compare it with mprage_stack_of_stars3D_sequence.
+# Turn the lesson-6 radial MPRAGE script into a reusable sequence function
+# that returns a ``Sequence``:
+#
+# .. code-block:: text
+#
+#    radial_mprage(system=None, *, fov, n, fov_z, n_z,
+#                  flip_angle_deg, ti, tr, ry, n_dummy)
+#
+# When ``system`` is ``None``, use ``pp.Opts()`` with limits of 80 mT/m and
+# 200 T/m/s. Document every parameter in a NumPy Parameters section
+# and give its unit in parentheses. Raise ``ValueError`` with the minimum
+# feasible value when TI or TR is too short. Set the Name, FOV, Matrix,
+# TE, TR, TI and NumSpokes definitions, expose the function on the command
+# line with ``pypulseqpp.cli.run``, and compare it with
+# ``mprage_stack_of_stars3D_sequence``.
