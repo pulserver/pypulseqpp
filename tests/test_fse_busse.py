@@ -76,7 +76,7 @@ def test_the_busse_fit_keeps_the_family_and_effective_te_and_lowers_energy_plus_
     monkeypatch,
 ):
     torch = pytest.importorskip("torch")
-    simulators = pytest.importorskip("blochsim.simulators")
+    models = pytest.importorskip("blochsim.models")
     from pypulseqpp._busse_opt import _optimize_controls as optimize_controls
     from pypulseqpp._busse_opt import psf_weights
 
@@ -97,7 +97,7 @@ def test_the_busse_fit_keeps_the_family_and_effective_te_and_lowers_energy_plus_
     from pypulseqpp._busse_opt import _ForwardSignal
 
     seen = []
-    simulate = simulators.FSESimulator.simulate
+    simulate = models.FSEModel.__call__
     magnitudes = _ForwardSignal.__call__
     slopes = _ForwardSignal.slopes
 
@@ -120,7 +120,7 @@ def test_the_busse_fit_keeps_the_family_and_effective_te_and_lowers_energy_plus_
         seen.append((np.rad2deg(flips), result[0]))
         return result
 
-    monkeypatch.setattr(simulators.FSESimulator, "simulate", timed)
+    monkeypatch.setattr(models.FSEModel, "__call__", timed)
     monkeypatch.setattr(_ForwardSignal, "__call__", record)
     monkeypatch.setattr(_ForwardSignal, "slopes", record_slopes)
     angles = optimize_controls(
@@ -234,7 +234,7 @@ def test_psf_radius_slopes_are_its_derivative():
 
 
 def test_ensemble_echo_slopes_are_the_derivative_of_the_simulated_echoes():
-    pytest.importorskip("blochsim.simulators")
+    pytest.importorskip("blochsim.models")
     from blochsim.sequence import execution_device
 
     from pypulseqpp._busse_opt import _ForwardSignal

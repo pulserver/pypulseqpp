@@ -24,8 +24,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+from blochsim.models import FSEModel
 from blochsim.sequence import execution_device
-from blochsim.simulators import FSESimulator
 
 import pypulseqpp as pp
 from pypulseqpp import sequences
@@ -62,7 +62,7 @@ def validate_fit(prescribed, fitted, plane, centre):
     module = sequences.fse3D_sequence
     length = len(fitted)
 
-    class TimedFSE(FSESimulator):
+    class TimedFSE(FSEModel):
         def layout(
             self, *, flip, ESP, phases=0.0, exc_flip=90.0, exc_phase=90.0, TR=1e6
         ):
@@ -88,7 +88,7 @@ def validate_fit(prescribed, fitted, plane, centre):
             B1=np.repeat(module.DESIGN_B1_SCALES, 3).tolist(),
         )
         signal = (
-            model.simulate(
+            model(
                 flip=torch.as_tensor(
                     np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
                 ),
@@ -105,8 +105,7 @@ def validate_fit(prescribed, fitted, plane, centre):
                 T1=list(module.DESIGN_T1_MS) * 3,
                 T2=list(module.DESIGN_T2_MS) * 3,
                 B1=np.repeat(module.DESIGN_B1_SCALES, 3).tolist(),
-            )
-            .simulate(
+            )(
                 flip=torch.as_tensor(
                     np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
                 ),
@@ -142,9 +141,7 @@ def main(output):
     torch.set_num_threads(1)
     # Initialize the native simulator before measuring construction or fitting.
     with execution_device("cpu"):
-        FSESimulator(ESP=3.416, T1=1200.0, T2=35.0, states=16).simulate(
-            flip=[120.0] * 8
-        )
+        FSEModel(ESP=3.416, T1=1200.0, T2=35.0, states=16)(flip=[120.0] * 8)
     fixture = json.loads(
         (
             Path(__file__).resolve().parents[1] / "tests/fixtures/busse_figure1.json"
