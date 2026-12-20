@@ -42,7 +42,7 @@ disjoint lists: calibration views and the other acquired views.
 
 ## Echo-train ordering
 
-Each ordering routine takes coordinates of selected Cartesian views in an
+Each ordering routine accepts coordinates of selected Cartesian views in an
 `(N, 2)` or `(N,)` array, centred at k = 0 (for example,
 `views - (n_y // 2, n_z // 2)` for a two-dimensional array of encoded view
 indices). The result `trains[s][e]` is the input row index of the view at

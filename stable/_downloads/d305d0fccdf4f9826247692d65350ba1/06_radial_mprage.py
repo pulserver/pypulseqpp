@@ -47,7 +47,7 @@ PAGE_WIDTH = 7.8  # inches, the width of the documentation column
 #
 # 1. the inversion pulse, then a crusher that dephases whatever it left in the
 #    transverse plane;
-# 2. a wait, so the first spoke comes at the inversion time (TI) after the
+# 2. A recovery delay that places the first spoke at the inversion time (TI) after the
 #    inversion;
 # 3. the train: one gradient echo per spoke, all spokes of one partition;
 # 4. a recovery delay, until the next inversion.
@@ -332,8 +332,8 @@ print(
 # ---------
 #
 # One inversion per partition, after one dummy shot at the centre partition
-# that reads nothing. The inversion block carries the partition labels,
-# ``PAR``; the spoke block carries ``LIN``, the spoke. The RF spoiling
+# without ADC sampling. The inversion block specifies the partition label
+# ``PAR``; the spoke block specifies ``LIN``, the spoke index. RF spoiling
 # schedule runs on across the whole scan.
 N_DUMMY = 1
 played = [None] * N_DUMMY + list(range(PARTITIONS))
@@ -511,26 +511,23 @@ plt.show()
 # undersampling along both axes, and navigators in the recovery. In lesson 9
 # you rebuild it from modules.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Write mprage_stack_of_stars3D_sequence's scan by hand: 220 mm, 128
-#    in-plane, 80 mm slab of 16 partitions, 9 degree two-pass SLR slab
-#    excitation with its rephaser joined by add_gradients; a 10 ms hypsec
-#    inversion (40 kHz, adiabaticity 4) and a 4-cycle z crusher; lesson 5's
-#    balanced spoke, a z partition lobe at 90 % slew ending before the climb
-#    to the plateau and its rewinder after it, one raster clear of the ADC,
-#    sampled on the gradient raster centres and rescaled to the lobe area,
-#    scaled per partition; a negated 4-cycle z spoiler across the
-#    partition thickness. All ceil(pi/2 N)
-#    spokes per inversion in make_loop_order golden order, each partition
-#    turned by a further golden fraction of a half turn, rotations made
-#    once per angle. TI 900 ms to the first excitation centre, TR 3 s,
-#    one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
-#    117 degree RF spoiling across the scan. Compare with the shipped
-#    function; simulate the train with blochsim's MPRAGEModel,
-#    every spoke sampled (sampled="all", reference=0).
+# Reproduce the design using the following requirements.
+# Write mprage_stack_of_stars3D_sequence's scan by hand: 220 mm, 128
+# in-plane, 80 mm slab of 16 partitions, 9 degree two-pass SLR slab
+# excitation with its rephaser joined by add_gradients; a 10 ms hypsec
+# inversion (40 kHz, adiabaticity 4) and a 4-cycle z crusher; lesson 5's
+# balanced spoke, a z partition lobe at 90 % slew ending before the climb
+# to the plateau and its rewinder after it, one raster clear of the ADC,
+# sampled on the gradient raster centres and rescaled to the lobe area,
+# scaled per partition; a negated 4-cycle z spoiler across the
+# partition thickness. All ceil(pi/2 N)
+# spokes per inversion in make_loop_order golden order, each partition
+# turned by a further golden fraction of a half turn, rotations made
+# once per angle. TI 900 ms to the first excitation centre, TR 3 s,
+# one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
+# 117 degree RF spoiling across the scan. Compare with the shipped
+# function; simulate the train with blochsim's MPRAGEModel,
+# every spoke sampled (sampled="all", reference=0).

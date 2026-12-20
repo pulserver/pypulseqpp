@@ -1,0 +1,52 @@
+
+
+.. _sphx_glr_generated_gallery_14-bssfp:
+
+=============
+Balanced SSFP
+=============
+
+.. include:: _gallery_header.md
+   :parser: myst_parser.sphinx_
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A balanced SSFP acquisition repeats excitation and a balanced Cartesian readout with alternating RF phase. Zero net gradient moment in every TR preserves transverse coherence and establishes a steady state governed by T2/T1 and off-resonance. A flip-angle ramp during the initial dummy repetitions can reduce transient oscillations. 2D bSSFP is widely used for cardiac cine and dynamic cardiac imaging.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/14-bssfp/images/thumb/sphx_glr_bssfp2D_sequence_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/14-bssfp/bssfp2D_sequence`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2D balanced SSFP</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /generated/gallery/14-bssfp/bssfp2D_sequence
+

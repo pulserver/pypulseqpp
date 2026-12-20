@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d7253b8d"></script>
+    <script src="../../../_static/documentation_options.js?v=6cd9b990"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.108';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -71,7 +71,7 @@
     <link rel="prev" title="4. Labels and metadata" href="04_labels_and_metadata.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.108" />
+  <meta name="docsearch:version" content="v0.0.109" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -517,7 +517,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spoiler">Spoiler</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -536,7 +536,7 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="radial-sampling">
 <span id="sphx-glr-generated-gallery-01-course-05-radial-sampling-py"></span><h1>5. Radial sampling<a class="headerlink" href="#radial-sampling" title="Link to this heading">#</a></h1>
-<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.108/_colab/01-course/05_radial_sampling.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
+<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.109/_colab/01-course/05_radial_sampling.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
 <p>A radial acquisition replaces parallel Cartesian lines with spokes
 through the in-plane k-space origin at different angles. Central
@@ -833,13 +833,13 @@ TE       yours 2.54 ms, shipped 2.54 ms
 scan time: yours 13.600 s, shipped 13.600 s
 </pre></div>
 </div>
-<p>The shipped function also takes several slices, in packets, as the
+<p>The built-in function also supports multislice acquisition in packets, as the
 Cartesian one does in lesson 4.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Turn the lesson-4 gradient echo into gre_radial2D_sequence for one
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Turn the lesson-4 gradient echo into gre_radial2D_sequence for one
 slice: a balanced spoke (plateau area N/FOV over 2N samples from
 calc_adc_timing, prephaser and rewinder from
 make_extended_trapezoid_area joined into one extended trapezoid), the
@@ -848,10 +848,8 @@ plateau, the ADC on the plateau. A zero copy of the spoke on y and one
 make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
 4-cycle z spoiler across the slice thickness in its own block, RF spoiling at
 117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
-Compare with RadialReadout2D and gre_radial2D_sequence.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.792 seconds)</p>
+Compare with RadialReadout2D and gre_radial2D_sequence.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.702 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-05-radial-sampling-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/58b1db2379c383614384681a5a425a4a/05_radial_sampling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">05_radial_sampling.ipynb</span></code></a></p>
@@ -921,7 +919,7 @@ Compare with RadialReadout2D and gre_radial2D_sequence.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spoiler">Spoiler</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

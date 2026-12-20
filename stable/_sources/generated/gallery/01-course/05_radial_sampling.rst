@@ -502,33 +502,30 @@ Built for your protocol, they agree with what you wrote:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 314-334
+.. GENERATED FROM PYTHON SOURCE LINES 314-331
 
-The shipped function also takes several slices, in packets, as the
+The built-in function also supports multislice acquisition in packets, as the
 Cartesian one does in lesson 4.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Turn the lesson-4 gradient echo into gre_radial2D_sequence for one
-   slice: a balanced spoke (plateau area N/FOV over 2N samples from
-   calc_adc_timing, prephaser and rewinder from
-   make_extended_trapezoid_area joined into one extended trapezoid), the
-   slice rephaser in the spoke block ending before the climb to the
-   plateau, the ADC on the plateau. A zero copy of the spoke on y and one
-   make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
-   4-cycle z spoiler across the slice thickness in its own block, RF spoiling at
-   117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
-   Compare with RadialReadout2D and gre_radial2D_sequence.
+Reproduce the design using the following requirements.
+Turn the lesson-4 gradient echo into gre_radial2D_sequence for one
+slice: a balanced spoke (plateau area N/FOV over 2N samples from
+calc_adc_timing, prephaser and rewinder from
+make_extended_trapezoid_area joined into one extended trapezoid), the
+slice rephaser in the spoke block ending before the climb to the
+plateau, the ADC on the plateau. A zero copy of the spoke on y and one
+make_rotation per angle, ceil(pi/2 N) angles over half a turn. A
+4-cycle z spoiler across the slice thickness in its own block, RF spoiling at
+117 degrees, steady_state_dummies dummies, LIN = spoke, TR 20 ms.
+Compare with RadialReadout2D and gre_radial2D_sequence.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.792 seconds)
+   **Total running time of the script:** (0 minutes 0.702 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_05_radial_sampling.py:

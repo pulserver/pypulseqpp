@@ -197,8 +197,8 @@ its block, and let the spoiler leave from that plateau. Both become
 a rise, a flat time and a fall.
 
 The readout block has to last past the last sample by the ADC dead time, on
-the block raster, so the plateau is held that long. The extra plateau winds
-k-space of its own, which the spoiler takes back.
+the block raster, so the plateau is extended to that time. The spoiler
+area accounts for the additional gradient moment of the extended plateau.
 :func:`~pypulseqpp.make_extended_trapezoid_area` returns the shortest
 gradient from one amplitude to another with a given area.
 
@@ -422,22 +422,23 @@ reference T1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 301-304
+.. GENERATED FROM PYTHON SOURCE LINES 301-305
 
-At a 20 ms TR and 12 degrees the approach is slow, and the dummies take
-longer than the 128 lines. The shipped gradient echo defaults to a TR of
-250 ms, where 36 suffice.
+At TR = 20 ms and a 12-degree excitation, the simulated approach to steady
+state requires more dummy repetitions than the 128 acquired repetitions.
+At the built-in gradient echo's default TR = 250 ms, 36 dummy repetitions
+suffice for the assumed tissue parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-312
+.. GENERATED FROM PYTHON SOURCE LINES 307-313
 
 Scan loop
 ---------
 
 The RF spoiling schedule counts every excitation, dummies included, and each
-repetition sets the phase of the one pulse and the one ADC before it plays
-them. A line of ``None`` is a dummy.
+repetition assigns RF and ADC phases before adding the corresponding events.
+A phase-encoding index of ``None`` denotes a dummy repetition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-375
+.. GENERATED FROM PYTHON SOURCE LINES 313-376
 
 .. code-block:: Python
 
@@ -522,12 +523,12 @@ them. A line of ``None`` is a dummy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 376-378
+.. GENERATED FROM PYTHON SOURCE LINES 377-379
 
 The phases are stored in the blocks, where the scanner and the
 reconstruction read them. The first six, read back from the sequence:
 
-.. GENERATED FROM PYTHON SOURCE LINES 378-385
+.. GENERATED FROM PYTHON SOURCE LINES 379-386
 
 .. code-block:: Python
 
@@ -551,7 +552,7 @@ reconstruction read them. The first six, read back from the sequence:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 386-393
+.. GENERATED FROM PYTHON SOURCE LINES 387-394
 
 Shipped sequence
 ----------------
@@ -561,7 +562,7 @@ joins the spoiler to the readout the same way, and
 :func:`~pypulseqpp.sequences.gre2D_sequence` plays the same dummies and the
 same phase schedule:
 
-.. GENERATED FROM PYTHON SOURCE LINES 393-416
+.. GENERATED FROM PYTHON SOURCE LINES 394-417
 
 .. code-block:: Python
 
@@ -603,34 +604,31 @@ same phase schedule:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 417-438
+.. GENERATED FROM PYTHON SOURCE LINES 418-436
 
 How the phase cycle and the spoiler act on the magnetisation, and the
 configuration states blochsim follows, are explained in blochsim's
 explanations.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
-   block left-aligned after the readout, with the y encoding negated and,
-   on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
-   joined to the readout plateau (held to the ADC dead time on the block
-   raster) with make_extended_trapezoid_area. RF spoiling from
-   make_rf_spoiling_schedule with a 117 degree increment on the RF and
-   ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
-   encoding). Simulate the steady state with blochsim's SPGRTrainModel
-   (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
-   next to the ideally spoiled signal.
+Reproduce the design using the following requirements.
+Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
+block left-aligned after the readout, with the y encoding negated and,
+on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
+joined to the readout plateau (held to the ADC dead time on the block
+raster) with make_extended_trapezoid_area. RF spoiling from
+make_rf_spoiling_schedule with a 117 degree increment on the RF and
+ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
+encoding). Simulate the steady state with blochsim's SPGRTrainModel
+(T1 1000 ms, T2 80 ms) against the increment and the flip angle,
+next to the ideally spoiled signal.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 29.661 seconds)
+   **Total running time of the script:** (0 minutes 20.756 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_03_spoiling.py:

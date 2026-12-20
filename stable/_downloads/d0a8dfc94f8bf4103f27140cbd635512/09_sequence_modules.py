@@ -321,7 +321,7 @@ seq.paper_plot(time_range=(start, start + 3 * readout.duration))
 # :func:`~pypulseqpp.sequences.make_excitation` (a slab, a non-selective or a
 # water-selective pulse), undersamples partitions with calibration, shifts the
 # partitions' angles by a choice of fraction, plays navigators in the
-# recovery, and writes the definitions a reconstruction reads. Its loop is
+# recovery and sets the metadata required for reconstruction. Its acquisition loop is
 # yours, and for the same protocol it plays the same scan:
 shipped = sequences.mprage_stack_of_stars3D_sequence(
     system, fov=FOV, n=N, fov_z=FOV_Z, n_z=N_Z, ti=0.9, tr=3.0, ry=3
@@ -351,19 +351,16 @@ print("same in-plane waveforms over the first shot:", same_blocks)
 #
 #    print(inspect.getsource(sequences.mprage_stack_of_stars3D_sequence))
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
-#    sequence modules: InversionPreparation (crusher voxel = smallest voxel
-#    side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
-#    RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
-#    readout's blocks[1:] per spoke with gz_enc scaled to the partition,
-#    the ADC dropped from dummies, LIN on the ADC block and the spoke's
-#    rotation on every in-plane block; place TI and the recovery from the
-#    modules' duration and centres; compare with
-#    mprage_stack_of_stars3D_sequence.
+# Reproduce the design using the following requirements.
+# Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
+# sequence modules: InversionPreparation (crusher voxel = smallest voxel
+# side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
+# RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
+# readout's blocks[1:] per spoke with gz_enc scaled to the partition,
+# the ADC dropped from dummies, LIN on the ADC block and the spoke's
+# rotation on every in-plane block; place TI and the recovery from the
+# modules' duration and centres; compare with
+# mprage_stack_of_stars3D_sequence.

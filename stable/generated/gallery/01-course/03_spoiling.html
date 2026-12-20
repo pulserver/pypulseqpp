@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d7253b8d"></script>
+    <script src="../../../_static/documentation_options.js?v=6cd9b990"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.108';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -71,7 +71,7 @@
     <link rel="prev" title="2. Echo and repetition time" href="02_echo_and_repetition_time.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.108" />
+  <meta name="docsearch:version" content="v0.0.109" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -518,7 +518,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dummy-repetitions">Dummy repetitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -537,7 +537,7 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="spoiling">
 <span id="sphx-glr-generated-gallery-01-course-03-spoiling-py"></span><h1>3. Spoiling<a class="headerlink" href="#spoiling" title="Link to this heading">#</a></h1>
-<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.108/_colab/01-course/03_spoiling.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
+<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.109/_colab/01-course/03_spoiling.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
 <p>At TR = 20 ms, residual transverse magnetisation may persist until the
 next excitation. Coherence pathways involving successive RF pulses
@@ -666,8 +666,8 @@ its block, and let the spoiler leave from that plateau. Both become
 <em>extended trapezoids</em>, gradients given by their corner points rather than by
 a rise, a flat time and a fall.</p>
 <p>The readout block has to last past the last sample by the ADC dead time, on
-the block raster, so the plateau is held that long. The extra plateau winds
-k-space of its own, which the spoiler takes back.
+the block raster, so the plateau is extended to that time. The spoiler
+area accounts for the additional gradient moment of the extended plateau.
 <a class="reference internal" href="../../pypulseqpp.make_extended_trapezoid_area.html#pypulseqpp.make_extended_trapezoid_area" title="pypulseqpp.make_extended_trapezoid_area"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_extended_trapezoid_area()</span></code></a> returns the shortest
 gradient from one amplitude to another with a given area.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">sampled</span></a> <span class="o">=</span> <span class="n">gx</span><span class="o">.</span><span class="n">rise_time</span> <span class="o">+</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">readout_time</span></a><span class="w">
@@ -784,15 +784,16 @@ reference T1:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>478 dummy repetitions, 9.6 s
 </pre></div>
 </div>
-<p>At a 20 ms TR and 12 degrees the approach is slow, and the dummies take
-longer than the 128 lines. The shipped gradient echo defaults to a TR of
-250 ms, where 36 suffice.</p>
+<p>At TR = 20 ms and a 12-degree excitation, the simulated approach to steady
+state requires more dummy repetitions than the 128 acquired repetitions.
+At the built-in gradient echo’s default TR = 250 ms, 36 dummy repetitions
+suffice for the assumed tissue parameters.</p>
 </section>
 <section id="scan-loop">
 <h2>Scan loop<a class="headerlink" href="#scan-loop" title="Link to this heading">#</a></h2>
 <p>The RF spoiling schedule counts every excitation, dummies included, and each
-repetition sets the phase of the one pulse and the one ADC before it plays
-them. A line of <code class="docutils literal notranslate"><span class="pre">None</span></code> is a dummy.</p>
+repetition assigns RF and ADC phases before adding the corresponding events.
+A phase-encoding index of <code class="docutils literal notranslate"><span class="pre">None</span></code> denotes a dummy repetition.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">wait_te_span</span></a> <span class="o">=</span> <span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TE</span></a><span class="w">
 </span>    <span class="o">-</span> <span class="p">(</span><span class="w">
@@ -910,22 +911,20 @@ echo time 8.00 ms
 configuration states blochsim follows, are explained in blochsim’s
 explanations.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Spoil the lesson-2 gradient echo as gre2D_sequence does: a rewinder
 block left-aligned after the readout, with the y encoding negated and,
 on x, the post-echo unwinding plus 4 cycles across the in-plane pixel,
 joined to the readout plateau (held to the ADC dead time on the block
 raster) with make_extended_trapezoid_area. RF spoiling from
 make_rf_spoiling_schedule with a 117 degree increment on the RF and
 ADC phase_offset; steady_state_dummies dummies first (no ADC, zero
-encoding). Simulate the steady state with blochsim's SPGRTrainModel
+encoding). Simulate the steady state with blochsim’s SPGRTrainModel
 (T1 1000 ms, T2 80 ms) against the increment and the flip angle,
-next to the ideally spoiled signal.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 29.661 seconds)</p>
+next to the ideally spoiled signal.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 20.756 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-03-spoiling-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/b7ab7862c93051872b2d06b3b22a066f/03_spoiling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">03_spoiling.ipynb</span></code></a></p>
@@ -996,7 +995,7 @@ next to the ideally spoiled signal.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dummy-repetitions">Dummy repetitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

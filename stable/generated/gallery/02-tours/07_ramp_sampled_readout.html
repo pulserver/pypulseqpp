@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d7253b8d"></script>
+    <script src="../../../_static/documentation_options.js?v=6cd9b990"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.108';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -71,7 +71,7 @@
     <link rel="prev" title="Spiral readout" href="06_spiral.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.108" />
+  <meta name="docsearch:version" content="v0.0.109" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -516,7 +516,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition">Repetition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-spacing-along-the-line">Sample spacing along the line</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -535,7 +534,7 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="ramp-sampled-readout">
 <span id="sphx-glr-generated-gallery-02-tours-07-ramp-sampled-readout-py"></span><h1>Ramp-sampled readout<a class="headerlink" href="#ramp-sampled-readout" title="Link to this heading">#</a></h1>
-<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.108/_colab/02-tours/07_ramp_sampled_readout.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
+<a class="reference external image-reference" href="https://colab.research.google.com/github/pulserver/pypulseqpp/blob/gh-pages/v0.0.109/_colab/02-tours/07_ramp_sampled_readout.ipynb"><img alt="Open in Colab" class="colab-badge" src="https://colab.research.google.com/assets/colab-badge.svg" />
 </a>
 <p>Sampling during the rising and falling ramps of a Cartesian readout reduces
 the plateau duration needed to cover a given k-space extent. At constant ADC
@@ -809,24 +808,7 @@ across lines.</p>
 and phase-encoding gradients.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.paper_plot.html#pypulseqpp.Sequence.paper_plot" title="pypulseqpp.Sequence.paper_plot"><span class="n">seq</span><span class="o">.</span><span class="n">paper_plot</span></a><span class="p">(</span><span class="n">tr</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_07_ramp_sampled_readout_002.png" srcset="../../../_images/sphx_glr_07_ramp_sampled_readout_002.png" alt="07 ramp sampled readout" class = "sphx-glr-single-img"/></section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Design specification for reproducing this example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp SequenceModule RampSampledLineReadout(system, rf,
-gz, gz_reph, fov, matrix, readout_bandwidth_hz=500e3,
-spoiling_cycles=4): a Cartesian line readout whose readout lobe has
-area matrix/fov and whose ADC window is centred on the whole lobe,
-ramps included, at a dwell on the ADC raster and clear of the ADC
-dead time. The prephaser has half the lobe's area; publish gx_pre,
-gy_pre, gx, adc, gx_spoil and gy_rew, and set center to the echo.
-For 40 mT/m, 150 T/m/s, 220 mm and 192 points, compare the lobe
-with a flat-top lobe of the same amplitude, read the sample
-spacing from calculate_kspace against 1/FOV, and play it over 192
-phase encodes with a LIN label and check the timing.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.190 seconds)</p>
+<img src="../../../_images/sphx_glr_07_ramp_sampled_readout_002.png" srcset="../../../_images/sphx_glr_07_ramp_sampled_readout_002.png" alt="07 ramp sampled readout" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.167 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-07-ramp-sampled-readout-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/4b27460ae7bb6009a88285f7bab4a72e/07_ramp_sampled_readout.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">07_ramp_sampled_readout.ipynb</span></code></a></p>
@@ -895,7 +877,6 @@ phase encodes with a LIN label and check the timing.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repetition">Repetition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-spacing-along-the-line">Sample spacing along the line</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

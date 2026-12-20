@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=d7253b8d"></script>
+    <script src="../_static/documentation_options.js?v=6cd9b990"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.108';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
     <link rel="search" title="Search" href="../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.108" />
+  <meta name="docsearch:version" content="v0.0.109" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -576,7 +576,7 @@ flip-angle design.</p>
 <li><p><strong>rf</strong> (<em>RfEvent</em>) – The excitation that opens the repetition.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient played with <code class="docutils literal notranslate"><span class="pre">rf</span></code>.</p></li>
 <li><p><strong>gz_reph</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Rephaser of <code class="docutils literal notranslate"><span class="pre">gz</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> for a slab excitation (<code class="docutils literal notranslate"><span class="pre">is_slab=True</span></code>),
-which carries it in <code class="docutils literal notranslate"><span class="pre">gz</span></code>; a 3D train takes none.</p></li>
+which includes it in <code class="docutils literal notranslate"><span class="pre">gz</span></code>; a 3D train does not use a separate rephaser.</p></li>
 <li><p><strong>rf_ref</strong> (<em>RfEvent</em>) – Refocusing pulse (<code class="docutils literal notranslate"><span class="pre">use=&quot;refocusing&quot;</span></code>) of a selective or non-selective
 refocusing module.</p></li>
 <li><p><strong>gz_ref</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient of <code class="docutils literal notranslate"><span class="pre">rf_ref</span></code> with its crushers; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a non-selective

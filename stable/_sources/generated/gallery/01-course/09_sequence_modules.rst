@@ -438,7 +438,7 @@ function grown to a full protocol: it chooses the excitation with
 :func:`~pypulseqpp.sequences.make_excitation` (a slab, a non-selective or a
 water-selective pulse), undersamples partitions with calibration, shifts the
 partitions' angles by a choice of fraction, plays navigators in the
-recovery, and writes the definitions a reconstruction reads. Its loop is
+recovery and sets the metadata required for reconstruction. Its acquisition loop is
 yours, and for the same protocol it plays the same scan:
 
 .. GENERATED FROM PYTHON SOURCE LINES 326-345
@@ -479,7 +479,7 @@ yours, and for the same protocol it plays the same scan:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 346-370
+.. GENERATED FROM PYTHON SOURCE LINES 346-367
 
 Reading its source is the next step from here:
 
@@ -489,27 +489,24 @@ Reading its source is the next step from here:
 
    print(inspect.getsource(sequences.mprage_stack_of_stars3D_sequence))
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
-   sequence modules: InversionPreparation (crusher voxel = smallest voxel
-   side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
-   RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
-   readout's blocks[1:] per spoke with gz_enc scaled to the partition,
-   the ADC dropped from dummies, LIN on the ADC block and the spoke's
-   rotation on every in-plane block; place TI and the recovery from the
-   modules' duration and centres; compare with
-   mprage_stack_of_stars3D_sequence.
+Reproduce the design using the following requirements.
+Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
+sequence modules: InversionPreparation (crusher voxel = smallest voxel
+side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
+RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
+readout's blocks[1:] per spoke with gz_enc scaled to the partition,
+the ADC dropped from dummies, LIN on the ADC block and the spoke's
+rotation on every in-plane block; place TI and the recovery from the
+modules' duration and centres; compare with
+mprage_stack_of_stars3D_sequence.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.224 seconds)
+   **Total running time of the script:** (0 minutes 0.190 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_09_sequence_modules.py:

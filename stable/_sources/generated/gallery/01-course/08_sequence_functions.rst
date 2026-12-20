@@ -599,7 +599,7 @@ Shipped sequences
 
 Every sequence in :doc:`/sequences` is a function of this kind, in its own
 module of ``pypulseqpp.sequences``, and the module itself is callable as the
-function. Your function is the shipped radial MPRAGE with fewer
+function. The custom function implements the same acquisition family with fewer
 parameters, and for the same protocol it plays the same scan:
 
 .. GENERATED FROM PYTHON SOURCE LINES 418-431
@@ -658,33 +658,35 @@ read the same way:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 438-458
+.. GENERATED FROM PYTHON SOURCE LINES 438-460
 
 Pulserver, which runs these sequences on a scanner, builds its protocol
 editor from the same record, and calls the function with what the user
 prescribed.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
+Turn the lesson-6 radial MPRAGE script into a reusable sequence function
+that returns a ``Sequence``:
 
 .. code-block:: text
 
-   Turn the lesson-6 radial MPRAGE script into a pypulseqpp sequence
-   function radial_mprage(system=None, *, fov, n, fov_z, n_z,
-   flip_angle_deg, ti, tr, ry, n_dummy) that returns the Sequence:
-   system None is pp.Opts(), capped at 80 mT/m and 200 T/m/s. Document
-   every parameter in a NumPy Parameters section with its unit in
-   parentheses, raise ValueError naming the minimum when TI or TR is too
-   short, set the Name, FOV, Matrix, TE, TR, TI and NumSpokes
-   definitions, expose it on the command line with pypulseqpp.cli.run,
-   and compare it with mprage_stack_of_stars3D_sequence.
+   radial_mprage(system=None, *, fov, n, fov_z, n_z,
+                 flip_angle_deg, ti, tr, ry, n_dummy)
+
+When ``system`` is ``None``, use ``pp.Opts()`` with limits of 80 mT/m and
+200 T/m/s. Document every parameter in a NumPy Parameters section
+and give its unit in parentheses. Raise ``ValueError`` with the minimum
+feasible value when TI or TR is too short. Set the Name, FOV, Matrix,
+TE, TR, TI and NumSpokes definitions, expose the function on the command
+line with ``pypulseqpp.cli.run``, and compare it with
+``mprage_stack_of_stars3D_sequence``.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.057 seconds)
+   **Total running time of the script:** (0 minutes 0.050 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_08_sequence_functions.py:

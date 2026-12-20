@@ -325,7 +325,7 @@ and ``tr=None`` selects the minimum feasible echo and repetition times.
 
 Sequence diagram of one minimum-phase excitation and readout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 263-269
+.. GENERATED FROM PYTHON SOURCE LINES 263-268
 
 .. code-block:: Python
 
@@ -334,7 +334,6 @@ Sequence diagram of one minimum-phase excitation and readout.
     for block in readouts["minimum phase"].blocks:
         seq.add_block(*block)
     seq.paper_plot(tr=1)
-
 
 
 
@@ -347,32 +346,10 @@ Sequence diagram of one minimum-phase excitation and readout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 270-289
-
-Specification
--------------
-
-Design specification for reproducing this example:
-
-.. code-block:: text
-
-   Write a pypulseqpp RfModule MinimumPhaseExcitation(system,
-   flip_angle_deg, thickness_m, duration_s=3e-3, time_bw_product=4,
-   center_pos=1.0, axis="z") that designs its pulse with
-   make_slr_pulse(filter_type="min", center_pos=center_pos,
-   return_gz=True, use="excitation"), plays the pulse with its
-   selection gradient and then the rephaser, sets center to the
-   effective RF centre, and reports the slice thickness from the
-   pulse bandwidth over the selection amplitude. For 40 mT/m and
-   150 T/m/s, 20 degrees, 5 mm and 3 ms, compare it with
-   sequences.SpatialSelectiveExcitation: the envelope, the simulated
-   slice profile against position, the peak B1, and the shortest echo
-   time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.644 seconds)
+   **Total running time of the script:** (0 minutes 0.508 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_09_minimum_phase_excitation.py:

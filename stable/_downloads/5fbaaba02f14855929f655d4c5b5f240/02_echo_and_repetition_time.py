@@ -347,11 +347,11 @@ plt.show()
 
 # %%
 # Every acquisition window has the same positive k-space extent, so all
-# three have the same nominal resolution; they differ in how much of the near side they sample, and in how
-# soon the echo comes. A shorter TE means less :math:`T_2^*` decay before the
-# echo, and less sensitivity to off-resonance. It does not make the scan
-# shorter in this example because TR is unchanged. The shipped gradient echo accepts
-# fractions from 0.75 to 1, its ``partial_fourier_x``.
+# The three readouts reach the same maximum spatial frequency on the
+# acquired side of k-space, but sample different fractions of the opposite
+# side. Partial echoes permit shorter TE and reduce :math:`T_2^*` decay before
+# the echo centre. Scan duration is unchanged here because TR is fixed.
+# The built-in gradient echo supports ``partial_fourier_x`` from 0.75 to 1.
 #
 # Shipped sequence
 # ----------------
@@ -385,20 +385,17 @@ for fraction, te in ((1.0, TE), (0.75, None)):
 # The rasters and the echo-time arithmetic are explained in
 # :doc:`/explanations/pulseq-file`.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# Reproduce the sequence using these design requirements:
-#
-# .. code-block:: text
-#
-#    Extend the lesson-1 gradient echo so the echo (k=0, n_pre dwells into
-#    the ADC) lands at the requested TE, measured from the RF centre: a TE wait
-#    block holding the slice rephaser follows the pulse, and the prewinder
-#    and phase encoding are right-aligned in their own block before the
-#    readout (rephaser back in that block when the wait cannot hold it).
-#    Round the waits to the block raster, make every delay once, and raise
-#    a ValueError naming the minimum when TE or TR is too short. Verify the
-#    echo time with calculate_kspace. Add a partial echo (fraction of the
-#    whole echo, n_samples//2 samples after it) and report the shortest TE
-#    for fractions 1, 0.875 and 0.75; compare with LineReadout2D.
+# Reproduce the design using the following requirements.
+# Extend the lesson-1 gradient echo so the echo (k=0, n_pre dwells into
+# the ADC) lands at the requested TE, measured from the RF centre: a TE wait
+# block holding the slice rephaser follows the pulse, and the prewinder
+# and phase encoding are right-aligned in their own block before the
+# readout (rephaser back in that block when the wait cannot hold it).
+# Round the waits to the block raster, make every delay once, and raise
+# a ValueError naming the minimum when TE or TR is too short. Verify the
+# echo time with calculate_kspace. Add a partial echo (fraction of the
+# whole echo, n_samples//2 samples after it) and report the shortest TE
+# for fractions 1, 0.875 and 0.75; compare with LineReadout2D.

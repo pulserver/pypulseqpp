@@ -130,7 +130,7 @@ the reader as "you". Specific to this repository:
 
 ## 3. Units, frames and rasters
 
-Every documented quantity carries its unit. The package conventions are:
+Specify the physical units of each documented quantity. The package conventions are:
 
 | Quantity | Unit |
 |---|---|
@@ -218,7 +218,7 @@ Do not print measured constants that are not guaranteed across releases or
 hardware. Benchmark numbers come from the benchmark scripts, never from a
 hand-maintained table.
 
-Every documented public function, class and method carries a brief `Examples`
+Each documented public function, class and method includes a brief `Examples`
 section whose doctest runs under `pytest tests/test_docstrings.py`. Write
 examples that demonstrate the contract — a unit, a shape, an invariant — not
 that a call succeeds.

@@ -403,13 +403,12 @@ across lines.
 One repetition illustrates the positions of the ADC event, readout gradient
 and phase-encoding gradients.
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-315
+.. GENERATED FROM PYTHON SOURCE LINES 312-314
 
 .. code-block:: Python
 
 
     seq.paper_plot(tr=1)
-
 
 
 
@@ -422,31 +421,10 @@ and phase-encoding gradients.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 316-334
-
-Specification
--------------
-
-Design specification for reproducing this example:
-
-.. code-block:: text
-
-   Write a pypulseqpp SequenceModule RampSampledLineReadout(system, rf,
-   gz, gz_reph, fov, matrix, readout_bandwidth_hz=500e3,
-   spoiling_cycles=4): a Cartesian line readout whose readout lobe has
-   area matrix/fov and whose ADC window is centred on the whole lobe,
-   ramps included, at a dwell on the ADC raster and clear of the ADC
-   dead time. The prephaser has half the lobe's area; publish gx_pre,
-   gy_pre, gx, adc, gx_spoil and gy_rew, and set center to the echo.
-   For 40 mT/m, 150 T/m/s, 220 mm and 192 points, compare the lobe
-   with a flat-top lobe of the same amplitude, read the sample
-   spacing from calculate_kspace against 1/FOV, and play it over 192
-   phase encodes with a LIN label and check the timing.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.190 seconds)
+   **Total running time of the script:** (0 minutes 0.167 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_07_ramp_sampled_readout.py:

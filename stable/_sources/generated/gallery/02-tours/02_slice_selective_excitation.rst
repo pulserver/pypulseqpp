@@ -506,40 +506,10 @@ Monopolar and bipolar echo trains can be configured with ``n_echoes`` and
 ``flyback``; see :doc:`/generated/gallery/02-tours/04_multi_echo` and
 :doc:`/generated/gallery/02-tours/03_epi`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 430-449
-
-.. code-block:: Python
-
-
-    # Specification
-    # -------------
-    #
-    # Design specification for reproducing this example:
-    #
-    # .. code-block:: text
-    #
-    #    Using pypulseqpp sequence modules on a scanner with 40 mT/m and
-    #    150 T/m/s, design 8 degree slice-selective excitations of a 5 mm
-    #    slice with SpatialSelectiveExcitation. Simulate the slice profile
-    #    with sim_rf and report the transition width, passband ripple,
-    #    stopband level, selection gradient and peak B1, for time-bandwidth
-    #    products 2 to 12 at 3 ms and for durations 1 to 8 ms at a
-    #    time-bandwidth product of 4. Map which (product, duration) pairs
-    #    the amplitude limit admits. Then add a LineReadout2D for a 220 mm
-    #    FOV, 128x128 matrix at 250 kHz with the shortest TE, check the
-    #    timing, and tabulate the shortest TE for partial-echo fractions
-    #    1 to 0.5625.
-
-
-
-
-
-
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.362 seconds)
+   **Total running time of the script:** (0 minutes 1.181 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_02_slice_selective_excitation.py:

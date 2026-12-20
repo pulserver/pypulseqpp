@@ -265,24 +265,3 @@ seq = pp.Sequence(system=system)
 for block in readouts["minimum phase"].blocks:
     seq.add_block(*block)
 seq.paper_plot(tr=1)
-
-# %%
-# Specification
-# -------------
-#
-# Design specification for reproducing this example:
-#
-# .. code-block:: text
-#
-#    Write a pypulseqpp RfModule MinimumPhaseExcitation(system,
-#    flip_angle_deg, thickness_m, duration_s=3e-3, time_bw_product=4,
-#    center_pos=1.0, axis="z") that designs its pulse with
-#    make_slr_pulse(filter_type="min", center_pos=center_pos,
-#    return_gz=True, use="excitation"), plays the pulse with its
-#    selection gradient and then the rephaser, sets center to the
-#    effective RF centre, and reports the slice thickness from the
-#    pulse bandwidth over the selection amplitude. For 40 mT/m and
-#    150 T/m/s, 20 degrees, 5 mm and 3 ms, compare it with
-#    sequences.SpatialSelectiveExcitation: the envelope, the simulated
-#    slice profile against position, the peak B1, and the shortest echo
-#    time of a 192x192 LineReadout2D (te=None, tr=None) behind each.

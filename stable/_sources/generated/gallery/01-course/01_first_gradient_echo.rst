@@ -715,33 +715,30 @@ protocol, they hold the same events:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 443-463
+.. GENERATED FROM PYTHON SOURCE LINES 443-460
 
 The modules also start the prewinder late, so it ends where the readout
 begins, and place the echo at the echo time you ask for: that is lesson 2.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Write a pypulseqpp 2D Cartesian gradient echo with the example system
-   (50 mT/m, 200 T/m/s; RF/gradient/ADC/block rasters 2/4/2/4 us). Protocol: 220 mm FOV, 128x128 matrix, one 5 mm
-   slice, 12 degree SLR excitation (3 ms, time-bandwidth product 4),
-   designed twice so the measured bandwidth selects 5 mm; readout
-   oversampled 2x at a requested 250 kHz through calc_adc_timing, readout
-   gradient at most 80 % of the limit; shortest prewinder including the
-   half ramp, make_phase_encoding for y; TR 20 ms. Design every event,
-   the TR delay included, before the loop, scale the phase encoding in
-   the loop, check the timing, and write gre_2d.seq with the Name and FOV
-   definitions.
+Reproduce the design using the following requirements.
+Write a pypulseqpp 2D Cartesian gradient echo with the example system
+(50 mT/m, 200 T/m/s; RF/gradient/ADC/block rasters 2/4/2/4 us). Protocol: 220 mm FOV, 128x128 matrix, one 5 mm
+slice, 12 degree SLR excitation (3 ms, time-bandwidth product 4),
+designed twice so the measured bandwidth selects 5 mm; readout
+oversampled 2x at a requested 250 kHz through calc_adc_timing, readout
+gradient at most 80 % of the limit; shortest prewinder including the
+half ramp, make_phase_encoding for y; TR 20 ms. Design every event,
+the TR delay included, before the loop, scale the phase encoding in
+the loop, check the timing, and write gre_2d.seq with the Name and FOV
+definitions.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.348 seconds)
+   **Total running time of the script:** (0 minutes 0.292 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_01_first_gradient_echo.py:

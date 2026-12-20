@@ -425,40 +425,10 @@ shot with ``phase_reference`` in which phase encoding is zero and echo
 timing matches the imaging shot. Estimation and correction of the phase
 error take place in reconstruction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 333-352
-
-.. code-block:: Python
-
-
-    # Specification
-    # -------------
-    #
-    # Design specification for reproducing this example:
-    #
-    # .. code-block:: text
-    #
-    #    Write a pypulseqpp single-shot EPI for a scanner with 32 mT/m and
-    #    130 T/m/s, 100 us RF dead time, 20 us ringdown and 10 us ADC dead
-    #    time. Protocol: 220 mm FOV, 64x64 matrix, 5 mm slice, 90 degree
-    #    sinc excitation (2 ms, time-bandwidth product 4), 4 us dwell. First
-    #    play a train of 6 readouts of alternating polarity and locate the
-    #    echoes with calculate_kspace. Then play 64 readouts with a one-line
-    #    phase-encode blip between them, check the timing, and plot the
-    #    k-space trajectory coloured by echo. Compute the phase-encode
-    #    point-spread function for T2* of 20, 40, 60 and 100 ms from the
-    #    echo times, and the odd-even k-space displacement for gradient
-    #    delays of 0 to 8 us with calculate_kspace(trajectory_delay=...).
-
-
-
-
-
-
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.502 seconds)
+   **Total running time of the script:** (0 minutes 0.423 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_03_epi.py:
