@@ -519,7 +519,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definitions">Definitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acquisition-metadata">Acquisition metadata</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -556,7 +556,7 @@ acquired first.</p></li>
 <li><p>Label each excitation with its slice, line and role, with
 <a class="reference internal" href="../../pypulseqpp.make_label.html#pypulseqpp.make_label" title="pypulseqpp.make_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_label()</span></code></a> and with the
 <a class="reference internal" href="../../pypulseqpp.sequences.Labels.html#pypulseqpp.sequences.Labels" title="pypulseqpp.sequences.Labels"><code class="xref py py-class docutils literal notranslate"><span class="pre">Labels</span></code></a> helper.</p></li>
-<li><p>Write the definitions a reconstruction reads, and read the labels back the
+<li><p>Set the reconstruction metadata and inspect the labels in the
 way a reconstruction sees them.</p></li>
 </ul>
 <p>Previous: <a class="reference internal" href="03_spoiling.html"><span class="doc">3. Spoiling</span></a>. Next: <a class="reference internal" href="05_radial_sampling.html"><span class="doc">5. Radial sampling</span></a>, where you
@@ -884,7 +884,7 @@ kSpaceCenterSample: [32.0]
 <h2>Acquisition metadata<a class="headerlink" href="#acquisition-metadata" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../../pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate_labels()</span></code></a> replays the label events in
 block order and, with <code class="docutils literal notranslate"><span class="pre">evolution=&quot;adc&quot;</span></code>, records every counter’s value at
-each readout. That is the table a reconstruction reads: for every readout,
+each readout. The table provides the encoding counters for reconstruction:
 its line, its slice, and whether it is a calibration line.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">counters</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.evaluate_labels.html#pypulseqpp.Sequence.evaluate_labels" title="pypulseqpp.Sequence.evaluate_labels"><span class="n">seq</span><span class="o">.</span><span class="n">evaluate_labels</span></a><span class="p">(</span><span class="n">evolution</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">adc</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">counters</span></a><span class="p">[</span><span class="s1">'</span><span class="s1">LIN</span><span class="s1">'</span><span class="p">]</span><span class="p">)</span><span class="si">}</span><span class="s2"> readouts</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
@@ -909,7 +909,7 @@ the sequence:</p>
 <section id="shipped-sequence">
 <h2>Shipped sequence<a class="headerlink" href="#shipped-sequence" title="Link to this heading">#</a></h2>
 <p>Your loop is the scan <a class="reference internal" href="../../sequences/gre2D_sequence.html#pypulseqpp.sequences.gre2D_sequence" title="pypulseqpp.sequences.gre2D_sequence"><code class="xref py py-func docutils literal notranslate"><span class="pre">gre2D_sequence()</span></code></a> plays
-for this protocol. It reads the same readouts with the same counters:</p>
+for this protocol. Compare the ADC events and encoding counters:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">shipped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/gre2D_sequence.html#pypulseqpp.sequences.gre2D_sequence" title="pypulseqpp.sequences.gre2D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">gre2D_sequence</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">n_x</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">MATRIX</span></a><span class="p">,</span><span class="w">
@@ -939,23 +939,21 @@ both are options of the same loop. pulserver turns these counters into the
 encoding counters of each MRD acquisition, which is how its reconstruction
 receives your labels.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Turn the lesson-3 spoiled gradient echo (32x32) into gre2D_sequence's
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Turn the lesson-3 spoiled gradient echo (32x32) into gre2D_sequence’s
 multi-slice scan: 5 contiguous 5 mm slices centred on the isocentre,
 TR 30 ms, as many slices per TR as fit, dealt with make_slice_packets;
 rf.freq_offset = gz.amplitude * z and phase_offset = spoiling phase -
 2 pi f rf.center. ry=2 with 8 calibration lines from
 make_cartesian_axis_sampling, calibration first. Per packet: dummies
 (ONCE=1, no ADC), then lines, slices innermost; each excitation ends
-with a one-raster delay, the packet's last with the rest of the TR.
+with a one-raster delay, the packet’s last with the rest of the TR.
 Labels SLC, LIN, IMA, SEG, ONCE through sequences.Labels; definitions
 as gre2D_sequence, NumGainCalibrationReadouts included. Compare the
-counters with gre2D_sequence.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.331 seconds)</p>
+counters with gre2D_sequence.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.366 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-04-labels-and-metadata-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/5b7e5fd15bf35eac5e87af994a63960b/04_labels_and_metadata.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">04_labels_and_metadata.ipynb</span></code></a></p>
@@ -1027,7 +1025,7 @@ counters with gre2D_sequence.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definitions">Definitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acquisition-metadata">Acquisition metadata</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

@@ -512,7 +512,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-interface">Module interface</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-function">Sequence function</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-mprage">Shipped MPRAGE</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -844,7 +844,7 @@ function grown to a full protocol: it chooses the excitation with
 <a class="reference internal" href="../../pypulseqpp.sequences.make_excitation.html#pypulseqpp.sequences.make_excitation" title="pypulseqpp.sequences.make_excitation"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_excitation()</span></code></a> (a slab, a non-selective or a
 water-selective pulse), undersamples partitions with calibration, shifts the
 partitions’ angles by a choice of fraction, plays navigators in the
-recovery, and writes the definitions a reconstruction reads. Its loop is
+recovery and sets the metadata required for reconstruction. Its acquisition loop is
 yours, and for the same protocol it plays the same scan:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">shipped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">mprage_stack_of_stars3D_sequence</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">fov</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV</span></a><span class="p">,</span> <span class="n">n</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">N</span></a><span class="p">,</span> <span class="n">fov_z</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FOV_Z</span></a><span class="p">,</span> <span class="n">n_z</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">N_Z</span></a><span class="p">,</span> <span class="n">ti</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">tr</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">ry</span><span class="o">=</span><span class="mi">3</span><span class="w">
@@ -876,21 +876,19 @@ same in-plane waveforms over the first shot: True
 </span><span class="nb">print</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">mprage_stack_of_stars3D_sequence</span></a><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Rewrite the lesson-8 radial_mprage sequence function with pypulseqpp
 sequence modules: InversionPreparation (crusher voxel = smallest voxel
 side), SpatialSelectiveExcitation(is_slab=True, 3 ms, TBW 4) and
 RadialStackReadout (2x oversampling, 4-cycle spoiler across one partition). Play the
-readout's blocks[1:] per spoke with gz_enc scaled to the partition,
-the ADC dropped from dummies, LIN on the ADC block and the spoke's
+readout’s blocks[1:] per spoke with gz_enc scaled to the partition,
+the ADC dropped from dummies, LIN on the ADC block and the spoke’s
 rotation on every in-plane block; place TI and the recovery from the
-modules' duration and centres; compare with
-mprage_stack_of_stars3D_sequence.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.235 seconds)</p>
+modules’ duration and centres; compare with
+mprage_stack_of_stars3D_sequence.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.291 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-09-sequence-modules-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/6620b236371c8833b81bd566a1fddbe8/09_sequence_modules.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">09_sequence_modules.ipynb</span></code></a></p>
@@ -957,7 +955,7 @@ mprage_stack_of_stars3D_sequence.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-interface">Module interface</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-function">Sequence function</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-mprage">Shipped MPRAGE</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

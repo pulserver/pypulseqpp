@@ -519,7 +519,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#signal-evolution">Signal evolution</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -568,7 +568,7 @@ where you check your MPRAGE against the scanner’s limits.</p>
 <ol class="arabic simple">
 <li><p>the inversion pulse, then a crusher that dephases whatever it left in the
 transverse plane;</p></li>
-<li><p>a wait, so the first spoke comes at the inversion time (TI) after the
+<li><p>A recovery delay that places the first spoke at the inversion time (TI) after the
 inversion;</p></li>
 <li><p>the train: one gradient echo per spoke, all spokes of one partition;</p></li>
 <li><p>a recovery delay, until the next inversion.</p></li>
@@ -849,8 +849,8 @@ once.</p>
 <section id="scan-loop">
 <h2>Scan loop<a class="headerlink" href="#scan-loop" title="Link to this heading">#</a></h2>
 <p>One inversion per partition, after one dummy shot at the centre partition
-that reads nothing. The inversion block carries the partition labels,
-<code class="docutils literal notranslate"><span class="pre">PAR</span></code>; the spoke block carries <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, the spoke. The RF spoiling
+without ADC sampling. The inversion block specifies the partition label
+<code class="docutils literal notranslate"><span class="pre">PAR</span></code>; the spoke block specifies <code class="docutils literal notranslate"><span class="pre">LIN</span></code>, the spoke index. RF spoiling
 schedule runs on across the whole scan.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">N_DUMMY</span></a> <span class="o">=</span> <span class="mi">1</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">played</span></a> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">N_DUMMY</span></a> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">PARTITIONS</span></a><span class="p">)</span><span class="p">)</span><span class="w">
@@ -1010,13 +1010,13 @@ The function also offers a non-selective or a water-selective excitation,
 undersampling along both axes, and navigators in the recovery. In lesson 9
 you rebuild it from modules.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write mprage_stack_of_stars3D_sequence's scan by hand: 220 mm, 128
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Write mprage_stack_of_stars3D_sequence’s scan by hand: 220 mm, 128
 in-plane, 80 mm slab of 16 partitions, 9 degree two-pass SLR slab
 excitation with its rephaser joined by add_gradients; a 10 ms hypsec
-inversion (40 kHz, adiabaticity 4) and a 4-cycle z crusher; lesson 5's
+inversion (40 kHz, adiabaticity 4) and a 4-cycle z crusher; lesson 5’s
 balanced spoke, a z partition lobe at 90 % slew ending before the climb
 to the plateau and its rewinder after it, one raster clear of the ADC,
 sampled on the gradient raster centres and rescaled to the lobe area,
@@ -1027,11 +1027,9 @@ turned by a further golden fraction of a half turn, rotations made
 once per angle. TI 900 ms to the first excitation centre, TR 3 s,
 one dummy shot, PAR/ONCE/IMA on the inversion, LIN on the ADC block,
 117 degree RF spoiling across the scan. Compare with the shipped
-function; simulate the train with blochsim's MPRAGEModel,
-every spoke sampled (sampled="all", reference=0).
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.987 seconds)</p>
+function; simulate the train with blochsim’s MPRAGEModel,
+every spoke sampled (sampled=”all”, reference=0).</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 9.240 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-06-radial-mprage-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/0b1a5032474026afbfb82fc47ea27979/06_radial_mprage.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">06_radial_mprage.ipynb</span></code></a></p>
@@ -1103,7 +1101,7 @@ every spoke sampled (sampled="all", reference=0).
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scan-loop">Scan loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#signal-evolution">Signal evolution</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

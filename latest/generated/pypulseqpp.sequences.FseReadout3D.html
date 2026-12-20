@@ -578,7 +578,7 @@ flip-angle design.</p>
 <li><p><strong>rf</strong> (<em>RfEvent</em>) – The excitation that opens the repetition.</p></li>
 <li><p><strong>gz</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient played with <code class="docutils literal notranslate"><span class="pre">rf</span></code>.</p></li>
 <li><p><strong>gz_reph</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Rephaser of <code class="docutils literal notranslate"><span class="pre">gz</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> for a slab excitation (<code class="docutils literal notranslate"><span class="pre">is_slab=True</span></code>),
-which carries it in <code class="docutils literal notranslate"><span class="pre">gz</span></code>; a 3D train takes none.</p></li>
+which includes it in <code class="docutils literal notranslate"><span class="pre">gz</span></code>; a 3D train does not use a separate rephaser.</p></li>
 <li><p><strong>rf_ref</strong> (<em>RfEvent</em>) – Refocusing pulse (<code class="docutils literal notranslate"><span class="pre">use=&quot;refocusing&quot;</span></code>) of a selective or non-selective
 refocusing module.</p></li>
 <li><p><strong>gz_ref</strong> (<em>GradEvent</em><em>, </em><em>default=None</em>) – Selection gradient of <code class="docutils literal notranslate"><span class="pre">rf_ref</span></code> with its crushers; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a non-selective

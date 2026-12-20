@@ -2,7 +2,7 @@
 
 Reusable excitation, preparation and readout modules, with precomputed event
 waveforms and timing, and gradient designs for non-Cartesian interleaves.
-Each module takes system limits ({class}`pypulseqpp.Opts`) as its first
+Each module accepts system limits ({class}`pypulseqpp.Opts`) as its first
 argument. Flip angles are in degrees (the RF factories in {doc}`rf` use rad),
 times in s, lengths in m and frequencies in Hz. The scan loop scales the
 encoding gradient templates exposed by these modules for each view before

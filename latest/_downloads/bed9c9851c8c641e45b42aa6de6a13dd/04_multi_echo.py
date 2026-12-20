@@ -268,20 +268,3 @@ figure.legend(loc="outside right upper")
 # the square root of receiver bandwidth, all else being equal. Higher
 # bandwidth therefore trades signal-to-noise ratio per sample for more echoes
 # within TR and a shorter minimum TE.
-
-# Specification
-# -------------
-#
-# Design specification for reproducing this example:
-#
-# .. code-block:: text
-#
-#    Write a 2D multi-echo gradient echo with pypulseqpp: 220 mm FOV,
-#    128 matrix, 5 mm slice, 20 degree sinc excitation, TR 40 ms. After
-#    the excitation and the readout and phase prewinders, play a train of
-#    6 readout gradients of alternating polarity at 250 kHz receiver
-#    bandwidth, each with its own ADC event and no rewinder between them,
-#    then a z spoiler. Check the timing. Sweep the dwell time from 16 us
-#    to 2 us and report the echo spacing, the ramp fraction and the
-#    number of echoes that fit in TR, stopping where the readout
-#    amplitude exceeds the system limit.

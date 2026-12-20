@@ -784,26 +784,7 @@ without phase-encoding blips at the start of each shot, or a separate dummy
 shot with <code class="docutils literal notranslate"><span class="pre">phase_reference</span></code> in which phase encoding is zero and echo
 timing matches the imaging shot. Estimation and correction of the phase
 error take place in reconstruction.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Specification</span><span class="w">
-</span><span class="c1"># -------------</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1"># Design specification for reproducing this example:</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1"># .. code-block:: text</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1">#    Write a pypulseqpp single-shot EPI for a scanner with 32 mT/m and</span><span class="w">
-</span><span class="c1">#    130 T/m/s, 100 us RF dead time, 20 us ringdown and 10 us ADC dead</span><span class="w">
-</span><span class="c1">#    time. Protocol: 220 mm FOV, 64x64 matrix, 5 mm slice, 90 degree</span><span class="w">
-</span><span class="c1">#    sinc excitation (2 ms, time-bandwidth product 4), 4 us dwell. First</span><span class="w">
-</span><span class="c1">#    play a train of 6 readouts of alternating polarity and locate the</span><span class="w">
-</span><span class="c1">#    echoes with calculate_kspace. Then play 64 readouts with a one-line</span><span class="w">
-</span><span class="c1">#    phase-encode blip between them, check the timing, and plot the</span><span class="w">
-</span><span class="c1">#    k-space trajectory coloured by echo. Compute the phase-encode</span><span class="w">
-</span><span class="c1">#    point-spread function for T2* of 20, 40, 60 and 100 ms from the</span><span class="w">
-</span><span class="c1">#    echo times, and the odd-even k-space displacement for gradient</span><span class="w">
-</span><span class="c1">#    delays of 0 to 8 us with calculate_kspace(trajectory_delay=...).</span><span class="w">
-</span></pre></div></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.561 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.627 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-03-epi-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/33c419c77217232ed8335a15052828e7/03_epi.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">03_epi.ipynb</span></code></a></p>

@@ -60,7 +60,7 @@ A script exists because running it shows something scientifically or
 computationally useful. These do not qualify: API demonstrations, constructor
 catalogues, conceptual introductions with incidental code, command-line or
 installation material, and configurations whose only result is that they run.
-A representative configuration of a shipped sequence is reference material and
+A representative configuration of a built-in sequence belongs in the reference examples and
 belongs on that sequence's catalogue page.
 
 Each script states an objective, addresses one question, holds every parameter
@@ -96,11 +96,11 @@ sequence's reference page in {doc}`/sequences`.
 
 **Mechanics.**
 
-- A figure takes typography, resolution and layout engine from
+- Use the typography, resolution and layout engine defined in
   `docs/figure_style.py`; a script sets no font size, DPI or `rcParams`. A
   static diagram is a light and a dark SVG shown with `only-light` and
   `only-dark`.
-- A legend sits outside the axes it describes; one legend for several panels
+- Place legends outside the axes they describe; a shared legend for several panels
   belongs to the figure (`layout="constrained"`, `fig.legend(loc="outside upper
   center")`).
 - Plotting helpers are called with their automatic choices. A poor automatic
@@ -112,7 +112,7 @@ sequence's reference page in {doc}`/sequences`.
   that object's example.
 - Each gallery category has a landing page with a table of its pages; the
   sidebar reaches an example from that table, not from a thumbnail wall.
-- Every example page carries an Open in Colab badge, inserted by
+- An Open in Colab link is inserted on each example page by
   `docs/colab.py`; a section importing more than the common packages lists
   them in `SECTION_PACKAGES`.
 

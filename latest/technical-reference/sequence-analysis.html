@@ -590,7 +590,7 @@ sample, transformed by the block rotation. These fields are None if an
 acquiring block also contains an excitation, a refocusing pulse or an RF
 pulse with undefined use, or if more than one readout in 16 has a distinct
 path.</p>
-<p>Two integrals of the gradients are kept distinct. The unbroken integral is
+<p>Distinguish two integrals of the gradient waveforms. The continuous integral is
 the cumulative gradient area without RF resets and is the reference of the
 RF and ADC shift phases. The excitation- and refocusing-aware k-space is the
 one that anchors echoes. <a class="reference internal" href="../generated/pypulseqpp.TransformFOV.html#pypulseqpp.TransformFOV" title="pypulseqpp.TransformFOV"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformFOV</span></code></a> stores them as

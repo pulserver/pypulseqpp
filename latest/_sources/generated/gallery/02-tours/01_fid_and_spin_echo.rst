@@ -573,42 +573,10 @@ area; once the gradient amplitude limit is reached, duration increases
 linearly with area. The increase in minimum TE is consequently larger at
 high crusher areas.
 
-.. GENERATED FROM PYTHON SOURCE LINES 371-392
-
-.. code-block:: Python
-
-
-    # Specification
-    # -------------
-    #
-    # Design specification for reproducing this example:
-    #
-    # .. code-block:: text
-    #
-    #    Write a pypulseqpp pulse-acquire sequence for a scanner with
-    #    32 mT/m and 130 T/m/s, 100 us RF dead time, 20 us ringdown and
-    #    10 us ADC dead time. Play four 200 us block pulses at 10, 30, 60
-    #    and 90 degrees, each followed by an 8192-sample ADC with a
-    #    requested 32 us dwell,
-    #    with an acquisition block of 500 ms, and verify the flip angles with sim_rf against
-    #    sin(alpha). Then write a spin echo: a 90 degree excitation and a
-    #    180 degree refocusing block pulse of 200 us, a z crusher of 4
-    #    cycles across 5 mm on either side of the refocusing pulse, and a
-    #    512-sample ADC at about 20 us dwell centred on TE = 24 ms. Put the
-    #    two delays on the block raster, check the timing, read the pulse
-    #    centres back with calculate_kspace, and find the shortest TE for
-    #    1 to 32 crusher cycles.
-
-
-
-
-
-
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.277 seconds)
+   **Total running time of the script:** (0 minutes 0.310 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_01_fid_and_spin_echo.py:

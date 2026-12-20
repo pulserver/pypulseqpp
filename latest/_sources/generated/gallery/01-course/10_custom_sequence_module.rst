@@ -52,7 +52,7 @@ the Tours and the :doc:`/sequences` catalogue go further from here.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-66
+.. GENERATED FROM PYTHON SOURCE LINES 42-68
 
 T2 preparation
 --------------
@@ -66,9 +66,11 @@ A four-hard-pulse T2 preparation uses the following pulse train:
 3. a 90° pulse about -x, at the echo time, stores it back along +z;
 4. a crusher dephases whatever the pulses left in the transverse plane.
 
-The echo time is measured from the centre of the first pulse to the centre
-of the last. The magnetisation comes back along z scaled by
-:math:`e^{-\mathrm{TE}/T_2}`, and the next excitation reads that.
+The preparation echo time TE is measured between the centers of the first
+and last RF pulses. For ideal rotations, complete refocusing and negligible
+longitudinal recovery during the preparation, the final longitudinal
+magnetization is weighted by :math:`e^{-\mathrm{TE}/T_2}`. The subsequent
+imaging excitation converts this prepared magnetization into transverse signal.
 
 Module class
 ------------
@@ -79,7 +81,7 @@ Subclass :class:`~pypulseqpp.sequences.SequenceModule`, or
 the temporal reference ``self.center``, here the centre of the storage
 pulse. The module exposes its local event variables as named attributes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-169
+.. GENERATED FROM PYTHON SOURCE LINES 68-171
 
 .. code-block:: Python
 
@@ -193,11 +195,11 @@ pulse. The module exposes its local event variables as named attributes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-171
+.. GENERATED FROM PYTHON SOURCE LINES 172-173
 
 The new module exposes the same timing and event interface as a shipped module.
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-194
+.. GENERATED FROM PYTHON SOURCE LINES 173-196
 
 .. code-block:: Python
 
@@ -242,7 +244,7 @@ The new module exposes the same timing and event interface as a shipped module.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-203
+.. GENERATED FROM PYTHON SOURCE LINES 197-205
 
 Interchangeable preparations
 ----------------------------
@@ -253,7 +255,7 @@ and ``prep.center``. For inversion, ``ti`` denotes the interval from the
 inversion centre to the first excitation centre. For T2 preparation it
 denotes the interval from the storage pulse centre to the first excitation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-375
+.. GENERATED FROM PYTHON SOURCE LINES 205-377
 
 .. code-block:: Python
 
@@ -436,11 +438,11 @@ denotes the interval from the storage pulse centre to the first excitation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 376-377
+.. GENERATED FROM PYTHON SOURCE LINES 378-379
 
-The same function now plays either scan:
+Select either preparation when calling the sequence function:
 
-.. GENERATED FROM PYTHON SOURCE LINES 377-387
+.. GENERATED FROM PYTHON SOURCE LINES 379-389
 
 .. code-block:: Python
 
@@ -473,14 +475,14 @@ The same function now plays either scan:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 388-392
+.. GENERATED FROM PYTHON SOURCE LINES 390-394
 
 In the ideal preparation model, longitudinal magnetisation is attenuated by
 :math:`e^{-\mathrm{TE}/T_2}`. This gives the longest-T2 tissue (CSF here)
 the largest initial longitudinal magnetisation for equal M0; the actual
 image contrast also depends on recovery and the readout train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 392-400
+.. GENERATED FROM PYTHON SOURCE LINES 394-402
 
 
 
@@ -497,7 +499,7 @@ image contrast also depends on recovery and the readout train.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 401-411
+.. GENERATED FROM PYTHON SOURCE LINES 403-413
 
 Sensitivity to B1 and off-resonance
 ------------------------------------
@@ -510,7 +512,7 @@ The figure below simulates the RF of your module, and of the shipped
 :class:`~pypulseqpp.sequences.T2Preparation`, over a range of both errors
 with :func:`~pypulseqpp.sim_bloch`:
 
-.. GENERATED FROM PYTHON SOURCE LINES 411-471
+.. GENERATED FROM PYTHON SOURCE LINES 413-473
 
 .. code-block:: Python
 
@@ -529,7 +531,7 @@ with :func:`~pypulseqpp.sim_bloch`:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 472-512
+.. GENERATED FROM PYTHON SOURCE LINES 474-511
 
 On resonance your hard-pulse train is robust to :math:`B_1`: the second
 180° pulse undoes most of the error of the first. Off resonance, the
@@ -555,27 +557,24 @@ acquired data, and the
 `pulserver <https://pulserver.github.io/pulserver/stable/>`_ course turns a
 sequence function into a scanner protocol with its reconstruction.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
-   pulse_duration_s=0.5e-3, voxel_size_m=1e-3): block pulses 90 x,
-   180 y, 180 y, 90 -x with the 180s at TE/4 and 3TE/4 (centre to
-   centre, waits on the block raster), then a 4-cycle z crusher; center
-   is the storing pulse's centre. Add a preparation parameter
-   {'inversion', 't2'} to the lesson-9 radial MPRAGE function that picks
-   InversionPreparation or this module, and compare the stored Mz of
-   this module and the shipped T2Preparation over B1 0.6-1.4 and
-   +-250 Hz with sim_bloch.
+Reproduce the design using the following requirements.
+Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
+pulse_duration_s=0.5e-3, voxel_size_m=1e-3): block pulses 90 x,
+180 y, 180 y, 90 -x with the 180s at TE/4 and 3TE/4 (centre to
+centre, waits on the block raster), then a 4-cycle z crusher; center
+is the storing pulse's centre. Add a preparation parameter
+{'inversion', 't2'} to the lesson-9 radial MPRAGE function that picks
+InversionPreparation or this module, and compare the stored Mz of
+this module and the shipped T2Preparation over B1 0.6-1.4 and
++-250 Hz with sim_bloch.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.433 seconds)
+   **Total running time of the script:** (0 minutes 1.711 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_10_custom_sequence_module.py:

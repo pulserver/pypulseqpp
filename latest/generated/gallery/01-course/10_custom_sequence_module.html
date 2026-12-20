@@ -515,7 +515,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interchangeable-preparations">Interchangeable preparations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sensitivity-to-b1-and-off-resonance">Sensitivity to B1 and off-resonance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#further-reading">Further reading</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -565,9 +565,11 @@ limit; the phase arrangement also reduces some RF amplitude errors;</p></li>
 <li><p>a 90° pulse about -x, at the echo time, stores it back along +z;</p></li>
 <li><p>a crusher dephases whatever the pulses left in the transverse plane.</p></li>
 </ol>
-<p>The echo time is measured from the centre of the first pulse to the centre
-of the last. The magnetisation comes back along z scaled by
-<span class="math notranslate nohighlight">\(e^{-\mathrm{TE}/T_2}\)</span>, and the next excitation reads that.</p>
+<p>The preparation echo time TE is measured between the centers of the first
+and last RF pulses. For ideal rotations, complete refocusing and negligible
+longitudinal recovery during the preparation, the final longitudinal
+magnetization is weighted by <span class="math notranslate nohighlight">\(e^{-\mathrm{TE}/T_2}\)</span>. The subsequent
+imaging excitation converts this prepared magnetization into transverse signal.</p>
 </section>
 <section id="module-class">
 <h2>Module class<a class="headerlink" href="#module-class" title="Link to this heading">#</a></h2>
@@ -884,7 +886,7 @@ denotes the interval from the storage pulse centre to the first excitation.</p>
 </span>        <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.set_definition.html#pypulseqpp.Sequence.set_definition" title="pypulseqpp.Sequence.set_definition"><span class="n">seq</span><span class="o">.</span><span class="n">set_definition</span></a><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span><span class="w">
 </span>    <span class="k">return</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="w">
 </span></pre></div></div>
-<p>The same function now plays either scan:</p>
+<p>Select either preparation when calling the sequence function:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">mprage</span></a> <span class="o">=</span> <span class="n">prepared_radial</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">ry</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">t2_prepared</span></a> <span class="o">=</span> <span class="n">prepared_radial</span><span class="p">(</span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">preparation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">t2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ti</span><span class="o">=</span><span class="mf">20e-3</span><span class="p">,</span> <span class="n">ry</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="w">
 </span><span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">name</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">inversion</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">mprage</span></a><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">T2 preparation</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">t2_prepared</span></a><span class="p">)</span><span class="p">]</span><span class="p">:</span><span class="w">
@@ -942,21 +944,19 @@ acquired data, and the
 <a class="reference external" href="https://pulserver.github.io/pulserver/stable/">pulserver</a> course turns a
 sequence function into a scanner protocol with its reconstruction.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Write a pypulseqpp RfModule HardT2Preparation(system, echo_time_s,
 pulse_duration_s=0.5e-3, voxel_size_m=1e-3): block pulses 90 x,
 180 y, 180 y, 90 -x with the 180s at TE/4 and 3TE/4 (centre to
 centre, waits on the block raster), then a 4-cycle z crusher; center
-is the storing pulse's centre. Add a preparation parameter
-{'inversion', 't2'} to the lesson-9 radial MPRAGE function that picks
+is the storing pulse’s centre. Add a preparation parameter
+{‘inversion’, ‘t2’} to the lesson-9 radial MPRAGE function that picks
 InversionPreparation or this module, and compare the stored Mz of
 this module and the shipped T2Preparation over B1 0.6-1.4 and
-+-250 Hz with sim_bloch.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.433 seconds)</p>
++-250 Hz with sim_bloch.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.711 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-10-custom-sequence-module-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/9492cb78c66f2090c5df6ce34dc65f90/10_custom_sequence_module.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">10_custom_sequence_module.ipynb</span></code></a></p>
@@ -1024,7 +1024,7 @@ this module and the shipped T2Preparation over B1 0.6-1.4 and
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interchangeable-preparations">Interchangeable preparations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sensitivity-to-b1-and-off-resonance">Sensitivity to B1 and off-resonance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#further-reading">Further reading</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

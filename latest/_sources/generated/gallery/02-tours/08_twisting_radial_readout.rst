@@ -466,33 +466,10 @@ References
    *Magnetic Resonance in Medicine*. 1992;28(2):251-263.
    https://doi.org/10.1002/mrm.1910280209
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-343
-
-Specification
--------------
-
-Design specification for reproducing this example:
-
-.. code-block:: text
-
-   Write a pypulseqpp readout module TwirlReadout2D, a subclass of
-   sequences.NonCartesianReadout, for a 220 mm FOV, a 128 matrix and
-   16 interleaves. The interleaf is a twisting radial line: radial up
-   to the transition radius N/(2 pi FOV), then azimuth advancing so
-   that neighbouring interleaves stay approximately 1/FOV apart.
-   Solve the path with traj_to_grad, limiting the vector gradient
-   amplitude for a 250 kHz sampling rate and the prescribed FOV.
-   Choose the ADC sample count independently of matrix size. Compare its readout
-   duration with sequences.Spiral for the same interleaf count on
-   40 mT/m and 150 T/m/s. Play 16 shots after a 15 degree, 5 mm
-   slice excitation, using make_rotation only on the encoding
-   block and leaving the spoiler fixed. Label LIN, check timing and
-   plot the k-space trajectory.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.212 seconds)
+   **Total running time of the script:** (0 minutes 0.237 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_08_twisting_radial_readout.py:

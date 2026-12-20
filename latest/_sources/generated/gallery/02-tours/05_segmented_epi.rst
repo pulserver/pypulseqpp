@@ -360,41 +360,10 @@ more excitations. Motion and shot-to-shot phase errors can make interleaved
 data inconsistent; geometric distortion also remains possible and may
 require reconstruction correction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 300-320
-
-.. code-block:: Python
-
-
-    # Specification
-    # -------------
-    #
-    # Design specification for reproducing this example:
-    #
-    # .. code-block:: text
-    #
-    #    Write a segmented 2D echo planar gradient echo with pypulseqpp:
-    #    220 mm FOV, 64 matrix, 5 mm slice, 90 degree sinc excitation, TR
-    #    100 ms, 4 us dwell time, 4 shots. Each shot plays the excitation,
-    #    the readout prewinder and a phase-encode prewinder at line
-    #    (-32 + shot), then 16 readout gradients of alternating polarity.
-    #    Each echo after the first includes a make_phase_blip of 4 lines,
-    #    completed before the ADC opens; choose the readout rise time to
-    #    allow the largest blip in the sweep. Check the timing and show from
-    #    calculate_kspace that every line is acquired once. Tabulate, for 1
-    #    to 16 shots, the echo train, the phase-encode bandwidth per pixel
-    #    S / (N * ESP), the displacement of a 100 Hz offset and the time per
-    #    slice.
-
-
-
-
-
-
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.425 seconds)
+   **Total running time of the script:** (0 minutes 0.491 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_02-tours_05_segmented_epi.py:

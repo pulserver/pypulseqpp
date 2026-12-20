@@ -514,7 +514,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mechanical-resonance">Mechanical resonance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specific-absorption-rate">Specific absorption rate</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-summary">Check summary</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -558,12 +558,12 @@ bring it under the threshold through <code class="docutils literal notranslate">
 your MPRAGE becomes a function of its protocol.</p>
 <section id="test-sequence">
 <h2>Test sequence<a class="headerlink" href="#test-sequence" title="Link to this heading">#</a></h2>
-<p>The MPRAGE you built in lesson 6 is the shipped
+<p>The stack-of-stars MPRAGE from Lesson 6 is available as the built-in
 <a class="reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><code class="xref py py-func docutils literal notranslate"><span class="pre">mprage_stack_of_stars3D_sequence()</span></code></a>. You call it
 with your scanner and your protocol: 220 mm and 128 in-plane, 16 partitions
 over 80 mm, 9 degrees, TI 900 ms, one inversion every 3 s. <code class="docutils literal notranslate"><span class="pre">ry=3</span></code> plays
 every third spoke of the 202 a fully sampled plane needs, which keeps the
-checks below quick. How a shipped sequence takes its protocol is the
+checks below inexpensive to evaluate. The interface of a sequence function is the
 subject of the next lesson.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="kn">import</span> <span class="n">safety</span><span class="p">,</span> <span class="n">sequences</span><span class="w">
@@ -666,7 +666,7 @@ so the inversion-to-inversion TR stays fixed if the train fits.</p>
 </pre></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">trace=True</span></code> the check also returns the response over time, so you
-can see where the peak comes from. The figure shows the spokes around it.</p>
+can identify the events producing the maximum response. The figure shows the corresponding spokes.</p>
 <img src="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" srcset="../../../_images/sphx_glr_07_hardware_and_safety_checks_001.png" alt="07 hardware and safety checks" class = "sphx-glr-single-img"/><p>With the lower slew ceiling the peak response decreases from about 1.25
 to 1.08 of the synthetic threshold. This still fails the check. The
 remaining checks use this redesign to illustrate evaluation, not to
@@ -744,10 +744,10 @@ SAR                            pass   0.28 W/kg local
 </div>
 <p>How each model works is explained in <a class="reference internal" href="../../../explanations/safety-checks.html"><span class="doc">Safety checks</span></a>.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Run pypulseqpp’s checks on mprage_stack_of_stars3D_sequence (220 mm,
 128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
 degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
 check_max_grad,
@@ -755,10 +755,8 @@ check_max_slew, check_grad_continuity, check_pns with a chronaxie model
 (334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
 6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
 example_vops. Plot the gradient spectrum against the bands, and print
-every verdict.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.336 seconds)</p>
+every verdict.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.447 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-07-hardware-and-safety-checks-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/050c43341fa8a8083387eb447a82292f/07_hardware_and_safety_checks.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">07_hardware_and_safety_checks.ipynb</span></code></a></p>
@@ -827,7 +825,7 @@ every verdict.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mechanical-resonance">Mechanical resonance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specific-absorption-rate">Specific absorption rate</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-summary">Check summary</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

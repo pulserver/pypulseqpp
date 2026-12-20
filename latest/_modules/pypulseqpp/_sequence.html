@@ -2098,7 +2098,7 @@
 <span class="sd">        ``unique_k_positions``; ``max_gradient`` (Hz/m and mT/m) and ``max_slew_rate``</span>
 <span class="sd">        (Hz/m/s and T/m/s), each per axis and as a vector magnitude, after each block's</span>
 <span class="sd">        rotation; and ``timing_ok`` with ``timing_error_report``. A sequence whose</span>
-<span class="sd">        encoding visits more than one position also carries ``dimensions``,</span>
+<span class="sd">        encoding visits more than one position also includes ``dimensions``,</span>
 <span class="sd">        ``spatial_resolution_mm``, ``repetitions`` and ``is_cartesian``.</span>
 
 
@@ -3078,7 +3078,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        RuntimeError</span>
-<span class="sd">            If the sequence carries rotation or RF-shim extensions.</span>
+<span class="sd">            If the sequence contains rotation or RF-shim extensions.</span>
 
 <span class="sd">        Warns</span>
 <span class="sd">        -----</span>
@@ -3123,7 +3123,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">signature_value</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_note_signature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">written</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Record and return the signature ``written`` carries, if any."""</span>
+<span class="w">        </span><span class="sd">"""Record and return the signature of ``written``, if present."""</span>
         <span class="n">found</span> <span class="o">=</span> <span class="n">_SIGNATURE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">written</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">,</span> <span class="s2">"replace"</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">signature_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">signature_file</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">signature_value</span> <span class="o">=</span> <span class="kc">None</span>

@@ -514,7 +514,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-and-minimum-phase">Linear and minimum phase</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-envelope-and-slice-profile">Pulse envelope and slice profile</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-time">Echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -748,25 +747,7 @@ minimum phase: shortest TE 1.660 ms, repetition 6.360 ms
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">seq</span></a><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">block</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-method reference internal" href="../../pypulseqpp.Sequence.paper_plot.html#pypulseqpp.Sequence.paper_plot" title="pypulseqpp.Sequence.paper_plot"><span class="n">seq</span><span class="o">.</span><span class="n">paper_plot</span></a><span class="p">(</span><span class="n">tr</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" srcset="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" alt="09 minimum phase excitation" class = "sphx-glr-single-img"/></section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Design specification for reproducing this example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a pypulseqpp RfModule MinimumPhaseExcitation(system,
-flip_angle_deg, thickness_m, duration_s=3e-3, time_bw_product=4,
-center_pos=1.0, axis="z") that designs its pulse with
-make_slr_pulse(filter_type="min", center_pos=center_pos,
-return_gz=True, use="excitation"), plays the pulse with its
-selection gradient and then the rephaser, sets center to the
-effective RF centre, and reports the slice thickness from the
-pulse bandwidth over the selection amplitude. For 40 mT/m and
-150 T/m/s, 20 degrees, 5 mm and 3 ms, compare it with
-sequences.SpatialSelectiveExcitation: the envelope, the simulated
-slice profile against position, the peak B1, and the shortest echo
-time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.659 seconds)</p>
+<img src="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" srcset="../../../_images/sphx_glr_09_minimum_phase_excitation_002.png" alt="09 minimum phase excitation" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.882 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-02-tours-09-minimum-phase-excitation-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/31f71c3385fdb0baad357c97f9ac24b7/09_minimum_phase_excitation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">09_minimum_phase_excitation.ipynb</span></code></a></p>
@@ -833,7 +814,6 @@ time of a 192x192 LineReadout2D (te=None, tr=None) behind each.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-and-minimum-phase">Linear and minimum phase</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-envelope-and-slice-profile">Pulse envelope and slice profile</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-time">Echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

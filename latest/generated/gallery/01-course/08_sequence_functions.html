@@ -514,7 +514,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line-interface">Command-line interface</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-output">File output</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequences">Shipped sequences</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -986,7 +986,7 @@ definition.</p>
 <h2>Shipped sequences<a class="headerlink" href="#shipped-sequences" title="Link to this heading">#</a></h2>
 <p>Every sequence in <a class="reference internal" href="../../../sequences.html"><span class="doc">Sequence catalogue</span></a> is a function of this kind, in its own
 module of <code class="docutils literal notranslate"><span class="pre">pypulseqpp.sequences</span></code>, and the module itself is callable as the
-function. Your function is the shipped radial MPRAGE with fewer
+function. The custom function implements the same acquisition family with fewer
 parameters, and for the same protocol it plays the same scan:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Sequence.html#pypulseqpp.Sequence" title="pypulseqpp.Sequence"><span class="n">shipped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pypulseqpp-sequences sphx-glr-backref-type-py-function reference internal" href="../../sequences/mprage_stack_of_stars3D_sequence.html#pypulseqpp.sequences.mprage_stack_of_stars3D_sequence" title="pypulseqpp.sequences.mprage_stack_of_stars3D_sequence"><span class="n">sequences</span><span class="o">.</span><span class="n">mprage_stack_of_stars3D_sequence</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-pypulseqpp sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../pypulseqpp.Opts.html#pypulseqpp.Opts" title="pypulseqpp.Opts"><span class="n">system</span></a><span class="p">,</span> <span class="n">fov</span><span class="o">=</span><span class="mf">220e-3</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">fov_z</span><span class="o">=</span><span class="mf">80e-3</span><span class="p">,</span> <span class="n">n_z</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">ti</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">tr</span><span class="o">=</span><span class="mf">3.5</span><span class="p">,</span> <span class="n">ry</span><span class="o">=</span><span class="mi">3</span><span class="w">
@@ -1017,21 +1017,22 @@ read the same way:</p>
 editor from the same record, and calls the function with what the user
 prescribed.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Turn the lesson-6 radial MPRAGE script into a pypulseqpp sequence
-function radial_mprage(system=None, *, fov, n, fov_z, n_z,
-flip_angle_deg, ti, tr, ry, n_dummy) that returns the Sequence:
-system None is pp.Opts(), capped at 80 mT/m and 200 T/m/s. Document
-every parameter in a NumPy Parameters section with its unit in
-parentheses, raise ValueError naming the minimum when TI or TR is too
-short, set the Name, FOV, Matrix, TE, TR, TI and NumSpokes
-definitions, expose it on the command line with pypulseqpp.cli.run,
-and compare it with mprage_stack_of_stars3D_sequence.
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Turn the lesson-6 radial MPRAGE script into a reusable sequence function
+that returns a <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>radial_mprage(system=None, *, fov, n, fov_z, n_z,
+              flip_angle_deg, ti, tr, ry, n_dummy)
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.064 seconds)</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">system</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, use <code class="docutils literal notranslate"><span class="pre">pp.Opts()</span></code> with limits of 80 mT/m and
+200 T/m/s. Document every parameter in a NumPy Parameters section
+and give its unit in parentheses. Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> with the minimum
+feasible value when TI or TR is too short. Set the Name, FOV, Matrix,
+TE, TR, TI and NumSpokes definitions, expose the function on the command
+line with <code class="docutils literal notranslate"><span class="pre">pypulseqpp.cli.run</span></code>, and compare it with
+<code class="docutils literal notranslate"><span class="pre">mprage_stack_of_stars3D_sequence</span></code>.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.076 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-08-sequence-functions-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/af75b52749e873045f0bb8b88616ae9b/08_sequence_functions.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">08_sequence_functions.ipynb</span></code></a></p>
@@ -1100,7 +1101,7 @@ and compare it with mprage_stack_of_stars3D_sequence.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line-interface">Command-line interface</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-output">File output</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequences">Shipped sequences</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

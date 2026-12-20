@@ -515,7 +515,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-position">Echo position</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#partial-echo">Partial echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -810,11 +810,11 @@ echo fraction 0.750: shortest TE 2.29 ms
 </pre></div>
 </div>
 <p>Every acquisition window has the same positive k-space extent, so all
-three have the same nominal resolution; they differ in how much of the near side they sample, and in how
-soon the echo comes. A shorter TE means less <span class="math notranslate nohighlight">\(T_2^*\)</span> decay before the
-echo, and less sensitivity to off-resonance. It does not make the scan
-shorter in this example because TR is unchanged. The shipped gradient echo accepts
-fractions from 0.75 to 1, its <code class="docutils literal notranslate"><span class="pre">partial_fourier_x</span></code>.</p>
+The three readouts reach the same maximum spatial frequency on the
+acquired side of k-space, but sample different fractions of the opposite
+side. Partial echoes permit shorter TE and reduce <span class="math notranslate nohighlight">\(T_2^*\)</span> decay before
+the echo centre. Scan duration is unchanged here because TR is fixed.
+The built-in gradient echo supports <code class="docutils literal notranslate"><span class="pre">partial_fourier_x</span></code> from 0.75 to 1.</p>
 </section>
 <section id="shipped-sequence">
 <h2>Shipped sequence<a class="headerlink" href="#shipped-sequence" title="Link to this heading">#</a></h2>
@@ -850,10 +850,10 @@ echo fraction 0.75: shipped TE 2.29 ms, yours 2.29 ms
 <p>The rasters and the echo-time arithmetic are explained in
 <a class="reference internal" href="../../../explanations/pulseq-file.html"><span class="doc">Pulseq representation</span></a>.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>Reproduce the sequence using these design requirements:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Extend the lesson-1 gradient echo so the echo (k=0, n_pre dwells into
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Reproduce the design using the following requirements.
+Extend the lesson-1 gradient echo so the echo (k=0, n_pre dwells into
 the ADC) lands at the requested TE, measured from the RF centre: a TE wait
 block holding the slice rephaser follows the pulse, and the prewinder
 and phase encoding are right-aligned in their own block before the
@@ -862,10 +862,8 @@ Round the waits to the block raster, make every delay once, and raise
 a ValueError naming the minimum when TE or TR is too short. Verify the
 echo time with calculate_kspace. Add a partial echo (fraction of the
 whole echo, n_samples//2 samples after it) and report the shortest TE
-for fractions 1, 0.875 and 0.75; compare with LineReadout2D.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.240 seconds)</p>
+for fractions 1, 0.875 and 0.75; compare with LineReadout2D.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.271 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-gallery-01-course-02-echo-and-repetition-time-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../../_downloads/288c3196ff9ca15672a2944e3d53fb8c/02_echo_and_repetition_time.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">02_echo_and_repetition_time.ipynb</span></code></a></p>
@@ -933,7 +931,7 @@ for fractions 1, 0.875 and 0.75; compare with LineReadout2D.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#echo-position">Echo position</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#partial-echo">Partial echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shipped-sequence">Shipped sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

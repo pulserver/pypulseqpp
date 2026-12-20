@@ -59,12 +59,12 @@ your MPRAGE becomes a function of its protocol.
 Test sequence
 -------------
 
-The MPRAGE you built in lesson 6 is the shipped
+The stack-of-stars MPRAGE from Lesson 6 is available as the built-in
 :func:`~pypulseqpp.sequences.mprage_stack_of_stars3D_sequence`. You call it
 with your scanner and your protocol: 220 mm and 128 in-plane, 16 partitions
 over 80 mm, 9 degrees, TI 900 ms, one inversion every 3 s. ``ry=3`` plays
 every third spoke of the 202 a fully sampled plane needs, which keeps the
-checks below quick. How a shipped sequence takes its protocol is the
+checks below inexpensive to evaluate. The interface of a sequence function is the
 subject of the next lesson.
 
 .. GENERATED FROM PYTHON SOURCE LINES 62-92
@@ -236,7 +236,7 @@ so the inversion-to-inversion TR stays fixed if the train fits.
 .. GENERATED FROM PYTHON SOURCE LINES 153-155
 
 With ``trace=True`` the check also returns the response over time, so you
-can see where the peak comes from. The figure shows the spokes around it.
+can identify the events producing the maximum response. The figure shows the corresponding spokes.
 
 .. GENERATED FROM PYTHON SOURCE LINES 155-181
 
@@ -396,31 +396,28 @@ Check summary
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 301-319
+.. GENERATED FROM PYTHON SOURCE LINES 301-316
 
 How each model works is explained in :doc:`/explanations/safety-checks`.
 
-Specification
--------------
+Exercise
+--------
 
-Reproduce the sequence using these design requirements:
-
-.. code-block:: text
-
-   Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
-   128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
-   degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
-   check_max_grad,
-   check_max_slew, check_grad_continuity, check_pns with a chronaxie model
-   (334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
-   6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
-   example_vops. Plot the gradient spectrum against the bands, and print
-   every verdict.
+Reproduce the design using the following requirements.
+Run pypulseqpp's checks on mprage_stack_of_stars3D_sequence (220 mm,
+128 matrix, 16 partitions over 80 mm, ry=3, TI 900 ms, TR 3 s, 9
+degrees) with the lesson-1 system (50 mT/m, 200 T/m/s): check_timing,
+check_max_grad,
+check_max_slew, check_grad_continuity, check_pns with a chronaxie model
+(334 us, 23.4 T/s, 0.333), comparing 200 and 150 T/m/s slew-rate ceilings, check_mech_resonance against 550-650 Hz at
+6 mT/m and 1100-1300 Hz at 4 mT/m in 50 ms windows, and check_sar with
+example_vops. Plot the gradient spectrum against the bands, and print
+every verdict.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.336 seconds)
+   **Total running time of the script:** (0 minutes 2.447 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_07_hardware_and_safety_checks.py:
