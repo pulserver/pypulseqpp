@@ -23,7 +23,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from blochsim.models import FSEModel
-from blochsim.sequence import execution_device
 from buonincontri_transition import ESP, FIRST, STARTUP, hardware, maps
 from pypulseqpp._pd import _make_pd_schedules, _pd_schedule
 from pypulseqpp._pd_opt import optimize_pd_controls
@@ -44,6 +43,7 @@ def reference_model(length, tissues):
             ]
 
     return TimedFSE(
+        execution="cpu",
         ESP=ESP * 1e3,
         states=2 * length + 1,
         T1=[x[0] for x in tissues],
@@ -56,10 +56,9 @@ def main(output):
     torch.set_num_threads(1)
     module = sequences.fse3D_sequence
     # Initialize native EPG independently of the timed design calls.
-    with execution_device("cpu"):
-        reference_model(26, [(1000, 100)])(
-            flip=torch.full((26,), 120.0), TR=1800, repetitions=8
-        )
+    reference_model(26, [(1000, 100)])(
+        flip=torch.full((26,), 120.0), TR=1800, repetitions=8
+    )
     timing = module(
         hardware(),
         n_x=276,
@@ -124,19 +123,18 @@ def main(output):
         baseline, _ = _pd_schedule(
             acquired + STARTUP, 120, 140, final, 0.7, STARTUP, ESP, FIRST, 1.0, 0.1, 1.3
         )
-        with execution_device("cpu"):
-            model = reference_model(
-                acquired + STARTUP, [(1000, 60), (1000, 100), (1000, 150)]
+        model = reference_model(
+            acquired + STARTUP, [(1000, 60), (1000, 100), (1000, 150)]
+        )
+        signals = (
+            model(
+                flip=torch.as_tensor(np.rad2deg(np.stack([baseline, angles]))),
+                TR=period * 1e3,
+                repetitions=8,
             )
-            signals = (
-                model(
-                    flip=torch.as_tensor(np.rad2deg(np.stack([baseline, angles]))),
-                    TR=period * 1e3,
-                    repetitions=8,
-                )
-                .abs()
-                .numpy()
-            )
+            .abs()
+            .numpy()
+        )
         energy_form, moment_form = psf_weights(plane, acquired)
 
         def rms(signal, energy_form=energy_form, moment_form=moment_form):

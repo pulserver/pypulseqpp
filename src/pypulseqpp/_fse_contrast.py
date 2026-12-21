@@ -126,7 +126,7 @@ def _select_busse_centre(
 ):
     """Locate the nearest feasible centre by its reference contrast-equivalent TE.
 
-    ``blochsim.trains.busse_centre_echo`` rebuilds the prescribed train at
+    ``blochsim.trains.centre_echo_for_te`` rebuilds the prescribed train at
     every candidate centre in one batch; the centre-angle constraint therefore
     follows the k-space centre. A centre is feasible when both the central and
     the peripheral train can be designed for it. Of two centres equally near,
@@ -136,7 +136,7 @@ def _select_busse_centre(
         raise ValueError("busse_effective_te must be positive and finite")
     prescriptions = np.asarray([controls, peripheral_controls], dtype=float)
     try:
-        centre, _ = _trains().busse_centre_echo(
+        centre, _ = _trains().centre_echo_for_te(
             1e3 * target,
             [etl + startup, peripheral_etl + startup],
             1e3 * esp,

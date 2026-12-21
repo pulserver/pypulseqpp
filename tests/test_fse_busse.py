@@ -235,7 +235,6 @@ def test_psf_radius_slopes_are_its_derivative():
 
 def test_ensemble_echo_slopes_are_the_derivative_of_the_simulated_echoes():
     pytest.importorskip("blochsim.models")
-    from blochsim.sequence import execution_device
 
     from pypulseqpp._busse_opt import _ForwardSignal
 
@@ -243,26 +242,25 @@ def test_ensemble_echo_slopes_are_the_derivative_of_the_simulated_echoes():
     flips = pp.make_busse_schedule(46, centre_echo=25)
     rng = np.random.default_rng(6)
     directions = 0.05 * rng.standard_normal((2, 46))
-    with execution_device("cpu"):
-        forward = _ForwardSignal(
-            46,
-            esp=0.003416,
-            first_echo_time=0.004162,
-            tr=1.5,
-            t1_ms=module.DESIGN_T1_MS,
-            t2_ms=module.DESIGN_T2_MS,
-            b1_scales=module.DESIGN_B1_SCALES,
+    forward = _ForwardSignal(
+        46,
+        esp=0.003416,
+        first_echo_time=0.004162,
+        tr=1.5,
+        t1_ms=module.DESIGN_T1_MS,
+        t2_ms=module.DESIGN_T2_MS,
+        b1_scales=module.DESIGN_B1_SCALES,
+    )
+    signal, slopes = forward.slopes(flips, directions)
+    np.testing.assert_allclose(signal, forward(flips), rtol=1e-6)
+    # The simulator runs in single precision, so the difference is taken
+    # over a step its round-off does not swamp.
+    step = 1e-2
+    for k in range(2):
+        moved = [forward(flips + sign * step * directions[k]) for sign in (1, -1)]
+        np.testing.assert_allclose(
+            slopes[k], (moved[0] - moved[1]) / (2 * step), atol=2e-4
         )
-        signal, slopes = forward.slopes(flips, directions)
-        np.testing.assert_allclose(signal, forward(flips), rtol=1e-6)
-        # The simulator runs in single precision, so the difference is taken
-        # over a step its round-off does not swamp.
-        step = 1e-2
-        for k in range(2):
-            moved = [forward(flips + sign * step * directions[k]) for sign in (1, -1)]
-            np.testing.assert_allclose(
-                slopes[k], (moved[0] - moved[1]) / (2 * step), atol=2e-4
-            )
 
 
 def _transition_deal(golden):

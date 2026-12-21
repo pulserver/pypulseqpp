@@ -19,7 +19,7 @@ def _trains():
     except ImportError as error:
         raise ImportError(
             "Busse and PD refocusing schedules and the FSE effective TE are "
-            "computed by blochsim>=0.0.19: pip install 'pypulseqpp[design]'"
+            "computed by blochsim>=0.0.36: pip install 'pypulseqpp[design]'"
         ) from error
     return trains
 
@@ -27,7 +27,7 @@ def _trains():
 @lru_cache(maxsize=128)
 def _schedule(length, minimum_deg, centre_deg, maximum_deg, centre, decay):
     try:
-        angles = _trains().busse_flips(
+        angles = _trains().variable_refocusing_flips(
             length,
             min_flip=minimum_deg,
             centre_flip=centre_deg,
@@ -52,7 +52,7 @@ def _schedule_slopes(length, minimum_deg, centre_deg, maximum_deg, centre, decay
     The derivatives are per radian of the minimum, centre and maximum angle.
     """
     try:
-        angles, jacobian = _trains().busse_flips(
+        angles, jacobian = _trains().variable_refocusing_flips(
             length,
             min_flip=minimum_deg,
             centre_flip=centre_deg,
@@ -92,7 +92,7 @@ def make_busse_schedule(
 ) -> np.ndarray:
     """Construct a prescribed-PSS refocusing train with inverse EPG.
 
-    The train is designed by ``blochsim.trains.busse_flips``, which the
+    The train is designed by ``blochsim.trains.variable_refocusing_flips``, which the
     ``design`` extra installs. The first and final pulses use the maximum
     angle. An initial asymptotic approach establishes the low-angle state; PSS
     coherence then increases through the centre control toward the final
@@ -191,7 +191,7 @@ def _make_busse_schedules(lengths, controls_deg, centre, decay):
     if np.any(lengths <= centre + 1) or centre <= 5:
         raise ValueError("The Busse centre must precede the final pulse of every train")
     try:
-        angles = _trains().busse_flips(
+        angles = _trains().variable_refocusing_flips(
             lengths,
             min_flip=requested[:, 0],
             centre_flip=requested[:, 1],
@@ -222,7 +222,7 @@ def select_busse_centre_echo(
     """Return the acquired echo whose contrast-equivalent TE is nearest ``effective_te``.
 
     Each candidate centre gets its own prescribed train, designed with
-    ``blochsim.trains.busse_centre_echo``, so the centre-angle control follows
+    ``blochsim.trains.centre_echo_for_te``, so the centre-angle control follows
     the echo chosen. The contrast-equivalent TE is that of relaxation-free
     CPMG EPG at T1/T2 of 1.0/0.1 s, as :func:`calc_fse_effective_te` reports.
     Of two echoes equally near, the earlier is returned.

@@ -105,6 +105,7 @@ class _ForwardSignal:
                 ]
 
         self.model = TimedFSE(
+            execution="cpu",
             ESP=esp * 1e3,
             states=2 * length + 1,
             T1=list(t1_ms) * len(b1_scales),
@@ -233,7 +234,6 @@ def _optimize_controls(
         from blochsim.models import FSEModel  # noqa: F401
     except ImportError as error:
         raise ImportError("Busse optimization requires pypulseqpp[design]") from error
-    from blochsim.sequence import execution_device
 
     prescribed = np.rad2deg([minimum_flip_angle, centre_flip_angle, maximum_flip_angle])
     baseline, _ = _schedule_slopes(
@@ -244,117 +244,116 @@ def _optimize_controls(
     low = np.maximum(prescribed - _REACH_DEG, 1.0)
     high = prescribed + _REACH_DEG
     high[2] = prescribed[2]
-    with execution_device("cpu"):
-        forward = _ForwardSignal(
-            length,
-            esp=esp,
-            first_echo_time=first_echo_time,
-            tr=tr,
-            t1_ms=t1_ms,
-            t2_ms=t2_ms,
-            b1_scales=b1_scales,
+    forward = _ForwardSignal(
+        length,
+        esp=esp,
+        first_echo_time=first_echo_time,
+        tr=tr,
+        t1_ms=t1_ms,
+        t2_ms=t2_ms,
+        b1_scales=b1_scales,
+    )
+    signal = forward(baseline)
+    reference_radius = _psf_radius(
+        signal[:, startup_echoes:],
+        np.zeros((1, *signal[:, startup_echoes:].shape)),
+        energy_form,
+        moment_form,
+    )[0].mean()
+    reference = signal.reshape(len(b1_scales), len(t1_ms), length)
+    bright, dark = contrast_pair
+    reference_contrast = (
+        reference[:, bright, centre_echo] - reference[:, dark, centre_echo]
+    )
+    if not np.all(np.isfinite(reference_contrast)) or reference_radius <= 0:
+        raise ValueError("The prescribed model contrast must be finite")
+    contrast_scale = np.maximum(abs(reference_contrast), 1e-8)
+    budget = np.sum(baseline**2)
+    if effective_te is None:
+        times, _ = _effective_te_slopes(
+            baseline[: centre_echo + 1],
+            np.zeros((1, centre_echo + 1)),
+            esp,
+            first_echo_time,
         )
-        signal = forward(baseline)
-        reference_radius = _psf_radius(
+        effective_te = float(times[-1])
+    tolerance = min(1e-4, 0.05 * esp) / esp
+    cached = {}
+
+    def evaluate(x):
+        if np.array_equal(cached.get("x"), x):
+            return cached["value"]
+        flips, jacobian = _schedule_slopes(
+            length, *x, centre_echo, float(initial_decay)
+        )
+        # d flips / d control, one row per control, per degree.
+        directions = np.deg2rad(1.0) * jacobian.T
+        signal, slopes = forward.slopes(flips, directions)
+        radius, d_radius = _psf_radius(
             signal[:, startup_echoes:],
-            np.zeros((1, *signal[:, startup_echoes:].shape)),
+            slopes[:, :, startup_echoes:],
             energy_form,
             moment_form,
-        )[0].mean()
-        reference = signal.reshape(len(b1_scales), len(t1_ms), length)
-        bright, dark = contrast_pair
-        reference_contrast = (
-            reference[:, bright, centre_echo] - reference[:, dark, centre_echo]
         )
-        if not np.all(np.isfinite(reference_contrast)) or reference_radius <= 0:
-            raise ValueError("The prescribed model contrast must be finite")
-        contrast_scale = np.maximum(abs(reference_contrast), 1e-8)
-        budget = np.sum(baseline**2)
-        if effective_te is None:
-            times, _ = _effective_te_slopes(
-                baseline[: centre_echo + 1],
-                np.zeros((1, centre_echo + 1)),
-                esp,
-                first_echo_time,
-            )
-            effective_te = float(times[-1])
-        tolerance = min(1e-4, 0.05 * esp) / esp
-        cached = {}
-
-        def evaluate(x):
-            if np.array_equal(cached.get("x"), x):
-                return cached["value"]
-            flips, jacobian = _schedule_slopes(
-                length, *x, centre_echo, float(initial_decay)
-            )
-            # d flips / d control, one row per control, per degree.
-            directions = np.deg2rad(1.0) * jacobian.T
-            signal, slopes = forward.slopes(flips, directions)
-            radius, d_radius = _psf_radius(
-                signal[:, startup_echoes:],
-                slopes[:, :, startup_echoes:],
-                energy_form,
-                moment_form,
-            )
-            energy = np.sum(flips**2)
-            d_energy = 2 * directions @ flips
-            loss = energy / budget + radius.mean() / reference_radius
-            gradient = d_energy / budget + d_radius.mean(1) / reference_radius
-            tissue = signal.reshape(len(b1_scales), len(t1_ms), length)
-            d_tissue = slopes.reshape(3, len(b1_scales), len(t1_ms), length)
-            contrast = tissue[:, bright, centre_echo] - tissue[:, dark, centre_echo]
-            d_contrast = (
-                d_tissue[:, :, bright, centre_echo] - d_tissue[:, :, dark, centre_echo]
-            )
-            times, d_times = _effective_te_slopes(
-                flips[: centre_echo + 1],
-                directions[:, : centre_echo + 1],
-                esp,
-                first_echo_time,
-            )
-            deviation = (times[-1] - effective_te) / esp
-            d_deviation = d_times[:, -1] / esp
-            constraints = np.concatenate(
-                [
-                    (contrast - reference_contrast) / contrast_scale + _CONTRAST_LOSS,
-                    [1.0 - energy / budget],
-                    [tolerance - deviation, tolerance + deviation],
-                    [x[1] - x[0] - _GAP_DEG, x[2] - x[1] - _GAP_DEG],
-                ]
-            )
-            d_constraints = np.concatenate(
-                [
-                    d_contrast.T / contrast_scale[:, None],
-                    -d_energy[None, :] / budget,
-                    np.stack([-d_deviation, d_deviation]),
-                    [[-1.0, 1.0, 0.0], [0.0, -1.0, 1.0]],
-                ]
-            )
-            value = (loss, gradient, constraints, d_constraints, flips)
-            cached.update(x=x.copy(), value=value)
-            return value
-
-        result = minimize(
-            lambda x: evaluate(x)[:2],
-            prescribed,
-            method="SLSQP",
-            jac=True,
-            bounds=tuple(zip(low, high, strict=True)),
-            constraints=[
-                {
-                    "type": "ineq",
-                    "fun": lambda x: evaluate(x)[2],
-                    "jac": lambda x: evaluate(x)[3],
-                }
-            ],
-            options={"maxiter": 30, "ftol": 1e-5},
+        energy = np.sum(flips**2)
+        d_energy = 2 * directions @ flips
+        loss = energy / budget + radius.mean() / reference_radius
+        gradient = d_energy / budget + d_radius.mean(1) / reference_radius
+        tissue = signal.reshape(len(b1_scales), len(t1_ms), length)
+        d_tissue = slopes.reshape(3, len(b1_scales), len(t1_ms), length)
+        contrast = tissue[:, bright, centre_echo] - tissue[:, dark, centre_echo]
+        d_contrast = (
+            d_tissue[:, :, bright, centre_echo] - d_tissue[:, :, dark, centre_echo]
         )
-        final = evaluate(result.x)
-        if not result.success or min(final[2]) < -1e-4:
-            raise ValueError(
-                f"Busse control optimization did not converge: {result.message}"
-            )
-        return final[4].copy()
+        times, d_times = _effective_te_slopes(
+            flips[: centre_echo + 1],
+            directions[:, : centre_echo + 1],
+            esp,
+            first_echo_time,
+        )
+        deviation = (times[-1] - effective_te) / esp
+        d_deviation = d_times[:, -1] / esp
+        constraints = np.concatenate(
+            [
+                (contrast - reference_contrast) / contrast_scale + _CONTRAST_LOSS,
+                [1.0 - energy / budget],
+                [tolerance - deviation, tolerance + deviation],
+                [x[1] - x[0] - _GAP_DEG, x[2] - x[1] - _GAP_DEG],
+            ]
+        )
+        d_constraints = np.concatenate(
+            [
+                d_contrast.T / contrast_scale[:, None],
+                -d_energy[None, :] / budget,
+                np.stack([-d_deviation, d_deviation]),
+                [[-1.0, 1.0, 0.0], [0.0, -1.0, 1.0]],
+            ]
+        )
+        value = (loss, gradient, constraints, d_constraints, flips)
+        cached.update(x=x.copy(), value=value)
+        return value
+
+    result = minimize(
+        lambda x: evaluate(x)[:2],
+        prescribed,
+        method="SLSQP",
+        jac=True,
+        bounds=tuple(zip(low, high, strict=True)),
+        constraints=[
+            {
+                "type": "ineq",
+                "fun": lambda x: evaluate(x)[2],
+                "jac": lambda x: evaluate(x)[3],
+            }
+        ],
+        options={"maxiter": 30, "ftol": 1e-5},
+    )
+    final = evaluate(result.x)
+    if not result.success or min(final[2]) < -1e-4:
+        raise ValueError(
+            f"Busse control optimization did not converge: {result.message}"
+        )
+    return final[4].copy()
 
 
 def fit_busse_schedule(
