@@ -686,7 +686,7 @@ line with ``pypulseqpp.cli.run``, and compare it with
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.076 seconds)
+   **Total running time of the script:** (0 minutes 0.044 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_08_sequence_functions.py:
