@@ -487,6 +487,7 @@ def epi2d(
     diffusion_directions: int = 0,
     b_value: float = 1.0e9,
     diffusion_b0: int = 1,
+    diffusion_reverse_b0: bool = False,
     field_pair: bool = True,
     field_pair_tr: float | None = None,
     field_pair_n_x: int | None = None,
@@ -627,6 +628,12 @@ def epi2d(
         b-value (s/m^2) of each diffusion-encoding direction.
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
+    diffusion_reverse_b0 : bool, default=False
+        Append one matched reverse-phase-encode b = 0 volume to each diffusion
+        frame, with the same TE, TR, readout and excitation history. Its
+        repetition index is recorded in ``ReverseB0Repetitions`` and its data use
+        the reversed ``SET``. Use reversed FLEET for its parallel imaging;
+        this does not disable a separately requested field pair.
     field_pair : bool, default=True
         Play forward and reversed phase-encode volumes for the field map, as
         ``SET`` 2 and 3.
@@ -770,6 +777,7 @@ def epi2d(
         "diffusion_directions": diffusion_directions,
         "b_value": b_value,
         "diffusion_b0": diffusion_b0,
+        "diffusion_reverse_b0": diffusion_reverse_b0,
         "ti": ti,
         "inversion_slab": inversion_slab,
         "fleet_reversed": fleet_reversed,
@@ -803,6 +811,7 @@ def epi2d(
             spin_echo=pair_spin_echo,
             n_frames=1,
             diffusion_directions=0,
+            diffusion_reverse_b0=False,
             volume_output=False,
             ti=None,
             external_phase_reference=False,
@@ -841,6 +850,7 @@ def epi2d(
             multiband=1,
             n_frames=1,
             diffusion_directions=0,
+            diffusion_reverse_b0=False,
             volume_output=False,
         )
         *_, reference = _designed(
@@ -914,6 +924,7 @@ def _designed(
     diffusion_directions: int = 0,
     b_value: float = 1.0e9,
     diffusion_b0: int = 1,
+    diffusion_reverse_b0: bool = False,
     ti: float | None = None,
     inversion_slab: float = 2.0,
     fleet_reversed: bool = False,
@@ -985,6 +996,8 @@ def _designed(
         )
     if diffusion_directions and not spin_echo:
         raise ValueError("diffusion weighting needs spin_echo")
+    if diffusion_reverse_b0 and (not diffusion_directions or not diffusion_b0):
+        raise ValueError("reverse b=0 needs a diffusion series with a forward b=0")
     if spin_echo and multiband > 1:
         raise ValueError("a spin echo is designed single-band; set multiband to 1")
     b_table = g_table = None
@@ -995,6 +1008,8 @@ def _designed(
                 pp.io.uniform_directions(diffusion_directions),
             ]
         )
+        if diffusion_reverse_b0:
+            g_table = np.concatenate([g_table, np.zeros((1, 3))])
         b_table = np.where(np.any(g_table != 0, axis=1), b_value * 1e-6, 0.0)
     volumes = n_frames * (1 if b_table is None else len(b_table))
 
@@ -1565,7 +1580,7 @@ def _designed(
             flags = {"SLC": g, "REP": frame, "SEG": shot, "ONCE": 0}
             if multiband > 1:
                 flags["SMS"] = 1
-            if encode_sets[reversed_encode]:
+            if encode_sets[reversed_encode] or diffusion_reverse_b0:
                 flags["SET"] = encode_sets[reversed_encode]
             if phase_reference:
                 flags["PHASECORR"] = 0
@@ -1808,13 +1823,18 @@ def _designed(
             for c, (frame, shot) in enumerate(cycles):
                 # The last dummy cycle plays the reference of every slice.
                 reference = phase_reference and c == dummy_cycles - 1
+                reverse_frame = reversed_encode or (
+                    diffusion_reverse_b0
+                    and frame is not None
+                    and frame % len(b_table) == len(b_table) - 1
+                )
                 for i, g in enumerate(packet):
                     last = i == len(packet) - 1
                     before = seq.num_blocks
                     phase = _spoiling_phase(excitations[g])
                     excitations[g] += 1
                     marks_volume = (
-                        volume_output and not reversed_encode and i == 0 and shot == 0
+                        volume_output and not reverse_frame and i == 0 and shot == 0
                     )
                     kernel(
                         seq,
@@ -1824,7 +1844,7 @@ def _designed(
                         frame,
                         plan.closing if plan else pad if last else raster,
                         output=marks_volume,
-                        reversed_encode=reversed_encode,
+                        reversed_encode=reverse_frame,
                         reference=reference,
                         phase=phase,
                         prepared=i % share == 0,
@@ -1910,6 +1930,11 @@ def _designed(
         seq.set_definition(key=key, value=value)
     if b_table is not None:
         pp.io.record_diffusion_table(seq, b_table, g_table)
+    if diffusion_reverse_b0:
+        _state_for_recon(
+            seq,
+            ReverseB0Repetitions=list(range(len(b_table) - 1, volumes, len(b_table))),
+        )
     seq.set_definition(
         key="NumGainCalibrationReadouts",
         value=sequences.gain_calibration_readouts(seq),
