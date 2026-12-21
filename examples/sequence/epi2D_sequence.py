@@ -493,6 +493,12 @@ def epi2d(
     field_pair_n_y: int | None = None,
     field_pair_spin_echo: bool = True,
     sbref: bool = True,
+    ti: float | None = None,
+    inversion_slab: float = 2.0,
+    fleet_reversed: bool = False,
+    fleet_dummy_shots: int = FLEET_DUMMY_SHOTS,
+    fleet_flip_angle_deg: float = CALIBRATION_FLIP_DEG,
+    external_phase_reference: bool = False,
 ) -> list[pp.Sequence]:
     """Multi-slice 2D gradient-echo or spin-echo EPI, optionally segmented, multiband or diffusion-weighted.
 
@@ -636,6 +642,24 @@ def epi2d(
         Under ``multiband``, play a single-band reference volume for coil maps, as
         ``SET = 4``.
 
+    ti : float or None, default=None
+        Slice-selective inversion time (s), from the inversion RF centre to
+        the excitation RF centre, for single-band, single-shot gradient echo.
+        Inversions of later slices are interleaved with earlier shots.
+    inversion_slab : float, default=2.0
+        Inverted slab thickness, in units of the excited slice thickness.
+    fleet_reversed : bool, default=False
+        Acquire an additional, separate FLEET calibration with reversed phase encoding.
+    fleet_dummy_shots : int, default=1
+        Unacquired shots before each slice's FLEET calibration.
+    fleet_flip_angle_deg : float, default=10.0
+        FLEET excitation flip angle, in degrees.
+    external_phase_reference : bool, default=False
+        Label the echo positions for odd/even phase correction using a
+        separately acquired matched reference; do not acquire a local
+        phase-reference train. The reconstruction must supply that reference.
+        Sets the ``ExternalPhaseReference`` sequence definition.
+
     Returns
     -------
     list of pypulseqpp.Sequence
@@ -746,6 +770,12 @@ def epi2d(
         "diffusion_directions": diffusion_directions,
         "b_value": b_value,
         "diffusion_b0": diffusion_b0,
+        "ti": ti,
+        "inversion_slab": inversion_slab,
+        "fleet_reversed": fleet_reversed,
+        "fleet_dummy_shots": fleet_dummy_shots,
+        "fleet_flip_angle_deg": fleet_flip_angle_deg,
+        "external_phase_reference": external_phase_reference,
     }
     scan_train: dict = {}
     *prescans, seq = _designed(
@@ -774,6 +804,9 @@ def epi2d(
             n_frames=1,
             diffusion_directions=0,
             volume_output=False,
+            ti=None,
+            external_phase_reference=False,
+            phase_reference=phase_reference or external_phase_reference,
         )
         *_, reversed_volume, forward_volume = _designed(
             system, **pair_protocol, encode_sets=FIELD_PAIR_SETS
@@ -881,6 +914,12 @@ def _designed(
     diffusion_directions: int = 0,
     b_value: float = 1.0e9,
     diffusion_b0: int = 1,
+    ti: float | None = None,
+    inversion_slab: float = 2.0,
+    fleet_reversed: bool = False,
+    fleet_dummy_shots: int = FLEET_DUMMY_SHOTS,
+    fleet_flip_angle_deg: float = CALIBRATION_FLIP_DEG,
+    external_phase_reference: bool = False,
     encode_sets: tuple[int, int],
     blip_span: float | None = None,
     scan_train: dict | None = None,
@@ -894,8 +933,30 @@ def _designed(
     if system is None:
         system = pp.Opts()
     system = pp.cap_system(system, max_grad=MAX_GRAD, max_slew=MAX_SLEW)
+    if phase_reference and external_phase_reference:
+        raise ValueError("choose a local or external phase reference, not both")
+    echo_counter = phase_reference or external_phase_reference
     if navigator_lines is None:
-        navigator_lines = 0 if phase_reference else NAVIGATOR_LINES
+        navigator_lines = 0 if echo_counter else NAVIGATOR_LINES
+    if fleet_dummy_shots < 0:
+        raise ValueError("fleet_dummy_shots must be nonnegative")
+    if not 0 < fleet_flip_angle_deg <= 90:
+        raise ValueError("fleet_flip_angle_deg must lie in (0, 90]")
+    if (
+        phase_reference
+        and fleet_dummy_shots == 0
+        and calibration == "fleet"
+        and n_acs_y
+    ):
+        raise ValueError("local FLEET phase reference needs one dummy shot")
+    if ti is not None and (
+        ti <= 0 or multiband != 1 or n_shots != 1 or spin_echo or fat_inversion
+    ):
+        raise ValueError(
+            "slice inversion needs positive TI, single-band single-shot gradient echo, and no fat inversion"
+        )
+    if ti is not None and inversion_slab <= 0:
+        raise ValueError("inversion_slab must be positive")
     if not 0.5 <= partial_fourier_y <= 1.0:
         raise ValueError(
             f"partial_fourier_y must lie in [0.5, 1], got {partial_fourier_y}"
@@ -1106,6 +1167,15 @@ def _designed(
             voxel_size_m=voxel_size,
         )
     share = fat_inversion_shots if spair is not None else 1
+    inversion = (
+        sequences.InversionPreparation(
+            system,
+            thickness_m=inversion_slab * slice_thickness,
+            voxel_size_m=voxel_size,
+        )
+        if ti is not None
+        else None
+    )
 
     # A shot is the train and a closing delay of at least one raster, the
     # first of every ``share`` shots of a packet preceded by the fat
@@ -1117,6 +1187,8 @@ def _designed(
     elif spair is not None:
         prep = [spair]
     body = echo_extra + epi.duration + raster
+    if inversion is not None:
+        body += inversion.duration
     cycle = None if tr is None else tr / n_shots
 
     def span(n: int, prepared: float) -> float:
@@ -1145,7 +1217,7 @@ def _designed(
             "FatInversion": [spair.duration, inversion_to_excitation, share, body]
         }
     shot_duration = prep_duration + body
-    if volumes > 1 and len(packets) > 1:
+    if (volumes > 1 or inversion is not None) and len(packets) > 1:
         raise ValueError(
             f"the requested TR of {tr * 1e3:.3f} ms cannot hold the "
             f"{n_groups} excitations of a volume, {shot_duration * 1e3:.3f} ms each "
@@ -1185,6 +1257,7 @@ def _designed(
         )
     packet_time = {n: span(n, prep_duration) - raster + pad for n, pad in pads.items()}
     repetition_time = n_shots * max(packet_time.values())
+    slots = {}
     if n_dummy is None:
         # A slice is excited once a cycle; a volume holds n_shots cycles.
         excitations = sequences.steady_state_dummies(
@@ -1214,7 +1287,14 @@ def _designed(
         # waveform and one timing for both, with no second design.
         weak = pp.make_arbitrary_rf(
             signal=np.asarray(single.rf.signal)
-            * (CALIBRATION_FLIP_DEG / flip_angle_deg),
+            * (
+                (
+                    fleet_flip_angle_deg
+                    if calibration == "fleet"
+                    else CALIBRATION_FLIP_DEG
+                )
+                / flip_angle_deg
+            ),
             flip_angle=0.0,
             no_signal_scaling=True,
             delay=single.rf.delay,
@@ -1393,7 +1473,7 @@ def _designed(
         )
         return seq
 
-    def fleet() -> pp.Sequence:
+    def fleet(polarity: int = 0) -> pp.Sequence:
         """Design the FLEET calibration: every shot of a slice, then the next slice."""
         seq, labels = pp.Sequence(system), sequences.Labels()
         order = pp.make_slice_packets(n_slices, n_slices)[0]
@@ -1406,8 +1486,8 @@ def _designed(
         for s in order:
             offset = single.selection_amplitude * positions[s]
             n_played = 0
-            for dummy in range(FLEET_DUMMY_SHOTS):
-                reference = phase_reference and dummy == FLEET_DUMMY_SHOTS - 1
+            for dummy in range(fleet_dummy_shots):
+                reference = phase_reference and dummy == fleet_dummy_shots - 1
                 shot_blocks(
                     seq,
                     labels,
@@ -1426,7 +1506,7 @@ def _designed(
                 corrections = {}
                 if phase_reference:
                     corrections["PHASECORR"] = 0
-                flags = labels(REF=1, SLC=s, SEG=shot, SET=0, **corrections)
+                flags = labels(REF=1, SLC=s, SEG=shot, SET=polarity, **corrections)
                 shot_blocks(
                     seq,
                     labels,
@@ -1437,17 +1517,20 @@ def _designed(
                     flags,
                     raster + wait,
                     acquire=True,
+                    reversed_encode=bool(polarity),
                     prep=prep,
                     phase=_spoiling_phase(n_played),
                 )
                 n_played += 1
         define(
             seq,
-            Name=f"{NAME}_calibration",
+            Name=f"{NAME}_calibration_reversed" if polarity else f"{NAME}_calibration",
             TE=acs.echo_time,
             EchoSpacing=acs.esp,
             kSpaceCenterLine=n_y // 2,
         )
+        if external_phase_reference:
+            seq.set_definition("ExternalPhaseReference", 1)
         return seq
 
     def kernel(
@@ -1656,7 +1739,7 @@ def _designed(
             elif id(head) in navigator or id(head) in readouts:
                 if acquire or sampled:
                     flags = {"NAV": int(id(head) in navigator), "REV": polarity}
-                    if reading and phase_reference:
+                    if reading and echo_counter:
                         flags[ECHO_COUNTER] = echo
                     events += labels(**flags)
                 polarity ^= 1
@@ -1664,6 +1747,47 @@ def _designed(
             if index == 0 and lobe is not None:
                 seq.add_block(*lobe)
         seq.add_block(pp.make_delay(closing))
+
+    if inversion is not None:
+        # Measure the actual shot after the fat preparation is finalized.
+        probe = pp.Sequence(system)
+        kernel(probe, sequences.Labels(), 0, 0, None, raster)
+        elapsed, excitation = 0.0, None
+        for index in range(1, probe.num_blocks + 1):
+            block = probe.get_block(index)
+            if block.rf is not None and block.rf.use == "excitation":
+                excitation = elapsed + float(block.rf.delay) + float(block.rf.center)
+                break
+            elapsed += float(block.block_duration)
+        if excitation is None:
+            raise RuntimeError("could not measure EPI excitation centre")
+        shot_length = float(probe.duration()[0]) - raster
+        for size in packet_time:
+            slot = math.floor(packet_time[size] / size / raster + 1e-9) * raster
+            if tr is None:
+                slot = sequences.shortest_inversion_slot(
+                    ti, slot, shot_length, excitation, inversion, raster
+                )
+            slots[size] = sequences.inversion_slots(
+                ti, slot, shot_length, excitation, inversion, raster
+            )
+        repetition_time = max(size * plan.slot for size, plan in slots.items())
+        dummy_cycles = max(
+            dummy_cycles, *(-(-plan.lag // size) for size, plan in slots.items())
+        )
+
+    def invert(seq, group, plan, needed):
+        if needed:
+            rf = inversion.rf_prep
+            rf.freq_offset = float(inversion.g_select.amplitude) * positions[group]
+            rf.phase_offset = -2 * np.pi * rf.freq_offset * rf.center
+            for block in inversion.blocks:
+                seq.add_block(*block)
+        else:
+            # Keep the cycle timing without inverting slices after their last shot.
+            seq.add_block(pp.make_delay(inversion.duration))
+        if plan.tail > 0:
+            seq.add_block(pp.make_delay(plan.tail))
 
     def play(frames, reversed_encode: bool = False):
         """Design the dummies and then ``frames``, packet by packet.
@@ -1680,6 +1804,7 @@ def _designed(
                 for shot in range(n_shots):
                     cycles.append((frame, shot))
             pad = pads[len(packet)]
+            plan = slots.get(len(packet))
             for c, (frame, shot) in enumerate(cycles):
                 # The last dummy cycle plays the reference of every slice.
                 reference = phase_reference and c == dummy_cycles - 1
@@ -1697,13 +1822,18 @@ def _designed(
                         g,
                         shot,
                         frame,
-                        pad if last else raster,
+                        plan.closing if plan else pad if last else raster,
                         output=marks_volume,
                         reversed_encode=reversed_encode,
                         reference=reference,
                         phase=phase,
                         prepared=i % share == 0,
                     )
+                    if plan:
+                        needed = c * len(packet) + i + plan.lag < len(cycles) * len(
+                            packet
+                        )
+                        invert(seq, packet[(i + plan.lag) % len(packet)], plan, needed)
                     if frame is not None and first_image_shot is None:
                         first_image_shot = (before + 1, seq.num_blocks - before)
         return seq, first_image_shot
@@ -1715,6 +1845,8 @@ def _designed(
         if multiband > 1:
             extra["MultibandFactor"] = multiband
         extra.update(inversion_definition)
+        if slots:
+            extra["TI"] = slots[len(packets[0])].ti
         define(
             seq,
             Name=f"{NAME}_reference",
@@ -1729,6 +1861,8 @@ def _designed(
     prescans = [calibrate()] if gre is not None else []
     if acs is not None:
         prescans.append(fleet())
+        if fleet_reversed:
+            prescans.append(fleet(1))
     else:
         prescans.append(reference())
     seq, (plot_tr_start, plot_tr_size) = play(frames=range(volumes))
@@ -1760,10 +1894,18 @@ def _designed(
         # Excitation time of each slice from the start of its volume.
         (packet,) = packets
         when = {
-            g: (i // share + 1) * prep_duration + i * body - prep_duration
+            g: (
+                i * slots[len(packet)].slot
+                if slots
+                else (i // share + 1) * prep_duration + i * body - prep_duration
+            )
             for i, g in enumerate(packet)
         }
         definitions["SliceTiming"] = [when[s % n_groups] for s in range(n_slices)]
+    if slots:
+        definitions["TI"] = slots[len(packets[0])].ti
+    if external_phase_reference:
+        definitions["ExternalPhaseReference"] = 1
     for key, value in definitions.items():
         seq.set_definition(key=key, value=value)
     if b_table is not None:
