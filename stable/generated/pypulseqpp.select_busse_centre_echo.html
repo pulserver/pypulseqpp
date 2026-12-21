@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=6cd9b990"></script>
+    <script src="../_static/documentation_options.js?v=6b2ba8f9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.110';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
     <link rel="search" title="Search" href="../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.109" />
+  <meta name="docsearch:version" content="v0.0.110" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -525,7 +525,7 @@
 <span class="sig-prename descclassname"><span class="pre">pypulseqpp.</span></span><span class="sig-name descname"><span class="pre">select_busse_centre_echo</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pypulseqpp/_busse.html#select_busse_centre_echo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pypulseqpp.select_busse_centre_echo" title="Link to this definition">#</a></dt>
 <dd><p>Return the acquired echo whose contrast-equivalent TE is nearest <code class="docutils literal notranslate"><span class="pre">effective_te</span></code>.</p>
 <p>Each candidate centre gets its own prescribed train, designed with
-<code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_centre_echo</span></code>, so the centre-angle control follows
+<code class="docutils literal notranslate"><span class="pre">blochsim.trains.centre_echo_for_te</span></code>, so the centre-angle control follows
 the echo chosen. The contrast-equivalent TE is that of relaxation-free
 CPMG EPG at T1/T2 of 1.0/0.1 s, as <a class="reference internal" href="pypulseqpp.calc_fse_effective_te.html#pypulseqpp.calc_fse_effective_te" title="pypulseqpp.calc_fse_effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">calc_fse_effective_te()</span></code></a> reports.
 Of two echoes equally near, the earlier is returned.</p>

@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=6cd9b990"></script>
+    <script src="../../_static/documentation_options.js?v=6b2ba8f9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.110';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.109" />
+  <meta name="docsearch:version" content="v0.0.110" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -576,7 +576,7 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Locate the nearest feasible centre by its reference contrast-equivalent TE.</span>
 
-<span class="sd">    ``blochsim.trains.busse_centre_echo`` rebuilds the prescribed train at</span>
+<span class="sd">    ``blochsim.trains.centre_echo_for_te`` rebuilds the prescribed train at</span>
 <span class="sd">    every candidate centre in one batch; the centre-angle constraint therefore</span>
 <span class="sd">    follows the k-space centre. A centre is feasible when both the central and</span>
 <span class="sd">    the peripheral train can be designed for it. Of two centres equally near,</span>
@@ -586,7 +586,7 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"busse_effective_te must be positive and finite"</span><span class="p">)</span>
     <span class="n">prescriptions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">controls</span><span class="p">,</span> <span class="n">peripheral_controls</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">centre</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">busse_centre_echo</span><span class="p">(</span>
+        <span class="n">centre</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">centre_echo_for_te</span><span class="p">(</span>
             <span class="mf">1e3</span> <span class="o">*</span> <span class="n">target</span><span class="p">,</span>
             <span class="p">[</span><span class="n">etl</span> <span class="o">+</span> <span class="n">startup</span><span class="p">,</span> <span class="n">peripheral_etl</span> <span class="o">+</span> <span class="n">startup</span><span class="p">],</span>
             <span class="mf">1e3</span> <span class="o">*</span> <span class="n">esp</span><span class="p">,</span>

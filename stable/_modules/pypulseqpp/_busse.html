@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=6cd9b990"></script>
+    <script src="../../_static/documentation_options.js?v=6b2ba8f9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/pypulseqpp/versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.109';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.110';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="v0.0.109" />
+  <meta name="docsearch:version" content="v0.0.110" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -466,7 +466,7 @@
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
             <span class="s2">"Busse and PD refocusing schedules and the FSE effective TE are "</span>
-            <span class="s2">"computed by blochsim&gt;=0.0.19: pip install 'pypulseqpp[design]'"</span>
+            <span class="s2">"computed by blochsim&gt;=0.0.36: pip install 'pypulseqpp[design]'"</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
     <span class="k">return</span> <span class="n">trains</span>
 
@@ -474,7 +474,7 @@
 <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_schedule</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">minimum_deg</span><span class="p">,</span> <span class="n">centre_deg</span><span class="p">,</span> <span class="n">maximum_deg</span><span class="p">,</span> <span class="n">centre</span><span class="p">,</span> <span class="n">decay</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">angles</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">busse_flips</span><span class="p">(</span>
+        <span class="n">angles</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">variable_refocusing_flips</span><span class="p">(</span>
             <span class="n">length</span><span class="p">,</span>
             <span class="n">min_flip</span><span class="o">=</span><span class="n">minimum_deg</span><span class="p">,</span>
             <span class="n">centre_flip</span><span class="o">=</span><span class="n">centre_deg</span><span class="p">,</span>
@@ -499,7 +499,7 @@
 <span class="sd">    The derivatives are per radian of the minimum, centre and maximum angle.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">angles</span><span class="p">,</span> <span class="n">jacobian</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">busse_flips</span><span class="p">(</span>
+        <span class="n">angles</span><span class="p">,</span> <span class="n">jacobian</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">variable_refocusing_flips</span><span class="p">(</span>
             <span class="n">length</span><span class="p">,</span>
             <span class="n">min_flip</span><span class="o">=</span><span class="n">minimum_deg</span><span class="p">,</span>
             <span class="n">centre_flip</span><span class="o">=</span><span class="n">centre_deg</span><span class="p">,</span>
@@ -541,7 +541,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Construct a prescribed-PSS refocusing train with inverse EPG.</span>
 
-<span class="sd">    The train is designed by ``blochsim.trains.busse_flips``, which the</span>
+<span class="sd">    The train is designed by ``blochsim.trains.variable_refocusing_flips``, which the</span>
 <span class="sd">    ``design`` extra installs. The first and final pulses use the maximum</span>
 <span class="sd">    angle. An initial asymptotic approach establishes the low-angle state; PSS</span>
 <span class="sd">    coherence then increases through the centre control toward the final</span>
@@ -641,7 +641,7 @@
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">lengths</span> <span class="o">&lt;=</span> <span class="n">centre</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="n">centre</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The Busse centre must precede the final pulse of every train"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">angles</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">busse_flips</span><span class="p">(</span>
+        <span class="n">angles</span> <span class="o">=</span> <span class="n">_trains</span><span class="p">()</span><span class="o">.</span><span class="n">variable_refocusing_flips</span><span class="p">(</span>
             <span class="n">lengths</span><span class="p">,</span>
             <span class="n">min_flip</span><span class="o">=</span><span class="n">requested</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
             <span class="n">centre_flip</span><span class="o">=</span><span class="n">requested</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span>
@@ -674,7 +674,7 @@
 <span class="w">    </span><span class="sd">"""Return the acquired echo whose contrast-equivalent TE is nearest ``effective_te``.</span>
 
 <span class="sd">    Each candidate centre gets its own prescribed train, designed with</span>
-<span class="sd">    ``blochsim.trains.busse_centre_echo``, so the centre-angle control follows</span>
+<span class="sd">    ``blochsim.trains.centre_echo_for_te``, so the centre-angle control follows</span>
 <span class="sd">    the echo chosen. The contrast-equivalent TE is that of relaxation-free</span>
 <span class="sd">    CPMG EPG at T1/T2 of 1.0/0.1 s, as :func:`calc_fse_effective_te` reports.</span>
 <span class="sd">    Of two echoes equally near, the earlier is returned.</span>

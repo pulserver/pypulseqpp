@@ -628,7 +628,7 @@ next to the ideally spoiled signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.756 seconds)
+   **Total running time of the script:** (0 minutes 44.770 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_03_spoiling.py:
