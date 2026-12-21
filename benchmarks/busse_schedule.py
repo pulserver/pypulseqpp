@@ -25,7 +25,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from blochsim.models import FSEModel
-from blochsim.sequence import execution_device
 
 import pypulseqpp as pp
 from pypulseqpp import sequences
@@ -79,42 +78,43 @@ def validate_fit(prescribed, fitted, plane, centre):
                 for i, (time, op) in enumerate(program)
             ]
 
-    with execution_device("cpu"):
-        model = TimedFSE(
+    model = TimedFSE(
+        execution="cpu",
+        ESP=3.416,
+        states=4 * length + 1,
+        T1=list(module.DESIGN_T1_MS) * 3,
+        T2=list(module.DESIGN_T2_MS) * 3,
+        B1=np.repeat(module.DESIGN_B1_SCALES, 3).tolist(),
+    )
+    signal = (
+        model(
+            flip=torch.as_tensor(
+                np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
+            ),
+            TR=3431.0,
+            repetitions=16,
+        )
+        .abs()
+        .numpy()
+    )
+    lower = (
+        TimedFSE(
+            execution="cpu",
             ESP=3.416,
-            states=4 * length + 1,
+            states=2 * length + 1,
             T1=list(module.DESIGN_T1_MS) * 3,
             T2=list(module.DESIGN_T2_MS) * 3,
             B1=np.repeat(module.DESIGN_B1_SCALES, 3).tolist(),
+        )(
+            flip=torch.as_tensor(
+                np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
+            ),
+            TR=3431.0,
+            repetitions=8,
         )
-        signal = (
-            model(
-                flip=torch.as_tensor(
-                    np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
-                ),
-                TR=3431.0,
-                repetitions=16,
-            )
-            .abs()
-            .numpy()
-        )
-        lower = (
-            TimedFSE(
-                ESP=3.416,
-                states=2 * length + 1,
-                T1=list(module.DESIGN_T1_MS) * 3,
-                T2=list(module.DESIGN_T2_MS) * 3,
-                B1=np.repeat(module.DESIGN_B1_SCALES, 3).tolist(),
-            )(
-                flip=torch.as_tensor(
-                    np.rad2deg(np.asarray([prescribed, fitted])), dtype=torch.float64
-                ),
-                TR=3431.0,
-                repetitions=8,
-            )
-            .abs()
-            .numpy()
-        )
+        .abs()
+        .numpy()
+    )
     discrepancy = float(np.linalg.norm(signal - lower) / np.linalg.norm(signal))
     assert discrepancy < 0.005
     samples = signal.reshape(2, 3, 3, length)
@@ -140,8 +140,9 @@ def main(output):
     output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     # Initialize the native simulator before measuring construction or fitting.
-    with execution_device("cpu"):
-        FSEModel(ESP=3.416, T1=1200.0, T2=35.0, states=16)(flip=[120.0] * 8)
+    FSEModel(execution="cpu", ESP=3.416, T1=1200.0, T2=35.0, states=16)(
+        flip=[120.0] * 8
+    )
     fixture = json.loads(
         (
             Path(__file__).resolve().parents[1] / "tests/fixtures/busse_figure1.json"
