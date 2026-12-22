@@ -227,31 +227,25 @@ def ssfse2d(
     flip_modulation : {'constant', 'traps', 'pd_target', 'busse'}, default='pd_target'
         Refocusing train, as :func:`refocusing_train` designs it.
     refocusing_angle_deg : float, default=150.0
-        Refocusing angle (degrees): every angle of a constant train, the
-        angle a TRAPS train settles on, the largest of a target-signal
-        train, the first and last of a Busse train.
+        Refocusing angle (degrees): constant or TRAPS plateau, target-signal
+        maximum, or opening and closing angle of a Busse train.
     effective_te : float | None, default=None
         Contrast-equivalent echo time (s) a Busse train reaches at the echo
         reading the centre of k-space; needed by ``busse``.
     ti : float | None, default=None
-        Inversion time (s), from the centre of the inversion to the centre
-        of the excitation, held to the block raster. ``None`` plays no
-        inversion. A value that would put an inversion on top of a train is
-        refused, and the error names the nearest inversion times that fit.
+        RF-centre inversion time (s), on the block raster. ``None`` omits
+        inversion; overlapping timings are rejected with feasible alternatives.
     inversion_slab : float, default=2.0
         Thickness of the inverted slab, in slice thicknesses.
     tr : float | None, default=None
-        Repetition time (s): the time to play every slice once, divided
-        evenly between the shots. ``None`` is as short as the shots and,
-        with ``ti``, an inversion time that fits between them allow.
+        Time to play all slices once (s), with evenly spaced shots.
+        ``None`` selects the shortest feasible TR for the shots and TI.
     n_dummy : int, default=0
-        Passes over every slice played without acquiring before the acquired
-        pass. A single shot reads each slice from equilibrium, so none are
-        needed unless the shots repeat.
+        Number of non-acquired passes over the slices before the acquired pass.
+        Zero for a single acquisition from equilibrium.
     packed : bool, default=True
-        Play the read and phase-encode lobes of each echo partly under the
-        crushers of the next refocusing pulse, which shortens the echo
-        spacing and with it the T2 decay across the train.
+        Overlap read and phase rewinders with the next refocusing crushers,
+        shortening echo spacing and T2 decay across the train.
 
     Returns
     -------
