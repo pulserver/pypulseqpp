@@ -644,3 +644,32 @@ def test_a_larger_tiny_index_turns_consecutive_shots_by_less():
 def test_a_tiny_golden_index_below_one_is_refused():
     with pytest.raises(ValueError, match="tiny_index"):
         calc_projection_shell(8, 5, ordering="golden", tiny_index=0)
+
+
+@pytest.mark.parametrize("scheme", ["spiral", "quiet"])
+def test_trailing_adc_dead_time_fits_inside_the_nonzero_gradient_block(scheme):
+    system = pp.Opts(
+        grad_raster_time=4e-6,
+        block_duration_raster=4e-6,
+        rf_raster_time=2e-6,
+        adc_raster_time=2e-6,
+        rf_dead_time=72e-6,
+        adc_dead_time=8e-6,
+    )
+    rf = design.NonSelectiveExcitation(system, 1.5, duration_s=10e-6).rf
+    zte = design.ZteReadout(
+        system,
+        rf,
+        fov=0.24,
+        matrix=96,
+        n_views=302,
+        n_shots=96,
+        scheme=scheme,
+        readout_bandwidth_hz=62.5e3,
+    )
+    # The shortest legal gradient turn is shorter than the trailing ADC dead
+    # time; a nonzero gradient must nevertheless end at the block boundary.
+    assert zte.check_timing()[0]
+    times = zte.seq.rf_times(compat=False).t
+    np.testing.assert_allclose(np.diff(times), zte.tr, atol=1e-12, rtol=0)
+    assert pp.safety.check_grad_continuity(zte.seq)[0]
