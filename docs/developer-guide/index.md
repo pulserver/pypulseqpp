@@ -128,10 +128,10 @@ CI runs the Tests workflow (Linux, Windows and a sanitizer build) and the Style 
 
 ## Release strategy
 
-The version is derived from the git tag by `setuptools_scm`. A tag starts the Release workflow, which builds the wheels and the sdist, publishes to PyPI and attaches the manual to the release.
+The version is derived from the git tag by `setuptools_scm`. A tag starts the Release workflow, which builds the wheels and the sdist, publishes to PyPI and attaches the manual to the release. The macOS wheels are built and published in jobs of their own that nothing else waits for, so a release never waits on a macOS runner.
 
 ## Compatibility
 
-- Python 3.10 to 3.14, tested on Linux and Windows. macOS validation is temporarily suspended.
+- Python 3.10 to 3.14, tested on Linux and Windows. The macOS wheels are checked by an import test when they are built.
 - PyPulseq 1.5.0.post2: signatures and event conventions are preserved.
 - Pulseq files: written as 1.5.1 by default, with a 1.4.1 writer.
