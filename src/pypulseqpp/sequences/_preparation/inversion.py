@@ -207,6 +207,28 @@ class InversionSlots:
     Every slot is ``slot`` long: a shot, its closing delay ``closing``, the
     inversion of the slice excited ``lag`` slots later, and ``tail``. The
     inversion centre precedes that excitation centre by ``ti``.
+
+    Parameters
+    ----------
+    slot : float
+        Time between consecutive shots (s).
+    closing : float
+        Delay between the shot and inversion (s).
+    tail : float
+        Delay after the inversion until the next shot (s).
+    lag : int
+        Number of slots between inversion and excitation of the same slice.
+    ti : float
+        Achieved inversion time (s), measured between RF centres.
+
+    Examples
+    --------
+    >>> import pypulseqpp as pp
+    >>> from pypulseqpp import sequences
+    >>> prep = sequences.InversionPreparation(pp.Opts(), thickness_m=8e-3)
+    >>> plan = sequences.inversion_slots(0.52, 0.1, 0.05, 0.01, prep, 1e-5)
+    >>> plan.lag, round(plan.ti, 4)
+    (6, 0.52)
     """
 
     slot: float
