@@ -24,6 +24,7 @@ __all__ = [
     "se3D_sequence",
     "se_radial2D_sequence",
     "se_spiral2D_sequence",
+    "ssfse2D_sequence",
 ]
 
 

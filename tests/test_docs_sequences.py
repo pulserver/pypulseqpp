@@ -64,11 +64,12 @@ def test_built_in_sequence_galleries_defer_constraint_checks_to_safety_example()
         assert "safety_table(" not in source, script
 
 
-def test_fast_spin_echo_has_one_scientific_example():
-    """The FSE acquisition has a focused page."""
+def test_fast_spin_echo_has_a_gallery_per_sequence():
+    """The 2D and 3D FSE acquisitions each have a gallery page."""
     directory = GALLERY / "13-fast-spin-echo"
     assert {path.name for path in directory.glob("*.py")} == {
         "fse3D_sequence.py",
+        "ssfse2D_sequence.py",
     }
 
 

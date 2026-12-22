@@ -36,6 +36,7 @@ from ._preparation import (
     FatSaturation,
     IhMtPreparation,
     InversionPreparation,
+    InversionSlots,
     MtPreparation,
     OffResonanceSaturation,
     SpatialSaturation,
@@ -44,6 +45,8 @@ from ._preparation import (
     diffusion_pair_b_value,
     fat_null_flip_deg,
     fat_null_inversion_time,
+    inversion_slots,
+    shortest_inversion_slot,
     spatial_saturations,
 )
 from ._prescan import NOISE_READOUTS, gain_calibration_readouts, noise_scan
@@ -104,6 +107,9 @@ PREPARATION = (
     "fat_null_inversion_time",
     "IhMtPreparation",
     "InversionPreparation",
+    "InversionSlots",
+    "inversion_slots",
+    "shortest_inversion_slot",
     "MtPreparation",
     "OffResonanceSaturation",
     "SpatialSaturation",
