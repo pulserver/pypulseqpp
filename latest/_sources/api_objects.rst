@@ -99,6 +99,9 @@ from.
    SmsExcitation
    MultibandExcitation
    InversionPreparation
+   InversionSlots
+   inversion_slots
+   shortest_inversion_slot
    BlochSiegertPreparation
    DiffusionPreparation
    FatSaturation

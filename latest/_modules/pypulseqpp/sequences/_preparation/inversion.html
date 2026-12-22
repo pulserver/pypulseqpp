@@ -449,7 +449,15 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"InversionPreparation"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"InversionPreparation"</span><span class="p">,</span>
+    <span class="s2">"InversionSlots"</span><span class="p">,</span>
+    <span class="s2">"inversion_slots"</span><span class="p">,</span>
+    <span class="s2">"shortest_inversion_slot"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pypulseqpp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 
@@ -642,6 +650,196 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="n">rf_reference</span><span class="p">(</span><span class="n">rf_prep</span><span class="p">)</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="InversionSlots">
+<a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.InversionSlots.html#pypulseqpp.sequences.InversionSlots">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">InversionSlots</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where interleaved inversions sit among the shots of a multislice scan.</span>
+
+<span class="sd">    Every slot is ``slot`` long: a shot, its closing delay ``closing``, the</span>
+<span class="sd">    inversion of the slice excited ``lag`` slots later, and ``tail``. The</span>
+<span class="sd">    inversion centre precedes that excitation centre by ``ti``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    slot : float</span>
+<span class="sd">        Time between consecutive shots (s).</span>
+<span class="sd">    closing : float</span>
+<span class="sd">        Delay between the shot and inversion (s).</span>
+<span class="sd">    tail : float</span>
+<span class="sd">        Delay after the inversion until the next shot (s).</span>
+<span class="sd">    lag : int</span>
+<span class="sd">        Number of slots between inversion and excitation of the same slice.</span>
+<span class="sd">    ti : float</span>
+<span class="sd">        Achieved inversion time (s), measured between RF centres.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; from pypulseqpp import sequences</span>
+<span class="sd">    &gt;&gt;&gt; prep = sequences.InversionPreparation(pp.Opts(), thickness_m=8e-3)</span>
+<span class="sd">    &gt;&gt;&gt; plan = sequences.inversion_slots(0.52, 0.1, 0.05, 0.01, prep, 1e-5)</span>
+<span class="sd">    &gt;&gt;&gt; plan.lag, round(plan.ti, 4)</span>
+<span class="sd">    (6, 0.52)</span>
+<span class="sd">    """</span>
+
+    <span class="n">slot</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">closing</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">tail</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">lag</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">ti</span><span class="p">:</span> <span class="nb">float</span></div>
+
+
+
+<div class="viewcode-block" id="inversion_slots">
+<a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.inversion_slots.html#pypulseqpp.sequences.inversion_slots">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">inversion_slots</span><span class="p">(</span>
+    <span class="n">ti</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">slot</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">shot</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">excitation</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">inversion</span><span class="p">:</span> <span class="n">InversionPreparation</span><span class="p">,</span>
+    <span class="n">raster</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InversionSlots</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Place an inversion in each slot of a multislice scan, ``ti`` before a later slice's excitation.</span>
+
+<span class="sd">    A slot holds one shot and then one inversion, of the slice whose shot</span>
+<span class="sd">    comes ``lag`` slots later, so the inversions of later slices sit between</span>
+<span class="sd">    the shots of earlier ones (interleaved inversion recovery).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ti : float</span>
+<span class="sd">        Inversion time (s), from the inversion centre to the excitation</span>
+<span class="sd">        centre.</span>
+<span class="sd">    slot : float</span>
+<span class="sd">        Time from one shot to the next (s).</span>
+<span class="sd">    shot : float</span>
+<span class="sd">        Duration of a shot without its closing delay (s).</span>
+<span class="sd">    excitation : float</span>
+<span class="sd">        Time from the start of a shot to the centre of its excitation (s).</span>
+<span class="sd">    inversion : InversionPreparation</span>
+<span class="sd">        The inversion each slot plays.</span>
+<span class="sd">    raster : float</span>
+<span class="sd">        Block duration raster (s).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    InversionSlots</span>
+<span class="sd">        The slot layout.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the inversion would overlap a shot; the message names the nearest</span>
+<span class="sd">        inversion times that fit.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; from pypulseqpp import sequences</span>
+<span class="sd">    &gt;&gt;&gt; prep = sequences.InversionPreparation(pp.Opts(), thickness_m=8e-3)</span>
+<span class="sd">    &gt;&gt;&gt; plan = sequences.inversion_slots(0.52, 0.1, 0.05, 0.01, prep, 1e-5)</span>
+<span class="sd">    &gt;&gt;&gt; plan.lag, round(plan.ti, 4)</span>
+<span class="sd">    (6, 0.52)</span>
+<span class="sd">    """</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">excitation</span> <span class="o">-</span> <span class="n">ti</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">center</span>
+    <span class="n">lag</span> <span class="o">=</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">before</span> <span class="o">/</span> <span class="n">slot</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span><span class="n">before</span> <span class="o">+</span> <span class="n">lag</span> <span class="o">*</span> <span class="n">slot</span><span class="p">,</span> <span class="n">raster</span><span class="p">)</span>
+    <span class="n">tail</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span><span class="n">slot</span> <span class="o">-</span> <span class="n">start</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span> <span class="n">raster</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">start</span> <span class="o">-</span> <span class="n">shot</span> <span class="o">&lt;</span> <span class="n">raster</span> <span class="o">-</span> <span class="mf">1e-12</span> <span class="ow">or</span> <span class="n">tail</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">1e-12</span><span class="p">:</span>
+        <span class="c1"># The inversion times nearest ti whose inversion starts up to 0.1 ms</span>
+        <span class="c1"># inside either end of the free part of a slot, so they fit as printed.</span>
+        <span class="n">inset</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">slot</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">duration</span> <span class="o">-</span> <span class="n">shot</span> <span class="o">-</span> <span class="n">raster</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">nearest</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">excitation</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">center</span> <span class="o">-</span> <span class="n">free</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="n">slot</span>
+            <span class="k">for</span> <span class="n">free</span> <span class="ow">in</span> <span class="p">(</span><span class="n">shot</span> <span class="o">+</span> <span class="n">raster</span> <span class="o">+</span> <span class="n">inset</span><span class="p">,</span> <span class="n">slot</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">duration</span> <span class="o">-</span> <span class="n">inset</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lag</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">lag</span><span class="p">,</span> <span class="n">lag</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">below</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">nearest</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">ti</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="n">above</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">nearest</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">ti</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"an inversion </span><span class="si">{</span><span class="n">ti</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms before an excitation overlaps a "</span>
+            <span class="sa">f</span><span class="s2">"shot at </span><span class="si">{</span><span class="n">slot</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms per slice; the nearest inversion "</span>
+            <span class="sa">f</span><span class="s2">"times that fit are "</span>
+            <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">below</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms and "</span> <span class="k">if</span> <span class="n">below</span> <span class="ow">and</span> <span class="n">below</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">above</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms, or the TR can change"</span>
+        <span class="p">)</span>
+    <span class="n">achieved</span> <span class="o">=</span> <span class="n">lag</span> <span class="o">*</span> <span class="n">slot</span> <span class="o">+</span> <span class="n">excitation</span> <span class="o">-</span> <span class="n">start</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">center</span>
+    <span class="k">return</span> <span class="n">InversionSlots</span><span class="p">(</span><span class="n">slot</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">shot</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">tail</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">lag</span><span class="p">,</span> <span class="n">achieved</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="shortest_inversion_slot">
+<a class="viewcode-back" href="../../../../generated/pypulseqpp.sequences.shortest_inversion_slot.html#pypulseqpp.sequences.shortest_inversion_slot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">shortest_inversion_slot</span><span class="p">(</span>
+    <span class="n">ti</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">minimum</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">shot</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">excitation</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">inversion</span><span class="p">:</span> <span class="n">InversionPreparation</span><span class="p">,</span>
+    <span class="n">raster</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the shortest slot, at least ``minimum``, that places an interleaved inversion ``ti`` before an excitation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ti : float</span>
+<span class="sd">        Inversion time (s), from the inversion centre to the excitation</span>
+<span class="sd">        centre.</span>
+<span class="sd">    minimum : float</span>
+<span class="sd">        Shortest slot allowed (s), on the block raster.</span>
+<span class="sd">    shot, excitation, inversion, raster</span>
+<span class="sd">        As for :func:`inversion_slots`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Slot duration (s), on the block raster, that :func:`inversion_slots`</span>
+<span class="sd">        accepts.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``ti`` is shorter than the inversion and the shot leave room for.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pypulseqpp as pp</span>
+<span class="sd">    &gt;&gt;&gt; from pypulseqpp import sequences</span>
+<span class="sd">    &gt;&gt;&gt; prep = sequences.InversionPreparation(pp.Opts(), thickness_m=8e-3)</span>
+<span class="sd">    &gt;&gt;&gt; slot = sequences.shortest_inversion_slot(0.8, 0.07, 0.05, 0.01, prep, 1e-5)</span>
+<span class="sd">    &gt;&gt;&gt; slot &gt;= 0.07, sequences.inversion_slots(0.8, slot, 0.05, 0.01, prep, 1e-5).lag</span>
+<span class="sd">    (True, 12)</span>
+<span class="sd">    """</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">excitation</span> <span class="o">-</span> <span class="n">ti</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">center</span>
+    <span class="n">earliest</span> <span class="o">=</span> <span class="n">shot</span> <span class="o">+</span> <span class="n">raster</span> <span class="o">-</span> <span class="n">before</span>
+    <span class="n">latest</span> <span class="o">=</span> <span class="o">-</span><span class="n">before</span> <span class="o">-</span> <span class="n">inversion</span><span class="o">.</span><span class="n">duration</span>
+    <span class="k">if</span> <span class="n">latest</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"an inversion time of </span><span class="si">{</span><span class="n">ti</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms is shorter than the "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">excitation</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">inversion</span><span class="o">.</span><span class="n">center</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">inversion</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms "</span>
+            <span class="s2">"the inversion and the start of the shot take"</span>
+        <span class="p">)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+    <span class="k">for</span> <span class="n">lag</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">earliest</span> <span class="o">/</span> <span class="n">minimum</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="n">low</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">minimum</span><span class="p">,</span> <span class="n">earliest</span> <span class="o">/</span> <span class="n">lag</span><span class="p">)</span>
+        <span class="n">low</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">low</span> <span class="o">/</span> <span class="n">raster</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">)</span> <span class="o">*</span> <span class="n">raster</span>
+        <span class="k">if</span> <span class="n">lag</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">latest</span> <span class="o">/</span> <span class="p">(</span><span class="n">lag</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-12</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">low</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+        <span class="n">slot</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">round_to_raster</span><span class="p">(</span><span class="n">best</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">raster</span><span class="p">,</span> <span class="n">raster</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">inversion_slots</span><span class="p">(</span><span class="n">ti</span><span class="p">,</span> <span class="n">slot</span><span class="p">,</span> <span class="n">shot</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">inversion</span><span class="p">,</span> <span class="n">raster</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">return</span> <span class="n">slot</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"no slot near </span><span class="si">{</span><span class="n">best</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms fits an inversion time of </span><span class="si">{</span><span class="n">ti</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms"</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

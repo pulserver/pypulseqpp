@@ -417,7 +417,7 @@ every verdict.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.429 seconds)
+   **Total running time of the script:** (0 minutes 1.516 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_07_hardware_and_safety_checks.py:

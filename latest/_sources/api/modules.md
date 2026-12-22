@@ -38,7 +38,10 @@ adding blocks to the sequence; see {doc}`../explanations/sequence-modules`.
 
 | Object | Input | Publishes | Purpose |
 | --- | --- | --- | --- |
-| {obj}`~pypulseqpp.sequences.InversionPreparation` | Duration, adiabatic pulse type, bandwidth, adiabaticity, crusher cycles | `rf_prep`, `gz_spoil`, `prep_labels`, `pulse_duration`, `adiabaticity` | Non-selective adiabatic inversion. |
+| {obj}`~pypulseqpp.sequences.InversionPreparation` | Duration, adiabatic pulse type, bandwidth, adiabaticity, crusher cycles | `rf_prep`, `gz_spoil`, `prep_labels`, `pulse_duration`, `adiabaticity` | Non-selective or slab-selective adiabatic inversion. |
+| {obj}`~pypulseqpp.sequences.InversionSlots` | Slot duration, inversion timing, lag | `slot`, `closing`, `tail`, `lag`, `ti` (s except lag) | Timing of interleaved slice inversions. |
+| {obj}`~pypulseqpp.sequences.inversion_slots` | TI, slot and shot duration, excitation centre, inversion, raster | `InversionSlots` | Calculate the interleaved inversion schedule. |
+| {obj}`~pypulseqpp.sequences.shortest_inversion_slot` | TI, minimum slot duration, shot timing, inversion, raster | Slot duration (s) | Minimum slot duration for the specified TI. |
 | {obj}`~pypulseqpp.sequences.BlochSiegertPreparation` | Frequency offset, duration, peak B1 (Hz) | `rf_prep`, spoilers, `kbs` (rad/Hz²) | Off-resonance Fermi pulse for Bloch-Siegert B1 mapping. |
 | {obj}`~pypulseqpp.sequences.DiffusionPreparation` | b-value (s/mm²), gradient duration and separation | `rf_prep`, `rf_ref`, `rf_store`, `g_diff`, spoilers | Non-selective diffusion preparation. |
 | {obj}`~pypulseqpp.sequences.FatSaturation` | Offset (ppm), flip angle, bandwidth | `rf_prep`, spoilers | SLR fat saturation of the whole transmit volume. |
@@ -65,7 +68,7 @@ modules also take refocusing events.
 | {obj}`~pypulseqpp.sequences.LineReadout3D` | Excitation, FOV, matrix, TE, TR, bandwidth | `adc`, `gx`, `gx_pre`, `gy_pre`, `gz_pre`, rewinders | Cartesian line of a 3D slab. |
 | {obj}`~pypulseqpp.sequences.EpiReadout2D` | Excitation, FOV, matrix, ETL, scheme, acceleration | `adc`, `gx` lobes, `gy_blips`, prephasers, `echo_times` (s) | Single- or multi-shot EPI train. |
 | {obj}`~pypulseqpp.sequences.EpiReadout3D` | Excitation, FOV, matrix, ETL, scheme, acceleration | `adc`, `gx` lobes, `gy_blips`, `gz_blips`, prephasers | Slab-selective EPI train, partition-encoded along z. |
-| {obj}`~pypulseqpp.sequences.FseReadout2D` | Excitation, refocusing, FOV, matrix, ETL, ESP | `rf_ref`, `adc`, `gx`, phase encodes, `echo_times` (s) | Slice-selective CPMG echo train. |
+| {obj}`~pypulseqpp.sequences.FseReadout2D` | Excitation, refocusing, FOV, matrix, ETL, ESP | `rf_ref`, `adc`, `gx`, phase encodes, `echo_times` (s) | Slice-selective CPMG echo train; optional encoding during refocusing crushers. |
 | {obj}`~pypulseqpp.sequences.FseReadout3D` | Excitation, refocusing, FOV, matrix, ETL, ESP | `rf_ref`, `adc`, `gx`, `gy_pre`, `gz_pre`, `echo_times` (s) | Single-slab CPMG echo train. |
 | {obj}`~pypulseqpp.sequences.BssfpReadout2D` | Excitation, FOV, matrix, TR, half-flip preparation | `adc`, `gx`, balanced phase encodes and rewinders | Slice-selective balanced SSFP. |
 | {obj}`~pypulseqpp.sequences.BssfpReadout3D` | Excitation, FOV, matrix, TR, half-flip preparation | `adc`, `gx`, phase and partition encodes, rewinders | Slab-selective balanced SSFP. |

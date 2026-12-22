@@ -562,15 +562,16 @@ selective or non-selective; a non-selective train is crushed only by
 or echo and the following echo. The phase encodes and the refocusing
 amplitude are templates that the caller may scale per echo; the sampling
 order sets the effective TE.</p>
-<p>In 2D, echoes are uniformly spaced from excitation. The packed 3D layout places the
-readout prephaser in the excitation block and overlaps its tail and the tails of
-each echo’s rewinders with the following refocusing pulse’s dead time, after
-ringdown. This reduces the echo spacing by twice the overlap duration. If the system
-requires a quiet interval, the entire train from excitation through the final rewind
-forms one packed section (<code class="docutils literal notranslate"><span class="pre">PACK_START</span></code>, <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code>;
-<a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pack_sections()</span></code></a>). The first echo interval (<code class="docutils literal notranslate"><span class="pre">esp_first</span></code>)
-can be longer than the remaining intervals and must be included in the refocusing
-flip-angle design.</p>
+<p>A 2D train spaces its echoes uniformly from the excitation onward, unless
+it is packed (<code class="docutils literal notranslate"><span class="pre">packed=True</span></code>). A 3D train is always packed: the read
+prephaser shares the excitation block, and the
+tail of the prephaser and of each echo’s rewinders plays in the next
+refocusing pulse’s dead time, beyond its ringdown, so the echo spacing is
+shorter by twice that overlap. Under a system with a quiet time, from its
+excitation block to its last rewinding block it is one packed section
+(<code class="docutils literal notranslate"><span class="pre">PACK_START</span></code>, <code class="docutils literal notranslate"><span class="pre">PACK_END</span></code>; <a class="reference internal" href="pypulseqpp.Sequence.pack_sections.html#pypulseqpp.Sequence.pack_sections" title="pypulseqpp.Sequence.pack_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pack_sections()</span></code></a>).
+Its first interval may be longer than the others (<code class="docutils literal notranslate"><span class="pre">esp_first</span></code>); a
+caller designing the refocusing angles models it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -602,13 +603,15 @@ every acquisition.</p></li>
 resolution.</p></li>
 <li><p><strong>labels</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Labels initialised to 0 in the acquisition block, for per-shot updates by the
 caller.</p></li>
-<li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the prephaser block. 2D only: a 3D train’s prephaser
-shares the excitation block.</p></li>
+<li><p><strong>trigger</strong> (<em>TriggerEvent</em><em> or </em><em>DigitalOutputEvent</em><em>, </em><em>default=None</em>) – Event armed on the prephaser block. Unpacked 2D only: a packed
+train’s prephaser shares the excitation block.</p></li>
 <li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default=None</em>) – Wave-CAIPI encoding under every readout plateau: a sine on y, a cosine on z, or
 both.</p></li>
 <li><p><strong>wave_cycles</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Wave periods across the sampling window.</p></li>
-<li><p><strong>wave_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.008</em>) – Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may
-lower it.</p></li>
+<li><p><strong>wave_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.008</em>) – Wave gradient amplitude limit (T/m); slew may lower it.
+The <code class="docutils literal notranslate"><span class="pre">wave_amplitude</span></code> attribute is the achieved amplitude.</p></li>
+<li><p><strong>packed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=None</em>) – Overlap rewinders with the next refocusing pulse’s dead time.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> packs 3D only; packed 3D needs a self-rephased slab excitation.</p></li>
 </ul>
 </dd>
 </dl>
@@ -796,8 +799,8 @@ quiet time.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.FseReadout3D.esp_first">
 <span class="sig-name descname"><span class="pre">esp_first</span></span><a class="headerlink" href="#pypulseqpp.sequences.FseReadout3D.esp_first" title="Link to this definition">#</a></dt>
-<dd><p>Initial echo interval (s): <code class="docutils literal notranslate"><span class="pre">esp</span></code> in 2D, and in 3D wherever the
-excitation and the read prephaser fit in half an echo spacing.</p>
+<dd><p>Initial echo interval (s); may exceed <code class="docutils literal notranslate"><span class="pre">esp</span></code> in packed trains
+if the excitation and read prephaser do not fit in half an interval.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
@@ -808,8 +811,8 @@ excitation and the read prephaser fit in half an echo spacing.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pypulseqpp.sequences.FseReadout3D.layout">
 <span class="sig-name descname"><span class="pre">layout</span></span><a class="headerlink" href="#pypulseqpp.sequences.FseReadout3D.layout" title="Link to this definition">#</a></dt>
-<dd><p>Packed train layout (3D only), with <code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">encoding</span></code>
-and <code class="docutils literal notranslate"><span class="pre">rewinding</span></code> block constructors.</p>
+<dd><p>The packed train’s events, each echo’s played through
+<code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">encoding</span></code> and <code class="docutils literal notranslate"><span class="pre">rewinding</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>RfOverlapLayout</p>

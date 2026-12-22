@@ -482,15 +482,16 @@
 <span class="sd">    amplitude are templates that the caller may scale per echo; the sampling</span>
 <span class="sd">    order sets the effective TE.</span>
 
-<span class="sd">    In 2D, echoes are uniformly spaced from excitation. The packed 3D layout places the</span>
-<span class="sd">    readout prephaser in the excitation block and overlaps its tail and the tails of</span>
-<span class="sd">    each echo's rewinders with the following refocusing pulse's dead time, after</span>
-<span class="sd">    ringdown. This reduces the echo spacing by twice the overlap duration. If the system</span>
-<span class="sd">    requires a quiet interval, the entire train from excitation through the final rewind</span>
-<span class="sd">    forms one packed section (``PACK_START``, ``PACK_END``;</span>
-<span class="sd">    :meth:`~pypulseqpp.Sequence.pack_sections`). The first echo interval (``esp_first``)</span>
-<span class="sd">    can be longer than the remaining intervals and must be included in the refocusing</span>
-<span class="sd">    flip-angle design.</span>
+<span class="sd">    A 2D train spaces its echoes uniformly from the excitation onward, unless</span>
+<span class="sd">    it is packed (``packed=True``). A 3D train is always packed: the read</span>
+<span class="sd">    prephaser shares the excitation block, and the</span>
+<span class="sd">    tail of the prephaser and of each echo's rewinders plays in the next</span>
+<span class="sd">    refocusing pulse's dead time, beyond its ringdown, so the echo spacing is</span>
+<span class="sd">    shorter by twice that overlap. Under a system with a quiet time, from its</span>
+<span class="sd">    excitation block to its last rewinding block it is one packed section</span>
+<span class="sd">    (``PACK_START``, ``PACK_END``; :meth:`~pypulseqpp.Sequence.pack_sections`).</span>
+<span class="sd">    Its first interval may be longer than the others (``esp_first``); a</span>
+<span class="sd">    caller designing the refocusing angles models it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -540,16 +541,19 @@
 <span class="sd">        Labels initialised to 0 in the acquisition block, for per-shot updates by the</span>
 <span class="sd">        caller.</span>
 <span class="sd">    trigger : TriggerEvent or DigitalOutputEvent, default=None</span>
-<span class="sd">        Event armed on the prephaser block. 2D only: a 3D train's prephaser</span>
-<span class="sd">        shares the excitation block.</span>
+<span class="sd">        Event armed on the prephaser block. Unpacked 2D only: a packed</span>
+<span class="sd">        train's prephaser shares the excitation block.</span>
 <span class="sd">    wave : {'phase', 'partition', 'both'}, default=None</span>
 <span class="sd">        Wave-CAIPI encoding under every readout plateau: a sine on y, a cosine on z, or</span>
 <span class="sd">        both.</span>
 <span class="sd">    wave_cycles : int, default=8</span>
 <span class="sd">        Wave periods across the sampling window.</span>
 <span class="sd">    wave_amplitude : float, default=0.008</span>
-<span class="sd">        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew rate may</span>
-<span class="sd">        lower it.</span>
+<span class="sd">        Wave gradient amplitude limit (T/m); slew may lower it.</span>
+<span class="sd">        The ``wave_amplitude`` attribute is the achieved amplitude.</span>
+<span class="sd">    packed : bool, default=None</span>
+<span class="sd">        Overlap rewinders with the next refocusing pulse's dead time.</span>
+<span class="sd">        ``None`` packs 3D only; packed 3D needs a self-rephased slab excitation.</span>
 
 
 <span class="sd">    Attributes</span>
@@ -592,11 +596,11 @@
 <span class="sd">    esp : float</span>
 <span class="sd">        Echo spacing (s).</span>
 <span class="sd">    esp_first : float</span>
-<span class="sd">        Initial echo interval (s): ``esp`` in 2D, and in 3D wherever the</span>
-<span class="sd">        excitation and the read prephaser fit in half an echo spacing.</span>
+<span class="sd">        Initial echo interval (s); may exceed ``esp`` in packed trains</span>
+<span class="sd">        if the excitation and read prephaser do not fit in half an interval.</span>
 <span class="sd">    layout : RfOverlapLayout</span>
-<span class="sd">        Packed train layout (3D only), with ``excitation``, ``refocusing``, ``encoding``</span>
-<span class="sd">        and ``rewinding`` block constructors.</span>
+<span class="sd">        The packed train's events, each echo's played through</span>
+<span class="sd">        ``excitation``, ``refocusing``, ``encoding`` and ``rewinding``.</span>
 <span class="sd">    echo_times : numpy.ndarray</span>
 <span class="sd">        Echo time of each echo (s) from the RF centre.</span>
 <span class="sd">    bandwidth_hz : float</span>
@@ -679,20 +683,23 @@
         <span class="n">wave</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">wave_cycles</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
         <span class="n">wave_amplitude</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">8e-3</span><span class="p">,</span>
+        <span class="n">packed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">ndim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ndim</span>
-        <span class="n">packed</span> <span class="o">=</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
+        <span class="n">packed</span> <span class="o">=</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">if</span> <span class="n">packed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">bool</span><span class="p">(</span><span class="n">packed</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">packed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a 3D train is always packed"</span><span class="p">)</span>
         <span class="n">overlap</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="k">if</span> <span class="n">packed</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">gz_reph</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">gz_reph</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"a 3D train's read prephaser shares the excitation block, which "</span>
-                    <span class="s2">"leaves no room for a separate rephaser: excite a slab "</span>
+                    <span class="s2">"a 3D train's read prephaser shares the excitation block, "</span>
+                    <span class="s2">"which leaves no room for a separate rephaser: excite a slab "</span>
                     <span class="s2">"(is_slab=True), which carries its own"</span>
                 <span class="p">)</span>
             <span class="k">if</span> <span class="n">trigger</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"a 3D train has no prephaser block for a trigger: its read "</span>
+                    <span class="s2">"a packed train has no prephaser block for a trigger: its read "</span>
                     <span class="s2">"prephaser shares the excitation block"</span>
                 <span class="p">)</span>
             <span class="c1"># The refocusing pulse's dead time beyond its ringdown, on the</span>
@@ -827,6 +834,45 @@
 
         <span class="n">gz_reph</span> <span class="o">=</span> <span class="n">left_align_rephaser</span><span class="p">(</span><span class="n">gz_reph</span><span class="p">,</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,),</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 
+        <span class="k">if</span> <span class="n">packed</span> <span class="ow">and</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">wave</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"packed 2D FSE does not support wave encoding"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">esp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"packed 2D FSE computes its minimum echo spacing"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_pack_2d</span><span class="p">(</span>
+                <span class="n">system</span><span class="p">,</span>
+                <span class="n">SimpleNamespace</span><span class="p">(</span>
+                    <span class="n">rf</span><span class="o">=</span><span class="n">rf</span><span class="p">,</span>
+                    <span class="n">gz</span><span class="o">=</span><span class="n">gz</span><span class="p">,</span>
+                    <span class="n">gz_reph</span><span class="o">=</span><span class="n">gz_reph</span><span class="p">,</span>
+                    <span class="n">rf_ref</span><span class="o">=</span><span class="n">rf_ref</span><span class="p">,</span>
+                    <span class="n">gz_ref</span><span class="o">=</span><span class="n">gz_ref</span><span class="p">,</span>
+                    <span class="n">gx_pre</span><span class="o">=</span><span class="n">gx_pre</span><span class="p">,</span>
+                    <span class="n">gx_bridge_pre</span><span class="o">=</span><span class="n">gx_bridge_pre</span><span class="p">,</span>
+                    <span class="n">gx_bridge_post</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">make_extended_trapezoid</span><span class="p">(</span>
+                        <span class="n">channel</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
+                        <span class="n">times</span><span class="o">=</span><span class="n">post_times</span><span class="p">,</span>
+                        <span class="n">amplitudes</span><span class="o">=</span><span class="n">post_amplitudes</span><span class="p">,</span>
+                        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+                    <span class="p">),</span>
+                <span class="p">),</span>
+                <span class="n">gx</span><span class="o">=</span><span class="n">gx</span><span class="p">,</span>
+                <span class="n">adc</span><span class="o">=</span><span class="n">adc</span><span class="p">,</span>
+                <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
+                <span class="n">etl</span><span class="o">=</span><span class="n">etl</span><span class="p">,</span>
+                <span class="n">tr</span><span class="o">=</span><span class="n">tr</span><span class="p">,</span>
+                <span class="n">flat_span</span><span class="o">=</span><span class="n">flat_span</span><span class="p">,</span>
+                <span class="n">echo_offset</span><span class="o">=</span><span class="n">echo_offset</span><span class="p">,</span>
+                <span class="n">encode_resolution</span><span class="o">=</span><span class="n">fov</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">bandwidth_hz</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">dwell</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="o">=</span> <span class="n">n_samples</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">center_sample</span> <span class="o">=</span> <span class="n">n_pre</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">delta_kx</span> <span class="o">=</span> <span class="n">delta_kx</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">readout_duration</span> <span class="o">=</span> <span class="n">readout_duration</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">wave_amplitude</span> <span class="o">=</span> <span class="n">wave_peak</span>
+            <span class="k">return</span>
+
         <span class="c1"># Timing. Every interval between an RF centre and the echo it belongs</span>
         <span class="c1"># to is half a spacing, which is what CPMG means.</span>
         <span class="n">exc_span</span> <span class="o">=</span> <span class="n">_span</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">rf</span><span class="p">,</span> <span class="n">gz</span><span class="p">)</span>
@@ -855,7 +901,7 @@
             <span class="c1"># The overlap is carved from the prephaser, which it may take</span>
             <span class="c1"># whole, and from the rewinders, which keep a block of their own.</span>
             <span class="n">overlap</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">overlap</span><span class="p">,</span> <span class="n">lead_floor</span><span class="p">,</span> <span class="n">post_floor</span> <span class="o">-</span> <span class="n">raster</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">packed</span> <span class="ow">and</span> <span class="n">gz_ref</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">packed</span> <span class="ow">and</span> <span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">gz_ref</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># A selective pulse holds the partition axis through its block,</span>
             <span class="c1"># so the partition rewinder ends before it.</span>
             <span class="n">post_floor</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
@@ -987,6 +1033,64 @@
         <span class="c1"># The wave amplitude actually built, which is the requested one only</span>
         <span class="c1"># where the slew rate left room for it.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">wave_amplitude</span> <span class="o">=</span> <span class="n">wave_peak</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pack_2d</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">system</span><span class="p">,</span>
+        <span class="n">templates</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">gx</span><span class="p">,</span>
+        <span class="n">adc</span><span class="p">,</span>
+        <span class="n">labels</span><span class="p">,</span>
+        <span class="n">etl</span><span class="p">,</span>
+        <span class="n">tr</span><span class="p">,</span>
+        <span class="n">flat_span</span><span class="p">,</span>
+        <span class="n">echo_offset</span><span class="p">,</span>
+        <span class="n">encode_resolution</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Build the module's packed 2D train on :class:`CrusherSplitLayout`."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._fse_layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrusherSplitLayout</span>
+
+        <span class="k">if</span> <span class="n">templates</span><span class="o">.</span><span class="n">gz_ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"a packed 2D train needs the crushers of a selective pulse"</span>
+            <span class="p">)</span>
+        <span class="n">layout</span> <span class="o">=</span> <span class="n">CrusherSplitLayout</span><span class="p">(</span>
+            <span class="n">templates</span><span class="p">,</span>
+            <span class="n">system</span><span class="p">,</span>
+            <span class="n">flat_span</span><span class="o">=</span><span class="n">flat_span</span><span class="p">,</span>
+            <span class="n">echo_offset</span><span class="o">=</span><span class="n">echo_offset</span><span class="p">,</span>
+            <span class="n">encode_resolution</span><span class="o">=</span><span class="n">encode_resolution</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">adc_labels</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">pp</span><span class="o">.</span><span class="n">make_label</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s2">"SET"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">labels</span> <span class="ow">or</span> <span class="p">()</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seq</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
+        <span class="n">layout</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="k">for</span> <span class="n">echo</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">etl</span><span class="p">):</span>
+            <span class="n">layout</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="n">echo</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+            <span class="n">layout</span><span class="o">.</span><span class="n">encoding</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">gx</span><span class="p">,</span> <span class="n">adc</span><span class="p">,</span> <span class="o">*</span><span class="n">adc_labels</span><span class="p">)</span>
+            <span class="n">layout</span><span class="o">.</span><span class="n">rewinding</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">echo</span> <span class="o">==</span> <span class="n">etl</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">tr_delay</span> <span class="o">=</span> <span class="n">solve_delay</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">duration</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"TR"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">tr_delay</span><span class="p">:</span>
+            <span class="n">wait_tr</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">make_delay</span><span class="p">(</span><span class="n">tr_delay</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">add_block</span><span class="p">(</span><span class="n">wait_tr</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">wait_tr</span><span class="o">=</span><span class="n">wait_tr</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">layout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+            <span class="o">**</span><span class="nb">vars</span><span class="p">(</span><span class="n">templates</span><span class="p">),</span>
+            <span class="n">gx</span><span class="o">=</span><span class="n">gx</span><span class="p">,</span>
+            <span class="n">adc</span><span class="o">=</span><span class="n">adc</span><span class="p">,</span>
+            <span class="n">adc_labels</span><span class="o">=</span><span class="n">adc_labels</span><span class="p">,</span>
+            <span class="n">gy_pre</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">gy_encode</span><span class="p">,</span>
+            <span class="n">gy_rew</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">gy_rewind</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">rf_center</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">templates</span><span class="o">.</span><span class="n">rf</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">templates</span><span class="o">.</span><span class="n">rf</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="n">layout</span><span class="o">.</span><span class="n">first_echo</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">esp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">esp_first</span> <span class="o">=</span> <span class="n">layout</span><span class="o">.</span><span class="n">esp</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">echo_times</span> <span class="o">=</span> <span class="n">layout</span><span class="o">.</span><span class="n">first_echo</span> <span class="o">-</span> <span class="n">rf_center</span> <span class="o">+</span> <span class="n">layout</span><span class="o">.</span><span class="n">esp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">etl</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">etl</span> <span class="o">=</span> <span class="n">etl</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_span</span><span class="p">(</span><span class="n">system</span><span class="p">:</span> <span class="n">pp</span><span class="o">.</span><span class="n">Opts</span><span class="p">,</span> <span class="o">*</span><span class="n">events</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
