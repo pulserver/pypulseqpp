@@ -12,6 +12,12 @@ degrees lower the RF power of the long train; a target-signal train controls the
 slice-selective adiabatic inversion precedes every excitation and the train
 becomes a single-shot FLAIR. Single-shot FSE is used for T2-weighted and
 FLAIR imaging with a short temporal footprint per slice.
+
+**Learning objectives**
+
+- Inspect the waveform and echo ordering of a single-shot FSE train.
+- Compare refocusing schedules and their effective echo times.
+- Add interleaved slice inversion for FLAIR.
 """
 
 # sphinx_gallery_start_ignore
