@@ -333,8 +333,11 @@ class ZteReadout(SequenceModule):
         )
         ramp_span = _slew_span(system, amplitude)
 
+        # The ADC also has trailing dead time. It can overlap the turn, but
+        # must not extend a block beyond the end of a nonzero gradient.
         tr_min = pp.ceil_to_raster(
-            hold_span + read_span + widest_turn, system.block_duration_raster
+            hold_span + max(read_span + widest_turn, pp.calc_duration(adc)),
+            system.block_duration_raster,
         )
         view_span = tr_min + solve_delay(tr, tr_min, "TR", system)
         # Whatever the repetition leaves over is spent turning more slowly, not
