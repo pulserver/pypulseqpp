@@ -4,10 +4,10 @@ import itertools
 
 import numpy as np
 import pytest
-from pypulseqpp._ordering import _pclo_rings
 
 import pypulseqpp as pp
 from pypulseqpp import sequences
+from pypulseqpp._ordering import _pclo_rings
 
 fse3d = sequences.fse3D_sequence
 
