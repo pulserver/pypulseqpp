@@ -651,7 +651,7 @@ def make_2d_selective_pulse(
         field of view by default.
     target : numpy.ndarray, default=None
         Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
-        disc.
+        disc. Its indices follow ``axes`` in order and increase with position.
     n_interleaves : int, default=None
         Number of interleaves; the default provides Nyquist excitation k-space coverage.
     axes : sequence of str, default=('x', 'y')
@@ -871,14 +871,19 @@ def _selective_target(matrix, fov, selective_size, target):
 
 
 def _small_tip_weights(target, coordinates, kspace):
-    """Evaluate the target's Fourier transform along an excitation trajectory."""
+    """Evaluate the target's Fourier transform along an excitation trajectory.
+
+    A sample played at ``k`` leaves ``exp(-2 pi i x . k)`` at ``x``, ``kspace``
+    being minus the moment still to come, so the weight that builds the target
+    is its projection on that response: the exponent here is positive.
+    """
     weights = np.empty(len(kspace), dtype=np.complex128)
     # Bound the temporary to about 64 MiB however long the trajectory runs.
     chunk = max(1, int(4_000_000 / max(1, len(coordinates))))
     for start in range(0, len(kspace), chunk):
         stop = min(start + chunk, len(kspace))
         phase = coordinates @ kspace[start:stop].T
-        weights[start:stop] = target @ np.exp(-2j * np.pi * phase) / target.size
+        weights[start:stop] = target @ np.exp(2j * np.pi * phase) / target.size
     if np.allclose(weights, 0.0):
         raise ValueError("the requested target has no response on this trajectory")
     return weights
