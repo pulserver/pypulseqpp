@@ -629,11 +629,8 @@ def epi2d(
     diffusion_b0 : int, default=1
         Count of b = 0 volumes played before the directions.
     diffusion_reverse_b0 : bool, default=False
-        Append one matched reverse-phase-encode b = 0 volume to each diffusion
-        frame, with the same TE, TR, readout and excitation history. Its
-        repetition index is recorded in ``ReverseB0Repetitions`` and its data use
-        the reversed ``SET``. Use reversed FLEET for its parallel imaging;
-        this does not disable a separately requested field pair.
+        Append a matched reversed b=0 volume to each diffusion frame.
+        Uses reversed SET and records ``ReverseB0Repetitions``.
     field_pair : bool, default=True
         Play forward and reversed phase-encode volumes for the field map, as
         ``SET`` 2 and 3.
@@ -650,9 +647,8 @@ def epi2d(
         ``SET = 4``.
 
     ti : float or None, default=None
-        Slice-selective inversion time (s), from the inversion RF centre to
-        the excitation RF centre, for single-band, single-shot gradient echo.
-        Inversions of later slices are interleaved with earlier shots.
+        Interleaved RF-centre inversion time (s), for single-band,
+        single-shot gradient echo; ``None`` omits inversion.
     inversion_slab : float, default=2.0
         Inverted slab thickness, in units of the excited slice thickness.
     fleet_reversed : bool, default=False
@@ -662,10 +658,8 @@ def epi2d(
     fleet_flip_angle_deg : float, default=10.0
         FLEET excitation flip angle, in degrees.
     external_phase_reference : bool, default=False
-        Label the echo positions for odd/even phase correction using a
-        separately acquired matched reference; do not acquire a local
-        phase-reference train. The reconstruction must supply that reference.
-        Sets the ``ExternalPhaseReference`` sequence definition.
+        Label echoes for a separate phase reference, without a local train.
+        Reconstruction must provide the matched reference.
 
     Returns
     -------
