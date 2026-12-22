@@ -102,15 +102,11 @@ class _FseReadout(SequenceModule):
     wave_cycles : int, default=8
         Wave periods across the sampling window.
     wave_amplitude : float, default=0.008
-        Upper bound of the wave gradient amplitude (T/m, not Hz/m); the slew
-        rate may lower it. The module's ``wave_amplitude`` attribute is the
-        amplitude built.
+        Wave gradient amplitude limit (T/m); slew may lower it.
+        The ``wave_amplitude`` attribute is the achieved amplitude.
     packed : bool, default=None
-        Play the end of each echo's read and phase-encode rewinders in the
-        dead time of the next refocusing pulse, under its crushers, which
-        shortens the echo spacing by twice that dead time. A packed 3D train
-        takes a slab excitation (``is_slab=True``) that carries its own
-        rephaser. ``None`` packs a 3D train only.
+        Overlap rewinders with the next refocusing pulse's dead time.
+        ``None`` packs 3D only; packed 3D needs a self-rephased slab excitation.
 
 
     Attributes
@@ -153,9 +149,8 @@ class _FseReadout(SequenceModule):
     esp : float
         Echo spacing (s).
     esp_first : float
-        Initial echo interval (s): ``esp`` in an unpacked train, and in a
-        packed one wherever the excitation and the read prephaser fit in half
-        an echo spacing.
+        Initial echo interval (s); may exceed ``esp`` in packed trains
+        if the excitation and read prephaser do not fit in half an interval.
     layout : RfOverlapLayout
         The packed train's events, each echo's played through
         ``excitation``, ``refocusing``, ``encoding`` and ``rewinding``.
