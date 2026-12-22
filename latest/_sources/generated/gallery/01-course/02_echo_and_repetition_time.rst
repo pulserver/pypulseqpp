@@ -547,7 +547,7 @@ for fractions 1, 0.875 and 0.75; compare with LineReadout2D.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.164 seconds)
+   **Total running time of the script:** (0 minutes 0.184 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_02_echo_and_repetition_time.py:

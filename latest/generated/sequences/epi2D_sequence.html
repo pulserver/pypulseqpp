@@ -638,6 +638,8 @@ excitation is then 90 degrees, whatever <code class="docutils literal notranslat
 weighting. It needs <code class="docutils literal notranslate"><span class="pre">spin_echo</span></code>.</p></li>
 <li><p><strong>b_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1000000000.0</em>) – b-value (s/m^2) of each diffusion-encoding direction.</p></li>
 <li><p><strong>diffusion_b0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Count of b = 0 volumes played before the directions.</p></li>
+<li><p><strong>diffusion_reverse_b0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Append a matched reversed b=0 volume to each diffusion frame.
+Uses reversed SET and records <code class="docutils literal notranslate"><span class="pre">ReverseB0Repetitions</span></code>.</p></li>
 <li><p><strong>field_pair</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Play forward and reversed phase-encode volumes for the field map, as
 <code class="docutils literal notranslate"><span class="pre">SET</span></code> 2 and 3.</p></li>
 <li><p><strong>field_pair_tr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Repetition time (s) of the field pair; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays it at its shortest.</p></li>
@@ -649,6 +651,14 @@ size nearest a <code class="docutils literal notranslate"><span class="pre">FIEL
 as <code class="docutils literal notranslate"><span class="pre">FieldPairSpinEcho</span></code>.</p></li>
 <li><p><strong>sbref</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Under <code class="docutils literal notranslate"><span class="pre">multiband</span></code>, play a single-band reference volume for coil maps, as
 <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">=</span> <span class="pre">4</span></code>.</p></li>
+<li><p><strong>ti</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Interleaved RF-centre inversion time (s), for single-band,
+single-shot gradient echo; <code class="docutils literal notranslate"><span class="pre">None</span></code> omits inversion.</p></li>
+<li><p><strong>inversion_slab</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – Inverted slab thickness, in units of the excited slice thickness.</p></li>
+<li><p><strong>fleet_reversed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Acquire an additional, separate FLEET calibration with reversed phase encoding.</p></li>
+<li><p><strong>fleet_dummy_shots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Unacquired shots before each slice’s FLEET calibration.</p></li>
+<li><p><strong>fleet_flip_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=10.0</em>) – FLEET excitation flip angle, in degrees.</p></li>
+<li><p><strong>external_phase_reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Label echoes for a separate phase reference, without a local train.
+Reconstruction must provide the matched reference.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

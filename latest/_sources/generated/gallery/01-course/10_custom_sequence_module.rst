@@ -574,7 +574,7 @@ this module and the shipped T2Preparation over B1 0.6-1.4 and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.987 seconds)
+   **Total running time of the script:** (0 minutes 1.155 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_10_custom_sequence_module.py:

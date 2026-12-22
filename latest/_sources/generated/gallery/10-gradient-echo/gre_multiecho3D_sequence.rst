@@ -202,7 +202,7 @@ views without changing the echo count per repetition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 46.653 seconds)
+   **Total running time of the script:** (1 minutes 55.769 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_multiecho3D_sequence.py:

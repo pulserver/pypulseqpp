@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:00.762** total execution time for 2 files **from generated/gallery/13-fast-spin-echo**:
+**00:00.848** total execution time for 2 files **from generated/gallery/13-fast-spin-echo**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_13-fast-spin-echo_fse3D_sequence.py` (``fse3D_sequence.py``)
-     - 00:00.423
+     - 00:00.467
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_13-fast-spin-echo_ssfse2D_sequence.py` (``ssfse2D_sequence.py``)
-     - 00:00.339
+     - 00:00.381
      - 0.0

@@ -784,8 +784,11 @@
         <span class="p">)</span>
         <span class="n">ramp_span</span> <span class="o">=</span> <span class="n">_slew_span</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">amplitude</span><span class="p">)</span>
 
+        <span class="c1"># The ADC also has trailing dead time. It can overlap the turn, but</span>
+        <span class="c1"># must not extend a block beyond the end of a nonzero gradient.</span>
         <span class="n">tr_min</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">ceil_to_raster</span><span class="p">(</span>
-            <span class="n">hold_span</span> <span class="o">+</span> <span class="n">read_span</span> <span class="o">+</span> <span class="n">widest_turn</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">block_duration_raster</span>
+            <span class="n">hold_span</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">read_span</span> <span class="o">+</span> <span class="n">widest_turn</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">calc_duration</span><span class="p">(</span><span class="n">adc</span><span class="p">)),</span>
+            <span class="n">system</span><span class="o">.</span><span class="n">block_duration_raster</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">view_span</span> <span class="o">=</span> <span class="n">tr_min</span> <span class="o">+</span> <span class="n">solve_delay</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="n">tr_min</span><span class="p">,</span> <span class="s2">"TR"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
         <span class="c1"># Whatever the repetition leaves over is spent turning more slowly, not</span>
