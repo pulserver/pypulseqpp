@@ -1,19 +1,19 @@
 [
   {
-    "name": "v0.0.110 (stable)",
-    "version": "v0.0.110",
+    "name": "v0.0.111 (stable)",
+    "version": "v0.0.111",
     "url": "https://pulserver.github.io/pypulseqpp/stable/",
     "preferred": true
+  },
+  {
+    "name": "v0.0.110",
+    "version": "v0.0.110",
+    "url": "https://pulserver.github.io/pypulseqpp/v0.0.110/"
   },
   {
     "name": "v0.0.109",
     "version": "v0.0.109",
     "url": "https://pulserver.github.io/pypulseqpp/v0.0.109/"
-  },
-  {
-    "name": "v0.0.108",
-    "version": "v0.0.108",
-    "url": "https://pulserver.github.io/pypulseqpp/v0.0.108/"
   },
   {
     "name": "latest",

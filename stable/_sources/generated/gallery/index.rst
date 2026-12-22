@@ -773,6 +773,23 @@ Fast spin echo
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="One excitation and one CPMG train read a whole slice: every phase-encode line is one echo of the same train. Partial Fourier along the phase encode and parallel imaging shorten the train, reducing the extent of T2 modulation along the phase encode. Linear phase encoding of the partial-Fourier region shortens the echo time at the centre of k-space. Refocusing angles below 180 degrees lower the RF power of the long train; a target-signal train controls the amplitude modulation across the echoes. With an inversion time, a slice-selective adiabatic inversion precedes every excitation and the train becomes a single-shot FLAIR. Single-shot FSE is used for T2-weighted and FLAIR imaging with a short temporal footprint per slice.">
+
+.. only:: html
+
+  .. image:: /generated/gallery/13-fast-spin-echo/images/thumb/sphx_glr_ssfse2D_sequence_thumb.png
+    :alt:
+
+  :doc:`/generated/gallery/13-fast-spin-echo/ssfse2D_sequence`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2D single-shot fast spin echo</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html

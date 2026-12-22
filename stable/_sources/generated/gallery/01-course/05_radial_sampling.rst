@@ -525,7 +525,7 @@ Compare with RadialReadout2D and gre_radial2D_sequence.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.044 seconds)
+   **Total running time of the script:** (0 minutes 0.590 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_05_radial_sampling.py:

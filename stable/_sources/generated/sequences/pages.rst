@@ -22,6 +22,7 @@ in the :doc:`catalogue </sequences>`.
    /generated/sequences/se_radial2D_sequence
    /generated/sequences/se_spiral2D_sequence
    /generated/sequences/fse3D_sequence
+   /generated/sequences/ssfse2D_sequence
    /generated/sequences/mprage3D_sequence
    /generated/sequences/mprage_stack_of_stars3D_sequence
    /generated/sequences/mprage_stack_of_spirals3D_sequence
