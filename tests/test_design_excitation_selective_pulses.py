@@ -50,7 +50,7 @@ def excited_profile(module, extent=0.08, n=161):
     axis = np.linspace(-extent, extent, n)
     grid = np.stack([m.ravel() for m in np.meshgrid(axis, axis, indexing="ij")], axis=1)
     profile = np.abs(
-        np.exp(2j * np.pi * (grid @ kspace.T)) @ np.asarray(module.rf.signal)
+        np.exp(-2j * np.pi * (grid @ kspace.T)) @ np.asarray(module.rf.signal)
     )
     return axis, profile.reshape(n, n) / profile.max()
 
@@ -391,6 +391,81 @@ def test_the_excited_disc_is_centred(system):
     weight = profile.sum()
     assert (profile.sum(axis=1) @ axis) / weight == pytest.approx(0.0, abs=1e-3)
     assert (profile.sum(axis=0) @ axis) / weight == pytest.approx(0.0, abs=1e-3)
+
+
+def off_centre_target(flip, max_grad, max_slew, b1_maps=None):
+    """An off-centre L and the transverse magnetisation its pulse leaves.
+
+    No reflection or exchange of axes maps the L onto itself, and it is zero at
+    isocentre. Played through the Bloch simulation, where a positive gradient at
+    a positive position raises the frequency, as a slice's frequency offset
+    assumes.
+    """
+    system = pp.Opts(
+        max_grad=max_grad, grad_unit="mT/m", max_slew=max_slew, slew_unit="T/m/s"
+    )
+    fov, matrix = 0.24, 24
+    axis = (np.arange(matrix) - (matrix - 1) / 2) * (fov / matrix)
+    x, y = np.meshgrid(axis, axis, indexing="ij")
+    target = np.zeros((matrix, matrix))
+    target[15:18, 11:19] = 1.0
+    target[18:21, 11:14] = 1.0
+    rf, gradients, _ = pp.make_2d_selective_pulse(
+        flip,
+        fov=fov,
+        matrix=matrix,
+        target=target,
+        b1_maps=b1_maps,
+        system=system,
+    )
+    waveform = {g.channel: np.asarray(g.waveform) for g in gradients}
+    field = np.outer(x, waveform["x"]) + np.outer(y, waveform["y"])
+    signal = np.asarray(rf.signal)
+    m = pp.sim_bloch(signal, field, float(rf.t[1] - rf.t[0]))
+    return target, np.hypot(m[:, 0], m[:, 1]).reshape(matrix, matrix)
+
+
+def overlap(pattern, profile):
+    return np.vdot(pattern, profile) / (
+        np.linalg.norm(pattern) * np.linalg.norm(profile)
+    )
+
+
+one_channel_and_ptx = pytest.mark.parametrize("b1_maps", [None, np.ones((1, 24, 24))])
+
+
+@one_channel_and_ptx
+def test_an_asymmetric_target_is_excited_where_it_was_asked_for(b1_maps):
+    target, profile = off_centre_target(np.deg2rad(10), 10, 50, b1_maps)
+    others = [target[::-1, ::-1], target[::-1], target[:, ::-1], target.T]
+    assert overlap(target, profile) > 0.85
+    assert max(overlap(other, profile) for other in others) < 0.5
+
+
+@one_channel_and_ptx
+def test_an_off_centre_target_reaches_the_flip_asked_for(b1_maps):
+    flip = np.deg2rad(10)
+    _, profile = off_centre_target(flip, 10, 50, b1_maps)
+    midline = np.r_[profile[16, 12:18], profile[17:20, 12]]
+    assert midline.mean() == pytest.approx(np.sin(flip), rel=0.1)
+
+
+@pytest.mark.parametrize("diameter", [0.03, 0.08])
+def test_a_centred_disc_has_its_nominal_flip_at_its_centre(system, diameter):
+    flip = np.deg2rad(5)
+    rf, _, _ = pp.make_2d_selective_pulse(
+        flip, fov=0.256, matrix=32, selective_size=diameter, system=system
+    )
+    # At isocentre the gradients play no part.
+    m = pp.sim_bloch(np.asarray(rf.signal), np.zeros((1, 1)), float(rf.t[1] - rf.t[0]))
+    assert np.hypot(m[0, 0], m[0, 1]) == pytest.approx(np.sin(flip), rel=1e-3)
+
+
+@one_channel_and_ptx
+def test_an_off_centre_target_holds_under_a_fast_gradient(b1_maps):
+    """K-space moves far within one sample, so where in it the pulse acts matters."""
+    target, profile = off_centre_target(np.deg2rad(10), 40, 180, b1_maps)
+    assert overlap(target, profile) > 0.8
 
 
 def test_fewer_arms_is_a_proportionally_shorter_pulse(system):

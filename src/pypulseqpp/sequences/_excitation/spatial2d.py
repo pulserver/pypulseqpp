@@ -24,7 +24,9 @@ class SpatialSelective2DExcitation(RfModule):
     system : pypulseqpp.Opts
         System limits.
     flip_angle_deg : float
-        Flip angle (degrees) at the centre of the disc.
+        Nominal small-tip flip angle (degrees). For an explicit target,
+        normalization uses the mean real response-to-target ratio at the grid
+        points farthest from its half-maximum contour.
     fov : float
         Square excitation field of view (m); the distance to the first
         repeated disc.
@@ -35,6 +37,7 @@ class SpatialSelective2DExcitation(RfModule):
         Diameter of the excited disc (m). ``None`` is half the field of view.
     target : numpy.ndarray, default=None
         Complex profile on the ``(matrix, matrix)`` grid, instead of a disc.
+        Array axes correspond to ``axes`` in order, with increasing coordinates.
     n_interleaves : int, default=None
         Spiral arms played.
     axes : sequence of str, default=('x', 'y')

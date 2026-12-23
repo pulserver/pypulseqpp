@@ -490,13 +490,31 @@ def _leja(roots: np.ndarray) -> np.ndarray:
     return a[n, :]
 
 
-def _flipped_pulse(roots, flips, target: float, n: int) -> np.ndarray:
-    """Return the pulse whose beta has ``roots``, ``flips`` reflected, spectral peak ``target``."""
+#: Peak ``|beta|`` ceiling for centre normalization; ``1 - |beta|**2``
+#: must remain positive for the alpha-polynomial calculation.
+BETA_CEILING = 0.999
+
+
+def _flipped_pulse(
+    roots, flips, target: float, n: int, centre: float | None = None
+) -> np.ndarray:
+    """Construct the RF waveform from the beta polynomial with selected roots reflected.
+
+    Normalize ``|beta|`` at the band centre when ``centre`` is specified and
+    the resulting peak does not exceed ``max(target, BETA_CEILING)``;
+    otherwise normalize its peak to ``target``.
+    """
     roots = np.where(flips, 1.0 / np.conj(roots), roots)
     beta = np.zeros(n, dtype=np.complex128)
     beta[n - roots.size - 1 :] = np.poly(roots)
     padded = 1 << int(np.ceil(np.log2(16 * n)))
-    beta *= target / np.abs(np.fft.fft(beta, padded)).max()
+    spectrum = np.abs(np.fft.fft(beta, padded))
+    scale = target / spectrum.max()
+    if centre is not None:
+        raised = centre / spectrum[0]
+        if raised * spectrum.max() <= max(target, BETA_CEILING):
+            scale = raised
+    beta *= scale
     return _beta_to_rf(beta, False)
 
 
@@ -528,7 +546,10 @@ def _root_flip(
     from ._ext import slr
 
     flips, _ = slr.root_flip_search(roots, candidates, target, n)
-    return _flipped_pulse(roots, flips, target, n)
+    # Normalize at the slice centre when the peak beta constraint permits.
+    # For 180 degree designs, passband ripple may require peak normalization.
+    centre = float(np.sin(NOMINAL_FLIP[pulse_type] / 2.0))
+    return _flipped_pulse(roots, flips, target, n, centre)
 
 
 def _resampled(rf: np.ndarray, n: int) -> np.ndarray:

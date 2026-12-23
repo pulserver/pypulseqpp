@@ -640,7 +640,9 @@ def make_2d_selective_pulse(
     Parameters
     ----------
     flip_angle : float
-        Nominal flip angle (rad), reached at the centre of the excited region.
+        Nominal small-tip flip angle (rad). Without ``b1_maps``, normalization
+        uses the response at the disc centre or the mean real response-to-target
+        ratio at the grid points farthest from the target's half-maximum contour.
     fov : float
         Excitation field of view (m), square; the profile repeats with period
         ``fov``.
@@ -651,7 +653,8 @@ def make_2d_selective_pulse(
         field of view by default.
     target : numpy.ndarray, default=None
         Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
-        disc.
+        disc. Array axes correspond to ``axes`` in order, with increasing
+        coordinate along each gradient channel axis.
     n_interleaves : int, default=None
         Number of interleaves; the default provides Nyquist excitation k-space coverage.
     axes : sequence of str, default=('x', 'y')
@@ -777,17 +780,22 @@ def make_2d_selective_pulse(
             raise ValueError("selective_size must be a scalar or two values")
 
     dwell = system.grad_raster_time
-    # Excitation k-space at a sample is the gradient moment still to come,
-    # which is what puts the final phase in the right place.
-    kspace = -np.cumsum((gradient * system.gamma)[::-1], axis=0)[::-1] * dwell
+    # Excitation k-space is the negative gradient moment from each sample
+    # midpoint to the end of the pulse.
+    step = gradient * system.gamma * dwell
+    kspace = 0.5 * step - np.cumsum(step[::-1], axis=0)[::-1]
     desired, coordinates = _selective_target(shape, extent, selective_size, target)
     if b1_maps is None:
         weights = _small_tip_weights(desired, coordinates, kspace)
-        weights *= np.r_[np.linalg.norm(np.diff(kspace, axis=0), axis=1), 0.0]
+        weights *= np.linalg.norm(step, axis=1)
         weights[~np.concatenate(active)] = 0.0
+        weights *= flip_angle * _response_scale(
+            weights, *_flip_reference(desired, coordinates, target), kspace, dwell
+        )
         rf = _events.make_arbitrary_rf(
             signal=weights,
             flip_angle=flip_angle,
+            no_signal_scaling=True,
             dwell=dwell,
             freq_offset=freq_offset,
             phase_offset=phase_offset,
@@ -871,17 +879,64 @@ def _selective_target(matrix, fov, selective_size, target):
 
 
 def _small_tip_weights(target, coordinates, kspace):
-    """Evaluate the target's Fourier transform along an excitation trajectory."""
+    """Evaluate the target's Fourier transform along an excitation trajectory.
+
+    The small-tip forward kernel is ``exp(-2 pi i x . k)`` for excitation
+    k-space defined by the negative remaining gradient moment. The projection
+    uses its complex conjugate.
+    """
     weights = np.empty(len(kspace), dtype=np.complex128)
     # Bound the temporary to about 64 MiB however long the trajectory runs.
     chunk = max(1, int(4_000_000 / max(1, len(coordinates))))
     for start in range(0, len(kspace), chunk):
         stop = min(start + chunk, len(kspace))
         phase = coordinates @ kspace[start:stop].T
-        weights[start:stop] = target @ np.exp(-2j * np.pi * phase) / target.size
+        weights[start:stop] = target @ np.exp(2j * np.pi * phase) / target.size
     if np.allclose(weights, 0.0):
         raise ValueError("the requested target has no response on this trajectory")
     return weights
+
+
+def _flip_reference(desired, coordinates, target):
+    """Return target values and coordinates for flip-angle normalization.
+
+    For an explicit target, use all grid points at the maximum Euclidean
+    distance from the half-maximum boundary, rather than its centroid.
+    """
+    if target is None:
+        return np.ones(1, dtype=np.complex128), np.zeros((1, 2))
+    from scipy.ndimage import distance_transform_edt
+
+    magnitude = np.abs(np.asarray(target))
+    # Treat the grid boundary as part of the target boundary.
+    inside = np.pad(magnitude >= 0.5 * magnitude.max(), 1)
+    depth = distance_transform_edt(inside)[1:-1, 1:-1].ravel()
+    deepest = depth >= depth.max() - 1e-9
+    return desired[deepest], coordinates[deepest]
+
+
+def _response_scale(weights, values, positions, kspace, dwell):
+    """Return the reciprocal mean real response-to-target ratio at the reference positions.
+
+    RF area measures the on-resonance response at isocentre, not at an
+    off-centre target.
+    """
+    from ._ext import ptx
+
+    response = 1j * ptx.forward(
+        weights[None],
+        np.ones((1, len(positions)), dtype=np.complex128),
+        np.ascontiguousarray(positions),
+        np.ascontiguousarray(kspace),
+        np.zeros(len(weights)),
+        0.0,
+        2.0 * np.pi * dwell,
+        np.zeros(0),
+    )
+    reached = np.mean((response / values).real)
+    if not reached > 0.0:
+        raise ValueError("the requested target has no response on this trajectory")
+    return 1.0 / reached
 
 
 def make_half_passages(
