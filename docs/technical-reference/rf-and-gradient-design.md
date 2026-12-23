@@ -55,6 +55,12 @@ Lustig and Grissom, 2016); the resulting profile has nonlinear phase.
 
 - Root flipping requires a `pulse_type` with a nominal flip angle, excluding small-tip pulses.
 - Root flipping cannot be combined with `cancel_alpha_phase`.
+- An `ex` or `sat` pulse is scaled to a 90° flip at the centre of the slice.
+  The profile of an `se` or `inv` pulse peaks beside its centre at the largest
+  $|\beta|$ the transform allows, so its centre stays below 180° by the ripple.
+- Another `flip_angle` scales the waveform's amplitude. The phase of a
+  root-flipped pulse varies through it, so the flip at the centre is then
+  approximate.
 - The search evaluates all $2^n$ subsets of the candidate passband roots
   and rejects designs with more than 30 candidates.
 - The compiled and exhaustive NumPy searches select the same pattern,
