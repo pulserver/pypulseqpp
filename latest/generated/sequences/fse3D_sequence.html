@@ -599,8 +599,8 @@ before the echo.</p></li>
 acquired ahead of the rest when undersampled.</p></li>
 <li><p><strong>n_acs_z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=16</em>) – Extent of the fully sampled calibration region along the partition
 encode, acquired ahead of the rest when undersampled.</p></li>
-<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Make the calibration region the ellipse inscribed in the
-<code class="docutils literal notranslate"><span class="pre">n_acs_y</span> <span class="pre">x</span> <span class="pre">n_acs_z</span></code> rectangle rather than the rectangle.</p></li>
+<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Fully sample the ellipse inscribed in the <code class="docutils literal notranslate"><span class="pre">n_acs_y</span> <span class="pre">x</span> <span class="pre">n_acs_z</span></code>
+calibration rectangle instead of the full rectangle.</p></li>
 <li><p><strong>ordering</strong> (<em>{'radial'</em><em>, </em><em>'busse_radial'}</em><em>, </em><em>default='radial'</em>) – View order: PCLO radial, or Busse radius-then-angle.</p></li>
 <li><p><strong>flip_modulation</strong> (<em>{'constant'</em><em>, </em><em>'busse'}</em><em>, </em><em>default='constant'</em>) – Constant refocusing angles, or the prescribed-PSS Busse train.</p></li>
 <li><p><strong>busse_minimum_angle_deg</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=25.0</em>) – Minimum actual refocusing angle (degrees), under <code class="docutils literal notranslate"><span class="pre">busse</span></code>.</p></li>

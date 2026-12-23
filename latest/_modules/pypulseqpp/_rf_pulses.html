@@ -1098,8 +1098,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    flip_angle : float</span>
-<span class="sd">        Nominal flip angle (rad), reached at the centre of the excited region.</span>
-<span class="sd">        For a ``target``, that is the points deepest inside it, where it is 1.</span>
+<span class="sd">        Nominal small-tip flip angle (rad); see the normalization convention</span>
+<span class="sd">        in Notes.</span>
 <span class="sd">    fov : float</span>
 <span class="sd">        Excitation field of view (m), square; the profile repeats with period</span>
 <span class="sd">        ``fov``.</span>
@@ -1109,8 +1109,8 @@
 <span class="sd">        Diameter (m) of the excited disc, one value or one per axis. Half the</span>
 <span class="sd">        field of view by default.</span>
 <span class="sd">    target : numpy.ndarray, default=None</span>
-<span class="sd">        Complex desired profile on the ``(matrix, matrix)`` grid, instead of a</span>
-<span class="sd">        disc. Its indices follow ``axes`` in order and increase with position.</span>
+<span class="sd">        Complex target profile on a ``(matrix, matrix)`` grid instead of a disc.</span>
+<span class="sd">        Array axes follow ``axes`` in order; indices increase with position.</span>
 <span class="sd">    n_interleaves : int, default=None</span>
 <span class="sd">        Number of interleaves; the default provides Nyquist excitation k-space coverage.</span>
 <span class="sd">    axes : sequence of str, default=('x', 'y')</span>
@@ -1153,6 +1153,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
+<span class="sd">    Without ``b1_maps``, normalization uses the response at the disc centre</span>
+<span class="sd">    or the mean real response-to-target ratio at the grid points farthest</span>
+<span class="sd">    from the target's half-maximum contour.</span>
+
 <span class="sd">    Reducing ``n_interleaves`` shortens the pulse and reduces the alias-free</span>
 <span class="sd">    excitation field of view.</span>
 
@@ -1236,9 +1240,8 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"selective_size must be a scalar or two values"</span><span class="p">)</span>
 
     <span class="n">dwell</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">grad_raster_time</span>
-    <span class="c1"># Excitation k-space at a sample is the gradient moment still to come,</span>
-    <span class="c1"># which is what puts the final phase in the right place. RF and gradient</span>
-    <span class="c1"># play through the sample together, so it is counted from the middle.</span>
+    <span class="c1"># Excitation k-space is the negative gradient moment from each sample</span>
+    <span class="c1"># midpoint to the end of the pulse.</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">gradient</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">dwell</span>
     <span class="n">kspace</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">step</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">step</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">desired</span><span class="p">,</span> <span class="n">coordinates</span> <span class="o">=</span> <span class="n">_selective_target</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">extent</span><span class="p">,</span> <span class="n">selective_size</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
@@ -1339,9 +1342,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_small_tip_weights</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">kspace</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Evaluate the target's Fourier transform along an excitation trajectory.</span>
 
-<span class="sd">    A sample played at ``k`` leaves ``exp(-2 pi i x . k)`` at ``x``, ``kspace``</span>
-<span class="sd">    being minus the moment still to come, so the weight that builds the target</span>
-<span class="sd">    is its projection on that response: the exponent here is positive.</span>
+<span class="sd">    The small-tip forward kernel is ``exp(-2 pi i x . k)`` for excitation</span>
+<span class="sd">    k-space defined by the negative remaining gradient moment. The projection</span>
+<span class="sd">    uses its complex conjugate.</span>
 <span class="sd">    """</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">kspace</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
     <span class="c1"># Bound the temporary to about 64 MiB however long the trajectory runs.</span>
@@ -1356,18 +1359,17 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_flip_reference</span><span class="p">(</span><span class="n">desired</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return the target's values and the positions at which its flip is nominal.</span>
+<span class="w">    </span><span class="sd">"""Return target values and coordinates for flip-angle normalization.</span>
 
-<span class="sd">    A disc has its centre. A ``target`` has the points farthest from its edge,</span>
-<span class="sd">    its half-maximum contour: the centre of a disc or a rectangle, and inside</span>
-<span class="sd">    an L or a ring, whose centroids need not be.</span>
+<span class="sd">    For an explicit target, use all grid points at the maximum Euclidean</span>
+<span class="sd">    distance from the half-maximum boundary, rather than its centroid.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">complex128</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">distance_transform_edt</span>
 
     <span class="n">magnitude</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
-    <span class="c1"># The border counts as an edge, for a target that reaches it.</span>
+    <span class="c1"># Treat the grid boundary as part of the target boundary.</span>
     <span class="n">inside</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">magnitude</span> <span class="o">&gt;=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">magnitude</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">depth</span> <span class="o">=</span> <span class="n">distance_transform_edt</span><span class="p">(</span><span class="n">inside</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
     <span class="n">deepest</span> <span class="o">=</span> <span class="n">depth</span> <span class="o">&gt;=</span> <span class="n">depth</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1e-9</span>
@@ -1375,10 +1377,10 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_response_scale</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">kspace</span><span class="p">,</span> <span class="n">dwell</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return the factor that takes the small-tip response at ``positions`` to ``values``.</span>
+<span class="w">    </span><span class="sd">"""Return the reciprocal mean real response-to-target ratio at the reference positions.</span>
 
-<span class="sd">    The response is in rad, and several positions are averaged. The event's</span>
-<span class="sd">    area would give the flip at isocentre alone, which a target need not cover.</span>
+<span class="sd">    RF area measures the on-resonance response at isocentre, not at an</span>
+<span class="sd">    off-centre target.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">._ext</span><span class="w"> </span><span class="kn">import</span> <span class="n">ptx</span>
 

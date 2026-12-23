@@ -594,21 +594,20 @@ Lustig and Grissom, 2016); the resulting profile has nonlinear phase.</p>
 <ul class="simple">
 <li><p>Root flipping requires a <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> with a nominal flip angle, excluding small-tip pulses.</p></li>
 <li><p>Root flipping cannot be combined with <code class="docutils literal notranslate"><span class="pre">cancel_alpha_phase</span></code>.</p></li>
-<li><p>An <code class="docutils literal notranslate"><span class="pre">ex</span></code> or <code class="docutils literal notranslate"><span class="pre">sat</span></code> pulse is scaled to a 90° flip at the centre of the slice.
-The profile of an <code class="docutils literal notranslate"><span class="pre">se</span></code> or <code class="docutils literal notranslate"><span class="pre">inv</span></code> pulse peaks beside its centre at the largest
-<span class="math notranslate nohighlight">\(|\beta|\)</span> the transform allows, so its centre stays below 180° by the ripple.</p></li>
-<li><p>Another <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> scales the waveform’s amplitude. The phase of a
-root-flipped pulse varies through it, so the flip at the centre is then
-approximate.</p></li>
+<li><p>For nominal 90° excitation (<code class="docutils literal notranslate"><span class="pre">ex</span></code>) and saturation (<code class="docutils literal notranslate"><span class="pre">sat</span></code>) pulses, the
+normalization targets a 90° flip at the slice centre. For nominal 180°
+refocusing (<code class="docutils literal notranslate"><span class="pre">se</span></code>) and inversion (<code class="docutils literal notranslate"><span class="pre">inv</span></code>) pulses, passband ripple and the
+bound <span class="math notranslate nohighlight">\(|\beta| \leq 1\)</span> can prevent a 180° flip at the centre.</p></li>
 <li><p>The search evaluates all <span class="math notranslate nohighlight">\(2^n\)</span> subsets of the candidate passband roots
 and rejects designs with more than 30 candidates.</p></li>
 <li><p>The compiled and exhaustive NumPy searches select the same pattern,
 independently of the number of threads.</p></li>
 <li><p>The roots are Leja-ordered, a permutation that starts from the largest.</p></li>
-<li><p>RF amplitude is scaled from the designed amplitude by the ratio of
-<code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> to the nominal flip angle, without area normalisation. For
-designs longer than 256 samples, the search uses 256 samples and resamples
-the result, preserving the profile of the coarser design.</p></li>
+<li><p>RF amplitude is scaled by the ratio of <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> to the nominal design
+angle, without area normalisation. With the varying RF phase of a root-flipped
+waveform, amplitude scaling approximates other flip angles. For designs longer
+than 256 samples, the search uses 256 samples and resamples the result,
+preserving the profile of the coarser design.</p></li>
 </ul>
 <p><strong>Related designs.</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -628,7 +627,7 @@ the result, preserving the profile of the coarser design.</p></li>
 <td><p>An SLR envelope on an alternating gradient with zero net area. For thin slabs, the gradient ramps are lengthened as necessary to meet the slew-rate limit. The design raises an error if the requested slab cannot be achieved under the system limits.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_2d_selective_pulse.html#pypulseqpp.make_2d_selective_pulse" title="pypulseqpp.make_2d_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_2d_selective_pulse()</span></code></a></p></td>
-<td><p>Small-tip design on a centre-out spiral, each interleaf followed by an RF-off retrace to the origin, arc-length weighting without a radial density factor, so no rephaser is needed. Excitation k-space is counted from the middle of each sample. Without <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code>, the envelope is scaled so that its small-tip response is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> at the centre of the disc, or at the points of <code class="docutils literal notranslate"><span class="pre">target</span></code> farthest from its half-maximum contour (their average, if several). <code class="docutils literal notranslate"><span class="pre">fov</span></code> is square and the profile repeats with period <code class="docutils literal notranslate"><span class="pre">fov</span></code>.</p></td>
+<td><p>Small-tip design on a centre-out spiral with arc-length weighting and no additional radial density factor. Each interleaf includes an RF-off retrace to the origin; no separate rephaser is required. Excitation k-space is the negative gradient moment from each sample midpoint to the end of the pulse. Without <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code>, the small-tip response is scaled to <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> at the disc centre. For an explicit target, the mean real response-to-target ratio at the points farthest from the half-maximum contour is set to <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code>. The profile repeats with period <code class="docutils literal notranslate"><span class="pre">fov</span></code> along each axis.</p></td>
 </tr>
 </tbody>
 </table>

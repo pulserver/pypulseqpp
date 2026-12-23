@@ -780,7 +780,7 @@ every spoke sampled (sampled="all", reference=0).
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.684 seconds)
+   **Total running time of the script:** (0 minutes 5.413 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_01-course_06_radial_mprage.py:

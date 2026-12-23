@@ -592,8 +592,8 @@ acquired ahead of the rest when undersampled.</p></li>
 encode, acquired ahead of the rest when undersampled.</p></li>
 <li><p><strong>elliptical_sampling</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Acquire only the views inside the ellipse inscribed in the <code class="docutils literal notranslate"><span class="pre">n_y</span> <span class="pre">x</span> <span class="pre">n_z</span></code> grid;
 off, the whole grid.</p></li>
-<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Make the calibration region the ellipse inscribed in the
-<code class="docutils literal notranslate"><span class="pre">n_acs_y</span> <span class="pre">x</span> <span class="pre">n_acs_z</span></code> rectangle rather than the rectangle.</p></li>
+<li><p><strong>elliptical_acs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Fully sample the ellipse inscribed in the <code class="docutils literal notranslate"><span class="pre">n_acs_y</span> <span class="pre">x</span> <span class="pre">n_acs_z</span></code>
+calibration rectangle instead of the full rectangle.</p></li>
 <li><p><strong>sampling</strong> (<em>{'lattice'</em><em>, </em><em>'poisson'}</em><em>, </em><em>default='lattice'</em>) – Views outside the calibration region: CAIPIRINHA lattice or Poisson disc at <code class="docutils literal notranslate"><span class="pre">ry</span>
 <span class="pre">*</span> <span class="pre">rz</span></code>.</p></li>
 <li><p><strong>wave</strong> (<em>{'phase'</em><em>, </em><em>'partition'</em><em>, </em><em>'both'}</em><em>, </em><em>default='both'</em>) – Wave-CAIPI channels: a sine on y, a cosine on z, or both.</p></li>
