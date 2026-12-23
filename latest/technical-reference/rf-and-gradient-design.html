@@ -594,6 +594,12 @@ Lustig and Grissom, 2016); the resulting profile has nonlinear phase.</p>
 <ul class="simple">
 <li><p>Root flipping requires a <code class="docutils literal notranslate"><span class="pre">pulse_type</span></code> with a nominal flip angle, excluding small-tip pulses.</p></li>
 <li><p>Root flipping cannot be combined with <code class="docutils literal notranslate"><span class="pre">cancel_alpha_phase</span></code>.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">ex</span></code> or <code class="docutils literal notranslate"><span class="pre">sat</span></code> pulse is scaled to a 90° flip at the centre of the slice.
+The profile of an <code class="docutils literal notranslate"><span class="pre">se</span></code> or <code class="docutils literal notranslate"><span class="pre">inv</span></code> pulse peaks beside its centre at the largest
+<span class="math notranslate nohighlight">\(|\beta|\)</span> the transform allows, so its centre stays below 180° by the ripple.</p></li>
+<li><p>Another <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> scales the waveform’s amplitude. The phase of a
+root-flipped pulse varies through it, so the flip at the centre is then
+approximate.</p></li>
 <li><p>The search evaluates all <span class="math notranslate nohighlight">\(2^n\)</span> subsets of the candidate passband roots
 and rejects designs with more than 30 candidates.</p></li>
 <li><p>The compiled and exhaustive NumPy searches select the same pattern,
@@ -622,7 +628,7 @@ the result, preserving the profile of the coarser design.</p></li>
 <td><p>An SLR envelope on an alternating gradient with zero net area. For thin slabs, the gradient ramps are lengthened as necessary to meet the slew-rate limit. The design raises an error if the requested slab cannot be achieved under the system limits.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/pypulseqpp.make_2d_selective_pulse.html#pypulseqpp.make_2d_selective_pulse" title="pypulseqpp.make_2d_selective_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_2d_selective_pulse()</span></code></a></p></td>
-<td><p>Small-tip design on a centre-out spiral, each interleaf followed by an RF-off retrace to the origin, arc-length weighting without a radial density factor, so no rephaser is needed. <code class="docutils literal notranslate"><span class="pre">fov</span></code> is square and the profile repeats with period <code class="docutils literal notranslate"><span class="pre">fov</span></code>.</p></td>
+<td><p>Small-tip design on a centre-out spiral, each interleaf followed by an RF-off retrace to the origin, arc-length weighting without a radial density factor, so no rephaser is needed. Excitation k-space is counted from the middle of each sample. Without <code class="docutils literal notranslate"><span class="pre">b1_maps</span></code>, the envelope is scaled so that its small-tip response is <code class="docutils literal notranslate"><span class="pre">flip_angle</span></code> at the centre of the disc, or at the points of <code class="docutils literal notranslate"><span class="pre">target</span></code> farthest from its half-maximum contour (their average, if several). <code class="docutils literal notranslate"><span class="pre">fov</span></code> is square and the profile repeats with period <code class="docutils literal notranslate"><span class="pre">fov</span></code>.</p></td>
 </tr>
 </tbody>
 </table>

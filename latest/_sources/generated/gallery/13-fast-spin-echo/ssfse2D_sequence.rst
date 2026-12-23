@@ -184,7 +184,7 @@ CSF nulling depends on the tissue relaxation and magnetization history.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.389 seconds)
+   **Total running time of the script:** (0 minutes 0.591 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_13-fast-spin-echo_ssfse2D_sequence.py:

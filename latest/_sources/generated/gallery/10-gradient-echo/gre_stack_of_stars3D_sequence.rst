@@ -200,7 +200,7 @@ spoke still crosses the in-plane k-space origin of its partition.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.119 seconds)
+   **Total running time of the script:** (0 minutes 5.697 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_stack_of_stars3D_sequence.py:

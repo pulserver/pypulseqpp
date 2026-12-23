@@ -684,8 +684,9 @@
 <span class="w">    </span><span class="sd">"""Return ``(num_channels, samples)`` waveforms, in Hz, for a small-tip target.</span>
 
 <span class="sd">    ``target`` is the transverse magnetisation wanted at ``coordinates`` (m),</span>
-<span class="sd">    in rad; ``kspace`` is the gradient moment still to come after each sample,</span>
-<span class="sd">    in 1/m. Only samples in ``active`` are designed; the rest are zero.</span>
+<span class="sd">    in rad; ``kspace`` is minus the gradient moment still to come from the</span>
+<span class="sd">    middle of each sample, in 1/m. Only samples in ``active`` are designed; the</span>
+<span class="sd">    rest are zero.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">._ext</span><span class="w"> </span><span class="kn">import</span> <span class="n">ptx</span>
 
