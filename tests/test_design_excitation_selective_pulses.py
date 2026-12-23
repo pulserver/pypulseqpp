@@ -445,8 +445,20 @@ def test_an_asymmetric_target_is_excited_where_it_was_asked_for(b1_maps):
 @one_channel_and_ptx
 def test_an_off_centre_target_reaches_the_flip_asked_for(b1_maps):
     flip = np.deg2rad(10)
-    target, profile = off_centre_target(flip, 10, 50, b1_maps)
-    assert profile[target > 0].mean() == pytest.approx(np.sin(flip), rel=0.1)
+    _, profile = off_centre_target(flip, 10, 50, b1_maps)
+    midline = np.r_[profile[16, 12:18], profile[17:20, 12]]
+    assert midline.mean() == pytest.approx(np.sin(flip), rel=0.1)
+
+
+@pytest.mark.parametrize("diameter", [0.03, 0.08])
+def test_a_centred_disc_has_its_nominal_flip_at_its_centre(system, diameter):
+    flip = np.deg2rad(5)
+    rf, _, _ = pp.make_2d_selective_pulse(
+        flip, fov=0.256, matrix=32, selective_size=diameter, system=system
+    )
+    # At isocentre the gradients play no part.
+    m = pp.sim_bloch(np.asarray(rf.signal), np.zeros((1, 1)), float(rf.t[1] - rf.t[0]))
+    assert np.hypot(m[0, 0], m[0, 1]) == pytest.approx(np.sin(flip), rel=1e-3)
 
 
 @one_channel_and_ptx
