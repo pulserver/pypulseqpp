@@ -133,8 +133,8 @@ def gre3d(
         Acquire only the views inside the ellipse inscribed in the ``n_y x n_z`` grid;
         off, the whole grid.
     elliptical_acs : bool, default=False
-        Make the calibration region the ellipse inscribed in the
-        ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
+        Fully sample the ellipse inscribed in the ``n_acs_y x n_acs_z``
+        calibration rectangle instead of the full rectangle.
     sampling : {'lattice', 'poisson'}, default='lattice'
         Views outside the calibration region: CAIPIRINHA lattice or Poisson disc at ``ry
         * rz``.

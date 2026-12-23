@@ -169,8 +169,8 @@ def fse3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_acs : bool, default=False
-        Make the calibration region the ellipse inscribed in the
-        ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
+        Fully sample the ellipse inscribed in the ``n_acs_y x n_acs_z``
+        calibration rectangle instead of the full rectangle.
     ordering : {'radial', 'busse_radial'}, default='radial'
         View order: PCLO radial, or Busse radius-then-angle.
     flip_modulation : {'constant', 'busse'}, default='constant'
