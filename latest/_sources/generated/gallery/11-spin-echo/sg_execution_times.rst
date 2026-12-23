@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:19.491** total execution time for 4 files **from generated/gallery/11-spin-echo**:
+**00:19.605** total execution time for 4 files **from generated/gallery/11-spin-echo**:
 
 .. container::
 
@@ -33,14 +33,14 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_11-spin-echo_se3D_sequence.py` (``se3D_sequence.py``)
-     - 00:15.160
+     - 00:15.256
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_11-spin-echo_se_radial2D_sequence.py` (``se_radial2D_sequence.py``)
-     - 00:01.904
+     - 00:01.903
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_11-spin-echo_se2D_sequence.py` (``se2D_sequence.py``)
-     - 00:01.505
+     - 00:01.526
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_11-spin-echo_se_spiral2D_sequence.py` (``se_spiral2D_sequence.py``)
-     - 00:00.922
+     - 00:00.920
      - 0.0

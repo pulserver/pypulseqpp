@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_gallery_13-fast-spin-echo_fse3D_sequence.py` (``fse3D_sequence.py``)
-     - 00:00.467
+     - 00:00.460
      - 0.0
    * - :ref:`sphx_glr_generated_gallery_13-fast-spin-echo_ssfse2D_sequence.py` (``ssfse2D_sequence.py``)
-     - 00:00.381
+     - 00:00.389
      - 0.0

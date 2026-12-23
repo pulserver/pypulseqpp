@@ -212,7 +212,7 @@ radii. Peripheral undersampling must be modelled in reconstruction.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.920 seconds)
+   **Total running time of the script:** (0 minutes 0.924 seconds)
 
 
 .. _sphx_glr_download_generated_gallery_10-gradient-echo_gre_spiral2D_sequence.py:
