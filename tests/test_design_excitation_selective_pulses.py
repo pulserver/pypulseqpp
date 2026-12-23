@@ -50,7 +50,7 @@ def excited_profile(module, extent=0.08, n=161):
     axis = np.linspace(-extent, extent, n)
     grid = np.stack([m.ravel() for m in np.meshgrid(axis, axis, indexing="ij")], axis=1)
     profile = np.abs(
-        np.exp(2j * np.pi * (grid @ kspace.T)) @ np.asarray(module.rf.signal)
+        np.exp(-2j * np.pi * (grid @ kspace.T)) @ np.asarray(module.rf.signal)
     )
     return axis, profile.reshape(n, n) / profile.max()
 
@@ -391,6 +391,46 @@ def test_the_excited_disc_is_centred(system):
     weight = profile.sum()
     assert (profile.sum(axis=1) @ axis) / weight == pytest.approx(0.0, abs=1e-3)
     assert (profile.sum(axis=0) @ axis) / weight == pytest.approx(0.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("b1_maps", [None, np.ones((1, 24, 24))])
+def test_an_asymmetric_target_is_excited_where_it_was_asked_for(b1_maps):
+    """An off-centre L, which no reflection or exchange of axes maps onto itself.
+
+    Played through the Bloch simulation, where a positive gradient at a positive
+    position raises the frequency, as a slice's frequency offset assumes. The
+    flip is small so that the response is linear, and the gradient low so that
+    k-space moves little within one sample.
+    """
+    system = pp.Opts(max_grad=10, grad_unit="mT/m", max_slew=50, slew_unit="T/m/s")
+    fov, matrix = 0.24, 24
+    axis = (np.arange(matrix) - (matrix - 1) / 2) * (fov / matrix)
+    x, y = np.meshgrid(axis, axis, indexing="ij")
+    target = np.zeros((matrix, matrix))
+    target[15:18, 11:19] = 1.0
+    target[18:21, 11:14] = 1.0
+    rf, gradients, _ = pp.make_2d_selective_pulse(
+        np.deg2rad(0.05),
+        fov=fov,
+        matrix=matrix,
+        target=target,
+        b1_maps=b1_maps,
+        system=system,
+    )
+    waveform = {g.channel: np.asarray(g.waveform) for g in gradients}
+    field = np.outer(x, waveform["x"]) + np.outer(y, waveform["y"])
+    signal = np.asarray(rf.signal)
+    m = pp.sim_bloch(signal, field, float(rf.t[1] - rf.t[0]))
+    profile = np.hypot(m[:, 0], m[:, 1]).reshape(matrix, matrix)
+
+    def overlap(pattern):
+        return np.vdot(pattern, profile) / (
+            np.linalg.norm(pattern) * np.linalg.norm(profile)
+        )
+
+    others = [target[::-1, ::-1], target[::-1], target[:, ::-1], target.T]
+    assert overlap(target) > 0.8
+    assert max(overlap(other) for other in others) < 0.5
 
 
 def test_fewer_arms_is_a_proportionally_shorter_pulse(system):
