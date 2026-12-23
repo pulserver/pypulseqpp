@@ -640,9 +640,8 @@ def make_2d_selective_pulse(
     Parameters
     ----------
     flip_angle : float
-        Nominal small-tip flip angle (rad). Without ``b1_maps``, normalization
-        uses the response at the disc centre or the mean real response-to-target
-        ratio at the grid points farthest from the target's half-maximum contour.
+        Nominal small-tip flip angle (rad); see the normalization convention
+        in Notes.
     fov : float
         Excitation field of view (m), square; the profile repeats with period
         ``fov``.
@@ -697,6 +696,10 @@ def make_2d_selective_pulse(
 
     Notes
     -----
+    Without ``b1_maps``, normalization uses the response at the disc centre
+    or the mean real response-to-target ratio at the grid points farthest
+    from the target's half-maximum contour.
+
     Reducing ``n_interleaves`` shortens the pulse and reduces the alias-free
     excitation field of view.
 

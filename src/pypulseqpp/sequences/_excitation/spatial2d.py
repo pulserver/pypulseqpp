@@ -24,9 +24,8 @@ class SpatialSelective2DExcitation(RfModule):
     system : pypulseqpp.Opts
         System limits.
     flip_angle_deg : float
-        Nominal small-tip flip angle (degrees). For an explicit target,
-        normalization uses the mean real response-to-target ratio at the grid
-        points farthest from its half-maximum contour.
+        Nominal small-tip flip angle (degrees); see
+        :func:`~pypulseqpp.make_2d_selective_pulse` for normalization.
     fov : float
         Square excitation field of view (m); the distance to the first
         repeated disc.
