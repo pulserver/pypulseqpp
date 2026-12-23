@@ -25,7 +25,7 @@ DWELL = 4e-6
 
 def search_inputs(n, tbw, pulse_type, filter_type="min"):
     """What `design_slr` hands the search: Leja-ordered roots, the passband's
-    flippable ones, and the peak |beta| every candidate is scaled to."""
+    flippable ones, and the peak |beta| the search scales every candidate to."""
     scale, d1, d2 = _slr._calc_ripples(pulse_type, 0.01, 0.001)
     if filter_type == "min":
         beta = _slr._minimum_phase(n, tbw, d1, d2)[::-1]
@@ -39,8 +39,11 @@ def search_inputs(n, tbw, pulse_type, filter_type="min"):
     return roots, candidates, target
 
 
-def unflipped(roots, target, n):
-    return _slr._flipped_pulse(roots, np.zeros(roots.size, dtype=bool), target, n)
+def unflipped(roots, target, n, pulse_type):
+    """The pulse no root of which is flipped, scaled as `design_slr` scales one."""
+    centre = np.sin(_slr.NOMINAL_FLIP[pulse_type] / 2)
+    none = np.zeros(roots.size, dtype=bool)
+    return _slr._flipped_pulse(roots, none, target, n, centre)
 
 
 def root_flipped(n, tbw, pulse_type, filter_type="min"):
@@ -107,7 +110,7 @@ def test_root_flipping_keeps_the_magnitude_of_the_slice_profile(
     thousandths, hence ``atol=5e-3``."""
     roots, _, target = search_inputs(n, tbw, pulse_type, filter_type)
     flipped = profile(root_flipped(n, tbw, pulse_type, filter_type), n, tbw)
-    plain = profile(unflipped(roots, target, n), n, tbw)
+    plain = profile(unflipped(roots, target, n, pulse_type), n, tbw)
     assert np.allclose(flipped[:, 2], plain[:, 2], atol=5e-3)
     assert np.allclose(
         np.hypot(flipped[:, 0], flipped[:, 1]),
@@ -121,13 +124,13 @@ def test_root_flipping_never_raises_the_peak(n, tbw, pulse_type, filter_type):
     """The unflipped pulse is one of the patterns searched."""
     roots, _, target = search_inputs(n, tbw, pulse_type, filter_type)
     peak = np.abs(root_flipped(n, tbw, pulse_type, filter_type)).max()
-    assert peak <= np.abs(unflipped(roots, target, n)).max() * (1 + 1e-12)
+    assert peak <= np.abs(unflipped(roots, target, n, pulse_type)).max() * (1 + 1e-12)
 
 
 def test_root_flipping_lowers_the_peak_of_a_high_bandwidth_excitation():
     roots, _, target = search_inputs(128, 12, "ex")
     peak = np.abs(root_flipped(128, 12, "ex")).max()
-    assert peak < 0.65 * np.abs(unflipped(roots, target, 128)).max()
+    assert peak < 0.65 * np.abs(unflipped(roots, target, 128, "ex")).max()
 
 
 @pytest.mark.parametrize(
@@ -167,6 +170,37 @@ def test_leja_ordering_permutes_the_roots_starting_from_the_largest():
     ordered = _slr._leja(roots)
     assert np.allclose(np.sort_complex(ordered), np.sort_complex(roots))
     assert abs(ordered[0]) == pytest.approx(np.abs(roots).max())
+
+
+@pytest.mark.parametrize("filter_type", ["ls", "min"])
+@pytest.mark.parametrize(
+    "pulse_type, tbw, duration",
+    [("ex", 4, 2e-3), ("ex", 6, 2e-3), ("ex", 8, 4e-3), ("sat", 4, 2e-3)],
+)
+def test_a_root_flipped_90_has_its_nominal_flip_at_the_slice_centre(
+    pulse_type, tbw, duration, filter_type
+):
+    rf = pp.make_slr_pulse(
+        np.pi / 2,
+        duration=duration,
+        time_bw_product=tbw,
+        pulse_type=pulse_type,
+        filter_type=filter_type,
+        root_flip=True,
+    )
+    dwell = float(rf.t[1] - rf.t[0])
+    centre = pp.sim_bloch(np.asarray(rf.signal), np.zeros((1, 1)), dwell)[0]
+    assert np.arccos(centre[2]) == pytest.approx(np.pi / 2, rel=1e-3)
+
+
+def test_a_root_flipped_180_keeps_the_profile_peak_it_was_designed_for():
+    """|beta| is at most 1 and peaks beside the centre, which cannot be raised."""
+    roots, _, target = search_inputs(256, 8, "se", "ls")
+    none = np.zeros(roots.size, dtype=bool)
+    assert np.array_equal(
+        _slr._flipped_pulse(roots, none, target, 256, 1.0),
+        _slr._flipped_pulse(roots, none, target, 256),
+    )
 
 
 def test_a_small_tip_pulse_has_no_nominal_flip_to_root_flip_for():

@@ -490,13 +490,31 @@ def _leja(roots: np.ndarray) -> np.ndarray:
     return a[n, :]
 
 
-def _flipped_pulse(roots, flips, target: float, n: int) -> np.ndarray:
-    """Return the pulse whose beta has ``roots``, ``flips`` reflected, spectral peak ``target``."""
+#: Largest ``|beta|`` a root-flipped pulse is raised to when its centre is set:
+#: alpha is found from ``1 - |beta|**2``, which must stay above zero.
+BETA_CEILING = 0.999
+
+
+def _flipped_pulse(
+    roots, flips, target: float, n: int, centre: float | None = None
+) -> np.ndarray:
+    """Return the pulse whose beta has ``roots``, with ``flips`` reflected.
+
+    Its spectrum peaks at ``target``. Given ``centre``, it has that magnitude at
+    the centre of the band instead, unless the peak would then pass both
+    ``target`` and ``BETA_CEILING``.
+    """
     roots = np.where(flips, 1.0 / np.conj(roots), roots)
     beta = np.zeros(n, dtype=np.complex128)
     beta[n - roots.size - 1 :] = np.poly(roots)
     padded = 1 << int(np.ceil(np.log2(16 * n)))
-    beta *= target / np.abs(np.fft.fft(beta, padded)).max()
+    spectrum = np.abs(np.fft.fft(beta, padded))
+    scale = target / spectrum.max()
+    if centre is not None:
+        raised = centre / spectrum[0]
+        if raised * spectrum.max() <= max(target, BETA_CEILING):
+            scale = raised
+    beta *= scale
     return _beta_to_rf(beta, False)
 
 
@@ -528,7 +546,11 @@ def _root_flip(
     from ._ext import slr
 
     flips, _ = slr.root_flip_search(roots, candidates, target, n)
-    return _flipped_pulse(roots, flips, target, n)
+    # The nominal flip is the one at the centre of the slice. A 180 degree
+    # profile peaks beside its centre, and |beta| is at most 1, so it cannot be
+    # raised and keeps its peak at target.
+    centre = float(np.sin(NOMINAL_FLIP[pulse_type] / 2.0))
+    return _flipped_pulse(roots, flips, target, n, centre)
 
 
 def _resampled(rf: np.ndarray, n: int) -> np.ndarray:
