@@ -228,8 +228,9 @@ def _selective_waveforms(
     """Return ``(num_channels, samples)`` waveforms, in Hz, for a small-tip target.
 
     ``target`` is the transverse magnetisation wanted at ``coordinates`` (m),
-    in rad; ``kspace`` is the gradient moment still to come after each sample,
-    in 1/m. Only samples in ``active`` are designed; the rest are zero.
+    in rad; ``kspace`` is minus the gradient moment still to come from the
+    middle of each sample, in 1/m. Only samples in ``active`` are designed; the
+    rest are zero.
     """
     from ._ext import ptx
 

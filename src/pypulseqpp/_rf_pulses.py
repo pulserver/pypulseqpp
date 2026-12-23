@@ -640,7 +640,8 @@ def make_2d_selective_pulse(
     Parameters
     ----------
     flip_angle : float
-        Nominal flip angle (rad), reached at the centre of the excited region.
+        Flip angle (rad) where the target is 1. Without ``b1_maps`` it is the
+        small-tip flip averaged over the target.
     fov : float
         Excitation field of view (m), square; the profile repeats with period
         ``fov``.
@@ -778,16 +779,22 @@ def make_2d_selective_pulse(
 
     dwell = system.grad_raster_time
     # Excitation k-space at a sample is the gradient moment still to come,
-    # which is what puts the final phase in the right place.
-    kspace = -np.cumsum((gradient * system.gamma)[::-1], axis=0)[::-1] * dwell
+    # which is what puts the final phase in the right place. RF and gradient
+    # play through the sample together, so it is counted from the middle.
+    step = gradient * system.gamma * dwell
+    kspace = 0.5 * step - np.cumsum(step[::-1], axis=0)[::-1]
     desired, coordinates = _selective_target(shape, extent, selective_size, target)
     if b1_maps is None:
         weights = _small_tip_weights(desired, coordinates, kspace)
-        weights *= np.r_[np.linalg.norm(np.diff(kspace, axis=0), axis=1), 0.0]
+        weights *= np.linalg.norm(step, axis=1)
         weights[~np.concatenate(active)] = 0.0
+        weights *= flip_angle * _response_scale(
+            weights, desired, coordinates, kspace, dwell
+        )
         rf = _events.make_arbitrary_rf(
             signal=weights,
             flip_angle=flip_angle,
+            no_signal_scaling=True,
             dwell=dwell,
             freq_offset=freq_offset,
             phase_offset=phase_offset,
@@ -887,6 +894,31 @@ def _small_tip_weights(target, coordinates, kspace):
     if np.allclose(weights, 0.0):
         raise ValueError("the requested target has no response on this trajectory")
     return weights
+
+
+def _response_scale(weights, target, coordinates, kspace, dwell):
+    """Return the factor that takes the mean response over ``target`` to 1 rad.
+
+    The event's area is the flip at isocentre alone, which a target need not
+    cover, so the small-tip response is averaged over the target, weighted by
+    it. A least-squares fit would lower the flip by the pattern's own error.
+    """
+    from ._ext import ptx
+
+    response = 1j * ptx.forward(
+        weights[None],
+        np.ones((1, len(coordinates)), dtype=np.complex128),
+        np.ascontiguousarray(coordinates),
+        np.ascontiguousarray(kspace),
+        np.zeros(len(weights)),
+        0.0,
+        2.0 * np.pi * dwell,
+        np.zeros(0),
+    )
+    reached = np.vdot(target, response).real
+    if not reached > 0.0:
+        raise ValueError("the requested target has no response on this trajectory")
+    return np.vdot(target, target).real / reached
 
 
 def make_half_passages(

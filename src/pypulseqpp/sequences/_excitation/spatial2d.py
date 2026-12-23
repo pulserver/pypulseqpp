@@ -24,7 +24,7 @@ class SpatialSelective2DExcitation(RfModule):
     system : pypulseqpp.Opts
         System limits.
     flip_angle_deg : float
-        Flip angle (degrees) at the centre of the disc.
+        Small-tip flip angle (degrees), averaged over the disc or ``target``.
     fov : float
         Square excitation field of view (m); the distance to the first
         repeated disc.
