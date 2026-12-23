@@ -641,6 +641,7 @@ def make_2d_selective_pulse(
     ----------
     flip_angle : float
         Nominal flip angle (rad), reached at the centre of the excited region.
+        For a ``target``, that is the points deepest inside it, where it is 1.
     fov : float
         Excitation field of view (m), square; the profile repeats with period
         ``fov``.
@@ -778,16 +779,22 @@ def make_2d_selective_pulse(
 
     dwell = system.grad_raster_time
     # Excitation k-space at a sample is the gradient moment still to come,
-    # which is what puts the final phase in the right place.
-    kspace = -np.cumsum((gradient * system.gamma)[::-1], axis=0)[::-1] * dwell
+    # which is what puts the final phase in the right place. RF and gradient
+    # play through the sample together, so it is counted from the middle.
+    step = gradient * system.gamma * dwell
+    kspace = 0.5 * step - np.cumsum(step[::-1], axis=0)[::-1]
     desired, coordinates = _selective_target(shape, extent, selective_size, target)
     if b1_maps is None:
         weights = _small_tip_weights(desired, coordinates, kspace)
-        weights *= np.r_[np.linalg.norm(np.diff(kspace, axis=0), axis=1), 0.0]
+        weights *= np.linalg.norm(step, axis=1)
         weights[~np.concatenate(active)] = 0.0
+        weights *= flip_angle * _response_scale(
+            weights, *_flip_reference(desired, coordinates, target), kspace, dwell
+        )
         rf = _events.make_arbitrary_rf(
             signal=weights,
             flip_angle=flip_angle,
+            no_signal_scaling=True,
             dwell=dwell,
             freq_offset=freq_offset,
             phase_offset=phase_offset,
@@ -887,6 +894,49 @@ def _small_tip_weights(target, coordinates, kspace):
     if np.allclose(weights, 0.0):
         raise ValueError("the requested target has no response on this trajectory")
     return weights
+
+
+def _flip_reference(desired, coordinates, target):
+    """Return the target's values and the positions at which its flip is nominal.
+
+    A disc has its centre. A ``target`` has the points farthest from its edge,
+    its half-maximum contour: the centre of a disc or a rectangle, and inside
+    an L or a ring, whose centroids need not be.
+    """
+    if target is None:
+        return np.ones(1, dtype=np.complex128), np.zeros((1, 2))
+    from scipy.ndimage import distance_transform_edt
+
+    magnitude = np.abs(np.asarray(target))
+    # The border counts as an edge, for a target that reaches it.
+    inside = np.pad(magnitude >= 0.5 * magnitude.max(), 1)
+    depth = distance_transform_edt(inside)[1:-1, 1:-1].ravel()
+    deepest = depth >= depth.max() - 1e-9
+    return desired[deepest], coordinates[deepest]
+
+
+def _response_scale(weights, values, positions, kspace, dwell):
+    """Return the factor that takes the small-tip response at ``positions`` to ``values``.
+
+    The response is in rad, and several positions are averaged. The event's
+    area would give the flip at isocentre alone, which a target need not cover.
+    """
+    from ._ext import ptx
+
+    response = 1j * ptx.forward(
+        weights[None],
+        np.ones((1, len(positions)), dtype=np.complex128),
+        np.ascontiguousarray(positions),
+        np.ascontiguousarray(kspace),
+        np.zeros(len(weights)),
+        0.0,
+        2.0 * np.pi * dwell,
+        np.zeros(0),
+    )
+    reached = np.mean((response / values).real)
+    if not reached > 0.0:
+        raise ValueError("the requested target has no response on this trajectory")
+    return 1.0 / reached
 
 
 def make_half_passages(
