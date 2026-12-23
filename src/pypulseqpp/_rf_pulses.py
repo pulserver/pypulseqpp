@@ -640,8 +640,8 @@ def make_2d_selective_pulse(
     Parameters
     ----------
     flip_angle : float
-        Nominal flip angle (rad), reached at the centre of the excited region.
-        For a ``target``, that is the points deepest inside it, where it is 1.
+        Nominal small-tip flip angle (rad); see the normalization convention
+        in Notes.
     fov : float
         Excitation field of view (m), square; the profile repeats with period
         ``fov``.
@@ -651,8 +651,8 @@ def make_2d_selective_pulse(
         Diameter (m) of the excited disc, one value or one per axis. Half the
         field of view by default.
     target : numpy.ndarray, default=None
-        Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
-        disc. Its indices follow ``axes`` in order and increase with position.
+        Complex target profile on a ``(matrix, matrix)`` grid instead of a disc.
+        Array axes follow ``axes`` in order; indices increase with position.
     n_interleaves : int, default=None
         Number of interleaves; the default provides Nyquist excitation k-space coverage.
     axes : sequence of str, default=('x', 'y')
@@ -695,6 +695,10 @@ def make_2d_selective_pulse(
 
     Notes
     -----
+    Without ``b1_maps``, normalization uses the response at the disc centre
+    or the mean real response-to-target ratio at the grid points farthest
+    from the target's half-maximum contour.
+
     Reducing ``n_interleaves`` shortens the pulse and reduces the alias-free
     excitation field of view.
 
@@ -778,9 +782,8 @@ def make_2d_selective_pulse(
             raise ValueError("selective_size must be a scalar or two values")
 
     dwell = system.grad_raster_time
-    # Excitation k-space at a sample is the gradient moment still to come,
-    # which is what puts the final phase in the right place. RF and gradient
-    # play through the sample together, so it is counted from the middle.
+    # Excitation k-space is the negative gradient moment from each sample
+    # midpoint to the end of the pulse.
     step = gradient * system.gamma * dwell
     kspace = 0.5 * step - np.cumsum(step[::-1], axis=0)[::-1]
     desired, coordinates = _selective_target(shape, extent, selective_size, target)
@@ -880,9 +883,9 @@ def _selective_target(matrix, fov, selective_size, target):
 def _small_tip_weights(target, coordinates, kspace):
     """Evaluate the target's Fourier transform along an excitation trajectory.
 
-    A sample played at ``k`` leaves ``exp(-2 pi i x . k)`` at ``x``, ``kspace``
-    being minus the moment still to come, so the weight that builds the target
-    is its projection on that response: the exponent here is positive.
+    The small-tip forward kernel is ``exp(-2 pi i x . k)`` for excitation
+    k-space defined by the negative remaining gradient moment. The projection
+    uses its complex conjugate.
     """
     weights = np.empty(len(kspace), dtype=np.complex128)
     # Bound the temporary to about 64 MiB however long the trajectory runs.
@@ -897,18 +900,17 @@ def _small_tip_weights(target, coordinates, kspace):
 
 
 def _flip_reference(desired, coordinates, target):
-    """Return the target's values and the positions at which its flip is nominal.
+    """Return target values and coordinates for flip-angle normalization.
 
-    A disc has its centre. A ``target`` has the points farthest from its edge,
-    its half-maximum contour: the centre of a disc or a rectangle, and inside
-    an L or a ring, whose centroids need not be.
+    For an explicit target, use all grid points at the maximum Euclidean
+    distance from the half-maximum boundary, rather than its centroid.
     """
     if target is None:
         return np.ones(1, dtype=np.complex128), np.zeros((1, 2))
     from scipy.ndimage import distance_transform_edt
 
     magnitude = np.abs(np.asarray(target))
-    # The border counts as an edge, for a target that reaches it.
+    # Treat the grid boundary as part of the target boundary.
     inside = np.pad(magnitude >= 0.5 * magnitude.max(), 1)
     depth = distance_transform_edt(inside)[1:-1, 1:-1].ravel()
     deepest = depth >= depth.max() - 1e-9
@@ -916,10 +918,10 @@ def _flip_reference(desired, coordinates, target):
 
 
 def _response_scale(weights, values, positions, kspace, dwell):
-    """Return the factor that takes the small-tip response at ``positions`` to ``values``.
+    """Return the reciprocal mean real response-to-target ratio at the reference positions.
 
-    The response is in rad, and several positions are averaged. The event's
-    area would give the flip at isocentre alone, which a target need not cover.
+    RF area measures the on-resonance response at isocentre, not at an
+    off-centre target.
     """
     from ._ext import ptx
 

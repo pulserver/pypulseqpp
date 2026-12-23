@@ -55,21 +55,20 @@ Lustig and Grissom, 2016); the resulting profile has nonlinear phase.
 
 - Root flipping requires a `pulse_type` with a nominal flip angle, excluding small-tip pulses.
 - Root flipping cannot be combined with `cancel_alpha_phase`.
-- An `ex` or `sat` pulse is scaled to a 90° flip at the centre of the slice.
-  The profile of an `se` or `inv` pulse peaks beside its centre at the largest
-  $|\beta|$ the transform allows, so its centre stays below 180° by the ripple.
-- Another `flip_angle` scales the waveform's amplitude. The phase of a
-  root-flipped pulse varies through it, so the flip at the centre is then
-  approximate.
+- For nominal 90° excitation (`ex`) and saturation (`sat`) pulses, the
+  normalization targets a 90° flip at the slice centre. For nominal 180°
+  refocusing (`se`) and inversion (`inv`) pulses, passband ripple and the
+  bound $|\beta| \leq 1$ can prevent a 180° flip at the centre.
 - The search evaluates all $2^n$ subsets of the candidate passband roots
   and rejects designs with more than 30 candidates.
 - The compiled and exhaustive NumPy searches select the same pattern,
   independently of the number of threads.
 - The roots are Leja-ordered, a permutation that starts from the largest.
-- RF amplitude is scaled from the designed amplitude by the ratio of
-  `flip_angle` to the nominal flip angle, without area normalisation. For
-  designs longer than 256 samples, the search uses 256 samples and resamples
-  the result, preserving the profile of the coarser design.
+- RF amplitude is scaled by the ratio of `flip_angle` to the nominal design
+  angle, without area normalisation. With the varying RF phase of a root-flipped
+  waveform, amplitude scaling approximates other flip angles. For designs longer
+  than 256 samples, the search uses 256 samples and resamples the result,
+  preserving the profile of the coarser design.
 
 **Related designs.**
 
@@ -78,7 +77,7 @@ Lustig and Grissom, 2016); the resulting profile has nonlinear phase.
 | {func}`~pypulseqpp.make_recursive_slr_pulses` | One pulse per segment, with flip angles increasing to 90° for the final pulse. Each generates the same transverse magnetisation in the absence of longitudinal recovery. With `use_mz`, the design uses the longitudinal profile remaining after previous pulses (SigPy's `dz_recursive_rf`). The SLR core spans about `duration / 1.75`; a Blackman taper fills the remaining duration. The events retain their designed amplitudes. |
 | {func}`~pypulseqpp.make_sms_pulse` | The envelope is multiplied by $\sum_b w_b e^{2\pi i f_b t}$ with $t$ from the start of the shape, so band phases are referenced to the start, not the centre. Offsets always include 0 Hz; for an even band count the unpaired band is on the positive side. The band amplitude weights are the square roots of the specified relative sideband powers. Phase schedules: `quadratic` (Grissom), `wong` (3 to 16 bands), `malik` (4 to 12 bands, which makes the modulation of symmetric bands real). |
 | {func}`~pypulseqpp.make_spsp_pulse` | An SLR envelope on an alternating gradient with zero net area. For thin slabs, the gradient ramps are lengthened as necessary to meet the slew-rate limit. The design raises an error if the requested slab cannot be achieved under the system limits. |
-| {func}`~pypulseqpp.make_2d_selective_pulse` | Small-tip design on a centre-out spiral, each interleaf followed by an RF-off retrace to the origin, arc-length weighting without a radial density factor, so no rephaser is needed. Excitation k-space is counted from the middle of each sample. Without `b1_maps`, the envelope is scaled so that its small-tip response is `flip_angle` at the centre of the disc, or at the points of `target` farthest from its half-maximum contour (their average, if several). `fov` is square and the profile repeats with period `fov`. |
+| {func}`~pypulseqpp.make_2d_selective_pulse` | Small-tip design on a centre-out spiral with arc-length weighting and no additional radial density factor. Each interleaf includes an RF-off retrace to the origin; no separate rephaser is required. Excitation k-space is the negative gradient moment from each sample midpoint to the end of the pulse. Without `b1_maps`, the small-tip response is scaled to `flip_angle` at the disc centre. For an explicit target, the mean real response-to-target ratio at the points farthest from the half-maximum contour is set to `flip_angle`. The profile repeats with period `fov` along each axis. |
 
 ## Adiabatic pulses
 

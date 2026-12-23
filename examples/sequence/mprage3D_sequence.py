@@ -146,8 +146,8 @@ def mprage3d(
         Extent of the fully sampled calibration region along the partition
         encode, acquired ahead of the rest when undersampled.
     elliptical_acs : bool, default=False
-        Make the calibration region the ellipse inscribed in the
-        ``n_acs_y x n_acs_z`` rectangle rather than the rectangle.
+        Fully sample the ellipse inscribed in the ``n_acs_y x n_acs_z``
+        calibration rectangle instead of the full rectangle.
     wave : {'phase', 'partition', 'both'}, default='both'
         Wave-CAIPI channels: a sine on y, a cosine on z, or both.
     wave_cycles : int, default=8
