@@ -651,9 +651,8 @@ def make_2d_selective_pulse(
         Diameter (m) of the excited disc, one value or one per axis. Half the
         field of view by default.
     target : numpy.ndarray, default=None
-        Complex desired profile on the ``(matrix, matrix)`` grid, instead of a
-        disc. Array axes correspond to ``axes`` in order, with increasing
-        coordinate along each gradient channel axis.
+        Complex target profile on a ``(matrix, matrix)`` grid instead of a disc.
+        Array axes follow ``axes`` in order; indices increase with position.
     n_interleaves : int, default=None
         Number of interleaves; the default provides Nyquist excitation k-space coverage.
     axes : sequence of str, default=('x', 'y')
