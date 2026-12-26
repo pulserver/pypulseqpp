@@ -59,7 +59,7 @@ Scripts using supported PyPulseq functions and methods can use `import pypulseqp
 pip install pypulseqpp
 ```
 
-Requires Python 3.10 to 3.14; wheels for Linux x86-64 and Windows AMD64. macOS support and wheel builds are temporarily suspended; existing releases are unchanged.
+Requires Python 3.10 to 3.14; wheels for Linux x86-64, macOS and Windows AMD64. macOS wheels can follow a release by some hours.
 
 ## Usage
 

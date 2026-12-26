@@ -68,6 +68,16 @@ jobs:
     with:
       cibw-build: "cp310-* cp311-* cp312-* cp313-* cp314-*"
 
+  # No other job needs this one: the release goes out with the Linux and
+  # Windows wheels, and the macOS wheels join the same version on PyPI
+  # whenever a macOS runner takes the job.
+  build-macos:
+    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
+    uses: ./.github/workflows/wheels.yml
+    with:
+      cibw-build: "cp310-* cp311-* cp312-* cp313-* cp314-*"
+      macos: true
+
   docs:
     needs: [recover]
     if: ${{ !cancelled() && ((!inputs.recover_tag && !inputs.recover_run) || needs.recover.result == 'success') }}
@@ -111,6 +121,25 @@ jobs:
           skip-existing: true
           # PyPI attestations go through sigstore's transparency log; an
           # outage there would block the release.
+          attestations: false
+
+  publish-macos-to-pypi:
+    needs: [build-macos, publish-to-pypi]
+    if: ${{ !cancelled() && needs.build-macos.result == 'success' && needs.publish-to-pypi.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pypulseqpp
+    permissions:
+      id-token: write # trusted publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels-macos-latest
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
           attestations: false
 
   github-release:

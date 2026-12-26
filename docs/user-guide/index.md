@@ -26,10 +26,12 @@ Supported Python versions: 3.10–3.14.
 | Platform | Wheels |
 | --- | --- |
 | Linux | x86-64, glibc (`manylinux`) |
+| macOS | arm64 and x86-64 |
 | Windows | AMD64 |
 
-Each wheel includes the compiled C++ core. macOS support, CI and new wheels are
-temporarily suspended; existing wheels remain available. Installation on other
+Each wheel includes the compiled C++ core. macOS wheels may be added to a
+release after the Linux and Windows wheels have been published; until then,
+`pip` builds the sdist on macOS. Installation on other
 platforms requires a source build, with a C++17 compiler, CMake and Python
 development headers. These platforms are not tested as part of the release. For
 development installation instructions, see
